@@ -44,6 +44,8 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
 
 Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu znaczek „obudzony”).
 
+**Gra na 3 osoby** (minimum): mistrz gry wybiera w panelu 3 graczy i daje każdemu talent; czwarty talent dostaje losowo jedna z tych osób (ma wtedy dwa talenty). Tarcze sejfu dzielą się po 3 na dwie osoby bez mechanizmu.
+
 ## Schowek z kołami
 - Na ściance 6 pustych trzpieni i zarysy średnic, za ścianką czujniki Halla. Dokładnie 6 kół, bez fałszywych.
 - Koła mają różne wewnętrzne ożebrowania. 5 s po nałożeniu ostatniego koła silnik je obraca; krzywka na kole 6 zwalnia panel → skrytka.

@@ -60,12 +60,12 @@ const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt'
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz') || QS.has('klatka');
 let S = {}; Store.on('', v => { S = v || {}; });
 if (!POKAZ) $('tools').style.display = 'none';
-const isTalent = () => POKAZ || (KTO && talentOf(KTO, S.meta) === 'odtworca');
+const isTalent = () => POKAZ || (KTO && hasTalent(KTO, 'odtworca', S.meta));
 const lockedMsg = () => POKAZ ? '' : !KTO ? 'Otwórz soczewkę z ekranu gry na swoim telefonie.'
   : stepStatus(S, 'list') === 'locked' ? 'Maszyna jeszcze nie przypomniała sobie tego listu. Wróć, gdy przyjdzie jego czas.' : '';
 let woke = false, triedLogged = false;
 function awakenHere() {
-  if (POKAZ || woke || awakenedAt(KTO, S.meta)) return;
+  if (POKAZ || woke || awakenedAt(KTO, S.meta, 'odtworca')) return;
   woke = true; Store.set('meta/awakened/' + KTO + '/odtworca', Date.now()); logEvent(pname(KTO, S.meta), 'Talent się budzi: ' + TALENTS.odtworca.name);
 }
 function onRebuilt() {
@@ -155,7 +155,7 @@ $('go').onclick = async () => {
         return;
       }
       visible = true; if (navigator.vibrate) navigator.vibrate(40);
-      if (!POKAZ && !woke && !awakenedAt(KTO, S.meta)) { awakenHere(); hint('✦ Twój talent się budzi: ' + TALENTS.odtworca.name); }
+      if (!POKAZ && !woke && !awakenedAt(KTO, S.meta, 'odtworca')) { awakenHere(); hint('✦ Twój talent się budzi: ' + TALENTS.odtworca.name); }
       else hint(done ? '' : 'Maszyna odbudowuje list…');
     };
     anchor.onTargetLost = () => { visible = false; hint('Szukam listu…'); };

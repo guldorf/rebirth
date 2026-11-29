@@ -70,7 +70,7 @@ const N = k => pname(k, S.meta);
 /* ---------- wybór osoby ---------- */
 ROLE_KEYS.forEach(k => {
   const b = document.createElement('button');
-  b.style.borderColor = ROLES[k].color;
+  b.id = 'rb-' + k; b.style.borderColor = ROLES[k].color;
   b.innerHTML = '<span id="rn-' + k + '"></span><small id="rs-' + k + '"></small>';
   b.onclick = () => join(k);
   $('roles').appendChild(b);
@@ -117,9 +117,10 @@ $('change-role').onclick = () => {
 })();
 
 function renderLobby() {
-  const pl = S.players || {};
-  const on = ROLE_KEYS.filter(k => isOnline(pl[k]));
-  ROLE_KEYS.forEach(k => {
+  const pl = S.players || {}, act = activeRoles(S.meta);
+  const on = act.filter(k => isOnline(pl[k]));
+  ROLE_KEYS.forEach(k => { const v = act.includes(k) ? '' : 'hidden'; $('lg-' + k).parentNode.style.visibility = v; $('ln-' + k).style.visibility = v; $('ls-' + k).style.visibility = v; });
+  act.forEach(k => {
     const o = on.includes(k);
     $('lg-' + k).classList.toggle('on', o);
     $('ring-' + k).style.stroke = o ? ROLES[k].color : '';
@@ -129,19 +130,19 @@ function renderLobby() {
     $('ln-' + k).textContent = N(k);
   });
   $('lobby-me').textContent = 'Jesteś: ' + N(ROLE);
-  const all = on.length === 4;
+  const all = on.length === act.length;
   $('gears').classList.toggle('all', all);
   if (onlineCount >= 0 && on.length > onlineCount) all ? Snd.clank(true) : Snd.click();
   onlineCount = on.length;
-  const missing = ROLE_KEYS.filter(k => !on.includes(k)).map(N);
+  const missing = act.filter(k => !on.includes(k)).map(N);
   $('lobby-msg').innerHTML = all
     ? 'Wszystkie koła się zazębiły.<br>Maszyna rusza…'
-    : 'Zapisanych: ' + on.length + ' z 4.<br><span class="muted">Czekamy na: ' + missing.join(', ') + '</span>';
+    : 'Zapisanych: ' + on.length + ' z ' + act.length + '.<br><span class="muted">Czekamy na: ' + missing.join(', ') + '</span>';
   if (all && !joinTimer) {
     joinTimer = setTimeout(() => {
       joinTimer = null;
       const p = S.players || {};
-      if (ROLE_KEYS.every(k => isOnline(p[k])) && !(S.meta && S.meta.allJoined)) {
+      if (activeRoles(S.meta).every(k => isOnline(p[k])) && !(S.meta && S.meta.allJoined)) {
         Store.set('meta/allJoined', Date.now());
         if (ROLE === ROLE_KEYS[0]) logEvent('', 'Wszyscy w maszynie — koła zazębione');
       }
@@ -155,7 +156,7 @@ let mech = null, dialEls = {};
 // talent „budzi się” przy pierwszej zagadce, która go wymaga: meta/awakened/{rola}/{talent} = czas + wpis w dzienniku (raz na grę)
 function awaken(talent) {
   const aw = (S.meta && S.meta.awakened && S.meta.awakened[ROLE]) || {};
-  if (talentOf(ROLE, S.meta) !== talent || aw[talent]) return;
+  if (!hasTalent(ROLE, talent, S.meta) || aw[talent]) return;
   const t = Date.now(); S.meta = S.meta || {}; S.meta.awakened = Object.assign({}, S.meta.awakened, { [ROLE]: Object.assign({}, aw, { [talent]: t }) });
   setTimeout(() => { Store.set('meta/awakened/' + ROLE + '/' + talent, t); logEvent(N(ROLE), 'Talent się budzi: ' + TALENTS[talent].name); }, 0);
 }
@@ -169,7 +170,7 @@ function buildSafe() {
       + '<p class="muted" style="margin:0 0 10px;line-height:1.5">Tylko Ty widzisz mechanizm. Pozostali mają tarcze, ale nie widzą, co robią. '
       + 'Mów im, kto ma kręcić i w którą stronę. Gdy wszystkie wycięcia staną pod sztyftami, ogniwo opadnie. Kolorowe kropki w kołach pokazują, czyja tarcza je napędza.</p>'
       + '<div id="mech"></div><div class="legend">'
-      + ROLE_KEYS.filter(k => k !== viewer).map(k => '<span><i style="background:' + ROLES[k].color + '"></i>' + esc(N(k)) + '</span>').join('')
+      + activeRoles(S.meta).filter(k => k !== viewer).map(k => '<span><i style="background:' + ROLES[k].color + '"></i>' + esc(N(k)) + '</span>').join('')
       + '</div></div>';
     mech = Mechanism($('mech'));
   } else {
@@ -188,7 +189,7 @@ function dialUI(i, n) {
   const color = ROLES[ROLE].color;
   const d = document.createElement('div');
   d.className = 'card dial'; d.id = 'dial' + i;
-  let h = '<div class="title">TARCZA ' + (n ? 'II' : 'I') + '</div><svg viewBox="0 0 240 240">'
+  let h = '<div class="title">TARCZA ' + (i < 3 ? 'I' : 'II') + '</div><svg viewBox="0 0 240 240">'
     + '<circle cx="120" cy="120" r="117" fill="#0e0b08" stroke="#5a4626" stroke-width="3"/>'
     + '<circle cx="120" cy="120" r="108" fill="none" stroke="' + color + '" stroke-width="9" opacity=".85"/>'
     + '<g class="knob"><circle cx="120" cy="120" r="100" fill="#241c13" stroke="#3a2c14"/>';
@@ -243,7 +244,7 @@ function turn(i, dir) {
 // Co widzi gracz w danym kroku. Kroki bez własnego ekranu: gracze rozwiązują je przy pudełku,
 // a zalicza je pudełko (czujniki) albo mistrz gry w panelu.
 const STEP_TEXT = {
-  list: () => (talentOf(ROLE, S.meta) === 'odtworca' && talentKnown(S, ROLE)
+  list: () => (hasTalent(ROLE, 'odtworca', S.meta) && talentKnown(S, ROLE, 'odtworca')
       ? 'Tylko Ty potrafisz odczytać przeszłość. Spójrz na list przez soczewkę czasu.'
       : 'W maszynie leży nadpalony list. Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
     + '<div style="margin-top:10px"><a class="btn" href="ar-list.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu (aparat)</a></div>',
@@ -253,7 +254,8 @@ const STEP_TEXT = {
 };
 function renderStep() {
   const cur = currentStep(S), i = cur ? stepIndex(cur.key) : STEPS.length;
-  const mine = talentKnown(S, ROLE) ? '<div class="muted" style="font-size:13px;margin-top:8px">✦ Twój talent: ' + TALENTS[talentOf(ROLE, S.meta)].name + '</div>' : '';
+  const kt = knownTalents(S, ROLE);
+  const mine = kt.length ? '<div class="muted" style="font-size:13px;margin-top:8px">✦ ' + (kt.length > 1 ? 'Twoje talenty: ' : 'Twój talent: ') + kt.map(t => TALENTS[t].name).join(' i ') + '</div>' : '';
   if (!cur) { $('step-area').innerHTML = '<div class="card"><div class="serif" style="color:var(--glow);font-size:20px">Pętla zamknięta</div>' + mine + '</div>'; return; }
   let body = STEP_TEXT[cur.key] ? STEP_TEXT[cur.key]() : 'Rozwiążcie zagadkę przy maszynie. Maszyna sama zauważy, gdy się uda.';
   if (cur.who && !cur.awake) {
@@ -271,7 +273,7 @@ function renderGame() {
   const safeOn = stepOpen(S, 'sejf');
   $('safe-area').style.display = safeOn ? '' : 'none';
   if (!safeOn) { $('safe-area').dataset.key = ''; $('safe-area').innerHTML = ''; mech = null; dialEls = {}; prev = null; }
-  const key = ROLE + '|' + viewerOf(S.meta) + '|' + ROLE_KEYS.map(N).join('|');
+  const key = ROLE + '|' + viewerOf(S.meta) + '|' + activeRoles(S.meta).map(N).join('|');
   if (safeOn && $('safe-area').dataset.key !== key) { $('safe-area').dataset.key = key; buildSafe(); prev = null; }
   if (safeOn) renderSafe();
   renderHint();
@@ -319,8 +321,9 @@ function renderHint() {
 
 /* ---------- główny render ---------- */
 function render() {
-  ROLE_KEYS.forEach(k => { $('rn-' + k).textContent = N(k); $('rs-' + k).textContent = isOnline((S.players || {})[k]) ? 'już w maszynie' : ''; });
-  if (!ROLE) { show('s-intro'); return; }
+  const act = activeRoles(S.meta);
+  ROLE_KEYS.forEach(k => { $('rb-' + k).style.display = act.includes(k) ? '' : 'none'; $('rn-' + k).textContent = N(k); $('rs-' + k).textContent = isOnline((S.players || {})[k]) ? 'już w maszynie' : ''; });
+  if (!ROLE || !act.includes(ROLE)) { show('s-intro'); return; }
   if (!(S.meta && S.meta.allJoined)) { show('s-lobby'); renderLobby(); return; }
   show('s-game'); renderGame();
 }

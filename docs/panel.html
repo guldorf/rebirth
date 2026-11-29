@@ -17,8 +17,10 @@
 
   <div class="pgrid">
     <div class="card"><h2>PRZED STARTEM</h2>
+      <div class="row" style="margin-bottom:8px"><label class="muted" style="font-size:13px">Liczba graczy:</label><select id="count" style="max-width:90px"><option value="4">4</option><option value="3">3</option></select></div>
       <div id="names"></div>
-      <p class="muted" style="font-size:12px;margin:2px 0 0">Talent jest ukryty: gracz pozna go dopiero, gdy się obudzi przy zagadce. Mechanizm sejfu widzi Logik.</p>
+      <p class="muted" style="font-size:12px;margin:2px 0 0">Talent jest ukryty: gracz pozna go dopiero, gdy się obudzi przy zagadce. Mechanizm sejfu widzi Logik. Przy 3 graczach czwarty talent dostaje losowo jedna z osób.</p>
+      <p style="font-size:13px;margin:4px 0 0;color:var(--brass)" id="extra"></p>
       <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
       <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
       <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
@@ -74,28 +76,37 @@ const link = location.href.replace(/panel\.html.*$/, '') + (GAME_ID !== 'rebirth
 $('plink').textContent = link; $('plink').href = link; $('plink').target = '_blank';
 ROLE_KEYS.forEach(k => {
   $('h-to').insertAdjacentHTML('beforeend', '<option value="' + k + '"></option>');
-  $('names').insertAdjacentHTML('beforeend', '<div class="row" style="margin-bottom:6px"><span class="dot" style="background:' + ROLES[k].color + '"></span>'
+  $('names').insertAdjacentHTML('beforeend', '<div class="row" style="margin-bottom:6px" id="row-' + k + '"><span class="dot" style="background:' + ROLES[k].color + '"></span>'
     + '<input id="nm-' + k + '" placeholder="Gracz ' + ROLES[k].n + '" maxlength="20">'
     + '<select id="tl-' + k + '" style="max-width:190px">' + TALENT_KEYS.map(t => '<option value="' + t + '">' + TALENTS[t].name + '</option>').join('') + '</select></div>');
 });
-const setupInputs = [...document.querySelectorAll('#names input, #names select'), $('code')];
+const setupInputs = [...document.querySelectorAll('#names input, #names select'), $('code'), $('count')];
+const showRows = () => ROLE_KEYS.forEach((k, i) => { $('row-' + k).style.display = i < +$('count').value ? '' : 'none'; });
+$('count').addEventListener('input', showRows);
 setupInputs.forEach(i => i.addEventListener('input', () => { $('setup-err').textContent = ''; $('setup-ok').textContent = ''; }));
 $('code-rnd').onclick = () => { $('code').value = SAFE.newCode(); $('setup-err').textContent = ''; };
 $('setup-save').onclick = () => {
   const code = $('code').value.trim();
   if (!/^[0-9]{6}$/.test(code)) { $('setup-err').textContent = 'Kod musi mieć dokładnie 6 cyfr.'; $('code').focus(); return; }
   if (!SAFE.validCode(code)) { $('setup-err').textContent = 'Cyfry w kodzie nie mogą się powtarzać (na wieży jest jedna tabliczka na cyfrę).'; $('code').focus(); return; }
-  const talents = {}; ROLE_KEYS.forEach(k => { talents[k] = $('tl-' + k).value; });
-  if (!validTalents(talents)) { $('setup-err').textContent = 'Każdy z 4 talentów trzeba dać dokładnie jednej osobie.'; return; }
+  const count = +$('count').value, act = ROLE_KEYS.slice(0, count);
+  const main = {}; act.forEach(k => { main[k] = $('tl-' + k).value; });
+  if (new Set(Object.values(main)).size !== count) { $('setup-err').textContent = 'Każdy gracz musi mieć inny talent.'; return; }
+  // talent(y) bez właściciela (przy 3 graczach jeden) losowo do jednej z osób; przy ponownym zapisie zostaje poprzedni los, jeśli dalej pasuje
+  const owner = {}; act.forEach(k => { owner[main[k]] = k; });
+  const prevO = S.meta && S.meta.talentOwner;
+  TALENT_KEYS.filter(t => !owner[t]).forEach(t => { owner[t] = prevO && act.includes(prevO[t]) && main[prevO[t]] !== t ? prevO[t] : act[Math.floor(Math.random() * act.length)]; });
   const names = {}; ROLE_KEYS.forEach(k => { names[k] = $('nm-' + k).value.trim(); });
-  Store.update('meta', { names, talents, viewer: ROLE_KEYS.find(k => talents[k] === 'logik') });
+  Store.update('meta', { names, count, talentMain: main, talentOwner: owner, talents: null, viewer: owner.logik });
   Store.set('safe/code', code);
-  logEvent('Panel', 'Ustawienia: ' + ROLE_KEYS.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; talenty: ' + ROLE_KEYS.map(k => (names[k] || 'Gracz ' + ROLES[k].n) + ' = ' + TALENTS[talents[k]].name).join(', '));
+  logEvent('Panel', 'Ustawienia (' + count + ' graczy): ' + act.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; talenty: ' + TALENT_KEYS.map(t => TALENTS[t].name + ' = ' + (names[owner[t]] || 'Gracz ' + ROLES[owner[t]].n) + (main[owner[t]] === t ? '' : ' (losowo)')).join(', '));
   $('setup-err').textContent = ''; $('setup-ok').textContent = 'Zapisane.';
 };
 function loadSetup() {
   ROLE_KEYS.forEach(k => { $('nm-' + k).value = ((S.meta && S.meta.names && S.meta.names[k]) || ''); });
-  const tl = talentsOf(S.meta); ROLE_KEYS.forEach(k => { $('tl-' + k).value = tl[k]; });
+  $('count').value = String(playerCount(S.meta)); showRows();
+  const mainSaved = (S.meta && S.meta.talentMain) || {};
+  activeRoles(S.meta).forEach(k => { $('tl-' + k).value = mainSaved[k] || talentOf(k, S.meta); });
   $('code').value = (S.safe && S.safe.code) || '';
   if (S.safe && S.safe.code && !SAFE.validCode(S.safe.code)) $('setup-err').textContent = 'Zapisany kod ma powtórzone cyfry. Wylosuj nowy i zapisz.';
 }
@@ -103,13 +114,15 @@ const mech = Mechanism($('mech'));
 
 function render() {
   const pl = S.players || {}, meta = S.meta || {};
-  $('players').innerHTML = ROLE_KEYS.map(k => {
+  const extraT = playerCount(meta) === 3 && meta.talentMain ? TALENT_KEYS.filter(t => meta.talentMain[whoHas(t, meta)] !== t) : [];
+  $('extra').textContent = extraT.map(t => 'Czwarty talent (losowo): ' + TALENTS[t].name + ' → ' + N(whoHas(t, meta))).join('; ');
+  $('players').innerHTML = activeRoles(meta).map(k => {
     const p = pl[k], on = isOnline(p);
-    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + ' <span class="muted">· ' + TALENTS[talentOf(k, meta)].name + '</span>' + (talentKnown(S, k) ? ' <span class="chip solved"' + (awakenedAt(k, meta) ? ' title="talent obudzony ' + fmtTime(awakenedAt(k, meta)) + '"' : '') + '>obudzony</span>' : '') + '</td>'
+    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + ' <span class="muted">· ' + esc(talentNames(k, meta)) + '</span>' + (talentKnown(S, k) ? ' <span class="chip solved"' + (awakenedAt(k, meta) ? ' title="talent obudzony ' + fmtTime(awakenedAt(k, meta)) + '"' : '') + '>obudzony</span>' : '') + '</td>'
       + '<td><span class="chip ' + (on ? 'solved' : '') + '">' + (on ? 'online' : 'offline') + '</span></td>'
       + '<td class="muted" style="text-align:right">' + (p ? ago(p.seen) : 'jeszcze nie był') + '</td></tr>';
   }).join('');
-  $('lobby').textContent = meta.allJoined ? 'Wszyscy zalogowani o ' + fmtTime(meta.allJoined) + ' — koła zazębione.' : 'Logowanie: czekamy, aż wszyscy czterej się zapiszą.';
+  $('lobby').textContent = meta.allJoined ? 'Wszyscy zalogowani o ' + fmtTime(meta.allJoined) + ' — koła zazębione.' : 'Logowanie: czekamy, aż zapisze się ' + playerCount(meta) + ' graczy.';
 
   const b = S.box || {}, bon = b.seen && Date.now() - b.seen < 60000;
   $('box').innerHTML = '<tr><td>Połączenie</td><td style="text-align:right"><span class="chip ' + (bon ? 'solved' : '') + '">' + (bon ? 'online' : 'offline') + '</span></td></tr>'
@@ -175,7 +188,7 @@ $('r-lobby').onclick = () => { Store.remove('meta/allJoined'); logEvent('Panel',
 $('r-all').onclick = () => {
   if (!confirm('Skasować stan gry: obecność graczy, etapy, sejf, dziennik? (imiona i kod zostają)')) return;
   const m = S.meta || {};
-  Store.set('', { meta: { names: m.names || {}, talents: talentsOf(m), viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() } });
+  Store.set('', { meta: { names: m.names || {}, count: playerCount(m), talentMain: m.talentMain || null, talentOwner: talentOwners(m), viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() } });
 };
 $('logout').onclick = logout;
 

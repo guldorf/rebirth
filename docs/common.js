@@ -18,7 +18,7 @@ const FIREBASE_CONFIG = (new URLSearchParams(location.search)).get('demo') === '
 // Jedna baza może trzymać kilka rozgrywek: ?g=nazwa w adresie (domyślnie "rebirth").
 const GAME_ID = ((new URLSearchParams(location.search)).get('g') || 'rebirth').replace(/[^a-z0-9_-]/gi, '') || 'rebirth';
 
-// Gracze: 4 miejsca. Imiona i talenty wpisuje mistrz gry w panelu (meta/names, meta/talents); mechanizm sejfu widzi Logik.
+// Gracze: 3 lub 4 miejsca. Imiona, liczbę graczy i talenty wpisuje mistrz gry w panelu; mechanizm sejfu widzi Logik.
 const ROLES = {
   g1: { n: 1, color: '#5b8fd6' },
   g2: { n: 2, color: '#d2544f' },
@@ -27,8 +27,13 @@ const ROLES = {
 };
 const ROLE_KEYS = ['g1', 'g2', 'g3', 'g4'];
 const pname = (k, meta) => ((meta && meta.names && meta.names[k]) || '').trim() || ('Gracz ' + ROLES[k].n);
-// Ukryte talenty: przydziela mistrz gry w panelu (meta/talents = { g1: 'logik', ... }), każdy talent ma dokładnie jedną osobę.
-// Gracz poznaje swój talent dopiero, gdy ten „się obudzi” przy zagadce (meta/awakened/{rola}/{talent} = czas).
+// Liczba graczy: 3 albo 4 (meta/count, ustawia mistrz gry). Przy 3 grają Gracz 1–3.
+const playerCount = meta => (meta && +meta.count === 3 ? 3 : 4);
+const activeRoles = meta => ROLE_KEYS.slice(0, playerCount(meta));
+// Ukryte talenty. Mistrz gry daje każdemu graczowi jeden talent (meta/talentMain = { g1: 'logik', ... }).
+// Przy 3 graczach czwarty talent dostaje losowo jedna z osób, więc ktoś ma dwa talenty.
+// Pełny przydział: meta/talentOwner = { talent: rola }.
+// Gracz poznaje talent, gdy ten „się obudzi” przy zagadce (meta/awakened/{rola}/{talent} = czas).
 const TALENTS = {
   logik:       { name: 'Logik',                desc: 'widzi mechanizm sejfu i kieruje resztą' },
   odtworca:    { name: 'Odtwórca przeszłości', desc: 'odbudowuje spalony list' },
@@ -36,23 +41,35 @@ const TALENTS = {
   astronom:    { name: 'Astronom',             desc: 'odczytuje znaki na tabliczkach wieży' },
 };
 const TALENT_KEYS = Object.keys(TALENTS);
-const validTalents = t => !!t && TALENT_KEYS.every(x => ROLE_KEYS.filter(k => t[k] === x).length === 1);
-function talentsOf(meta) {
-  if (meta && validTalents(meta.talents)) return meta.talents;
+// poprawny przydział: każdy talent ma grającą osobę i każdy grający ma co najmniej jeden talent
+const validOwners = (o, meta) => { const act = activeRoles(meta); return !!o && TALENT_KEYS.every(t => act.includes(o[t])) && act.every(k => TALENT_KEYS.some(t => o[t] === k)); };
+function talentOwners(meta) {
+  if (meta && validOwners(meta.talentOwner, meta)) return meta.talentOwner;
+  const old = meta && meta.talents;                         // starszy zapis: rola -> talent (4 graczy)
+  if (old) { const o = {}; ROLE_KEYS.forEach(k => { if (TALENTS[old[k]]) o[old[k]] = k; }); if (validOwners(o, meta)) return o; }
   // brak przydziału: Logik = dawny meta.viewer (albo Gracz 3), reszta po kolei
-  const v = meta && ROLES[meta.viewer] ? meta.viewer : 'g3', t = { [v]: 'logik' };
-  ROLE_KEYS.filter(k => k !== v).forEach((k, i) => { t[k] = TALENT_KEYS[i + 1]; });
-  return t;
+  const act = activeRoles(meta), v = meta && act.includes(meta.viewer) ? meta.viewer : act[2];
+  const rest = act.filter(k => k !== v), o = { logik: v };
+  TALENT_KEYS.slice(1).forEach((t, i) => { o[t] = rest[i % rest.length]; });
+  return o;
 }
-const talentOf = (k, meta) => talentsOf(meta)[k];
-const whoHas = (talent, meta) => ROLE_KEYS.find(k => talentsOf(meta)[k] === talent);
+const whoHas = (talent, meta) => talentOwners(meta)[talent];
+const talentsOfRole = (k, meta) => TALENT_KEYS.filter(t => whoHas(t, meta) === k);
+const hasTalent = (k, talent, meta) => whoHas(talent, meta) === k;
+const talentOf = (k, meta) => talentsOfRole(k, meta)[0];
 const viewerOf = meta => whoHas('logik', meta);
-// kiedy talent gracza się obudził (0 = jeszcze nie); liczy się tylko obecny talent tej osoby
-const awakenedAt = (k, meta) => { const a = meta && meta.awakened && meta.awakened[k]; return (a && typeof a === 'object' && a[talentOf(k, meta)]) || 0; };
-// pozostałe trzy osoby dostają po 2 tarcze: pierwsza do ogniwa I, druga do ogniwa II
+const talentNames = (k, meta) => talentsOfRole(k, meta).map(t => TALENTS[t].name).join(' + ');
+// kiedy talent się obudził (0 = jeszcze nie); bez talentu = najwcześniejszy z talentów tej osoby
+function awakenedAt(k, meta, talent) {
+  const a = meta && meta.awakened && meta.awakened[k];
+  if (!a || typeof a !== 'object') return 0;
+  const ts = (talent ? [talent] : talentsOfRole(k, meta)).filter(t => hasTalent(k, t, meta) && a[t]);
+  return ts.length ? Math.min(...ts.map(t => a[t])) : 0;
+}
+// tarcze sejfu: dzielą się po równo między osoby bez mechanizmu (przy 4 graczach po 2, przy 3 po 3)
 function dialOwners(meta) {
-  const o = ROLE_KEYS.filter(k => k !== viewerOf(meta));
-  return [o[0], o[1], o[2], o[0], o[1], o[2]];
+  const o = activeRoles(meta).filter(k => k !== viewerOf(meta));
+  return [0, 1, 2, 3, 4, 5].map(i => o[i % o.length]);
 }
 const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).filter(i => i >= 0);
 
@@ -94,8 +111,9 @@ function stepStatus(st, key) {
 }
 const stepOpen = (st, key) => stepStatus(st, key) !== 'locked';
 const currentStep = st => STEPS.find((s, i) => !stepSolved(st, i)) || null;   // null = cała gra przeszła
-// talent gracza jest odkryty: obudził się sam (AR, sejf) albo jego krok przebudzenia został zaliczony (np. przez panel)
-const talentKnown = (st, k) => !!awakenedAt(k, st && st.meta) || STEPS.some((s, i) => s.awake && s.who === talentOf(k, st && st.meta) && stepSolved(st, i));
+// talent jest odkryty: obudził się sam (AR, sejf) albo jego krok przebudzenia został zaliczony (np. przez panel)
+const knownTalents = (st, k) => talentsOfRole(k, st && st.meta).filter(t => awakenedAt(k, st && st.meta, t) || STEPS.some((s, i) => s.awake && s.who === t && stepSolved(st, i)));
+const talentKnown = (st, k, talent) => talent ? knownTalents(st, k).includes(talent) : knownTalents(st, k).length > 0;
 
 /* ---------- Synchronizacja stanu ---------- */
 const Store = (() => {

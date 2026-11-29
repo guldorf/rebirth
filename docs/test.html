@@ -30,6 +30,7 @@
   <div class="cheats">
     <div class="card"><h2>LOGOWANIE</h2>
       <button class="small" id="c-join">Zaloguj wszystkich (telefon N = gracz N)</button>
+      <div class="muted" style="font-size:12px;margin:2px 0 6px">Liczbę graczy (3 lub 4) ustawiasz w panelu mistrza gry. Przy 3 telefon 4 jest pusty.</div>
       <button class="small" id="c-join1">Zaloguj kolejną osobę</button>
       <button class="small" id="c-out">Wyloguj wszystkich</button>
     </div>
@@ -77,9 +78,9 @@ const frameOf = role => { for (let n = 1; n <= 4; n++) { const f = frame(n); if 
 function reloadPhones() { for (let n = 1; n <= 4; n++) $('f' + n).src = src(n); }
 
 $('snd').onchange = () => { localStorage.setItem('rebirth-test-snd', $('snd').checked ? '1' : '0'); reloadPhones(); };
-$('c-join').onclick = () => { for (let n = 1; n <= 4; n++) { const f = frame(n); if (f && !f.role) f.join(ORDER[n - 1]); } };
+$('c-join').onclick = () => { for (let n = 1; n <= playerCount(S.meta); n++) { const f = frame(n); if (f && !f.role) f.join(ORDER[n - 1]); } };
 $('c-join1').onclick = () => {
-  for (let n = 1; n <= 4; n++) { const f = frame(n); if (f && !f.role) { const free = ORDER.filter(r => !frameOf(r)); f.join(ORDER.includes(ORDER[n - 1]) && !frameOf(ORDER[n - 1]) ? ORDER[n - 1] : free[0]); return; } }
+  for (let n = 1; n <= playerCount(S.meta); n++) { const f = frame(n); if (f && !f.role) { const free = activeRoles(S.meta).filter(r => !frameOf(r)); f.join(ORDER.includes(ORDER[n - 1]) && !frameOf(ORDER[n - 1]) ? ORDER[n - 1] : free[0]); return; } }
 };
 $('c-out').onclick = () => {
   for (let n = 1; n <= 4; n++) sessionStorage.removeItem('rebirth-role-' + GAME_ID + '-slot' + n);

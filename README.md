@@ -18,7 +18,8 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 |---|---|---|
 | `players/{osoba}` `{online, seen}` | telefony | obecność |
 | `meta/startedAt`, `meta/allJoined` | telefony | start gry, wszyscy zalogowani |
-| `meta/names`, `meta/talents` | panel | imiona i ukryte talenty (logik, odtworca, konstruktor, astronom); mechanizm sejfu widzi Logik |
+| `meta/names`, `meta/count` | panel | imiona, liczba graczy (3 lub 4; przy 3 grają Gracz 1–3) |
+| `meta/talentMain`, `meta/talentOwner` | panel | talent wybrany dla gracza; pełny przydział talent → gracz (przy 3 graczach czwarty talent losowo); mechanizm sejfu widzi Logik |
 | `meta/awakened/{rola}/{talent}` | telefony | kiedy talent gracza się obudził |
 | `safe/off[6]`, `safe/dials/{0..5}` | telefony | ustawienie startowe kół i pozycje tarcz |
 | `puzzles/{krok}` `{status, t}` | pudełko / telefony / panel | `solved`; 16 kroków (`STEPS` w common.js), krok odblokowuje się po poprzednim; kroki 1–3 zalicza zalogowanie |
