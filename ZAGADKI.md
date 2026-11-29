@@ -47,8 +47,15 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 **Gra na 3 osoby** (minimum): mistrz gry wybiera w panelu 3 graczy i daje każdemu talent; czwarty talent dostaje losowo jedna z tych osób (ma wtedy dwa talenty). Tarcze sejfu dzielą się po 3 na dwie osoby bez mechanizmu.
 
 ## Schowek z kołami
+- **Odskakująca ścianka** zasłania trzpienie do kroku 9 (ESP zwalnia zatrzask) — gracze nie wiedzą wcześniej, gdzie pójdą koła; znalezione odkładają na półkę na blacie.
+- **Koło 1 jest na stałe** za ścianką na wałku silnika (to ono napędza resztę). Gracze szukają 5 kół: 2–6.
 - Na ściance 6 pustych trzpieni i zarysy średnic, za ścianką czujniki Halla. Dokładnie 6 kół, bez fałszywych.
 - Koła mają różne wewnętrzne ożebrowania. 5 s po nałożeniu ostatniego koła silnik je obraca; krzywka na kole 6 zwalnia panel → skrytka.
+
+## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
+- **Zegar na wieży** (szeroki bok): prawdziwe wskazówki z czujnikami; w kroku 7 prawdziwą godzinę ustawia się na zegarze wieży (telefony dają zegary i podpowiedzi).
+- **Korba nakręcająca maszynę**: przekładnia (krok 10) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
+- **Kryptex**: obrotowy środkowy segment wieży (5 pozycji); gdy stanie dobrze, symbole z segmentów nad i pod łączą się w jeden znak i blokada puszcza.
 
 ## Pierścień 5 planet (Astronom)
 - Na pięciokątnym szczycie wieży 5 obrotowych pierścieni: Merkury, Wenus, Mars, Jowisz, Saturn; na obrzeżu 12 znaków zodiaku.
