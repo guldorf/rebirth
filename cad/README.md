@@ -28,3 +28,25 @@ openscad -o stl/test_zawiasu_60x40.stl -D L=60 -D W=40 -D N=4 scianka.scad
 ## Złożenie — `zlozenie.scad`
 `MODE = "zamkniete" | "mata" | "kolizja"`. Tryb `kolizja` liczy część wspólną dwóch sąsiednich ścianek
 w pozycji zamkniętej — pusty wynik („top level object is empty”) znaczy, że nic się nie zderza.
+
+## Koła zębate do schowka — `kola.scad` (krok 9)
+- 6 kół, zęby ewolwentowe, **moduł 2**, kąt przyporu 20°, grubość 6 mm. Zęby: 24, 36, 20, 40, 28, 32.
+- Odległość osi sąsiednich trzpieni = suma promieni podziałowych (z = 2r/m) — rozstaw w `TRZPIENIE` (mm na ukośnej ściance schowka).
+- Każde koło ma inne ożebrowanie: 3 szprychy, 4 szprychy, 5 łukowych, 6 cienkich, 5 otworów, 3 okna.
+- **Otwór D** (trzpień Ø 5 mm ze ścięciem 0,5 mm, jak wałek silnika): koło wchodzi tylko w jednej pozycji, a znaczek ▲ na piaście pokazuje ścięcie.
+- Od spodu gniazdo na **magnes 4×2 mm** 6,2 mm od osi, po stronie ścięcia — przy trzpieniu w pozycji startowej leży nad czujnikiem Halla.
+- Koło 6 ma bolec-krzywkę (Ø 6, 7 mm), który zwalnia zatrzask skrytki.
+- Trzpienie obracają się w ściance (np. łożyska 5×10×4 albo tulejki); trzpień 1 napędza silnik N20. Trzpienie powinny mieć lekki zatrzask w pozycji startowej.
+- Druk: na płasko, PLA/PETG, 0,2 mm, bez podpór.
+
+```
+openscad -o stl/kolo_1.stl -D NR=1 kola.scad      # ... NR=6
+openscad -o podglad/kola_uklad.png -D NR=0 kola.scad
+```
+
+## Totemy (krok 12) — modeluje autor, tu tylko wymiary stopy
+- **Stopa: Ø 44 mm** (okrągła), wysokość 7 mm, spód płaski. Totem może być węższy, ale stopa zostaje Ø 44, żeby stabilnie stał i trafiał w pole.
+- **Gniazdo na magnes od spodu, dokładnie na środku: Ø 10,3 mm, głębokość 3,2 mm** (magnes 10×3 mm, wklejony na równo ze spodem).
+- Płomień: magnes biegunem **N** w dół. Sowa: biegunem **S** w dół. Czujnik Halla pod polem rozpoznaje totem po biegunie.
+- Pola na blacie (Słońce, Księżyc): płytkie wgłębienie **Ø 46 mm, 1 mm** — totem sam „wskakuje” na środek, nad czujnik.
+- Wysokość totemu dowolna (proponowane ok. 90–100 mm); środek ciężkości nisko, żeby się nie przewracał.
