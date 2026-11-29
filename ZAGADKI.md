@@ -10,9 +10,29 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
 
 ## Kolejność początku
 1. **Pierścienie** z przodu: gdzieś odręcznie narysowane koło z 2 cyframi, trzecia zdarta → gracze sprawdzają 10 możliwości jednego pierścienia.
-2. Otwarcie pudełka → **nazwa sieci maszyny na spodzie tylnego sześciokąta**.
+2. Otwarcie pudełka i podniesienie wieży → **nazwa sieci maszyny na wewnętrznej stronie tylnego sześciokąta**, w trójkącie obok podstawy wieży: widać ją dopiero, gdy wieża stoi.
 3. Logowanie 4 telefonów (4 koła zębate) → dopiero potem AR.
 4. **Spalony list** (AR, cząsteczki odbudowują spaloną część) — treść listu: do ustalenia przez autora, nie podaje sieci i nie odsyła do kół.
+
+## Kolejność gry (zatwierdzona)
+| Akt | # | Zagadka | Kto | Co daje |
+|---|---|---|---|---|
+| I Przebudzenie | 1 | Pierścienie (koło z 2 cyframi, trzecią wypróbować) | wszyscy | otwarcie pudełka |
+| | 2 | Rozłożenie blatu, podniesienie wieży | wszyscy | światło wieży; spalony list, koła 1–2; nazwa sieci |
+| | 3 | Logowanie (4 koła zębate) | wszyscy | maszyna zna graczy |
+| II Echo przeszłości | 4 | Spalony list (AR) | Odtwórca budzi się | treść listu (do ustalenia) |
+| | 5 | Most w czasie | wszyscy | szufladka: koło 3 |
+| | 6 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 |
+| | 7 | Zegary, które kłamią | wszyscy | koło 5 |
+| | 8 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
+| III Serce maszyny | 9 | Koła w schowku (AR) | Konstruktor budzi się | skrytka: fragment 2 |
+| | 10 | Przekładnia | wszyscy | kalibracja, widok symboli dla Astronoma |
+| | 11 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 |
+| IV Niebo i światło | 12 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z mosiężnymi mostkami |
+| | 13 | Pierścień 5 planet | Astronom | fragment 4 |
+| | 14 | Naprawa obwodu | Konstruktor | zasilenie styków rdzenia |
+| | 15 | Ułożenie 4 fragmentów | Logik | fragmenty świecą |
+| | 16 | Finał | wszyscy | wiadomość z 2059 podpisana imionami graczy |
 
 ## Ukryte talenty (przydziela mistrz gry w panelu)
 | Talent | Zagadka 1 | Zagadka 2 |
@@ -30,7 +50,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 
 ## Pierścień 5 planet (Astronom)
 - Na pięciokątnym szczycie wieży 5 obrotowych pierścieni: Merkury, Wenus, Mars, Jowisz, Saturn; na obrzeżu 12 znaków zodiaku.
-- Astronom widzi na telefonie niebo z dnia uruchomienia maszyny. Gdy planety stoją dobrze, wycięcia pod pierścieniami są w jednej linii i blokada puszcza. Co odblokowuje — do ustalenia.
+- Astronom widzi na telefonie niebo z dnia uruchomienia maszyny. Gdy planety stoją dobrze, wycięcia pod pierścieniami są w jednej linii i blokada puszcza → fragment 4.
 
 ## Zagadki logiczne (wspólne)
 - **Zegary, które kłamią** — 3 zegary spieszą się o różne wartości; wyliczyć prawdziwą godzinę.
@@ -59,4 +79,4 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
 ## Otwarte
-Treść listu; co odblokowuje pierścień planet; finał (4 fragmenty); kolejność całej gry po logowaniu.
+Treść listu; szczegóły finału.
