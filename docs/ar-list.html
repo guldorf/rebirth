@@ -48,7 +48,7 @@
 import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
 
-const V = '2';
+const V = '3';
 const $ = id => document.getElementById(id);
 const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
 
@@ -57,46 +57,44 @@ const full = new Image(); full.src = 'ar/list-pelny.png?v=' + V; await full.deco
 const W = info.w, H = info.h, KW = info.kw;
 
 // Płótno = cyfrowa kopia CAŁEGO listu (razem ze spaloną częścią), nakładana na kartkę.
-// Dzięki temu tekst jest ostry niezależnie od jakości obrazu z aparatu.
+// Odbudowują ją drobne cząsteczki: każda przylatuje na swoje miejsce i „odsłania” kawałek listu.
+// Kopia jest ostra niezależnie od jakości obrazu z aparatu.
 const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
 const ctx = cv.getContext('2d');
-
-// wersje „pikselowe” listu: każde przejście skanera wyostrza obraz
-function pixelated(size) {
-  const sw = Math.ceil(W / size), sh = Math.ceil(H / size);
-  const small = document.createElement('canvas'); small.width = sw; small.height = sh;
-  small.getContext('2d').drawImage(full, 0, 0, sw, sh);
-  const big = document.createElement('canvas'); big.width = W; big.height = H;
-  const b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(small, 0, 0, W, H);
-  return big;
+const mk = document.createElement('canvas'); mk.width = W; mk.height = H;   // maska: gdzie list już odbudowany
+const mctx = mk.getContext('2d');
+const STEP = 9, R = 15;
+const sprite = document.createElement('canvas'); sprite.width = sprite.height = 2 * R;
+{ const g = sprite.getContext('2d'), gr = g.createRadialGradient(R, R, 0, R, R, R);
+  gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.8)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 2 * R, 2 * R); }
+const P = [];
+for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP) {
+  const tx = x + (Math.random() - .5) * STEP, ty = y + (Math.random() - .5) * STEP;
+  const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 280;
+  P.push({ tx, ty, sx: tx + Math.cos(a) * d, sy: ty + Math.sin(a) * d - 60,
+    delay: 0.15 + (tx / W) * 1.3 + Math.random() * 0.55, dur: 0.8 + Math.random() * 0.5,
+    curl: (Math.random() - .5) * 90, landed: false });
 }
-const LEVELS = [40, 16, 6].map(pixelated);
-const FOCUS_LEVELS = [4, 3, 2].map(pixelated);
-const PASS = 0.95, FOCUS = 0.6, TOTAL = LEVELS.length * PASS + FOCUS;
+const TOTAL = Math.max(...P.map(p => p.delay + p.dur)) + 0.1;
 let s = 0, done = false;
-
-function beam(y, down) {
-  const g = ctx.createLinearGradient(0, down ? y - 90 : y + 90, 0, y);
-  g.addColorStop(0, 'rgba(110,240,215,0)'); g.addColorStop(1, 'rgba(150,255,235,.55)');
-  ctx.fillStyle = g; ctx.fillRect(0, down ? y - 90 : y, W, 90);
-  ctx.fillStyle = 'rgba(225,255,250,.95)'; ctx.fillRect(0, y - 2, W, 4);
-}
+const ease = e => 1 - Math.pow(1 - e, 3);
 
 function draw(t) {
   ctx.clearRect(0, 0, W, H);
-  if (s < LEVELS.length * PASS) {            // przejścia skanera: w dół, w górę, w dół
-    const k = Math.floor(s / PASS), f = (s % PASS) / PASS, down = k % 2 === 0;
-    const y = down ? f * H : (1 - f) * H;
-    if (k > 0) ctx.drawImage(LEVELS[k - 1], 0, 0);
-    ctx.save(); ctx.beginPath(); down ? ctx.rect(0, 0, W, y) : ctx.rect(0, y, W, H - y); ctx.clip();
-    ctx.drawImage(LEVELS[k], 0, 0);
-    ctx.restore();
-    ctx.fillStyle = 'rgba(110,240,215,.10)'; ctx.fillRect(0, 0, W, H);
-    beam(y, down);
-  } else if (s < TOTAL) {                    // wyostrzenie: 4 → 3 → 2 → ostry, z błyskiem
-    const q = (s - LEVELS.length * PASS) / FOCUS, i = Math.floor(q * 4);
-    ctx.drawImage(i < 3 ? FOCUS_LEVELS[i] : full, 0, 0);
-    ctx.fillStyle = 'rgba(230,255,250,' + (0.35 * (1 - q)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
+  if (!done) {
+    for (const p of P) if (!p.landed && s >= p.delay + p.dur) { p.landed = true; mctx.drawImage(sprite, p.tx - R, p.ty - R); }
+    ctx.drawImage(full, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(mk, 0, 0); ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(255,165,55,1)'; ctx.beginPath();
+    for (const p of P) {
+      if (p.landed || s < p.delay) continue;
+      const e = ease((s - p.delay) / p.dur), sw = Math.sin(e * Math.PI) * p.curl;
+      const dx = p.tx - p.sx, dy = p.ty - p.sy, l = Math.hypot(dx, dy) || 1;
+      const x = p.sx + dx * e - dy / l * sw, y = p.sy + dy * e + dx / l * sw, r = 1.5 + 1.8 * (1 - e);
+      ctx.rect(x - r, y - r, 2 * r, 2 * r);
+    }
+    ctx.fill();
   } else {                                   // gotowe: ostry list, słowo-klucz pulsuje
     ctx.drawImage(full, 0, 0);
     const a = 0.25 + 0.2 * Math.sin(t * 3);
@@ -111,6 +109,7 @@ function step(dt) {
   s = Math.min(TOTAL, s + dt);
   if (s >= TOTAL) { done = true; hint(''); $('again').style.display = 'block'; }
 }
+function restart() { s = 0; done = false; P.forEach(p => p.landed = false); mctx.clearRect(0, 0, W, H); $('again').style.display = 'none'; }
 
 const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
 
@@ -126,7 +125,7 @@ $('go').onclick = async () => {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, H / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     mesh.position.z = 0.002; anchor.group.add(mesh);
     let visible = false;
-    anchor.onTargetFound = () => { visible = true; hint(done ? '' : 'Skanuję list…'); if (navigator.vibrate) navigator.vibrate(40); };
+    anchor.onTargetFound = () => { visible = true; hint(done ? '' : 'Maszyna odbudowuje list…'); if (navigator.vibrate) navigator.vibrate(40); };
     anchor.onTargetLost = () => { visible = false; hint('Szukam listu…'); };
     await mind.start();
     $('start').classList.add('hidden'); hint('Szukam listu…');
@@ -145,13 +144,13 @@ $('demo').onclick = e => { // ten sam efekt na wydruku listu, bez aparatu (do sp
   $('start').classList.add('hidden'); $('demoBox').classList.remove('hidden');
   cv.style.cssText = 'width:100%;height:100%'; $('demoCv').appendChild(cv);
   let last = performance.now(), t = 0;
-  const loop = now => { const dt = Math.min((now - last) / 1000, 0.1); last = now; t += dt; step(dt); draw(t); requestAnimationFrame(loop); };
+  const loop = now => { const dt = Math.min((now - last) / 1000, 0.1); last = now; t += dt; if (kl === null) step(dt); draw(t); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 };
-$('again').onclick = () => { s = 0; done = false; $('again').style.display = 'none'; };
-// podgląd do testów: ?klatka=1.5 rysuje stan efektu w danej sekundzie
+$('again').onclick = restart;
+// podgląd do testów: ?klatka=1.5 zatrzymuje efekt w danej sekundzie
 const kl = new URLSearchParams(location.search).get('klatka');
-if (kl !== null) { $('demo').click(); s = +kl; done = false; step(0); }
+if (kl !== null) { $('demo').click(); restart(); s = +kl; step(0); }
 </script>
 </body>
 </html>
