@@ -111,6 +111,10 @@ function stepStatus(st, key) {
   return i === 0 || stepSolved(st, i - 1) ? 'active' : 'locked';
 }
 const stepOpen = (st, key) => stepStatus(st, key) !== 'locked';
+// Rok wybuchu zarazy wydrukowany na dyplomie (ANT-36, Genewa 2041 = 5. rocznica). Fabuła: paczka trafiła 10 lat
+// przed zarazą, czyli do roku gry. Gdy gracie w innym roku, panel przypomina o nowym dyplomie.
+const DRUK = { rokZarazy: 2036 };
+const rokZarazyDlaGry = () => new Date().getFullYear() + 10;
 // godzina zegarowa z minut (0–719): 12-godzinna, np. 7:05
 const clockFmt = m => { m = ((m % 720) + 720) % 720; return (Math.floor(m / 60) || 12) + ':' + String(m % 60).padStart(2, '0'); };
 const currentStep = st => STEPS.find((s, i) => !stepSolved(st, i)) || null;   // null = cała gra przeszła

@@ -69,6 +69,7 @@
           <div id="names"></div>
           <p class="muted" style="font-size:12px;margin:2px 0 0">Talent jest ukryty: gracz pozna go dopiero, gdy się obudzi przy zagadce. Mechanizm sejfu widzi Logik. Przy 3 graczach czwarty talent dostaje losowo jedna z osób.</p>
           <p style="font-size:13px;margin:4px 0 0;color:var(--brass)" id="extra"></p>
+          <p style="font-size:13px;margin:6px 0 0;color:var(--danger)" id="rok-warn"></p>
           <div class="muted" style="font-size:13px;margin-top:8px">Fabuła (imiona pojawią się dopiero w ostatniej transmisji):</div>
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">naukowiec z przyszłości</label><select id="st-nauk" style="max-width:170px"></select><label class="muted" style="font-size:12px">odkrył(a) antidotum</label><select id="st-odkr" style="max-width:170px"></select></div>
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">na dyplomie (pełne imię i nazwisko)</label><input id="st-dypl" maxlength="40" placeholder="Imię Nazwisko" style="max-width:220px"></div>
@@ -224,6 +225,8 @@ function renderFlow() {
 function render() {
   const pl = S.players || {}, meta = S.meta || {};
   const extraT = playerCount(meta) === 3 && meta.talentMain ? TALENT_KEYS.filter(t => meta.talentMain[whoHas(t, meta)] !== t) : [];
+  const rz = rokZarazyDlaGry();
+  $('rok-warn').textContent = rz === DRUK.rokZarazy ? '' : 'Uwaga: gracie w ' + (rz - 10) + ' roku, więc zaraza wybuchnie w ' + rz + ', a wydrukowany dyplom jest na ' + DRUK.rokZarazy + '. Wygeneruj nowy dyplom (rekwizyty/generuj_dyplom.ps1 -RokZarazy ' + rz + '), wydrukuj go, skompiluj znacznik AR i zmień DRUK.rokZarazy w common.js.';
   $('extra').textContent = extraT.map(t => 'Czwarty talent (losowo): ' + TALENTS[t].name + ' → ' + N(whoHas(t, meta))).join('; ');
   $('players').innerHTML = activeRoles(meta).map(k => {
     const p = pl[k], on = isOnline(p);

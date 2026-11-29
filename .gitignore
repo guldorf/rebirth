@@ -2,3 +2,4 @@ firmware/**/config.h
 .claude/
 DO_ZROBIENIA.md
 rekwizyty/*.png
+lektor/surowe/

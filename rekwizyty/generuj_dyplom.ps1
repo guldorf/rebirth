@@ -6,7 +6,9 @@
 # Wynik w docs/ar: dyplom.png (do druku i znacznik AR, urwany zaraz za 'dr hab. O'),
 # dyplom-pelny.png (bez rozdarcia, do odbudowy w AR) i dyplom.json (rozdarcie + miejsce na resztę nazwiska).
 # Pelne imie i nazwisko NIE sa w plikach (repo publiczne) - AR dopisuje je z panelu (Fabula -> na dyplomie).
-param([string]$OutDir = (Join-Path $PSScriptRoot '../docs/ar'), [string]$Imie = 'O', [string]$Nazwisko = '')
+param([string]$OutDir = (Join-Path $PSScriptRoot '../docs/ar'), [string]$Imie = 'O', [string]$Nazwisko = '', [int]$RokZarazy = 2036)
+# RokZarazy = rok gry + 10 (fabula: paczka trafila 10 lat przed zaraza). Dyplom: 5. rocznica, antidotum ANT-rr.
+$RokDyplomu = $RokZarazy + 5; $Ant = 'ANT-' + ('{0:D2}' -f ($RokZarazy % 100))
 Add-Type -AssemblyName System.Drawing
 $PW = 1400; $PH = 990
 $rnd = New-Object System.Random 2041
@@ -56,7 +58,7 @@ $g.DrawString('RADA OCALENIA LUDZKOŚCI', (New-Font 'Georgia' 36 'Bold'), $brInk
 $g.DrawString('Genewa', (New-Font 'Georgia' 22 'Italic'), $brInk, (New-Object System.Drawing.RectangleF 0, 248, $PW, 30), $center)
 $g.DrawString('przyznaje', (New-Font 'Georgia' 26 'Italic'), $brInk, (New-Object System.Drawing.RectangleF 0, 300, $PW, 36), $center)
 $g.DrawString('ZŁOTY MEDAL OCALENIA', (New-Font 'Georgia' 52 'Bold'), (New-Brush 255 160 115 30), (New-Object System.Drawing.RectangleF 0, 340, $PW, 70), $center)
-$g.DrawString('za opracowanie antidotum ANT-36, które zatrzymało Wielką Zarazę', (New-Font 'Georgia' 26 'Italic'), $brInk, (New-Object System.Drawing.RectangleF 0, 430, $PW, 40), $center)
+$g.DrawString(('za opracowanie antidotum ' + $Ant + ', które zatrzymało Wielką Zarazę'), (New-Font 'Georgia' 26 'Italic'), $brInk, (New-Object System.Drawing.RectangleF 0, 430, $PW, 40), $center)
 
 # laureatka - nazwisko urwane
 $g.DrawString('Nagrodę otrzymuje:', (New-Font 'Georgia' 26 'Italic'), $brInk, 300, 548)
@@ -66,7 +68,7 @@ $g.DrawString($nameTxt, $fName, (New-Brush 255 40 28 15), 548, 534)
 $nameW = $g.MeasureString($nameTxt.TrimEnd(), $fName, (PF 0 0), [System.Drawing.StringFormat]::GenericTypographic).Width
 $tearX = 548 + $nameW + 30
 
-$g.DrawString('Genewa, 13 czerwca 2041', (New-Font 'Georgia' 24 'Italic'), $brInk, 140, 650)
+$g.DrawString(('Genewa, 13 czerwca ' + $RokDyplomu), (New-Font 'Georgia' 24 'Italic'), $brInk, 140, 650)
 $g.DrawString('w piątą rocznicę wybuchu Wielkiej Zarazy', (New-Font 'Georgia' 21 'Italic'), $brInk, 140, 686)
 
 # podpisy

@@ -6,68 +6,98 @@
  * Nic wprost — fabuła składa się po kawałku, a w finale wszystko się wyjaśnia.
  * Klucz = krok gry; transmisja czeka, gdy ten krok zostanie rozwiązany.
  * video: ścieżka do filmiku (np. 'filmy/logowanie.mp4') — gdy jest, gra film zamiast tekstu.
- * W tekstach {NAUKOWIEC} i {ODKRYWCA} = imiona z panelu (Fabuła); w repo nie ma prawdziwych imion.
+ * Ostatnie zdanie każdej transmisji zapowiada (nie wprost) następną zagadkę.
+ * audio: nagranie lektora (docs/audio/<krok>.wav) — gra razem z pisanym tekstem; gdy go brak, sam tekst.
+ * {NAUKOWIEC} = imię z panelu (Fabuła). Odkrywczyni antidotum NIE pada — gracze czytają ją na dyplomie w finale.
  */
 const TRANSMISJE = {
-  logowanie: { video: null, lines: [
+  logowanie: { video: null, audio: 'audio/logowanie.wav', lines: [
     '…sygnał… jeśli to odbieracie, RSC dotarł.',
     'Za wcześnie. Reaktor nie wytrzymał skoku — dziesięć lat za daleko.',
     'Dla mnie każdy dzień zaczyna się od nowa. Ten sam poranek, te same wiadomości.',
-    'Nie mogę wam wszystkiego powiedzieć. Musicie sami zrozumieć, co się stało. I dlaczego.' ] },
-  list: { video: null, lines: [
+    'Nie mogę wam wszystkiego powiedzieć. Musicie sami zrozumieć, co się stało. I dlaczego.',
+    'Najpierw list — wiem, że go znaleźliście.',
+    'Ogień oszczędził tylko część słów, ale jedno z was zobaczy więcej niż reszta.' ] },
+  list: { video: null, audio: 'audio/list.wav', lines: [
     'Pisałem ten list dziesiątki razy. Ogień zawsze zabiera tę samą część.',
     'Przeszłość nie oddaje wszystkiego od razu. Ale jedno z was potrafi ją przeczytać.',
-    'Wiedziałem, że tak będzie.' ] },
-  most: { video: null, lines: [
+    'Wiedziałem, że tak będzie.',
+    'Zanim pójdziecie dalej, musicie przejść na drugą stronę.',
+    'Czworo podróżników, jedna latarnia i portal, który nie będzie czekał.' ] },
+  most: { video: null, audio: 'audio/most.wav', lines: [
     'Most między czasami nie jest drogą. To struna.',
     'Można ją nastroić — albo zerwać.',
-    'Właśnie postawiliście na niej pierwszy krok.' ] },
-  sejf: { video: null, lines: [
+    'Właśnie postawiliście na niej pierwszy krok.',
+    'Teraz sejf. Tarcze macie wy, ale mechanizm widzi tylko jedno z was.',
+    'Słuchajcie go uważnie — on wie, co robi.' ] },
+  sejf: { video: null, audio: 'audio/sejf.wav', lines: [
     'Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.',
-    'Zapiszcie te cyfry. Wrócą do was.' ] },
-  zegary: { video: null, lines: [
+    'Zapiszcie te cyfry. Wrócą do was.',
+    'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
+    'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
+  zegary: { video: null, audio: 'audio/zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
-    'A potem wszystko od nowa.' ] },
-  zdjecie: { video: null, lines: [
+    'A potem wszystko od nowa.',
+    'W segmencie, który otworzyliście, leży zdjęcie.',
+    'Czas wyssał z niego kolory, ale nie pamięć.' ] },
+  zdjecie: { video: null, audio: 'audio/zdjecie.wav', lines: [
     'Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
-    'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.' ] },
-  kola: { video: null, lines: [
+    'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
+    'Wiecie już, gdzie szukać ostatniego koła.',
+    'Serce maszyny czeka, aż złożycie je z powrotem.' ] },
+  kola: { video: null, audio: 'audio/kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
-    'Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.' ] },
-  kryptex: { video: null, lines: [
+    'Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.',
+    'W skrytce zostawiłem strony z mojego dziennika.',
+    'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
+  kryptex: { video: null, audio: 'audio/kryptex.wav', lines: [
     'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
-    'Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.' ] },
-  przekladnia: { video: null, lines: [
+    'Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.',
+    'Korba, którą znaleźliście, nakręci maszynę.',
+    'Ale tylko tyle razy, ile wyliczą koła — ani obrotu więcej, ani mniej.' ] },
+  przekladnia: { video: null, audio: 'audio/przekladnia.wav', lines: [
     'Maszyna nakręcona. Teraz trzeba ją dostroić: czas, dzień i noc, niebo.',
-    'Jeden fałszywy ton i paczka znów zbłądzi.' ] },
-  tabliczki: { video: null, lines: [
+    'Jeden fałszywy ton i paczka znów zbłądzi.',
+    'Na wieży są znaki, których nikt z was nie zna.',
+    'Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.' ] },
+  tabliczki: { video: null, audio: 'audio/tabliczki.wav', lines: [
     'W tamtych latach nikt nie patrzył w gwiazdy.',
     'Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.',
-    'Dziewięciu na dziesięciu.' ] },
-  totemy: { video: null, lines: [
+    'Dziewięciu na dziesięciu.',
+    'Teraz dzień i noc. Płomień i sowa czekają, aż wieża pokaże właściwą chwilę.',
+    'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
+  totemy: { video: null, audio: 'audio/totemy.wav', lines: [
     'Dzień i noc są dla mostu jak dwa brzegi rzeki.',
-    'Musieliście stanąć na obu naraz. Udało się.' ] },
-  planety: { video: null, lines: [
+    'Musieliście stanąć na obu naraz. Udało się.',
+    'Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.',
+    'Ktoś z was wie, jak wtedy wyglądało niebo.' ] },
+  planety: { video: null, audio: 'audio/planety.wav', lines: [
     'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
-    'Ale nie musi być za późno.' ] },
-  obwod: { video: null, lines: [
+    'Ale nie musi być za późno.',
+    'Reaktor potrzebuje prądu, a obwód jest przerwany.',
+    'Ktoś z was umie budować — mosiężne mostki wiedzą, którędy płynie energia.' ] },
+  obwod: { video: null, audio: 'audio/obwod.wav', lines: [
     'Prąd płynie. Reaktor łukowy się budzi.',
-    'Został już tylko rdzeń. Cztery fragmenty. Tak jak was.' ] },
-  fragmenty: { video: null, final: true, lines: [
+    'Został już tylko rdzeń. Cztery fragmenty. Tak jak was.',
+    'Ułóżcie je tak, jak każe logika, nie serce.',
+    'Każdy fragment ma swoje miejsce i tylko jedno.' ] },
+  fragmenty: { video: null, audio: null, final: true, lines: [
     'Struny czasu drgają równo. Pierwszy raz od lat jutro będzie inne niż dziś.',
     'Nazywam się {NAUKOWIEC}. Tak — to ja. Kiedyś usiądę przy tym samym stole co wy, tylko po drugiej stronie czasu.',
     'Za dziesięć lat wybuchnie zaraza. Zginie dziewięciu na dziesięciu… chyba że antidotum będzie gotowe wcześniej.',
-    'Nie ja je wymyśliłem. Stworzyła je moja siostra — {ODKRYWCA}. Ja zbudowałem tylko maszynę, żeby zdążyć.',
+    'Nie ja je wymyśliłem. Ja zbudowałem tylko maszynę, żeby zdążyć.',
+    'Kto je stworzył? Przeczytajcie sami — na dyplomie, który dostaliście. Ktoś z was zobaczy to, czego ogień nie oszczędził.',
     'Musiałem wszystko ukryć, żeby fiolka nie przepadła. Wiedziałem, że sobie poradzicie.',
-    'Otwórzcie rdzeń. Od dziś jesteście strażnikami antidotum.' ] },
+    'Gdy już będziecie wiedzieć, otwórzcie rdzeń. Od dziś jesteście strażnikami antidotum.' ] },
 };
 
 /* ---------- ekran transmisji ---------- */
 const Trans = (() => {
   const KEYS = Object.keys(TRANSMISJE);
-  let el = null, timer = null, mode = null, cur = null, lastSt = {};   // mode: null | 'invite' | 'play' | 'list'
+  let el = null, timer = null, mode = null, cur = null, lastSt = {}, snd = null;
+  const stopSnd = () => { if (snd) { snd.pause(); snd = null; } };   // mode: null | 'invite' | 'play' | 'list'
 
   const names = (t, st) => {
     const story = (st.meta && st.meta.story) || {};
@@ -100,14 +130,15 @@ const Trans = (() => {
   }
   function openView(html) {
     if (!el) build();
-    clearInterval(timer);
+    clearTimeout(timer);
     const v = el.querySelector('video'); if (v) v.pause();
     el.querySelector('#tr-body').innerHTML = html;
     el.style.display = 'flex';
   }
   function close() {
+    stopSnd();
     if (mode === 'play' && cur && lastSt.trans && lastSt.trans[cur] && !lastSt.trans[cur].done) Store.set('trans/' + cur + '/done', true);
-    clearInterval(timer); mode = null; cur = null;
+    clearTimeout(timer); mode = null; cur = null;
     if (el) { const v = el.querySelector('video'); if (v) v.pause(); el.style.display = 'none'; }
     check(lastSt);
   }
@@ -131,22 +162,31 @@ const Trans = (() => {
     openView('<div style="font-size:12px;letter-spacing:.25em;color:#6fc3b2;margin-bottom:14px">' + (t.final ? 'OSTATNIA TRANSMISJA' : 'TRANSMISJA ' + nr(k)) + ' · 2059</div>'
       + (t.video ? '<video id="tr-v" playsinline controls></video>' : '') + '<div class="tx" id="tr-t"></div>'
       + '<div class="bt" id="tr-end" style="display:none"><button id="tr-again">Odtwórz jeszcze raz</button><button id="tr-close">Zamknij</button></div>');
-    el.querySelector('#tr-again').onclick = () => play(k);
+    el.querySelector('#tr-again').onclick = () => { stopSnd(); play(k); };
     el.querySelector('#tr-close').onclick = close;
     const end = () => { el.querySelector('#tr-end').style.display = ''; };
     if (t.video) {
       const v = el.querySelector('#tr-v'); v.src = t.video; v.onended = end;
       v.onerror = () => { v.style.display = 'none'; type(t, end); };
       v.play().catch(() => {}); setTimeout(end, 4000);
-    } else type(t, end);
+    } else {
+      stopSnd();
+      if (t.audio) { snd = new Audio(t.audio); snd.play().catch(() => {}); }   // lektor z szumami; brak pliku = sam tekst
+      type(t, end);
+    }
   }
+  // tekst pisany literka po literce; gdy gra lektor, tempo dopasowane do długości nagrania
   function type(t, end) {
     const full = t.lines.map(l => names(l, lastSt)).join('\n\n'), tx = el.querySelector('#tr-t');
-    let i = 0;
-    timer = setInterval(() => {
+    let i = 0, delay = 40, startAt = 0;
+    const fit = () => { if (snd && isFinite(snd.duration) && snd.duration > 3) { delay = Math.max(20, (snd.duration * 1000 - 2600) / (full.length / 2)); startAt = 1200; } };
+    if (snd) { fit(); snd.addEventListener('loadedmetadata', fit); }
+    const tickFn = () => {
       i += 2; tx.textContent = full.slice(0, i) + (i < full.length ? '▌' : '');
-      if (i >= full.length) { clearInterval(timer); end(); }
-    }, 40);
+      if (i >= full.length) { end(); return; }
+      timer = setTimeout(tickFn, delay);
+    };
+    clearTimeout(timer); timer = setTimeout(tickFn, startAt || (snd ? 1200 : 0));
     tx.onclick = () => { i = full.length; };   // dotknięcie tekstu = od razu całość
   }
   // 3) archiwum: odtworzone transmisje, każdą można obejrzeć jeszcze raz

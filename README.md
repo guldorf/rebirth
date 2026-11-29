@@ -50,3 +50,11 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 - `docs/transmisje.js`: krótkie wiadomości z 2059 — po zalogowaniu i po każdym rozwiązanym kroku. Każda trafia na **jeden telefon, po kolei** (Gracz 1, 2, 3…; pomija offline): najpierw ekran „Nowa transmisja”, ktoś naciska „Odtwórz”, cała rodzina ogląda; na końcu „Odtwórz jeszcze raz”. Pozostałe telefony widzą, przy kim się zebrać. Następna czeka, aż poprzednia zostanie zamknięta. Przycisk „Transmisje” = archiwum. Stan: `trans/{krok}` = {by, t, done}.
 - Filmik zamiast tekstu: wpisz `video: 'filmy/<krok>.mp4'` przy danej transmisji i wrzuć plik do `docs/filmy/`.
 - `{NAUKOWIEC}` i `{ODKRYWCA}` w ostatniej transmisji = osoby wybrane w panelu (PRZED STARTEM → Fabuła, `meta/story`).
+
+## Lektor transmisji
+- Nagrania: `docs/audio/<krok>.wav` (8 kHz, „radio”: pasmo, szum, trzaski, świsty, zaniki). Grają razem z pisanym tekstem; tempo tekstu dopasowuje się do nagrania.
+- Zmiana tekstu → `node lektor/eksport.js` → `powershell -ExecutionPolicy Bypass -File lektor\tts.ps1` (głos Windows „Adam”, pl-PL) → `node lektor/radio.js`.
+- Ostatnia transmisja nie ma nagrania (zawiera imię z panelu).
+
+## Rok gry
+- `DRUK.rokZarazy` w `docs/common.js` = rok zarazy na wydrukowanym dyplomie (2036 dla gry w 2026). Panel ostrzega, gdy gracie w innym roku; nowy dyplom: `rekwizyty/generuj_dyplom.ps1 -RokZarazy <rok gry + 10>` + nowy znacznik `dyplom.mind`.
