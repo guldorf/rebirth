@@ -73,22 +73,23 @@ function dialOwners(meta) {
 }
 const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).filter(i => i >= 0);
 
-// Kolejność gry: 16 kroków w 4 aktach (ZAGADKI.md). Krok odblokowuje się dopiero, gdy poprzedni jest rozwiązany,
+// Kolejność gry: 17 kroków w 4 aktach (ZAGADKI.md). Krok odblokowuje się dopiero, gdy poprzedni jest rozwiązany,
 // więc zagadka talentu (np. pierścień planet Astronoma) nie jest dostępna wcześniej.
 // who = talent z kluczem do zagadki, awake = tu ten talent się budzi. Stan: puzzles/{key} = { status: 'solved', t }.
 // Kroki 1–3 zalicza zalogowanie wszystkich (skoro telefony są w maszynie, pudełko jest otwarte, a wieża stoi).
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
   { key: 'pierscienie', act: 0, name: 'Pierścienie',          how: 'koło z 2 cyframi, trzecią wypróbować → zawleczka' },
-  { key: 'rozlozenie',  act: 0, name: 'Rozłożenie i wieża',   how: 'blat, schowek, wieża; nazwa sieci obok podstawy wieży' },
+  { key: 'rozlozenie',  act: 0, name: 'Rozłożenie i wieża',   how: 'blat, schowek, wieża; koło 2 przy liście; nazwa sieci obok podstawy wieży' },
   { key: 'logowanie',   act: 0, name: 'Logowanie',            how: '4 telefony w maszynie (4 koła zębate)' },
   { key: 'list',        act: 1, name: 'Spalony list',         how: 'AR: cząsteczki odbudowują spaloną część', who: 'odtworca', awake: true },
   { key: 'most',        act: 1, name: 'Most w czasie',        how: '4 podróżników, portal 17 min → koło 3' },
   { key: 'sejf',        act: 1, name: 'Sejf czasu',           how: '6 tarcz, 2 ogniwa → kod; segment: fragment 1 + koło 4', who: 'logik', awake: true },
-  { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'prawdziwa godzina → koło 5' },
+  { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary na telefonach → prawdziwa godzina na zegarze wieży → koło 5' },
   { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: kryjówka koła 6', who: 'odtworca' },
-  { key: 'kola',        act: 2, name: 'Koła w schowku',       how: '6 kół na trzpieniach → skrytka: fragment 2', who: 'konstruktor', awake: true },
-  { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'zęby i obroty → kalibracja maszyny' },
+  { key: 'kola',        act: 2, name: 'Koła w schowku',       how: 'ścianka odskakuje; koła 2–6 na trzpienie (koło 1 na silniku) → skrytka: fragment 2', who: 'konstruktor', awake: true },
+  { key: 'kryptex',     act: 2, name: 'Kryptex',              how: 'obrotowy segment wieży, symbole w jeden znak → korba' },
+  { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'zęby i obroty → tyle razy kręcą korbą w wieży (nakręcenie maszyny)' },
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3', who: 'astronom', awake: true },
   { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → mostki' },
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'planety jak na niebie → fragment 4', who: 'astronom' },

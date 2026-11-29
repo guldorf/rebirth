@@ -14,25 +14,31 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
 3. Logowanie 4 telefonów (4 koła zębate) → dopiero potem AR.
 4. **Spalony list** (AR, cząsteczki odbudowują spaloną część) — treść listu: do ustalenia przez autora, nie podaje sieci i nie odsyła do kół.
 
-## Kolejność gry (zatwierdzona)
+## Kolejność gry (zatwierdzona, 17 kroków)
 | Akt | # | Zagadka | Kto | Co daje |
 |---|---|---|---|---|
 | I Przebudzenie | 1 | Pierścienie (koło z 2 cyframi, trzecią wypróbować) | wszyscy | otwarcie pudełka |
-| | 2 | Rozłożenie blatu, podniesienie wieży | wszyscy | światło wieży; spalony list, koła 1–2; nazwa sieci |
-| | 3 | Logowanie (4 koła zębate) | wszyscy | maszyna zna graczy |
+| | 2 | Rozłożenie blatu, podniesienie wieży | wszyscy | światło wieży; spalony list, koło 2; nazwa sieci |
+| | 3 | Logowanie (koła zębate na telefonach) | wszyscy | maszyna zna graczy |
 | II Echo przeszłości | 4 | Spalony list (AR) | Odtwórca budzi się | treść listu (do ustalenia) |
 | | 5 | Most w czasie | wszyscy | szufladka: koło 3 |
-| | 6 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 |
-| | 7 | Zegary, które kłamią | wszyscy | koło 5 |
-| | 8 | Wyblakłe zdjęcie (AR) — leży w górnym segmencie po sejfie | Odtwórca | kryjówka koła 6 |
-| III Serce maszyny | 9 | Koła w schowku (AR) | Konstruktor budzi się | skrytka: fragment 2 |
-| | 10 | Przekładnia | wszyscy | kalibracja, widok symboli dla Astronoma |
-| | 11 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 |
-| IV Niebo i światło | 12 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z mosiężnymi mostkami |
-| | 13 | Pierścień 5 planet | Astronom | fragment 4 |
-| | 14 | Naprawa obwodu | Konstruktor | zasilenie styków rdzenia |
-| | 15 | Ułożenie 4 fragmentów | Logik | fragmenty świecą |
-| | 16 | Finał | wszyscy | wiadomość z 2059 podpisana imionami graczy |
+| | 6 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 + wyblakłe zdjęcie |
+| | 7 | Zegary, które kłamią → godzina na zegarze wieży | wszyscy | koło 5 |
+| | 8 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
+| III Serce maszyny | 9 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Konstruktor budzi się | skrytka: fragment 2 |
+| | 10 | Kryptex (obrotowy segment wieży) | wszyscy | korba |
+| | 11 | Przekładnia → korba: tyle obrotów, ile wyliczą | wszyscy | maszyna nakręcona |
+| | 12 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 |
+| IV Niebo i światło | 13 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z mosiężnymi mostkami |
+| | 14 | Pierścień 5 planet | Astronom | fragment 4 |
+| | 15 | Naprawa obwodu | Konstruktor | zasilenie styków rdzenia |
+| | 16 | Ułożenie 4 fragmentów | Logik | fragmenty świecą |
+| | 17 | Finał | wszyscy | wiadomość z 2059 podpisana imionami graczy |
+
+## Elektronika
+- **Główne ESP32-S3 + 2× 18650 z ładowarką na dole wieży** (stabilność, krótkie kable do LED, zegara, kryptexu, tabliczek, serw); USB-C do ładowania z tyłu wieży.
+- **Schowek: ESP32-C3 + LiPo ~1000 mAh**, ESP-NOW do wieży: silnik N20 koła 1, 6 czujników Halla, zatrzask odskakującej ścianki.
+- **Blat**: czujniki totemów, styki obwodu i rdzenia — taśmą do wieży przy zawiasie tylnego sześciokąta (w razie kłopotu osobne małe ESP).
 
 ## Ukryte talenty (przydziela mistrz gry w panelu)
 | Talent | Zagadka 1 | Zagadka 2 |
