@@ -26,7 +26,7 @@ Jak zagadki niosą fabułę:
 | Dostroić: **układ planet** | pierścień 5 planet |
 | Zamknąć obwód i uruchomić | obwód, 4 fragmenty rdzenia, finał |
 
-**Finał:** maszyna dostrojona, most otwarty — na telefonach wiadomość z 2059: pętla pękła, czas w przyszłości ruszył dalej. Podpis: imiona graczy.
+**Finał — „Strażnicy antidotum” (decyzja):** reaktor łukowy stabilny, most otwarty, rdzeń się otwiera — w środku prawdziwa **fiolka** (rekwizyt). Na telefonach wiadomość od dorosłego [NAUKOWCA] z 2059: dzień świstaka się skończył, do wybuchu zarazy zostało dokładnie 10 lat, rodzina jest od dziś **strażnikami antidotum**, a on — dziś jeszcze dziecko przy stole — kiedyś zbuduje tę maszynę. Podpis: imiona graczy.
 
 ## Pudełko
 - Sześciokąt leżący na boku (wierzchołek u góry i u dołu), z przodu sześciokąt z **zamkiem szyfrowym** (3 pierścienie), z tyłu sześciokąt z **wieżą**.
