@@ -51,12 +51,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="common.js"></script>
 <script>
-const LS_ROLE = 'rebirth-role-' + GAME_ID, LS_HINT = 'rebirth-hint-seen-' + GAME_ID;
-// ?as=tata w adresie: osoba na sztywno (do testów kilku kart na jednym komputerze), bez zapamiętywania
-const AS = (new URLSearchParams(location.search)).get('as');
-let ROLE = ROLES[AS] ? AS : localStorage.getItem(LS_ROLE);
+// ?as=tata w adresie: osoba na sztywno (do testów), bez zapamiętywania.
+// ?slot=N: osobny "telefon" w panelu testowym (pamięć wyboru osobna dla każdego okienka).
+const QS = new URLSearchParams(location.search), AS = QS.get('as'), SLOT = QS.get('slot');
+const MEM = SLOT ? sessionStorage : localStorage, SFX = SLOT ? '-slot' + SLOT : '';
+const LS_ROLE = 'rebirth-role-' + GAME_ID + SFX, LS_HINT = 'rebirth-hint-seen-' + GAME_ID + SFX;
+let ROLE = ROLES[AS] ? AS : MEM.getItem(LS_ROLE);
 let S = {};
-let prev = null, lastLocalTurn = 0, onlineCount = -1, joinTimer = null, heartbeat = null;
+let prev = null, localTurn = false, onlineCount = -1, joinTimer = null, heartbeat = null;
 const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 const $ = id => document.getElementById(id);
 const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
@@ -73,7 +75,7 @@ ROLE_KEYS.forEach(k => {
 
 function join(k) {
   Snd.unlock(); Snd.click();
-  ROLE = k; if (!ROLES[AS]) localStorage.setItem(LS_ROLE, k);
+  ROLE = k; if (!ROLES[AS]) MEM.setItem(LS_ROLE, k);
   presence();
   logEvent(ROLES[k].name, 'zapisał(a) się w maszynie');
   render();
@@ -91,7 +93,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && RO
 $('change-role').onclick = () => {
   if (!confirm('Zmienić osobę na tym telefonie?')) return;
   Store.set('players/' + ROLE + '/online', false);
-  ROLE = null; localStorage.removeItem(LS_ROLE); clearInterval(heartbeat); render();
+  ROLE = null; MEM.removeItem(LS_ROLE); clearInterval(heartbeat); render();
 };
 
 /* ---------- lobby: 4 koła zębate ---------- */
@@ -217,8 +219,8 @@ function turn(i, dir) {
   if (!SAFE.canTurn(i, st)) { Snd.deny(); return; }
   S.safe = S.safe || {}; const dl = S.safe.dials = S.safe.dials || {};
   const v = (dl[i] || 0) + dir; dl[i] = v;
-  Snd.click(); lastLocalTurn = Date.now();
-  renderGame();
+  Snd.click();
+  localTurn = true; try { renderGame(); } finally { localTurn = false; }
   Store.set('safe/dials/' + i, v);
 }
 
@@ -237,13 +239,15 @@ function renderGame() {
   });
   $('opened').style.display = st.link2 ? 'block' : 'none';
   // przejścia: dźwięk u wszystkich, zapis u osoby, która przekręciła
-  if (prev) {
-    const mine = Date.now() - lastLocalTurn < 2000;
-    if (st.link1 && !prev.link1) {
+  // prev zapisujemy PRZED zapisami do bazy: zapis od razu wywołuje render i inaczej wpadłby w pętlę
+  const was = prev; prev = st;
+  if (was) {
+    const mine = localTurn; // przejście wywołał ruch na tym telefonie
+    if (st.link1 && !was.link1) {
       Snd.clank(false);
       if (mine) logEvent(ROLES[ROLE].name, 'Ogniwo I zwolnione');
     }
-    if (st.link2 && !prev.link2) {
+    if (st.link2 && !was.link2) {
       Snd.bolt();
       if (mine) {
         logEvent(ROLES[ROLE].name, 'Sejf otwarty — oba ogniwa');
@@ -252,14 +256,13 @@ function renderGame() {
       }
     }
   }
-  prev = st;
   // podpowiedź z panelu
   const hs = S.hints || {}, cand = [hs[ROLE], hs.all].filter(Boolean).sort((a, b) => b.t - a.t)[0];
-  const seen = +localStorage.getItem(LS_HINT) || 0;
+  const seen = +MEM.getItem(LS_HINT) || 0;
   const showHint = cand && cand.t > seen;
   if (showHint && !$('hint').classList.contains('on')) Snd.chime();
   $('hint').classList.toggle('on', !!showHint);
-  if (showHint) { $('hint-text').textContent = cand.text; $('hint-ok').onclick = () => { localStorage.setItem(LS_HINT, cand.t); renderGame(); }; }
+  if (showHint) { $('hint-text').textContent = cand.text; $('hint-ok').onclick = () => { MEM.setItem(LS_HINT, cand.t); renderGame(); }; }
 }
 
 /* ---------- główny render ---------- */
@@ -274,6 +277,8 @@ Store.connected(c =>$('conn').classList.toggle('on', c));
 Store.on('', v => { S = v || {}; render(); });
 if (ROLE) presence();
 setInterval(() => { if (ROLE && !(S.meta && S.meta.allJoined)) renderLobby(); }, 10000);
+// dostęp dla panelu testowego (test.html steruje telefonami jak prawdziwy gracz)
+window.rebirth = { get role() { return ROLE; }, join, turn };
 </script>
 </body>
 </html>

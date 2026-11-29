@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>REBIRTH — panel testowy</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .tw { padding: 14px; }
+  .phones { display: grid; grid-template-columns: repeat(4, minmax(300px, 1fr)); gap: 12px; overflow-x: auto; }
+  .phone { background: #0b0907; border: 2px solid #3a2e1f; border-radius: 22px; padding: 8px; }
+  .phone .lbl { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 6px; }
+  .phone iframe { width: 100%; height: 740px; border: 0; border-radius: 14px; background: var(--bg); }
+  .gm iframe { width: 100%; height: 1100px; border: 0; border-radius: 14px; }
+  .cheats { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .cheats .card { margin: 0; }
+  .cheats button { margin: 0 6px 6px 0; }
+  .sol td { font-size: 13px; padding: 4px; }
+</style>
+</head>
+<body>
+<div class="tw">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap">
+    <div><h1 style="text-align:left;font-size:24px">REBIRTH · TEST</h1>
+      <div class="muted" style="font-size:13px">4 telefony + panel mistrza gry. Gra testowa <b id="gid"></b> (nie miesza się z prawdziwą). Tryb: <b id="mode"></b></div></div>
+    <label class="row muted" style="font-size:14px;gap:6px;width:auto"><input type="checkbox" id="snd" style="width:auto"> dźwięk w telefonach</label>
+  </div>
+
+  <div class="cheats">
+    <div class="card"><h2>LOGOWANIE</h2>
+      <button class="small" id="c-join">Zaloguj wszystkich (1 Tata, 2 Mama, 3 Syn, 4 Córka)</button>
+      <button class="small" id="c-join1">Zaloguj kolejną osobę</button>
+      <button class="small" id="c-out">Wyloguj wszystkich</button>
+    </div>
+    <div class="card"><h2>SEJF — ŚCIĄGAWKA</h2>
+      <table class="sol" id="sol"></table>
+      <div class="muted" id="msg" style="font-size:12px;color:var(--danger);min-height:16px"></div><div style="margin-top:8px"><button class="small" id="c-l1">Rozwiąż ogniwo I</button><button class="small" id="c-l2">Rozwiąż ogniwo II</button></div>
+    </div>
+    <div class="card"><h2>GRA</h2>
+      <button class="small" id="c-reload">Odśwież telefony</button>
+      <button class="small" id="c-reset" style="border-color:var(--danger)">Reset gry testowej</button>
+      <p class="muted" style="font-size:12px;margin:6px 0 0;line-height:1.5">Oszustwa sterują telefonami tak, jakby klikał gracz, więc dźwięki, dziennik i panel zachowują się jak w prawdziwej grze.</p>
+    </div>
+  </div>
+
+  <div class="phones" id="phones"></div>
+  <h2 style="margin-top:18px">PANEL MISTRZA GRY</h2>
+  <div class="gm card" style="padding:6px"><iframe id="gm"></iframe></div>
+</div>
+
+<script>
+// panel testowy zawsze na osobnej grze (domyślnie "test")
+if (!(new URLSearchParams(location.search)).get('g')) location.replace('test.html?g=test');
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const ORDER = ['tata', 'mama', 'syn', 'corka'];
+let S = {};
+$('gid').textContent = GAME_ID;
+$('mode').textContent = Store.mode === 'demo' ? 'demo (bez Firebase)' : 'Firebase';
+$('snd').checked = localStorage.getItem('rebirth-test-snd') === '1';
+
+function src(n) { return 'index.html?g=' + GAME_ID + '&slot=' + n + ($('snd').checked ? '' : '&mute=1'); }
+for (let n = 1; n <= 4; n++) {
+  $('phones').insertAdjacentHTML('beforeend', '<div class="phone"><div class="lbl">Telefon ' + n + ' <span id="who' + n + '"></span></div><iframe id="f' + n + '" src="' + src(n) + '"></iframe></div>');
+}
+$('gm').src = 'panel.html?g=' + GAME_ID;
+const frame = n => { try { return $('f' + n).contentWindow.rebirth; } catch (e) { return null; } };
+const frameOf = role => { for (let n = 1; n <= 4; n++) { const f = frame(n); if (f && f.role === role) return f; } return null; };
+function reloadPhones() { for (let n = 1; n <= 4; n++) $('f' + n).src = src(n); }
+
+$('snd').onchange = () => { localStorage.setItem('rebirth-test-snd', $('snd').checked ? '1' : '0'); reloadPhones(); };
+$('c-join').onclick = () => { for (let n = 1; n <= 4; n++) { const f = frame(n); if (f && !f.role) f.join(ORDER[n - 1]); } };
+$('c-join1').onclick = () => {
+  for (let n = 1; n <= 4; n++) { const f = frame(n); if (f && !f.role) { const free = ORDER.filter(r => !frameOf(r)); f.join(ORDER.includes(ORDER[n - 1]) && !frameOf(ORDER[n - 1]) ? ORDER[n - 1] : free[0]); return; } }
+};
+$('c-out').onclick = () => {
+  for (let n = 1; n <= 4; n++) sessionStorage.removeItem('rebirth-role-' + GAME_ID + '-slot' + n);
+  Store.remove('players'); Store.remove('meta/allJoined'); reloadPhones();
+};
+$('c-reload').onclick = reloadPhones;
+$('c-reset').onclick = () => {
+  if (!confirm('Skasować stan gry testowej?')) return;
+  for (let n = 1; n <= 4; n++) { sessionStorage.removeItem('rebirth-role-' + GAME_ID + '-slot' + n); sessionStorage.removeItem('rebirth-hint-seen-' + GAME_ID + '-slot' + n); }
+  Store.set('', { meta: {}, safe: { off: SAFE.newOffsets() } }).then(reloadPhones);
+};
+
+/* ---------- ściągawka sejfu ---------- */
+function targets(o) {
+  const m = SAFE.mod, t = [];
+  t[2] = m(-o[2]); t[1] = m(-2 * t[2] - o[1]); t[0] = m(t[1] - o[0]);
+  t[5] = m(-o[5]); t[3] = m(-t[5] - o[3]); t[4] = m(t[3] - o[4]);
+  return t;
+}
+function say(t) { $('msg').textContent = t; setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, 4000); }
+function stepsTo(cur, tgt) { let d = SAFE.mod(tgt - cur); if (d > 6) d -= 12; return d; }
+function solve(from, to) {
+  const safe = S.safe || {}; if (!safe.off) return;
+  const t = targets(safe.off);
+  for (let i = from; i < to; i++) {
+    const owner = DIAL_OWNER[i], f = frameOf(owner);
+    if (!f) { return say('Nikt nie jest zalogowany jako ' + ROLES[owner].name + '. Najpierw zaloguj osoby.'); }
+  }
+  // kręcimy po kolei z odstępem, żeby było słychać i widać ruch
+  const moves = [];
+  for (let i = from; i < to; i++) {
+    const d = stepsTo((safe.dials && safe.dials[i]) || 0, t[i]);
+    for (let k = 0; k < Math.abs(d); k++) moves.push([i, Math.sign(d)]);
+  }
+  let k = 0;
+  const step = () => { if (k >= moves.length) return; const [i, dir] = moves[k++]; frameOf(DIAL_OWNER[i]).turn(i, dir); setTimeout(step, 160); };
+  step();
+}
+$('c-l1').onclick = () => solve(0, 3);
+$('c-l2').onclick = () => {
+  if (!SAFE.state(S.safe).link1) { return say('Najpierw ogniwo I.'); }
+  solve(3, 6);
+};
+function renderSol() {
+  const safe = S.safe || {};
+  if (!safe.off) { $('sol').innerHTML = '<tr><td class="muted">Sejf jeszcze nie ustawiony (zaloguj kogoś).</td></tr>'; return; }
+  const t = targets(safe.off), st = SAFE.state(safe);
+  $('sol').innerHTML = [0, 1, 2, 3, 4, 5].map(i => {
+    const cur = (safe.dials && safe.dials[i]) || 0, d = stepsTo(cur, t[i]);
+    const ok = d === 0, part = i < 3 ? 'I' : 'II';
+    return '<tr><td><span class="dot" style="background:' + ROLES[DIAL_OWNER[i]].color + '"></span>' + ROLES[DIAL_OWNER[i]].name + ' · tarcza ' + part + '</td>'
+      + '<td style="text-align:right">' + (ok ? '<span style="color:var(--ok)">✓ ustawiona</span>' : Math.abs(d) + '× ' + (d > 0 ? 'w prawo ↻' : 'w lewo ↺')) + '</td></tr>';
+  }).join('') + '<tr><td class="muted" colspan="2">Kolejność dla Syna: najpierw Córka (koło C), potem Mama (B), na końcu Tata (A). '
+    + 'Ogniwa: ' + (st.link2 ? 'oba zwolnione' : st.link1 ? 'I zwolnione' : 'zamknięte') + '</td></tr>';
+}
+function renderWho() {
+  for (let n = 1; n <= 4; n++) { const f = frame(n); $('who' + n).textContent = f && f.role ? '· ' + ROLES[f.role].name : '· nie wybrano osoby'; }
+}
+Store.on('', v => { S = v || {}; renderSol(); renderWho(); });
+setInterval(renderWho, 1000);
+</script>
+</body>
+</html>

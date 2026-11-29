@@ -57,6 +57,7 @@ const Store = (() => {
   const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
   const get = p => (p ? p.split('/').reduce((o, k) => (o == null ? undefined : o[k]), tree) : tree);
   function write(p, fn) {
+    tree = load(); // świeży stan przed zapisem, żeby kilka okien nie nadpisywało sobie zmian
     if (!p) { fn(null, null); save(); return; }
     const ks = p.split('/'); let o = tree;
     for (let i = 0; i < ks.length - 1; i++) {
@@ -175,6 +176,9 @@ const Snd = (() => {
     chime() { const c = ac(), t = c.currentTime; tone(c, t, 1320, 0.15, 0.9); tone(c, t + 0.12, 1760, 0.12, 1.1); vib(30); },
   };
 })();
+
+// ?mute=1: bez dźwięku i wibracji (panel testowy z kilkoma telefonami naraz)
+if ((new URLSearchParams(location.search)).get('mute') === '1') Object.keys(Snd).forEach(k => { Snd[k] = () => {}; });
 
 /* ---------- Sejf: rysunek mechanizmu (widzi go tylko Syn i panel) ---------- */
 function gearPath(rOut, rIn, teeth) {
