@@ -1,0 +1,62 @@
+# REBIRTH — zagadki i ustalenia (stan na 2026-11-29)
+
+Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w `docs/`, opis techniczny w `README.md`.
+
+## Pudełko
+- Sześciokąt leżący na boku (wierzchołek u góry i u dołu), z przodu sześciokąt z **zamkiem szyfrowym** (3 pierścienie), z tyłu sześciokąt z **wieżą**.
+- Blat = pas 4 ścianek na zawiasach (w nim czujniki, m.in. Halla), z lewej **jeden schowek** (trójkąt z 2 ścianek).
+- Oba sześciokąty na zawiasach przy blacie. Wieża **pięciokątna**, podnoszona ręcznie; po podniesieniu się rozświetla.
+- Na wieży **10 tabliczek** = cyfry 0–9 (4 wąskie boki po 2: 1–8, szeroki bok: 9 i 0). Kod z sejfu ma 6 różnych cyfr.
+
+## Kolejność początku
+1. **Pierścienie** z przodu: gdzieś odręcznie narysowane koło z 2 cyframi, trzecia zdarta → gracze sprawdzają 10 możliwości jednego pierścienia.
+2. Otwarcie pudełka → **nazwa sieci maszyny na spodzie tylnego sześciokąta**.
+3. Logowanie 4 telefonów (4 koła zębate) → dopiero potem AR.
+4. **Spalony list** (AR, cząsteczki odbudowują spaloną część) — treść listu: do ustalenia przez autora, nie podaje sieci i nie odsyła do kół.
+
+## Ukryte talenty (przydziela mistrz gry w panelu)
+| Talent | Zagadka 1 | Zagadka 2 |
+|---|---|---|
+| Logik | sejf czasu (widzi mechanizm) | ułożenie 4 fragmentów na finał wg zagadki logicznej (czujniki w blacie) |
+| Odtwórca przeszłości | spalony list (AR) | wyblakłe zdjęcie z 2059 odbudowane w AR → kryjówka koła |
+| Konstruktor | koła w schowku (AR: wielkości, ożebrowania, ruch po 1. kole) | naprawa obwodu mosiężnymi mostkami na stykach blatu |
+| Astronom | tabliczki na wieży (AR: cyfry przy symbolach) | pierścień 5 planet na szczycie wieży |
+
+Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu znaczek „obudzony”).
+
+## Schowek z kołami
+- Na ściance 6 pustych trzpieni i zarysy średnic, za ścianką czujniki Halla. Dokładnie 6 kół, bez fałszywych.
+- Koła mają różne wewnętrzne ożebrowania. 5 s po nałożeniu ostatniego koła silnik je obraca; krzywka na kole 6 zwalnia panel → skrytka.
+
+## Pierścień 5 planet (Astronom)
+- Na pięciokątnym szczycie wieży 5 obrotowych pierścieni: Merkury, Wenus, Mars, Jowisz, Saturn; na obrzeżu 12 znaków zodiaku.
+- Astronom widzi na telefonie niebo z dnia uruchomienia maszyny. Gdy planety stoją dobrze, wycięcia pod pierścieniami są w jednej linii i blokada puszcza. Co odblokowuje — do ustalenia.
+
+## Zagadki logiczne (wspólne)
+- **Zegary, które kłamią** — 3 zegary spieszą się o różne wartości; wyliczyć prawdziwą godzinę.
+- **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia; na telefonach.
+- **Przekładnia** — liczba zębów na kołach → ile obrotów zrobi koło 6 → cyfra.
+- **Totemy** (zamiast klepsydr): totem **Płomień** (czerwony) i **Sowa** (biała), pola na blacie **Słońce** i **Księżyc** (magnesy + czujniki Halla).
+  - Pasek LED na jednym boku wieży (proponowany: szeroki bok między tabliczkami 9 i 0), cykl ok. 30 s:
+    czerwony (świt) → pomarańczowy (ranek) → **żółty, najjaśniej = Płomień na Słońce** → ciemność → **zimny biały = Sowa na Księżyc** → ciemność.
+  - Błąd = wieża mrugnie na czerwono, cykl od nowa.
+  - Wiersz (zatwierdzony):
+
+    > Czerwony świt wstaje — to jeszcze nie czas,
+    > pomarańczowy ranek niech nie zwiedzie was.
+    > Gdy złoto w zenicie rozbłyśnie najjaśniej,
+    > płomień niech spocznie, gdzie dzień nie gaśnie.
+    >
+    > Gdy zmrok zgasi wieżę i noc się rozleje,
+    > sowa wciąż czeka, choć nic się nie dzieje.
+    > Gdy chłodnym srebrem zabłyśnie nad wami,
+    > niech siądzie tam, gdzie noc śpi z gwiazdami.
+    >
+    > Kto ruszy za wcześnie lub chwilę przeoczy,
+    > ten znowu od świtu przez cały dzień kroczy.
+
+## Odrzucone
+Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
+
+## Otwarte
+Treść listu; co odblokowuje pierścień planet; finał (4 fragmenty); kolejność całej gry po logowaniu.
