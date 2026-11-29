@@ -1,7 +1,7 @@
 /* REBIRTH — transmisje z przyszłości.
  * Krótkie wiadomości z 2059: po zalogowaniu (wstęp) i po każdej zagadce. Każda trafia na JEDEN telefon,
- * po kolei (Gracz 1, 2, 3…; pomija telefony offline). Najpierw ekran „Nowa transmisja” — cała rodzina
- * zbiera się przy tym telefonie i ktoś naciska „Odtwórz”. Pozostali widzą, przy kim się zebrać.
+ * po kolei (Gracz 1, 2, 3…; pomija telefony offline). Najpierw ekran „Nowa transmisja”, ktoś naciska
+ * „Odtwórz”, wszyscy oglądają razem. Pozostałe telefony pokazują, na którym telefonie jest transmisja.
  * Odtworzone: trans/{krok} = {by, t}; można je obejrzeć jeszcze raz (przycisk „Transmisje”).
  * Nic wprost — fabuła składa się po kawałku, a w finale wszystko się wyjaśnia.
  * Klucz = krok gry; transmisja czeka, gdy ten krok zostanie rozwiązany.
@@ -117,7 +117,6 @@ const Trans = (() => {
     if (typeof Snd !== 'undefined') Snd.chime();
     if (navigator.vibrate) try { navigator.vibrate([80, 60, 80]); } catch (e) {}
     openView('<div class="big">NOWA TRANSMISJA</div><div style="color:#6fc3b2;letter-spacing:.2em;font-size:12px">Z 2059 · NR ' + nr(k) + '</div>'
-      + '<p style="font-size:16px;line-height:1.6;margin-top:18px">Zawołajcie wszystkich i zbierzcie się przy tym telefonie.</p>'
       + '<div class="bt"><button id="tr-go">Odtwórz</button></div>');
     el.querySelector('#tr-go').onclick = () => {
       Store.set('trans/' + k, { by: ROLE, t: Date.now() });
@@ -177,7 +176,7 @@ const Trans = (() => {
     }
     const showBn = k && who !== ROLE;
     bn.style.display = showBn ? '' : 'none';
-    if (showBn) bn.textContent = 'Nowa transmisja z 2059 na telefonie: ' + N(who) + '. Zbierzcie się przy nim.';
+    if (showBn) bn.textContent = 'Nowa transmisja z 2059 na telefonie: ' + N(who) + '.';
     const arch = document.getElementById('trans-arch');
     if (arch) { arch.style.display = played(lastSt).length ? '' : 'none'; arch.onclick = list; }
     // zaproszenie nieaktualne (ktoś już odtworzył albo transmisja przeszła na inny telefon)

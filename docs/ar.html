@@ -65,6 +65,10 @@ const CFG = {
     seek: 'Szukam zdjęcia…', work: 'Maszyna przywraca zdjęciu życie…', silent: 'Zdjęcie milczy. Ta chwila nie należy do Ciebie.',
     locked: 'To zdjęcie jeszcze nic nie znaczy. Wróć, gdy przyjdzie jego czas.', doneLog: 'Zdjęcie odtworzone — kryjówka koła 6', tried: 'próbował(a) odczytać zdjęcie — bez skutku' },
 };
+CFG.dyplom = { step: 'final', name: 'dyplom', full: 'dyplom-pelny', solve: false,
+  intro: ['Ktoś oderwał róg dyplomu. Maszyna pamięta, komu go wręczono.', 'Połóż dyplom na stole, włącz aparat i skieruj go na kartkę.'],
+  seek: 'Szukam dyplomu…', work: 'Maszyna przywraca oderwany róg…', silent: 'Dyplom milczy. Ta chwila nie należy do Ciebie.',
+  locked: 'Na ten dyplom jeszcze nie czas.', doneLog: 'Dyplom odczytany — pełne nazwisko laureatki', tried: 'próbował(a) odczytać dyplom — bez skutku' };
 const C = CFG[new URLSearchParams(location.search).get('co')] || CFG.list;
 $('intro1').textContent = C.intro[0]; $('intro2').textContent = C.intro[1]; $('hintTxt').textContent = C.seek;
 $('printLink').href = 'ar/' + C.name + '.png'; $('demoImg').src = 'ar/' + C.name + '.png';
@@ -80,14 +84,33 @@ function awakenHere() {
   if (POKAZ || woke || awakenedAt(KTO, S.meta, 'odtworca')) return;
   woke = true; Store.set('meta/awakened/' + KTO + '/odtworca', Date.now()); logEvent(pname(KTO, S.meta), 'Talent się budzi: ' + TALENTS.odtworca.name);
 }
+let rebuiltLogged = false;
 function onRebuilt() {
+  if (C.solve === false) { if (!POKAZ && KTO && !rebuiltLogged) { rebuiltLogged = true; logEvent(pname(KTO, S.meta), C.doneLog); } return; }
   if (POKAZ || !KTO || stepStatus(S, C.step) === 'solved') return;
   Store.set('puzzles/' + C.step, { status: 'solved', t: Date.now() }); logEvent(pname(KTO, S.meta), C.doneLog);
 }
 
 const info = await fetch('ar/' + C.name + '.json?v=' + V).then(r => r.json());
-const full = new Image(); full.src = 'ar/' + C.name + (C.name === 'list' ? '-pelny' : '-pelne') + '.png?v=' + V; await full.decode();
-const W = info.w, H = info.h, KW = info.kw, SPOT = info.spot;
+const full = new Image(); full.src = 'ar/' + (C.full || C.name + (C.name === 'list' ? '-pelny' : '-pelne')) + '.png?v=' + V; await full.decode();
+const W = info.w, H = info.h, SPOT = info.spot;
+let KW = info.kw;
+// Dyplom: pełne imię i nazwisko nie leży w plikach (repo publiczne) — dopisujemy je z panelu (Fabuła → na dyplomie).
+let FULL = full, fullName = null;
+function dyplomName() { const st = (S.meta && S.meta.story) || {}; return (st.dyplom || '').trim() || (st.odkrywca && ROLES[st.odkrywca] ? pname(st.odkrywca, S.meta) : '') || 'Imię Nazwisko'; }
+function refreshFull() {
+  if (C.name !== 'dyplom') return;
+  const nm = dyplomName(); if (nm === fullName) return; fullName = nm;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.drawImage(full, 0, 0); x.font = 'italic ' + info.font + 'px Georgia, serif'; x.fillStyle = 'rgb(40,28,15)'; x.textBaseline = 'top';
+  // dopisek zaczyna się zaraz za wydrukowanym inicjałem (Windows przy druku dodaje ok. 1/6 wysokości czcionki marginesu)
+  const x0 = info.nameX + info.font / 6 + x.measureText('dr hab. ' + (info.initial || '')).width;
+  const cont = nm.slice(1), w = x.measureText(cont).width;
+  x.fillText(cont, x0, info.nameY + 4);
+  KW = [x0, info.nameY + 2, Math.max(20, w), info.font + 8];
+  FULL = c;
+}
+refreshFull();
 
 // Płótno nakładane na kartkę. List: odbudowana TYLKO spalona część (oryginał na papierze zostaje widoczny).
 // Zdjęcie: cząsteczki przywracają kolory całemu kadrowi, a w kryjówce pojawia się koło.
@@ -102,11 +125,16 @@ const sprite = document.createElement('canvas'); sprite.width = sprite.height = 
   gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.8)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 2 * R, 2 * R); }
 const BURN = new Path2D(); if (info.poly) { info.poly.forEach(([x, y], i) => i ? BURN.lineTo(x, y) : BURN.moveTo(x, y)); BURN.closePath(); } else BURN.rect(0, 0, W, H);
+// dyplom: odbudowa obejmuje też pasek papieru między wydrukowanym „O” a rozdarciem (tam zaczyna się dopisek)
+const EXTRA = new Path2D(); if (C.name === 'dyplom' && KW) EXTRA.rect(KW[0] - 6, info.nameY - 4, 360, info.font + 18);
+const AREAS = C.name === 'dyplom' ? [BURN, EXTRA] : [BURN];
+const inArea = (x, y) => AREAS.some(p => ctx.isPointInPath(p, x, y));
+function clipped(fn) { for (const p of AREAS) { ctx.save(); ctx.clip(p); fn(); ctx.restore(); } }
 const MINX = info.minX || 0;
 const P = [];
 for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP) {
   const tx = x + (Math.random() - .5) * STEP, ty = y + (Math.random() - .5) * STEP;
-  if (!ctx.isPointInPath(BURN, tx, ty)) continue;
+  if (!inArea(tx, ty)) continue;
   const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 280;
   P.push({ tx, ty, sx: tx + Math.cos(a) * d, sy: ty + Math.sin(a) * d - 60,
     delay: 0.15 + ((tx - MINX) / (W - MINX)) * 1.3 + Math.random() * 0.55, dur: 0.8 + Math.random() * 0.5,
@@ -117,11 +145,11 @@ let s = 0, done = false;
 const ease = e => 1 - Math.pow(1 - e, 3);
 
 function draw(t) {
+  refreshFull();
   ctx.clearRect(0, 0, W, H);
   if (!done) {
     for (const p of P) if (!p.landed && s >= p.delay + p.dur) { p.landed = true; mctx.drawImage(sprite, p.tx - R, p.ty - R); }
-    ctx.save(); ctx.clip(BURN); ctx.drawImage(full, 0, 0);
-    ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(mk, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.restore();
+    clipped(() => { ctx.drawImage(FULL, 0, 0); ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(mk, 0, 0); ctx.globalCompositeOperation = 'source-over'; });
     ctx.fillStyle = 'rgba(255,165,55,1)'; ctx.beginPath();
     for (const p of P) {
       if (p.landed || s < p.delay) continue;
@@ -132,12 +160,12 @@ function draw(t) {
     }
     ctx.fill();
   } else if (SPOT) {                         // zdjęcie gotowe: pulsujący pierścień wokół koła
-    ctx.save(); ctx.clip(BURN); ctx.drawImage(full, 0, 0); ctx.restore();
+    clipped(() => ctx.drawImage(FULL, 0, 0));
     const a = 0.5 + 0.4 * Math.sin(t * 3), r = SPOT[2] * (1 + 0.15 * Math.sin(t * 3));
     ctx.strokeStyle = 'rgba(255,190,70,' + a.toFixed(3) + ')'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(SPOT[0], SPOT[1], r, 0, 6.283); ctx.stroke();
     ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(SPOT[0], SPOT[1], r + 14, 0, 6.283); ctx.stroke();
   } else {                                   // list gotowy: odbudowana część, słowo-klucz pulsuje
-    ctx.save(); ctx.clip(BURN); ctx.drawImage(full, 0, 0); ctx.restore();
+    clipped(() => ctx.drawImage(FULL, 0, 0));
     const a = 0.25 + 0.2 * Math.sin(t * 3);
     ctx.fillStyle = 'rgba(255,200,90,' + (a * 0.5).toFixed(3) + ')'; ctx.fillRect(KW[0] - 10, KW[1] - 4, KW[2] + 20, KW[3] + 8);
     ctx.strokeStyle = 'rgba(200,120,20,' + (a + 0.3).toFixed(3) + ')'; ctx.lineWidth = 4;

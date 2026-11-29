@@ -23,6 +23,7 @@
       <p style="font-size:13px;margin:4px 0 0;color:var(--brass)" id="extra"></p>
       <div class="muted" style="font-size:13px;margin-top:8px">Fabuła (imiona pojawią się dopiero w ostatniej transmisji):</div>
       <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">naukowiec z przyszłości</label><select id="st-nauk" style="max-width:170px"></select><label class="muted" style="font-size:12px">odkrył(a) antidotum</label><select id="st-odkr" style="max-width:170px"></select></div>
+      <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">na dyplomie (pełne imię i nazwisko)</label><input id="st-dypl" maxlength="40" placeholder="Imię Nazwisko" style="max-width:220px"></div>
       <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
       <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
       <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
@@ -82,7 +83,7 @@ ROLE_KEYS.forEach(k => {
     + '<input id="nm-' + k + '" placeholder="Gracz ' + ROLES[k].n + '" maxlength="20">'
     + '<select id="tl-' + k + '" style="max-width:190px">' + TALENT_KEYS.map(t => '<option value="' + t + '">' + TALENTS[t].name + '</option>').join('') + '</select></div>');
 });
-const setupInputs = [...document.querySelectorAll('#names input, #names select'), $('code'), $('count'), $('st-nauk'), $('st-odkr')];
+const setupInputs = [...document.querySelectorAll('#names input, #names select'), $('code'), $('count'), $('st-nauk'), $('st-odkr'), $('st-dypl')];
 function fillStory(meta) {
   const sig = activeRoles(meta).map(k => k + ':' + N(k)).join('|');
   ['st-nauk', 'st-odkr'].forEach(id => { const el = $(id), v = el.value; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.innerHTML = '<option value="">— nie wybrano —</option>' + activeRoles(meta).map(k => '<option value="' + k + '">' + esc(N(k)) + '</option>').join(''); el.value = v; });
@@ -103,7 +104,7 @@ $('setup-save').onclick = () => {
   const prevO = S.meta && S.meta.talentOwner;
   TALENT_KEYS.filter(t => !owner[t]).forEach(t => { owner[t] = prevO && act.includes(prevO[t]) && main[prevO[t]] !== t ? prevO[t] : act[Math.floor(Math.random() * act.length)]; });
   const names = {}; ROLE_KEYS.forEach(k => { names[k] = $('nm-' + k).value.trim(); });
-  Store.update('meta', { names, count, talentMain: main, talentOwner: owner, talents: null, viewer: owner.logik, story: { naukowiec: $('st-nauk').value || null, odkrywca: $('st-odkr').value || null } });
+  Store.update('meta', { names, count, talentMain: main, talentOwner: owner, talents: null, viewer: owner.logik, story: { naukowiec: $('st-nauk').value || null, odkrywca: $('st-odkr').value || null, dyplom: $('st-dypl').value.trim() || null } });
   Store.set('safe/code', code);
   logEvent('Panel', 'Ustawienia (' + count + ' graczy): ' + act.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; talenty: ' + TALENT_KEYS.map(t => TALENTS[t].name + ' = ' + (names[owner[t]] || 'Gracz ' + ROLES[owner[t]].n) + (main[owner[t]] === t ? '' : ' (losowo)')).join(', '));
   $('setup-err').textContent = ''; $('setup-ok').textContent = 'Zapisane.';
@@ -111,7 +112,7 @@ $('setup-save').onclick = () => {
 function loadSetup() {
   ROLE_KEYS.forEach(k => { $('nm-' + k).value = ((S.meta && S.meta.names && S.meta.names[k]) || ''); });
   $('count').value = String(playerCount(S.meta)); showRows();
-  fillStory(S.meta); const story = (S.meta && S.meta.story) || {}; $('st-nauk').value = story.naukowiec || ''; $('st-odkr').value = story.odkrywca || '';
+  fillStory(S.meta); const story = (S.meta && S.meta.story) || {}; $('st-nauk').value = story.naukowiec || ''; $('st-odkr').value = story.odkrywca || ''; $('st-dypl').value = story.dyplom || '';
   const mainSaved = (S.meta && S.meta.talentMain) || {};
   activeRoles(S.meta).forEach(k => { $('tl-' + k).value = mainSaved[k] || talentOf(k, S.meta); });
   $('code').value = (S.safe && S.safe.code) || '';

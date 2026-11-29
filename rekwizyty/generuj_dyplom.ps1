@@ -3,9 +3,10 @@
 # Ukryta wskazowka do daty: "13 czerwca 2041 - w piata rocznice wybuchu Wielkiej Zarazy".
 # Uruchom:  powershell -ExecutionPolicy Bypass -File rekwizyty\generuj_dyplom.ps1
 
-# Imie i poczatek nazwiska podaje sie przy uruchomieniu (repo jest publiczne, gotowy dyplom zostaje lokalnie):
-#   ... -File rekwizytygeneruj_dyplom.ps1 -Imie 'O.' -Nazwisko 'Ols'
-param([string]$Out = (Join-Path $PSScriptRoot 'dyplom.png'), [string]$Imie = 'O.', [string]$Nazwisko = '')
+# Wynik w docs/ar: dyplom.png (do druku i znacznik AR, urwany zaraz za 'dr hab. O'),
+# dyplom-pelny.png (bez rozdarcia, do odbudowy w AR) i dyplom.json (rozdarcie + miejsce na resztę nazwiska).
+# Pelne imie i nazwisko NIE sa w plikach (repo publiczne) - AR dopisuje je z panelu (Fabula -> na dyplomie).
+param([string]$OutDir = (Join-Path $PSScriptRoot '../docs/ar'), [string]$Imie = 'O', [string]$Nazwisko = '')
 Add-Type -AssemblyName System.Drawing
 $PW = 1400; $PH = 990
 $rnd = New-Object System.Random 2041
@@ -60,10 +61,10 @@ $g.DrawString('za opracowanie antidotum ANT-36, które zatrzymało Wielką Zaraz
 # laureatka - nazwisko urwane
 $g.DrawString('Nagrodę otrzymuje:', (New-Font 'Georgia' 26 'Italic'), $brInk, 300, 548)
 $fName = New-Font 'Georgia' 46 'Italic'
-$nameTxt = 'dr hab. ' + $Imie + ' ' + $Nazwisko
+$nameTxt = 'dr hab. ' + $Imie + $(if ($Nazwisko) { ' ' + $Nazwisko } else { '' })
 $g.DrawString($nameTxt, $fName, (New-Brush 255 40 28 15), 548, 534)
 $nameW = $g.MeasureString($nameTxt.TrimEnd(), $fName, (PF 0 0), [System.Drawing.StringFormat]::GenericTypographic).Width
-$tearX = 548 + $nameW + 10
+$tearX = 548 + $nameW + 30
 
 $g.DrawString('Genewa, 13 czerwca 2041', (New-Font 'Georgia' 24 'Italic'), $brInk, 140, 650)
 $g.DrawString('w piątą rocznicę wybuchu Wielkiej Zarazy', (New-Font 'Georgia' 21 'Italic'), $brInk, 140, 686)
@@ -83,7 +84,9 @@ $g.FillPolygon((New-Brush 255 150 30 30), [System.Drawing.PointF[]]$seal)
 $g.DrawEllipse((New-Pen 200 220 120 110 3), 580, 780, 80, 80)
 $g.DrawString('R·O·L', (New-Font 'Georgia' 22 'Bold'), (New-Brush 230 245 200 190), (New-Object System.Drawing.RectangleF 560, 806, 120, 30), $center)
 
-# urwany prawy dolny rog - przez nazwisko tuz za "O"
+$full = $bmp.Clone(); $full.Save((Join-Path $OutDir 'dyplom-pelny.png'), [System.Drawing.Imaging.ImageFormat]::Png); $full.Dispose()
+
+# urwany prawy dolny rog - tuz za pierwsza litera imienia
 $edge = New-Object System.Collections.Generic.List[System.Drawing.PointF]
 $ctrl = @(@(($PW + 5), 470), @(1180, 500), @(980, 518), @(($tearX + 6), 535), @($tearX, 590), @(($tearX + 70), 660), @(930, 760), @(1010, 880), @(1060, ($PH + 5)))
 for ($j = 0; $j -lt $ctrl.Count - 1; $j++) {
@@ -98,6 +101,9 @@ $g.FillPolygon([System.Drawing.Brushes]::White, $poly.ToArray())
 $g.DrawLines((New-Pen 255 252 248 236 5), $ea)                    # biale wlokna rozdartego papieru
 for ($i = 0; $i -lt $ea.Length - 1; $i += 2) { $p = $ea[$i]; $g.DrawLine((New-Pen 160 245 240 225 1), $p.X, $p.Y, [float]($p.X + (Get-Rnd 2 7)), [float]($p.Y + (Get-Rnd -4 4))) }
 
-$bmp.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png)
+$bmp.Save((Join-Path $OutDir 'dyplom.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+$pts = ($poly.ToArray() | ForEach-Object { '[' + [Math]::Round($_.X, 1) + ',' + [Math]::Round($_.Y, 1) + ']' }) -join ','
+$json = '{"w":' + $PW + ',"h":' + $PH + ',"nameX":' + 548 + ',"nameY":534,"font":46,"initial":"' + $Imie + '","poly":[' + $pts + ']}'
+[IO.File]::WriteAllText((Join-Path $OutDir 'dyplom.json'), $json, (New-Object Text.UTF8Encoding $false))
 $g.Dispose(); $bmp.Dispose()
-"OK: $Out"
+"OK: dyplom.png, dyplom-pelny.png, dyplom.json -> $OutDir"
