@@ -16,6 +16,15 @@
   </div>
 
   <div class="pgrid">
+    <div class="card"><h2>PRZED STARTEM</h2>
+      <div id="names"></div>
+      <label class="muted" style="font-size:13px;display:block;margin-top:8px">Mechanizm sejfu widzi:</label>
+      <select id="viewer"></select>
+      <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
+      <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
+      <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
+      <button id="setup-save">Zapisz</button> <span class="muted" id="setup-ok" style="font-size:13px"></span></div>
+
     <div class="card"><h2>GRACZE</h2><table id="players"></table>
       <p class="muted" style="font-size:12px;margin:10px 0 0" id="lobby"></p></div>
 
@@ -24,11 +33,13 @@
     <div class="card"><h2>ETAPY</h2><table id="puzzles"></table></div>
 
     <div class="card"><h2>SEJF CZASU</h2><div id="mech" style="max-width:300px;margin:0 auto"></div>
+      <p style="text-align:center;margin:10px 0 0" class="serif">Kod: <b id="code-target" style="color:var(--glow);letter-spacing:.25em"></b><br>
+        <span class="muted" style="font-size:13px">w okienkach teraz: <span id="code-now" style="letter-spacing:.2em"></span></span></p>
       <table id="dials" style="margin-top:10px"></table></div>
 
     <div class="card"><h2>PODPOWIEDŹ</h2>
       <select id="h-to"><option value="all">Wszyscy</option></select>
-      <textarea id="h-text" style="margin-top:8px" placeholder="Syn widzi koła. Zacznijcie od koła, które napędza tylko jedna osoba."></textarea>
+      <textarea id="h-text" style="margin-top:8px" placeholder="Zacznijcie od koła, które napędza tylko jedna tarcza."></textarea>
       <div class="row" style="margin-top:8px"><button id="h-send">Wyślij na telefony</button></div>
       <table id="hints" style="margin-top:10px"></table></div>
 
@@ -41,6 +52,7 @@
         <button class="small" id="r-safe">Reset sejfu</button>
         <button class="small" id="r-lobby">Wróć do logowania</button>
         <button class="small" id="r-all" style="border-color:var(--danger)">Reset całej gry</button>
+        <button class="small" id="logout">Wyloguj</button>
       </div></div>
   </div>
 </div>
@@ -54,20 +66,43 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const isOnline = p => !!(p && p.online && Date.now() - (p.seen || 0) < 60000);
 const ago = t => t ? fmtDur(Date.now() - t) + ' temu' : '—';
 const STATUS = { solved: 'rozwiązana', active: 'trwa', locked: 'czeka' };
-let S = {};
+let S = {}, setupLoaded = false;
+const N = k => pname(k, S.meta);
 
 $('gid').textContent = GAME_ID;
 $('demo').style.display = Store.mode === 'demo' ? 'block' : 'none';
 const link = location.href.replace(/panel\.html.*$/, '') + (GAME_ID !== 'rebirth' ? '?g=' + GAME_ID : '');
 $('plink').textContent = link; $('plink').href = link; $('plink').target = '_blank';
-ROLE_KEYS.forEach(k => $('h-to').insertAdjacentHTML('beforeend', '<option value="' + k + '">' + ROLES[k].name + '</option>'));
+ROLE_KEYS.forEach(k => {
+  $('h-to').insertAdjacentHTML('beforeend', '<option value="' + k + '"></option>');
+  $('viewer').insertAdjacentHTML('beforeend', '<option value="' + k + '"></option>');
+  $('names').insertAdjacentHTML('beforeend', '<div class="row" style="margin-bottom:6px"><span class="dot" style="background:' + ROLES[k].color + '"></span>'
+    + '<input id="nm-' + k + '" placeholder="Gracz ' + ROLES[k].n + '" maxlength="20"></div>');
+});
+const setupInputs = [...document.querySelectorAll('#names input'), $('viewer'), $('code')];
+setupInputs.forEach(i => i.addEventListener('input', () => { $('setup-err').textContent = ''; $('setup-ok').textContent = ''; }));
+$('code-rnd').onclick = () => { $('code').value = SAFE.newCode(); $('setup-err').textContent = ''; };
+$('setup-save').onclick = () => {
+  const code = $('code').value.trim();
+  if (!/^[0-9]{6}$/.test(code)) { $('setup-err').textContent = 'Kod musi mieć dokładnie 6 cyfr.'; $('code').focus(); return; }
+  const names = {}; ROLE_KEYS.forEach(k => { names[k] = $('nm-' + k).value.trim(); });
+  Store.update('meta', { names, viewer: $('viewer').value });
+  Store.set('safe/code', code);
+  logEvent('Panel', 'Ustawienia: ' + ROLE_KEYS.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; mechanizm widzi ' + (names[$('viewer').value] || 'Gracz ' + ROLES[$('viewer').value].n));
+  $('setup-ok').textContent = 'Zapisane.';
+};
+function loadSetup() {
+  ROLE_KEYS.forEach(k => { $('nm-' + k).value = ((S.meta && S.meta.names && S.meta.names[k]) || ''); });
+  $('viewer').value = viewerOf(S.meta);
+  $('code').value = (S.safe && S.safe.code) || '';
+}
 const mech = Mechanism($('mech'));
 
 function render() {
   const pl = S.players || {}, meta = S.meta || {};
   $('players').innerHTML = ROLE_KEYS.map(k => {
     const p = pl[k], on = isOnline(p);
-    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + ROLES[k].name + (ROLES[k].viewer ? ' <span class="muted">(widzi sejf)</span>' : '') + '</td>'
+    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + (k === viewerOf(meta) ? ' <span class="muted">(widzi sejf)</span>' : '') + '</td>'
       + '<td><span class="chip ' + (on ? 'solved' : '') + '">' + (on ? 'online' : 'offline') + '</span></td>'
       + '<td class="muted" style="text-align:right">' + (p ? ago(p.seen) : 'jeszcze nie był') + '</td></tr>';
   }).join('');
@@ -88,15 +123,22 @@ function render() {
       + '<button class="small" data-undo="' + p.key + '" title="Cofnij">↺</button></td></tr>';
   }).join('');
 
-  const safe = S.safe || {}, st = mech.update(safe);
+  const safe = S.safe || {}, st = mech.update(safe, meta), own = dialOwners(meta);
+  $('code-target').textContent = safe.code || '—';
+  $('code-now').textContent = SAFE.reading(safe);
+  ROLE_KEYS.forEach(k => {
+    $('h-to').querySelector('[value=' + k + ']').textContent = N(k);
+    $('viewer').querySelector('[value=' + k + ']').textContent = N(k);
+  });
+  if (!setupLoaded) { setupLoaded = true; loadSetup(); }
   $('dials').innerHTML = [0, 1, 2, 3, 4, 5].map(i => {
-    const k = DIAL_OWNER[i];
-    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + ROLES[k].name + ', tarcza ' + (i < 3 ? 'I' : 'II') + '</td>'
+    const k = own[i];
+    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + ', tarcza ' + (i < 3 ? 'I' : 'II') + '</td>'
       + '<td style="text-align:right">' + ((safe.dials && safe.dials[i]) || 0) + '</td></tr>';
   }).join('') + '<tr><td>Ogniwa</td><td style="text-align:right">' + (st.link2 ? 'oba zwolnione' : st.link1 ? 'I zwolnione' : 'zamknięte') + '</td></tr>';
 
   const hs = S.hints || {};
-  $('hints').innerHTML = Object.keys(hs).map(k => '<tr><td><b>' + (k === 'all' ? 'Wszyscy' : ROLES[k] ? ROLES[k].name : esc(k)) + '</b>: ' + esc(hs[k].text)
+  $('hints').innerHTML = Object.keys(hs).map(k => '<tr><td><b>' + (k === 'all' ? 'Wszyscy' : ROLES[k] ? esc(N(k)) : esc(k)) + '</b>: ' + esc(hs[k].text)
     + '<div class="muted" style="font-size:11px">' + fmtTime(hs[k].t) + '</div></td><td style="text-align:right"><button class="small" data-unhint="' + esc(k) + '">Usuń</button></td></tr>').join('');
 
   const ev = Object.values(S.events || {}).sort((a, b) => b.t - a.t);
@@ -121,14 +163,19 @@ $('h-send').onclick = () => {
   const text = $('h-text').value.trim(); if (!text) { $('h-text').focus(); return; }
   const to = $('h-to').value;
   Store.set('hints/' + to, { text, t: Date.now() });
-  logEvent('Panel', 'Podpowiedź → ' + (to === 'all' ? 'wszyscy' : ROLES[to].name) + ': ' + text);
+  logEvent('Panel', 'Podpowiedź → ' + (to === 'all' ? 'wszyscy' : N(to)) + ': ' + text);
   $('h-text').value = '';
 };
-$('r-safe').onclick = () => { if (!confirm('Zresetować sejf (nowe ustawienie kół)?')) return; Store.set('safe', { off: SAFE.newOffsets() }); Store.remove('puzzles/sejf'); logEvent('Panel', 'Reset sejfu'); };
+$('r-safe').onclick = () => { if (!confirm('Zresetować sejf (nowe ustawienie kół)?')) return; Store.set('safe', { off: SAFE.newOffsets(), code: (S.safe && S.safe.code) || SAFE.newCode() }); Store.remove('puzzles/sejf'); logEvent('Panel', 'Reset sejfu'); };
 $('r-lobby').onclick = () => { Store.remove('meta/allJoined'); logEvent('Panel', 'Powrót do logowania'); };
-$('r-all').onclick = () => { if (!confirm('Skasować CAŁY stan gry: graczy, etapy, dziennik?')) return; Store.set('', { meta: {}, safe: { off: SAFE.newOffsets() } }); };
+$('r-all').onclick = () => {
+  if (!confirm('Skasować stan gry: obecność graczy, etapy, sejf, dziennik? (imiona i kod zostają)')) return;
+  const m = S.meta || {};
+  Store.set('', { meta: { names: m.names || {}, viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && S.safe.code) || SAFE.newCode() } });
+};
+$('logout').onclick = logout;
 
-Store.on('', v => { S = v || {}; render(); });
+requireLogin(() => Store.on('', v => { S = v || {}; render(); }));
 </script>
 </body>
 </html>

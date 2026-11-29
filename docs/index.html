@@ -51,7 +51,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="common.js"></script>
 <script>
-// ?as=tata w adresie: osoba na sztywno (do testów), bez zapamiętywania.
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// ?as=g1 w adresie: osoba na sztywno (do testów), bez zapamiętywania.
 // ?slot=N: osobny "telefon" w panelu testowym (pamięć wyboru osobna dla każdego okienka).
 const QS = new URLSearchParams(location.search), AS = QS.get('as'), SLOT = QS.get('slot');
 const MEM = SLOT ? sessionStorage : localStorage, SFX = SLOT ? '-slot' + SLOT : '';
@@ -63,12 +64,13 @@ const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X
 const $ = id => document.getElementById(id);
 const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
 const isOnline = p => !!(p && p.online && Date.now() - (p.seen || 0) < 60000);
+const N = k => pname(k, S.meta);
 
 /* ---------- wybór osoby ---------- */
 ROLE_KEYS.forEach(k => {
   const b = document.createElement('button');
   b.style.borderColor = ROLES[k].color;
-  b.innerHTML = ROLES[k].name + '<small id="rs-' + k + '"></small>';
+  b.innerHTML = '<span id="rn-' + k + '"></span><small id="rs-' + k + '"></small>';
   b.onclick = () => join(k);
   $('roles').appendChild(b);
 });
@@ -77,7 +79,7 @@ function join(k) {
   Snd.unlock(); Snd.click();
   ROLE = k; if (!ROLES[AS]) MEM.setItem(LS_ROLE, k);
   presence();
-  logEvent(ROLES[k].name, 'zapisał(a) się w maszynie');
+  logEvent(N(k), 'zapisał(a) się w maszynie');
   render();
 }
 function presence() {
@@ -85,6 +87,7 @@ function presence() {
   Store.update('players/' + ROLE, { online: true, seen: Date.now() });
   Store.once('meta/startedAt').then(v => { if (!v) Store.set('meta/startedAt', Date.now()); });
   Store.once('safe/off').then(v => { if (!v) Store.set('safe/off', SAFE.newOffsets()); });
+  Store.once('safe/code').then(v => { if (!v) Store.set('safe/code', SAFE.newCode()); });
   Store.onDisconnect('players/' + ROLE + '/online', false);
   clearInterval(heartbeat);
   heartbeat = setInterval(() => Store.set('players/' + ROLE + '/seen', Date.now()), 15000);
@@ -106,7 +109,7 @@ $('change-role').onclick = () => {
       + '<g transform="rotate(' + off + ')"><g class="spin"><path d="' + g + '"/>'
       + '<circle r="14" fill="#1b1611"/><rect x="-3" y="-30" width="6" height="12" fill="#1b1611"/></g></g>'
       + '<circle class="ring" r="24" id="ring-' + k + '"/></g></g>'
-      + '<text class="lname" id="ln-' + k + '" x="' + x + '" y="145">' + ROLES[k].name + '</text>'
+      + '<text class="lname" id="ln-' + k + '" x="' + x + '" y="145"></text>'
       + '<text class="lstate" id="ls-' + k + '" x="' + x + '" y="163">czeka</text>';
   });
   $('gears').innerHTML = h;
@@ -122,13 +125,14 @@ function renderLobby() {
     $('ln-' + k).classList.toggle('on', o);
     $('ls-' + k).classList.toggle('on', o);
     $('ls-' + k).textContent = o ? 'w maszynie' : 'czeka';
+    $('ln-' + k).textContent = N(k);
   });
-  $('lobby-me').textContent = 'Jesteś: ' + ROLES[ROLE].name;
+  $('lobby-me').textContent = 'Jesteś: ' + N(ROLE);
   const all = on.length === 4;
   $('gears').classList.toggle('all', all);
   if (onlineCount >= 0 && on.length > onlineCount) all ? Snd.clank(true) : Snd.click();
   onlineCount = on.length;
-  const missing = ROLE_KEYS.filter(k => !on.includes(k)).map(k => ROLES[k].name);
+  const missing = ROLE_KEYS.filter(k => !on.includes(k)).map(N);
   $('lobby-msg').innerHTML = all
     ? 'Wszystkie koła się zazębiły.<br>Maszyna rusza…'
     : 'Zapisanych: ' + on.length + ' z 4.<br><span class="muted">Czekamy na: ' + missing.join(', ') + '</span>';
@@ -138,7 +142,7 @@ function renderLobby() {
       const p = S.players || {};
       if (ROLE_KEYS.every(k => isOnline(p[k])) && !(S.meta && S.meta.allJoined)) {
         Store.set('meta/allJoined', Date.now());
-        if (ROLE === 'syn') logEvent('', 'Wszyscy w maszynie — koła zazębione');
+        if (ROLE === ROLE_KEYS[0]) logEvent('', 'Wszyscy w maszynie — koła zazębione');
       }
     }, 3500);
   }
@@ -149,24 +153,25 @@ function renderLobby() {
 let mech = null, dialEls = {};
 function buildSafe() {
   const area = $('safe-area'); area.innerHTML = ''; mech = null; dialEls = {};
-  const r = ROLES[ROLE];
-  if (r.viewer) {
+  const viewer = viewerOf(S.meta);
+  if (ROLE === viewer) {
     area.innerHTML = '<div class="card"><h2>SEJF CZASU</h2>'
       + '<p class="muted" style="margin:0 0 10px;line-height:1.5">Tylko Ty widzisz mechanizm. Pozostali mają tarcze, ale nie widzą, co robią. '
-      + 'Mów im, kto ma kręcić i w którą stronę. Gdy wszystkie wycięcia staną pod sztyftami, ogniwo opadnie.</p>'
+      + 'Mów im, kto ma kręcić i w którą stronę. Gdy wszystkie wycięcia staną pod sztyftami, ogniwo opadnie. Kolorowe kropki w kołach pokazują, czyja tarcza je napędza.</p>'
       + '<div id="mech"></div><div class="legend">'
-      + ROLE_KEYS.filter(k => !ROLES[k].viewer).map(k => '<span><i style="background:' + ROLES[k].color + '"></i>' + ROLES[k].name + '</span>').join('')
+      + ROLE_KEYS.filter(k => k !== viewer).map(k => '<span><i style="background:' + ROLES[k].color + '"></i>' + esc(N(k)) + '</span>').join('')
       + '</div></div>';
     mech = Mechanism($('mech'));
   } else {
     area.innerHTML = '<div class="card"><h2>SEJF CZASU</h2><p class="muted" style="margin:0;line-height:1.5">'
-      + 'Nie widzisz mechanizmu. Słuchaj poleceń Syna i kręć swoimi tarczami: przeciągnij palcem po tarczy albo użyj strzałek.</p></div>'
+      + 'Nie widzisz mechanizmu. Mechanizm widzi tylko <b>' + esc(N(viewer)) + '</b>. Słuchaj poleceń i kręć swoimi tarczami: przeciągnij palcem po tarczy albo użyj strzałek.</p></div>'
       + '<div class="dials" id="dials"></div>';
-    r.dials.forEach((i, n) => $('dials').appendChild(dialUI(i, n)));
+    myDials(ROLE, S.meta).forEach((i, n) => $('dials').appendChild(dialUI(i, n)));
   }
   area.insertAdjacentHTML('beforeend', '<div class="card opened" id="opened" style="display:none">'
     + '<div class="serif">Rygiel odsunięty</div><p style="line-height:1.6">Oba ogniwa puściły. Sejf jest otwarty.<br>'
-    + 'Coś poruszyło się w cylindrze maszyny. Sprawdźcie.</p></div>');
+    + (ROLE === viewer ? 'Odczytaj cyfry z okienek nad kołami, od lewej, najpierw górny rząd. To 6-cyfrowy kod, który przyda się dalej.' : esc(N(viewer)) + ' widzi teraz w mechanizmie 6 cyfr. Zapiszcie je, przydadzą się dalej.')
+    + '<br>Coś poruszyło się w cylindrze maszyny. Sprawdźcie.</p></div>');
 }
 
 function dialUI(i, n) {
@@ -225,10 +230,11 @@ function turn(i, dir) {
 }
 
 function renderGame() {
-  $('me-name').textContent = ROLES[ROLE].name;
-  if (!$('safe-area').dataset.role || $('safe-area').dataset.role !== ROLE) { $('safe-area').dataset.role = ROLE; buildSafe(); prev = null; }
+  $('me-name').textContent = N(ROLE);
+  const key = ROLE + '|' + viewerOf(S.meta) + '|' + ROLE_KEYS.map(N).join('|');
+  if ($('safe-area').dataset.key !== key) { $('safe-area').dataset.key = key; buildSafe(); prev = null; }
   const safe = S.safe || {};
-  const st = mech ? mech.update(safe) : SAFE.state(safe);
+  const st = mech ? mech.update(safe, S.meta) : SAFE.state(safe);
   Object.keys(dialEls).forEach(k => {
     const i = +k, d = dialEls[k], pos = (safe.dials && safe.dials[i]) || 0;
     d.querySelector('.knob').style.transform = 'rotate(' + (pos * 30) + 'deg)';
@@ -245,12 +251,12 @@ function renderGame() {
     const mine = localTurn; // przejście wywołał ruch na tym telefonie
     if (st.link1 && !was.link1) {
       Snd.clank(false);
-      if (mine) logEvent(ROLES[ROLE].name, 'Ogniwo I zwolnione');
+      if (mine) logEvent(N(ROLE), 'Ogniwo I zwolnione');
     }
     if (st.link2 && !was.link2) {
       Snd.bolt();
       if (mine) {
-        logEvent(ROLES[ROLE].name, 'Sejf otwarty — oba ogniwa');
+        logEvent(N(ROLE), 'Sejf otwarty — oba ogniwa, kod ' + SAFE.reading(safe));
         Store.set('puzzles/sejf', { status: 'solved', t: Date.now() });
         Store.set('cmd/drawer', Date.now());
       }
@@ -267,7 +273,7 @@ function renderGame() {
 
 /* ---------- główny render ---------- */
 function render() {
-  ROLE_KEYS.forEach(k => { const el = $('rs-' + k); if (el) el.textContent = isOnline((S.players || {})[k]) ? 'już w maszynie' : ''; });
+  ROLE_KEYS.forEach(k => { $('rn-' + k).textContent = N(k); $('rs-' + k).textContent = isOnline((S.players || {})[k]) ? 'już w maszynie' : ''; });
   if (!ROLE) { show('s-intro'); return; }
   if (!(S.meta && S.meta.allJoined)) { show('s-lobby'); renderLobby(); return; }
   show('s-game'); renderGame();

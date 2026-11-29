@@ -29,7 +29,7 @@
 
   <div class="cheats">
     <div class="card"><h2>LOGOWANIE</h2>
-      <button class="small" id="c-join">Zaloguj wszystkich (1 Tata, 2 Mama, 3 Syn, 4 Córka)</button>
+      <button class="small" id="c-join">Zaloguj wszystkich (telefon N = gracz N)</button>
       <button class="small" id="c-join1">Zaloguj kolejną osobę</button>
       <button class="small" id="c-out">Wyloguj wszystkich</button>
     </div>
@@ -58,7 +58,8 @@ if (!(new URLSearchParams(location.search)).get('g')) location.replace('test.htm
 <script src="common.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const ORDER = ['tata', 'mama', 'syn', 'corka'];
+const ORDER = ROLE_KEYS;
+const N = k => pname(k, S.meta);
 let S = {};
 $('gid').textContent = GAME_ID;
 $('mode').textContent = Store.mode === 'demo' ? 'demo (bez Firebase)' : 'Firebase';
@@ -68,7 +69,6 @@ function src(n) { return 'index.html?g=' + GAME_ID + '&slot=' + n + ($('snd').ch
 for (let n = 1; n <= 4; n++) {
   $('phones').insertAdjacentHTML('beforeend', '<div class="phone"><div class="lbl">Telefon ' + n + ' <span id="who' + n + '"></span></div><iframe id="f' + n + '" src="' + src(n) + '"></iframe></div>');
 }
-$('gm').src = 'panel.html?g=' + GAME_ID;
 const frame = n => { try { return $('f' + n).contentWindow.rebirth; } catch (e) { return null; } };
 const frameOf = role => { for (let n = 1; n <= 4; n++) { const f = frame(n); if (f && f.role === role) return f; } return null; };
 function reloadPhones() { for (let n = 1; n <= 4; n++) $('f' + n).src = src(n); }
@@ -102,8 +102,8 @@ function solve(from, to) {
   const safe = S.safe || {}; if (!safe.off) return;
   const t = targets(safe.off);
   for (let i = from; i < to; i++) {
-    const owner = DIAL_OWNER[i], f = frameOf(owner);
-    if (!f) { return say('Nikt nie jest zalogowany jako ' + ROLES[owner].name + '. Najpierw zaloguj osoby.'); }
+    const owner = dialOwners(S.meta)[i], f = frameOf(owner);
+    if (!f) { return say('Nikt nie jest zalogowany jako ' + N(owner) + '. Najpierw zaloguj osoby.'); }
   }
   // kręcimy po kolei z odstępem, żeby było słychać i widać ruch
   const moves = [];
@@ -112,7 +112,7 @@ function solve(from, to) {
     for (let k = 0; k < Math.abs(d); k++) moves.push([i, Math.sign(d)]);
   }
   let k = 0;
-  const step = () => { if (k >= moves.length) return; const [i, dir] = moves[k++]; frameOf(DIAL_OWNER[i]).turn(i, dir); setTimeout(step, 160); };
+  const step = () => { if (k >= moves.length) return; const [i, dir] = moves[k++]; frameOf(dialOwners(S.meta)[i]).turn(i, dir); setTimeout(step, 160); };
   step();
 }
 $('c-l1').onclick = () => solve(0, 3);
@@ -127,15 +127,19 @@ function renderSol() {
   $('sol').innerHTML = [0, 1, 2, 3, 4, 5].map(i => {
     const cur = (safe.dials && safe.dials[i]) || 0, d = stepsTo(cur, t[i]);
     const ok = d === 0, part = i < 3 ? 'I' : 'II';
-    return '<tr><td><span class="dot" style="background:' + ROLES[DIAL_OWNER[i]].color + '"></span>' + ROLES[DIAL_OWNER[i]].name + ' · tarcza ' + part + '</td>'
+    const ow = dialOwners(S.meta)[i];
+    return '<tr><td><span class="dot" style="background:' + ROLES[ow].color + '"></span>' + N(ow) + ' · tarcza ' + part + '</td>'
       + '<td style="text-align:right">' + (ok ? '<span style="color:var(--ok)">✓ ustawiona</span>' : Math.abs(d) + '× ' + (d > 0 ? 'w prawo ↻' : 'w lewo ↺')) + '</td></tr>';
-  }).join('') + '<tr><td class="muted" colspan="2">Kolejność dla Syna: najpierw Córka (koło C), potem Mama (B), na końcu Tata (A). '
+  }).join('') + '<tr><td class="muted" colspan="2">Mechanizm widzi ' + N(viewerOf(S.meta)) + '. Kolejność: najpierw koło C (jedna tarcza), potem B, na końcu A. Kod: ' + (safe.code || '—') + ', w okienkach: ' + SAFE.reading(safe) + '. '
     + 'Ogniwa: ' + (st.link2 ? 'oba zwolnione' : st.link1 ? 'I zwolnione' : 'zamknięte') + '</td></tr>';
 }
 function renderWho() {
-  for (let n = 1; n <= 4; n++) { const f = frame(n); $('who' + n).textContent = f && f.role ? '· ' + ROLES[f.role].name : '· nie wybrano osoby'; }
+  for (let n = 1; n <= 4; n++) { const f = frame(n); $('who' + n).textContent = f && f.role ? '· ' + N(f.role) : '· nie wybrano osoby'; }
 }
-Store.on('', v => { S = v || {}; renderSol(); renderWho(); });
+requireLogin(() => {
+  $('gm').src = 'panel.html?g=' + GAME_ID;
+  Store.on('', v => { S = v || {}; renderSol(); renderWho(); });
+});
 setInterval(renderWho, 1000);
 </script>
 </body>

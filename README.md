@@ -1,6 +1,6 @@
 # REBIRTH
 
-Pudełko-łamigłówka (stołowy escape room) dla 4 osób: Tata, Mama, Syn, Córka.
+Pudełko-łamigłówka (stołowy escape room) dla 4 graczy; imiona wpisuje mistrz gry w panelu.
 
 - `docs/index.html` — strona gracza na telefonie: wybór osoby, logowanie (4 koła zębate), Sejf czasu
 - `docs/panel.html` — panel prowadzącego (zdalny podgląd: gracze, pudełko, etapy, sejf, dziennik, podpowiedzi)
@@ -10,7 +10,7 @@ Pudełko-łamigłówka (stołowy escape room) dla 4 osób: Tata, Mama, Syn, Cór
 Strona: https://guldorf.github.io/rebirth/ · panel: https://guldorf.github.io/rebirth/panel.html
 
 Bez konfiguracji Firebase (`FIREBASE_CONFIG = null` w `common.js`) strony działają w trybie demo
-(tylko karty jednej przeglądarki). Do testów kilku osób w jednej przeglądarce: `?as=tata`, `?as=syn` itd.
+(tylko karty jednej przeglądarki). Panel testowy (4 telefony + panel): `test.html`. Panel i test wymagają logowania.
 
 ## Baza (Firebase Realtime Database) — `games/{gra}/`
 

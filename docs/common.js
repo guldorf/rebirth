@@ -10,14 +10,22 @@ const FIREBASE_CONFIG = null;
 // Jedna baza może trzymać kilka rozgrywek: ?g=nazwa w adresie (domyślnie "rebirth").
 const GAME_ID = ((new URLSearchParams(location.search)).get('g') || 'rebirth').replace(/[^a-z0-9_-]/gi, '') || 'rebirth';
 
+// Gracze: 4 miejsca. Imiona wpisuje mistrz gry w panelu (meta/names), kto widzi mechanizm sejfu: meta/viewer.
 const ROLES = {
-  tata:  { name: 'Tata',  color: '#5b8fd6', dials: [0, 3] },
-  mama:  { name: 'Mama',  color: '#d2544f', dials: [1, 4] },
-  syn:   { name: 'Syn',   color: '#c9a24a', dials: [], viewer: true },
-  corka: { name: 'Córka', color: '#3faf7f', dials: [2, 5] },
+  g1: { n: 1, color: '#5b8fd6' },
+  g2: { n: 2, color: '#d2544f' },
+  g3: { n: 3, color: '#a77bd6' },
+  g4: { n: 4, color: '#3faf7f' },
 };
-const ROLE_KEYS = ['tata', 'mama', 'syn', 'corka'];
-const DIAL_OWNER = ['tata', 'mama', 'corka', 'tata', 'mama', 'corka'];
+const ROLE_KEYS = ['g1', 'g2', 'g3', 'g4'];
+const pname = (k, meta) => ((meta && meta.names && meta.names[k]) || '').trim() || ('Gracz ' + ROLES[k].n);
+const viewerOf = meta => (meta && ROLES[meta.viewer] ? meta.viewer : 'g3');
+// pozostałe trzy osoby dostają po 2 tarcze: pierwsza do ogniwa I, druga do ogniwa II
+function dialOwners(meta) {
+  const o = ROLE_KEYS.filter(k => k !== viewerOf(meta));
+  return [o[0], o[1], o[2], o[0], o[1], o[2]];
+}
+const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).filter(i => i >= 0);
 
 // Kolejne etapy gry. Fizyczne zgłasza pudełko (ESP32), "sejf" rozwiązują telefony.
 const PUZZLES = [
@@ -119,8 +127,46 @@ const SAFE = {
   },
   canTurn(i, st) { return i < 3 ? !st.link1 : (st.link1 && !st.link2); },
   newOffsets() { return [0, 0, 0, 0, 0, 0].map(() => 1 + Math.floor(Math.random() * 11)); },
-  drivers: [['tata', 'mama'], ['mama', 'corka', 'corka'], ['corka'], ['tata', 'corka'], ['mama', 'tata'], ['corka']],
+  // które tarcze napędzają dane koło (kropki w środku koła; B dwa razy, bo przełożenie 2:1)
+  wheelDials: [[0, 1], [1, 2, 2], [2], [3, 5], [4, 3], [5]],
+  // Cyfry na kołach: w okienku nad kołem widać cyfrę z pozycji, która jest na górze.
+  // Gdy koło stoi dobrze (wycięcie pod sztyftem), w okienku jest cyfra kodu -> po otwarciu 6-cyfrowy kod.
+  newCode() { let c = ''; for (let i = 0; i < 6; i++) c += Math.floor(Math.random() * 10); return c; },
+  digit(code, wheel, raw) {
+    const p = SAFE.mod(-raw), c = +String(code || '000000')[wheel] || 0;
+    return p === 0 ? c : (c + 1 + ((wheel * 7 + p * 5) % 9)) % 10; // na innych pozycjach zawsze inna cyfra niż kod
+  },
+  reading(safe) { const st = SAFE.state(safe); return st.w.map((v, i) => SAFE.digit(safe && safe.code, i, v)).join(''); },
 };
+
+/* ---------- Logowanie do panelu ----------
+   To tylko zamek przed przypadkowym wejściem (strona jest publiczna, w kodzie jest wyłącznie skrót hasła). */
+const PANEL_HASH = 'fdbd63f7cbb2ab5ffee8b810fa17f28397f4a496dc3bc84dcf4355912aa615e5';
+async function sha256(t) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function requireLogin(onOk) {
+  if (localStorage.getItem('rebirth-panel-auth') === PANEL_HASH) { onOk(); return; }
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;background:#120f0b;display:flex;align-items:center;justify-content:center;z-index:99';
+  d.innerHTML = '<form class="card" style="width:300px"><h2>REBIRTH · PANEL</h2>'
+    + '<input id="lg-u" placeholder="Login" autocomplete="username" style="margin-bottom:8px">'
+    + '<input id="lg-p" type="password" placeholder="Hasło" autocomplete="current-password">'
+    + '<div id="lg-e" style="color:var(--danger);font-size:13px;min-height:18px;margin:6px 0"></div>'
+    + '<button class="big" type="submit">Zaloguj</button></form>';
+  document.body.appendChild(d);
+  const f = d.querySelector('form');
+  f.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { f.querySelector('#lg-e').textContent = ''; }));
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const h = await sha256(f.querySelector('#lg-u').value.trim() + ':' + f.querySelector('#lg-p').value);
+    if (h !== PANEL_HASH) { f.querySelector('#lg-e').textContent = 'Zły login albo hasło.'; return; }
+    localStorage.setItem('rebirth-panel-auth', h); d.remove(); onOk();
+  };
+  f.querySelector('#lg-u').focus();
+}
+function logout() { localStorage.removeItem('rebirth-panel-auth'); location.reload(); }
 
 /* ---------- Dźwięki (syntezowane, bez plików) ---------- */
 const Snd = (() => {
@@ -202,7 +248,7 @@ function Mechanism(el) {
   h += '<line x1="338" y1="80" x2="338" y2="300" stroke="#6b5530" stroke-width="5"/>';
   ROWS.forEach((r, ri) => {
     h += '<g class="row" id="row' + ri + '">';
-    h += '<text x="22" y="' + (r.barY - 30) + '" class="mlabel">' + r.label + '</text>';
+    h += '<text x="22" y="' + (r.barY - 46) + '" class="mlabel">' + r.label + '</text>';
     for (let k = 0; k < 2; k++) {
       const ix = 125 + k * 110, wi = ri * 3 + k;
       h += '<g transform="translate(' + ix + ',' + (r.cy + 52) + ')"><g class="idl" data-w="' + wi + '" style="transform-origin:0 0">'
@@ -221,18 +267,21 @@ function Mechanism(el) {
       h += '<rect x="-6" y="-50" width="12" height="16" fill="#120e0a" stroke="#3a2c14"/>';
       h += '</g>';
       h += '<circle r="12" fill="#2a2016" stroke="#c9a24a" stroke-width="1.5"/>';
-      const dr = SAFE.drivers[wi];
-      dr.forEach((role, j) => { const dx = (j - (dr.length - 1) / 2) * 7;
-        h += '<circle cx="' + dx + '" cy="0" r="3.2" fill="' + ROLES[role].color + '"/>'; });
+      const dr = SAFE.wheelDials[wi];
+      dr.forEach((di, j) => { const dx = (j - (dr.length - 1) / 2) * 7;
+        h += '<circle class="hd" data-dial="' + di + '" cx="' + dx + '" cy="0" r="3.2"/>'; });
       h += '</g>';
     });
     h += '<g class="bar" id="bar' + ri + '">';
     h += '<rect x="26" y="' + r.barY + '" width="316" height="14" rx="3" fill="#8a6a2c" stroke="#3a2c14"/>';
     X.forEach((x, k) => {
       h += '<rect x="' + (x - 5) + '" y="' + (r.barY + 14) + '" width="10" height="' + (r.cy - 52 - r.barY - 14) + '" fill="#6b5226" stroke="#3a2c14"/>';
-      h += '<circle class="lamp" id="lamp' + (ri * 3 + k) + '" cx="' + x + '" cy="' + (r.barY - 12) + '" r="5"/>';
     });
     h += '</g>';
+    X.forEach((x, k) => {
+      h += '<rect class="lamp" id="lamp' + (ri * 3 + k) + '" x="' + (x - 12) + '" y="' + (r.barY - 32) + '" width="24" height="26" rx="3"/>'
+        + '<text class="digit" id="dg' + (ri * 3 + k) + '" x="' + x + '" y="' + (r.barY - 12) + '" text-anchor="middle">0</text>';
+    });
     h += '<rect class="lockshade" id="shade' + ri + '" x="10" y="' + (r.barY - 44) + '" width="340" height="' + (r.cy + 80 - r.barY + 44) + '" rx="10"/>';
     h += '</g>';
   });
@@ -244,12 +293,14 @@ function Mechanism(el) {
   const $ = id => el.querySelector('#' + id);
   const idl = [...el.querySelectorAll('.idl')];
   return {
-    update(safe) {
-      const st = SAFE.state(safe);
+    update(safe, meta) {
+      const st = SAFE.state(safe), own = dialOwners(meta);
       st.w.forEach((v, i) => {
         $('w' + i).style.transform = 'rotate(' + (v * 30) + 'deg)';
         $('lamp' + i).classList.toggle('on', st.al[i]);
+        $('dg' + i).textContent = SAFE.digit(safe && safe.code, i, v);
       });
+      el.querySelectorAll('.hd').forEach(c => c.setAttribute('fill', ROLES[own[+c.dataset.dial]].color));
       idl.forEach(g => { const i = +g.dataset.w; g.style.transform = 'rotate(' + (-(st.w[i] + st.w[i + 1]) * 45) + 'deg)'; });
       $('bar0').style.transform = st.link1 ? 'translateY(14px)' : '';
       $('bar1').style.transform = st.link2 ? 'translateY(14px)' : '';

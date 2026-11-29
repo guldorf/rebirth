@@ -52,8 +52,10 @@ button.big { width: 100%; font-size: 18px; padding: 16px; }
 .mlabel { font-family: Georgia, serif; font-size: 13px; letter-spacing: .25em; fill: #c9a24a; }
 .whl, .idl, .bar, #rygiel { transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
 .bar, #rygiel { transform-box: view-box; }
-.lamp { fill: #2a2016; stroke: #5a4420; transition: fill .3s; }
-.lamp.on { fill: var(--glow); }
+.lamp { fill: #0e0b08; stroke: #5a4420; stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.lamp.on { fill: #3a2a0c; stroke: var(--glow); }
+.digit { font-family: Georgia, serif; font-size: 18px; fill: #8c7a58; }
+.lamp.on + .digit { fill: var(--glow); }
 .lockshade { fill: rgba(10,8,6,.72); opacity: 0; pointer-events: none; transition: opacity .6s; }
 .lockshade.show { opacity: 1; }
 .legend { display: flex; gap: 14px; justify-content: center; font-size: 13px; margin-top: 10px; flex-wrap: wrap; }
