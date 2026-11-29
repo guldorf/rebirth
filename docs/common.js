@@ -110,6 +110,8 @@ function stepStatus(st, key) {
   return i === 0 || stepSolved(st, i - 1) ? 'active' : 'locked';
 }
 const stepOpen = (st, key) => stepStatus(st, key) !== 'locked';
+// godzina zegarowa z minut (0–719): 12-godzinna, np. 7:05
+const clockFmt = m => { m = ((m % 720) + 720) % 720; return (Math.floor(m / 60) || 12) + ':' + String(m % 60).padStart(2, '0'); };
 const currentStep = st => STEPS.find((s, i) => !stepSolved(st, i)) || null;   // null = cała gra przeszła
 // talent jest odkryty: obudził się sam (AR, sejf) albo jego krok przebudzenia został zaliczony (np. przez panel)
 const knownTalents = (st, k) => talentsOfRole(k, st && st.meta).filter(t => awakenedAt(k, st && st.meta, t) || STEPS.some((s, i) => s.awake && s.who === t && stepSolved(st, i)));

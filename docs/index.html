@@ -250,20 +250,91 @@ const STEP_TEXT = {
     + '<div style="margin-top:10px"><a class="btn" href="ar-list.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu (aparat)</a></div>',
   most: () => 'Czworo podróżników musi przejść przez portal, zanim się zamknie. Zagadka pojawi się tu wkrótce.',
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze.',
-  zegary: () => 'Trzy zegary na maszynie się spieszą. Każdy inaczej. Jaka jest prawdziwa godzina?',
+  zegary: () => zegaryHTML(),
 };
+
+/* ---------- krok 7: Zegary, które kłamią ---------- */
+// zegary/{t, x, y}: t = prawdziwa godzina w minutach (0–719, co 5 min), x i y = minuty.
+// Zegar A spieszy się o x, B o 2x, C o x + y. Każdy z trzech pierwszych graczy widzi tylko swój zegar,
+// podpowiedzi są rozdzielone: klucz „B spieszy się dwa razy bardziej niż A” ma czwarty gracz (przy 3 graczach: gracz A).
+// Rozwiązanie: x = B − A, prawdziwa godzina = A − x.
+function zegaryInit() {
+  Store.once('zegary').then(v => {
+    if (v) return;
+    const x = 10 + 5 * Math.floor(Math.random() * 4), y = 10 + 5 * Math.floor(Math.random() * 3);
+    const t = 5 * Math.floor(Math.random() * 144);
+    Store.set('zegary', { t, x, y });
+  });
+}
+function clockSVG(m) {
+  const h = (m % 720) / 720 * 360, mi = (m % 60) * 6;
+  let ticks = '';
+  for (let k = 0; k < 12; k++) {
+    const a = k * 30 * Math.PI / 180, r1 = k % 3 ? 84 : 78;
+    ticks += '<line x1="' + (100 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (100 + 92 * Math.sin(a)).toFixed(1) + '" y2="' + (100 - 92 * Math.cos(a)).toFixed(1) + '" stroke="#3a2c14" stroke-width="' + (k % 3 ? 2 : 4) + '"/>';
+    const nx = 100 + 66 * Math.sin(a), ny = 100 - 66 * Math.cos(a);
+    ticks += '<text x="' + nx.toFixed(1) + '" y="' + ny.toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-size="15" fill="#3a2c14">' + ROMAN[k] + '</text>';
+  }
+  return '<svg viewBox="0 0 200 200" style="width:200px;max-width:70%;display:block;margin:10px auto">'
+    + '<circle cx="100" cy="100" r="98" fill="#b8913f" stroke="#4a3818" stroke-width="3"/><circle cx="100" cy="100" r="94" fill="#efe3c4"/>' + ticks
+    + '<line x1="100" y1="100" x2="' + (100 + 46 * Math.sin(h * Math.PI / 180)).toFixed(1) + '" y2="' + (100 - 46 * Math.cos(h * Math.PI / 180)).toFixed(1) + '" stroke="#2a1f12" stroke-width="7" stroke-linecap="round"/>'
+    + '<line x1="100" y1="100" x2="' + (100 + 74 * Math.sin(mi * Math.PI / 180)).toFixed(1) + '" y2="' + (100 - 74 * Math.cos(mi * Math.PI / 180)).toFixed(1) + '" stroke="#2a1f12" stroke-width="4" stroke-linecap="round"/>'
+    + '<circle cx="100" cy="100" r="6" fill="#4a3818"/></svg>';
+}
+function zegaryHTML() {
+  const z = S.zegary;
+  if (!z) { zegaryInit(); return 'Zegary nastawiają się…'; }
+  const act = activeRoles(S.meta), [A, B, C] = act, D = act[3];
+  const drift = { [A]: z.x, [B]: 2 * z.x, [C]: z.x + z.y };
+  const clue = {
+    [A]: D ? 'Twój zegar spieszy się najmniej ze wszystkich.' : 'Zegar, który ma ' + esc(N(B)) + ', spieszy się dwa razy bardziej niż Twój.',
+    [B]: 'Zegar, który ma ' + esc(N(C)) + ', spieszy się o ' + z.y + ' minut bardziej niż zegar, który ma ' + esc(N(A)) + '.',
+    [C]: 'Wszystkie trzy zegary się spieszą, każdy o mniej niż godzinę.',
+  };
+  if (D) clue[D] = 'Nie masz zegara, ale znasz ich sekret: zegar, który ma ' + esc(N(B)) + ', spieszy się dwa razy bardziej niż zegar, który ma ' + esc(N(A)) + '.';
+  let h = 'Trzy zegary maszyny się spieszą, każdy inaczej. Każdy z Was widzi tylko swój. Porozmawiajcie i ustalcie prawdziwą godzinę.';
+  if (drift[ROLE] != null) h += '<div class="muted serif" style="text-align:center;margin-top:10px;font-size:13px">TWÓJ ZEGAR</div>' + clockSVG(z.t + drift[ROLE]);
+  h += '<div class="card" style="margin:8px 0 0;background:#1b1611"><div class="muted serif" style="font-size:12px">PODPOWIEDŹ</div><div style="margin-top:4px">' + clue[ROLE] + '</div></div>';
+  const hours = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(v => '<option value="' + (v % 12) + '">' + v + '</option>').join('');
+  const mins = Array.from({ length: 12 }, (_, k) => '<option value="' + k * 5 + '">' + String(k * 5).padStart(2, '0') + '</option>').join('');
+  h += '<div style="margin-top:12px">Prawdziwa godzina:</div><div class="row" style="margin-top:6px;align-items:center;flex-wrap:wrap;gap:8px">'
+    + '<select id="zg-h" style="width:78px;flex:none;font-size:18px">' + hours + '</select><b>:</b><select id="zg-m" style="width:78px;flex:none;font-size:18px">' + mins + '</select>'
+    + '<button id="zg-ok" style="flex:1 1 140px">Ustaw wskazówki</button></div><div id="zg-msg" class="muted" style="min-height:20px;margin-top:6px"></div>';
+  return h;
+}
+function zegaryBind() {
+  const ok = $('zg-ok'); if (!ok) return;
+  ok.onclick = () => {
+    const z = S.zegary; if (!z) return;
+    const ans = (+$('zg-h').value) * 60 + (+$('zg-m').value), txt = clockFmt(ans);
+    if (ans === z.t % 720) {
+      Store.set('puzzles/zegary', { status: 'solved', t: Date.now() });
+      Store.set('cmd/zegary', Date.now());
+      logEvent(N(ROLE), 'Zegary: prawdziwa godzina ' + txt + ' — szufladka z kołem 5');
+    } else {
+      Snd.deny();
+      $('zg-msg').textContent = 'Wskazówki wracają na miejsce. To nie ta godzina.';
+      logEvent(N(ROLE), 'Zegary: próba ' + txt + ' — źle');
+    }
+  };
+}
+
 function renderStep() {
   const cur = currentStep(S), i = cur ? stepIndex(cur.key) : STEPS.length;
   const kt = knownTalents(S, ROLE);
   const mine = kt.length ? '<div class="muted" style="font-size:13px;margin-top:8px">✦ ' + (kt.length > 1 ? 'Twoje talenty: ' : 'Twój talent: ') + kt.map(t => TALENTS[t].name).join(' i ') + '</div>' : '';
-  if (!cur) { $('step-area').innerHTML = '<div class="card"><div class="serif" style="color:var(--glow);font-size:20px">Pętla zamknięta</div>' + mine + '</div>'; return; }
+  if (!cur) { $('step-area').dataset.sig = ''; $('step-area').innerHTML = '<div class="card"><div class="serif" style="color:var(--glow);font-size:20px">Pętla zamknięta</div>' + mine + '</div>'; return; }
   let body = STEP_TEXT[cur.key] ? STEP_TEXT[cur.key]() : 'Rozwiążcie zagadkę przy maszynie. Maszyna sama zauważy, gdy się uda.';
   if (cur.who && !cur.awake) {
     const k = whoHas(cur.who, S.meta);
     body = (k === ROLE ? '<b>To zadanie dla Ciebie.</b> ' : 'Klucz do tej zagadki ma <b>' + esc(N(k)) + '</b> (' + TALENTS[cur.who].name + '). ') + body;
   }
+  const sig = JSON.stringify([cur.key, ROLE, body, mine]);
+  if ($('step-area').dataset.sig === sig) return;
+  $('step-area').dataset.sig = sig;
   $('step-area').innerHTML = '<div class="card"><div class="muted serif" style="font-size:12px">AKT ' + ['I', 'II', 'III', 'IV'][cur.act] + ' · ' + ACTS[cur.act].toUpperCase() + ' · KROK ' + (i + 1) + ' Z ' + STEPS.length + '</div>'
     + '<h2 style="margin:6px 0 6px">' + esc(cur.name) + '</h2><div style="line-height:1.5">' + body + '</div>' + mine + '</div>';
+  if (cur.key === 'zegary') zegaryBind();
 }
 
 // po każdym zaliczonym kroku: uderzenie zegara na wszystkich telefonach (sejf ma własny dźwięk, który kończy się tym samym uderzeniem)

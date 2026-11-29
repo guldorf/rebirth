@@ -145,7 +145,7 @@ function renderWho() {
 }
 requireLogin(() => {
   $('gm').src = 'panel.html?g=' + GAME_ID;
-  Store.on('', v => { S = v || {}; renderSol(); renderWho(); const c = currentStep(S); $('cur').textContent = c ? (stepIndex(c.key) + 1) + '. ' + c.name : 'koniec gry'; });
+  Store.on('', v => { S = v || {}; renderSol(); renderWho(); const c = currentStep(S); $('cur').textContent = c ? (stepIndex(c.key) + 1) + '. ' + c.name + (c.key === 'zegary' && S.zegary ? ' (prawdziwa godzina: ' + clockFmt(S.zegary.t) + ')' : '') : 'koniec gry'; });
 });
 setInterval(renderWho, 1000);
 </script>

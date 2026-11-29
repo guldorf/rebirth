@@ -55,7 +55,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - Astronom widzi na telefonie niebo z dnia uruchomienia maszyny. Gdy planety stoją dobrze, wycięcia pod pierścieniami są w jednej linii i blokada puszcza → fragment 4.
 
 ## Zagadki logiczne (wspólne)
-- **Zegary, które kłamią** — 3 zegary spieszą się o różne wartości; wyliczyć prawdziwą godzinę.
+- **Zegary, które kłamią** — 3 zegary spieszą się o x, 2x i x+y minut; każdy z 3 graczy widzi na telefonie tylko swój zegar, podpowiedzi są rozdzielone (klucz „B spieszy się dwa razy bardziej niż A” ma 4. gracz, przy 3 graczach gracz A); prawdziwą godzinę wpisuje się na telefonie. Zbudowane (wersja na telefonach).
 - **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia; na telefonach.
 - **Przekładnia** — liczba zębów na kołach → ile obrotów zrobi koło 6 → cyfra.
 - **Totemy** (zamiast klepsydr): totem **Płomień** (czerwony) i **Sowa** (biała), pola na blacie **Słońce** i **Księżyc** (magnesy + czujniki Halla).

@@ -135,7 +135,7 @@ function render() {
     const s = stepStatus(S, p.key);
     const actRow = i === 0 || STEPS[i - 1].act !== p.act ? '<tr><td colspan="3" class="serif" style="color:var(--brass);padding-top:10px">Akt ' + ['I', 'II', 'III', 'IV'][p.act] + ' — ' + ACTS[p.act] + '</td></tr>' : '';
     const who = p.who ? ' <span class="muted" style="font-size:12px">· ' + (p.awake ? '✦ ' : '') + TALENTS[p.who].name + ': ' + esc(N(whoHas(p.who, meta))) + '</span>' : '';
-    return actRow + '<tr' + (s === 'locked' ? ' style="opacity:.55"' : '') + '><td>' + (i + 1) + '. ' + esc(p.name) + who + '<div class="muted" style="font-size:12px">' + esc(p.how) + '</div></td>'
+    return actRow + '<tr' + (s === 'locked' ? ' style="opacity:.55"' : '') + '><td>' + (i + 1) + '. ' + esc(p.name) + who + '<div class="muted" style="font-size:12px">' + esc(p.how) + (p.key === 'zegary' && S.zegary ? ' · prawda: <b style="color:var(--glow)">' + clockFmt(S.zegary.t) + '</b> (spieszą się o ' + S.zegary.x + ', ' + 2 * S.zegary.x + ' i ' + (S.zegary.x + S.zegary.y) + ' min)' : '') + '</div></td>'
       + '<td><span class="chip ' + s + '">' + STATUS[s] + '</span>' + (pz[p.key] && pz[p.key].t ? '<div class="muted" style="font-size:11px">' + fmtTime(pz[p.key].t) + '</div>' : '') + '</td>'
       + '<td style="text-align:right;white-space:nowrap"><button class="small" data-solve="' + p.key + '" title="Oznacz jako rozwiązaną">✓</button> '
       + '<button class="small" data-undo="' + p.key + '" title="Cofnij">↺</button></td></tr>';
