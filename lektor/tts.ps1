@@ -19,7 +19,8 @@ $items = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'teksty.json'), [Text.E
 foreach ($it in $items) {
   if ($Tylko -and $it.key -ne $Tylko) { continue }
   $body = ($it.lines | ForEach-Object { [Security.SecurityElement]::Escape($_) }) -join "<break time='700ms'/>"
-  $ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='-12%' pitch='-8%'>" + $body + "</prosody></speak>"
+  # gotowy SSML z eksport.js (pospiech, napiecie, zajakniecia); bez niego spokojny odczyt
+  if ($it.ssml) { $ssml = $it.ssml } else { $ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='-12%' pitch='-8%'>" + $body + "</prosody></speak>" }
   $stream = Wait-Op ($syn.SynthesizeSsmlToStreamAsync($ssml)) ([Windows.Media.SpeechSynthesis.SpeechSynthesisStream])
   $size = [uint32]$stream.Size
   $reader = New-Object Windows.Storage.Streams.DataReader($stream.GetInputStreamAt(0))

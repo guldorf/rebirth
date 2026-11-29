@@ -97,7 +97,10 @@ const TRANSMISJE = {
 const Trans = (() => {
   const KEYS = Object.keys(TRANSMISJE);
   let el = null, timer = null, mode = null, cur = null, lastSt = {}, snd = null;
-  const stopSnd = () => { if (snd) { snd.pause(); snd = null; } };   // mode: null | 'invite' | 'play' | 'list'
+  const stopSnd = () => { if (snd) { snd.pause(); snd = null; } };
+  // nagrania pobierane z góry (raz, przy wejściu do gry), żeby transmisja ruszała od razu
+  const pre = {}; let preloaded = false;
+  function preload() { if (preloaded) return; preloaded = true; KEYS.forEach(k => { const a = TRANSMISJE[k].audio; if (a) { const el = new Audio(); el.preload = 'auto'; el.src = a; pre[k] = el; } }); }   // mode: null | 'invite' | 'play' | 'list'
 
   const names = (t, st) => {
     const story = (st.meta && st.meta.story) || {};
@@ -171,7 +174,7 @@ const Trans = (() => {
       v.play().catch(() => {}); setTimeout(end, 4000);
     } else {
       stopSnd();
-      if (t.audio) { snd = new Audio(t.audio); snd.play().catch(() => {}); }   // lektor z szumami; brak pliku = sam tekst
+      if (t.audio) { snd = pre[k] || new Audio(t.audio); try { snd.currentTime = 0; } catch (e) {} snd.play().catch(() => {}); }   // lektor z szumami; brak pliku = sam tekst
       type(t, end);
     }
   }
@@ -203,6 +206,7 @@ const Trans = (() => {
   // wołane przy każdym renderze gry
   function check(st) {
     lastSt = st || {};
+    preload();
     // następna czeka, aż poprzednia zostanie obejrzana do końca i zamknięta (najwyżej 3 min)
     const busy = played(lastSt).some(x => !lastSt.trans[x].done && Date.now() - lastSt.trans[x].t < 180000);
     const p = busy ? [] : pending(lastSt), k = p[0];
