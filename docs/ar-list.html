@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>REBIRTH — spalony list (AR)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0a07; color: #e8dcc0; font-family: Georgia, serif; overflow: hidden; }
+  #ar { position: fixed; inset: 0; }
+  .ov { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; background: #0d0a07; z-index: 10; }
+  .ov h1 { font-weight: normal; letter-spacing: .25em; color: #d9b45a; margin: 0; font-size: 26px; }
+  .ov p { max-width: 340px; line-height: 1.5; margin: 0; color: #c9b892; }
+  button { font: inherit; font-size: 18px; padding: 12px 28px; border-radius: 10px; border: 1px solid #b08d3a; background: #2a1f12; color: #f0d58a; }
+  a { color: #c9a24c; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 28px; text-align: center; z-index: 5; pointer-events: none; }
+  #hint span { display: inline-block; padding: 8px 16px; border-radius: 20px; background: rgba(13,10,7,.7); color: #f0d58a; font-size: 16px; }
+  #again { position: fixed; right: 16px; top: 16px; z-index: 6; font-size: 14px; padding: 8px 14px; display: none; }
+  .hidden { display: none !important; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<div class="ov" id="start">
+  <h1>REBIRTH</h1>
+  <p>Ogień zabrał część listu. Maszyna pamięta, jak wyglądał.</p>
+  <p>Połóż list na stole, włącz aparat i skieruj go na kartkę.</p>
+  <button id="go">Włącz aparat</button>
+  <p id="err" style="color:#e07a5a"></p>
+  <p style="font-size:13px"><a href="ar/list.png" target="_blank">List do druku</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
+</div>
+<div id="demoBox" class="hidden" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#3a3026">
+  <div style="position:relative;width:min(94vw,130vh);aspect-ratio:1200/840">
+    <img src="ar/list.png" style="position:absolute;inset:0;width:100%;height:100%">
+    <div id="demoCv" style="position:absolute;inset:0"></div>
+  </div>
+</div>
+<div id="hint" class="hidden"><span id="hintTxt">Szukam listu…</span></div>
+<button id="again">Jeszcze raz</button>
+
+<script type="module">
+import * as THREE from 'three';
+import { MindARThree } from 'mindar-image-three';
+
+const V = '1';
+const $ = id => document.getElementById(id);
+const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
+
+const info = await fetch('ar/list.json?v=' + V).then(r => r.json());
+const full = new Image(); full.src = 'ar/list-pelny.png?v=' + V; await full.decode();
+const W = info.w, H = info.h, KW = info.kw;
+
+// płótno z odtwarzaną (spaloną) częścią listu = tekstura nałożona na kartkę
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+const polyPath = () => { ctx.beginPath(); info.poly.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); };
+const sparks = [];
+let p = 0, done = false;
+
+function draw(t, dt) {
+  ctx.clearRect(0, 0, W, H);
+  const x0 = info.minX - 40, front = x0 + p * (W + 60 - x0);
+  ctx.save(); polyPath(); ctx.clip();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, front, H); ctx.clip(); ctx.drawImage(full, 0, 0); ctx.restore();
+  if (!done) {
+    const g = ctx.createLinearGradient(front - 70, 0, front + 6, 0);
+    g.addColorStop(0, 'rgba(255,120,30,0)'); g.addColorStop(0.7, 'rgba(255,150,50,.75)'); g.addColorStop(1, 'rgba(255,235,170,.95)');
+    ctx.fillStyle = g; ctx.fillRect(front - 70, 0, 76, H);
+    for (let i = 0; i < 5; i++) sparks.push({ x: front + Math.random() * 10, y: Math.random() * H, vx: 20 + Math.random() * 60, vy: -30 - Math.random() * 60, l: 1 });
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt * 1.3;
+    if (s.l <= 0) { sparks.splice(i, 1); continue; }
+    ctx.fillStyle = 'rgba(255,' + Math.round(150 + 80 * s.l) + ',80,' + s.l.toFixed(2) + ')';
+    ctx.beginPath(); ctx.arc(s.x, s.y, 2 + 3 * s.l, 0, 6.283); ctx.fill();
+  }
+  ctx.restore();
+  if (done) { // słowo-klucz delikatnie pulsuje
+    const a = 0.25 + 0.2 * Math.sin(t * 3);
+    ctx.fillStyle = 'rgba(255,200,90,' + (a * 0.5).toFixed(3) + ')'; ctx.fillRect(KW[0] - 10, KW[1] - 4, KW[2] + 20, KW[3] + 8);
+    ctx.strokeStyle = 'rgba(200,120,20,' + (a + 0.3).toFixed(3) + ')'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(KW[0] - 6, KW[1] + KW[3] + 2); ctx.lineTo(KW[0] + KW[2] + 6, KW[1] + KW[3] + 2); ctx.stroke();
+  }
+  tex.needsUpdate = true;
+}
+
+const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+
+$('go').onclick = async () => {
+  $('go').disabled = true; $('err').textContent = 'Uruchamiam aparat…';
+  try {
+    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: 'ar/list.mind?v=' + V, uiLoading: 'no', uiScanning: 'no', uiError: 'no' });
+    const { renderer, scene, camera } = mind;
+    const anchor = mind.addAnchor(0);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, H / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+    mesh.position.z = 0.002; anchor.group.add(mesh);
+    let visible = false;
+    anchor.onTargetFound = () => { visible = true; hint(done ? '' : 'Maszyna odtwarza list…'); if (navigator.vibrate) navigator.vibrate(40); };
+    anchor.onTargetLost = () => { visible = false; hint('Szukam listu…'); };
+    await mind.start();
+    $('start').classList.add('hidden'); hint('Szukam listu…');
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
+      if (visible && !done) { p = Math.min(1, p + dt / 3.5); if (p >= 1) { done = true; hint(''); $('again').style.display = 'block'; } }
+      if (visible) draw(t, dt);
+      renderer.render(scene, camera);
+    });
+  } catch (e) {
+    $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e);
+  }
+};
+$('demo').onclick = e => { // ten sam efekt na wydruku listu, bez aparatu (do sprawdzenia na komputerze)
+  e.preventDefault();
+  $('start').classList.add('hidden'); $('demoBox').classList.remove('hidden');
+  cv.style.cssText = 'width:100%;height:100%'; $('demoCv').appendChild(cv);
+  let last = performance.now(), t = 0;
+  const loop = now => {
+    const dt = Math.min((now - last) / 1000, 0.1); last = now; t += dt;
+    if (!done) { p = Math.min(1, p + dt / 3.5); if (p >= 1) { done = true; $('again').style.display = 'block'; } }
+    draw(t, dt); requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+};
+$('again').onclick = () => { p = 0; done = false; sparks.length = 0; $('again').style.display = 'none'; };
+</script>
+</body>
+</html>

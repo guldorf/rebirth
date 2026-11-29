@@ -24,3 +24,12 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 | `hints/{osoba lub all}` `{text, t}` | panel | podpowiedź na telefon |
 | `box` `{seen, battery}` | pudełko (ESP32) | stan pudełka |
 | `cmd/drawer` | telefony | znacznik czasu: ESP32 otwiera schowek |
+
+## AR — spalony list (prototyp)
+
+- Strona: `docs/ar-list.html` → https://guldorf.github.io/rebirth/ar-list.html
+- Gracz kieruje aparat telefonu na wydrukowany list. Spalona część „odrasta” na ekranie i odsłania słowo-klucz (CHRONOS) i podpis z 2059.
+- Śledzenie obrazu: MindAR 1.2.5 + three.js (z CDN), znacznik `docs/ar/list.mind`.
+- „Podgląd bez aparatu” na stronie startowej pokazuje sam efekt na komputerze.
+- Druk: `docs/ar/list.png` (1200×840), np. szerokość 18–20 cm, matowy papier. Wyciąć po czarnej linii spalenia (wolno lekko przypalić brzeg, środka nie).
+- Zmiana treści: `ar/list_tekst.txt` → `powershell -ExecutionPolicy Bypass -File ar\generuj_list.ps1` → ponownie skompilować `list.mind` (MindAR Compiler, np. https://hiukim.github.io/mind-ar-js-doc/tools/compile z pliku `list.png`).
