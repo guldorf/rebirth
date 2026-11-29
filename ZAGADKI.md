@@ -2,6 +2,25 @@
 
 Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w `docs/`, opis techniczny w `README.md`.
 
+## Fabuła (ustalona 2026-11-29)
+- **Przyszłość jest zapętlona.** W 2059 roku gracze — ci sami ludzie, tylko starsi (podpisują się jako *Zegarmistrz*) — utknęli w pętli: te same wydarzenia wracają w kółko.
+- **Dlaczego maszyna trafia do przeszłości:** żeby zmienić bieg wydarzeń, trzeba **otworzyć most** między czasami i **dostroić maszynę do przyszłości**. Ze swojej strony pętli nie mogą tego zrobić — więc wysłali maszynę do samych siebie z przeszłości.
+- **Od czego zależy bieg wydarzeń:** od **czasu**, **dnia i nocy** oraz **układu planet**. To są „pokrętła” strojenia maszyny.
+- **Jak gracze to robią:** poznają, **co się wydarzyło i dlaczego** — ze śladów przeszłości (list, zdjęcie, dziennik) — i ustawiają maszynę.
+
+Jak zagadki niosą fabułę:
+| Część fabuły | Zagadki |
+|---|---|
+| Maszyna się budzi i poznaje graczy | pierścienie, rozłożenie, logowanie |
+| Poznać, co się wydarzyło i dlaczego | spalony list, wyblakłe zdjęcie, dziennik Zegarmistrza (kryptex), sejf |
+| Otworzyć most | most w czasie, koła w schowku (serce maszyny), korba (nakręcenie) |
+| Dostroić: **czas** | zegary, które kłamią → zegar wieży; przekładnia |
+| Dostroić: **dzień i noc** | totemy Płomień i Sowa |
+| Dostroić: **układ planet** | pierścień 5 planet |
+| Zamknąć obwód i uruchomić | obwód, 4 fragmenty rdzenia, finał |
+
+**Finał:** maszyna dostrojona, most otwarty — na telefonach wiadomość z 2059: pętla pękła, czas w przyszłości ruszył dalej. Podpis: imiona graczy.
+
 ## Pudełko
 - Sześciokąt leżący na boku (wierzchołek u góry i u dołu), z przodu sześciokąt z **zamkiem szyfrowym** (3 pierścienie), z tyłu sześciokąt z **wieżą**.
 - Blat = pas 4 ścianek na zawiasach (w nim czujniki, m.in. Halla), z lewej **jeden schowek** (trójkąt z 2 ścianek).
