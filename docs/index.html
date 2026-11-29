@@ -151,11 +151,20 @@ function renderLobby() {
 
 /* ---------- sejf ---------- */
 let mech = null, dialEls = {};
+// talent „budzi się” przy pierwszej zagadce, która go wymaga: meta/awakened/{rola}/{talent} = czas + wpis w dzienniku (raz na grę)
+function awaken(talent) {
+  const aw = (S.meta && S.meta.awakened && S.meta.awakened[ROLE]) || {};
+  if (talentOf(ROLE, S.meta) !== talent || aw[talent]) return;
+  const t = Date.now(); S.meta = S.meta || {}; S.meta.awakened = Object.assign({}, S.meta.awakened, { [ROLE]: Object.assign({}, aw, { [talent]: t }) });
+  setTimeout(() => { Store.set('meta/awakened/' + ROLE + '/' + talent, t); logEvent(N(ROLE), 'Talent się budzi: ' + TALENTS[talent].name); }, 0);
+}
 function buildSafe() {
   const area = $('safe-area'); area.innerHTML = ''; mech = null; dialEls = {};
   const viewer = viewerOf(S.meta);
   if (ROLE === viewer) {
+    awaken('logik');
     area.innerHTML = '<div class="card"><h2>SEJF CZASU</h2>'
+      + '<div class="serif" style="color:var(--glow);font-size:18px;margin:0 0 8px">✦ Twój talent się budzi: ' + TALENTS.logik.name + '</div>'
       + '<p class="muted" style="margin:0 0 10px;line-height:1.5">Tylko Ty widzisz mechanizm. Pozostali mają tarcze, ale nie widzą, co robią. '
       + 'Mów im, kto ma kręcić i w którą stronę. Gdy wszystkie wycięcia staną pod sztyftami, ogniwo opadnie. Kolorowe kropki w kołach pokazują, czyja tarcza je napędza.</p>'
       + '<div id="mech"></div><div class="legend">'

@@ -18,7 +18,7 @@ const FIREBASE_CONFIG = (new URLSearchParams(location.search)).get('demo') === '
 // Jedna baza może trzymać kilka rozgrywek: ?g=nazwa w adresie (domyślnie "rebirth").
 const GAME_ID = ((new URLSearchParams(location.search)).get('g') || 'rebirth').replace(/[^a-z0-9_-]/gi, '') || 'rebirth';
 
-// Gracze: 4 miejsca. Imiona wpisuje mistrz gry w panelu (meta/names), kto widzi mechanizm sejfu: meta/viewer.
+// Gracze: 4 miejsca. Imiona i talenty wpisuje mistrz gry w panelu (meta/names, meta/talents); mechanizm sejfu widzi Logik.
 const ROLES = {
   g1: { n: 1, color: '#5b8fd6' },
   g2: { n: 2, color: '#d2544f' },
@@ -27,7 +27,28 @@ const ROLES = {
 };
 const ROLE_KEYS = ['g1', 'g2', 'g3', 'g4'];
 const pname = (k, meta) => ((meta && meta.names && meta.names[k]) || '').trim() || ('Gracz ' + ROLES[k].n);
-const viewerOf = meta => (meta && ROLES[meta.viewer] ? meta.viewer : 'g3');
+// Ukryte talenty: przydziela mistrz gry w panelu (meta/talents = { g1: 'logik', ... }), każdy talent ma dokładnie jedną osobę.
+// Gracz poznaje swój talent dopiero, gdy ten „się obudzi” przy zagadce (meta/awakened/{rola}/{talent} = czas).
+const TALENTS = {
+  logik:       { name: 'Logik',                desc: 'widzi mechanizm sejfu i kieruje resztą' },
+  odtworca:    { name: 'Odtwórca przeszłości', desc: 'odbudowuje spalony list' },
+  konstruktor: { name: 'Konstruktor',          desc: 'widzi układ i ruch kół zębatych' },
+  astronom:    { name: 'Astronom',             desc: 'odczytuje znaki na tabliczkach wieży' },
+};
+const TALENT_KEYS = Object.keys(TALENTS);
+const validTalents = t => !!t && TALENT_KEYS.every(x => ROLE_KEYS.filter(k => t[k] === x).length === 1);
+function talentsOf(meta) {
+  if (meta && validTalents(meta.talents)) return meta.talents;
+  // brak przydziału: Logik = dawny meta.viewer (albo Gracz 3), reszta po kolei
+  const v = meta && ROLES[meta.viewer] ? meta.viewer : 'g3', t = { [v]: 'logik' };
+  ROLE_KEYS.filter(k => k !== v).forEach((k, i) => { t[k] = TALENT_KEYS[i + 1]; });
+  return t;
+}
+const talentOf = (k, meta) => talentsOf(meta)[k];
+const whoHas = (talent, meta) => ROLE_KEYS.find(k => talentsOf(meta)[k] === talent);
+const viewerOf = meta => whoHas('logik', meta);
+// kiedy talent gracza się obudził (0 = jeszcze nie); liczy się tylko obecny talent tej osoby
+const awakenedAt = (k, meta) => { const a = meta && meta.awakened && meta.awakened[k]; return (a && typeof a === 'object' && a[talentOf(k, meta)]) || 0; };
 // pozostałe trzy osoby dostają po 2 tarcze: pierwsza do ogniwa I, druga do ogniwa II
 function dialOwners(meta) {
   const o = ROLE_KEYS.filter(k => k !== viewerOf(meta));

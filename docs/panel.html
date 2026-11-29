@@ -18,8 +18,7 @@
   <div class="pgrid">
     <div class="card"><h2>PRZED STARTEM</h2>
       <div id="names"></div>
-      <label class="muted" style="font-size:13px;display:block;margin-top:8px">Mechanizm sejfu widzi:</label>
-      <select id="viewer"></select>
+      <p class="muted" style="font-size:12px;margin:2px 0 0">Talent jest ukryty: gracz pozna go dopiero, gdy się obudzi przy zagadce. Mechanizm sejfu widzi Logik.</p>
       <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
       <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
       <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
@@ -75,26 +74,28 @@ const link = location.href.replace(/panel\.html.*$/, '') + (GAME_ID !== 'rebirth
 $('plink').textContent = link; $('plink').href = link; $('plink').target = '_blank';
 ROLE_KEYS.forEach(k => {
   $('h-to').insertAdjacentHTML('beforeend', '<option value="' + k + '"></option>');
-  $('viewer').insertAdjacentHTML('beforeend', '<option value="' + k + '"></option>');
   $('names').insertAdjacentHTML('beforeend', '<div class="row" style="margin-bottom:6px"><span class="dot" style="background:' + ROLES[k].color + '"></span>'
-    + '<input id="nm-' + k + '" placeholder="Gracz ' + ROLES[k].n + '" maxlength="20"></div>');
+    + '<input id="nm-' + k + '" placeholder="Gracz ' + ROLES[k].n + '" maxlength="20">'
+    + '<select id="tl-' + k + '" style="max-width:190px">' + TALENT_KEYS.map(t => '<option value="' + t + '">' + TALENTS[t].name + '</option>').join('') + '</select></div>');
 });
-const setupInputs = [...document.querySelectorAll('#names input'), $('viewer'), $('code')];
+const setupInputs = [...document.querySelectorAll('#names input, #names select'), $('code')];
 setupInputs.forEach(i => i.addEventListener('input', () => { $('setup-err').textContent = ''; $('setup-ok').textContent = ''; }));
 $('code-rnd').onclick = () => { $('code').value = SAFE.newCode(); $('setup-err').textContent = ''; };
 $('setup-save').onclick = () => {
   const code = $('code').value.trim();
   if (!/^[0-9]{6}$/.test(code)) { $('setup-err').textContent = 'Kod musi mieć dokładnie 6 cyfr.'; $('code').focus(); return; }
   if (!SAFE.validCode(code)) { $('setup-err').textContent = 'Cyfry w kodzie nie mogą się powtarzać (na wieży jest jedna tabliczka na cyfrę).'; $('code').focus(); return; }
+  const talents = {}; ROLE_KEYS.forEach(k => { talents[k] = $('tl-' + k).value; });
+  if (!validTalents(talents)) { $('setup-err').textContent = 'Każdy z 4 talentów trzeba dać dokładnie jednej osobie.'; return; }
   const names = {}; ROLE_KEYS.forEach(k => { names[k] = $('nm-' + k).value.trim(); });
-  Store.update('meta', { names, viewer: $('viewer').value });
+  Store.update('meta', { names, talents, viewer: ROLE_KEYS.find(k => talents[k] === 'logik') });
   Store.set('safe/code', code);
-  logEvent('Panel', 'Ustawienia: ' + ROLE_KEYS.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; mechanizm widzi ' + (names[$('viewer').value] || 'Gracz ' + ROLES[$('viewer').value].n));
-  $('setup-ok').textContent = 'Zapisane.';
+  logEvent('Panel', 'Ustawienia: ' + ROLE_KEYS.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; talenty: ' + ROLE_KEYS.map(k => (names[k] || 'Gracz ' + ROLES[k].n) + ' = ' + TALENTS[talents[k]].name).join(', '));
+  $('setup-err').textContent = ''; $('setup-ok').textContent = 'Zapisane.';
 };
 function loadSetup() {
   ROLE_KEYS.forEach(k => { $('nm-' + k).value = ((S.meta && S.meta.names && S.meta.names[k]) || ''); });
-  $('viewer').value = viewerOf(S.meta);
+  const tl = talentsOf(S.meta); ROLE_KEYS.forEach(k => { $('tl-' + k).value = tl[k]; });
   $('code').value = (S.safe && S.safe.code) || '';
   if (S.safe && S.safe.code && !SAFE.validCode(S.safe.code)) $('setup-err').textContent = 'Zapisany kod ma powtórzone cyfry. Wylosuj nowy i zapisz.';
 }
@@ -104,7 +105,7 @@ function render() {
   const pl = S.players || {}, meta = S.meta || {};
   $('players').innerHTML = ROLE_KEYS.map(k => {
     const p = pl[k], on = isOnline(p);
-    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + (k === viewerOf(meta) ? ' <span class="muted">(widzi sejf)</span>' : '') + '</td>'
+    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + ' <span class="muted">· ' + TALENTS[talentOf(k, meta)].name + '</span>' + (awakenedAt(k, meta) ? ' <span class="chip solved" title="talent obudzony ' + fmtTime(awakenedAt(k, meta)) + '">obudzony</span>' : '') + '</td>'
       + '<td><span class="chip ' + (on ? 'solved' : '') + '">' + (on ? 'online' : 'offline') + '</span></td>'
       + '<td class="muted" style="text-align:right">' + (p ? ago(p.seen) : 'jeszcze nie był') + '</td></tr>';
   }).join('');
@@ -130,7 +131,6 @@ function render() {
   $('code-now').textContent = SAFE.reading(safe);
   ROLE_KEYS.forEach(k => {
     $('h-to').querySelector('[value=' + k + ']').textContent = N(k);
-    $('viewer').querySelector('[value=' + k + ']').textContent = N(k);
   });
   if (!setupLoaded) { setupLoaded = true; loadSetup(); }
   $('dials').innerHTML = [0, 1, 2, 3, 4, 5].map(i => {
@@ -173,7 +173,7 @@ $('r-lobby').onclick = () => { Store.remove('meta/allJoined'); logEvent('Panel',
 $('r-all').onclick = () => {
   if (!confirm('Skasować stan gry: obecność graczy, etapy, sejf, dziennik? (imiona i kod zostają)')) return;
   const m = S.meta || {};
-  Store.set('', { meta: { names: m.names || {}, viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() } });
+  Store.set('', { meta: { names: m.names || {}, talents: talentsOf(m), viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() } });
 };
 $('logout').onclick = logout;
 
