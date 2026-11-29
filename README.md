@@ -28,7 +28,7 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 ## AR — spalony list (prototyp)
 
 - Strona: `docs/ar-list.html` → https://guldorf.github.io/rebirth/ar-list.html
-- Gracz kieruje aparat telefonu na wydrukowany list. Złote cząsteczki zlatują się (od lewej do prawej) i odbudowują list, a na kartce zostaje ostra cyfrowa kopia CAŁEGO listu ze spaloną częścią: słowo-klucz (CHRONOS) i podpis z 2059. Kopia jest ostra niezależnie od jakości aparatu.
+- Gracz kieruje aparat telefonu na wydrukowany list. Złote cząsteczki zlatują się i odbudowują TYLKO spaloną część (od brzegu na zewnątrz); oryginał na papierze zostaje widoczny. W odbudowanej części: słowo-klucz (CHRONOS) i podpis z 2059 — treść listu do zmiany.
 - Podgląd klatki do testów: `ar-list.html?klatka=1.5` (efekt zatrzymany w danej sekundzie).
 - Śledzenie obrazu: MindAR 1.2.5 + three.js (z CDN), znacznik `docs/ar/list.mind`.
 - „Podgląd bez aparatu” na stronie startowej pokazuje sam efekt na komputerze.
