@@ -25,8 +25,8 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
 | | 6 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 + wyblakłe zdjęcie |
 | | 7 | Zegary, które kłamią → godzina na zegarze wieży | wszyscy | koło 5 |
 | | 8 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
-| III Serce maszyny | 9 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Konstruktor budzi się | skrytka: fragment 2 |
-| | 10 | Kryptex (obrotowy segment wieży) | wszyscy | korba |
+| III Serce maszyny | 9 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Konstruktor budzi się | skrytka: fragment 2 + strona z dziennika |
+| | 10 | Kryptex: 5 pierścieni 1–20, kod z błędów w dzienniku Zegarmistrza | wszyscy | korba |
 | | 11 | Przekładnia → korba: tyle obrotów, ile wyliczą | wszyscy | maszyna nakręcona |
 | | 12 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 |
 | IV Niebo i światło | 13 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z mosiężnymi mostkami |
@@ -62,7 +62,14 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
 - **Zegar na wieży** (szeroki bok): prawdziwe wskazówki z czujnikami; w kroku 7 prawdziwą godzinę ustawia się na zegarze wieży (telefony dają zegary i podpowiedzi).
 - **Korba nakręcająca maszynę**: przekładnia (krok 10) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
-- **Kryptex**: obrotowy środkowy segment wieży (5 pozycji); gdy stanie dobrze, symbole z segmentów nad i pod łączą się w jeden znak i blokada puszcza.
+- **Kryptex** (krok 10): w środkowej części wieży **5 obrotowych pierścieni z liczbami 1–20**. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 12 · 8 · 3 · 18** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
+
+  > Kiedy pierwszy raz uruchomiłem maszynę, wszystkie zegary na tej starej **wierzy** zatrzymały się naraz. *(wieży → 11)*
+  > Wskazówki drżały, a z mosiężnego cylindra dobiegał szum podobny do szeptu **lodu**, którego jeszcze nie znałem. *(ludu → 12)*
+  > Zapisałem wtedy wszystko w dzienniku i musiałem **warzyć** każde słowo. *(ważyć → 8)*
+  > Maszyna nie **morze** naprawić przeszłości, ale potrafi ją pokazać tym, którzy patrzą razem. *(może → 3)*
+  > Jeśli czytacie te słowa, to znaczy, że pętla znowu się zamyka i tylko razem przebijecie ten gruby **mór** czasu. *(mur → 18)*
+  > — Zegarmistrz, 2059
 
 ## Pierścień 5 planet (Astronom)
 - Na pięciokątnym szczycie wieży 5 obrotowych pierścieni: Merkury, Wenus, Mars, Jowisz, Saturn; na obrzeżu 12 znaków zodiaku.
