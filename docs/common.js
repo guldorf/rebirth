@@ -139,7 +139,13 @@ const SAFE = {
   wheelDials: [[0, 1], [1, 2, 2], [2], [3, 5], [4, 3], [5]],
   // Cyfry na kołach: w okienku nad kołem widać cyfrę z pozycji, która jest na górze.
   // Gdy koło stoi dobrze (wycięcie pod sztyftem), w okienku jest cyfra kodu -> po otwarciu 6-cyfrowy kod.
-  newCode() { let c = ''; for (let i = 0; i < 6; i++) c += Math.floor(Math.random() * 10); return c; },
+  // Kod = 6 RÓŻNYCH cyfr: na wieży jest jedna tabliczka na cyfrę 0–9, gracze podnoszą 6 z 10.
+  newCode() {
+    const d = [...'0123456789'];
+    for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    return d.slice(0, 6).join('');
+  },
+  validCode(c) { return /^[0-9]{6}$/.test(String(c || '')) && new Set(String(c)).size === 6; },
   digit(code, wheel, raw) {
     const p = SAFE.mod(-raw), c = +String(code || '000000')[wheel] || 0;
     return p === 0 ? c : (c + 1 + ((wheel * 7 + p * 5) % 9)) % 10; // na innych pozycjach zawsze inna cyfra niż kod

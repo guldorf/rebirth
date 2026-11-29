@@ -85,6 +85,7 @@ $('code-rnd').onclick = () => { $('code').value = SAFE.newCode(); $('setup-err')
 $('setup-save').onclick = () => {
   const code = $('code').value.trim();
   if (!/^[0-9]{6}$/.test(code)) { $('setup-err').textContent = 'Kod musi mieć dokładnie 6 cyfr.'; $('code').focus(); return; }
+  if (!SAFE.validCode(code)) { $('setup-err').textContent = 'Cyfry w kodzie nie mogą się powtarzać (na wieży jest jedna tabliczka na cyfrę).'; $('code').focus(); return; }
   const names = {}; ROLE_KEYS.forEach(k => { names[k] = $('nm-' + k).value.trim(); });
   Store.update('meta', { names, viewer: $('viewer').value });
   Store.set('safe/code', code);
@@ -95,6 +96,7 @@ function loadSetup() {
   ROLE_KEYS.forEach(k => { $('nm-' + k).value = ((S.meta && S.meta.names && S.meta.names[k]) || ''); });
   $('viewer').value = viewerOf(S.meta);
   $('code').value = (S.safe && S.safe.code) || '';
+  if (S.safe && S.safe.code && !SAFE.validCode(S.safe.code)) $('setup-err').textContent = 'Zapisany kod ma powtórzone cyfry. Wylosuj nowy i zapisz.';
 }
 const mech = Mechanism($('mech'));
 
@@ -166,12 +168,12 @@ $('h-send').onclick = () => {
   logEvent('Panel', 'Podpowiedź → ' + (to === 'all' ? 'wszyscy' : N(to)) + ': ' + text);
   $('h-text').value = '';
 };
-$('r-safe').onclick = () => { if (!confirm('Zresetować sejf (nowe ustawienie kół)?')) return; Store.set('safe', { off: SAFE.newOffsets(), code: (S.safe && S.safe.code) || SAFE.newCode() }); Store.remove('puzzles/sejf'); logEvent('Panel', 'Reset sejfu'); };
+$('r-safe').onclick = () => { if (!confirm('Zresetować sejf (nowe ustawienie kół)?')) return; Store.set('safe', { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() }); Store.remove('puzzles/sejf'); logEvent('Panel', 'Reset sejfu'); };
 $('r-lobby').onclick = () => { Store.remove('meta/allJoined'); logEvent('Panel', 'Powrót do logowania'); };
 $('r-all').onclick = () => {
   if (!confirm('Skasować stan gry: obecność graczy, etapy, sejf, dziennik? (imiona i kod zostają)')) return;
   const m = S.meta || {};
-  Store.set('', { meta: { names: m.names || {}, viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && S.safe.code) || SAFE.newCode() } });
+  Store.set('', { meta: { names: m.names || {}, viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() } });
 };
 $('logout').onclick = logout;
 
