@@ -62,13 +62,13 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
 - **Zegar na wieży** (szeroki bok): prawdziwe wskazówki z czujnikami; w kroku 7 prawdziwą godzinę ustawia się na zegarze wieży (telefony dają zegary i podpowiedzi).
 - **Korba nakręcająca maszynę**: przekładnia (krok 10) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
-- **Kryptex** (krok 10): w środkowej części wieży **5 obrotowych pierścieni z liczbami 1–20**. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 12 · 8 · 3 · 18** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
+- **Kryptex** (krok 10): w środkowej części wieży **5 obrotowych pierścieni z liczbami 1–20**. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
 
   > Kiedy pierwszy raz uruchomiłem maszynę, wszystkie zegary na tej starej **wierzy** zatrzymały się naraz. *(wieży → 11)*
-  > Wskazówki drżały, a z mosiężnego cylindra dobiegał szum podobny do szeptu **lodu**, którego jeszcze nie znałem. *(ludu → 12)*
+  > Wskazówki drżały, a z mosiężnego cylindra dobiegał głos, który **karze** mi czekać na was. *(każe → 10)*
   > Zapisałem wtedy wszystko w dzienniku i musiałem **warzyć** każde słowo. *(ważyć → 8)*
   > Maszyna nie **morze** naprawić przeszłości, ale potrafi ją pokazać tym, którzy patrzą razem. *(może → 3)*
-  > Jeśli czytacie te słowa, to znaczy, że pętla znowu się zamyka i tylko razem przebijecie ten gruby **mór** czasu. *(mur → 18)*
+  > Jeśli czytacie te słowa, to znaczy, że pętla znowu się zamyka i tylko wasz **chart** ducha może ją przerwać. *(hart → 15)*
   > — Zegarmistrz, 2059
 
 ## Pierścień 5 planet (Astronom)

@@ -88,7 +88,7 @@ const STEPS = [
   { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary na telefonach → prawdziwa godzina na zegarze wieży → koło 5' },
   { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: kryjówka koła 6', who: 'odtworca' },
   { key: 'kola',        act: 2, name: 'Koła w schowku',       how: 'ścianka odskakuje; koła 2–6 na trzpienie (koło 1 na silniku) → skrytka: fragment 2 + strona z dziennika', who: 'konstruktor', awake: true },
-  { key: 'kryptex',     act: 2, name: 'Kryptex',              how: '5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 12 8 3 18) → korba' },
+  { key: 'kryptex',     act: 2, name: 'Kryptex',              how: '5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → korba' },
   { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'zęby i obroty → tyle razy kręcą korbą w wieży (nakręcenie maszyny)' },
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3', who: 'astronom', awake: true },
   { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → mostki' },
