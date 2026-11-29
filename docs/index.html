@@ -42,6 +42,7 @@
         <button class="small" id="hint-ok">OK</button>
       </div>
     </div>
+    <div id="step-area"></div>
     <div id="safe-area"></div>
   </section>
 
@@ -238,10 +239,44 @@ function turn(i, dir) {
   Store.set('safe/dials/' + i, v);
 }
 
+/* ---------- bieżący krok gry ---------- */
+// Co widzi gracz w danym kroku. Kroki bez własnego ekranu: gracze rozwiązują je przy pudełku,
+// a zalicza je pudełko (czujniki) albo mistrz gry w panelu.
+const STEP_TEXT = {
+  list: () => (talentOf(ROLE, S.meta) === 'odtworca' && talentKnown(S, ROLE)
+      ? 'Tylko Ty potrafisz odczytać przeszłość. Spójrz na list przez soczewkę czasu.'
+      : 'W maszynie leży nadpalony list. Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
+    + '<div style="margin-top:10px"><a class="btn" href="ar-list.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu (aparat)</a></div>',
+  most: () => 'Czworo podróżników musi przejść przez portal, zanim się zamknie. Zagadka pojawi się tu wkrótce.',
+  sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze.',
+  zegary: () => 'Trzy zegary na maszynie się spieszą. Każdy inaczej. Jaka jest prawdziwa godzina?',
+};
+function renderStep() {
+  const cur = currentStep(S), i = cur ? stepIndex(cur.key) : STEPS.length;
+  const mine = talentKnown(S, ROLE) ? '<div class="muted" style="font-size:13px;margin-top:8px">✦ Twój talent: ' + TALENTS[talentOf(ROLE, S.meta)].name + '</div>' : '';
+  if (!cur) { $('step-area').innerHTML = '<div class="card"><div class="serif" style="color:var(--glow);font-size:20px">Pętla zamknięta</div>' + mine + '</div>'; return; }
+  let body = STEP_TEXT[cur.key] ? STEP_TEXT[cur.key]() : 'Rozwiążcie zagadkę przy maszynie. Maszyna sama zauważy, gdy się uda.';
+  if (cur.who && !cur.awake) {
+    const k = whoHas(cur.who, S.meta);
+    body = (k === ROLE ? '<b>To zadanie dla Ciebie.</b> ' : 'Klucz do tej zagadki ma <b>' + esc(N(k)) + '</b> (' + TALENTS[cur.who].name + '). ') + body;
+  }
+  $('step-area').innerHTML = '<div class="card"><div class="muted serif" style="font-size:12px">AKT ' + ['I', 'II', 'III', 'IV'][cur.act] + ' · ' + ACTS[cur.act].toUpperCase() + ' · KROK ' + (i + 1) + ' Z ' + STEPS.length + '</div>'
+    + '<h2 style="margin:6px 0 6px">' + esc(cur.name) + '</h2><div style="line-height:1.5">' + body + '</div>' + mine + '</div>';
+}
+
 function renderGame() {
   $('me-name').textContent = N(ROLE);
+  renderStep();
+  // sejf pojawia się dopiero w swoim kroku (i zostaje po otwarciu, bo pokazuje kod)
+  const safeOn = stepOpen(S, 'sejf');
+  $('safe-area').style.display = safeOn ? '' : 'none';
+  if (!safeOn) { $('safe-area').dataset.key = ''; $('safe-area').innerHTML = ''; mech = null; dialEls = {}; prev = null; }
   const key = ROLE + '|' + viewerOf(S.meta) + '|' + ROLE_KEYS.map(N).join('|');
-  if ($('safe-area').dataset.key !== key) { $('safe-area').dataset.key = key; buildSafe(); prev = null; }
+  if (safeOn && $('safe-area').dataset.key !== key) { $('safe-area').dataset.key = key; buildSafe(); prev = null; }
+  if (safeOn) renderSafe();
+  renderHint();
+}
+function renderSafe() {
   const safe = S.safe || {};
   const st = mech ? mech.update(safe, S.meta) : SAFE.state(safe);
   Object.keys(dialEls).forEach(k => {
@@ -271,6 +306,8 @@ function renderGame() {
       }
     }
   }
+}
+function renderHint() {
   // podpowiedź z panelu
   const hs = S.hints || {}, cand = [hs[ROLE], hs.all].filter(Boolean).sort((a, b) => b.t - a.t)[0];
   const seen = +MEM.getItem(LS_HINT) || 0;

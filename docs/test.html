@@ -38,6 +38,9 @@
       <div class="muted" id="msg" style="font-size:12px;color:var(--danger);min-height:16px"></div><div style="margin-top:8px"><button class="small" id="c-l1">Rozwiąż ogniwo I</button><button class="small" id="c-l2">Rozwiąż ogniwo II</button></div>
     </div>
     <div class="card"><h2>GRA</h2>
+      <p style="font-size:13px;margin:0 0 8px">Bieżący krok: <b id="cur">—</b></p>
+      <button class="small" id="c-step">Zalicz bieżący krok</button>
+      <button class="small" id="c-back">Cofnij ostatni krok</button><br>
       <button class="small" id="c-reload">Odśwież telefony</button>
       <button class="small" id="c-reset" style="border-color:var(--danger)">Reset gry testowej</button>
       <p class="muted" style="font-size:12px;margin:6px 0 0;line-height:1.5">Oszustwa sterują telefonami tak, jakby klikał gracz, więc dźwięki, dziennik i panel zachowują się jak w prawdziwej grze.</p>
@@ -83,6 +86,9 @@ $('c-out').onclick = () => {
   Store.remove('players'); Store.remove('meta/allJoined'); reloadPhones();
 };
 $('c-reload').onclick = reloadPhones;
+// kroki: zaliczanie jak z panelu mistrza gry (sejf lepiej rozwiązać ściągawką, wtedy działa jak u graczy)
+$('c-step').onclick = () => { const c = currentStep(S); if (!c) return say('Cała gra przeszła.'); if (stepIndex(c.key) <= 2) return say('Kroki 1–3 zalicza zalogowanie wszystkich.'); Store.set('puzzles/' + c.key, { status: 'solved', t: Date.now() }); logEvent('Test', 'Krok „' + c.name + '” zaliczony oszustwem'); };
+$('c-back').onclick = () => { const done = STEPS.filter((p, i) => i > 2 && stepSolved(S, i)); const l = done[done.length - 1]; if (!l) return say('Nie ma czego cofać.'); Store.remove('puzzles/' + l.key); if (l.key === 'sejf') Store.set('safe/dials', null); };
 $('c-reset').onclick = () => {
   if (!confirm('Skasować stan gry testowej?')) return;
   for (let n = 1; n <= 4; n++) { sessionStorage.removeItem('rebirth-role-' + GAME_ID + '-slot' + n); sessionStorage.removeItem('rebirth-hint-seen-' + GAME_ID + '-slot' + n); }
@@ -138,7 +144,7 @@ function renderWho() {
 }
 requireLogin(() => {
   $('gm').src = 'panel.html?g=' + GAME_ID;
-  Store.on('', v => { S = v || {}; renderSol(); renderWho(); });
+  Store.on('', v => { S = v || {}; renderSol(); renderWho(); const c = currentStep(S); $('cur').textContent = c ? (stepIndex(c.key) + 1) + '. ' + c.name : 'koniec gry'; });
 });
 setInterval(renderWho, 1000);
 </script>

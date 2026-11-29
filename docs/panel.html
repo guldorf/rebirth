@@ -105,7 +105,7 @@ function render() {
   const pl = S.players || {}, meta = S.meta || {};
   $('players').innerHTML = ROLE_KEYS.map(k => {
     const p = pl[k], on = isOnline(p);
-    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + ' <span class="muted">· ' + TALENTS[talentOf(k, meta)].name + '</span>' + (awakenedAt(k, meta) ? ' <span class="chip solved" title="talent obudzony ' + fmtTime(awakenedAt(k, meta)) + '">obudzony</span>' : '') + '</td>'
+    return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + ' <span class="muted">· ' + TALENTS[talentOf(k, meta)].name + '</span>' + (talentKnown(S, k) ? ' <span class="chip solved"' + (awakenedAt(k, meta) ? ' title="talent obudzony ' + fmtTime(awakenedAt(k, meta)) + '"' : '') + '>obudzony</span>' : '') + '</td>'
       + '<td><span class="chip ' + (on ? 'solved' : '') + '">' + (on ? 'online' : 'offline') + '</span></td>'
       + '<td class="muted" style="text-align:right">' + (p ? ago(p.seen) : 'jeszcze nie był') + '</td></tr>';
   }).join('');
@@ -118,9 +118,11 @@ function render() {
     + '<tr><td>Ostatnia komenda</td><td style="text-align:right" class="muted">' + (S.cmd && S.cmd.drawer ? 'otwórz schowek, ' + fmtTime(S.cmd.drawer) : '—') + '</td></tr>';
 
   const pz = S.puzzles || {};
-  $('puzzles').innerHTML = PUZZLES.map(p => {
-    const s = (pz[p.key] && pz[p.key].status) || 'locked';
-    return '<tr><td>' + esc(p.name) + '<div class="muted" style="font-size:12px">' + esc(p.how) + '</div></td>'
+  $('puzzles').innerHTML = STEPS.map((p, i) => {
+    const s = stepStatus(S, p.key);
+    const actRow = i === 0 || STEPS[i - 1].act !== p.act ? '<tr><td colspan="3" class="serif" style="color:var(--brass);padding-top:10px">Akt ' + ['I', 'II', 'III', 'IV'][p.act] + ' — ' + ACTS[p.act] + '</td></tr>' : '';
+    const who = p.who ? ' <span class="muted" style="font-size:12px">· ' + (p.awake ? '✦ ' : '') + TALENTS[p.who].name + ': ' + esc(N(whoHas(p.who, meta))) + '</span>' : '';
+    return actRow + '<tr' + (s === 'locked' ? ' style="opacity:.55"' : '') + '><td>' + (i + 1) + '. ' + esc(p.name) + who + '<div class="muted" style="font-size:12px">' + esc(p.how) + '</div></td>'
       + '<td><span class="chip ' + s + '">' + STATUS[s] + '</span>' + (pz[p.key] && pz[p.key].t ? '<div class="muted" style="font-size:11px">' + fmtTime(pz[p.key].t) + '</div>' : '') + '</td>'
       + '<td style="text-align:right;white-space:nowrap"><button class="small" data-solve="' + p.key + '" title="Oznacz jako rozwiązaną">✓</button> '
       + '<button class="small" data-undo="' + p.key + '" title="Cofnij">↺</button></td></tr>';
@@ -157,7 +159,7 @@ setInterval(render, 15000);
 
 document.addEventListener('click', e => {
   const t = e.target;
-  if (t.dataset.solve) { Store.set('puzzles/' + t.dataset.solve, { status: 'solved', t: Date.now() }); logEvent('Panel', 'Etap „' + PUZZLES.find(p => p.key === t.dataset.solve).name + '” oznaczony jako rozwiązany'); }
+  if (t.dataset.solve) { Store.set('puzzles/' + t.dataset.solve, { status: 'solved', t: Date.now() }); logEvent('Panel', 'Krok „' + STEPS.find(p => p.key === t.dataset.solve).name + '” oznaczony jako rozwiązany'); }
   if (t.dataset.undo) Store.remove('puzzles/' + t.dataset.undo);
   if (t.dataset.unhint) Store.remove('hints/' + t.dataset.unhint);
 });

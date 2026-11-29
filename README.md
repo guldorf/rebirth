@@ -21,7 +21,7 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 | `meta/names`, `meta/talents` | panel | imiona i ukryte talenty (logik, odtworca, konstruktor, astronom); mechanizm sejfu widzi Logik |
 | `meta/awakened/{rola}/{talent}` | telefony | kiedy talent gracza się obudził |
 | `safe/off[6]`, `safe/dials/{0..5}` | telefony | ustawienie startowe kół i pozycje tarcz |
-| `puzzles/{etap}` `{status, t}` | pudełko / telefony / panel | `solved` itd. |
+| `puzzles/{krok}` `{status, t}` | pudełko / telefony / panel | `solved`; 16 kroków (`STEPS` w common.js), krok odblokowuje się po poprzednim; kroki 1–3 zalicza zalogowanie |
 | `events/{id}` `{t, who, text}` | wszyscy | dziennik |
 | `hints/{osoba lub all}` `{text, t}` | panel | podpowiedź na telefon |
 | `box` `{seen, battery}` | pudełko (ESP32) | stan pudełka |
@@ -33,6 +33,6 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 - Gracz kieruje aparat telefonu na wydrukowany list. Złote cząsteczki zlatują się i odbudowują TYLKO spaloną część (od brzegu na zewnątrz); oryginał na papierze zostaje widoczny. W odbudowanej części: słowo-klucz (CHRONOS) i podpis z 2059 — treść listu do zmiany.
 - Podgląd klatki do testów: `ar-list.html?klatka=1.5` (efekt zatrzymany w danej sekundzie).
 - Śledzenie obrazu: MindAR 1.2.5 + three.js (z CDN), znacznik `docs/ar/list.mind`.
-- „Podgląd bez aparatu” na stronie startowej pokazuje sam efekt na komputerze.
+- Strona działa tylko z ekranu gry (`?r=` = gracz): list odczyta tylko Odtwórca przeszłości i dopiero w kroku 4; u innych „kartka milczy”. Tryb pokazowy bez blokad: `ar-list.html?pokaz=1` (tam też „Podgląd bez aparatu”).
 - Druk: `docs/ar/list.png` (1200×840), np. szerokość 18–20 cm, matowy papier. Wyciąć po czarnej linii spalenia (wolno lekko przypalić brzeg, środka nie).
 - Zmiana treści: `ar/list_tekst.txt` → `powershell -ExecutionPolicy Bypass -File ar\generuj_list.ps1` → ponownie skompilować `list.mind` (MindAR Compiler, np. https://hiukim.github.io/mind-ar-js-doc/tools/compile z pliku `list.png`).

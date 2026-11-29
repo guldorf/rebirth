@@ -56,15 +56,46 @@ function dialOwners(meta) {
 }
 const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).filter(i => i >= 0);
 
-// Kolejne etapy gry. Fizyczne zgłasza pudełko (ESP32), "sejf" rozwiązują telefony.
-const PUZZLES = [
-  { key: 'pierscienie', name: 'Trzy pierścienie',     how: 'szyfr mechaniczny, czujnik otwarcia ścianek' },
-  { key: 'list',        name: 'Spalony list',         how: 'telefon połączył się z siecią maszyny' },
-  { key: 'sejf',        name: 'Sejf czasu',           how: 'telefony: 6 tarcz, 2 ogniwa' },
-  { key: 'mata',        name: 'Wspomnienia na macie', how: 'przedmioty ułożone na blacie' },
-  { key: 'swiatlo',     name: 'Światło',              how: 'latarka i ukryty tusz' },
-  { key: 'final',       name: 'Zamknięcie pętli',     how: 'cztery dłonie naraz' },
+// Kolejność gry: 16 kroków w 4 aktach (ZAGADKI.md). Krok odblokowuje się dopiero, gdy poprzedni jest rozwiązany,
+// więc zagadka talentu (np. pierścień planet Astronoma) nie jest dostępna wcześniej.
+// who = talent z kluczem do zagadki, awake = tu ten talent się budzi. Stan: puzzles/{key} = { status: 'solved', t }.
+// Kroki 1–3 zalicza zalogowanie wszystkich (skoro telefony są w maszynie, pudełko jest otwarte, a wieża stoi).
+const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
+const STEPS = [
+  { key: 'pierscienie', act: 0, name: 'Pierścienie',          how: 'koło z 2 cyframi, trzecią wypróbować → zawleczka' },
+  { key: 'rozlozenie',  act: 0, name: 'Rozłożenie i wieża',   how: 'blat, schowek, wieża; nazwa sieci obok podstawy wieży' },
+  { key: 'logowanie',   act: 0, name: 'Logowanie',            how: '4 telefony w maszynie (4 koła zębate)' },
+  { key: 'list',        act: 1, name: 'Spalony list',         how: 'AR: cząsteczki odbudowują spaloną część', who: 'odtworca', awake: true },
+  { key: 'most',        act: 1, name: 'Most w czasie',        how: '4 podróżników, portal 17 min → koło 3' },
+  { key: 'sejf',        act: 1, name: 'Sejf czasu',           how: '6 tarcz, 2 ogniwa → kod; segment: fragment 1 + koło 4', who: 'logik', awake: true },
+  { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'prawdziwa godzina → koło 5' },
+  { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: kryjówka koła 6', who: 'odtworca' },
+  { key: 'kola',        act: 2, name: 'Koła w schowku',       how: '6 kół na trzpieniach → skrytka: fragment 2', who: 'konstruktor', awake: true },
+  { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'zęby i obroty → kalibracja maszyny' },
+  { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3', who: 'astronom', awake: true },
+  { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → mostki' },
+  { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'planety jak na niebie → fragment 4', who: 'astronom' },
+  { key: 'obwod',       act: 3, name: 'Naprawa obwodu',       how: 'mosiężne mostki zasilają rdzeń', who: 'konstruktor' },
+  { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka logiczna, fragmenty świecą', who: 'logik' },
+  { key: 'final',       act: 3, name: 'Finał',                how: 'wiadomość z 2059 podpisana imionami graczy' },
 ];
+const PUZZLES = STEPS;
+const stepIndex = key => STEPS.findIndex(s => s.key === key);
+function stepSolved(st, i) {
+  if (i <= 2 && st && st.meta && st.meta.allJoined) return true;
+  const p = st && st.puzzles && st.puzzles[STEPS[i].key];
+  return !!(p && p.status === 'solved');
+}
+// 'solved' | 'active' | 'locked'
+function stepStatus(st, key) {
+  const i = stepIndex(key);
+  if (stepSolved(st, i)) return 'solved';
+  return i === 0 || stepSolved(st, i - 1) ? 'active' : 'locked';
+}
+const stepOpen = (st, key) => stepStatus(st, key) !== 'locked';
+const currentStep = st => STEPS.find((s, i) => !stepSolved(st, i)) || null;   // null = cała gra przeszła
+// talent gracza jest odkryty: obudził się sam (AR, sejf) albo jego krok przebudzenia został zaliczony (np. przez panel)
+const talentKnown = (st, k) => !!awakenedAt(k, st && st.meta) || STEPS.some((s, i) => s.awake && s.who === talentOf(k, st && st.meta) && stepSolved(st, i));
 
 /* ---------- Synchronizacja stanu ---------- */
 const Store = (() => {

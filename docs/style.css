@@ -15,6 +15,7 @@ h2 { color: var(--brass); font-size: 18px; margin: 0 0 10px; }
 button { font: inherit; color: var(--text); background: #2a2218; border: 1px solid var(--brass-d); border-radius: 10px; padding: 12px 16px; cursor: pointer; }
 button:active { transform: scale(.97); }
 button.big { width: 100%; font-size: 18px; padding: 16px; }
+a.btn { display: inline-block; text-decoration: none; font: inherit; color: var(--glow); background: #2a2218; border: 1px solid var(--brass-d); border-radius: 10px; padding: 12px 16px; }
 .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
 .roles button { padding: 22px 10px; font-size: 20px; font-family: Georgia, serif; border-width: 2px; }
 .roles button small { display: block; font-family: system-ui, sans-serif; font-size: 12px; color: var(--muted); margin-top: 4px; }
