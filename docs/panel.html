@@ -21,6 +21,8 @@
       <div id="names"></div>
       <p class="muted" style="font-size:12px;margin:2px 0 0">Talent jest ukryty: gracz pozna go dopiero, gdy się obudzi przy zagadce. Mechanizm sejfu widzi Logik. Przy 3 graczach czwarty talent dostaje losowo jedna z osób.</p>
       <p style="font-size:13px;margin:4px 0 0;color:var(--brass)" id="extra"></p>
+      <div class="muted" style="font-size:13px;margin-top:8px">Fabuła (imiona pojawią się dopiero w ostatniej transmisji):</div>
+      <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">naukowiec z przyszłości</label><select id="st-nauk" style="max-width:170px"></select><label class="muted" style="font-size:12px">odkrył(a) antidotum</label><select id="st-odkr" style="max-width:170px"></select></div>
       <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
       <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
       <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
@@ -80,7 +82,11 @@ ROLE_KEYS.forEach(k => {
     + '<input id="nm-' + k + '" placeholder="Gracz ' + ROLES[k].n + '" maxlength="20">'
     + '<select id="tl-' + k + '" style="max-width:190px">' + TALENT_KEYS.map(t => '<option value="' + t + '">' + TALENTS[t].name + '</option>').join('') + '</select></div>');
 });
-const setupInputs = [...document.querySelectorAll('#names input, #names select'), $('code'), $('count')];
+const setupInputs = [...document.querySelectorAll('#names input, #names select'), $('code'), $('count'), $('st-nauk'), $('st-odkr')];
+function fillStory(meta) {
+  const sig = activeRoles(meta).map(k => k + ':' + N(k)).join('|');
+  ['st-nauk', 'st-odkr'].forEach(id => { const el = $(id), v = el.value; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.innerHTML = '<option value="">— nie wybrano —</option>' + activeRoles(meta).map(k => '<option value="' + k + '">' + esc(N(k)) + '</option>').join(''); el.value = v; });
+}
 const showRows = () => ROLE_KEYS.forEach((k, i) => { $('row-' + k).style.display = i < +$('count').value ? '' : 'none'; });
 $('count').addEventListener('input', showRows);
 setupInputs.forEach(i => i.addEventListener('input', () => { $('setup-err').textContent = ''; $('setup-ok').textContent = ''; }));
@@ -97,7 +103,7 @@ $('setup-save').onclick = () => {
   const prevO = S.meta && S.meta.talentOwner;
   TALENT_KEYS.filter(t => !owner[t]).forEach(t => { owner[t] = prevO && act.includes(prevO[t]) && main[prevO[t]] !== t ? prevO[t] : act[Math.floor(Math.random() * act.length)]; });
   const names = {}; ROLE_KEYS.forEach(k => { names[k] = $('nm-' + k).value.trim(); });
-  Store.update('meta', { names, count, talentMain: main, talentOwner: owner, talents: null, viewer: owner.logik });
+  Store.update('meta', { names, count, talentMain: main, talentOwner: owner, talents: null, viewer: owner.logik, story: { naukowiec: $('st-nauk').value || null, odkrywca: $('st-odkr').value || null } });
   Store.set('safe/code', code);
   logEvent('Panel', 'Ustawienia (' + count + ' graczy): ' + act.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; talenty: ' + TALENT_KEYS.map(t => TALENTS[t].name + ' = ' + (names[owner[t]] || 'Gracz ' + ROLES[owner[t]].n) + (main[owner[t]] === t ? '' : ' (losowo)')).join(', '));
   $('setup-err').textContent = ''; $('setup-ok').textContent = 'Zapisane.';
@@ -105,6 +111,7 @@ $('setup-save').onclick = () => {
 function loadSetup() {
   ROLE_KEYS.forEach(k => { $('nm-' + k).value = ((S.meta && S.meta.names && S.meta.names[k]) || ''); });
   $('count').value = String(playerCount(S.meta)); showRows();
+  fillStory(S.meta); const story = (S.meta && S.meta.story) || {}; $('st-nauk').value = story.naukowiec || ''; $('st-odkr').value = story.odkrywca || '';
   const mainSaved = (S.meta && S.meta.talentMain) || {};
   activeRoles(S.meta).forEach(k => { $('tl-' + k).value = mainSaved[k] || talentOf(k, S.meta); });
   $('code').value = (S.safe && S.safe.code) || '';
@@ -147,7 +154,7 @@ function render() {
   ROLE_KEYS.forEach(k => {
     $('h-to').querySelector('[value=' + k + ']').textContent = N(k);
   });
-  if (!setupLoaded) { setupLoaded = true; loadSetup(); }
+  if (!setupLoaded) { setupLoaded = true; loadSetup(); } else fillStory(meta);
   $('dials').innerHTML = [0, 1, 2, 3, 4, 5].map(i => {
     const k = own[i];
     return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + ', tarcza ' + (i < 3 ? 'I' : 'II') + '</td>'
@@ -188,7 +195,7 @@ $('r-lobby').onclick = () => { Store.remove('meta/allJoined'); logEvent('Panel',
 $('r-all').onclick = () => {
   if (!confirm('Skasować stan gry: obecność graczy, etapy, sejf, dziennik? (imiona i kod zostają)')) return;
   const m = S.meta || {};
-  Store.set('', { meta: { names: m.names || {}, count: playerCount(m), talentMain: m.talentMain || null, talentOwner: talentOwners(m), viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() } });
+  Store.set('', { meta: { names: m.names || {}, count: playerCount(m), story: m.story || null, talentMain: m.talentMain || null, talentOwner: talentOwners(m), viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() } });
 };
 $('logout').onclick = logout;
 

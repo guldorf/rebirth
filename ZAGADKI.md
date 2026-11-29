@@ -11,7 +11,9 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
 - Chciał wysłać ją do wybuchu zarazy z odtrutką, ale przez **niestabilność reaktora łukowego** paczka **RSC — Regulator Strun Czasu + fiolka z antidotum** — trafia **10 lat za daleko**: do graczy, dziś.
 - Gracze muszą poznać, co się stało i dlaczego, otworzyć most i dostroić RSC (czas, dzień i noc, układ planet), a reaktor łukowy ustabilizować 4 fragmentami rdzenia.
 - **Dlaczego wszystko jest zakodowane:** [NAUKOWIEC] musiał ukryć fiolkę za zagadkami, żeby nie przepadła ani nie wpadła w obce ręce. Wiedział, że jego rodzina sobie poradzi — każdy ma swój dar (stąd ukryte talenty).
-- **Antidotum odkryła [ODKRYWCZYNI]** — inny członek rodziny (w rodzinnej wersji córka). Fiolka w paczce to jej odtrutka. Propozycja: ujawnienie w finale (etykieta fiolki z jej imieniem + wiadomość z 2059), wcześniej tylko ślady („moja siostra”, inicjał na zdjęciu).
+- **Antidotum odkryła [ODKRYWCZYNI]** — inny członek rodziny (w rodzinnej wersji córka). Fiolka w paczce to jej odtrutka. **Decyzja: ujawnienie dopiero w finale** (etykieta fiolki z jej imieniem + wiadomość z 2059); wcześniej tylko ślady („moja siostra”, inicjał na zdjęciu).
+- **Dokument o nagrodach** za osiągnięcia naukowe z **urwanym nazwiskiem** (rekwizyt) — kolejny ślad, kto odkrył antidotum.
+- **Transmisje z przyszłości**: krótkie nagrania/wiadomości na telefonach na wstępie i po każdej zagadce — nic wprost, fabuła składa się po kawałku. Teraz tekst z efektem zakłóceń; każdą można podmienić na filmik (`docs/filmy/<krok>.mp4`).
 - **Przyszłość jest zapętlona.** W 2059 roku gracze — ci sami ludzie, tylko starsi (podpisują się jako *Zegarmistrz*) — utknęli w pętli: te same wydarzenia wracają w kółko.
 - **Dlaczego maszyna trafia do przeszłości:** żeby zmienić bieg wydarzeń, trzeba **otworzyć most** między czasami i **dostroić maszynę do przyszłości**. Ze swojej strony pętli nie mogą tego zrobić — więc wysłali maszynę do samych siebie z przeszłości.
 - **Od czego zależy bieg wydarzeń:** od **czasu**, **dnia i nocy** oraz **układu planet**. To są „pokrętła” strojenia maszyny.

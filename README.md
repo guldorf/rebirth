@@ -45,3 +45,8 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 - Zdjęcie: `docs/ar/zdjecie.png` (wyblakłe, do druku, bez koła), `zdjecie-pelne.png` (kolory + koło w kryjówce), `zdjecie.json` (miejsce koła), `zdjecie.mind` (znacznik).
 - Złote cząsteczki przywracają kolory całemu kadrowi, potem pulsujący pierścień wskazuje koło 6. Działa tylko u Odtwórcy przeszłości i dopiero w kroku 8; po odbudowie krok zalicza się sam.
 - Pokaz bez blokad: `ar.html?co=zdjecie&pokaz=1`. Generator: `ar/generuj_zdjecie.ps1` (docelowo zastąpi go prawdziwe zdjęcie kryjówki).
+
+## Transmisje z przyszłości
+- `docs/transmisje.js`: krótkie wiadomości z 2059 na telefonach — po zalogowaniu i po każdym rozwiązanym kroku (każda raz na telefon). Tekst z efektem zakłóceń; dotknięcie tekstu pokazuje całość.
+- Filmik zamiast tekstu: wpisz `video: 'filmy/<krok>.mp4'` przy danej transmisji i wrzuć plik do `docs/filmy/`.
+- `{NAUKOWIEC}` i `{ODKRYWCA}` w ostatniej transmisji = osoby wybrane w panelu (PRZED STARTEM → Fabuła, `meta/story`).

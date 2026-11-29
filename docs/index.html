@@ -51,6 +51,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="common.js"></script>
+<script src="transmisje.js"></script>
 <script>
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // ?as=g1 w adresie: osoba na sztywno (do testów), bez zapamiętywania.
@@ -355,6 +356,7 @@ function stepSound() {
 function renderGame() {
   $('me-name').textContent = N(ROLE);
   stepSound();
+  Trans.check(S);
   renderStep();
   // sejf pojawia się dopiero w swoim kroku (i zostaje po otwarciu, bo pokazuje kod)
   const safeOn = stepOpen(S, 'sejf');
