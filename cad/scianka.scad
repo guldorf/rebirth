@@ -1,0 +1,42 @@
+// REBIRTH — ścianka pudełka z zawiasem (6 jednakowych sztuk)
+// Druk na płasko: wierzch (z = T) to blat maty, spód to zewnętrzna strona pudełka.
+// Jedna ścianka ma knykcie na obu długich krawędziach, na przemian:
+// lewa krawędź segmenty parzyste, prawa nieparzyste -> dowolne dwie ścianki zazębiają się ze sobą.
+// Oś zawiasu leży w połowie grubości; knykieć ma średnicę = grubość, więc po rozłożeniu blat jest równy.
+// Przez knykcie przechodzi oś: filament 1,75 mm albo pręt mosiężny 2 mm.
+
+L    = 300;   // długość ścianki (wzdłuż osi zawiasu), mm
+W    = 100;   // rozstaw osi zawiasów = bok sześciokąta, mm
+T    = 6;     // grubość ścianki, mm
+N    = 10;    // liczba segmentów zawiasu na długości (parzysta)
+GAP  = 0.4;   // luz między segmentami wzdłuż osi
+CLR  = 0.4;   // luz między knykciem a krawędzią sąsiedniej ścianki
+PIN  = 2.2;   // otwór na oś (2,2: filament luźno, pręt 2 mm ciasno -> sprawdź na teście)
+$fn  = 48;
+
+R   = T / 2;
+SEG = L / N;
+E   = R + CLR;  // krawędź płyty odsunięta od osi
+
+module knuckle_row(x_axis, parity, side) {
+  // side = +1: płyta po prawej stronie osi (lewa krawędź ścianki), -1: po lewej (prawa krawędź)
+  for (i = [0 : N - 1]) if (i % 2 == parity) {
+    y0 = i * SEG + (i == 0 ? 0 : GAP / 2);
+    y1 = (i + 1) * SEG - (i == N - 1 ? 0 : GAP / 2);
+    translate([x_axis, y0, R]) rotate([-90, 0, 0]) cylinder(r = R, h = y1 - y0);
+    translate([side > 0 ? x_axis : x_axis - E, y0, 0]) cube([E, y1 - y0, T]);
+  }
+}
+
+module scianka() {
+  difference() {
+    union() {
+      translate([E, 0, 0]) cube([W - 2 * E, L, T]);
+      knuckle_row(0, 0, +1);
+      knuckle_row(W, 1, -1);
+    }
+    for (x = [0, W]) translate([x, -1, R]) rotate([-90, 0, 0]) cylinder(d = PIN, h = L + 2);
+  }
+}
+
+scianka();
