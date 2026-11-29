@@ -3,6 +3,13 @@
 Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w `docs/`, opis techniczny w `README.md`.
 
 ## Fabuła (ustalona 2026-11-29)
+
+**Co się wydarzyło** (imię naukowca = jeden z graczy, w rodzinnej wersji syn; w repo bez prawdziwych imion):
+- W przyszłości **[NAUKOWIEC]** zostaje naukowcem. Wybucha **straszna zaraza** — zanim znaleziono odtrutkę, zginęło **90% ludzi**.
+- [NAUKOWIEC] buduje **maszynę czasu**, żeby zapobiec tylu śmierciom. Coś idzie nie tak: od tej chwili żyje w **dniu świstaka** — każdy dzień zaczyna się od nowa.
+- Wpada na pomysł: **nie może cofnąć czasu, ale może cofnąć w czasie wieżę**, która naprawi jego czas.
+- Chciał wysłać ją do wybuchu zarazy z odtrutką, ale przez **niestabilność reaktora łukowego** paczka **RSC — Regulator Strun Czasu + fiolka z antidotum** — trafia **10 lat za daleko**: do graczy, dziś.
+- Gracze muszą poznać, co się stało i dlaczego, otworzyć most i dostroić RSC (czas, dzień i noc, układ planet), a reaktor łukowy ustabilizować 4 fragmentami rdzenia.
 - **Przyszłość jest zapętlona.** W 2059 roku gracze — ci sami ludzie, tylko starsi (podpisują się jako *Zegarmistrz*) — utknęli w pętli: te same wydarzenia wracają w kółko.
 - **Dlaczego maszyna trafia do przeszłości:** żeby zmienić bieg wydarzeń, trzeba **otworzyć most** między czasami i **dostroić maszynę do przyszłości**. Ze swojej strony pętli nie mogą tego zrobić — więc wysłali maszynę do samych siebie z przeszłości.
 - **Od czego zależy bieg wydarzeń:** od **czasu**, **dnia i nocy** oraz **układu planet**. To są „pokrętła” strojenia maszyny.
