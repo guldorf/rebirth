@@ -47,6 +47,6 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 - Pokaz bez blokad: `ar.html?co=zdjecie&pokaz=1`. Generator: `ar/generuj_zdjecie.ps1` (docelowo zastąpi go prawdziwe zdjęcie kryjówki).
 
 ## Transmisje z przyszłości
-- `docs/transmisje.js`: krótkie wiadomości z 2059 na telefonach — po zalogowaniu i po każdym rozwiązanym kroku (każda raz na telefon). Tekst z efektem zakłóceń; dotknięcie tekstu pokazuje całość.
+- `docs/transmisje.js`: krótkie wiadomości z 2059 — po zalogowaniu i po każdym rozwiązanym kroku. Każda trafia na **jeden telefon, po kolei** (Gracz 1, 2, 3…; pomija offline): najpierw ekran „Nowa transmisja”, ktoś naciska „Odtwórz”, cała rodzina ogląda; na końcu „Odtwórz jeszcze raz”. Pozostałe telefony widzą, przy kim się zebrać. Następna czeka, aż poprzednia zostanie zamknięta. Przycisk „Transmisje” = archiwum. Stan: `trans/{krok}` = {by, t, done}.
 - Filmik zamiast tekstu: wpisz `video: 'filmy/<krok>.mp4'` przy danej transmisji i wrzuć plik do `docs/filmy/`.
 - `{NAUKOWIEC}` i `{ODKRYWCA}` w ostatniej transmisji = osoby wybrane w panelu (PRZED STARTEM → Fabuła, `meta/story`).
