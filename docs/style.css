@@ -1,0 +1,92 @@
+:root {
+  --bg: #120f0b; --panel: #1d1812; --line: #3a2e1f; --brass: #c9a24a; --brass-d: #8a6a2c;
+  --text: #ecdfc4; --muted: #9c8e74; --glow: #ffcf6b; --danger: #e0604f; --ok: #6fcf8f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+body { min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+h1, h2, .serif { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: .12em; }
+h1 { color: var(--brass); font-size: 34px; margin: 0; text-align: center; letter-spacing: .3em; }
+h2 { color: var(--brass); font-size: 18px; margin: 0 0 10px; }
+.muted { color: var(--muted); }
+.wrap { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
+.screen { display: none; }
+.screen.on { display: block; }
+button { font: inherit; color: var(--text); background: #2a2218; border: 1px solid var(--brass-d); border-radius: 10px; padding: 12px 16px; cursor: pointer; }
+button:active { transform: scale(.97); }
+button.big { width: 100%; font-size: 18px; padding: 16px; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.roles button { padding: 22px 10px; font-size: 20px; font-family: Georgia, serif; border-width: 2px; }
+.roles button small { display: block; font-family: system-ui, sans-serif; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; font-size: 14px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); margin-right: 6px; vertical-align: 1px; }
+.dot.on { background: var(--ok); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.hint { border-color: var(--brass); background: #2a2113; display: none; }
+.hint.on { display: block; animation: pulse 1.2s ease 2; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(201,162,74,.35); } }
+.intro { text-align: center; padding: 30px 0 10px; }
+.intro p { line-height: 1.6; }
+
+/* Lobby: 4 koła zębate */
+.lobby svg { width: 100%; height: auto; display: block; }
+.lg { transform-origin: 0 0; transform-box: view-box; }
+.lg path { fill: #3a3127; stroke: #241d15; stroke-width: 1.5; transition: fill .6s; }
+.lg.on path { fill: var(--brass); stroke: #4a3818; }
+.lg .ring { fill: none; stroke: #2a2218; stroke-width: 5; transition: stroke .6s; }
+.lname { font-family: Georgia, serif; font-size: 15px; fill: var(--muted); text-anchor: middle; }
+.lname.on { fill: var(--text); }
+.lstate { font-size: 11px; fill: var(--muted); text-anchor: middle; letter-spacing: .08em; }
+.lstate.on { fill: var(--ok); }
+@media (prefers-reduced-motion: no-preference) {
+  .lg.on .spin { animation: spin 6s linear infinite; }
+  .lg.on.rev .spin { animation-direction: reverse; }
+  .all .lg.on .spin { animation-duration: 1.6s; }
+}
+.spin { transform-origin: 0 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.lobby-msg { text-align: center; font-size: 16px; margin: 14px 0 0; min-height: 48px; line-height: 1.5; }
+
+/* Sejf: mechanizm */
+.mech { width: 100%; height: auto; display: block; }
+.mlabel { font-family: Georgia, serif; font-size: 13px; letter-spacing: .25em; fill: #c9a24a; }
+.whl, .idl, .bar, #rygiel { transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
+.bar, #rygiel { transform-box: view-box; }
+.lamp { fill: #2a2016; stroke: #5a4420; transition: fill .3s; }
+.lamp.on { fill: var(--glow); }
+.lockshade { fill: rgba(10,8,6,.72); opacity: 0; pointer-events: none; transition: opacity .6s; }
+.lockshade.show { opacity: 1; }
+.legend { display: flex; gap: 14px; justify-content: center; font-size: 13px; margin-top: 10px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+
+/* Sejf: tarcze graczy */
+.dials { display: grid; gap: 16px; }
+.dial { position: relative; text-align: center; }
+.dial svg { width: 78%; max-width: 280px; height: auto; touch-action: none; display: block; margin: 0 auto; }
+.dial .knob { transition: transform .18s ease-out; transform-origin: 120px 120px; }
+.dial .ctl { display: flex; justify-content: center; gap: 14px; margin-top: 8px; }
+.dial .ctl button { font-size: 26px; width: 74px; padding: 8px 0; }
+.dial .title { font-family: Georgia, serif; letter-spacing: .2em; color: var(--brass); margin-bottom: 6px; }
+.dial .lock { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(18,15,11,.78); border-radius: 14px; font-family: Georgia, serif; letter-spacing: .15em; color: var(--muted); }
+.dial.locked .lock { display: flex; }
+.dial.done .lock { display: flex; color: var(--glow); }
+.opened { text-align: center; padding: 26px 8px; }
+.opened .serif { font-size: 24px; color: var(--glow); }
+
+/* Panel */
+.pgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.pwrap { max-width: 1200px; margin: 0 auto; padding: 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td { padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.chip.active { color: var(--glow); border-color: var(--brass); }
+.chip.solved { color: var(--ok); border-color: #2f6b45; }
+.log { max-height: 360px; overflow: auto; font-size: 13px; }
+.log div { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.log b { color: var(--brass); font-weight: 500; }
+select, textarea, input { font: inherit; color: var(--text); background: #120f0b; border: 1px solid var(--line); border-radius: 8px; padding: 8px; width: 100%; }
+textarea { min-height: 70px; resize: vertical; }
+.row { display: flex; gap: 8px; align-items: center; }
+.small { font-size: 12px; padding: 6px 10px; }
+.clock { font-family: Georgia, serif; font-size: 26px; color: var(--glow); letter-spacing: .1em; }
+.banner { background: #2a1f10; border: 1px solid var(--brass-d); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 14px; }

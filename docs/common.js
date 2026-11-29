@@ -1,0 +1,258 @@
+'use strict';
+/* REBIRTH — wspólny kod strony gracza i panelu:
+   konfiguracja, synchronizacja stanu, definicje gry, dźwięki, rysunek mechanizmu sejfu. */
+
+// 1) Firebase: wklej tu konfigurację z konsoli Firebase (Ustawienia projektu -> Twoje aplikacje -> SDK setup -> Config).
+//    Dopóki jest null, strona działa w TRYBIE DEMO: stan trzymany w przeglądarce,
+//    synchronizacja tylko między kartami na tym samym komputerze.
+const FIREBASE_CONFIG = null;
+
+// Jedna baza może trzymać kilka rozgrywek: ?g=nazwa w adresie (domyślnie "rebirth").
+const GAME_ID = ((new URLSearchParams(location.search)).get('g') || 'rebirth').replace(/[^a-z0-9_-]/gi, '') || 'rebirth';
+
+const ROLES = {
+  tata:  { name: 'Tata',  color: '#5b8fd6', dials: [0, 3] },
+  mama:  { name: 'Mama',  color: '#d2544f', dials: [1, 4] },
+  syn:   { name: 'Syn',   color: '#c9a24a', dials: [], viewer: true },
+  corka: { name: 'Córka', color: '#3faf7f', dials: [2, 5] },
+};
+const ROLE_KEYS = ['tata', 'mama', 'syn', 'corka'];
+const DIAL_OWNER = ['tata', 'mama', 'corka', 'tata', 'mama', 'corka'];
+
+// Kolejne etapy gry. Fizyczne zgłasza pudełko (ESP32), "sejf" rozwiązują telefony.
+const PUZZLES = [
+  { key: 'pierscienie', name: 'Trzy pierścienie',     how: 'szyfr mechaniczny, czujnik otwarcia ścianek' },
+  { key: 'list',        name: 'Spalony list',         how: 'telefon połączył się z siecią maszyny' },
+  { key: 'sejf',        name: 'Sejf czasu',           how: 'telefony: 6 tarcz, 2 ogniwa' },
+  { key: 'mata',        name: 'Wspomnienia na macie', how: 'przedmioty ułożone na blacie' },
+  { key: 'swiatlo',     name: 'Światło',              how: 'latarka i ukryty tusz' },
+  { key: 'final',       name: 'Zamknięcie pętli',     how: 'cztery dłonie naraz' },
+];
+
+/* ---------- Synchronizacja stanu ---------- */
+const Store = (() => {
+  if (FIREBASE_CONFIG && window.firebase) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
+    const root = db.ref('games/' + GAME_ID);
+    const ref = p => (p ? root.child(p) : root);
+    return {
+      mode: 'firebase',
+      on(p, cb) { const r = ref(p); const h = r.on('value', s => cb(s.val())); return () => r.off('value', h); },
+      once(p) { return ref(p).once('value').then(s => s.val()); },
+      set(p, v) { return ref(p).set(v); },
+      update(p, v) { return ref(p).update(v); },
+      push(p, v) { return ref(p).push(v); },
+      remove(p) { return ref(p).remove(); },
+      onDisconnect(p, v) { ref(p).onDisconnect().set(v); },
+      connected(cb) { db.ref('.info/connected').on('value', s => cb(!!s.val())); },
+    };
+  }
+  // TRYB DEMO: localStorage + BroadcastChannel (karty tej samej przeglądarki)
+  const KEY = 'rebirth-demo-' + GAME_ID;
+  const bc = 'BroadcastChannel' in window ? new BroadcastChannel(KEY) : null;
+  const listeners = [];
+  let tree = load();
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
+  const get = p => (p ? p.split('/').reduce((o, k) => (o == null ? undefined : o[k]), tree) : tree);
+  function write(p, fn) {
+    if (!p) { fn(null, null); save(); return; }
+    const ks = p.split('/'); let o = tree;
+    for (let i = 0; i < ks.length - 1; i++) {
+      if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {};
+      o = o[ks[i]];
+    }
+    fn(o, ks[ks.length - 1]); save();
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(tree)); if (bc) bc.postMessage(1); fire(); }
+  function fire() { listeners.forEach(l => l.cb(clone(get(l.path)))); }
+  if (bc) bc.onmessage = () => { tree = load(); fire(); };
+  return {
+    mode: 'demo',
+    on(p, cb) { const l = { path: p, cb }; listeners.push(l); setTimeout(() => cb(clone(get(p))), 0); return () => listeners.splice(listeners.indexOf(l), 1); },
+    once(p) { return Promise.resolve(clone(get(p))); },
+    set(p, v) { if (!p) { tree = v || {}; save(); return Promise.resolve(); } write(p, (o, k) => { if (v === null) delete o[k]; else o[k] = clone(v); }); return Promise.resolve(); },
+    update(p, v) { Object.keys(v).forEach(k => this.set(p ? p + '/' + k : k, v[k])); return Promise.resolve(); },
+    push(p, v) { const k = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); return this.set(p + '/' + k, v); },
+    remove(p) { return this.set(p, null); },
+    onDisconnect(p, v) { addEventListener('pagehide', () => this.set(p, v)); },
+    connected(cb) { cb(true); },
+  };
+})();
+
+function logEvent(who, text) { return Store.push('events', { t: Date.now(), who: who || '', text }); }
+
+function fmtTime(ms) {
+  if (!ms) return '—';
+  const d = new Date(ms);
+  return d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+function fmtDur(ms) {
+  if (ms < 0 || !isFinite(ms)) return '0:00';
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(r).padStart(2, '0');
+}
+
+/* ---------- Sejf: logika ----------
+   Każda tarcza ma 12 pozycji. Tarcze napędzają koła mechanizmu z przełożeniami:
+   Ogniwo I:  A = t1 - t2,  B = t2 + 2*t3,  C = t3     (t1 Tata, t2 Mama, t3 Córka)
+   Ogniwo II: D = t4 + t6,  E = t5 - t4,    F = t6     (t4 Tata, t5 Mama, t6 Córka)
+   Ogniwo spada, gdy wszystkie trzy wycięcia stoją na górze. Zawsze rozwiązywalne:
+   najpierw koło z jednym napędem, potem kolejne. */
+const SAFE = {
+  N: 12,
+  mod: v => ((v % 12) + 12) % 12,
+  raw(d, o) {
+    d = d || []; o = o || [];
+    const g = i => d[i] || 0, f = i => o[i] || 0;
+    return [g(0) - g(1) + f(0), g(1) + 2 * g(2) + f(1), g(2) + f(2),
+            g(3) + g(5) + f(3), g(4) - g(3) + f(4), g(5) + f(5)];
+  },
+  state(s) {
+    const w = SAFE.raw(s && s.dials, s && s.off);
+    const al = w.map(v => SAFE.mod(v) === 0);
+    const link1 = al[0] && al[1] && al[2];
+    const link2 = link1 && al[3] && al[4] && al[5];
+    return { w, al, link1, link2 };
+  },
+  canTurn(i, st) { return i < 3 ? !st.link1 : (st.link1 && !st.link2); },
+  newOffsets() { return [0, 0, 0, 0, 0, 0].map(() => 1 + Math.floor(Math.random() * 11)); },
+  drivers: [['tata', 'mama'], ['mama', 'corka', 'corka'], ['corka'], ['tata', 'corka'], ['mama', 'tata'], ['corka']],
+};
+
+/* ---------- Dźwięki (syntezowane, bez plików) ---------- */
+const Snd = (() => {
+  let ctx = null;
+  const ac = () => ctx || (ctx = new (window.AudioContext || window.webkitAudioContext)());
+  const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  function noise(c, dur) {
+    const b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(); s.buffer = b; return s;
+  }
+  function env(c, t, peak, dur) {
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur); g.connect(c.destination); return g;
+  }
+  function tone(c, t, f, peak, dur, type) {
+    const o = c.createOscillator(); o.type = type || 'sine'; o.frequency.value = f;
+    o.connect(env(c, t, peak, dur)); o.start(t); o.stop(t + dur + 0.05);
+  }
+  return {
+    unlock() { try { ac().resume(); } catch (e) {} },
+    // pojedynczy "ząbek" zapadki przy przekręceniu tarczy
+    click() {
+      const c = ac(), t = c.currentTime;
+      const n = noise(c, 0.04), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3800; f.Q.value = 2;
+      n.connect(f).connect(env(c, t, 0.9, 0.035)); n.start(t);
+      tone(c, t, 2900 + Math.random() * 400, 0.12, 0.05, 'triangle');
+      tone(c, t + 0.012, 1450, 0.05, 0.04, 'square');
+      vib(12);
+    },
+    // metaliczne uderzenie zapadki (ogniwo spada)
+    clank(big) {
+      const c = ac(), t = c.currentTime, base = big ? 230 : 380;
+      [1, 2.76, 5.4, 8.93, 13.3].forEach((m, i) => tone(c, t, base * m, 0.22 / (i + 1), (big ? 2.2 : 1.4) / (1 + i * 0.35)));
+      const o = c.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+      o.connect(env(c, t, 0.7, 0.22)); o.start(t); o.stop(t + 0.3);
+      const n = noise(c, 0.1), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1800;
+      n.connect(f).connect(env(c, t, 0.6, 0.09)); n.start(t);
+      vib(big ? [40, 60, 220] : [30, 40, 120]);
+    },
+    // przesuwający się rygiel + ciężkie uderzenie
+    bolt() {
+      const c = ac(), t = c.currentTime;
+      const n = noise(c, 0.7), f = c.createBiquadFilter(); f.type = 'lowpass';
+      f.frequency.setValueAtTime(1600, t); f.frequency.exponentialRampToValueAtTime(220, t + 0.6);
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65); n.connect(f).connect(g).connect(c.destination); n.start(t);
+      for (let i = 0; i < 6; i++) tone(c, t + i * 0.09, 900 + i * 40, 0.05, 0.03, 'square');
+      setTimeout(() => this.clank(true), 600);
+    },
+    deny() { const c = ac(); tone(c, c.currentTime, 95, 0.25, 0.18, 'sawtooth'); vib(80); },
+    chime() { const c = ac(), t = c.currentTime; tone(c, t, 1320, 0.15, 0.9); tone(c, t + 0.12, 1760, 0.12, 1.1); vib(30); },
+  };
+})();
+
+/* ---------- Sejf: rysunek mechanizmu (widzi go tylko Syn i panel) ---------- */
+function gearPath(rOut, rIn, teeth) {
+  const pt = (r, a) => (r * Math.sin(a)).toFixed(1) + ',' + (-r * Math.cos(a)).toFixed(1);
+  let p = '';
+  for (let i = 0; i < teeth; i++) {
+    const a = k => (i + k) / teeth * 2 * Math.PI;
+    p += (i ? 'L' : 'M') + pt(rIn, a(0)) + 'L' + pt(rOut, a(0.15)) + 'L' + pt(rOut, a(0.45)) + 'L' + pt(rIn, a(0.6));
+  }
+  return p + 'Z';
+}
+
+function Mechanism(el) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const X = [70, 180, 290];
+  const ROWS = [{ cy: 150, barY: 70, label: 'OGNIWO I' }, { cy: 372, barY: 292, label: 'OGNIWO II' }];
+  const big = gearPath(48, 42, 30), small = gearPath(17, 13, 10);
+  let h = '<svg viewBox="0 0 360 500" class="mech" xmlns="' + NS + '">';
+  h += '<defs><pattern id="mx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#1b1611"/><line x1="0" y1="0" x2="0" y2="6" stroke="#241d15" stroke-width="2"/></pattern></defs>';
+  h += '<rect x="4" y="4" width="352" height="492" rx="14" fill="url(#mx)" stroke="#5a4626" stroke-width="2"/>';
+  h += '<line x1="338" y1="80" x2="338" y2="300" stroke="#6b5530" stroke-width="5"/>';
+  ROWS.forEach((r, ri) => {
+    h += '<g class="row" id="row' + ri + '">';
+    h += '<text x="22" y="' + (r.barY - 30) + '" class="mlabel">' + r.label + '</text>';
+    for (let k = 0; k < 2; k++) {
+      const ix = 125 + k * 110, wi = ri * 3 + k;
+      h += '<g transform="translate(' + ix + ',' + (r.cy + 52) + ')"><g class="idl" data-w="' + wi + '" style="transform-origin:0 0">'
+        + '<path d="' + small + '" fill="#7a5f2e" stroke="#3a2c14" stroke-width="1"/><circle r="4" fill="#2a2016"/></g></g>';
+    }
+    X.forEach((x, k) => {
+      const wi = ri * 3 + k;
+      h += '<g transform="translate(' + x + ',' + r.cy + ')">';
+      h += '<g class="whl" id="w' + wi + '" style="transform-origin:0 0">';
+      h += '<path d="' + big + '" fill="#b8913f" stroke="#4a3818" stroke-width="1.2"/>';
+      h += '<circle r="36" fill="#9a7633" stroke="#5a4420" stroke-width="1"/>';
+      for (let s = 0; s < 5; s++) { const a = (s * 72 + 36) * Math.PI / 180;
+        h += '<circle cx="' + (22 * Math.sin(a)).toFixed(1) + '" cy="' + (-22 * Math.cos(a)).toFixed(1) + '" r="8" fill="#1b1611" stroke="#5a4420"/>'; }
+      for (let s = 0; s < 12; s++) { const a = s * 30 * Math.PI / 180;
+        h += '<line x1="' + (31 * Math.sin(a)).toFixed(1) + '" y1="' + (-31 * Math.cos(a)).toFixed(1) + '" x2="' + (35 * Math.sin(a)).toFixed(1) + '" y2="' + (-35 * Math.cos(a)).toFixed(1) + '" stroke="#5a4420" stroke-width="1"/>'; }
+      h += '<rect x="-6" y="-50" width="12" height="16" fill="#120e0a" stroke="#3a2c14"/>';
+      h += '</g>';
+      h += '<circle r="12" fill="#2a2016" stroke="#c9a24a" stroke-width="1.5"/>';
+      const dr = SAFE.drivers[wi];
+      dr.forEach((role, j) => { const dx = (j - (dr.length - 1) / 2) * 7;
+        h += '<circle cx="' + dx + '" cy="0" r="3.2" fill="' + ROLES[role].color + '"/>'; });
+      h += '</g>';
+    });
+    h += '<g class="bar" id="bar' + ri + '">';
+    h += '<rect x="26" y="' + r.barY + '" width="316" height="14" rx="3" fill="#8a6a2c" stroke="#3a2c14"/>';
+    X.forEach((x, k) => {
+      h += '<rect x="' + (x - 5) + '" y="' + (r.barY + 14) + '" width="10" height="' + (r.cy - 52 - r.barY - 14) + '" fill="#6b5226" stroke="#3a2c14"/>';
+      h += '<circle class="lamp" id="lamp' + (ri * 3 + k) + '" cx="' + x + '" cy="' + (r.barY - 12) + '" r="5"/>';
+    });
+    h += '</g>';
+    h += '<rect class="lockshade" id="shade' + ri + '" x="10" y="' + (r.barY - 44) + '" width="340" height="' + (r.cy + 80 - r.barY + 44) + '" rx="10"/>';
+    h += '</g>';
+  });
+  h += '<g id="rygiel"><rect x="26" y="452" width="200" height="26" rx="4" fill="#9a7633" stroke="#3a2c14" stroke-width="1.5"/>'
+    + '<text x="126" y="470" text-anchor="middle" class="mlabel">RYGIEL</text></g>';
+  h += '<rect x="228" y="446" width="14" height="38" fill="#3a2c14"/>';
+  h += '</svg>';
+  el.innerHTML = h;
+  const $ = id => el.querySelector('#' + id);
+  const idl = [...el.querySelectorAll('.idl')];
+  return {
+    update(safe) {
+      const st = SAFE.state(safe);
+      st.w.forEach((v, i) => {
+        $('w' + i).style.transform = 'rotate(' + (v * 30) + 'deg)';
+        $('lamp' + i).classList.toggle('on', st.al[i]);
+      });
+      idl.forEach(g => { const i = +g.dataset.w; g.style.transform = 'rotate(' + (-(st.w[i] + st.w[i + 1]) * 45) + 'deg)'; });
+      $('bar0').style.transform = st.link1 ? 'translateY(14px)' : '';
+      $('bar1').style.transform = st.link2 ? 'translateY(14px)' : '';
+      $('shade0').classList.toggle('show', false);
+      $('shade1').classList.toggle('show', !st.link1);
+      $('rygiel').style.transform = st.link2 ? 'translateX(110px)' : '';
+      return st;
+    },
+  };
+}

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120f0b">
+<title>REBIRTH</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. Wybór osoby -->
+  <section class="screen" id="s-intro">
+    <div class="intro">
+      <h1>REBIRTH</h1>
+      <p class="muted serif" style="letter-spacing:.2em;margin-top:6px">maszyna czasu</p>
+      <p>Maszyna wyczuła sygnał. Żeby ruszyła, każdy z Was musi się w niej zapisać.<br>Kim jesteś?</p>
+    </div>
+    <div class="roles" id="roles"></div>
+  </section>
+
+  <!-- 2. Logowanie kolejnych osób: 4 koła zębate -->
+  <section class="screen lobby" id="s-lobby">
+    <div class="intro" style="padding-top:16px">
+      <h1 style="font-size:26px">REBIRTH</h1>
+      <p class="muted" id="lobby-me"></p>
+    </div>
+    <div class="card"><svg id="gears" viewBox="0 0 400 175"></svg></div>
+    <p class="lobby-msg serif" id="lobby-msg"></p>
+  </section>
+
+  <!-- 3. Gra -->
+  <section class="screen" id="s-game">
+    <div class="topbar">
+      <span><span class="dot" id="conn"></span><b id="me-name"></b></span>
+      <button class="small" id="change-role">Zmień osobę</button>
+    </div>
+    <div class="card hint" id="hint">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><div class="muted serif" style="font-size:12px">SYGNAŁ Z PRZYSZŁOŚCI</div><div id="hint-text" style="margin-top:4px;line-height:1.5"></div></div>
+        <button class="small" id="hint-ok">OK</button>
+      </div>
+    </div>
+    <div id="safe-area"></div>
+  </section>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script>
+const LS_ROLE = 'rebirth-role-' + GAME_ID, LS_HINT = 'rebirth-hint-seen-' + GAME_ID;
+// ?as=tata w adresie: osoba na sztywno (do testów kilku kart na jednym komputerze), bez zapamiętywania
+const AS = (new URLSearchParams(location.search)).get('as');
+let ROLE = ROLES[AS] ? AS : localStorage.getItem(LS_ROLE);
+let S = {};
+let prev = null, lastLocalTurn = 0, onlineCount = -1, joinTimer = null, heartbeat = null;
+const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+const $ = id => document.getElementById(id);
+const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+const isOnline = p => !!(p && p.online && Date.now() - (p.seen || 0) < 60000);
+
+/* ---------- wybór osoby ---------- */
+ROLE_KEYS.forEach(k => {
+  const b = document.createElement('button');
+  b.style.borderColor = ROLES[k].color;
+  b.innerHTML = ROLES[k].name + '<small id="rs-' + k + '"></small>';
+  b.onclick = () => join(k);
+  $('roles').appendChild(b);
+});
+
+function join(k) {
+  Snd.unlock(); Snd.click();
+  ROLE = k; if (!ROLES[AS]) localStorage.setItem(LS_ROLE, k);
+  presence();
+  logEvent(ROLES[k].name, 'zapisał(a) się w maszynie');
+  render();
+}
+function presence() {
+  if (!ROLE) return;
+  Store.update('players/' + ROLE, { online: true, seen: Date.now() });
+  Store.once('meta/startedAt').then(v => { if (!v) Store.set('meta/startedAt', Date.now()); });
+  Store.once('safe/off').then(v => { if (!v) Store.set('safe/off', SAFE.newOffsets()); });
+  Store.onDisconnect('players/' + ROLE + '/online', false);
+  clearInterval(heartbeat);
+  heartbeat = setInterval(() => Store.set('players/' + ROLE + '/seen', Date.now()), 15000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ROLE) presence(); });
+$('change-role').onclick = () => {
+  if (!confirm('Zmienić osobę na tym telefonie?')) return;
+  Store.set('players/' + ROLE + '/online', false);
+  ROLE = null; localStorage.removeItem(LS_ROLE); clearInterval(heartbeat); render();
+};
+
+/* ---------- lobby: 4 koła zębate ---------- */
+(function buildGears() {
+  const g = gearPath(47, 39, 14);
+  let h = '';
+  ROLE_KEYS.forEach((k, i) => {
+    const x = 65 + i * 90, rev = i % 2 ? ' rev' : '', off = i % 2 ? 360 / 14 / 2 : 0;
+    h += '<g transform="translate(' + x + ',70)"><g class="lg' + rev + '" id="lg-' + k + '">'
+      + '<g transform="rotate(' + off + ')"><g class="spin"><path d="' + g + '"/>'
+      + '<circle r="14" fill="#1b1611"/><rect x="-3" y="-30" width="6" height="12" fill="#1b1611"/></g></g>'
+      + '<circle class="ring" r="24" id="ring-' + k + '"/></g></g>'
+      + '<text class="lname" id="ln-' + k + '" x="' + x + '" y="145">' + ROLES[k].name + '</text>'
+      + '<text class="lstate" id="ls-' + k + '" x="' + x + '" y="163">czeka</text>';
+  });
+  $('gears').innerHTML = h;
+})();
+
+function renderLobby() {
+  const pl = S.players || {};
+  const on = ROLE_KEYS.filter(k => isOnline(pl[k]));
+  ROLE_KEYS.forEach(k => {
+    const o = on.includes(k);
+    $('lg-' + k).classList.toggle('on', o);
+    $('ring-' + k).style.stroke = o ? ROLES[k].color : '';
+    $('ln-' + k).classList.toggle('on', o);
+    $('ls-' + k).classList.toggle('on', o);
+    $('ls-' + k).textContent = o ? 'w maszynie' : 'czeka';
+  });
+  $('lobby-me').textContent = 'Jesteś: ' + ROLES[ROLE].name;
+  const all = on.length === 4;
+  $('gears').classList.toggle('all', all);
+  if (onlineCount >= 0 && on.length > onlineCount) all ? Snd.clank(true) : Snd.click();
+  onlineCount = on.length;
+  const missing = ROLE_KEYS.filter(k => !on.includes(k)).map(k => ROLES[k].name);
+  $('lobby-msg').innerHTML = all
+    ? 'Wszystkie koła się zazębiły.<br>Maszyna rusza…'
+    : 'Zapisanych: ' + on.length + ' z 4.<br><span class="muted">Czekamy na: ' + missing.join(', ') + '</span>';
+  if (all && !joinTimer) {
+    joinTimer = setTimeout(() => {
+      joinTimer = null;
+      const p = S.players || {};
+      if (ROLE_KEYS.every(k => isOnline(p[k])) && !(S.meta && S.meta.allJoined)) {
+        Store.set('meta/allJoined', Date.now());
+        if (ROLE === 'syn') logEvent('', 'Wszyscy w maszynie — koła zazębione');
+      }
+    }, 3500);
+  }
+  if (!all && joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
+}
+
+/* ---------- sejf ---------- */
+let mech = null, dialEls = {};
+function buildSafe() {
+  const area = $('safe-area'); area.innerHTML = ''; mech = null; dialEls = {};
+  const r = ROLES[ROLE];
+  if (r.viewer) {
+    area.innerHTML = '<div class="card"><h2>SEJF CZASU</h2>'
+      + '<p class="muted" style="margin:0 0 10px;line-height:1.5">Tylko Ty widzisz mechanizm. Pozostali mają tarcze, ale nie widzą, co robią. '
+      + 'Mów im, kto ma kręcić i w którą stronę. Gdy wszystkie wycięcia staną pod sztyftami, ogniwo opadnie.</p>'
+      + '<div id="mech"></div><div class="legend">'
+      + ROLE_KEYS.filter(k => !ROLES[k].viewer).map(k => '<span><i style="background:' + ROLES[k].color + '"></i>' + ROLES[k].name + '</span>').join('')
+      + '</div></div>';
+    mech = Mechanism($('mech'));
+  } else {
+    area.innerHTML = '<div class="card"><h2>SEJF CZASU</h2><p class="muted" style="margin:0;line-height:1.5">'
+      + 'Nie widzisz mechanizmu. Słuchaj poleceń Syna i kręć swoimi tarczami: przeciągnij palcem po tarczy albo użyj strzałek.</p></div>'
+      + '<div class="dials" id="dials"></div>';
+    r.dials.forEach((i, n) => $('dials').appendChild(dialUI(i, n)));
+  }
+  area.insertAdjacentHTML('beforeend', '<div class="card opened" id="opened" style="display:none">'
+    + '<div class="serif">Rygiel odsunięty</div><p style="line-height:1.6">Oba ogniwa puściły. Sejf jest otwarty.<br>'
+    + 'Coś poruszyło się w cylindrze maszyny. Sprawdźcie.</p></div>');
+}
+
+function dialUI(i, n) {
+  const color = ROLES[ROLE].color;
+  const d = document.createElement('div');
+  d.className = 'card dial'; d.id = 'dial' + i;
+  let h = '<div class="title">TARCZA ' + (n ? 'II' : 'I') + '</div><svg viewBox="0 0 240 240">'
+    + '<circle cx="120" cy="120" r="117" fill="#0e0b08" stroke="#5a4626" stroke-width="3"/>'
+    + '<circle cx="120" cy="120" r="108" fill="none" stroke="' + color + '" stroke-width="9" opacity=".85"/>'
+    + '<g class="knob"><circle cx="120" cy="120" r="100" fill="#241c13" stroke="#3a2c14"/>';
+  for (let k = 0; k < 12; k++) {
+    const a = k * 30, rad = a * Math.PI / 180;
+    const x = 120 + 82 * Math.sin(rad), y = 120 - 82 * Math.cos(rad);
+    h += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="#d9c08a" font-family="Georgia,serif" font-size="13" text-anchor="middle" dominant-baseline="central" transform="rotate(' + a + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')">' + ROMAN[k] + '</text>';
+  }
+  h += '<circle cx="120" cy="120" r="64" fill="#b8913f" stroke="#4a3818" stroke-width="1.5"/>';
+  for (let k = 0; k < 72; k++) {
+    const rad = k * 5 * Math.PI / 180;
+    h += '<line x1="' + (120 + 57 * Math.sin(rad)).toFixed(1) + '" y1="' + (120 - 57 * Math.cos(rad)).toFixed(1) + '" x2="' + (120 + 64 * Math.sin(rad)).toFixed(1) + '" y2="' + (120 - 64 * Math.cos(rad)).toFixed(1) + '" stroke="#5a4420" stroke-width="1.2"/>';
+  }
+  h += '<circle cx="120" cy="120" r="46" fill="#a5823a" stroke="#5a4420"/><rect x="116" y="76" width="8" height="22" rx="2" fill="#3a2c14"/>'
+    + '<circle cx="120" cy="120" r="9" fill="#3a2c14"/></g>'
+    + '<path d="M110 2 L130 2 L120 18 Z" fill="#ffcf6b" stroke="#5a4420"/></svg>'
+    + '<div class="muted" style="font-size:13px;margin-top:6px">Pod wskaźnikiem: <b class="serif" id="read' + i + '" style="color:var(--text)">XII</b></div>'
+    + '<div class="ctl"><button aria-label="W lewo">↺</button><button aria-label="W prawo">↻</button></div>'
+    + '<div class="lock" id="lock' + i + '"></div>';
+  d.innerHTML = h;
+  const btns = d.querySelectorAll('.ctl button');
+  btns[0].onclick = () => turn(i, -1);
+  btns[1].onclick = () => turn(i, 1);
+  // przeciąganie palcem po tarczy
+  const svg = d.querySelector('svg');
+  let last = null, acc = 0;
+  const ang = e => { const r = svg.getBoundingClientRect(); return Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI; };
+  svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); last = ang(e); acc = 0; Snd.unlock(); });
+  svg.addEventListener('pointermove', e => {
+    if (last === null) return;
+    const a = ang(e); let dlt = a - last; if (dlt > 180) dlt -= 360; if (dlt < -180) dlt += 360; last = a; acc += dlt;
+    while (acc >= 30) { acc -= 30; turn(i, 1); }
+    while (acc <= -30) { acc += 30; turn(i, -1); }
+  });
+  const end = () => { last = null; };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  dialEls[i] = d;
+  return d;
+}
+
+function turn(i, dir) {
+  const st = SAFE.state(S.safe);
+  if (!SAFE.canTurn(i, st)) { Snd.deny(); return; }
+  S.safe = S.safe || {}; const dl = S.safe.dials = S.safe.dials || {};
+  const v = (dl[i] || 0) + dir; dl[i] = v;
+  Snd.click(); lastLocalTurn = Date.now();
+  renderGame();
+  Store.set('safe/dials/' + i, v);
+}
+
+function renderGame() {
+  $('me-name').textContent = ROLES[ROLE].name;
+  if (!$('safe-area').dataset.role || $('safe-area').dataset.role !== ROLE) { $('safe-area').dataset.role = ROLE; buildSafe(); prev = null; }
+  const safe = S.safe || {};
+  const st = mech ? mech.update(safe) : SAFE.state(safe);
+  Object.keys(dialEls).forEach(k => {
+    const i = +k, d = dialEls[k], pos = (safe.dials && safe.dials[i]) || 0;
+    d.querySelector('.knob').style.transform = 'rotate(' + (pos * 30) + 'deg)';
+    $('read' + i).textContent = ROMAN[SAFE.mod(-pos)];
+    const done = i < 3 ? st.link1 : st.link2, can = SAFE.canTurn(i, st);
+    d.classList.toggle('done', done); d.classList.toggle('locked', !can && !done);
+    $('lock' + i).textContent = done ? 'OGNIWO ZWOLNIONE' : 'ZABLOKOWANA';
+  });
+  $('opened').style.display = st.link2 ? 'block' : 'none';
+  // przejścia: dźwięk u wszystkich, zapis u osoby, która przekręciła
+  if (prev) {
+    const mine = Date.now() - lastLocalTurn < 2000;
+    if (st.link1 && !prev.link1) {
+      Snd.clank(false);
+      if (mine) logEvent(ROLES[ROLE].name, 'Ogniwo I zwolnione');
+    }
+    if (st.link2 && !prev.link2) {
+      Snd.bolt();
+      if (mine) {
+        logEvent(ROLES[ROLE].name, 'Sejf otwarty — oba ogniwa');
+        Store.set('puzzles/sejf', { status: 'solved', t: Date.now() });
+        Store.set('cmd/drawer', Date.now());
+      }
+    }
+  }
+  prev = st;
+  // podpowiedź z panelu
+  const hs = S.hints || {}, cand = [hs[ROLE], hs.all].filter(Boolean).sort((a, b) => b.t - a.t)[0];
+  const seen = +localStorage.getItem(LS_HINT) || 0;
+  const showHint = cand && cand.t > seen;
+  if (showHint && !$('hint').classList.contains('on')) Snd.chime();
+  $('hint').classList.toggle('on', !!showHint);
+  if (showHint) { $('hint-text').textContent = cand.text; $('hint-ok').onclick = () => { localStorage.setItem(LS_HINT, cand.t); renderGame(); }; }
+}
+
+/* ---------- główny render ---------- */
+function render() {
+  ROLE_KEYS.forEach(k => { const el = $('rs-' + k); if (el) el.textContent = isOnline((S.players || {})[k]) ? 'już w maszynie' : ''; });
+  if (!ROLE) { show('s-intro'); return; }
+  if (!(S.meta && S.meta.allJoined)) { show('s-lobby'); renderLobby(); return; }
+  show('s-game'); renderGame();
+}
+document.addEventListener('pointerdown', () => Snd.unlock(), { once: true });
+Store.connected(c =>$('conn').classList.toggle('on', c));
+Store.on('', v => { S = v || {}; render(); });
+if (ROLE) presence();
+setInterval(() => { if (ROLE && !(S.meta && S.meta.allJoined)) renderLobby(); }, 10000);
+</script>
+</body>
+</html>
