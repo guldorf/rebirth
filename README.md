@@ -9,7 +9,7 @@ Pudełko-łamigłówka (stołowy escape room) dla 4 graczy; imiona wpisuje mistr
 
 Strona: https://guldorf.github.io/rebirth/ · panel: https://guldorf.github.io/rebirth/panel.html
 
-Bez konfiguracji Firebase (`FIREBASE_CONFIG = null` w `common.js`) strony działają w trybie demo
+Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo bez bazy: `?demo=1` w adresie
 (tylko karty jednej przeglądarki). Panel testowy (4 telefony + panel): `test.html`. Panel i test wymagają logowania.
 
 ## Baza (Firebase Realtime Database) — `games/{gra}/`

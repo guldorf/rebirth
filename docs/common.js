@@ -2,10 +2,18 @@
 /* REBIRTH — wspólny kod strony gracza i panelu:
    konfiguracja, synchronizacja stanu, definicje gry, dźwięki, rysunek mechanizmu sejfu. */
 
-// 1) Firebase: wklej tu konfigurację z konsoli Firebase (Ustawienia projektu -> Twoje aplikacje -> SDK setup -> Config).
-//    Dopóki jest null, strona działa w TRYBIE DEMO: stan trzymany w przeglądarce,
-//    synchronizacja tylko między kartami na tym samym komputerze.
-const FIREBASE_CONFIG = null;
+// 1) Firebase: projekt "rebirth" (rebirth-dd1de), Realtime Database w Belgii.
+//    Klucz apiKey aplikacji webowej jest publiczny z założenia; dostęp do danych pilnują reguły bazy (database.rules.json).
+//    Ustaw na null, żeby wrócić do TRYBU DEMO (stan tylko w tej przeglądarce). ?demo=1 w adresie robi to samo.
+const FIREBASE_CONFIG = (new URLSearchParams(location.search)).get('demo') === '1' ? null : {
+  apiKey: 'AIzaSyD_qrKa_WyuTuCzFHqa3dFviqF_NZVr3ck',
+  authDomain: 'rebirth-dd1de.firebaseapp.com',
+  databaseURL: 'https://rebirth-dd1de-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'rebirth-dd1de',
+  storageBucket: 'rebirth-dd1de.firebasestorage.app',
+  messagingSenderId: '41759849913',
+  appId: '1:41759849913:web:44f930bcd3e615ea130a68',
+};
 
 // Jedna baza może trzymać kilka rozgrywek: ?g=nazwa w adresie (domyślnie "rebirth").
 const GAME_ID = ((new URLSearchParams(location.search)).get('g') || 'rebirth').replace(/[^a-z0-9_-]/gi, '') || 'rebirth';
@@ -141,7 +149,7 @@ const SAFE = {
 
 /* ---------- Logowanie do panelu ----------
    To tylko zamek przed przypadkowym wejściem (strona jest publiczna, w kodzie jest wyłącznie skrót hasła). */
-const PANEL_HASH = 'fdbd63f7cbb2ab5ffee8b810fa17f28397f4a496dc3bc84dcf4355912aa615e5';
+const PANEL_HASH = '65d822c812f38763d1fccdbb1a2c06b12dfb951275fe77bda462086863373fc0';
 async function sha256(t) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
