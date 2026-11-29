@@ -266,8 +266,20 @@ function renderStep() {
     + '<h2 style="margin:6px 0 6px">' + esc(cur.name) + '</h2><div style="line-height:1.5">' + body + '</div>' + mine + '</div>';
 }
 
+// po każdym zaliczonym kroku: uderzenie zegara na wszystkich telefonach (sejf ma własny dźwięk, który kończy się tym samym uderzeniem)
+let solvedSeen = null;
+function stepSound() {
+  const now = STEPS.filter((s, i) => stepSolved(S, i)).map(s => s.key);
+  if (solvedSeen) {
+    const fresh = now.filter(k => !solvedSeen.includes(k));
+    if (fresh.length && !fresh.includes('sejf')) Snd.clank(true);
+  }
+  solvedSeen = now;
+}
+
 function renderGame() {
   $('me-name').textContent = N(ROLE);
+  stepSound();
   renderStep();
   // sejf pojawia się dopiero w swoim kroku (i zostaje po otwarciu, bo pokazuje kod)
   const safeOn = stepOpen(S, 'sejf');
