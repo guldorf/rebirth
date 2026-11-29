@@ -243,11 +243,13 @@ function turn(i, dir) {
 /* ---------- bieżący krok gry ---------- */
 // Co widzi gracz w danym kroku. Kroki bez własnego ekranu: gracze rozwiązują je przy pudełku,
 // a zalicza je pudełko (czujniki) albo mistrz gry w panelu.
+const lensBtn = co => '<div style="margin-top:10px"><a class="btn" href="ar.html?co=' + co + '&g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu (aparat)</a></div>';
 const STEP_TEXT = {
   list: () => (hasTalent(ROLE, 'odtworca', S.meta) && talentKnown(S, ROLE, 'odtworca')
       ? 'Tylko Ty potrafisz odczytać przeszłość. Spójrz na list przez soczewkę czasu.'
       : 'W maszynie leży nadpalony list. Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
-    + '<div style="margin-top:10px"><a class="btn" href="ar-list.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu (aparat)</a></div>',
+    + lensBtn('list'),
+  zdjecie: () => 'Na wyblakłym zdjęciu z 2059 prawie nic już nie widać. Ktoś, kto potrafi odczytać przeszłość, przywróci mu życie, a zdjęcie pokaże, gdzie ktoś ukrył szóste koło.' + lensBtn('zdjecie'),
   most: () => 'Czworo podróżników musi przejść przez portal, zanim się zamknie. Zagadka pojawi się tu wkrótce.',
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze.',
   zegary: () => zegaryHTML(),

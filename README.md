@@ -38,3 +38,10 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 - Strona działa tylko z ekranu gry (`?r=` = gracz): list odczyta tylko Odtwórca przeszłości i dopiero w kroku 4; u innych „kartka milczy”. Tryb pokazowy bez blokad: `ar-list.html?pokaz=1` (tam też „Podgląd bez aparatu”).
 - Druk: `docs/ar/list.png` (1200×840), np. szerokość 18–20 cm, matowy papier. Wyciąć po czarnej linii spalenia (wolno lekko przypalić brzeg, środka nie).
 - Zmiana treści: `ar/list_tekst.txt` → `powershell -ExecutionPolicy Bypass -File ar\generuj_list.ps1` → ponownie skompilować `list.mind` (MindAR Compiler, np. https://hiukim.github.io/mind-ar-js-doc/tools/compile z pliku `list.png`).
+
+## AR — wyblakłe zdjęcie (krok 8, ilustracja zastępcza)
+
+- Wspólna strona AR: `docs/ar.html?co=list` (list) i `docs/ar.html?co=zdjecie` (zdjęcie); `ar-list.html` przekierowuje na `ar.html?co=list`.
+- Zdjęcie: `docs/ar/zdjecie.png` (wyblakłe, do druku, bez koła), `zdjecie-pelne.png` (kolory + koło w kryjówce), `zdjecie.json` (miejsce koła), `zdjecie.mind` (znacznik).
+- Złote cząsteczki przywracają kolory całemu kadrowi, potem pulsujący pierścień wskazuje koło 6. Działa tylko u Odtwórcy przeszłości i dopiero w kroku 8; po odbudowie krok zalicza się sam.
+- Pokaz bez blokad: `ar.html?co=zdjecie&pokaz=1`. Generator: `ar/generuj_zdjecie.ps1` (docelowo zastąpi go prawdziwe zdjęcie kryjówki).

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>REBIRTH — soczewka czasu (AR)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0a07; color: #e8dcc0; font-family: Georgia, serif; overflow: hidden; }
+  #ar { position: fixed; inset: 0; }
+  .ov { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; background: #0d0a07; z-index: 10; }
+  .ov h1 { font-weight: normal; letter-spacing: .25em; color: #d9b45a; margin: 0; font-size: 26px; }
+  .ov p { max-width: 340px; line-height: 1.5; margin: 0; color: #c9b892; }
+  button { font: inherit; font-size: 18px; padding: 12px 28px; border-radius: 10px; border: 1px solid #b08d3a; background: #2a1f12; color: #f0d58a; }
+  a { color: #c9a24c; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 28px; text-align: center; z-index: 5; pointer-events: none; }
+  #hint span { display: inline-block; padding: 8px 16px; border-radius: 20px; background: rgba(13,10,7,.7); color: #f0d58a; font-size: 16px; }
+  #again { position: fixed; right: 16px; top: 16px; z-index: 6; font-size: 14px; padding: 8px 14px; display: none; }
+  .hidden { display: none !important; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<div class="ov" id="start">
+  <h1>REBIRTH</h1>
+  <p id="intro1"></p>
+  <p id="intro2"></p>
+  <button id="go">Włącz aparat</button>
+  <p id="err" style="color:#e07a5a"></p>
+  <p style="font-size:13px" id="tools"><a href="#" target="_blank" id="printLink">Do druku</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
+</div>
+<div id="demoBox" class="hidden" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#3a3026">
+  <div style="position:relative;width:min(94vw,130vh);aspect-ratio:1200/840">
+    <img id="demoImg" style="position:absolute;inset:0;width:100%;height:100%">
+    <div id="demoCv" style="position:absolute;inset:0"></div>
+  </div>
+</div>
+<div id="hint" class="hidden"><span id="hintTxt"></span></div>
+<button id="again">Jeszcze raz</button>
+
+<script type="module">
+import * as THREE from 'three';
+import { MindARThree } from 'mindar-image-three';
+
+const V = '6';
+const $ = id => document.getElementById(id);
+const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
+
+// Soczewka czasu: ?co=list (krok 4, spalony list) albo ?co=zdjecie (krok 8, wyblakłe zdjęcie).
+// Kto patrzy: ?r=g1..g4 (link z ekranu gry). Odbudowa działa tylko u Odtwórcy przeszłości i dopiero w swoim kroku.
+const CFG = {
+  list: { step: 'list', name: 'list', intro: ['Ogień zabrał część listu. Maszyna pamięta, jak wyglądał.', 'Połóż list na stole, włącz aparat i skieruj go na kartkę.'],
+    seek: 'Szukam listu…', work: 'Maszyna odbudowuje list…', silent: 'Kartka milczy. Przeszłość jest dla Ciebie zamazana.',
+    locked: 'Maszyna jeszcze nie przypomniała sobie tego listu. Wróć, gdy przyjdzie jego czas.', doneLog: 'Spalony list odczytany', tried: 'próbował(a) odczytać list — bez skutku' },
+  zdjecie: { step: 'zdjecie', name: 'zdjecie', intro: ['Czas wyssał ze zdjęcia kolory. Maszyna pamięta tę chwilę.', 'Połóż zdjęcie na stole, włącz aparat i skieruj go na odbitkę.'],
+    seek: 'Szukam zdjęcia…', work: 'Maszyna przywraca zdjęciu życie…', silent: 'Zdjęcie milczy. Ta chwila nie należy do Ciebie.',
+    locked: 'To zdjęcie jeszcze nic nie znaczy. Wróć, gdy przyjdzie jego czas.', doneLog: 'Zdjęcie odtworzone — kryjówka koła 6', tried: 'próbował(a) odczytać zdjęcie — bez skutku' },
+};
+const C = CFG[new URLSearchParams(location.search).get('co')] || CFG.list;
+$('intro1').textContent = C.intro[0]; $('intro2').textContent = C.intro[1]; $('hintTxt').textContent = C.seek;
+$('printLink').href = 'ar/' + C.name + '.png'; $('demoImg').src = 'ar/' + C.name + '.png';
+// ?pokaz=1 (albo ?klatka=) = tryb pokazowy bez blokad, do testów efektu.
+const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz') || QS.has('klatka');
+let S = {}; Store.on('', v => { S = v || {}; });
+if (!POKAZ) $('tools').style.display = 'none';
+const isTalent = () => POKAZ || (KTO && hasTalent(KTO, 'odtworca', S.meta));
+const lockedMsg = () => POKAZ ? '' : !KTO ? 'Otwórz soczewkę z ekranu gry na swoim telefonie.'
+  : stepStatus(S, C.step) === 'locked' ? C.locked : '';
+let woke = false, triedLogged = false;
+function awakenHere() {
+  if (POKAZ || woke || awakenedAt(KTO, S.meta, 'odtworca')) return;
+  woke = true; Store.set('meta/awakened/' + KTO + '/odtworca', Date.now()); logEvent(pname(KTO, S.meta), 'Talent się budzi: ' + TALENTS.odtworca.name);
+}
+function onRebuilt() {
+  if (POKAZ || !KTO || stepStatus(S, C.step) === 'solved') return;
+  Store.set('puzzles/' + C.step, { status: 'solved', t: Date.now() }); logEvent(pname(KTO, S.meta), C.doneLog);
+}
+
+const info = await fetch('ar/' + C.name + '.json?v=' + V).then(r => r.json());
+const full = new Image(); full.src = 'ar/' + C.name + (C.name === 'list' ? '-pelny' : '-pelne') + '.png?v=' + V; await full.decode();
+const W = info.w, H = info.h, KW = info.kw, SPOT = info.spot;
+
+// Płótno nakładane na kartkę. List: odbudowana TYLKO spalona część (oryginał na papierze zostaje widoczny).
+// Zdjęcie: cząsteczki przywracają kolory całemu kadrowi, a w kryjówce pojawia się koło.
+// Odbudowują ją drobne cząsteczki: każda przylatuje na swoje miejsce i „odsłania” kawałek listu.
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+const mk = document.createElement('canvas'); mk.width = W; mk.height = H;   // maska: gdzie list już odbudowany
+const mctx = mk.getContext('2d');
+const STEP = 9, R = 15;
+const sprite = document.createElement('canvas'); sprite.width = sprite.height = 2 * R;
+{ const g = sprite.getContext('2d'), gr = g.createRadialGradient(R, R, 0, R, R, R);
+  gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.8)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 2 * R, 2 * R); }
+const BURN = new Path2D(); if (info.poly) { info.poly.forEach(([x, y], i) => i ? BURN.lineTo(x, y) : BURN.moveTo(x, y)); BURN.closePath(); } else BURN.rect(0, 0, W, H);
+const MINX = info.minX || 0;
+const P = [];
+for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP) {
+  const tx = x + (Math.random() - .5) * STEP, ty = y + (Math.random() - .5) * STEP;
+  if (!ctx.isPointInPath(BURN, tx, ty)) continue;
+  const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 280;
+  P.push({ tx, ty, sx: tx + Math.cos(a) * d, sy: ty + Math.sin(a) * d - 60,
+    delay: 0.15 + ((tx - MINX) / (W - MINX)) * 1.3 + Math.random() * 0.55, dur: 0.8 + Math.random() * 0.5,
+    curl: (Math.random() - .5) * 90, landed: false });
+}
+const TOTAL = Math.max(...P.map(p => p.delay + p.dur)) + 0.1;
+let s = 0, done = false;
+const ease = e => 1 - Math.pow(1 - e, 3);
+
+function draw(t) {
+  ctx.clearRect(0, 0, W, H);
+  if (!done) {
+    for (const p of P) if (!p.landed && s >= p.delay + p.dur) { p.landed = true; mctx.drawImage(sprite, p.tx - R, p.ty - R); }
+    ctx.save(); ctx.clip(BURN); ctx.drawImage(full, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(mk, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.restore();
+    ctx.fillStyle = 'rgba(255,165,55,1)'; ctx.beginPath();
+    for (const p of P) {
+      if (p.landed || s < p.delay) continue;
+      const e = ease((s - p.delay) / p.dur), sw = Math.sin(e * Math.PI) * p.curl;
+      const dx = p.tx - p.sx, dy = p.ty - p.sy, l = Math.hypot(dx, dy) || 1;
+      const x = p.sx + dx * e - dy / l * sw, y = p.sy + dy * e + dx / l * sw, r = 1.5 + 1.8 * (1 - e);
+      ctx.rect(x - r, y - r, 2 * r, 2 * r);
+    }
+    ctx.fill();
+  } else if (SPOT) {                         // zdjęcie gotowe: pulsujący pierścień wokół koła
+    ctx.save(); ctx.clip(BURN); ctx.drawImage(full, 0, 0); ctx.restore();
+    const a = 0.5 + 0.4 * Math.sin(t * 3), r = SPOT[2] * (1 + 0.15 * Math.sin(t * 3));
+    ctx.strokeStyle = 'rgba(255,190,70,' + a.toFixed(3) + ')'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(SPOT[0], SPOT[1], r, 0, 6.283); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(SPOT[0], SPOT[1], r + 14, 0, 6.283); ctx.stroke();
+  } else {                                   // list gotowy: odbudowana część, słowo-klucz pulsuje
+    ctx.save(); ctx.clip(BURN); ctx.drawImage(full, 0, 0); ctx.restore();
+    const a = 0.25 + 0.2 * Math.sin(t * 3);
+    ctx.fillStyle = 'rgba(255,200,90,' + (a * 0.5).toFixed(3) + ')'; ctx.fillRect(KW[0] - 10, KW[1] - 4, KW[2] + 20, KW[3] + 8);
+    ctx.strokeStyle = 'rgba(200,120,20,' + (a + 0.3).toFixed(3) + ')'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(KW[0] - 6, KW[1] + KW[3] + 2); ctx.lineTo(KW[0] + KW[2] + 6, KW[1] + KW[3] + 2); ctx.stroke();
+  }
+  tex.needsUpdate = true;
+}
+function step(dt) {
+  if (done) return;
+  s = Math.min(TOTAL, s + dt);
+  if (s >= TOTAL) { done = true; hint(''); $('again').style.display = 'block'; onRebuilt(); }
+}
+function restart() { s = 0; done = false; P.forEach(p => p.landed = false); mctx.clearRect(0, 0, W, H); $('again').style.display = 'none'; }
+
+const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+
+$('go').onclick = async () => {
+  const lm = lockedMsg(); if (lm) { $('err').textContent = lm; return; }
+  $('go').disabled = true; $('err').textContent = 'Uruchamiam aparat…';
+  try {
+    // filterMinCF / filterBeta: mocniejsze wygładzanie drgań (kosztem lekkiego opóźnienia przy ruchu)
+    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: 'ar/' + C.name + '.mind?v=' + V,
+      uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 8 });
+    const { renderer, scene, camera } = mind;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const anchor = mind.addAnchor(0);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, H / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+    mesh.position.z = 0.002; anchor.group.add(mesh);
+    let visible = false;
+    anchor.onTargetFound = () => {
+      if (!isTalent()) { // inny talent: kartka milczy
+        visible = false; hint(C.silent);
+        if (!triedLogged && KTO) { triedLogged = true; logEvent(pname(KTO, S.meta), C.tried); }
+        return;
+      }
+      visible = true; if (navigator.vibrate) navigator.vibrate(40);
+      if (!POKAZ && !woke && !awakenedAt(KTO, S.meta, 'odtworca')) { awakenHere(); hint('✦ Twój talent się budzi: ' + TALENTS.odtworca.name); }
+      else hint(done ? '' : C.work);
+    };
+    anchor.onTargetLost = () => { visible = false; hint(C.seek); };
+    await mind.start();
+    $('start').classList.add('hidden'); hint(C.seek);
+    const clock = new THREE.Clock();
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.1);
+      if (visible) { step(dt); draw(clock.elapsedTime); }
+      renderer.render(scene, camera);
+    });
+  } catch (e) {
+    $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e);
+  }
+};
+$('demo').onclick = e => { // ten sam efekt na wydruku listu, bez aparatu (do sprawdzenia na komputerze)
+  e.preventDefault();
+  $('start').classList.add('hidden'); $('demoBox').classList.remove('hidden');
+  cv.style.cssText = 'width:100%;height:100%'; $('demoCv').appendChild(cv);
+  let last = performance.now(), t = 0;
+  const loop = now => { const dt = Math.min((now - last) / 1000, 0.1); last = now; t += dt; if (kl === null) step(dt); draw(t); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+};
+$('again').onclick = restart;
+// podgląd do testów: ?klatka=1.5 zatrzymuje efekt w danej sekundzie
+const kl = new URLSearchParams(location.search).get('klatka');
+if (kl !== null) { $('demo').click(); restart(); s = +kl; step(0); }
+</script>
+</body>
+</html>

@@ -24,7 +24,7 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
 | | 5 | Most w czasie | wszyscy | szufladka: koło 3 |
 | | 6 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 |
 | | 7 | Zegary, które kłamią | wszyscy | koło 5 |
-| | 8 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
+| | 8 | Wyblakłe zdjęcie (AR) — leży w górnym segmencie po sejfie | Odtwórca | kryjówka koła 6 |
 | III Serce maszyny | 9 | Koła w schowku (AR) | Konstruktor budzi się | skrytka: fragment 2 |
 | | 10 | Przekładnia | wszyscy | kalibracja, widok symboli dla Astronoma |
 | | 11 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 |
