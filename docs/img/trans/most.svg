@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+<rect width="800" height="480" fill="#05110f"/>
+<g fill="none" stroke="#6fc3b2" stroke-width="2.5" stroke-linecap="round">
+ <line x1="40" y1="380" x2="760" y2="380" opacity=".5"/>
+ <path d="M520 380 V200 A90 90 0 0 1 700 200 V380"/><path d="M545 380 V205 A65 65 0 0 1 675 205 V380" opacity=".5"/>
+</g>
+<g fill="#6fc3b2">
+ <g transform="translate(110 300)"><circle r="14" cy="-40"/><rect x="-14" y="-24" width="28" height="60" rx="8"/></g>
+ <g transform="translate(200 300)"><circle r="14" cy="-40"/><rect x="-14" y="-24" width="28" height="60" rx="8"/></g>
+ <g transform="translate(290 300)"><circle r="14" cy="-40"/><rect x="-14" y="-24" width="28" height="60" rx="8"/></g>
+ <g transform="translate(380 300)"><circle r="14" cy="-40"/><rect x="-14" y="-24" width="28" height="60" rx="8"/></g>
+</g>
+<g font-family="Courier New, monospace" font-size="20" fill="#ffcf6b" text-anchor="middle">
+ <text x="110" y="365">1 min</text><text x="200" y="365">2 min</text><text x="290" y="365">5 min</text><text x="380" y="365">10 min</text>
+</g>
+<g transform="translate(455 230)" fill="none" stroke="#ffcf6b" stroke-width="2.5"><rect x="-14" y="-10" width="28" height="40" rx="4"/><path d="M-8 -10 Q0 -30 8 -10"/><circle cy="10" r="6" fill="#ffcf6b"/></g>
+<g font-family="Courier New, monospace" fill="#6fc3b2">
+ <text x="32" y="44" font-size="18" letter-spacing="4">PORTAL · ZAPIS Z 2059</text>
+ <text x="610" y="150" font-size="34" text-anchor="middle" fill="#ffcf6b">17:00</text>
+ <text x="32" y="440" font-size="18">Najwyżej dwoje naraz. Latarnia jedna — ktoś musi ją odnieść.</text>
+</g>
+</svg>

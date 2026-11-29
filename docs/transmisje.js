@@ -7,18 +7,19 @@
  * Klucz = krok gry; transmisja czeka, gdy ten krok zostanie rozwiązany.
  * video: ścieżka do filmiku (np. 'filmy/logowanie.mp4') — gdy jest, gra film zamiast tekstu.
  * Ostatnie zdanie każdej transmisji zapowiada (nie wprost) następną zagadkę.
+ * img: obraz „z archiwum 2059” pokazywany nad tekstem (prototyp RSC albo podpowiedź do następnej zagadki).
  * audio: nagranie lektora (docs/audio/<krok>.wav) — gra razem z pisanym tekstem; gdy go brak, sam tekst.
  * {NAUKOWIEC} = imię z panelu (Fabuła). Odkrywczyni antidotum NIE pada — gracze czytają ją na dyplomie w finale.
  */
 const TRANSMISJE = {
-  logowanie: { video: null, audio: 'audio/logowanie.wav', lines: [
+  logowanie: { video: null, img: 'img/trans/rsc.svg', audio: 'audio/logowanie.wav', lines: [
     '…sygnał… jeśli to odbieracie, RSC dotarł.',
     'Za wcześnie. Reaktor nie wytrzymał skoku — dziesięć lat za daleko.',
     'Dla mnie każdy dzień zaczyna się od nowa. Ten sam poranek, te same wiadomości.',
     'Nie mogę wam wszystkiego powiedzieć. Musicie sami zrozumieć, co się stało. I dlaczego.',
     'Najpierw list — wiem, że go znaleźliście.',
     'Ogień oszczędził tylko część słów, ale jedno z was zobaczy więcej niż reszta.' ] },
-  list: { video: null, audio: 'audio/list.wav', lines: [
+  list: { video: null, img: 'img/trans/most.svg', audio: 'audio/list.wav', lines: [
     'Pisałem ten list dziesiątki razy. Ogień zawsze zabiera tę samą część.',
     'Przeszłość nie oddaje wszystkiego od razu. Ale jedno z was potrafi ją przeczytać.',
     'Wiedziałem, że tak będzie.',
@@ -30,7 +31,7 @@ const TRANSMISJE = {
     'Właśnie postawiliście na niej pierwszy krok.',
     'Teraz sejf. Tarcze macie wy, ale mechanizm widzi tylko jedno z was.',
     'Słuchajcie go uważnie — on wie, co robi.' ] },
-  sejf: { video: null, audio: 'audio/sejf.wav', lines: [
+  sejf: { video: null, img: 'img/trans/zegary.svg', audio: 'audio/sejf.wav', lines: [
     'Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.',
     'Zapiszcie te cyfry. Wrócą do was.',
     'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
@@ -46,7 +47,7 @@ const TRANSMISJE = {
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
     'Wiecie już, gdzie szukać ostatniego koła.',
     'Serce maszyny czeka, aż złożycie je z powrotem.' ] },
-  kola: { video: null, audio: 'audio/kola.wav', lines: [
+  kola: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
     'Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.',
     'W skrytce zostawiłem strony z mojego dziennika.',
@@ -61,18 +62,18 @@ const TRANSMISJE = {
     'Jeden fałszywy ton i paczka znów zbłądzi.',
     'Na wieży są znaki, których nikt z was nie zna.',
     'Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.' ] },
-  tabliczki: { video: null, audio: 'audio/tabliczki.wav', lines: [
+  tabliczki: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/tabliczki.wav', lines: [
     'W tamtych latach nikt nie patrzył w gwiazdy.',
     'Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.',
     'Dziewięciu na dziesięciu.',
     'Teraz dzień i noc. Płomień i sowa czekają, aż wieża pokaże właściwą chwilę.',
     'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
-  totemy: { video: null, audio: 'audio/totemy.wav', lines: [
+  totemy: { video: null, img: 'img/trans/niebo.svg', audio: 'audio/totemy.wav', lines: [
     'Dzień i noc są dla mostu jak dwa brzegi rzeki.',
     'Musieliście stanąć na obu naraz. Udało się.',
     'Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.',
     'Ktoś z was wie, jak wtedy wyglądało niebo.' ] },
-  planety: { video: null, audio: 'audio/planety.wav', lines: [
+  planety: { video: null, img: 'img/trans/fiolka.svg', audio: 'audio/planety.wav', lines: [
     'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
     'Ale nie musi być za późno.',
@@ -163,15 +164,18 @@ const Trans = (() => {
     mode = 'play'; cur = k;
     const t = TRANSMISJE[k];
     openView('<div style="font-size:12px;letter-spacing:.25em;color:#6fc3b2;margin-bottom:14px">' + (t.final ? 'OSTATNIA TRANSMISJA' : 'TRANSMISJA ' + nr(k)) + ' · 2059</div>'
-      + (t.video ? '<video id="tr-v" playsinline controls></video>' : '') + '<div class="tx" id="tr-t"></div>'
+      + (t.video ? '<video id="tr-v" playsinline controls></video>' : '')
+      + (t.img ? '<img id="tr-img" src="' + t.img + '" alt="" style="width:100%;max-height:36vh;object-fit:contain;border-radius:8px;margin-bottom:14px;opacity:0;transition:opacity 2s">' : '')
+      + '<div class="tx" id="tr-t"></div>'
       + '<div class="bt" id="tr-end" style="display:none"><button id="tr-again">Odtwórz jeszcze raz</button><button id="tr-close">Zamknij</button></div>');
     el.querySelector('#tr-again').onclick = () => { stopSnd(); play(k); };
+    const im = el.querySelector('#tr-img'); if (im) setTimeout(() => { im.style.opacity = '.92'; }, 400);   // obraz wyłania się z szumu
     el.querySelector('#tr-close').onclick = close;
     const end = () => { el.querySelector('#tr-end').style.display = ''; };
     if (t.video) {
       const v = el.querySelector('#tr-v'); v.src = t.video; v.onended = end;
-      v.onerror = () => { v.style.display = 'none'; type(t, end); };
-      v.play().catch(() => {}); setTimeout(end, 4000);
+      v.onerror = () => { v.style.display = 'none'; };
+      v.play().catch(() => {}); type(t, end);
     } else {
       stopSnd();
       if (t.audio) { snd = pre[k] || new Audio(t.audio); try { snd.currentTime = 0; } catch (e) {} snd.play().catch(() => {}); }   // lektor z szumami; brak pliku = sam tekst

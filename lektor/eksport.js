@@ -30,7 +30,7 @@ function ssmlLine(line, stutter) {
 const out = Object.entries(T).filter(([k, t]) => t.audio).map(([k, t]) => {
   let stutters = 0;
   const parts = t.lines.map((l, i) => {
-    const st = stutters < 2 && i > 0 && rnd() < 0.55; if (st) stutters++;
+    const st = stutters < 1 && i > 0 && rnd() < 0.45; if (st) stutters++;   // najwyżej jedno zająknięcie na transmisję
     const rate = 10 + Math.round(rnd() * 14);          // +10…+24 %: pośpiech, nierówno
     const pitch = 2 + Math.round(rnd() * 8);           // +2…+10 %: napięcie w głosie
     // „…” w tekście = chwila zawahania

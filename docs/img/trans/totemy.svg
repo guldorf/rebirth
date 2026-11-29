@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+<rect width="800" height="480" fill="#05110f"/>
+<rect x="370" y="70" width="60" height="70" fill="#d8572f"/><rect x="370" y="140" width="60" height="70" fill="#ef9f27"/>
+<rect x="370" y="210" width="60" height="70" fill="#fac775"/><rect x="370" y="280" width="60" height="50" fill="#0c1a18" stroke="#6fc3b2" stroke-dasharray="4 4"/>
+<rect x="370" y="330" width="60" height="50" fill="#e6f1fb"/>
+<g fill="none" stroke="#6fc3b2" stroke-width="2.5" stroke-linecap="round">
+ <path d="M440 245 H560"/><path d="M548 237 l12 8 l-12 8"/><path d="M440 355 H560"/><path d="M548 347 l12 8 l-12 8"/>
+</g>
+<path d="M230 290 C200 260 220 225 230 195 C245 225 268 245 252 290 Z" fill="#d8572f"/>
+<g transform="translate(240 355)"><ellipse rx="26" ry="32" fill="#e6e1d6"/><circle cx="-10" cy="-8" r="7" fill="#05110f"/><circle cx="10" cy="-8" r="7" fill="#05110f"/></g>
+<g fill="none" stroke="#6fc3b2" stroke-width="2" opacity=".6"><path d="M275 245 H360"/><path d="M275 355 H360"/></g>
+<g transform="translate(620 245)"><circle r="26" fill="#fac775"/><g stroke="#fac775" stroke-width="3"><line y1="-40" y2="-32"/><line y1="40" y2="32"/><line x1="-40" x2="-32"/><line x1="40" x2="32"/></g></g>
+<circle cx="620" cy="355" r="24" fill="#d6d1c6"/><circle cx="632" cy="347" r="20" fill="#05110f"/>
+<g font-family="Courier New, monospace" fill="#6fc3b2">
+ <text x="32" y="44" font-size="18" letter-spacing="4">WIEŻA · DZIEŃ I NOC</text>
+ <text x="32" y="450" font-size="18">Każde ma swoją porę. Ani chwili wcześniej.</text>
+</g>
+</svg>

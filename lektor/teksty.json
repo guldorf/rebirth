@@ -9,7 +9,7 @@
    "Najpierw list — wiem, że go znaleźliście.",
    "Ogień oszczędził tylko część słów, ale jedno z was zobaczy więcej niż reszta."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+11%' pitch='+6%'><break time='260ms'/>sygnał<break time='260ms'/> jeśli to odbieracie, RSC dotarł.</prosody><break time='499ms'/><prosody rate='+20%' pitch='+6%'>Za wcześnie. Reaktor nie wytrzymał skoku — dziesięć lat za daleko.</prosody><break time='499ms'/><prosody rate='+12%' pitch='+7%'>Dla mnie każdy dzień zaczyna się od no<break time='110ms'/>nowa. Ten sam poranek, te same wiadomości.</prosody><break time='499ms'/><prosody rate='+22%' pitch='+8%'>Nie mogę wam wszystkiego po<break time='110ms'/>powiedzieć. Musicie sami zrozumieć, co się stało. I dlaczego.</prosody><break time='499ms'/><prosody rate='+13%' pitch='+2%'>Najpierw list — wiem, że go znaleźliście.</prosody><break time='499ms'/><prosody rate='+19%' pitch='+9%'>Ogień oszczędził tylko część słów, ale jedno z was zobaczy więcej niż reszta.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+11%' pitch='+6%'><break time='260ms'/>sygnał<break time='260ms'/> jeśli to odbieracie, RSC dotarł.</prosody><break time='427ms'/><prosody rate='+20%' pitch='+6%'>Za wcześnie. Reaktor nie wytrzymał skoku — dziesięć lat za daleko.</prosody><break time='427ms'/><prosody rate='+12%' pitch='+7%'>Dla mnie każdy dzień zaczyna się od nowa. Ten sam poranek, te same wiadomości.</prosody><break time='427ms'/><prosody rate='+21%' pitch='+5%'>Nie mogę wam wszystkiego powiedzieć. Musicie sami zrozumieć, co się stało. I dlaczego.</prosody><break time='427ms'/><prosody rate='+20%' pitch='+5%'>Najpierw list — wiem, że go znaleźliście.</prosody><break time='427ms'/><prosody rate='+13%' pitch='+2%'>Ogień oszczędził tylko część słów, ale jedno z was zobaczy więcej niż reszta.</prosody></speak>"
  },
  {
   "key": "list",
@@ -20,7 +20,7 @@
    "Zanim pójdziecie dalej, musicie przejść na drugą stronę.",
    "Czworo podróżników, jedna latarnia i portal, który nie będzie czekał."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+19%' pitch='+4%'>Pisałem ten list dziesiątki razy. Ogień zawsze zabiera tę samą część.</prosody><break time='406ms'/><prosody rate='+22%' pitch='+4%'>Przeszłość nie oddaje wszystkiego od razu. Ale jedno z was potrafi ją przeczytać.</prosody><break time='406ms'/><prosody rate='+21%' pitch='+5%'>Wiedziałem, że tak będzie.</prosody><break time='406ms'/><prosody rate='+17%' pitch='+10%'>Zanim pójdziecie dalej, musicie przejść na drugą stronę.</prosody><break time='406ms'/><prosody rate='+22%' pitch='+5%'>Czworo podróżników, jedna latarnia i po<break time='110ms'/>portal, który nie będzie czekał.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+10%'>Pisałem ten list dziesiątki razy. Ogień zawsze zabiera tę samą część.</prosody><break time='472ms'/><prosody rate='+13%' pitch='+7%'>Przeszłość nie oddaje wszystkiego od razu. Ale jedno z was potrafi ją przeczytać.</prosody><break time='472ms'/><prosody rate='+14%' pitch='+8%'>Wiedziałem, że tak będzie.</prosody><break time='472ms'/><prosody rate='+15%' pitch='+9%'>Zanim pójdziecie dalej, musicie przejść na drugą stronę.</prosody><break time='472ms'/><prosody rate='+24%' pitch='+4%'>Czworo podróżników, jedna latarnia i portal, który nie będzie czekał.</prosody></speak>"
  },
  {
   "key": "most",
@@ -31,7 +31,7 @@
    "Teraz sejf. Tarcze macie wy, ale mechanizm widzi tylko jedno z was.",
    "Słuchajcie go uważnie — on wie, co robi."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+18%' pitch='+5%'>Most między czasami nie jest drogą. To struna.</prosody><break time='345ms'/><prosody rate='+14%' pitch='+9%'>Można ją nastroić — albo zerwać.</prosody><break time='345ms'/><prosody rate='+18%' pitch='+7%'>Właśnie postawiliście na niej pierwszy krok.</prosody><break time='345ms'/><prosody rate='+15%' pitch='+5%'>Teraz sejf. Tarcze macie wy, ale mechanizm widzi ty<break time='110ms'/>tylko jedno z was.</prosody><break time='345ms'/><prosody rate='+14%' pitch='+9%'>Słuchajcie go uważnie — on wie, co robi.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+15%' pitch='+7%'>Most między czasami nie jest drogą. To struna.</prosody><break time='350ms'/><prosody rate='+18%' pitch='+6%'>Można ją nastroić — albo zerwać.</prosody><break time='350ms'/><prosody rate='+20%' pitch='+4%'>Właśnie postawiliście na niej pierwszy kro<break time='110ms'/>krok.</prosody><break time='350ms'/><prosody rate='+18%' pitch='+7%'>Teraz sejf. Tarcze macie wy, ale mechanizm widzi tylko jedno z was.</prosody><break time='350ms'/><prosody rate='+16%' pitch='+5%'>Słuchajcie go uważnie — on wie, co robi.</prosody></speak>"
  },
  {
   "key": "sejf",
@@ -41,7 +41,7 @@
    "W moim świecie zegary kłamią. Każdy spieszy się inaczej.",
    "Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+19%' pitch='+8%'>Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.</prosody><break time='361ms'/><prosody rate='+17%' pitch='+8%'>Za<break time='110ms'/>Zapiszcie te cyfry. Wrócą do was.</prosody><break time='361ms'/><prosody rate='+10%' pitch='+5%'>W moim świecie zegary kłamią. Każdy spieszy się inaczej.</prosody><break time='361ms'/><prosody rate='+14%' pitch='+6%'>Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+22%' pitch='+6%'>Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.</prosody><break time='416ms'/><prosody rate='+14%' pitch='+9%'>Zapiszcie te cyfry. Wrócą do was.</prosody><break time='416ms'/><prosody rate='+19%' pitch='+8%'>W moim świecie ze<break time='110ms'/>zegary kłamią. Każdy spieszy się inaczej.</prosody><break time='416ms'/><prosody rate='+20%' pitch='+3%'>Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.</prosody></speak>"
  },
  {
   "key": "zegary",
@@ -52,7 +52,7 @@
    "W segmencie, który otworzyliście, leży zdjęcie.",
    "Czas wyssał z niego kolory, ale nie pamięć."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+6%'>Ten dzień zawsze zaczyna się o tej samej godzinie.</prosody><break time='419ms'/><prosody rate='+21%' pitch='+3%'>Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.</prosody><break time='419ms'/><prosody rate='+18%' pitch='+10%'>A potem wszystko od no<break time='110ms'/>no<break time='90ms'/>nowa.</prosody><break time='419ms'/><prosody rate='+20%' pitch='+6%'>W segmencie, który otworzyliście, leży zdję<break time='110ms'/>zdjęcie.</prosody><break time='419ms'/><prosody rate='+15%' pitch='+6%'>Czas wyssał z niego kolory, ale nie pamięć.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+18%' pitch='+2%'>Ten dzień zawsze zaczyna się o tej samej godzinie.</prosody><break time='413ms'/><prosody rate='+22%' pitch='+4%'>Kawa stygnie. W radiu mówią o nowych przy<break time='110ms'/>przy<break time='90ms'/>przypadkach w szpitalach. Najpierw dziesięć. Potem setki.</prosody><break time='413ms'/><prosody rate='+14%' pitch='+6%'>A potem wszystko od nowa.</prosody><break time='413ms'/><prosody rate='+22%' pitch='+8%'>W segmencie, który otworzyliście, leży zdjęcie.</prosody><break time='413ms'/><prosody rate='+11%' pitch='+5%'>Czas wyssał z niego kolory, ale nie pamięć.</prosody></speak>"
  },
  {
   "key": "zdjecie",
@@ -62,7 +62,7 @@
    "Wiecie już, gdzie szukać ostatniego koła.",
    "Serce maszyny czeka, aż złożycie je z powrotem."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+3%'>Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.</prosody><break time='340ms'/><prosody rate='+11%' pitch='+4%'>Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.</prosody><break time='340ms'/><prosody rate='+15%' pitch='+5%'>Wi<break time='110ms'/>Wiecie już, gdzie szukać ostatniego koła.</prosody><break time='340ms'/><prosody rate='+22%' pitch='+5%'>Serce ma<break time='110ms'/>maszyny czeka, aż złożycie je z powrotem.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+24%' pitch='+8%'>Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.</prosody><break time='479ms'/><prosody rate='+14%' pitch='+8%'>Na stole leżały jej notatki. Ni<break time='110ms'/>Nikt ich wtedy nie rozumiał. Nawet ja.</prosody><break time='479ms'/><prosody rate='+22%' pitch='+5%'>Wiecie już, gdzie szukać ostatniego koła.</prosody><break time='479ms'/><prosody rate='+18%' pitch='+7%'>Serce maszyny czeka, aż złożycie je z powrotem.</prosody></speak>"
  },
  {
   "key": "kola",
@@ -72,7 +72,7 @@
    "W skrytce zostawiłem strony z mojego dziennika.",
    "Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+22%' pitch='+6%'>Serce maszyny bije. Słyszycie?</prosody><break time='341ms'/><prosody rate='+15%' pitch='+5%'>Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.</prosody><break time='341ms'/><prosody rate='+13%' pitch='+3%'>W skrytce zostawiłem strony z mo<break time='110ms'/>mo<break time='90ms'/>mojego dziennika.</prosody><break time='341ms'/><prosody rate='+12%' pitch='+4%'>Czytajcie uważnie — nie każde słowo je<break time='110ms'/>jest tym, czym się wydaje.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+12%' pitch='+8%'>Serce maszyny bije. Słyszycie?</prosody><break time='371ms'/><prosody rate='+13%' pitch='+3%'>Tak samo biło, kiedy u<break time='110ms'/>u<break time='90ms'/>uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.</prosody><break time='371ms'/><prosody rate='+11%' pitch='+7%'>W skrytce zostawiłem strony z mojego dziennika.</prosody><break time='371ms'/><prosody rate='+17%' pitch='+9%'>Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.</prosody></speak>"
  },
  {
   "key": "kryptex",
@@ -82,7 +82,7 @@
    "Korba, którą znaleźliście, nakręci maszynę.",
    "Ale tylko tyle razy, ile wyliczą koła — ani obrotu więcej, ani mniej."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+15%' pitch='+9%'>Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.</prosody><break time='428ms'/><prosody rate='+13%' pitch='+9%'>Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.</prosody><break time='428ms'/><prosody rate='+24%' pitch='+4%'>Ko<break time='110ms'/>Korba, którą znaleźliście, nakręci maszynę.</prosody><break time='428ms'/><prosody rate='+14%' pitch='+6%'>Ale tylko tyle ra<break time='110ms'/>ra<break time='90ms'/>razy, ile wyliczą koła — ani obrotu więcej, ani mniej.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+13%' pitch='+6%'>Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.</prosody><break time='448ms'/><prosody rate='+22%' pitch='+6%'>Obcy przeczytałby tylko zdania. Wy prze<break time='110ms'/>prze<break time='90ms'/>przeczytaliście liczby.</prosody><break time='448ms'/><prosody rate='+15%' pitch='+6%'>Korba, którą znaleźliście, nakręci maszynę.</prosody><break time='448ms'/><prosody rate='+13%' pitch='+3%'>Ale tylko tyle razy, ile wyliczą koła — ani obrotu więcej, ani mniej.</prosody></speak>"
  },
  {
   "key": "przekladnia",
@@ -92,7 +92,7 @@
    "Na wieży są znaki, których nikt z was nie zna.",
    "Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+18%' pitch='+10%'>Maszyna nakręcona. Teraz trzeba ją dostroić: czas, dzień i noc, niebo.</prosody><break time='492ms'/><prosody rate='+23%' pitch='+9%'>Jeden fałszywy ton i paczka znó<break time='110ms'/>znów zbłądzi.</prosody><break time='492ms'/><prosody rate='+12%' pitch='+3%'>Na wieży są zna<break time='110ms'/>zna<break time='90ms'/>znaki, których nikt z was nie zna.</prosody><break time='492ms'/><prosody rate='+21%' pitch='+9%'>Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+15%' pitch='+3%'>Maszyna nakręcona. Teraz trzeba ją dostroić: czas, dzień i noc, niebo.</prosody><break time='477ms'/><prosody rate='+14%' pitch='+7%'>Jeden fałszywy ton i paczka znów zbłą<break time='110ms'/>zbłą<break time='90ms'/>zbłądzi.</prosody><break time='477ms'/><prosody rate='+15%' pitch='+9%'>Na wieży są znaki, których nikt z was nie zna.</prosody><break time='477ms'/><prosody rate='+20%' pitch='+4%'>Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.</prosody></speak>"
  },
  {
   "key": "tabliczki",
@@ -103,7 +103,7 @@
    "Teraz dzień i noc. Płomień i sowa czekają, aż wieża pokaże właściwą chwilę.",
    "Wiersz wam podpowie — jeśli posłuchacie światła."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+18%' pitch='+7%'>W tamtych latach nikt nie patrzył w gwiazdy.</prosody><break time='361ms'/><prosody rate='+12%' pitch='+5%'>Wszyscy patrzyli w liczby. Za<break time='110ms'/>za<break time='90ms'/>Zakażeni. Zmarli. Zakażeni. Zmarli.</prosody><break time='361ms'/><prosody rate='+21%' pitch='+7%'>Dziewięciu na dziesięciu.</prosody><break time='361ms'/><prosody rate='+23%' pitch='+4%'>Te<break time='110ms'/>te<break time='90ms'/>Teraz dzień i noc. Płomień i sowa czekają, aż wieża pokaże właściwą chwilę.</prosody><break time='361ms'/><prosody rate='+10%' pitch='+5%'>Wiersz wam podpowie — jeśli posłuchacie światła.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+11%' pitch='+10%'>W tamtych latach nikt nie patrzył w gwiazdy.</prosody><break time='312ms'/><prosody rate='+12%' pitch='+7%'>Wszyscy patrzyli w li<break time='110ms'/>li<break time='90ms'/>liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.</prosody><break time='312ms'/><prosody rate='+17%' pitch='+4%'>Dziewięciu na dziesięciu.</prosody><break time='312ms'/><prosody rate='+14%' pitch='+7%'>Teraz dzień i noc. Płomień i sowa czekają, aż wieża pokaże właściwą chwilę.</prosody><break time='312ms'/><prosody rate='+18%' pitch='+10%'>Wiersz wam podpowie — jeśli posłuchacie światła.</prosody></speak>"
  },
  {
   "key": "totemy",
@@ -113,7 +113,7 @@
    "Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.",
    "Ktoś z was wie, jak wtedy wyglądało niebo."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+18%' pitch='+4%'>Dzień i noc są dla mostu jak dwa brzegi rzeki.</prosody><break time='338ms'/><prosody rate='+19%' pitch='+7%'>Musieliście stanąć na obu naraz. Udało się.</prosody><break time='338ms'/><prosody rate='+17%' pitch='+4%'>Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.</prosody><break time='338ms'/><prosody rate='+11%' pitch='+5%'>Ktoś z was wie, jak wtedy wyglądało niebo.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+9%'>Dzień i noc są dla mostu jak dwa brzegi rzeki.</prosody><break time='407ms'/><prosody rate='+18%' pitch='+5%'>Musieliście stanąć na obu naraz. Udało się.</prosody><break time='407ms'/><prosody rate='+12%' pitch='+5%'>Zostało niebo. Pi<break time='110ms'/>Pięć planet musi stanąć tak jak tamtej nocy.</prosody><break time='407ms'/><prosody rate='+22%' pitch='+10%'>Ktoś z was wie, jak wtedy wyglądało niebo.</prosody></speak>"
  },
  {
   "key": "planety",
@@ -124,7 +124,7 @@
    "Reaktor potrzebuje prądu, a obwód jest przerwany.",
    "Ktoś z was umie budować — mosiężne mostki wiedzą, którędy płynie energia."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+16%' pitch='+6%'>Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.</prosody><break time='389ms'/><prosody rate='+16%' pitch='+6%'>Pamiętam, jak płakała ze szczęścia w laboratorium. By<break time='110ms'/>Było już za późno dla tylu ludzi.</prosody><break time='389ms'/><prosody rate='+16%' pitch='+2%'>Ale nie musi być za późno.</prosody><break time='389ms'/><prosody rate='+23%' pitch='+9%'>Re<break time='110ms'/>Reaktor potrzebuje prądu, a obwód jest przerwany.</prosody><break time='389ms'/><prosody rate='+20%' pitch='+4%'>Ktoś z was umie budować — mosiężne mostki wiedzą, którędy płynie energia.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+19%' pitch='+3%'>Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.</prosody><break time='344ms'/><prosody rate='+16%' pitch='+6%'>Pamiętam, jak płakała ze szczę<break time='110ms'/>szczęścia w laboratorium. Było już za późno dla tylu ludzi.</prosody><break time='344ms'/><prosody rate='+21%' pitch='+7%'>Ale nie musi być za późno.</prosody><break time='344ms'/><prosody rate='+17%' pitch='+9%'>Reaktor potrzebuje prądu, a obwód jest przerwany.</prosody><break time='344ms'/><prosody rate='+13%' pitch='+2%'>Ktoś z was umie budować — mosiężne mostki wiedzą, którędy płynie energia.</prosody></speak>"
  },
  {
   "key": "obwod",
@@ -134,6 +134,6 @@
    "Ułóżcie je tak, jak każe logika, nie serce.",
    "Każdy fragment ma swoje miejsce i tylko jedno."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+6%'>Prąd płynie. Reaktor łukowy się budzi.</prosody><break time='335ms'/><prosody rate='+12%' pitch='+5%'>Został już tylko rdzeń. Cztery fragmenty. Tak jak was.</prosody><break time='335ms'/><prosody rate='+24%' pitch='+6%'>Ułóżcie je tak, jak ka<break time='110ms'/>każe logika, nie serce.</prosody><break time='335ms'/><prosody rate='+13%' pitch='+8%'>Każdy fragment ma swoje miejsce i tylko jedno.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+10%' pitch='+5%'>Prąd płynie. Reaktor łukowy się budzi.</prosody><break time='411ms'/><prosody rate='+18%' pitch='+4%'>Został już tylko rdze<break time='110ms'/>rdzeń. Cztery fragmenty. Tak jak was.</prosody><break time='411ms'/><prosody rate='+18%' pitch='+8%'>Ułóżcie je tak, jak każe logika, nie serce.</prosody><break time='411ms'/><prosody rate='+17%' pitch='+4%'>Każdy fragment ma swoje miejsce i tylko jedno.</prosody></speak>"
  }
 ]

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+<defs><radialGradient id="g" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="480" fill="#05110f"/>
+<circle cx="400" cy="250" r="190" fill="url(#g)"/>
+<rect x="372" y="90" width="56" height="34" rx="6" fill="#8a6a30"/>
+<path d="M378 124 H422 V330 Q422 370 400 370 Q378 370 378 330 Z" fill="none" stroke="#6fc3b2" stroke-width="3"/>
+<path d="M381 230 H419 V330 Q419 366 400 366 Q381 366 381 330 Z" fill="#ffcf6b" opacity=".85"/>
+<rect x="384" y="250" width="32" height="40" fill="#05110f" opacity=".6"/>
+<text x="400" y="276" font-family="Courier New, monospace" font-size="13" fill="#ffcf6b" text-anchor="middle">ANT</text>
+<g fill="#ffcf6b"><circle cx="330" cy="200" r="2.5"/><circle cx="470" cy="180" r="2"/><circle cx="455" cy="300" r="2.5"/><circle cx="340" cy="320" r="2"/><circle cx="480" cy="250" r="1.5"/></g>
+<g font-family="Courier New, monospace" fill="#6fc3b2">
+ <text x="32" y="44" font-size="18" letter-spacing="4">LABORATORIUM · NOC</text>
+ <text x="32" y="450" font-size="18">Pierwsza próbka, która zadziałała.</text>
+</g>
+</svg>

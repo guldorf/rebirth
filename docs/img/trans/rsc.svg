@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+<defs><pattern id="sc" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#ffffff" opacity=".025"/></pattern>
+<radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="480" fill="#05110f"/>
+<g fill="none" stroke="#6fc3b2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+ <line x1="40" y1="400" x2="760" y2="400" opacity=".5"/>
+ <!-- naukowiec -->
+ <circle cx="170" cy="168" r="30"/>
+ <path d="M150 162 h40" opacity=".6"/>
+ <path d="M120 400 L132 250 Q140 210 170 205 Q200 210 208 250 L220 400"/>
+ <path d="M170 210 L170 330" opacity=".6"/><path d="M155 214 L170 260 L185 214" opacity=".6"/>
+ <path d="M206 248 L268 290" /><path d="M268 290 l14 -6"/>
+ <rect x="138" y="300" width="22" height="30" rx="3" opacity=".7"/>
+ <!-- maszyna: leżący sześciokąt + wieża -->
+ <polygon points="300,400 330,350 560,350 590,400 560,400 330,400"/>
+ <polygon points="330,350 560,350 590,400 300,400" opacity=".35"/>
+ <circle cx="330" cy="375" r="18"/><circle cx="330" cy="375" r="10"/>
+ <polygon points="470,350 430,240 455,110 505,110 530,240 490,350"/>
+ <line x1="455" y1="110" x2="430" y2="240" opacity=".5"/><line x1="505" y1="110" x2="530" y2="240" opacity=".5"/>
+ <rect x="457" y="180" width="12" height="18" opacity=".7"/><rect x="491" y="180" width="12" height="18" opacity=".7"/>
+ <rect x="457" y="215" width="12" height="18" opacity=".7"/><rect x="491" y="215" width="12" height="18" opacity=".7"/>
+</g>
+<circle cx="480" cy="90" r="70" fill="url(#gl)"/>
+<g fill="none" stroke="#ffcf6b" stroke-width="2" opacity=".85">
+ <path d="M480 108 q-30 -40 -60 -30 q-20 10 -40 -20"/><path d="M480 108 q30 -45 60 -30 q25 12 45 -18"/><path d="M480 108 q5 -50 -10 -80"/>
+</g>
+<rect width="800" height="480" fill="url(#sc)"/>
+<g font-family="Courier New, monospace" fill="#6fc3b2">
+ <text x="32" y="44" font-size="18" letter-spacing="4">ARCHIWUM · 2059</text>
+ <text x="32" y="450" font-size="20" fill="#ffcf6b">RSC — Regulator Strun Czasu</text>
+ <text x="768" y="450" font-size="16" text-anchor="end" opacity=".8">prototyp · laboratorium</text>
+</g>
+</svg>
