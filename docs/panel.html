@@ -6,6 +6,27 @@
 <meta name="robots" content="noindex">
 <title>REBIRTH — panel</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  .pwrap { max-width: 1400px; }
+  .playout { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .playout { grid-template-columns: 1fr; } }
+  .plist td { padding: 4px 2px; font-size: 13px; }
+  .plist tr.pick { cursor: pointer; }
+  .plist tr.pick:hover td { color: var(--glow); }
+  .plist tr.cur td { color: var(--glow); }
+  .step { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin-bottom: 10px; overflow: hidden; }
+  .step .sh { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; }
+  .step .sh .nm { flex: 1; }
+  .step .sb { padding: 0 14px 14px; display: none; }
+  .step.open .sb { display: block; }
+  .step.solved { opacity: .8; }
+  .step.solved .sh { padding: 8px 14px; }
+  .step.active { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass) inset; }
+  .step.next { opacity: .5; border-style: dashed; }
+  .step.hidden { display: none; }
+  .kv td { padding: 3px 4px; font-size: 13px; }
+  .stepev { font-size: 12px; max-height: 160px; overflow: auto; margin-top: 8px; }
+</style>
 </head>
 <body>
 <div class="pwrap">
@@ -15,49 +36,50 @@
     <div style="text-align:right"><div class="clock" id="clock">0:00</div><div class="muted" style="font-size:12px" id="started">gra nie wystartowała</div></div>
   </div>
 
-  <div class="pgrid">
-    <div class="card"><h2>PRZED STARTEM</h2>
-      <div class="row" style="margin-bottom:8px"><label class="muted" style="font-size:13px">Liczba graczy:</label><select id="count" style="max-width:90px"><option value="4">4</option><option value="3">3</option></select></div>
-      <div id="names"></div>
-      <p class="muted" style="font-size:12px;margin:2px 0 0">Talent jest ukryty: gracz pozna go dopiero, gdy się obudzi przy zagadce. Mechanizm sejfu widzi Logik. Przy 3 graczach czwarty talent dostaje losowo jedna z osób.</p>
-      <p style="font-size:13px;margin:4px 0 0;color:var(--brass)" id="extra"></p>
-      <div class="muted" style="font-size:13px;margin-top:8px">Fabuła (imiona pojawią się dopiero w ostatniej transmisji):</div>
-      <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">naukowiec z przyszłości</label><select id="st-nauk" style="max-width:170px"></select><label class="muted" style="font-size:12px">odkrył(a) antidotum</label><select id="st-odkr" style="max-width:170px"></select></div>
-      <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">na dyplomie (pełne imię i nazwisko)</label><input id="st-dypl" maxlength="40" placeholder="Imię Nazwisko" style="max-width:220px"></div>
-      <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
-      <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
-      <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
-      <button id="setup-save">Zapisz</button> <span class="muted" id="setup-ok" style="font-size:13px"></span></div>
+  <div class="playout">
+    <!-- LEWA: wykaz zagadek i narzędzia -->
+    <aside>
+      <div class="card"><h2>ZAGADKI</h2><table class="plist" id="plist"></table></div>
+      <div class="card"><h2>GRACZE</h2><table id="players"></table>
+        <p class="muted" style="font-size:12px;margin:10px 0 0" id="lobby"></p></div>
+      <div class="card"><h2>PODPOWIEDŹ</h2>
+        <select id="h-to"><option value="all">Wszyscy</option></select>
+        <textarea id="h-text" style="margin-top:8px" placeholder="Zacznijcie od koła, które napędza tylko jedna tarcza."></textarea>
+        <div class="row" style="margin-top:8px"><button id="h-send">Wyślij na telefony</button></div>
+        <table id="hints" style="margin-top:10px"></table></div>
+      <div class="card"><h2>DZIENNIK</h2><div class="log" id="log"><span class="muted">Brak zdarzeń.</span></div></div>
+      <div class="card"><h2>PUDEŁKO</h2><table id="box"></table></div>
+      <div class="card"><h2>ADMINISTRACJA</h2>
+        <p class="muted" style="font-size:13px;line-height:1.5;margin-top:0">Link dla graczy:<br><a id="plink" style="color:var(--brass)"></a><br>
+          <a href="test.html" target="_blank" style="color:var(--brass)">Panel testowy (4 telefony + mistrz gry)</a></p>
+        <div class="row" style="flex-wrap:wrap">
+          <button class="small" id="r-safe">Reset sejfu</button>
+          <button class="small" id="r-lobby">Wróć do logowania</button>
+          <button class="small" id="r-all" style="border-color:var(--danger)">Reset całej gry</button>
+          <button class="small" id="logout">Wyloguj</button>
+        </div></div>
+    </aside>
 
-    <div class="card"><h2>GRACZE</h2><table id="players"></table>
-      <p class="muted" style="font-size:12px;margin:10px 0 0" id="lobby"></p></div>
-
-    <div class="card"><h2>PUDEŁKO</h2><table id="box"></table></div>
-
-    <div class="card"><h2>ETAPY</h2><table id="puzzles"></table></div>
-
-    <div class="card"><h2>SEJF CZASU</h2><div id="mech" style="max-width:300px;margin:0 auto"></div>
-      <p style="text-align:center;margin:10px 0 0" class="serif">Kod: <b id="code-target" style="color:var(--glow);letter-spacing:.25em"></b><br>
-        <span class="muted" style="font-size:13px">w okienkach teraz: <span id="code-now" style="letter-spacing:.2em"></span></span></p>
-      <table id="dials" style="margin-top:10px"></table></div>
-
-    <div class="card"><h2>PODPOWIEDŹ</h2>
-      <select id="h-to"><option value="all">Wszyscy</option></select>
-      <textarea id="h-text" style="margin-top:8px" placeholder="Zacznijcie od koła, które napędza tylko jedna tarcza."></textarea>
-      <div class="row" style="margin-top:8px"><button id="h-send">Wyślij na telefony</button></div>
-      <table id="hints" style="margin-top:10px"></table></div>
-
-    <div class="card"><h2>DZIENNIK</h2><div class="log" id="log"><span class="muted">Brak zdarzeń.</span></div></div>
-
-    <div class="card"><h2>ADMINISTRACJA</h2>
-      <p class="muted" style="font-size:13px;line-height:1.5;margin-top:0">Link dla graczy:<br><a id="plink" style="color:var(--brass)"></a><br>
-        <a href="test.html" target="_blank" style="color:var(--brass)">Panel testowy (4 telefony + mistrz gry)</a></p>
-      <div class="row" style="flex-wrap:wrap">
-        <button class="small" id="r-safe">Reset sejfu</button>
-        <button class="small" id="r-lobby">Wróć do logowania</button>
-        <button class="small" id="r-all" style="border-color:var(--danger)">Reset całej gry</button>
-        <button class="small" id="logout">Wyloguj</button>
-      </div></div>
+    <!-- PRAWA: przebieg gry — zakończone zwinięte, bieżąca rozwinięta, następna widoczna -->
+    <main id="flow">
+      <div class="step" id="st-setup">
+        <div class="sh"><span class="serif nm">PRZED STARTEM</span><span class="chip" id="setup-chip"></span></div>
+        <div class="sb">
+          <div class="row" style="margin-bottom:8px"><label class="muted" style="font-size:13px">Liczba graczy:</label><select id="count" style="max-width:90px"><option value="4">4</option><option value="3">3</option></select></div>
+          <div id="names"></div>
+          <p class="muted" style="font-size:12px;margin:2px 0 0">Talent jest ukryty: gracz pozna go dopiero, gdy się obudzi przy zagadce. Mechanizm sejfu widzi Logik. Przy 3 graczach czwarty talent dostaje losowo jedna z osób.</p>
+          <p style="font-size:13px;margin:4px 0 0;color:var(--brass)" id="extra"></p>
+          <div class="muted" style="font-size:13px;margin-top:8px">Fabuła (imiona pojawią się dopiero w ostatniej transmisji):</div>
+          <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">naukowiec z przyszłości</label><select id="st-nauk" style="max-width:170px"></select><label class="muted" style="font-size:12px">odkrył(a) antidotum</label><select id="st-odkr" style="max-width:170px"></select></div>
+          <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">na dyplomie (pełne imię i nazwisko)</label><input id="st-dypl" maxlength="40" placeholder="Imię Nazwisko" style="max-width:220px"></div>
+          <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
+          <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
+          <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
+          <button id="setup-save">Zapisz</button> <span class="muted" id="setup-ok" style="font-size:13px"></span>
+        </div>
+      </div>
+      <div id="steps"></div>
+    </main>
   </div>
 </div>
 
@@ -70,13 +92,20 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const isOnline = p => !!(p && p.online && Date.now() - (p.seen || 0) < 60000);
 const ago = t => t ? fmtDur(Date.now() - t) + ' temu' : '—';
 const STATUS = { solved: 'rozwiązana', active: 'trwa', locked: 'czeka' };
+const ROMAN_ACT = ['I', 'II', 'III', 'IV'];
+// kroki, po których jest transmisja z przyszłości (jak w transmisje.js)
+const TRANSMISJE_KEYS = ['logowanie', 'list', 'most', 'sejf', 'zegary', 'zdjecie', 'kola', 'kryptex', 'przekladnia', 'tabliczki', 'totemy', 'planety', 'obwod', 'fragmenty'];
 let S = {}, setupLoaded = false;
 const N = k => pname(k, S.meta);
+// ręcznie rozwinięte / zwinięte karty (klucz kroku albo 'setup')
+const forced = {};
 
 $('gid').textContent = GAME_ID;
 $('demo').style.display = Store.mode === 'demo' ? 'block' : 'none';
 const link = location.href.replace(/panel\.html.*$/, '') + (GAME_ID !== 'rebirth' ? '?g=' + GAME_ID : '');
 $('plink').textContent = link; $('plink').href = link; $('plink').target = '_blank';
+
+/* ---------- PRZED STARTEM ---------- */
 ROLE_KEYS.forEach(k => {
   $('h-to').insertAdjacentHTML('beforeend', '<option value="' + k + '"></option>');
   $('names').insertAdjacentHTML('beforeend', '<div class="row" style="margin-bottom:6px" id="row-' + k + '"><span class="dot" style="background:' + ROLES[k].color + '"></span>'
@@ -118,7 +147,79 @@ function loadSetup() {
   $('code').value = (S.safe && S.safe.code) || '';
   if (S.safe && S.safe.code && !SAFE.validCode(S.safe.code)) $('setup-err').textContent = 'Zapisany kod ma powtórzone cyfry. Wylosuj nowy i zapisz.';
 }
+
+/* ---------- karty kroków (tworzone raz; render tylko je zwija, rozwija i uzupełnia) ---------- */
+$('steps').innerHTML = STEPS.map((p, i) =>
+  '<div class="step" id="st-' + p.key + '"><div class="sh" data-toggle="' + p.key + '">'
+  + '<span class="serif nm" id="sn-' + p.key + '"></span><span class="muted" style="font-size:12px" id="stime-' + p.key + '"></span><span class="chip" id="sc-' + p.key + '"></span></div>'
+  + '<div class="sb"><div class="muted" style="font-size:12px" id="shead-' + p.key + '"></div>'
+  + (p.key === 'sejf' ? '<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:16px;margin-top:8px"><div id="mech" style="width:280px;max-width:100%"></div><div style="flex:1;min-width:220px">'
+     + '<p class="serif" style="margin:0">Kod: <b id="code-target" style="color:var(--glow);letter-spacing:.25em"></b><br><span class="muted" style="font-size:13px">w okienkach teraz: <span id="code-now" style="letter-spacing:.2em"></span></span></p>'
+     + '<table id="dials" style="margin-top:10px"></table></div></div>' : '')
+  + '<div id="sdet-' + p.key + '"></div><div class="stepev" id="sev-' + p.key + '"></div>'
+  + '<div class="row" style="margin-top:10px;gap:8px"><button class="small" data-solve="' + p.key + '">✓ Zalicz</button><button class="small" data-undo="' + p.key + '">↺ Cofnij</button></div>'
+  + '</div></div>').join('');
 const mech = Mechanism($('mech'));
+
+// kiedy krok się zaczął: gdy poprzedni został rozwiązany (pierwsze trzy: start gry / logowanie)
+function stepTimes(i) {
+  const pz = S.puzzles || {}, m = S.meta || {}, p = STEPS[i];
+  const end = i <= 2 ? (i === 2 ? m.allJoined : (pz[p.key] && pz[p.key].t) || m.allJoined) : (pz[p.key] && pz[p.key].t);
+  let start = i === 0 ? m.startedAt : null;
+  if (i > 0) { const q = STEPS[i - 1]; start = i - 1 <= 2 ? m.allJoined : (pz[q.key] && pz[q.key].t); }
+  return { start, end };
+}
+const evBetween = (a, b) => Object.values(S.events || {}).filter(e => e.t >= (a || 0) && e.t <= (b || Infinity)).sort((x, y) => y.t - x.t);
+
+// szczegóły pod konkretną zagadką
+function detail(p) {
+  const m = S.meta || {}, rows = [];
+  const row = (k, v) => rows.push('<tr><td class="muted">' + k + '</td><td>' + v + '</td></tr>');
+  if (p.who) row('talent', (p.awake ? '✦ budzi się: ' : '') + TALENTS[p.who].name + ' — <b>' + esc(N(whoHas(p.who, m))) + '</b>');
+  if (p.key === 'logowanie') row('zalogowani', activeRoles(m).map(k => esc(N(k)) + (isOnline((S.players || {})[k]) ? ' ✓' : ' …')).join(', '));
+  if (p.key === 'zegary' && S.zegary) { const z = S.zegary; row('prawdziwa godzina', '<b style="color:var(--glow)">' + clockFmt(z.t) + '</b>'); row('zegary pokazują', [z.x, 2 * z.x, z.x + z.y].map(d => clockFmt(z.t + d) + ' (+' + d + ')').join(', ')); }
+  if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
+  if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');
+  if (p.key === 'totemy') row('rozwiązanie', 'Płomień na Słońce przy żółtym; Sowa na Księżyc przy zimnym białym');
+  if (p.key === 'final') { const st = m.story || {}; row('dyplom', esc(st.dyplom || '— (wpisz w PRZED STARTEM)')); row('naukowiec / odkrywca', esc(st.naukowiec ? N(st.naukowiec) : '—') + ' / ' + esc(st.odkrywca ? N(st.odkrywca) : '—')); }
+  if (TRANSMISJE_KEYS.includes(p.key)) {
+    const tr = S.trans && S.trans[p.key];
+    row('transmisja', tr ? 'odtworzona ' + fmtTime(tr.t) + ' (' + esc(N(tr.by)) + ')' + (tr.done ? '' : ' — trwa') : 'po rozwiązaniu');
+  }
+  return rows.length ? '<table class="kv" style="margin-top:8px">' + rows.join('') + '</table>' : '';
+}
+
+function renderFlow() {
+  const m = S.meta || {}, cur = currentStep(S), ci = cur ? stepIndex(cur.key) : STEPS.length;
+  // PRZED STARTEM: rozwinięte, dopóki gra nie ruszyła
+  const setupOpen = forced.setup != null ? forced.setup : !m.allJoined;
+  $('st-setup').classList.toggle('open', setupOpen);
+  $('setup-chip').textContent = m.allJoined ? 'gra trwa' : 'ustawienia'; $('setup-chip').className = 'chip ' + (m.allJoined ? 'solved' : 'active');
+  STEPS.forEach((p, i) => {
+    const s = stepStatus(S, p.key), el = $('st-' + p.key), { start, end } = stepTimes(i);
+    const isNext = s === 'locked' && i === ci + 1;
+    el.className = 'step ' + (s === 'solved' ? 'solved' : s === 'active' ? 'active' : isNext ? 'next' : 'hidden');
+    const open = forced[p.key] != null ? forced[p.key] : s === 'active';
+    el.classList.toggle('open', open && s !== 'locked');
+    $('sn-' + p.key).textContent = (s === 'solved' ? '✓ ' : isNext ? 'następna: ' : '') + (i + 1) + '. ' + p.name;
+    $('sc-' + p.key).textContent = STATUS[s]; $('sc-' + p.key).className = 'chip ' + s;
+    $('stime-' + p.key).textContent = s === 'solved' ? (end ? fmtTime(end) + (start ? ' · ' + fmtDur(end - start) : '') : '') : s === 'active' && start ? 'od ' + fmtTime(start) + ' · ' + fmtDur(Date.now() - start) : '';
+    if (!(open && s !== 'locked')) return;
+    $('shead-' + p.key).textContent = 'Akt ' + ROMAN_ACT[p.act] + ' — ' + ACTS[p.act] + ' · ' + p.how;
+    $('sdet-' + p.key).innerHTML = detail(p);
+    const ev = evBetween(start, end);
+    $('sev-' + p.key).innerHTML = ev.length ? ev.map(e => '<div><span class="muted">' + fmtTime(e.t) + '</span> ' + (e.who ? '<b>' + esc(e.who) + '</b> ' : '') + esc(e.text) + '</div>').join('') : '<span class="muted">Brak zdarzeń w tym kroku.</span>';
+  });
+  // wykaz po lewej
+  let h = '';
+  STEPS.forEach((p, i) => {
+    if (i === 0 || STEPS[i - 1].act !== p.act) h += '<tr><td colspan="3" class="serif" style="color:var(--brass);padding-top:8px">Akt ' + ROMAN_ACT[p.act] + ' — ' + ACTS[p.act] + '</td></tr>';
+    const s = stepStatus(S, p.key);
+    h += '<tr class="pick' + (s === 'active' ? ' cur' : '') + '" data-goto="' + p.key + '"' + (s === 'locked' ? ' style="opacity:.55"' : '') + '><td>' + (i + 1) + '.</td><td>' + esc(p.name)
+      + (p.who ? ' <span class="muted" style="font-size:11px">· ' + TALENTS[p.who].name + '</span>' : '') + '</td><td style="text-align:right"><span class="chip ' + s + '">' + STATUS[s] + '</span></td></tr>';
+  });
+  $('plist').innerHTML = h;
+}
 
 function render() {
   const pl = S.players || {}, meta = S.meta || {};
@@ -138,36 +239,23 @@ function render() {
     + '<tr><td>Ostatni sygnał</td><td style="text-align:right" class="muted">' + ago(b.seen) + '</td></tr>'
     + '<tr><td>Ostatnia komenda</td><td style="text-align:right" class="muted">' + (S.cmd && S.cmd.drawer ? 'otwórz schowek, ' + fmtTime(S.cmd.drawer) : '—') + '</td></tr>';
 
-  const pz = S.puzzles || {};
-  $('puzzles').innerHTML = STEPS.map((p, i) => {
-    const s = stepStatus(S, p.key);
-    const actRow = i === 0 || STEPS[i - 1].act !== p.act ? '<tr><td colspan="3" class="serif" style="color:var(--brass);padding-top:10px">Akt ' + ['I', 'II', 'III', 'IV'][p.act] + ' — ' + ACTS[p.act] + '</td></tr>' : '';
-    const who = p.who ? ' <span class="muted" style="font-size:12px">· ' + (p.awake ? '✦ ' : '') + TALENTS[p.who].name + ': ' + esc(N(whoHas(p.who, meta))) + '</span>' : '';
-    return actRow + '<tr' + (s === 'locked' ? ' style="opacity:.55"' : '') + '><td>' + (i + 1) + '. ' + esc(p.name) + who + '<div class="muted" style="font-size:12px">' + esc(p.how) + (p.key === 'zegary' && S.zegary ? ' · prawda: <b style="color:var(--glow)">' + clockFmt(S.zegary.t) + '</b> (spieszą się o ' + S.zegary.x + ', ' + 2 * S.zegary.x + ' i ' + (S.zegary.x + S.zegary.y) + ' min)' : '') + '</div></td>'
-      + '<td><span class="chip ' + s + '">' + STATUS[s] + '</span>' + (pz[p.key] && pz[p.key].t ? '<div class="muted" style="font-size:11px">' + fmtTime(pz[p.key].t) + '</div>' : '') + '</td>'
-      + '<td style="text-align:right;white-space:nowrap"><button class="small" data-solve="' + p.key + '" title="Oznacz jako rozwiązaną">✓</button> '
-      + '<button class="small" data-undo="' + p.key + '" title="Cofnij">↺</button></td></tr>';
-  }).join('');
-
   const safe = S.safe || {}, st = mech.update(safe, meta), own = dialOwners(meta);
   $('code-target').textContent = safe.code || '—';
   $('code-now').textContent = SAFE.reading(safe);
-  ROLE_KEYS.forEach(k => {
-    $('h-to').querySelector('[value=' + k + ']').textContent = N(k);
-  });
-  if (!setupLoaded) { setupLoaded = true; loadSetup(); } else fillStory(meta);
   $('dials').innerHTML = [0, 1, 2, 3, 4, 5].map(i => {
     const k = own[i];
     return '<tr><td><span class="dot" style="background:' + ROLES[k].color + '"></span>' + esc(N(k)) + ', tarcza ' + (i < 3 ? 'I' : 'II') + '</td>'
       + '<td style="text-align:right">' + ((safe.dials && safe.dials[i]) || 0) + '</td></tr>';
   }).join('') + '<tr><td>Ogniwa</td><td style="text-align:right">' + (st.link2 ? 'oba zwolnione' : st.link1 ? 'I zwolnione' : 'zamknięte') + '</td></tr>';
+  ROLE_KEYS.forEach(k => { $('h-to').querySelector('[value=' + k + ']').textContent = N(k); });
+  if (!setupLoaded) { setupLoaded = true; loadSetup(); } else fillStory(meta);
 
   const hs = S.hints || {};
   $('hints').innerHTML = Object.keys(hs).map(k => '<tr><td><b>' + (k === 'all' ? 'Wszyscy' : ROLES[k] ? esc(N(k)) : esc(k)) + '</b>: ' + esc(hs[k].text)
     + '<div class="muted" style="font-size:11px">' + fmtTime(hs[k].t) + '</div></td><td style="text-align:right"><button class="small" data-unhint="' + esc(k) + '">Usuń</button></td></tr>').join('');
-
   const ev = Object.values(S.events || {}).sort((a, b) => b.t - a.t);
   $('log').innerHTML = ev.length ? ev.map(e => '<div><span class="muted">' + fmtTime(e.t) + '</span> ' + (e.who ? '<b>' + esc(e.who) + '</b> ' : '') + esc(e.text) + '</div>').join('') : '<span class="muted">Brak zdarzeń.</span>';
+  renderFlow();
   tick();
 }
 function tick() {
@@ -179,10 +267,14 @@ setInterval(tick, 1000);
 setInterval(render, 15000);
 
 document.addEventListener('click', e => {
-  const t = e.target;
-  if (t.dataset.solve) { Store.set('puzzles/' + t.dataset.solve, { status: 'solved', t: Date.now() }); logEvent('Panel', 'Krok „' + STEPS.find(p => p.key === t.dataset.solve).name + '” oznaczony jako rozwiązany'); }
-  if (t.dataset.undo) Store.remove('puzzles/' + t.dataset.undo);
-  if (t.dataset.unhint) Store.remove('hints/' + t.dataset.unhint);
+  const t = e.target.closest('[data-solve],[data-undo],[data-unhint],[data-toggle],[data-goto],#st-setup .sh');
+  if (!t) return;
+  if (t.dataset.solve) { Store.set('puzzles/' + t.dataset.solve, { status: 'solved', t: Date.now() }); logEvent('Panel', 'Krok „' + STEPS.find(p => p.key === t.dataset.solve).name + '” oznaczony jako rozwiązany'); delete forced[t.dataset.solve]; }
+  else if (t.dataset.undo) { Store.remove('puzzles/' + t.dataset.undo); delete forced[t.dataset.undo]; }
+  else if (t.dataset.unhint) Store.remove('hints/' + t.dataset.unhint);
+  else if (t.dataset.toggle) { const k = t.dataset.toggle; forced[k] = !$('st-' + k).classList.contains('open'); renderFlow(); }
+  else if (t.dataset.goto) { const k = t.dataset.goto; if (stepStatus(S, k) !== 'locked') { forced[k] = true; renderFlow(); } $('st-' + k).scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else { forced.setup = !$('st-setup').classList.contains('open'); renderFlow(); }
 });
 $('h-send').onclick = () => {
   const text = $('h-text').value.trim(); if (!text) { $('h-text').focus(); return; }
