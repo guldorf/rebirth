@@ -66,14 +66,12 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Mocowania elektroniki, kanały na przewody, drobne | ok. 150 g |
 | **Razem** (z zapasem) | **ok. 2,2 kg** |
 
-### Kolory (propozycja)
+### Kolory (decyzja: biały z dodatkiem czarnego i złotego)
 | Kolor | Na co | Ile |
 |---|---|---|
-| **Bazowy** (zewnątrz) | zewnętrzne warstwy ścianek, sześciokąty, płaszcz wieży | ok. 0,9–1 kg → masz 1 kg, **dokupić 0,5–1 kg** |
-| **Złoty** (zewnątrz) | pierścienie zamka, planety, kryptex, ramki tabliczek, zegar, korba, koła zębate, zawiasy, ozdoby | ok. 0,5 kg |
-| **Biały** (wewnątrz) | blat (wierzchnie warstwy ścianek), wnętrze schowka, wnętrze wieży, Sowa | ok. 0,4 kg |
-| **Srebrny** (wewnątrz) | mechanizmy, ścianka z trzpieniami, fragmenty rdzenia | ok. 0,2 kg |
-| **Czarny** (wewnątrz, akcenty) | napisy, kanały, uchwyty elektroniki, kontrast | ok. 0,15 kg |
+| **Biały** (główny) | ścianki pudełka, sześciokąty, płaszcz wieży, blat, wnętrze schowka i wieży, Sowa | ok. 1,6 kg → **2 kg** |
+| **Złoty** (akcenty) | pierścienie zamka, planety, kryptex, ramki tabliczek, zegar, korba, koła zębate, zawiasy, ozdoby | ok. 0,4–0,5 kg → **0,5–1 kg** |
+| **Czarny** (kontrast) | krawędzie i listwy, napisy i symbole, tła tabliczek, wnętrza mechanizmów, uchwyty elektroniki | ok. 0,25 kg → **0,5 kg** |
 | Czerwony | Płomień | ok. 0,07 kg |
 
-Ścianki drukowane na płasko: na H2D można zmienić kolor w połowie grubości — spód (zewnątrz pudełka) w kolorze bazowym, wierzch (blat) biały — jedna ścianka, dwa kolory, bez klejenia.
+Biel z czarnymi liniami i złotymi mechanizmami wygląda jak czysta, „laboratoryjna” maszyna z przyszłości — pasuje do fabuły (naukowiec, 2059). Na H2D czarne napisy i symbole można drukować w tej samej części (zmiana koloru na warstwie albo druga dysza).
