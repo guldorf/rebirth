@@ -10,6 +10,8 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
 - Wpada na pomysł: **nie może cofnąć czasu, ale może cofnąć w czasie wieżę**, która naprawi jego czas.
 - Chciał wysłać ją do wybuchu zarazy z odtrutką, ale przez **niestabilność reaktora łukowego** paczka **RSC — Regulator Strun Czasu + fiolka z antidotum** — trafia **10 lat za daleko**: do graczy, dziś.
 - Gracze muszą poznać, co się stało i dlaczego, otworzyć most i dostroić RSC (czas, dzień i noc, układ planet), a reaktor łukowy ustabilizować 4 fragmentami rdzenia.
+- **Dlaczego wszystko jest zakodowane:** [NAUKOWIEC] musiał ukryć fiolkę za zagadkami, żeby nie przepadła ani nie wpadła w obce ręce. Wiedział, że jego rodzina sobie poradzi — każdy ma swój dar (stąd ukryte talenty).
+- **Antidotum odkryła [ODKRYWCZYNI]** — inny członek rodziny (w rodzinnej wersji córka). Fiolka w paczce to jej odtrutka. Propozycja: ujawnienie w finale (etykieta fiolki z jej imieniem + wiadomość z 2059), wcześniej tylko ślady („moja siostra”, inicjał na zdjęciu).
 - **Przyszłość jest zapętlona.** W 2059 roku gracze — ci sami ludzie, tylko starsi (podpisują się jako *Zegarmistrz*) — utknęli w pętli: te same wydarzenia wracają w kółko.
 - **Dlaczego maszyna trafia do przeszłości:** żeby zmienić bieg wydarzeń, trzeba **otworzyć most** między czasami i **dostroić maszynę do przyszłości**. Ze swojej strony pętli nie mogą tego zrobić — więc wysłali maszynę do samych siebie z przeszłości.
 - **Od czego zależy bieg wydarzeń:** od **czasu**, **dnia i nocy** oraz **układu planet**. To są „pokrętła” strojenia maszyny.
