@@ -51,11 +51,11 @@ openscad -o podglad/kola_uklad.png -D NR=0 kola.scad
 - Pola na blacie (Słońce, Księżyc): płytkie wgłębienie **Ø 46 mm, 1 mm** — totem sam „wskakuje” na środek, nad czujnik.
 - Wysokość totemu dowolna (proponowane ok. 90–100 mm); środek ciężkości nisko, żeby się nie przewracał.
 
-## Wydruki testowe —  (najpierw te!)
+## Wydruki testowe — `testy.scad` (najpierw te!)
 | Plik | Co sprawdza |
 |---|---|
-|  ×2 | luz i obrót zawiasu ścianek (oś: filament 1,75 albo pręt 2 mm) |
-|  | gniazda na magnesy 4×2, 6×3, 10×3 z luzem +0,1 / +0,2 / +0,3 mm — który luz trzyma, a da się wcisnąć |
-|  | drukowane trzpienie D Ø5 + 3 piasty z otworem D 5,2 / 5,3 / 5,4 — który pasuje bez luzu |
-|  +  +  | czy koła się zazębiają przy rozstawie 60 mm i kręcą bez zacięć |
-|  | stopa totemu Ø44 z gniazdem 10×3 + pole z wgłębieniem Ø46 — czy totem „wskakuje” na miejsce |
+| `stl/test_zawiasu_60x40.stl` ×2 | luz i obrót zawiasu ścianek (oś: filament 1,75 albo pręt 2 mm) |
+| `stl/test_magnesy.stl` | gniazda na magnesy 4×2, 6×3, 10×3 z luzem +0,1 / +0,2 / +0,3 mm — który luz trzyma, a da się wcisnąć |
+| `stl/test_trzpien_D.stl` | drukowane trzpienie D Ø5 + 3 piasty z otworem D 5,2 / 5,3 / 5,4 — który pasuje bez luzu |
+| `stl/test_kola_para.stl` + `stl/kolo_1.stl` + `stl/kolo_2.stl` | czy koła się zazębiają przy rozstawie 60 mm i kręcą bez zacięć |
+| `stl/test_stopa_totemu.stl` | stopa totemu Ø44 z gniazdem 10×3 + pole z wgłębieniem Ø46 — czy totem „wskakuje” na miejsce |
