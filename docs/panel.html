@@ -98,7 +98,7 @@ const ago = t => t ? fmtDur(Date.now() - t) + ' temu' : '—';
 const STATUS = { solved: 'rozwiązana', active: 'trwa', locked: 'czeka' };
 const ROMAN_ACT = ['I', 'II', 'III', 'IV'];
 // kroki, po których jest transmisja z przyszłości (jak w transmisje.js)
-const TRANSMISJE_KEYS = ['logowanie', 'sejf', 'list', 'labirynt', 'kryptex', 'most', 'zegary', 'zdjecie', 'kola', 'przekladnia', 'tabliczki', 'totemy', 'planety', 'fragmenty'];
+const TRANSMISJE_KEYS = ['logowanie', 'sejf', 'pierscienie', 'list', 'labirynt', 'kryptex', 'most', 'zegary', 'zdjecie', 'kola', 'przekladnia', 'tabliczki', 'totemy', 'planety', 'fragmenty'];
 let S = {}, setupLoaded = false;
 const N = k => pname(k, S.meta);
 // ręcznie rozwinięte / zwinięte karty (klucz kroku albo 'setup')

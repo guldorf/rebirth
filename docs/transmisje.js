@@ -20,68 +20,74 @@ const TRANSMISJE = {
     'Za wcześnie. Reaktor nie wytrzymał skoku — dziesięć lat za daleko.',
     'Dla mnie każdy dzień zaczyna się od nowa. Ten sam poranek, te same wiadomości.',
     'Nie mogę wam wszystkiego powiedzieć. Musicie sami zrozumieć, co się stało. I dlaczego.',
-    'Najpierw otwórzcie paczkę. Ogień oszczędził tylko część kodu, resztę musicie sprawdzić sami.' ] },
-  sejf: { video: null, img: 'img/trans/zegary.svg', audio: 'audio/02_sejf.wav', lines: [
+    'Zacznijcie od sejfu. Tarcze macie wy, ale mechanizm widzi tylko jedno z was.',
+    'Słuchajcie go uważnie — on wie, co robi.' ] },
+  sejf: { video: null, audio: 'audio/02_sejf.wav', lines: [
     'Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.',
-    'Zapiszcie te cyfry. Wrócą do was.',
-    'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
-    'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
-  list: { video: null, img: 'img/trans/most.svg', audio: 'audio/03_list.wav', lines: [
+    'Zapiszcie te cyfry. Wrócą do was jeszcze nie raz.',
+    'Same liczby nic nie znaczą. Spójrzcie na papier, w który zawinąłem paczkę — każda liczba ma tam swój znak.',
+    'Trzy znaki, trzy pierścienie. Maszyna otworzy się tylko przed nimi.' ] },
+  pierscienie: { video: null, audio: 'audio/03_pierscienie.wav', lines: [
+    'Maszyna otwarta. Pierwszy raz od dziesięciu lat ktoś zajrzał do środka.',
+    'Na planszy leży mój list. Ogień zawsze zabiera tę samą część.',
+    'Przeszłość nie oddaje wszystkiego od razu. Ale jedno z was zobaczy więcej niż reszta.' ] },
+  list: { video: null, audio: 'audio/04_list.wav', lines: [
     'Pisałem ten list dziesiątki razy. Ogień zawsze zabiera tę samą część.',
-    'Przeszłość nie oddaje wszystkiego od razu. Ale jedno z was potrafi ją przeczytać.',
-    'Wiedziałem, że tak będzie.',
-    'Zanim pójdziecie dalej, musicie przejść na drugą stronę.',
-    'Czworo podróżników, jedna latarnia i portal, który nie będzie czekał.' ] },
-  labirynt: { video: null, audio: 'audio/04_labirynt.wav', lines: [
+    'Wiedziałem, że ktoś z was go odczyta.',
+    'Wieża śpi zamknięta. Klucz leży w labiryncie, a list powiedział wam, gdzie go użyć.',
+    'Palce tam nie sięgną. To, co wyprowadzicie, sięgnie.' ] },
+  labirynt: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/05_labirynt.wav', lines: [
     'Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
-    'Wróćcie do listu, który przyszedł z paczką.',
-    'Ogień oszczędził tylko część słów, ale jedno z was zobaczy więcej niż reszta.' ] },
-  kryptex: { video: null, audio: 'audio/05_kryptex.wav', lines: [
+    'Kiedy uruchomiłem ją pierwszy raz, wszystkie zegary stanęły naraz.',
+    'Pod wieżą zostawiłem stronę z mojego dziennika. Narzędzie trzymacie już w rękach — wieża ma jeszcze jedną tajemnicę pod śrubami.',
+    'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
+  kryptex: { video: null, img: 'img/trans/most.svg', audio: 'audio/06_kryptex.wav', lines: [
     'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
     'Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.',
-    'Korba, którą znaleźliście, nakręci maszynę.',
-    'Ale tylko tyle razy, ile wyliczy przekładnia — ani obrotu więcej, ani mniej. Ktoś z was zna prawa fizyki.' ] },
-  most: { video: null, audio: 'audio/06_most.wav', lines: [
+    'Zdjęcie i korbę schowajcie. Przyjdzie na nie czas.',
+    'Zanim pójdziecie dalej, musicie przejść na drugą stronę.',
+    'Czworo podróżników, jedna latarnia i portal, który nie będzie czekał.' ] },
+  most: { video: null, img: 'img/trans/zegary.svg', audio: 'audio/07_most.wav', lines: [
     'Most między czasami nie jest drogą. To struna.',
     'Można ją nastroić — albo zerwać.',
     'Właśnie postawiliście na niej pierwszy krok.',
-    'Teraz sejf. Tarcze macie wy, ale mechanizm widzi tylko jedno z was.',
-    'Słuchajcie go uważnie — on wie, co robi.' ] },
-  zegary: { video: null, audio: 'audio/07_zegary.wav', lines: [
+    'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
+    'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
+  zegary: { video: null, audio: 'audio/08_zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
     'A potem wszystko od nowa.',
-    'W segmencie, który otworzyliście, leży zdjęcie.',
+    'Wróćcie do zdjęcia z kryptexu.',
     'Czas wyssał z niego kolory, ale nie pamięć.' ] },
-  zdjecie: { video: null, audio: 'audio/08_zdjecie.wav', lines: [
+  zdjecie: { video: null, audio: 'audio/09_zdjecie.wav', lines: [
     'Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
     'Wiecie już, gdzie ukryłem płomień. Przyda się, gdy wieża pokaże dzień.',
     'Serce maszyny jest martwe. Ożywią je pierwiastki, które zbieracie — ktoś z was rozumie materię.' ] },
-  kola: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/09_kola.wav', lines: [
+  kola: { video: null, audio: 'audio/10_kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
-    'Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.',
-    'W skrytce zostawiłem strony z mojego dziennika i klucz. Wieża ma jeszcze jedną tajemnicę pod śrubami.',
-    'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
-  przekladnia: { video: null, audio: 'audio/10_przekladnia.wav', lines: [
+    'Tak samo biło, kiedy uruchomiłem ją pierwszy raz.',
+    'Korba z wieży nakręci maszynę.',
+    'Ale tylko tyle razy, ile wyliczy przekładnia — ani obrotu więcej, ani mniej. Ktoś z was zna prawa fizyki.' ] },
+  przekladnia: { video: null, audio: 'audio/11_przekladnia.wav', lines: [
     'Maszyna nakręcona. Teraz trzeba ją dostroić: czas, dzień i noc, niebo.',
     'Jeden fałszywy ton i paczka znów zbłądzi.',
     'Na wieży są znaki, których nikt z was nie zna.',
     'Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.' ] },
-  tabliczki: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/11_tabliczki.wav', lines: [
+  tabliczki: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/12_tabliczki.wav', lines: [
     'W tamtych latach nikt nie patrzył w gwiazdy.',
     'Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.',
     'Dziewięciu na dziesięciu.',
     'Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.',
     'Teraz dzień i noc. Płomień i sowa czekają, aż wieża pokaże właściwą chwilę.',
     'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
-  totemy: { video: null, img: 'img/trans/niebo.svg', audio: 'audio/12_totemy.wav', lines: [
+  totemy: { video: null, img: 'img/trans/niebo.svg', audio: 'audio/13_totemy.wav', lines: [
     'Dzień i noc są dla mostu jak dwa brzegi rzeki.',
     'Musieliście stanąć na obu naraz. Udało się.',
     'Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.',
-    'Ktoś z was wie, jak wtedy wyglądało niebo.' ] },
-  planety: { video: null, img: 'img/trans/fiolka.svg', audio: 'audio/13_planety.wav', lines: [
+    'Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć.' ] },
+  planety: { video: null, img: 'img/trans/fiolka.svg', audio: 'audio/14_planety.wav', lines: [
     'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
     'Ale nie musi być za późno.',
