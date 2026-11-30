@@ -4,6 +4,7 @@ Pudełko-łamigłówka (stołowy escape room) dla 4 graczy; imiona wpisuje mistr
 
 - `docs/index.html` — strona gracza na telefonie: wybór osoby, logowanie (układanka, lobby z 4 kołami), Sejf czasu, Atlas nieba
 - `docs/panel.html` — panel prowadzącego (zdalny podgląd: gracze, pudełko, etapy, sejf, dziennik, podpowiedzi)
+- `docs/make.html` — **Make Rebirth** (guzik w panelu): plan gry w obrazkach + „Do dogrania”; opisy kroków i otwarte sprawy czyta na żywo z `ZAGADKI.md` na GitHubie (tabela „Kolejność gry” i sekcja „Otwarte”)
 - `docs/common.js` — konfiguracja Firebase, synchronizacja, logika sejfu, dźwięki
 - `database.rules.json` — reguły Realtime Database
 
