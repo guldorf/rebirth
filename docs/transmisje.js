@@ -80,7 +80,7 @@ const TRANSMISJE = {
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
     'Ale nie musi być za późno.',
     'Reaktor potrzebuje prądu, a obwód jest przerwany.',
-    'Ktoś z was umie budować — mosiężne mostki wiedzą, którędy płynie energia.' ] },
+    'Ktoś z was rozumie materię. Siedem pierwiastków musi stanąć na swoich miejscach, a przewody połączyć je z ich liczbami.' ] },
   obwod: { video: null, audio: 'audio/obwod.wav', lines: [
     'Prąd płynie. Reaktor łukowy się budzi.',
     'Został już tylko rdzeń. Cztery fragmenty. Tak jak was.',
@@ -120,7 +120,7 @@ const Trans = (() => {
     for (let j = 0; j < act.length; j++) { const r = act[(idx + j) % act.length]; if (isOnline(pl[r])) return r; }
     return act[idx % act.length];
   }
-  const EPI_MS = 180000, EPI_ROLE = ROLE_KEYS[0];
+  const EPI_MS = 180000, epiRole = () => ROLE_KEYS[0];   // funkcja: eksport.js czyta ten plik bez common.js
   const pending = st => KEYS.filter(k => { const i = stepIndex(k); return i >= 0 && stepSolved(st, i) && !(st.trans && st.trans[k]); });
   const played = st => KEYS.filter(k => st.trans && st.trans[k]);
   const nr = k => KEYS.indexOf(k) + 1;
@@ -240,7 +240,7 @@ const Trans = (() => {
     if (k && who === ROLE) { invite(k); return; }
     // epilog-żart: 3 min po zamknięciu ostatniej transmisji, tylko u Gracza 1
     const fin = lastSt.trans && lastSt.trans.fragmenty;
-    if (ROLE === EPI_ROLE && fin && fin.done && !(lastSt.trans && lastSt.trans.epilog)) {
+    if (ROLE === epiRole() && fin && fin.done && !(lastSt.trans && lastSt.trans.epilog)) {
       const due = (fin.doneAt || fin.t || 0) + EPI_MS - Date.now();
       clearTimeout(epiTimer);
       if (due <= 0) invite('epilog'); else epiTimer = setTimeout(() => check(lastSt), due + 500);

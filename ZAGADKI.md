@@ -30,7 +30,7 @@ Jak zagadki niosą fabułę:
 | Dostroić: **układ planet** | pierścień 5 planet |
 | Zamknąć obwód i uruchomić | obwód, 4 fragmenty rdzenia, finał |
 
-**Początek gry (decyzja 2026-11-30):** wszyscy siadają przy stole. Mistrz gry odtwarza **nagrany głos kuriera** (panel → PRZED STARTEM → „Kurier”): kurier się spieszy, zostawia paczkę pod drzwiami. Jeden z domowników idzie po nią — paczka **do połowy rozpakowana, papier przypalony**. W środku **przypalona kartka z kodem** (koło z 2 glifami, trzeci spalony — krok 1) i **kartka z nazwą sieci i hasłem do Wi-Fi**.
+**Początek gry (decyzja 2026-11-30):** wszyscy siadają przy stole. Mistrz gry odtwarza **nagrany głos kurierki** (panel → PRZED STARTEM → „Kurierka”): spieszy się, zostawia paczkę pod drzwiami i podaje numer do reklamacji **720 856 856** (= hasło Wi-Fi). Jeden z domowników idzie po nią — paczka **do połowy rozpakowana, papier przypalony**. W środku **przypalona kartka z kodem** (koło z 2 glifami, trzeci spalony — krok 1) i **kartka z nazwą sieci i hasłem do Wi-Fi**.
 
 **Finał — „Strażnicy antidotum” (decyzja, uzupełniona 2026-11-30):** reaktor łukowy stabilny, most otwarty, **rdzeń uwalnia Zegarmistrza z pętli** i się otwiera — w środku prawdziwa **fiolka** (rekwizyt). Na fiolce tylko **nazwa leku (ANT-36) i inicjały O.D.** Ostatnia transmisja: Zegarmistrz zdradza imię, **dziękuje** za wyciągnięcie z pętli, radzi **jeszcze raz odczytać dyplom** (soczewką — wtedy widać pełne imię odkrywczyni) i prosi, żeby po wszystkim **oddać fiolkę zaufanemu przyjacielowi rodziny** — on będzie wiedział, co z nią zrobić.
 - **Żart na koniec:** **3 minuty po zamknięciu ostatniej transmisji** Gracz 1 dostaje jeszcze jedną, zakłóconą: „Tylko nie dawajcie jej **[PRZYJACIEL]**. To on stworzył wirusa — chciał się zemścić na ludziach.” Nazwisko (w celowniku) wpisuje mistrz gry w panelu (Fabuła → przyjaciel rodziny); w repo go nie ma.
@@ -59,13 +59,13 @@ Jak zagadki niosą fabułę:
 | | 7 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 + wyblakłe zdjęcie |
 | | 8 | Zegary, które kłamią → godzina na zegarze wieży | wszyscy | koło 5 |
 | III Serce maszyny | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
-| | 10 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Konstruktor budzi się | skrytka: fragment 2 + strona z dziennika |
+| | 10 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Fizyk budzi się | skrytka: fragment 2 + strona z dziennika |
 | | 11 | Kryptex: 5 pierścieni 1–20, kod z błędów w dzienniku | wszyscy | korba |
 | | 12 | Przekładnia → korba: tyle obrotów, ile wyliczą | wszyscy | maszyna nakręcona |
 | | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
-| IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z mosiężnymi mostkami |
+| IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z 7 kabelkami |
 | | 15 | Pierścień 5 planet (Atlas nieba 2036 na telefonie Astronoma) | Astronom | fragment 4 |
-| | 16 | Naprawa obwodu | Konstruktor | zasilenie styków rdzenia |
+| | 16 | Pierwiastki i obwód: 7 płytek w ponumerowanych slotach, kabelki do liczb atomowych | Fizyk | zasilenie rdzenia |
 | | 17 | Ułożenie 4 fragmentów: zagadka matematyczna z emblematami | Logik | fragmenty świecą |
 | | 18 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
 
@@ -73,7 +73,7 @@ Jak zagadki niosą fabułę:
 - **Główne ESP32-S3 + 2× 18650 z ładowarką na dole wieży** (stabilność, krótkie kable do LED, zegara, kryptexu, tabliczek, serw); USB-C do ładowania z tyłu wieży.
 - **Jedno zasilanie w wieży** (decyzja): schowek bez własnej baterii. W schowku mały ESP32-C3 zasilany przewodem z wieży (5 V + GND), łączy się z wieżą przez ESP-NOW (albo trzecią żyłą UART); obsługuje silnik N20 koła 1, 6 czujników Halla i zatrzask odskakującej ścianki. Przez zawiasy idą więc tylko 2–3 cienkie żyły.
 - **Trasa przewodu**: schowek → wzdłuż jego zawiasu do tylnego końca → rowkiem pod spodem pasa blatu do tylnego narożnika przy środkowym zawiasie → ten sam narożnik jest początkiem zawiasu tylnego sześciokąta → rowkiem w sześciokącie do podstawy wieży. Każdy zawias przecinany **w osi, na jego końcu** (ostatni knykieć z wycięciem, przewód biegnie wzdłuż osi), więc przy otwieraniu przewód się skręca, a nie łamie. Przewód: silikonowy 2–3 × 0,25 mm², z małym zapasem w kieszonce przy każdym zawiasie.
-- **Blat**: czujniki totemów, styki obwodu i rdzenia — taśmą do wieży przy zawiasie tylnego sześciokąta (w razie kłopotu osobne małe ESP).
+- **Blat**: czujniki totemów, gniazda obwodu pierwiastków i rdzenia — taśmą do wieży przy zawiasie tylnego sześciokąta (w razie kłopotu osobne małe ESP).
 
 ### Program wieży — pasek LED (sekwencja dla ESP32-S3, decyzja 2026-11-30)
 Kod ESP32 jeszcze nie istnieje — to jest specyfikacja, którą program ma realizować:
@@ -94,7 +94,7 @@ Jasność ograniczona (ok. 20–30 %), żadnego migania ani stroboskopu.
 |---|---|---|
 | Logik | sejf czasu (widzi mechanizm) | ułożenie 4 fragmentów na finał wg zagadki logicznej (czujniki w blacie) |
 | Odtwórca przeszłości | spalony list (AR) | wyblakłe zdjęcie z 2059 odbudowane w AR → kryjówka koła |
-| Konstruktor | koła w schowku (AR: wielkości, ożebrowania, ruch po 1. kole) | naprawa obwodu mosiężnymi mostkami na stykach blatu |
+| Fizyk (dawniej Konstruktor) | koła w schowku (AR: wielkości, ożebrowania, ruch po 1. kole) | pierwiastki i obwód: skan związku → kolejność, liczby atomowe w AR |
 | Astronom | tabliczki na wieży (AR: cyfry przy symbolach) | pierścień 5 planet na szczycie wieży |
 
 Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu znaczek „obudzony”).
@@ -186,20 +186,23 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Ustalenia z 2026-11-30 (popołudnie)
 ### Sieć maszyny i PIN
 - **Nazwa sieci jest potrzebna**: bez połączenia z siecią maszyny nie działają transmisje ani talenty. Kartka z nazwą sieci jest w paczce.
-- **Hasło / PIN**: nie leży w paczce — **gracze muszą go gdzieś odkryć**. Do ustalenia gdzie.
-  - Propozycja: PIN przy podstawie wieży (widać go dopiero, gdy wieża stoi). Wtedy labirynt → wieża → PIN → logowanie i nie da się zalogować za wcześnie.
+- **Hasło Wi-Fi (decyzja)**: na nagraniu **kurierka** (głos kobiecy, nie „Adam”) mówi, że reklamację można zgłosić pod numerem **720 856 856** — to jest hasło do sieci maszyny. Gracze muszą sami wpaść, że numer to hasło.
   - Do ustalenia technicznie: prawdziwe Wi-Fi (osobny router albo hotspot o tej nazwie, hasło = PIN) czy „sieć” w samej stronie gry (lista sieci, wybór sieci maszyny, wpisanie PIN-u, potem wybór osoby i układanka).
 
 ### Zagadka matematyczna — dwa warianty
 - **A**: kartka z zagadką leży w jednej skrytce i służy do otwarcia innej.
-- **B** (autor): Odtwórca przeszłości skanuje telefonem jakiś przedmiot. Po wpisaniu hasła przedmiot udostępnia **każdemu graczowi jedną linijkę** zagadki (7 warunków rozdzielonych między telefony). Gracze **spisują je na kartkę i rozwiązują razem**. Końcowy kod (◎ ▣ / ⊠ ⦶ = 96 / 34) **wpisuje się gdzieś** — do ustalenia gdzie.
+- **B** (autor, **wybrany**): **Logik** skanuje telefonem jakiś przedmiot. Po wpisaniu hasła przedmiot udostępnia **każdemu graczowi jedną linijkę** zagadki (7 warunków rozdzielonych między telefony). Gracze **spisują je na kartkę i rozwiązują razem**. Końcowy kod (◎ ▣ / ⊠ ⦶ = 96 / 34) **wpisuje się gdzieś** — do ustalenia gdzie.
 - Rozwiązanie bez zmian: ◎ 9, ⊠ 3, ▣ 6, ⦶ 4 (te same wartości porządkują fragmenty rdzenia w kroku 17).
 
 ### Pierwiastki (nowy pomysł autora)
 - W trakcie gry gracze **zbierają kwadratowe płytki pierwiastków**, jak z układu okresowego (symbol, np. C, N, O).
-- Kładą je po kolei w **sloty**; każdy pierwiastek trzeba połączyć z właściwą **liczbą atomową**. Liczby pokazują się dopiero, gdy **Konstruktor / Chemik** najedzie telefonem na slot (AR).
-- Pasuje do fabuły: antidotum ANT-36 to związek chemiczny, a płytki to jego „przepis”.
-- Do ustalenia: czy talent Konstruktor zmienia się w Chemika; czy to zastępuje naprawę obwodu (krok 16), czy jest nowym krokiem; ile i jakie pierwiastki i gdzie je znajdują; czujniki (np. jak przy fragmentach: magnes w innym miejscu każdej płytki, jeden hall pod slotem).
+- **Decyzje (autor):** talent Konstruktor → **Fizyk**. Pierwiastki **zastępują naprawę obwodu** (krok 16), ale obwód zostaje: **każdy pierwiastek łączy się kabelkiem z jego liczbą atomową**. Gracze znajdują **7 płytek**.
+- **Sloty są ponumerowane 1–7.** Kolejność płytek w slotach wyznacza **Fizyk po zeskanowaniu związku chemicznego** (AR na wzorze związku) **albo z nagrania** — do wyboru.
+- Liczby atomowe pokazuje telefon Fizyka (AR nad płytką); gracze łączą kabelkiem gniazdo slotu z zaciskiem właściwej liczby (zaciski z liczbami, kilka nadmiarowych).
+- **Bez magnesów i halli**: płytek nie trzeba rozpoznawać — wieża sprawdza tylko **połączenia kabelków** (slot k ↔ liczba atomowa pierwiastka k). Każde włożone połączenie = gong.
+- 7 kabelków leży w szufladce po totemach (zamiast mosiężnych mostków).
+- Pasuje do fabuły: antidotum ANT-36 to związek chemiczny, a 7 płytek to jego „przepis”.
+- Propozycja zestawu (do zatwierdzenia): H 1, C 6, N 7, O 8, P 15, S 16, Fe 26. Do ustalenia też: gdzie gracze znajdują każdą płytkę.
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
@@ -207,10 +210,9 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 ## Otwarte (stan 2026-11-30)
 - **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
 - **Data na niebie** dla pierścienia planet (jedna data w 2036) i skąd gracze ją znają.
-- **PIN do sieci maszyny**: gdzie gracze go odkrywają; prawdziwe Wi-Fi czy sieć w stronie gry (patrz „Ustalenia z 2026-11-30”).
-- **Zagadka matematyczna**: wariant A czy B; jakie hasło odblokowuje linijki; gdzie wpisuje się kod 96 / 34.
-- **Pierwiastki**: Chemik zamiast Konstruktora?, który krok, jakie pierwiastki, gdzie leżą płytki.
-- **Obwód**: skąd Konstruktor wie, które styki połączyć.
+- **Sieć maszyny**: prawdziwe Wi-Fi czy sieć w stronie gry (hasło = 720 856 856 z nagrania kurierki).
+- **Zagadka matematyczna** (wariant B, Logik): jaki przedmiot skanuje, jakie hasło odblokowuje linijki, gdzie wpisuje się kod 96 / 34.
+- **Pierwiastki**: zatwierdzić 7 pierwiastków, gdzie leży każda płytka, skan związku czy nagranie.
 - **Przekładnia**: dokładne pytanie i liczba obrotów korby.
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
 - **Wyblakłe zdjęcie**: kadr, kryjówka koła 6, inicjał siostry.

@@ -1,7 +1,7 @@
-# REBIRTH - glos kuriera na start gry (panel -> PRZED STARTEM -> Kurier) -> docs/audio/kurier.wav
-# Uruchom: powershell -ExecutionPolicy Bypass -File lektor\kurier.ps1  [-Glos Adam|Paulina]
+# REBIRTH - glos kurierki na start gry (panel -> PRZED STARTEM -> Kurierka); numer do reklamacji = haslo Wi-Fi -> docs/audio/kurier.wav
+# Uruchom: powershell -ExecutionPolicy Bypass -File lektor\kurier.ps1  [-Glos Paulina|Adam]
 # Zamiast tego mozna nagrac prawdziwy glos i zapisac jako docs/audio/kurier.wav.
-param([string]$Glos = 'Adam')
+param([string]$Glos = 'Paulina')
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
 function Wait-Op($op, [Type]$t) { $task = $asTask.MakeGenericMethod($t).Invoke($null, @($op)); $task.Wait() | Out-Null; $task.Result }

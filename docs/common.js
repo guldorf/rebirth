@@ -37,7 +37,7 @@ const activeRoles = meta => ROLE_KEYS.slice(0, playerCount(meta));
 const TALENTS = {
   logik:       { name: 'Logik',                desc: 'widzi mechanizm sejfu i kieruje resztą' },
   odtworca:    { name: 'Odtwórca przeszłości', desc: 'odbudowuje spalony list' },
-  konstruktor: { name: 'Konstruktor',          desc: 'widzi układ i ruch kół zębatych' },
+  konstruktor: { name: 'Fizyk',                desc: 'widzi układ kół zębatych i rozumie materię' },   // klucz zostaje „konstruktor” (zapisane gry)
   astronom:    { name: 'Astronom',             desc: 'odczytuje znaki na tabliczkach wieży' },
 };
 const TALENT_KEYS = Object.keys(TALENTS);
@@ -92,9 +92,9 @@ const STEPS = [
   { key: 'kryptex',     act: 2, name: 'Kryptex',              how: '5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → korba' },
   { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'zęby i obroty → tyle razy kręcą korbą w wieży (nakręcenie maszyny)' },
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3', who: 'astronom', awake: true },
-  { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → mostki' },
+  { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → szufladka z 7 kabelkami' },
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'planety jak na niebie → fragment 4', who: 'astronom' },
-  { key: 'obwod',       act: 3, name: 'Naprawa obwodu',       how: 'mosiężne mostki zasilają rdzeń', who: 'konstruktor' },
+  { key: 'obwod',       act: 3, name: 'Pierwiastki i obwód',  how: '7 płytek pierwiastków w ponumerowanych slotach, kabelki do liczb atomowych; kolejność ze skanu związku (Fizyk)', who: 'konstruktor' },
   { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka logiczna, fragmenty świecą', who: 'logik' },
   { key: 'final',       act: 3, name: 'Finał',                how: 'wiadomość z 2059 podpisana imionami graczy' },
 ];

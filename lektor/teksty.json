@@ -122,9 +122,9 @@
    "Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.",
    "Ale nie musi być za późno.",
    "Reaktor potrzebuje prądu, a obwód jest przerwany.",
-   "Ktoś z was umie budować — mosiężne mostki wiedzą, którędy płynie energia."
+   "Ktoś z was rozumie materię. Siedem pierwiastków musi stanąć na swoich miejscach, a przewody połączyć je z ich liczbami."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+19%' pitch='+3%'>Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.</prosody><break time='344ms'/><prosody rate='+16%' pitch='+6%'>Pamiętam, jak płakała ze szczę<break time='110ms'/>szczęścia w laboratorium. Było już za późno dla tylu ludzi.</prosody><break time='344ms'/><prosody rate='+21%' pitch='+7%'>Ale nie musi być za późno.</prosody><break time='344ms'/><prosody rate='+17%' pitch='+9%'>Reaktor potrzebuje prądu, a obwód jest przerwany.</prosody><break time='344ms'/><prosody rate='+13%' pitch='+2%'>Ktoś z was umie budować — mosiężne mostki wiedzą, którędy płynie energia.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+19%' pitch='+3%'>Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.</prosody><break time='344ms'/><prosody rate='+16%' pitch='+6%'>Pamiętam, jak płakała ze szczę<break time='110ms'/>szczęścia w laboratorium. Było już za późno dla tylu ludzi.</prosody><break time='344ms'/><prosody rate='+21%' pitch='+7%'>Ale nie musi być za późno.</prosody><break time='344ms'/><prosody rate='+17%' pitch='+9%'>Reaktor potrzebuje prądu, a obwód jest przerwany.</prosody><break time='344ms'/><prosody rate='+13%' pitch='+2%'>Ktoś z was rozumie materię. Siedem pierwiastków musi stanąć na swoich miejscach, a przewody połączyć je z ich liczbami.</prosody></speak>"
  },
  {
   "key": "obwod",

@@ -74,7 +74,7 @@
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">naukowiec z przyszłości</label><select id="st-nauk" style="max-width:170px"></select><label class="muted" style="font-size:12px">odkrył(a) antidotum</label><select id="st-odkr" style="max-width:170px"></select></div>
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">na dyplomie (pełne imię i nazwisko)</label><input id="st-dypl" maxlength="40" placeholder="Imię Nazwisko" style="max-width:220px"></div>
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">przyjaciel rodziny (komu NIE dawać fiolki — w celowniku, do żartu na końcu)</label><input id="st-przy" maxlength="40" placeholder="np. Kowalskiemu" style="max-width:220px"></div>
-          <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small" id="kurier" type="button">▶ Kurier</button><span class="muted" style="font-size:12px">Na start: głos kuriera z tego urządzenia. Potem ktoś idzie po paczkę pod drzwi.</span></div>
+          <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small" id="kurier" type="button">▶ Kurierka</button><span class="muted" style="font-size:12px">Na start: głos kurierki z tego urządzenia (numer do reklamacji = hasło Wi-Fi). Potem ktoś idzie po paczkę pod drzwi.</span></div>
           <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
           <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
           <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
@@ -141,13 +141,13 @@ $('setup-save').onclick = () => {
   logEvent('Panel', 'Ustawienia (' + count + ' graczy): ' + act.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; talenty: ' + TALENT_KEYS.map(t => TALENTS[t].name + ' = ' + (names[owner[t]] || 'Gracz ' + ROLES[owner[t]].n) + (main[owner[t]] === t ? '' : ' (losowo)')).join(', '));
   $('setup-err').textContent = ''; $('setup-ok').textContent = 'Zapisane.';
 };
-// kurier na start gry: nagranie z docs/audio/kurier.wav (odtwarza się na urządzeniu mistrza gry)
+// kurierka na start gry: nagranie z docs/audio/kurier.wav (odtwarza się na urządzeniu mistrza gry)
 let kurierAudio = null;
 $('kurier').onclick = () => {
-  if (kurierAudio && !kurierAudio.paused) { kurierAudio.pause(); kurierAudio = null; $('kurier').textContent = '▶ Kurier'; return; }
+  if (kurierAudio && !kurierAudio.paused) { kurierAudio.pause(); kurierAudio = null; $('kurier').textContent = '▶ Kurierka'; return; }
   kurierAudio = new Audio('audio/kurier.wav'); kurierAudio.play().catch(() => {});
-  $('kurier').textContent = '■ Stop'; kurierAudio.onended = () => { $('kurier').textContent = '▶ Kurier'; kurierAudio = null; };
-  logEvent('Panel', 'Kurier zostawił paczkę pod drzwiami');
+  $('kurier').textContent = '■ Stop'; kurierAudio.onended = () => { $('kurier').textContent = '▶ Kurierka'; kurierAudio = null; };
+  logEvent('Panel', 'Kurierka zostawiła paczkę pod drzwiami');
 };
 function loadSetup() {
   ROLE_KEYS.forEach(k => { $('nm-' + k).value = ((S.meta && S.meta.names && S.meta.names[k]) || ''); });
