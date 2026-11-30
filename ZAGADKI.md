@@ -43,12 +43,20 @@ Jak zagadki niosą fabułę:
 - Na wieży **10 tabliczek** = cyfry 0–9 (4 wąskie boki po 2: 1–8, szeroki bok: 9 i 0). Kod z sejfu ma 6 różnych cyfr.
 - **Zdejmowana góra wieży (decyzja 2026-11-30, zamiast pasa 5 paneli)**: górna obudowa wieży to pięciokątna bryła wysoka ok. **10 cm**, przykręcona **2 śrubami**. Po ich odkręceniu bryłę się zdejmuje i odsłania **kryptex** (okrągła, cylindryczna część z pierścieniami), a obok niego luzem leży **pudełko Atlas**. Gracze odkładają Atlas i biorą się za kryptex. W zdejmowanej bryle nie ma elektroniki: pasek LED, tabliczki, zegar i korba są na dolnej, stałej części. Śruby z nietypowym łbem, więc zwykły śrubokręt nie pasuje — potrzebny **znaleziony śrubokręt w postaci małej statuetki**. **Kształt (decyzja autora): płomień** — końcówka jak **skręcony torx** (gwiazda) **zwężający się ku górze**, a łby śrub mają pasujące, skręcone gniazdo.
 
-## Kolejność początku
-1. **Kurierka** (nagranie na WhatsApp) → paczka pod drzwiami → w środku przypalona kartka z glifami i **spalony list z loginem**.
-2. **Logowanie od razu**: sieć Chronos Ekspres + hasło 205 920 360 z nagrania, adres gry z listu, każdy układa swoją układankę.
-3. **Pierścienie** z glifami na przodzie pudełka (dwa glify z kartki, trzeci wypróbować) → pudełko otwarte.
-4. Rozłożenie → przed leżącą wieżą odkręca się cylinder z gwintem: pod nim **Sowa** i 2 płytki pierwiastków → labirynt Sową → wieża staje, pod nią zagadka.
-5. **Spalony list** w AR (Odtwórca odbudowuje spaloną część).
+## Kolejność początku (wersja 3, decyzje 2026-11-30 wieczór)
+> Tabela „Kolejność gry” niżej jest jeszcze w wersji 2 — do przebudowania po tych zmianach (krok po kroku).
+
+1. **Kurierka** dzwoni (nagranie przez WhatsApp; autor nagra je **naturalnym głosem**, tekst `lektor/kurier.txt`, numer pada **tylko raz**) → paczka pod drzwiami. W paczce:
+   - **papier do pakowania z tabelką glifów** — każdy glif ma przypisaną **liczbę dwucyfrową** (numery nie po kolei, dobrane tak, żeby 6 cyfr rozwiązania było różnych);
+   - **wizytówka Chronos Ekspres**: logo (złote koło zębate z tarczą zegara), numer **205 920 360**, kod QR „śledź przesyłkę” = adres gry. Plik: `rekwizyty/wizytowka.pdf` (85 × 55 mm, przód + tył), generator `rekwizyty/generuj_wizytowke.js`.
+2. **Sieć Chronos_Ekspres** (decyzja): **hotspot z telefonu mistrza gry** (hasło = numer z wizytówki/nagrania), bo gra (GitHub Pages, Firebase, AR) potrzebuje internetu; ESP32 w wieży łączy się z tym samym hotspotem jako zwykły uczestnik sieci. Bez mistrza gry: sieć dla gości w routerze o tej samej nazwie.
+3. **Logowanie**: QR z wizytówki, każdy układa swoją układankę.
+4. **Sejf czasu** (na telefonach, Logik budzi się) — pierwsza zagadka. Daje **6 cyfr = 3 liczby dwucyfrowe** (po jednej na pierścień).
+5. Liczby odszukane w tabelce na papierze → **3 glify** → **pierścienie z konstelacjami** na przodzie pudełka → pudełko się otwiera.
+6. Po rozłożeniu widać **przypalony list** — od razu zajęcie dla następnego talentu (Odtwórca): zagadka + akcja AR, treść do ustalenia.
+7. Labirynt i podniesienie wieży — do ustalenia (pomysły w „Otwarte”).
+
+Skutki do rozwiązania: dawna nagroda za sejf (segment wieży: fragment 1 + 3 płytki + wyblakłe zdjęcie) nie może być na starcie, bo pudełko jest zamknięte; przypalona kartka z 2 glifami wypada (zastępuje ją tabelka); kod sejfu nadal może służyć tabliczkom na wieży (6 różnych cyfr).
 
 ## Kolejność gry (wersja 2, 17 kroków)
 | Akt | # | Zagadka | Kto | Co daje |
@@ -246,6 +254,8 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Pod wieżą**: jaka zagadka.
 - **Śrubokręt-statuetka**: na razie leży **w schowku** (tymczasowo; w skrytce nie). Leży tam od rozłożenia, więc górę wieży da się zdjąć wcześniej — kryptex i tak czeka na kod z dziennika (krok 10). Kształt statuetki (propozycja: mały płomyk), końcówka jak skręcony torx; dobrać 2 śruby/wkładki góry wieży.
 - **Cylinder przed wieżą**: gwint, wysokość (Sowa + 2 płytki w środku), mocowanie do planszy.
+  - Pomysł autora (2026-11-30): cylinder jako **labirynt cylindryczny** (tuleja z bolcem na walcu z labiryntem, jak wydruk testowy), a przypalony list podpowiada, jak kręcić. Ryzyko: gracze zaczną kręcić od razu i pomieszają kroki. **Moja propozycja:** cylinder stoi tam, gdzie **przykrywa go leżąca wieża** — dostępny dopiero po podniesieniu wieży; labirynt **ślepy** (ukryty pod tuleją), więc bez listu (AR) praktycznie nie do przejścia.
+- **Labirynt i podniesienie wieży** (pomysł autora 2026-11-30): na stole od początku **inny totem z metalową podstawą**; **kulka w labiryncie jest magnesem**, totem wyciąga ją z labiryntu. Kulkę wrzuca się **pionowo do otworu w boku leżącej wieży** — wpadając zwalnia blokadę i wieżę można podnieść. Do ustalenia: jaki totem (może statuetka-śrubokręt?), mechanizm blokady (dźwignia z miseczką na kulkę albo czujnik Halla + serwo), jak kulka wraca przy resecie.
 - **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2 + strona dziennika), pierścień planet na skośnej ściance i miejsce statuetki-śrubokrętu.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).

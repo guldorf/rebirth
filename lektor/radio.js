@@ -1,4 +1,4 @@
-// REBIRTH — „transmisja z przyszłości”: lektor/surowe/<krok>.wav -> docs/audio/<krok>.wav
+// REBIRTH — „transmisja z przyszłości”: lektor/surowe/<krok>.wav -> docs/audio/<nr>_<krok>.wav (numer = kolejność w grze)
 // Pasmo jak w starym radiu (300–3200 Hz), lekkie przesterowanie, falowanie sygnału, zaniki,
 // szum, trzaski, świsty strojenia; na początku i na końcu szum ze świstem dostrajania.
 // Wynik: 8 kHz, 16 bit, mono (mały plik, telefon odtworzy bez problemu).
@@ -6,6 +6,8 @@
 const fs = require('fs'), path = require('path');
 const IN = path.join(__dirname, 'surowe'), OUT = path.join(__dirname, '../docs/audio');
 fs.mkdirSync(OUT, { recursive: true });
+// numery plików = kolejność odtwarzania w grze (00 = kurierka na start)
+const NR = { logowanie: '01', labirynt: '02', list: '03', most: '04', sejf: '05', zegary: '06', zdjecie: '07', kola: '08', kryptex: '09', przekladnia: '10', tabliczki: '11', totemy: '12', planety: '13' };
 
 function readWav(file) {
   const b = fs.readFileSync(file); let p = 12, fmt = null, data = null;
@@ -85,7 +87,7 @@ function radio(key, seed) {
   const f = band(out.map(s => s * 0.9 / (mx || 1)), rate, 120, 3600);
   const step = Math.round(rate / 8000), y = new Float32Array(Math.floor(f.length / step));
   for (let i = 0; i < y.length; i++) y[i] = f[i * step];
-  writeWav(path.join(OUT, key + '.wav'), Math.round(rate / step), y);
+  writeWav(path.join(OUT, (NR[key] ? NR[key] + '_' : '') + key + '.wav'), Math.round(rate / step), y);
   return (y.length / (rate / step)).toFixed(1);
 }
 
