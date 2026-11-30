@@ -1,0 +1,200 @@
+# REBIRTH — zamek z 3 pierścieniami glifów (krok 1) na przednim sześciokącie. Generuje STL wszystkich części.
+# Glify: cad/glify.json (z glyphs.pdf autora, skrypt glify_z_pdf.py). Pierścienie: 23 / 17 / 12 glifów.
+#
+# Jak działa (bez prądu):
+#  - 3 pierścienie obracają się wokół środka, zatrzaskują się co glif (sprężysty języczek w podłodze + dołki od spodu).
+#  - Od spodu każdy pierścień ma okrągły rowek z JEDNĄ bramką (wycięciem do środka) pod właściwym glifem.
+#  - Pod pierścieniami w kanale leży zasuwka z 3 bolcami (po jednym w rowku każdego pierścienia).
+#    Sprężyna Ø4 dociska ją na zewnątrz, jej koniec siedzi w rowku zawleczki (oś przy górnym narożniku).
+#  - Gdy 3 właściwe glify stoją pod znacznikiem u góry, bramki są nad bolcami: pociągnięcie zawleczki
+#    (skos w rowku) wpycha zasuwkę do środka i zawleczka wychodzi. W innym ustawieniu bolec opiera się o rowek.
+#  - Pierścienie trzymają się nawzajem stożkowymi zakładkami 45°, a całość trzyma nakrętka-środek (2× M3 od tyłu).
+#
+# Układ: z = 0 tył (wnętrze pudełka), z = 12 przód. Sześciokąt o boku 100 mm, wierzchołek u góry (+Y).
+# Uruchomienie:  python cad/zamek.py   → cad/stl/zamek_*.stl + cad/podglad/zamek_*.png
+import json, math, os, struct, sys
+import shapely
+from shapely.geometry import Polygon, MultiPolygon, Point, box
+from shapely.ops import unary_union
+from shapely import affinity
+sys.stdout.reconfigure(encoding='utf-8')
+
+DIR = os.path.dirname(os.path.abspath(__file__))
+# ---------------- parametry ----------------
+SOL = [4, 9, 2]          # numery właściwych glifów (zew., środ., wewn.), liczone od góry zgodnie z zegarem; 0 = pierwszy
+HEX = 100.0              # bok sześciokąta
+B = [80.0, 61.77, 43.23, 25.02]   # granice: kieszeń / zew|środ / środ|wewn / wewn|środek (z pliku glifów)
+POCKET = 80.3            # promień kieszeni na pierścienie
+C = 0.2                  # luz promieniowy na stronę
+DR = 2.5                 # szerokość zakładki stożkowej 45°
+Z0, ZA, ZT = 5.0, 8.0, 12.0          # spód pierścieni, początek stożka, przód
+RG = [71.0, 52.0, 33.0]  # promień rowka (bolce zasuwki)
+RD = [76.0, 56.0, 37.5]  # promień dołków zatrzasku
+TRAVEL = 3.5             # skok zasuwki
+PIN_Y, PIN_R = 88.0, 2.0 # zawleczka Ø4
+GLYPH_DEPTH = 0.8        # głębokość wpustu glifów (drugi kolor)
+GLYPH_GROW = 0.15        # pogrubienie kresek glifu na stronę (min. ok. 0,7 mm)
+NSEG = 360
+
+def circle(r, x=0, y=0, n=NSEG): return Point(x, y).buffer(r, quad_segs=max(8, n // 4))
+def ring(r0, r1): return circle(r1).difference(circle(r0))
+def hexagon(s=HEX): return Polygon([(s * math.cos(math.radians(90 + 60 * k)), s * math.sin(math.radians(90 + 60 * k))) for k in range(6)])
+def polar(r, ang):  # ang: stopnie od godziny 12, zgodnie z zegarem
+    a = math.radians(ang); return (r * math.sin(a), r * math.cos(a))
+def radial_slot(r0, r1, w, ang):
+    s = box(-w / 2, r0, w / 2, r1); return affinity.rotate(s, -ang, origin=(0, 0))
+
+# ---------------- glify ----------------
+G = json.load(open(os.path.join(DIR, 'glify.json'), encoding='utf-8'))
+glyphs = [[g for g in G['glify'] if g['pierscien'] == k] for k in range(3)]
+N = [len(g) for g in glyphs]
+def faza(k):
+    n = N[k]; a = [g['kat'] for g in glyphs[k]]
+    return math.degrees(math.atan2(sum(math.sin(math.radians(x * n)) for x in a), sum(math.cos(math.radians(x * n)) for x in a))) / n
+SLOT = [[(faza(k) + i * 360 / N[k]) % 360 for i in range(N[k])] for k in range(3)]   # kąty pól (posortowane jak glify)
+def glyph_shape(k):
+    band = ring(B[k + 1] + C + 0.6, B[k] - C - 0.6)
+    shp = unary_union([Polygon(p['zew'], p['dziury']) for g in glyphs[k] for p in g['poly']])
+    return shp.buffer(GLYPH_GROW).intersection(band)
+
+# ---------------- siatka: płyty (2D kształt × [z0, z1]) ----------------
+def tri2d(poly):
+    out = []
+    for t in shapely.constrained_delaunay_triangles(poly).geoms:
+        (a, b, c) = list(t.exterior.coords)[:3]
+        if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0: b, c = c, b
+        out.append((a, b, c))
+    return out
+REC = []   # (kształt, z0, z1) ostatnio budowanej części — do sprawdzania kolizji
+def slab(shape, z0, z1):
+    tris = []
+    REC.append((shape, z0, z1))
+    geoms = [g for g in getattr(shape, 'geoms', [shape]) if g.geom_type == 'Polygon']
+    for p in geoms:
+        if p.is_empty or p.area < 1e-6: continue
+        p = shapely.geometry.polygon.orient(p, 1.0)
+        for a, b, c in tri2d(p):
+            tris.append(((a[0], a[1], z1), (b[0], b[1], z1), (c[0], c[1], z1)))
+            tris.append(((a[0], a[1], z0), (c[0], c[1], z0), (b[0], b[1], z0)))
+        for rg in [p.exterior] + list(p.interiors):
+            pts = list(rg.coords)
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                tris.append(((ax, ay, z0), (bx, by, z0), (bx, by, z1)))
+                tris.append(((ax, ay, z0), (bx, by, z1), (ax, ay, z1)))
+    return tris
+def stl(name, tris):
+    path = os.path.join(DIR, 'stl', name)
+    with open(path, 'wb') as f:
+        f.write(b'REBIRTH zamek'.ljust(80, b' ')); f.write(struct.pack('<I', len(tris)))
+        for a, b, c in tris:
+            ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]; vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+            n = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx); l = math.sqrt(sum(x * x for x in n)) or 1
+            f.write(struct.pack('<12fH', n[0] / l, n[1] / l, n[2] / l, *a, *b, *c, 0))
+    return path
+
+# ---------------- profile stożkowych zakładek ----------------
+STEPS = 10
+def cone_r(Bk, z, side):   # side=+1: część zewnętrzna pary (krawędź wewn.), -1: część wewnętrzna pary (krawędź zew., nawis 45°)
+    t = min(max(z - ZA, 0), DR)
+    return Bk - DR + t + side * C
+def zones():
+    dz = DR / STEPS
+    return [(ZA + i * dz, ZA + (i + 1) * dz) for i in range(STEPS)]
+
+def ring_part(k):
+    """Pierścień k (0 zew., 1 środ., 2 wewn.): lista trójkątów korpusu i wpustu glifów."""
+    def rin(z, z1): return cone_r(B[k + 1], z1, +1)          # krawędź wewnętrzna: bierzemy górę stopnia (bezpiecznie)
+    def rout(z, z1): return POCKET - 0.3 if k == 0 else cone_r(B[k], z, -1)   # zewnętrzna: dół stopnia
+    sol = SLOT[k][SOL[k]]
+    groove = ring(RG[k] - 1.7, RG[k] + 1.7)
+    gate = radial_slot(RG[k] - TRAVEL - 1.7 - 0.4, RG[k], 3.4, sol)
+    dimples = unary_union([circle(1.2, *polar(RD[k], a + 180), n=24) for a in SLOT[k]])
+    gl = glyph_shape(k)
+    tris = []
+    def ann(z0, z1): return ring(rin(z0, z1), rout(z0, z1))
+    tris += slab(ann(Z0, 5.8).difference(groove).difference(gate).difference(dimples), Z0, 5.8)
+    tris += slab(ann(5.8, 7.4).difference(groove).difference(gate), 5.8, 7.4)
+    tris += slab(ann(7.4, ZA), 7.4, ZA)
+    for z0, z1 in zones(): tris += slab(ann(z0, z1), z0, z1)
+    tris += slab(ann(ZA + DR, ZT - GLYPH_DEPTH), ZA + DR, ZT - GLYPH_DEPTH)
+    tris += slab(ann(ZT - GLYPH_DEPTH, ZT).difference(gl), ZT - GLYPH_DEPTH, ZT)
+    inlay = slab(gl.buffer(-0.02), ZT - GLYPH_DEPTH, ZT)
+    return tris, inlay
+
+def cap_part():
+    tris = []
+    holes = unary_union([circle(2.0, 10, 0, 32), circle(2.0, -10, 0, 32)])         # wkładki M3 (Ø4) od spodu
+    emb = ring(12, 14).union(circle(3, n=48))
+    def disk(z0, z1): return circle(cone_r(B[3], z0, -1))
+    tris += slab(disk(Z0, ZA).difference(holes), Z0, ZA)
+    for z0, z1 in zones():
+        s = disk(z0, z1)
+        tris += slab(s.difference(holes) if z1 <= Z0 + 5.5 else s, z0, z1)
+    tris += slab(disk(ZA + DR, 0), ZA + DR, ZT - GLYPH_DEPTH)
+    tris += slab(disk(ZT, 0).difference(emb), ZT - GLYPH_DEPTH, ZT)
+    inlay = slab(emb.buffer(-0.02), ZT - GLYPH_DEPTH, ZT)
+    return tris, inlay
+
+SCREWS = [polar(90, a) for a in (60, 120, 180, 240, 300)]      # narożniki (poza górnym, tam zawleczka)
+def finger(k):   # sprężysty języczek zatrzasku pod pierścieniem k (kotwica z lewej, wypustka w (0, -RD))
+    y = -RD[k]; body = box(-18, y - 2.5, 3, y + 2.5); slot = box(-18, y - 3.5, 4, y + 3.5).difference(box(-19, y - 2.5, 3, y + 2.5))
+    return body, slot
+def body_part():
+    hx = hexagon()
+    channel = box(-5.2, 14, 5.2, 92)
+    pin = circle(PIN_R + 0.15, 0, PIN_Y, 48)
+    capholes = unary_union([circle(1.7, 10, 0, 24), circle(1.7, -10, 0, 24)])
+    inserts = unary_union([circle(2.0, x, y, 32) for x, y in SCREWS])
+    fb = unary_union([finger(k)[0] for k in range(3)]); fs = unary_union([finger(k)[1] for k in range(3)])
+    tris = []
+    base = hx.difference(channel).difference(pin).difference(capholes).difference(inserts)
+    tris += slab(base.difference(fb).difference(fs), 2.0, 3.4)                  # pod języczkami pusto (mogą się ugiąć)
+    tris += slab(base.difference(fs), 3.4, 5.0)
+    for k in range(3):                                                         # wypustki zatrzasku
+        tris += slab(circle(1.1, 0, -RD[k], 24), 5.0, 5.35); tris += slab(circle(0.7, 0, -RD[k], 24), 5.35, 5.7)
+    top = hx.difference(circle(POCKET)).difference(pin)
+    marker = Polygon([(0, 80.9), (-2.3, 84.9), (2.3, 84.9)])
+    tris += slab(top.difference(inserts), 5.0, 8.0)
+    tris += slab(top, 8.0, ZT - GLYPH_DEPTH)
+    tris += slab(top.difference(marker), ZT - GLYPH_DEPTH, ZT)
+    inlay = slab(marker.buffer(-0.02), ZT - GLYPH_DEPTH, ZT)
+    return tris, inlay
+
+def back_part():
+    s = hexagon().difference(circle(PIN_R + 0.15, 0, PIN_Y, 48))
+    s = s.difference(unary_union([circle(1.7, x, y, 24) for x, y in SCREWS] + [circle(1.7, 10, 0, 24), circle(1.7, -10, 0, 24)]))
+    return slab(s, 0.0, 2.0)
+
+def slider_part():   # w pozycji zamkniętej (koniec w rowku zawleczki)
+    tip = PIN_Y - 1.4
+    tris = slab(box(-5.0, 28.0, 5.0, tip - 0.5), 2.2, 4.8)
+    tris += slab(box(-5.0, tip - 0.5, 5.0, tip), 2.7, 4.8)                     # skos od spodu na końcu
+    tris += slab(box(-5.0, tip - 0.5, 5.0, tip - 0.25), 2.45, 2.7)
+    for r in RG: tris += slab(circle(1.5, 0, r, 32), 4.8, 6.8)                 # bolce
+    tris += slab(circle(1.4, 0, 25.5, 24).union(box(-1.4, 23, 1.4, 28)), 2.6, 4.4)  # trzpień na sprężynę Ø4
+    return tris
+
+def pin_part():      # zawleczka Ø4: rowek (rdzeń Ø2,8) na wysokości zasuwki, skos od spodu, uchwyt z przodu
+    t = []
+    t += slab(circle(PIN_R, 0, PIN_Y, 48), -26.0, 1.2)
+    for i in range(4):
+        z0 = 1.2 + i * 0.25; t += slab(circle(PIN_R - (i + 1) * 0.15, 0, PIN_Y, 48), z0, z0 + 0.25)
+    t += slab(circle(1.4, 0, PIN_Y, 48), 2.2, 4.8)
+    t += slab(circle(PIN_R, 0, PIN_Y, 48), 4.8, ZT)
+    t += slab(box(-7, PIN_Y - 2.5, 7, PIN_Y + 2.5), ZT, ZT + 4)
+    return t
+
+if __name__ == '__main__':
+    os.makedirs(os.path.join(DIR, 'stl'), exist_ok=True)
+    parts = {}
+    for k, name in enumerate(['zew', 'srod', 'wewn']):
+        body, inl = ring_part(k)
+        parts[f'zamek_pierscien_{name}.stl'] = body; parts[f'zamek_pierscien_{name}_glify.stl'] = inl
+    cb, ci = cap_part(); parts['zamek_srodek.stl'] = cb; parts['zamek_srodek_wpust.stl'] = ci
+    bb, bi = body_part(); parts['zamek_korpus.stl'] = bb; parts['zamek_korpus_znacznik.stl'] = bi
+    parts['zamek_pokrywa_tylna.stl'] = back_part()
+    parts['zamek_zasuwka.stl'] = slider_part()
+    parts['zamek_zawleczka.stl'] = pin_part()
+    for n, t in parts.items(): stl(n, t); print(f'{n}: {len(t)} trójkątów')
+    print('Pierścienie:', N, 'glifów; rozwiązanie (numery od góry):', SOL,
+          '; kąty bramek:', [round(SLOT[k][SOL[k]], 1) for k in range(3)])

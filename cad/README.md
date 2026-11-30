@@ -49,6 +49,32 @@ openscad -o podglad/kola_uklad.png -D NR=0 kola.scad
 - `krzywe/kola_uklad.svg/.dxf` — wszystkie 6 kół na ściance 300 × 173,2 mm, obrócone tak, żeby zęby siedziały we wrębach (sprawdzone: bez kolizji, luz ok. 0,12 mm).
 - Piasta, ożebrowanie i gniazdo magnesu — do domodelowania. Zmiana otworu: `BORE`, `FLAT` na górze skryptu, potem `python cad/kola_krzywe.py`.
 
+## Zamek z glifami (krok 1) — `zamek.py`
+Przedni sześciokąt (bok 100 mm, wierzchołek u góry) z 3 obrotowymi pierścieniami glifów z pliku autora
+(`glyphs.pdf` → `glify_z_pdf.py` → `glify.json`): **23 / 17 / 12 glifów**. Bez prądu.
+
+- **Działanie**: od spodu każdy pierścień ma rowek z jedną bramką pod właściwym glifem. Pod pierścieniami w kanale
+  leży zasuwka z 3 bolcami; sprężyna Ø4 dociska ją do rowka w zawleczce (Ø4, przy górnym narożniku). Gdy 3 właściwe
+  glify stoją pod czerwonym znacznikiem, pociągnięcie zawleczki (skos w rowku) wpycha zasuwkę do środka i zawleczka wychodzi.
+  Każdy inny glif blokuje (sprawdza `zamek_test.py`: brak kolizji części + blokada dla wszystkich błędnych glifów).
+- **Zatrzask co glif**: 3 sprężyste języczki z wypustką w podłodze korpusu, dołki od spodu pierścieni.
+- Pierścienie trzymają się nawzajem stożkowymi zakładkami 45°, całość trzyma środek (2× M3 od tyłu).
+- **Rozwiązanie**: `SOL = [4, 9, 2]` na górze `zamek.py` (numery glifów od góry, zgodnie z zegarem, od 0).
+  Zmiana rozwiązania = przedrukować 3 pierścienie (bramki).
+
+| Plik STL | Ile | Druk |
+|---|---|---|
+| `zamek_korpus.stl` (+ `zamek_korpus_znacznik.stl` — czerwony trójkąt) | 1 | tyłem do stołu; **podpory tylko pod 3 języczkami** (dostępne od tyłu) |
+| `zamek_pierscien_zew/srod/wewn.stl` + `…_glify.stl` | po 1 | przodem do góry; glify drugim kolorem (wczytać oba pliki naraz → „jeden obiekt z wieloma częściami”) |
+| `zamek_srodek.stl` + `zamek_srodek_wpust.stl` | 1 | przodem do góry, wpust złotym |
+| `zamek_zasuwka.stl` | 1 | na płasko, bolcami do góry |
+| `zamek_pokrywa_tylna.stl` | 1 | na płasko |
+| `zamek_zawleczka.stl` | 1 | pionowo, z podporą pod uchwytem (albo pręt mosiężny Ø4 z wytoczonym rowkiem) |
+
+Drobne: 7× wkładka M3 (5 w narożnikach korpusu od tyłu, 2 w środku), 5× M3×6 + 2× M3×10, sprężyna Ø4 × ok. 14 mm.
+Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `zamek_mechanizm.png`, `zamek_pierscien_spod.png`
+(`python cad/zamek_podglad.py`). Do dopracowania: połączenie sześciokąta z zawiasami pudełka i miejsce zawleczki w szwie.
+
 ## Totemy (krok 12) — modeluje autor, tu tylko wymiary stopy
 - **Stopa: Ø 44 mm** (okrągła), wysokość 7 mm, spód płaski. Totem może być węższy, ale stopa zostaje Ø 44, żeby stabilnie stał i trafiał w pole.
 - **Gniazdo na magnes od spodu, dokładnie na środku: Ø 10,3 mm, głębokość 3,2 mm** (magnes 10×3 mm, wklejony na równo ze spodem).
