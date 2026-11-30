@@ -62,7 +62,7 @@ Jak zagadki niosą fabułę:
 | | 7 | Sejf czasu | Logik budzi się | kod 6 cyfr; segment: fragment 1 + 3 płytki + wyblakłe zdjęcie |
 | | 8 | Zegary, które kłamią → zegar wieży | wszyscy | szufladka: 3 płytki |
 | III Serce maszyny | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
-| | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 + strona z dziennika + **śrubokręt-statuetka** (propozycja) |
+| | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 + strona z dziennika |
 | | 11 | Kryptex: **śrubokrętem-statuetką odkręcić 2 śruby i zdjąć górę wieży** → pudełko Atlas luzem + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | pudełko Atlas; korba |
 | | 12 | Przekładnia → korba: schemat przekładni wieży u Fizyka | Fizyk | maszyna nakręcona |
 | | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
@@ -114,7 +114,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
 - **Zegar na wieży** (szeroki bok): prawdziwe wskazówki z czujnikami; w kroku 7 prawdziwą godzinę ustawia się na zegarze wieży (telefony dają zegary i podpowiedzi).
 - **Korba nakręcająca maszynę**: przekładnia w wieży (krok 12, Fizyk dostaje jej schemat na telefon) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
-- **Kryptex** (krok 11): **cylindryczna** część na szczycie stałej części wieży, schowana pod zdejmowaną górą (2 śruby), **5 obrotowych pierścieni z liczbami 1–20**. Górę odkręca się **śrubokrętem-statuetką** (propozycja: ze skrytki w schowku, krok 10, razem ze stroną dziennika). Obok kryptexu luzem leży pudełko Atlas. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
+- **Kryptex** (krok 11): **cylindryczna** część na szczycie stałej części wieży, schowana pod zdejmowaną górą (2 śruby), **5 obrotowych pierścieni z liczbami 1–20**. Górę odkręca się **śrubokrętem-statuetką**, który na razie leży **w schowku** (nie w skrytce; decyzja tymczasowa 2026-11-30). Obok kryptexu luzem leży pudełko Atlas. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
 
   > Kiedy pierwszy raz uruchomiłem maszynę, wszystkie zegary na tej starej **wierzy** zatrzymały się naraz. *(wieży → 11)*
   > Wskazówki drżały, a z mosiężnego cylindra dobiegał głos, który **karze** mi czekać na was. *(każe → 10)*
@@ -244,8 +244,9 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
 - **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
-- **Śrubokręt-statuetka**: gdzie leży (propozycja: skrytka schowka, krok 10 — musi być dostępny dopiero po kroku 10), kształt statuetki (propozycja: mały płomyk), końcówka jak skręcony torx; dobrać 2 śruby/wkładki góry wieży.
+- **Śrubokręt-statuetka**: na razie leży **w schowku** (tymczasowo; w skrytce nie). Leży tam od rozłożenia, więc górę wieży da się zdjąć wcześniej — kryptex i tak czeka na kod z dziennika (krok 10). Kształt statuetki (propozycja: mały płomyk), końcówka jak skręcony torx; dobrać 2 śruby/wkładki góry wieży.
 - **Cylinder przed wieżą**: gwint, wysokość (Sowa + 2 płytki w środku), mocowanie do planszy.
+- **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2 + strona dziennika), pierścień planet na skośnej ściance i miejsce statuetki-śrubokrętu.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.
