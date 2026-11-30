@@ -241,7 +241,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
 - **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
-- **Klucz-śrubokręt**: propozycja — w skrytce w schowku (krok 10, razem ze stroną dziennika); kształt łba śrub i klucza.
+- **Klucz-śrubokręt** (miejsce zatwierdzone: skrytka w schowku, krok 10): kształt łba śrub i klucza.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.
