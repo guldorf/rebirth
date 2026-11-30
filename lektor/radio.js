@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const IN = path.join(__dirname, 'surowe'), OUT = path.join(__dirname, '../docs/audio');
 fs.mkdirSync(OUT, { recursive: true });
 // numery plików = kolejność odtwarzania w grze (00 = kurierka na start)
-const NR = { logowanie: '01', labirynt: '02', list: '03', most: '04', sejf: '05', zegary: '06', zdjecie: '07', kola: '08', kryptex: '09', przekladnia: '10', tabliczki: '11', totemy: '12', planety: '13' };
+const NR = { logowanie: '01', sejf: '02', list: '03', labirynt: '04', kryptex: '05', most: '06', zegary: '07', zdjecie: '08', kola: '09', przekladnia: '10', tabliczki: '11', totemy: '12', planety: '13' };
 
 function readWav(file) {
   const b = fs.readFileSync(file); let p = 12, fmt = null, data = null;

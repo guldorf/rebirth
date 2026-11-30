@@ -72,7 +72,7 @@ const SC = {
 };
 // słowa kluczowe: otwarta sprawa z ZAGADKI.md → krok
 const TAGS = {
-  start: ['kurier'], logowanie: ['sieć maszyny', 'wi-fi', 'login'], pierscienie: ['glif'], rozlozenie: ['cylinder'], labirynt: ['pod wieżą'],
+  start: ['kurier'], logowanie: ['sieć maszyny', 'wi-fi', 'login'], pierscienie: ['glif'], labirynt: ['pod wieżą', 'cylinder', 'cegiełk', 'zawleczk'],
   list: ['spalony list', 'listu'], kola: ['pierwiastk'], kryptex: ['śrubokręt'], przekladnia: ['przekładni'],
   zdjecie: ['zdjęcie'], tabliczki: ['tabliczk'], totemy: ['totem'], planety: ['niebie', 'niebo', 'atlas'],
   fragmenty: ['matematyczn'], final: ['finał'],
@@ -108,7 +108,7 @@ function render(doc) {
       + (who ? '<span class="pill who">' + md(who) + '</span>' : '') + (gives ? '<span class="pill gives">→ ' + md(gives) + '</span>' : '')
       + (td.length ? '<ul class="todos">' + td.map(t => '<li>' + md(t) + '</li>').join('') + '</ul>' : '') + '</div>';
   };
-  let h = '<div class="act">START</div>' + card('start', 0, 'Kurierka z Chronos Ekspres', 'Nagranie przez WhatsApp, paczka pod drzwiami: przypalona kartka z glifami i spalony list z loginem. Numer 205 920 360 = hasło Wi-Fi.', 'mistrz gry', 'paczka');
+  let h = '<div class="act">START</div>' + card('start', 0, 'Kurierka z Chronos Ekspres', 'Nagranie przez WhatsApp, paczka pod drzwiami: papier z tabelką glifów i wizytówka Chronos Ekspres (QR do gry). Numer 205 920 360 = hasło Wi-Fi (hotspot mistrza gry).', 'mistrz gry', 'paczka');
   let act = -1;
   STEPS.forEach((s, i) => {
     if (s.act !== act) { act = s.act; h += '<div class="act">AKT ' + ['I', 'II', 'III', 'IV'][act] + ' — ' + ACTS[act].toUpperCase() + '</div>'; }

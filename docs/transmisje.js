@@ -21,49 +21,49 @@ const TRANSMISJE = {
     'Dla mnie każdy dzień zaczyna się od nowa. Ten sam poranek, te same wiadomości.',
     'Nie mogę wam wszystkiego powiedzieć. Musicie sami zrozumieć, co się stało. I dlaczego.',
     'Najpierw otwórzcie paczkę. Ogień oszczędził tylko część kodu, resztę musicie sprawdzić sami.' ] },
-  labirynt: { video: null, audio: 'audio/02_labirynt.wav', lines: [
-    'Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
-    'Wróćcie do listu, który przyszedł z paczką.',
-    'Ogień oszczędził tylko część słów, ale jedno z was zobaczy więcej niż reszta.' ] },
+  sejf: { video: null, img: 'img/trans/zegary.svg', audio: 'audio/02_sejf.wav', lines: [
+    'Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.',
+    'Zapiszcie te cyfry. Wrócą do was.',
+    'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
+    'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
   list: { video: null, img: 'img/trans/most.svg', audio: 'audio/03_list.wav', lines: [
     'Pisałem ten list dziesiątki razy. Ogień zawsze zabiera tę samą część.',
     'Przeszłość nie oddaje wszystkiego od razu. Ale jedno z was potrafi ją przeczytać.',
     'Wiedziałem, że tak będzie.',
     'Zanim pójdziecie dalej, musicie przejść na drugą stronę.',
     'Czworo podróżników, jedna latarnia i portal, który nie będzie czekał.' ] },
-  most: { video: null, audio: 'audio/04_most.wav', lines: [
+  labirynt: { video: null, audio: 'audio/04_labirynt.wav', lines: [
+    'Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
+    'Wróćcie do listu, który przyszedł z paczką.',
+    'Ogień oszczędził tylko część słów, ale jedno z was zobaczy więcej niż reszta.' ] },
+  kryptex: { video: null, audio: 'audio/05_kryptex.wav', lines: [
+    'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
+    'Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.',
+    'Korba, którą znaleźliście, nakręci maszynę.',
+    'Ale tylko tyle razy, ile wyliczy przekładnia — ani obrotu więcej, ani mniej. Ktoś z was zna prawa fizyki.' ] },
+  most: { video: null, audio: 'audio/06_most.wav', lines: [
     'Most między czasami nie jest drogą. To struna.',
     'Można ją nastroić — albo zerwać.',
     'Właśnie postawiliście na niej pierwszy krok.',
     'Teraz sejf. Tarcze macie wy, ale mechanizm widzi tylko jedno z was.',
     'Słuchajcie go uważnie — on wie, co robi.' ] },
-  sejf: { video: null, img: 'img/trans/zegary.svg', audio: 'audio/05_sejf.wav', lines: [
-    'Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.',
-    'Zapiszcie te cyfry. Wrócą do was.',
-    'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
-    'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
-  zegary: { video: null, audio: 'audio/06_zegary.wav', lines: [
+  zegary: { video: null, audio: 'audio/07_zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
     'A potem wszystko od nowa.',
     'W segmencie, który otworzyliście, leży zdjęcie.',
     'Czas wyssał z niego kolory, ale nie pamięć.' ] },
-  zdjecie: { video: null, audio: 'audio/07_zdjecie.wav', lines: [
+  zdjecie: { video: null, audio: 'audio/08_zdjecie.wav', lines: [
     'Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
     'Wiecie już, gdzie ukryłem płomień. Przyda się, gdy wieża pokaże dzień.',
     'Serce maszyny jest martwe. Ożywią je pierwiastki, które zbieracie — ktoś z was rozumie materię.' ] },
-  kola: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/08_kola.wav', lines: [
+  kola: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/09_kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
     'Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.',
     'W skrytce zostawiłem strony z mojego dziennika i klucz. Wieża ma jeszcze jedną tajemnicę pod śrubami.',
     'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
-  kryptex: { video: null, audio: 'audio/09_kryptex.wav', lines: [
-    'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
-    'Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.',
-    'Korba, którą znaleźliście, nakręci maszynę.',
-    'Ale tylko tyle razy, ile wyliczy przekładnia — ani obrotu więcej, ani mniej. Ktoś z was zna prawa fizyki.' ] },
   przekladnia: { video: null, audio: 'audio/10_przekladnia.wav', lines: [
     'Maszyna nakręcona. Teraz trzeba ją dostroić: czas, dzień i noc, niebo.',
     'Jeden fałszywy ton i paczka znów zbłądzi.',

@@ -44,7 +44,7 @@ Jak zagadki niosą fabułę:
 - **Zdejmowana góra wieży (decyzja 2026-11-30, zamiast pasa 5 paneli)**: górna obudowa wieży to pięciokątna bryła wysoka ok. **10 cm**, przykręcona **2 śrubami**. Po ich odkręceniu bryłę się zdejmuje i odsłania **kryptex** (okrągła, cylindryczna część z pierścieniami), a obok niego luzem leży **pudełko Atlas**. Gracze odkładają Atlas i biorą się za kryptex. W zdejmowanej bryle nie ma elektroniki: pasek LED, tabliczki, zegar i korba są na dolnej, stałej części. Śruby z nietypowym łbem, więc zwykły śrubokręt nie pasuje — potrzebny **śrubokręt na końcu pręta-zawleczki** (wyciągniętego cegiełką przy podnoszeniu wieży). **Kształt (decyzja autora): płomień** — końcówka jak **skręcony torx** (gwiazda) **zwężający się ku górze**, a łby śrub mają pasujące, skręcone gniazdo.
 
 ## Kolejność początku (wersja 3, decyzje 2026-11-30 wieczór)
-> Tabela „Kolejność gry” niżej jest jeszcze w wersji 2 — do przebudowania po tych zmianach (krok po kroku).
+> Tabela „Kolejność gry” niżej jest już w wersji 3 (16 kroków).
 
 1. **Kurierka** dzwoni (nagranie przez WhatsApp; autor nagra je **naturalnym głosem**, tekst `lektor/kurier.txt`, numer pada **tylko raz**) → paczka pod drzwiami. W paczce:
    - **papier do pakowania z tabelką glifów** — każdy glif ma przypisaną **liczbę dwucyfrową** (numery nie po kolei, dobrane tak, żeby 6 cyfr rozwiązania było różnych);
@@ -54,32 +54,32 @@ Jak zagadki niosą fabułę:
 4. **Sejf czasu** (na telefonach, Logik budzi się) — pierwsza zagadka. Daje **6 cyfr = 3 liczby dwucyfrowe** (po jednej na pierścień).
 5. Liczby odszukane w tabelce na papierze → **3 glify** → **pierścienie z konstelacjami** na przodzie pudełka → pudełko się otwiera.
 6. Po rozłożeniu widać **przypalony list** — od razu zajęcie dla następnego talentu (Odtwórca): zagadka + akcja AR, treść do ustalenia.
-7. Labirynt i podniesienie wieży — do ustalenia (pomysły w „Otwarte”).
+7. **Labirynt i cegiełka** → wieża staje, pod nią strona z dziennika, na końcu pręta-zawleczki śrubokręt → od razu **kryptex** (decyzja 2026-11-30).
 
-Skutki do rozwiązania: dawna nagroda za sejf (segment wieży: fragment 1 + 3 płytki + wyblakłe zdjęcie) nie może być na starcie, bo pudełko jest zamknięte; przypalona kartka z 2 glifami wypada (zastępuje ją tabelka); kod sejfu nadal może służyć tabliczkom na wieży (6 różnych cyfr).
+Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki + wyblakłe zdjęcie) leży teraz **w kryptexie**; przypalona kartka z 2 glifami wypada (zastępuje ją tabelka); kod sejfu nadal służy tabliczkom na wieży (6 różnych cyfr); strona z dziennika leży **pod wieżą** (nie w skrytce schowka).
 
-## Kolejność gry (wersja 2, 17 kroków)
+## Kolejność gry (wersja 3, 16 kroków, decyzja 2026-11-30 wieczór)
 | Akt | # | Zagadka | Kto | Co daje |
 |---|---|---|---|---|
-| I Przebudzenie | 1 | **Logowanie** (login na spalonym liście, hasło od kurierki, układanka na telefonie) | wszyscy | maszyna zna graczy, transmisje |
-| | 2 | Pierścienie z glifami (2 glify z przypalonej kartki, trzeci wypróbować) | wszyscy | otwarcie pudełka |
-| | 3 | Rozłożenie blatu i schowka; przed leżącą wieżą **cylinder z gwintem** przykręcony do planszy — odkręcić | wszyscy | pod cylindrem **Sowa** + 2 płytki pierwiastków; wieża jeszcze zablokowana |
-| | 4 | **Labirynt i klucz**: Sową wyprowadzić kulkę; Sowa + kulka = klucz | wszyscy | wieża staje i świeci; **pod wieżą zagadka** (do ustalenia) |
-| II Echo przeszłości | 5 | Spalony list (AR) | Odtwórca budzi się | treść listu (do ustalenia) |
-| | 6 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 płytki |
-| | 7 | Sejf czasu | Logik budzi się | kod 6 cyfr; segment: fragment 1 + 3 płytki + wyblakłe zdjęcie |
+| I Przebudzenie | 1 | **Logowanie**: sieć Chronos_Ekspres (hasło = numer od kurierki), QR z wizytówki, układanka na telefonie | wszyscy | maszyna zna graczy, transmisje |
+| | 2 | **Sejf czasu** (na telefonach) | Logik budzi się | kod 6 cyfr = 3 liczby dwucyfrowe |
+| | 3 | **Pierścienie z konstelacjami**: liczby z sejfu → glify z tabelki na papierze do pakowania | wszyscy | pudełko się otwiera i rozkłada |
+| | 4 | **Przypalony list** (AR), widoczny po rozłożeniu; zaszyfrowane, którą cegiełkę wyciągnąć | Odtwórca budzi się | która cegiełka |
+| | 5 | **Labirynt i cegiełka**: totem z metalową podstawą wyprowadza kulkę-magnes; kulka wyciąga cegiełkę z prętem-zawleczką | wszyscy | wieża staje i świeci; **pod wieżą strona z dziennika**; na końcu pręta **śrubokręt** |
+| | 6 | **Kryptex**: śrubokrętem odkręcić 2 śruby, zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | fragment 1 + 3 płytki + wyblakłe zdjęcie + korba; pudełko Atlas |
+| II Echo przeszłości | 7 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 płytki |
 | | 8 | Zegary, które kłamią → zegar wieży | wszyscy | szufladka: 3 płytki |
-| III Serce maszyny | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
-| | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 + strona z dziennika |
-| | 11 | Kryptex: **śrubokrętem z pręta-zawleczki odkręcić 2 śruby i zdjąć górę wieży** → pudełko Atlas luzem + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | pudełko Atlas; korba |
-| | 12 | Przekładnia → korba: schemat przekładni wieży u Fizyka | Fizyk | maszyna nakręcona |
-| | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
-| IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
-| | 15 | Pierścień 5 planet na **skośnej ściance schowka** (Atlas nieba 2036: skan **pudełka Atlas** z wieży, tylko Astronom) | Astronom | fragment 4 |
-| | 16 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | rdzeń się otwiera |
-| | 17 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
+| | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
+| III Serce maszyny | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 |
+| | 11 | Przekładnia → korba: schemat przekładni wieży u Fizyka | Fizyk | maszyna nakręcona |
+| | 12 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
+| IV Niebo i światło | 13 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
+| | 14 | Pierścień 5 planet na **skośnej ściance schowka** (Atlas nieba 2036: skan **pudełka Atlas**, tylko Astronom) | Astronom | fragment 4 |
+| | 15 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | rdzeń się otwiera |
+| | 16 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
 
-Płytki pierwiastków (10) wszystkie trafiają do graczy przed krokiem 10: 2 + 2 + 3 + 3.
+Płytki pierwiastków (10) trafiają do graczy przed krokiem 10: 3 (kryptex) + 2 (most) + 3 (zegary) + 2 (cylinder z Sową — miejsce i moment do ustalenia).
+Transmisje po krokach mają jeszcze zapowiedzi z wersji 2 — do przepisania pod nową kolejność.
 
 ## Elektronika
 - **Główne ESP32-S3 + 2× 18650 z ładowarką na dole wieży** (stabilność, krótkie kable do LED, zegara, kryptexu, tabliczek, serw); USB-C do ładowania z tyłu wieży.
@@ -115,14 +115,14 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Schowek — pierwiastki (wersja 2, zamiast kół zębatych)
 - Na ściance schowka **7 ponumerowanych slotów** (1–7) na płytki i **10 zacisków** z liczbami atomowymi (44, 52, 59, 62, 64, 66, 69, 70, 72, 83); przy schowku 7 kabelków.
 - Fizyk skanuje **związek chemiczny** (albo słucha nagrania) → wie, który pierwiastek stoi w którym slocie; liczby atomowe pokazuje jego telefon nad płytką.
-- Gracze kładą płytki i łączą kabelkiem **slot k ↔ liczba atomowa pierwiastka k**. Każde wpięcie = gong. Wszystkie 7 dobrze → serce maszyny bije (światło, buczenie reaktora) i otwiera się skrytka: fragment 2 + strona z dziennika.
+- Gracze kładą płytki i łączą kabelkiem **slot k ↔ liczba atomowa pierwiastka k**. Każde wpięcie = gong. Wszystkie 7 dobrze → serce maszyny bije (światło, buczenie reaktora) i otwiera się skrytka: fragment 2.
 - 3 płytki to zmyłki (Samar, Gadolin, Tul) — zostają poza obwodem.
 - Koła zębate (`cad/kola*.scad`, `cad/krzywe/`, `cad/stl/kolo_*`) wycofane z gry — pliki zostają w repo na wszelki wypadek.
 
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
 - **Zegar na wieży** (szeroki bok): prawdziwe wskazówki z czujnikami; w kroku 7 prawdziwą godzinę ustawia się na zegarze wieży (telefony dają zegary i podpowiedzi).
 - **Korba nakręcająca maszynę**: przekładnia w wieży (krok 12, Fizyk dostaje jej schemat na telefon) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
-- **Kryptex** (krok 11): **cylindryczna** część na szczycie stałej części wieży, schowana pod zdejmowaną górą (2 śruby), **5 obrotowych pierścieni z liczbami 1–20**. Górę odkręca się **śrubokrętem na końcu pręta-zawleczki** — gracze mają go od podniesienia wieży (decyzja 2026-11-30). Obok kryptexu luzem leży pudełko Atlas. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
+- **Kryptex** (krok 6, zaraz po podniesieniu wieży — wersja 3): **cylindryczna** część na szczycie stałej części wieży, schowana pod zdejmowaną górą (2 śruby), **5 obrotowych pierścieni z liczbami 1–20**. Górę odkręca się **śrubokrętem na końcu pręta-zawleczki** — gracze mają go od podniesienia wieży (decyzja 2026-11-30). Obok kryptexu luzem leży pudełko Atlas. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku **fragment 1 + 3 płytki + wyblakłe zdjęcie + korba** (wersja 3). Strona z dziennika leży **pod wieżą** (widać ją po podniesieniu wieży, krok 5).
 
   > Kiedy pierwszy raz uruchomiłem maszynę, wszystkie zegary na tej starej **wierzy** zatrzymały się naraz. *(wieży → 11)*
   > Wskazówki drżały, a z mosiężnego cylindra dobiegał głos, który **karze** mi czekać na was. *(każe → 10)*
@@ -133,7 +133,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 
 ## Pierścień 5 planet (Astronom)
 - **Miejsce (decyzja 2026-11-30): skośna ścianka schowka** (zwolniona po kołach zębatych), zamiast szczytu wieży. 5 obrotowych pierścieni: Merkury, Wenus, Mars, Jowisz, Saturn; na obrzeżu 12 znaków zodiaku.
-- **Pudełko Atlas (decyzja 2026-11-30)**: leży luzem pod zdejmowaną górą wieży (krok 11). Wzorki na pudełku są **znacznikiem AR**: gdy **Astronom** najedzie na nie telefonem, AR pokazuje obsługę **Atlasu nieba**, w którym znajduje układ planet. U innych skan pokazuje zaszyfrowane niebo. (Wcześniej znacznikiem miała być grafika na skośnej ściance.)
+- **Pudełko Atlas (decyzja 2026-11-30)**: leży luzem pod zdejmowaną górą wieży (krok 6). Wzorki na pudełku są **znacznikiem AR**: gdy **Astronom** najedzie na nie telefonem, AR pokazuje obsługę **Atlasu nieba**, w którym znajduje układ planet. U innych skan pokazuje zaszyfrowane niebo. (Wcześniej znacznikiem miała być grafika na skośnej ściance.)
 - **Atlas nieba 2036** (`docs/atlas.html`, decyzja 2026-11-30): aplikacja tylko dla Astronoma, otwierana skanem pudełka Atlas. Katalog nieba (5 planet, 12 znaków zodiaku) i atlas: dowolny dzień 2036 → w jakim znaku stoi każda planeta (widok z Ziemi, długość ekliptyczna). Gracze muszą znać **datę** z innej wskazówki (do ustalenia: „noc, gdy pierwsza próbka zadziałała”), znaleźć ją w atlasie i ustawić pierścienie. Gdy planety stoją dobrze, wycięcia pod pierścieniami są w jednej linii i blokada puszcza → fragment 4.
 
 ## Zagadki logiczne (wspólne)
@@ -252,14 +252,15 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
 - **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
-- **Pręt-zawleczka ze śrubokrętem**: długość i trasa przez blokadę wieży (pręt prosty), mocowanie cegiełki na drugim końcu, końcówka jak skręcony torx (płomień); dobrać 2 śruby/wkładki góry wieży. Gracze mają go od podniesienia wieży, więc górę da się zdjąć wcześniej — kryptex i tak czeka na kod z dziennika (krok 10).
+- **Pręt-zawleczka ze śrubokrętem**: długość i trasa przez blokadę wieży (pręt prosty), mocowanie cegiełki na drugim końcu, końcówka jak skręcony torx (płomień); dobrać 2 śruby/wkładki góry wieży. Gracze mają go od podniesienia wieży, więc górę da się zdjąć wcześniej — kryptex to i tak następny krok (strona z dziennika leży pod wieżą).
+- **Tabelka glifów a kod sejfu**: pierścienie mają rozwiązanie na stałe w wydruku (`SOL` w `cad/zamek.py`), więc **kod sejfu musi być stały** i równy numerom 3 właściwych glifów z tabelki (ustawiony w panelu przed grą, nie losowany). Do zrobienia: tabelka (glif → liczba dwucyfrowa) z 6 różnymi cyframi w rozwiązaniu.
 - **Cylinder przed wieżą**: gwint, wysokość (Sowa + 2 płytki w środku), mocowanie do planszy.
   - Pomysł autora (2026-11-30): cylinder jako **labirynt cylindryczny** (tuleja z bolcem na walcu z labiryntem, jak wydruk testowy), a przypalony list podpowiada, jak kręcić. Ryzyko: gracze zaczną kręcić od razu i pomieszają kroki. **Moja propozycja:** cylinder stoi tam, gdzie **przykrywa go leżąca wieża** — dostępny dopiero po podniesieniu wieży; labirynt **ślepy** (ukryty pod tuleją), więc bez listu (AR) praktycznie nie do przejścia.
 - **Labirynt i podniesienie wieży** (pomysł autora 2026-11-30): na stole od początku **inny totem z metalową podstawą**; **kulka w labiryncie jest magnesem** (neodymowa), totem wyciąga ją z labiryntu.
   - **Cegiełka-zawleczka (autor, 2026-11-30, zastępuje wrzucanie kulki do wieży)**: na boku wieży **luźna, metalowa cegiełka**, schowana w gnieździe trochę głębiej — palcami nie da się jej chwycić. **Kulka-magnes ją łapie** i gracze wyciągają cegiełkę razem z przyczepionym **długim prętem**. Pręt działa jak **zawleczka**: przechodzi przez blokadę wieży, a po wyciągnięciu wieżę można podnieść. **Którą cegiełkę wyciągnąć — zaszyfrowane w przypalonym liście** (Odtwórca).
   - **Pręt (decyzja 2026-11-30): zakończony śrubokrętem** do 2 śrub góry wieży — jeden przedmiot mniej, śrubokręt pojawia się dokładnie, gdy wieża staje. Pręt musi być prosty. (Odrzucony wariant: pręt z filamentu.)
   - Uwagi techniczne (moje): cegiełka na równo albo 1–2 mm poniżej powierzchni, ciasno w gnieździe, bez miejsca na paznokieć; najlepiej ukryta we wzorze cegieł na boku wieży. Kulka Ø 10–12 mm N42 trzyma stal z siłą rzędu 1–2 kg, więc pręt musi chodzić w otworach lekko (luz ok. +0,3 mm), bez sprężyny. Cegiełka: stalowa kostka albo wydruk z wklejoną stalową blaszką na czole. Reset: wsunąć pręt z powrotem przy położonej wieży.
-- **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2 + strona dziennika), pierścień planet na skośnej ściance.
+- **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2), pierścień planet na skośnej ściance.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.
