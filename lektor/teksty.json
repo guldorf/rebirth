@@ -78,10 +78,10 @@
   "lines": [
    "Serce maszyny bije. Słyszycie?",
    "Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.",
-   "W skrytce zostawiłem strony z mojego dziennika.",
+   "W skrytce zostawiłem strony z mojego dziennika i klucz. Wieża ma jeszcze jedną tajemnicę pod śrubami.",
    "Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+13%' pitch='+6%'>Serce maszyny bije. Słyszycie?</prosody><break time='448ms'/><prosody rate='+22%' pitch='+6%'>Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie ze<break time='110ms'/>ze<break time='90ms'/>zegary stanęły naraz.</prosody><break time='448ms'/><prosody rate='+15%' pitch='+6%'>W skrytce zostawiłem strony z mojego dziennika.</prosody><break time='448ms'/><prosody rate='+13%' pitch='+3%'>Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+13%' pitch='+6%'>Serce maszyny bije. Słyszycie?</prosody><break time='448ms'/><prosody rate='+22%' pitch='+6%'>Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie ze<break time='110ms'/>ze<break time='90ms'/>zegary stanęły naraz.</prosody><break time='448ms'/><prosody rate='+15%' pitch='+6%'>W skrytce zostawiłem strony z mojego dziennika i klucz. Wieża ma jeszcze jedną tajemnicę pod śrubami.</prosody><break time='448ms'/><prosody rate='+13%' pitch='+3%'>Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.</prosody></speak>"
  },
  {
   "key": "kryptex",

@@ -41,6 +41,7 @@ Jak zagadki niosą fabułę:
 - Blat = pas 4 ścianek na zawiasach (w nim czujniki, m.in. Halla), z lewej **jeden schowek** (trójkąt z 2 ścianek).
 - Oba sześciokąty na zawiasach przy blacie. Wieża **pięciokątna**, podnoszona ręcznie (bez serwa i silnika); po podniesieniu się rozświetla (czujnik Halla „wieża podniesiona”).
 - Na wieży **10 tabliczek** = cyfry 0–9 (4 wąskie boki po 2: 1–8, szeroki bok: 9 i 0). Kod z sejfu ma 6 różnych cyfr.
+- **Pierścień paneli (decyzja 2026-11-30)**: wieża jest cała pięciokątna, ale w jednym miejscu (środkowa część) ma pas **5 paneli przykręconych kilkoma śrubami**. Po odkręceniu panele odpadają i odsłaniają **okrągłą, cylindryczną część z pierścieniami kryptexu**. Śruby z nietypowym łbem (np. gniazdo w kształcie pięciokąta albo trójkąta), więc zwykły śrubokręt nie pasuje — potrzebny **znaleziony klucz-śrubokręt**.
 
 ## Kolejność początku
 1. **Kurierka** (nagranie na WhatsApp) → paczka pod drzwiami → w środku przypalona kartka z glifami i **spalony list z loginem**.
@@ -61,8 +62,8 @@ Jak zagadki niosą fabułę:
 | | 7 | Sejf czasu | Logik budzi się | kod 6 cyfr; segment: fragment 1 + 3 płytki + wyblakłe zdjęcie |
 | | 8 | Zegary, które kłamią → zegar wieży | wszyscy | szufladka: 3 płytki |
 | III Serce maszyny | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
-| | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 + strona z dziennika |
-| | 11 | Kryptex: 5 pierścieni 1–20, kod z błędów w dzienniku | wszyscy | korba |
+| | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 + strona z dziennika + **klucz-śrubokręt** |
+| | 11 | Kryptex: **kluczem odkręcić panele pierścienia wieży** → pod spodem 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | korba |
 | | 12 | Przekładnia → korba: schemat przekładni wieży u Fizyka | Fizyk | maszyna nakręcona |
 | | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
 | IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
@@ -113,7 +114,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
 - **Zegar na wieży** (szeroki bok): prawdziwe wskazówki z czujnikami; w kroku 7 prawdziwą godzinę ustawia się na zegarze wieży (telefony dają zegary i podpowiedzi).
 - **Korba nakręcająca maszynę**: przekładnia w wieży (krok 12, Fizyk dostaje jej schemat na telefon) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
-- **Kryptex** (krok 10): w środkowej części wieży **5 obrotowych pierścieni z liczbami 1–20**. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
+- **Kryptex** (krok 11): w środkowej, **cylindrycznej** części wieży, schowanej pod przykręconymi panelami, **5 obrotowych pierścieni z liczbami 1–20**. Panele odkręca się **kluczem-śrubokrętem** ze skrytki w schowku (krok 10, razem ze stroną dziennika). Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
 
   > Kiedy pierwszy raz uruchomiłem maszynę, wszystkie zegary na tej starej **wierzy** zatrzymały się naraz. *(wieży → 11)*
   > Wskazówki drżały, a z mosiężnego cylindra dobiegał głos, który **karze** mi czekać na was. *(każe → 10)*
@@ -240,6 +241,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
 - **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
+- **Klucz-śrubokręt**: propozycja — w skrytce w schowku (krok 10, razem ze stroną dziennika); kształt łba śrub i klucza.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.

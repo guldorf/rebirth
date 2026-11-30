@@ -57,7 +57,7 @@ const TRANSMISJE = {
   kola: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
     'Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.',
-    'W skrytce zostawiłem strony z mojego dziennika.',
+    'W skrytce zostawiłem strony z mojego dziennika i klucz. Wieża ma jeszcze jedną tajemnicę pod śrubami.',
     'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
   kryptex: { video: null, audio: 'audio/kryptex.wav', lines: [
     'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
