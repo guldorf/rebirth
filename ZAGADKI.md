@@ -235,6 +235,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 
 ## Otwarte (stan 2026-11-30)
 - **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
+- **Grafika planet na skośnej ściance schowka** (zatwierdzone: skan dla każdego, atlas tylko u Astronoma): zrobić grafikę, z niej znacznik AR i podpiąć atlas pod skan.
 - **Data na niebie** dla pierścienia planet (jedna data w 2036) i skąd gracze ją znają.
 - **Sieć maszyny**: prawdziwe Wi-Fi czy sieć w stronie gry (Chronos Ekspres, hasło 205 920 360).
 - **Zagadka matematyczna** (wariant B, Logik): jaki przedmiot skanuje, jakie hasło odblokowuje linijki, gdzie wpisuje się kod 96 / 34.
