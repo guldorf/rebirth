@@ -20,6 +20,17 @@
     <div class="roles" id="roles"></div>
   </section>
 
+  <!-- 1b. Układanka logowania: połączyć sygnał maszyny ze swoim kołem (ok. 4 ruchy) -->
+  <section class="screen pz" id="s-puzzle">
+    <div class="intro" style="padding-top:16px">
+      <h1 style="font-size:26px">REBIRTH</h1>
+      <p class="muted" id="pz-me"></p>
+    </div>
+    <p class="serif pz-msg" id="pz-msg"></p>
+    <div class="card"><svg id="pz" viewBox="0 0 300 392"></svg></div>
+    <p style="text-align:center"><button class="small" id="pz-back">Wróć do wyboru osoby</button></p>
+  </section>
+
   <!-- 2. Logowanie kolejnych osób: 4 koła zębate -->
   <section class="screen lobby" id="s-lobby">
     <div class="intro" style="padding-top:16px">
@@ -73,7 +84,7 @@ ROLE_KEYS.forEach(k => {
   const b = document.createElement('button');
   b.id = 'rb-' + k; b.style.borderColor = ROLES[k].color;
   b.innerHTML = '<span id="rn-' + k + '"></span><small id="rs-' + k + '"></small>';
-  b.onclick = () => join(k);
+  b.onclick = () => startPuzzle(k);
   $('roles').appendChild(b);
 });
 
@@ -100,6 +111,98 @@ $('change-role').onclick = () => {
   Store.set('players/' + ROLE + '/online', false);
   ROLE = null; MEM.removeItem(LS_ROLE); clearInterval(heartbeat); render();
 };
+
+/* ---------- układanka logowania ---------- */
+// Siatka 3×3 mosiężnych płytek. Tor biegnie od sygnału maszyny (nad górnym rzędem) do koła gracza (pod dolnym).
+// Dotknięcie obraca płytkę o 90°. 4 płytki toru są obrócone o jeden krok za mało, więc najkrócej 4 ruchy.
+// Każda osoba ma inny układ, ten sam styl. Płytki spoza toru są martwe (nitowane blachy).
+const PZ_PATHS = {   // komórki [wiersz, kolumna] po kolei od wejścia; keep = płytka, która już stoi dobrze
+  g1: { cells: [[0, 0], [1, 0], [1, 1], [1, 2], [2, 2]], keep: 2 },
+  g2: { cells: [[0, 2], [0, 1], [1, 1], [1, 0], [2, 0]], keep: 0 },
+  g3: { cells: [[0, 1], [1, 1], [1, 2], [2, 2], [2, 1]], keep: 1 },
+  g4: { cells: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2]], keep: 4 },
+};
+const PZ = { role: null, tiles: null, solved: false, timer: null };
+const PZ_X = 15, PZ_Y = 52, PZ_C = 90;
+const pzDir = (a, b) => b[0] < a[0] ? 0 : b[1] > a[1] ? 1 : b[0] > a[0] ? 2 : 3;   // N E S W
+function pzBuild(k) {
+  const L = PZ_PATHS[k], cells = L.cells, tiles = {};
+  cells.forEach((c, i) => {
+    const a = i === 0 ? 0 : pzDir(c, cells[i - 1]), b = i === cells.length - 1 ? 2 : pzDir(c, cells[i + 1]);
+    const straight = (a + 2) % 4 === b;
+    // prosta: baza N–S (obrót 0/1), narożnik: baza N–E (obrót r daje kierunki r i r+1)
+    const target = straight ? a % 2 : ((a + 1) % 4 === b ? a : b);
+    const rot = i === L.keep ? target : (target + 3) % 4;
+    tiles[c[0] + ',' + c[1]] = { straight, rot, turns: rot };
+  });
+  return tiles;
+}
+const pzConns = t => t.straight ? [t.rot % 4, (t.rot + 2) % 4] : [t.rot % 4, (t.rot + 1) % 4];
+function pzFlow() {   // które płytki dostają sygnał; done = sygnał dociera do koła
+  const L = PZ_PATHS[PZ.role], start = L.cells[0], end = L.cells[L.cells.length - 1], lit = new Set();
+  if (!pzConns(PZ.tiles[start.join(',')]).includes(0)) return { lit, done: false };
+  const q = [start]; lit.add(start.join(','));
+  while (q.length) {
+    const [r, c] = q.shift(), t = PZ.tiles[r + ',' + c];
+    pzConns(t).forEach(d => {
+      const key = (r + [-1, 0, 1, 0][d]) + ',' + (c + [0, 1, 0, -1][d]), nt = PZ.tiles[key];
+      if (nt && !lit.has(key) && pzConns(nt).includes((d + 2) % 4)) { lit.add(key); q.push(key.split(',').map(Number)); }
+    });
+  }
+  return { lit, done: lit.has(end.join(',')) && pzConns(PZ.tiles[end.join(',')]).includes(2) };
+}
+function startPuzzle(k) {
+  Snd.unlock(); Snd.click();
+  if (S.meta && S.meta.allJoined) { join(k); return; }      // powrót w trakcie gry: bez układanki
+  clearTimeout(PZ.timer);
+  PZ.role = k; PZ.tiles = pzBuild(k); PZ.solved = false;
+  const L = PZ_PATHS[k], sx = PZ_X + L.cells[0][1] * PZ_C + 45, ex = PZ_X + L.cells[L.cells.length - 1][1] * PZ_C + 45;
+  let h = '<g class="pz-src"><circle cx="' + sx + '" cy="22" r="9"/><path d="M' + (sx - 18) + ' 12a20 20 0 0 0 0 20M' + (sx + 18) + ' 12a20 20 0 0 1 0 20" fill="none"/>'
+    + '<rect x="' + (sx - 6) + '" y="31" width="12" height="' + (PZ_Y - 31) + '"/></g>';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const x = PZ_X + c * PZ_C, y = PZ_Y + r * PZ_C, key = r + ',' + c, t = PZ.tiles[key];
+    if (!t) {
+      h += '<g class="pz-dead"><rect x="' + (x + 3) + '" y="' + (y + 3) + '" width="84" height="84" rx="10"/>'
+        + [[14, 14], [76, 14], [14, 76], [76, 76]].map(p => '<circle cx="' + (x + p[0]) + '" cy="' + (y + p[1]) + '" r="3"/>').join('') + '</g>';
+      continue;
+    }
+    const cx = x + 45, cy = y + 45, arms = t.straight ? 'M' + cx + ' ' + y + 'V' + (y + 90) : 'M' + cx + ' ' + y + 'V' + cy + 'H' + (x + 90);
+    h += '<g class="pz-t" id="pt-' + r + c + '" data-k="' + key + '"><rect x="' + (x + 3) + '" y="' + (y + 3) + '" width="84" height="84" rx="10"/>'
+      + '<g class="pz-rot" style="transform-origin:' + cx + 'px ' + cy + 'px;transform:rotate(' + (t.turns * 90) + 'deg)">'
+      + '<path class="pz-pipe" d="' + arms + '"/><circle class="pz-hub" cx="' + cx + '" cy="' + cy + '" r="11"/></g></g>';
+  }
+  h += '<rect class="pz-out" x="' + (ex - 6) + '" y="' + (PZ_Y + 270) + '" width="12" height="16"/>'
+    + '<g transform="translate(' + ex + ',' + (PZ_Y + 312) + ')"><g class="pz-gear"><path d="' + gearPath(26, 21, 12) + '"/><circle r="8" fill="#1b1611"/></g></g>';
+  $('pz').innerHTML = h;
+  $('pz').querySelector('.pz-gear path').style.fill = '#3a3127';
+  $('pz').querySelectorAll('.pz-t').forEach(g => g.addEventListener('click', () => pzTap(g.dataset.k)));
+  $('pz-me').textContent = 'Jesteś: ' + N(k);
+  pzRender();
+  render();
+}
+function pzTap(key) {
+  if (PZ.solved) return;
+  const t = PZ.tiles[key]; t.turns++; t.rot = (t.rot + 1) % 4;
+  Snd.click();
+  $('pt-' + key.replace(',', '')).querySelector('.pz-rot').style.transform = 'rotate(' + (t.turns * 90) + 'deg)';
+  pzRender();
+}
+function pzRender() {
+  const f = pzFlow();
+  Object.keys(PZ.tiles).forEach(key => $('pt-' + key.replace(',', '')).classList.toggle('lit', f.lit.has(key)));
+  $('pz').classList.toggle('done', f.done);
+  $('pz-msg').innerHTML = f.done
+    ? 'Sygnał dotarł do Twojego koła.<br>Zapisuję Cię w maszynie…'
+    : 'Połącz sygnał maszyny ze swoim kołem.<br><span class="muted">Dotknij płytki, żeby ją obrócić.</span>';
+  if (f.done && !PZ.solved) {
+    PZ.solved = true;
+    $('pz').querySelector('.pz-gear path').style.fill = ROLES[PZ.role].color;
+    Snd.clank(true);
+    const k = PZ.role;
+    PZ.timer = setTimeout(() => { PZ.role = null; join(k); }, 1600);
+  }
+}
+$('pz-back').onclick = () => { clearTimeout(PZ.timer); PZ.role = null; render(); };
 
 /* ---------- lobby: 4 koła zębate ---------- */
 (function buildGears() {
@@ -251,7 +354,7 @@ const STEP_TEXT = {
       : 'W maszynie leży nadpalony list. Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
     + lensBtn('list'),
   zdjecie: () => 'Na wyblakłym zdjęciu z 2059 prawie nic już nie widać. Ktoś, kto potrafi odczytać przeszłość, przywróci mu życie, a zdjęcie pokaże, gdzie ktoś ukrył szóste koło.' + lensBtn('zdjecie'),
-  most: () => 'Czworo podróżników musi przejść przez portal, zanim się zamknie. Zagadka pojawi się tu wkrótce.',
+  most: () => 'Czworo podróżników musi przejść przez most na brzeg 2059, zanim portal się zamknie: ma tylko 17 minut. Jeden idzie minutę, drugi 2, trzeci 5, czwarty aż 10. Przez most idą najwyżej dwie osoby naraz, w tempie wolniejszej, i zawsze z jedyną latarnią, więc ktoś musi ją odnieść. Kładźcie podróżników i latarnię na moście, potem zdejmujcie ich na drugi brzeg. Maszyna liczy minuty.',
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze.',
   zegary: () => zegaryHTML(),
   final: () => 'Rdzeń jest gotowy. Zanim go otworzycie: ktoś, kto widzi przeszłość, może jeszcze zobaczyć, komu wręczono ten dyplom.' + lensBtn('dyplom'),
@@ -413,7 +516,7 @@ function renderHint() {
 function render() {
   const act = activeRoles(S.meta);
   ROLE_KEYS.forEach(k => { $('rb-' + k).style.display = act.includes(k) ? '' : 'none'; $('rn-' + k).textContent = N(k); $('rs-' + k).textContent = isOnline((S.players || {})[k]) ? 'już w maszynie' : ''; });
-  if (!ROLE || !act.includes(ROLE)) { show('s-intro'); return; }
+  if (!ROLE || !act.includes(ROLE)) { show(PZ.role && act.includes(PZ.role) ? 's-puzzle' : 's-intro'); return; }
   if (!(S.meta && S.meta.allJoined)) { show('s-lobby'); renderLobby(); return; }
   show('s-game'); renderGame();
 }

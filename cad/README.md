@@ -44,6 +44,11 @@ openscad -o stl/kolo_1.stl -D NR=1 kola.scad      # ... NR=6
 openscad -o podglad/kola_uklad.png -D NR=0 kola.scad
 ```
 
+### Koła w krzywych (do własnego modelowania środka) — `kola_krzywe.py`
+- `krzywe/kolo_1…6.svg` i `.dxf` (mm, 1:1): warstwa **KONTUR** = zarys zębów (ten sam co w STL) + **otwór D Ø 5,2** ze ścięciem 2,1 mm od osi (po stronie +X); warstwa **POMOCNICZE** = koło podziałowe i krzyżyk osi.
+- `krzywe/kola_uklad.svg/.dxf` — wszystkie 6 kół na ściance 300 × 173,2 mm, obrócone tak, żeby zęby siedziały we wrębach (sprawdzone: bez kolizji, luz ok. 0,12 mm).
+- Piasta, ożebrowanie i gniazdo magnesu — do domodelowania. Zmiana otworu: `BORE`, `FLAT` na górze skryptu, potem `python cad/kola_krzywe.py`.
+
 ## Totemy (krok 12) — modeluje autor, tu tylko wymiary stopy
 - **Stopa: Ø 44 mm** (okrągła), wysokość 7 mm, spód płaski. Totem może być węższy, ale stopa zostaje Ø 44, żeby stabilnie stał i trafiał w pole.
 - **Gniazdo na magnes od spodu, dokładnie na środku: Ø 10,3 mm, głębokość 3,2 mm** (magnes 10×3 mm, wklejony na równo ze spodem).

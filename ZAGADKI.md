@@ -35,13 +35,13 @@ Jak zagadki niosą fabułę:
 ## Pudełko
 - Sześciokąt leżący na boku (wierzchołek u góry i u dołu), z przodu sześciokąt z **zamkiem szyfrowym** (3 pierścienie), z tyłu sześciokąt z **wieżą**.
 - Blat = pas 4 ścianek na zawiasach (w nim czujniki, m.in. Halla), z lewej **jeden schowek** (trójkąt z 2 ścianek).
-- Oba sześciokąty na zawiasach przy blacie. Wieża **pięciokątna**, podnoszona ręcznie; po podniesieniu się rozświetla.
+- Oba sześciokąty na zawiasach przy blacie. Wieża **pięciokątna**, podnoszona ręcznie (bez serwa i silnika); po podniesieniu się rozświetla (czujnik Halla „wieża podniesiona”).
 - Na wieży **10 tabliczek** = cyfry 0–9 (4 wąskie boki po 2: 1–8, szeroki bok: 9 i 0). Kod z sejfu ma 6 różnych cyfr.
 
 ## Kolejność początku
 1. **Pierścienie** z przodu: gdzieś odręcznie narysowane koło z 2 cyframi, trzecia zdarta → gracze sprawdzają 10 możliwości jednego pierścienia.
 2. Otwarcie pudełka i podniesienie wieży → **nazwa sieci maszyny na wewnętrznej stronie tylnego sześciokąta**, w trójkącie obok podstawy wieży: widać ją dopiero, gdy wieża stoi.
-3. Logowanie 4 telefonów (4 koła zębate) → dopiero potem AR.
+3. Logowanie 4 telefonów: każdy rozwiązuje krótką układankę (4 koła zębate w lobby) → dopiero potem AR.
 4. **Spalony list** (AR, cząsteczki odbudowują spaloną część) — treść listu: do ustalenia przez autora, nie podaje sieci i nie odsyła do kół.
 
 ## Kolejność gry (zatwierdzona, 18 kroków)
@@ -49,14 +49,14 @@ Jak zagadki niosą fabułę:
 |---|---|---|---|---|
 | I Przebudzenie | 1 | Pierścienie z glifami (koło z 2 glifami, trzeci wypróbować) | wszyscy | otwarcie pudełka |
 | | 2 | Rozłożenie blatu i schowka | wszyscy | spalony list, koło 2; wieża jeszcze zablokowana |
-| | 3 | **Labirynt i klucz**: pionkiem z magnesem wyprowadzić kulkę ze środka; pionek + kulka = klucz | wszyscy | klucz zwalnia wieżę → wieża staje, światło, nazwa sieci obok podstawy |
-| | 4 | Logowanie | wszyscy | maszyna zna graczy |
+| | 3 | **Labirynt i klucz**: **Sową** (totem z magnesem w stopie) wyprowadzić kulkę ze środka; Sowa + kulka = klucz | wszyscy | wieżę podnosi się ręcznie (do ustalenia: czy klucz zwalnia mechaniczny zatrzask) → wieża staje, światło, nazwa sieci obok podstawy |
+| | 4 | Logowanie: każdy na swoim telefonie układa krótką układankę (ok. 4 ruchy, rozgrzewka) | wszyscy | maszyna zna graczy; pasek na wieży zapala się ćwiartkami |
 | II Echo przeszłości | 5 | Spalony list (AR) | Odtwórca budzi się | treść listu (do ustalenia) |
-| | 6 | Most w czasie | wszyscy | szufladka: koło 3 |
+| | 6 | Most w czasie: 4 fizyczne pionki podróżników przenoszone przez most (gniazda z czujnikami), maszyna liczy minuty | wszyscy | szufladka: koło 3 |
 | | 7 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 + wyblakłe zdjęcie |
 | | 8 | Zegary, które kłamią → godzina na zegarze wieży | wszyscy | koło 5 |
-| | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
-| III Serce maszyny | 10 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Konstruktor budzi się | skrytka: fragment 2 + strona z dziennika |
+| III Serce maszyny | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
+| | 10 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Konstruktor budzi się | skrytka: fragment 2 + strona z dziennika |
 | | 11 | Kryptex: 5 pierścieni 1–20, kod z błędów w dzienniku | wszyscy | korba |
 | | 12 | Przekładnia → korba: tyle obrotów, ile wyliczą | wszyscy | maszyna nakręcona |
 | | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
@@ -71,6 +71,20 @@ Jak zagadki niosą fabułę:
 - **Jedno zasilanie w wieży** (decyzja): schowek bez własnej baterii. W schowku mały ESP32-C3 zasilany przewodem z wieży (5 V + GND), łączy się z wieżą przez ESP-NOW (albo trzecią żyłą UART); obsługuje silnik N20 koła 1, 6 czujników Halla i zatrzask odskakującej ścianki. Przez zawiasy idą więc tylko 2–3 cienkie żyły.
 - **Trasa przewodu**: schowek → wzdłuż jego zawiasu do tylnego końca → rowkiem pod spodem pasa blatu do tylnego narożnika przy środkowym zawiasie → ten sam narożnik jest początkiem zawiasu tylnego sześciokąta → rowkiem w sześciokącie do podstawy wieży. Każdy zawias przecinany **w osi, na jego końcu** (ostatni knykieć z wycięciem, przewód biegnie wzdłuż osi), więc przy otwieraniu przewód się skręca, a nie łamie. Przewód: silikonowy 2–3 × 0,25 mm², z małym zapasem w kieszonce przy każdym zawiasie.
 - **Blat**: czujniki totemów, styki obwodu i rdzenia — taśmą do wieży przy zawiasie tylnego sześciokąta (w razie kłopotu osobne małe ESP).
+
+### Program wieży — pasek LED (sekwencja dla ESP32-S3, decyzja 2026-11-30)
+Kod ESP32 jeszcze nie istnieje — to jest specyfikacja, którą program ma realizować:
+1. **Start gry**: pasek zgaszony.
+2. **Wieża postawiona** (czujnik Halla „wieża podniesiona”): pasek **szybko rośnie od dołu do góry** (dioda za diodą, ok. 25–30 ms na diodę, ciepła biel/złoto), na chwilę cały świeci, potem **gaśnie odwrotnie — od góry do dołu**, tym samym tempem. Jednorazowo (ponowne postawienie wieży w tej samej grze nie powtarza efektu). Wieża zgłasza w bazie `box/towerUp` = czas.
+3. **Czeka na logowanie**: pasek ciemny.
+4. **Każde zalogowanie** (`players/{osoba}` online po układance) zapala **jedną ćwiartkę na zielono** (od dołu, w kolejności logowania).
+5. **Wszyscy zalogowani** (`meta/allJoined`): pas gaśnie, zostaje **jeden piksel jeżdżący powoli góra–dół** — aż do kroku 14 (totemy), gdzie pasek przechodzi w cykl dnia i nocy.
+Jasność ograniczona (ok. 20–30 %), żadnego migania ani stroboskopu.
+
+### Dźwięk z wieży (decyzja 2026-11-30)
+- W wieży **głośnik** (DFPlayer Mini + głośnik 3 W, pliki na karcie microSD).
+- **Zasada dla całego pudełka**: każdy element położony na czujniku (pionki mostu, latarnia, totemy, fragmenty rdzenia, koła na trzpieniach) daje od razu **krótki gong** — jasne potwierdzenie, że maszyna zauważyła ruch. Osobne dźwięki: błąd, otwarcie skrytki/szufladki, zaliczony krok (uderzenie zegara jak na telefonach).
+- Dźwięki krótkie i miękkie, głośność ograniczona.
 
 ## Ukryte talenty (przydziela mistrz gry w panelu)
 | Talent | Zagadka 1 | Zagadka 2 |
@@ -108,7 +122,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 
 ## Zagadki logiczne (wspólne)
 - **Zegary, które kłamią** — 3 zegary spieszą się o x, 2x i x+y minut; każdy z 3 graczy widzi na telefonie tylko swój zegar, podpowiedzi są rozdzielone (klucz „B spieszy się dwa razy bardziej niż A” ma 4. gracz, przy 3 graczach gracz A); prawdziwą godzinę wpisuje się na telefonie. Zbudowane (wersja na telefonach).
-- **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia; na telefonach.
+- **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia. **Decyzja 2026-11-30: fizycznie, pionkami** (szczegóły niżej, „Most w czasie — wersja fizyczna”).
 - **Przekładnia** — liczba zębów na kołach → ile obrotów zrobi koło 6 → cyfra.
 - **Totemy** (zamiast klepsydr): totem **Płomień** (czerwony) i **Sowa** (biała), pola na blacie **Słońce** i **Księżyc** (magnesy + czujniki Halla).
   - Pasek LED na jednym boku wieży (proponowany: szeroki bok między tabliczkami 9 i 0), cykl ok. 30 s:
@@ -132,9 +146,39 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Nowe pomysły (2026-11-30)
 - **Glify na pierścieniach zamka**: konstelacje z pliku autora (3 koncentryczne pierścienie glifów) — symbole na 3 pierścieniach przedniego sześciokąta; odręczne koło z 2 glifami i trzecim zdartym.
 - **Zagadka matematyczna (autor)**: 4 symbole = 4 różne cyfry; warunki: wszystkie różne, ⦶ > 3, ◎ − ⦶ > 3, ⦶ < 5, ▣ : ⊠ = 2, ◎ ≠ 8, 8 > ▣ > 3. **Jedno rozwiązanie: ◎ 9, ⊠ 3, ▣ 6, ⦶ 4** (sprawdzone wszystkie kombinacje). Kod z wzoru na dole kartki: ◎ ▣ / ⊠ ⦶ → **96 / 34**.
-- **4 klocki w kolejności (autor)**: 4 klocki/symbole z magnesem w różnym miejscu; czujniki Halla sprawdzają kolejność. **Decyzja: to są 4 fragmenty rdzenia** (krok 17, Logik) z **emblematami talentów** zamiast abstrakcyjnych symboli: **klucz = 3** (⊠), **koło zębate = 4** (⦶), **gwiazda = 6** (▣), **oko = 9** (◎) — na każdym fragmencie emblemat, kolejność gniazd I–IV = od najmniejszej wartości (⊠ 3, ⦶ 4, ▣ 6, ◎ 9). Kodowanie: magnes na lewym albo prawym końcu klocka × biegun N/S = 4 różne klocki; w każdym gnieździe 2 liniowe czujniki Halla (lewy, prawy) rozpoznają klocek i jego obrót.
+- **4 klocki w kolejności (autor)**: 4 klocki/symbole z magnesem w różnym miejscu; czujniki Halla sprawdzają kolejność. **Decyzja: to są 4 fragmenty rdzenia** (krok 17, Logik) z **emblematami talentów** zamiast abstrakcyjnych symboli: **klucz = 3** (⊠), **koło zębate = 4** (⦶), **gwiazda = 6** (▣), **oko = 9** (◎) — na każdym fragmencie emblemat, kolejność gniazd I–IV = od najmniejszej wartości (⊠ 3, ⦶ 4, ▣ 6, ◎ 9). Kodowanie (decyzja 2026-11-30, autor): **podstawa fragmentu nieforemna** (taka sama u wszystkich, np. z jednym ściętym rogiem), więc w gnieździe da się go położyć tylko w jednej pozycji. Wtedy wystarczy **jeden cyfrowy czujnik Halla na gniazdo**: każdy fragment ma magnes w innym miejscu podstawy (4 pozycje), a czujnik w gnieździe I–IV leży dokładnie pod magnesem fragmentu, który tam pasuje. Zły fragment nie trafia magnesem w czujnik, więc gniazdo „milczy”; wszystkie 4 włączone = kolejność dobra. (Wcześniej: magnes lewy/prawy × N/S i 2 liniowe czujniki na gniazdo.)
 
-- **Labirynt z kluczem magnetycznym (autor)**: kwadratowy labirynt (wzór od autora), w środku stalowa kulka w zamkniętych korytarzach; gracze prowadzą ją pionkiem z magnesem od góry. Kulka wypada przy wyjściu i przyczepia się do pionka — pionek z kulką to klucz: wsunięty w otwór przy podstawie wieży naciska ukryty zatrzask i zwalnia wieżę (czysta mechanika). **Miejsce (decyzja): wewnętrzna strona przedniego sześciokąta** (leży płasko po otwarciu; zamek i labirynt to dwie strony tej samej ścianki). Kalendarz z zagadki z datą — jeśli wejdzie — trzeba umieścić gdzie indziej.
+- **Labirynt z kluczem magnetycznym (autor)**: kwadratowy labirynt (wzór od autora), w środku stalowa kulka w zamkniętych korytarzach; gracze prowadzą ją od góry **Sową** (decyzja 2026-11-30: pionkiem jest totem Sowa, magnes 10×3 w stopie; pokrywa labiryntu cienka, ok. 2 mm, żeby magnes ciągnął kulkę). Kulka wypada przy wyjściu i przyczepia się do stopy Sowy — Sowa z kulką to klucz. Sowa wraca potem do gry jako totem w kroku 14, więc nie może być schowana w wieży ani w doniczce. **Wieża podnoszona ręcznie** (decyzja 2026-11-30, bez serwa); do ustalenia, czy w podstawie zostaje czysto mechaniczny zatrzask, który kulka pod Sową naciska przez otwór, czy labirynt daje inną nagrodę. Propozycja zatrzasku (bez prądu): w podstawie obok wieży płytkie gniazdo Ø 46 z otworem ok. Ø 9 na środku (palec nie wejdzie); pod otworem popychacz z klinem, który przy wciśnięciu odsuwa sprężynową zasuwkę z wycięcia w nodze wieży. Kulka pod stopą Sowy wystaje kilka mm i wciska popychacz; potem wieżę podnosi się ręcznie. **Miejsce (decyzja): wewnętrzna strona przedniego sześciokąta** (leży płasko po otwarciu; zamek i labirynt to dwie strony tej samej ścianki). Kalendarz z zagadki z datą — jeśli wejdzie — trzeba umieścić gdzie indziej.
+
+- **Pasek LED na wieży przy logowaniu (autor)**: od początku gry pasek na wieży **nie świeci**. W kroku 4 (logowanie) **każde zalogowanie telefonu zapala jedną ćwiartkę paska na zielono**, więc 4 graczy = cały pas zielony. Po zalogowaniu wszystkich pas gaśnie i zostaje **jeden piksel LED, który powoli przesuwa się góra–dół** (maszyna „oddycha”, żyje i czeka). Ten ruch trwa aż do totemów (krok 14), gdzie pasek przechodzi w cykl dnia i nocy.
+  - Do ustalenia: przy grze na 3 osoby pas dzieli się na 3 części (propozycja) albo ostatnie zalogowanie zapala dwie ćwiartki.
+  - Technicznie: ESP32 w wieży czyta z bazy `players/*` i `meta/allJoined`, dioda po diodzie, z ograniczoną jasnością. Ruch piksela ma być spokojny, bez migania.
+
+- **Logowanie przez układankę (autor, 2026-11-30)**: samo kliknięcie nie wystarcza. Po wyborze osoby każdy dostaje na telefonie szybką układankę na rozgrzewkę, wszystkie w tym samym stylu, każda z innym układem: siatka 3 × 3 mosiężnych płytek z torem, który trzeba połączyć od sygnału maszyny (góra) do swojego koła zębatego (dół). Dotknięcie obraca płytkę o 90°, 4 płytki są obrócone, więc najkrócej 4 ruchy. Połączona część toru świeci. Po połączeniu gracz jest „w maszynie” (koło w lobby się kręci, ćwiartka paska na wieży zapala się na zielono).
+- **Wyblakłe zdjęcie przeniesione do aktu III (2026-11-30)**: w akcie II zostaje jedno AR (spalony list). Kolejność kroków bez zmian, zdjęcie (krok 9) otwiera akt III, bo prowadzi do koła 6 potrzebnego zaraz w kole w schowku.
+
+## Most w czasie — wersja fizyczna (decyzja 2026-11-30)
+- **Plansza** (na blacie): brzeg **„teraz”**, **most** i brzeg **„2059”**. Brzegi to zwykłe pola bez czujników. Na moście **5 gniazd** (4 podróżników + latarnia), każde w kształcie stopy jednego podróżnika.
+- **4 pionki podróżników** różnej wielkości (najwolniejszy największy), każdy z **inną stopą**, która pasuje tylko do swojego gniazda:
+
+  | Podróżnik | Stopa | Wymiar stopy | Gniazdo (luz +0,3 mm na stronę) |
+  |---|---|---|---|
+  | 1 min | koło | Ø 30 | Ø 30,6 |
+  | 2 min | kwadrat | bok 28 | bok 28,6 |
+  | 5 min | trójkąt równoboczny | bok 36 | bok 36,6 |
+  | 10 min | sześciokąt foremny | bok 16 (27,7 między ściankami) | bok 16,35 |
+  | **Latarnia** | prostokąt | 50 × 14 | 50,6 × 14,6 |
+
+  Wymiary dobrane tak, że **żadna stopa nie wejdzie w cudze gniazdo** (koło nie wejdzie w kwadrat ani sześciokąt, bo Ø 30 > 28,6 i > 28,3; narożniki kwadratu i sześciokąta wystają poza koło; trójkąt jest za duży do każdego innego gniazda, a inne stopy za szerokie do trójkąta). Gniazda płytkie, ok. 3 mm.
+- **Czujniki**: w każdej stopie **jeden taki sam magnes 6×3** na środku (w trójkącie w środku ciężkości), pod każdym gniazdem **jeden cyfrowy hall (A3144)**. Gniazdo samo mówi, który to pionek — nie trzeba rozróżniać magnesów.
+- **Latarnia (decyzja 2026-11-30)**: piąty pionek, fizycznie noszony tam i z powrotem. Przejście liczy się tylko, gdy latarnia leży na moście razem z podróżnikami (1 lub 2). Wąska stopa 50 × 14 nie wejdzie w żadne inne gniazdo, a żaden podróżnik nie zmieści się w gnieździe latarni.
+- **Jak liczy maszyna** (program wieży): przejście = pionki położone na moście (z latarnią) i zdjęte z niego. Gdy most się opróżni, maszyna dolicza czas najwolniejszego z nich i zmienia stronę latarni (kierunek przejść na zmianę: tam, z powrotem, tam…). Pamięta, kto jest po której stronie.
+  - Więcej niż 2 podróżników na moście naraz, przejście bez latarni, pionek albo latarnia wzięte nie z tego brzegu albo przekroczone 17 min → **portal się zamyka**: wieża mruga na czerwono, wszyscy wracają na brzeg „teraz”, czas od zera.
+  - Czas na bieżąco: na telefonach („minęło 12 z 17 minut”) i/lub paskiem na wieży.
+  - Wszyscy na brzegu „2059” w ≤ 17 min → serwo otwiera **szufladkę z kołem 3**.
+- **Gong (decyzja 2026-11-30)**: gdy pionek albo latarnia dotknie gniazda, wieża od razu daje krótki gong — gracze wiedzą, że ruch jest zarejestrowany. Zdjęcie z mostu (zaliczone przejście) = drugi, niższy dźwięk + nowy czas. Błąd = osobny dźwięk „portal się zamyka”.
+- Rozwiązanie: 1+2 tam (2), 1 wraca (1), 5+10 tam (10), 2 wraca (2), 1+2 tam (2) = 17 — za każdym razem z latarnią.
+- Kształty i modelowanie pionków: do osobnego omówienia z autorem.
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.

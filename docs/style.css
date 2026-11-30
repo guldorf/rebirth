@@ -48,6 +48,27 @@ a.btn { display: inline-block; text-decoration: none; font: inherit; color: var(
 @keyframes spin { to { transform: rotate(360deg); } }
 .lobby-msg { text-align: center; font-size: 16px; margin: 14px 0 0; min-height: 48px; line-height: 1.5; }
 
+/* Układanka logowania */
+.pz svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.pz-msg { text-align: center; font-size: 16px; line-height: 1.5; min-height: 48px; margin: 6px 0 12px; }
+.pz-dead rect { fill: #17130e; stroke: #2a2218; }
+.pz-dead circle { fill: #2a2218; }
+.pz-t { cursor: pointer; }
+.pz-t > rect { fill: #241c13; stroke: #5a4626; stroke-width: 1.5; }
+.pz-t:active > rect { fill: #2e2418; }
+.pz-rot { transform-box: view-box; transition: transform .22s ease-out; }
+.pz-pipe { fill: none; stroke: #6b5530; stroke-width: 12; stroke-linejoin: round; transition: stroke .3s; }
+.pz-hub { fill: #6b5530; transition: fill .3s; }
+.pz-t.lit .pz-pipe { stroke: var(--glow); }
+.pz-t.lit .pz-hub { fill: var(--glow); }
+.pz-src circle, .pz-src rect { fill: var(--glow); }
+.pz-src path { stroke: var(--glow); stroke-width: 2.5; }
+.pz-out { fill: #3a3127; transition: fill .3s; }
+.done .pz-out { fill: var(--glow); }
+.pz-gear path { stroke: #4a3818; stroke-width: 1.5; transition: fill .6s; }
+.pz-gear { transform-origin: 0 0; }
+@media (prefers-reduced-motion: no-preference) { .done .pz-gear { animation: spin 2.4s linear infinite; } }
+
 /* Sejf: mechanizm */
 .mech { width: 100%; height: auto; display: block; }
 .mlabel { font-family: Georgia, serif; font-size: 13px; letter-spacing: .25em; fill: #c9a24a; }

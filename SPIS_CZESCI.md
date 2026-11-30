@@ -17,16 +17,16 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Sterownik silnika DRV8833 | 1 | silnik koła 1 (schowek) |
 | Silnik N20 z przekładnią, 6 V, 30–60 obr./min, wałek D 3 mm | 1 | koło 1 w schowku |
 | Mikroserwo SG90 / MG90S | 6 | zatrzaski: segment po sejfie, segment po tabliczkach, szufladka „most”, szufladka „zegary”, szufladka „totemy”, odskakująca ścianka schowka |
-| Moduł MP3 DFPlayer Mini + głośnik 3 W, 28–40 mm | 1 + 1 | opcjonalnie: dźwięki z wieży (tykanie, reaktor) |
+| Moduł MP3 DFPlayer Mini + karta microSD + głośnik 3 W, 28–40 mm | 1 + 1 | **obowiązkowo** (decyzja 2026-11-30): gong potwierdzający każdy zarejestrowany ruch (pionek / latarnia / totem / fragment w gnieździe), błąd, otwarcie skrytek; plus tykanie i reaktor |
 
 ## Czujniki
 | Część | Ilość | Gdzie |
 |---|---|---|
-| Czujnik Halla cyfrowy (np. A3144 / SS441) | 14 | 6 trzpieni kół, wieża podniesiona, kryptex otwarty, planety ustawione, korba (licznik obrotów), zawleczka / pudełko otwarte, 3 zapas |
+| Czujnik Halla cyfrowy (np. A3144 / SS441) | 23 | 5 gniazd mostu (4 podróżników + latarnia), 4 gniazda fragmentów rdzenia (jeden na gniazdo, pod magnesem właściwego fragmentu), 6 trzpieni kół, wieża podniesiona, kryptex otwarty, planety ustawione, korba (licznik obrotów), zawleczka / pudełko otwarte, 3 zapas |
 | Czujnik Halla liniowy (SS49E / DRV5053) | 2 | pola Słońce i Księżyc — rozpoznaje totem po biegunie |
 | Mikrowyłącznik / kontaktron | 10 | 10 tabliczek (która podniesiona) — alternatywnie Hall + magnes w tabliczce |
-| Czujnik Halla liniowy (DRV5053 / SS49E) | 8 | 4 gniazda fragmentów rdzenia × 2 (lewy, prawy koniec) — rozpoznaje fragment po miejscu i biegunie magnesu |
-| Magnes 6×3 mm w fragmentach | 4 | po jednym na lewym albo prawym końcu, N albo S w dół |
+| Magnes 6×3 mm w stopach pionków mostu i latarni | 5 | po jednym na środku stopy, wszystkie tym samym biegunem w dół |
+| Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |
 | Mosiężne nity / śruby jako styki | 12 + 4 mostki | obwód Konstruktora na blacie |
 
 ## Światło
