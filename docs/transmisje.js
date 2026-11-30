@@ -10,7 +10,8 @@
  * img: obraz „z archiwum 2059” pokazywany nad tekstem (prototyp RSC albo podpowiedź do następnej zagadki).
  * audio: nagranie lektora (docs/audio/<krok>.wav) — gra razem z pisanym tekstem; gdy go brak, sam tekst.
  * {NAUKOWIEC} = imię z panelu (Fabuła). Odkrywczyni antidotum NIE pada — gracze czytają ją na dyplomie w finale.
- * {PRZYJACIEL} = przyjaciel rodziny w celowniku (panel → Fabuła), tylko w epilogu-żarcie.
+ * {PRZYJACIEL} / {PRZYJACIEL_M} = przyjaciel rodziny w celowniku / mianowniku (panel → Fabuła), tylko w epilogu-żarcie.
+ * Ikcelug = twórca wirusa (wspominany kilka razy); w epilogu wychodzi, że to nazwisko przyjaciela czytane wspak.
  * epilog: pokazuje się tylko Graczowi 1, 3 minuty po zamknięciu ostatniej transmisji (nie jest krokiem gry).
  */
 const TRANSMISJE = {
@@ -44,6 +45,7 @@ const TRANSMISJE = {
   zegary: { video: null, audio: 'audio/zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
+    'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
     'A potem wszystko od nowa.',
     'W segmencie, który otworzyliście, leży zdjęcie.',
     'Czas wyssał z niego kolory, ale nie pamięć.' ] },
@@ -71,6 +73,7 @@ const TRANSMISJE = {
     'W tamtych latach nikt nie patrzył w gwiazdy.',
     'Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.',
     'Dziewięciu na dziesięciu.',
+    'Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.',
     'Teraz dzień i noc. Płomień i sowa czekają, aż wieża pokaże właściwą chwilę.',
     'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
   totemy: { video: null, img: 'img/trans/niebo.svg', audio: 'audio/totemy.wav', lines: [
@@ -90,11 +93,12 @@ const TRANSMISJE = {
     'Nazywam się {NAUKOWIEC}. Tak — to ja, Zegarmistrz. Kiedyś usiądę przy tym samym stole co wy, tylko po drugiej stronie czasu.',
     'Za dziesięć lat wybuchnie zaraza. Tym razem antidotum będzie gotowe wcześniej. Nie ja je wymyśliłem — ja zbudowałem tylko maszynę, żeby zdążyć.',
     'Spróbujcie jeszcze raz odczytać dyplom. Teraz zobaczycie, kto je stworzył.',
-    'Fiolkę oddajcie zaufanemu przyjacielowi rodziny. On będzie wiedział, co z nią zrobić.',
+    'Fiolkę oddajcie zaufanemu przyjacielowi rodziny. On będzie wiedział, co z nią zrobić. Byle nie wpadła w ręce Ikceluga.',
     'Od dziś jesteście strażnikami antidotum.' ] },
   epilog: { video: null, audio: null, epilog: true, title: 'JESZCZE JEDNA TRANSMISJA', lines: [
     '…sygnał słabnie… jeszcze jedno…',
     'Tylko nie dawajcie jej {PRZYJACIEL}.',
+    'W końcu Ikcelug to {PRZYJACIEL_M} czytany wspak.',
     'To on stworzył wirusa. Chciał się zemścić na ludziach.' ] },
 };
 
@@ -110,7 +114,7 @@ const Trans = (() => {
   const names = (t, st) => {
     const story = (st.meta && st.meta.story) || {};
     const nm = k => (k && ROLES[k] ? pname(k, st.meta) : null);
-    return t.split('{NAUKOWIEC}').join(nm(story.naukowiec) || 'Zegarmistrz').split('{ODKRYWCA}').join(nm(story.odkrywca) || 'ktoś z was').split('{PRZYJACIEL}').join((story.przyjaciel || '').trim() || 'nikomu obcemu');
+    return t.split('{NAUKOWIEC}').join(nm(story.naukowiec) || 'Zegarmistrz').split('{ODKRYWCA}').join(nm(story.odkrywca) || 'ktoś z was').split('{PRZYJACIEL_M}').join((story.przyjacielM || '').trim() || 'ktoś, kogo znacie').split('{PRZYJACIEL}').join((story.przyjaciel || '').trim() || 'nikomu obcemu');
   };
   // kto dostaje transmisję: po kolei wśród grających, z pominięciem telefonów offline
   function recipient(k, st) {

@@ -73,7 +73,7 @@
           <div class="muted" style="font-size:13px;margin-top:8px">Fabuła (imiona pojawią się dopiero w ostatniej transmisji):</div>
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">naukowiec z przyszłości</label><select id="st-nauk" style="max-width:170px"></select><label class="muted" style="font-size:12px">odkrył(a) antidotum</label><select id="st-odkr" style="max-width:170px"></select></div>
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">na dyplomie (pełne imię i nazwisko)</label><input id="st-dypl" maxlength="40" placeholder="Imię Nazwisko" style="max-width:220px"></div>
-          <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">przyjaciel rodziny (komu NIE dawać fiolki — w celowniku, do żartu na końcu)</label><input id="st-przy" maxlength="40" placeholder="np. Kowalskiemu" style="max-width:220px"></div>
+          <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">przyjaciel rodziny (komu NIE dawać fiolki — w celowniku, do żartu na końcu)</label><input id="st-przy" maxlength="40" placeholder="np. Kowalskiemu" style="max-width:220px"><label class="muted" style="font-size:12px">to samo nazwisko w mianowniku (Ikcelug czytany wspak)</label><input id="st-przyM" maxlength="40" placeholder="np. Kowalski" style="max-width:220px"></div>
           <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small" id="kurier" type="button">▶ Kurierka</button><a class="small" href="audio/kurier.m4a" download="Chronos_Ekspres.m4a" style="font-size:12px;color:var(--brass)">nagranie do WhatsAppa</a><span class="muted" style="font-size:12px">Na start wyślij to nagranie przez WhatsApp do jednego z graczy: kurierka z Chronos Ekspres (numer 205 920 360 = hasło Wi-Fi). Przycisk ▶ puszcza je awaryjnie z tego urządzenia.</span></div>
           <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
           <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
@@ -136,7 +136,7 @@ $('setup-save').onclick = () => {
   const prevO = S.meta && S.meta.talentOwner;
   TALENT_KEYS.filter(t => !owner[t]).forEach(t => { owner[t] = prevO && act.includes(prevO[t]) && main[prevO[t]] !== t ? prevO[t] : act[Math.floor(Math.random() * act.length)]; });
   const names = {}; ROLE_KEYS.forEach(k => { names[k] = $('nm-' + k).value.trim(); });
-  Store.update('meta', { names, count, talentMain: main, talentOwner: owner, talents: null, viewer: owner.logik, story: { naukowiec: $('st-nauk').value || null, odkrywca: $('st-odkr').value || null, dyplom: $('st-dypl').value.trim() || null, przyjaciel: $('st-przy').value.trim() || null } });
+  Store.update('meta', { names, count, talentMain: main, talentOwner: owner, talents: null, viewer: owner.logik, story: { naukowiec: $('st-nauk').value || null, odkrywca: $('st-odkr').value || null, dyplom: $('st-dypl').value.trim() || null, przyjaciel: $('st-przy').value.trim() || null, przyjacielM: $('st-przyM').value.trim() || null } });
   Store.set('safe/code', code);
   logEvent('Panel', 'Ustawienia (' + count + ' graczy): ' + act.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; talenty: ' + TALENT_KEYS.map(t => TALENTS[t].name + ' = ' + (names[owner[t]] || 'Gracz ' + ROLES[owner[t]].n) + (main[owner[t]] === t ? '' : ' (losowo)')).join(', '));
   $('setup-err').textContent = ''; $('setup-ok').textContent = 'Zapisane.';
@@ -152,7 +152,7 @@ $('kurier').onclick = () => {
 function loadSetup() {
   ROLE_KEYS.forEach(k => { $('nm-' + k).value = ((S.meta && S.meta.names && S.meta.names[k]) || ''); });
   $('count').value = String(playerCount(S.meta)); showRows();
-  fillStory(S.meta); const story = (S.meta && S.meta.story) || {}; $('st-nauk').value = story.naukowiec || ''; $('st-odkr').value = story.odkrywca || ''; $('st-dypl').value = story.dyplom || ''; $('st-przy').value = story.przyjaciel || '';
+  fillStory(S.meta); const story = (S.meta && S.meta.story) || {}; $('st-nauk').value = story.naukowiec || ''; $('st-odkr').value = story.odkrywca || ''; $('st-dypl').value = story.dyplom || ''; $('st-przy').value = story.przyjaciel || ''; $('st-przyM').value = story.przyjacielM || '';
   const mainSaved = (S.meta && S.meta.talentMain) || {};
   activeRoles(S.meta).forEach(k => { $('tl-' + k).value = mainSaved[k] || talentOf(k, S.meta); });
   $('code').value = (S.safe && S.safe.code) || '';
