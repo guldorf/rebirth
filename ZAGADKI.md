@@ -47,7 +47,7 @@ Jak zagadki niosą fabułę:
 > Tabela „Kolejność gry” niżej jest już w wersji 3 (16 kroków).
 
 1. **Kurierka** dzwoni (nagranie przez WhatsApp; autor nagra je **naturalnym głosem**, tekst `lektor/kurier.txt`, numer pada **tylko raz**) → paczka pod drzwiami. W paczce:
-   - **papier do pakowania z tabelką glifów** — każdy glif ma przypisaną **liczbę dwucyfrową** (numery nie po kolei, dobrane tak, żeby 6 cyfr rozwiązania było różnych);
+   - **papier do pakowania z tabelką glifów** — każdy z 52 glifów pierścieni ma **liczbę dwucyfrową** (numery losowe 10–99, tabelka posortowana po numerach, glify obrócone tak jak pod znacznikiem). Plik do druku: `rekwizyty/tabelka_glifow.pdf` (A4 poziomo, „Chronos Ekspres · znaki sortownicze”), generator `rekwizyty/generuj_tabelke_glifow.js`. **Rozwiązanie (zrobione 2026-11-30):** właściwe glify (`SOL = [4, 9, 2]` w `cad/zamek.py`) mają numery **14 · 58 · 72** → **stały kod sejfu 145872** (`SAFE.KOD` w `docs/common.js`; 6 różnych cyfr, więc na wieży podnosi się tabliczki 1, 4, 5, 8, 7, 2). Zmiana rozwiązania zamka albo tabelki = nowy kod w `SAFE.KOD`.
    - **wizytówka Chronos Ekspres**: logo (złote koło zębate z tarczą zegara), numer **205 920 360**, kod QR „śledź przesyłkę” = adres gry. Plik: `rekwizyty/wizytowka.pdf` (85 × 55 mm, przód + tył), generator `rekwizyty/generuj_wizytowke.js`.
 2. **Sieć Chronos_Ekspres** (decyzja): **hotspot z telefonu mistrza gry** (hasło = numer z wizytówki/nagrania), bo gra (GitHub Pages, Firebase, AR) potrzebuje internetu; ESP32 w wieży łączy się z tym samym hotspotem jako zwykły uczestnik sieci. Bez mistrza gry: sieć dla gości w routerze o tej samej nazwie.
 3. **Logowanie**: QR z wizytówki, każdy układa swoją układankę.
@@ -266,7 +266,6 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
 - **Pręt-zawleczka ze śrubokrętem**: długość i trasa przez blokadę wieży (pręt prosty), mocowanie cegiełki na drugim końcu, końcówka jak skręcony torx (płomień); dobrać 2 śruby/wkładki góry wieży. Gracze mają go od podniesienia wieży, więc górę da się zdjąć wcześniej — kryptex to i tak następny krok (strona z dziennika leży pod wieżą).
-- **Tabelka glifów a kod sejfu**: pierścienie mają rozwiązanie na stałe w wydruku (`SOL` w `cad/zamek.py`), więc **kod sejfu musi być stały** i równy numerom 3 właściwych glifów z tabelki (ustawiony w panelu przed grą, nie losowany). Do zrobienia: tabelka (glif → liczba dwucyfrowa) z 6 różnymi cyframi w rozwiązaniu.
 - **Cylinder przed wieżą**: gwint, wysokość (Sowa + 2 płytki w środku), mocowanie do planszy.
   - Pomysł autora (2026-11-30): cylinder jako **labirynt cylindryczny** (tuleja z bolcem na walcu z labiryntem, jak wydruk testowy), a przypalony list podpowiada, jak kręcić. Ryzyko: gracze zaczną kręcić od razu i pomieszają kroki. **Moja propozycja:** cylinder stoi tam, gdzie **przykrywa go leżąca wieża** — dostępny dopiero po podniesieniu wieży; labirynt **ślepy** (ukryty pod tuleją), więc bez listu (AR) praktycznie nie do przejścia.
 - **Labirynt i podniesienie wieży** (pomysł autora 2026-11-30): na stole od początku **inny totem z metalową podstawą**; **kulka w labiryncie jest magnesem** (neodymowa), totem wyciąga ją z labiryntu.
@@ -276,5 +275,4 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2), pierścień planet na skośnej ściance.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
-- **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.
 - Drobne: pasek LED przy 3 graczach; kalendarz z datą.

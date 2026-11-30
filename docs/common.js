@@ -216,11 +216,10 @@ const SAFE = {
   // Cyfry na kołach: w okienku nad kołem widać cyfrę z pozycji, która jest na górze.
   // Gdy koło stoi dobrze (wycięcie pod sztyftem), w okienku jest cyfra kodu -> po otwarciu 6-cyfrowy kod.
   // Kod = 6 RÓŻNYCH cyfr: na wieży jest jedna tabliczka na cyfrę 0–9, gracze podnoszą 6 z 10.
-  newCode() {
-    const d = [...'0123456789'];
-    for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
-    return d.slice(0, 6).join('');
-  },
+  // Kod jest STAŁY: 3 liczby dwucyfrowe = numery właściwych glifów w tabelce na papierze do pakowania
+  // (rekwizyty/generuj_tabelke_glifow.js, rozwiązanie zamka SOL w cad/zamek.py). Zmiana tabelki = zmiana kodu tutaj.
+  KOD: '145872',
+  newCode() { return SAFE.KOD; },
   validCode(c) { return /^[0-9]{6}$/.test(String(c || '')) && new Set(String(c)).size === 6; },
   digit(code, wheel, raw) {
     const p = SAFE.mod(-raw), c = +String(code || '000000')[wheel] || 0;

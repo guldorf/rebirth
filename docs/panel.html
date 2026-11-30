@@ -77,7 +77,7 @@
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">przyjaciel rodziny (komu NIE dawać fiolki — w celowniku, do żartu na końcu)</label><input id="st-przy" maxlength="40" placeholder="np. Kowalskiemu" style="max-width:220px"><label class="muted" style="font-size:12px">to samo nazwisko w mianowniku (Ikcelug czytany wspak)</label><input id="st-przyM" maxlength="40" placeholder="np. Kowalski" style="max-width:220px"></div>
           <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small" id="kurier" type="button">▶ Kurierka</button><a class="small" href="audio/00_kurier.m4a" download="Chronos_Ekspres.m4a" style="font-size:12px;color:var(--brass)">nagranie do WhatsAppa</a><span class="muted" style="font-size:12px">Na start wyślij to nagranie przez WhatsApp do jednego z graczy: kurierka z Chronos Ekspres (numer 205 920 360 = hasło Wi-Fi). Przycisk ▶ puszcza je awaryjnie z tego urządzenia.</span></div>
           <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
-          <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Losuj</button></div>
+          <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Kod z tabelki</button></div>
           <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
           <button id="setup-save">Zapisz</button> <span class="muted" id="setup-ok" style="font-size:13px"></span>
         </div>
@@ -129,6 +129,7 @@ $('setup-save').onclick = () => {
   const code = $('code').value.trim();
   if (!/^[0-9]{6}$/.test(code)) { $('setup-err').textContent = 'Kod musi mieć dokładnie 6 cyfr.'; $('code').focus(); return; }
   if (!SAFE.validCode(code)) { $('setup-err').textContent = 'Cyfry w kodzie nie mogą się powtarzać (na wieży jest jedna tabliczka na cyfrę).'; $('code').focus(); return; }
+  if (code !== SAFE.KOD && !confirm('Ten kod nie pasuje do tabelki glifów (' + SAFE.KOD + ') — pierścienie się nie otworzą. Zapisać mimo to?')) return;
   const count = +$('count').value, act = ROLE_KEYS.slice(0, count);
   const main = {}; act.forEach(k => { main[k] = $('tl-' + k).value; });
   if (new Set(Object.values(main)).size !== count) { $('setup-err').textContent = 'Każdy gracz musi mieć inny talent.'; return; }
@@ -157,7 +158,7 @@ function loadSetup() {
   const mainSaved = (S.meta && S.meta.talentMain) || {};
   activeRoles(S.meta).forEach(k => { $('tl-' + k).value = mainSaved[k] || talentOf(k, S.meta); });
   $('code').value = (S.safe && S.safe.code) || '';
-  if (S.safe && S.safe.code && !SAFE.validCode(S.safe.code)) $('setup-err').textContent = 'Zapisany kod ma powtórzone cyfry. Wylosuj nowy i zapisz.';
+  if (S.safe && S.safe.code && S.safe.code !== SAFE.KOD) $('setup-err').textContent = 'Zapisany kod sejfu (' + S.safe.code + ') nie pasuje do tabelki glifów. Naciśnij „Kod z tabelki” i zapisz.';
 }
 
 /* ---------- karty kroków (tworzone raz; render tylko je zwija, rozwija i uzupełnia) ---------- */
@@ -195,6 +196,7 @@ function detail(p) {
   if (p.key === 'labirynt') row('rozwiązanie', 'totemem kulka-magnes ze środka do wyjścia; kulką wyciągnąć cegiełkę z listu (z prętem-zawleczką); wieżę podnosi się ręcznie; pod nią strona z dziennika');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
   if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');
+  if (p.key === 'pierscienie') row('rozwiązanie', 'kod sejfu ' + SAFE.KOD + ' → <b style="color:var(--glow);letter-spacing:.15em">' + SAFE.KOD.match(/../g).join(' · ') + '</b> → glify z tabelki (pierścień zewn., środk., wewn.)');
   if (p.key === 'planety') row('rozwiązanie', 'noc 2/3 listopada 2036: <b style="color:var(--glow)">Merkury Skorpion · Wenus Waga · Mars Waga · Jowisz Bliźnięta · Saturn Panna</b>');
   if (p.key === 'totemy') row('rozwiązanie', 'Płomień na Słońce przy żółtym; Sowa na Księżyc przy zimnym białym');
   if (p.key === 'final') { const st = m.story || {}; row('dyplom', esc(st.dyplom || '— (wpisz w PRZED STARTEM)')); row('naukowiec / odkrywca', esc(st.naukowiec ? N(st.naukowiec) : '—') + ' / ' + esc(st.odkrywca ? N(st.odkrywca) : '—')); }
@@ -304,7 +306,7 @@ $('h-send').onclick = () => {
   logEvent('Panel', 'Podpowiedź → ' + (to === 'all' ? 'wszyscy' : N(to)) + ': ' + text);
   $('h-text').value = '';
 };
-$('r-safe').onclick = () => { if (!confirm('Zresetować sejf (nowe ustawienie kół)?')) return; Store.set('safe', { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() }); Store.remove('puzzles/sejf'); logEvent('Panel', 'Reset sejfu'); };
+$('r-safe').onclick = () => { if (!confirm('Zresetować sejf (nowe ustawienie kół)?')) return; Store.set('safe', { off: SAFE.newOffsets(), code: SAFE.KOD }); Store.remove('puzzles/sejf'); logEvent('Panel', 'Reset sejfu'); };
 $('r-lobby').onclick = () => { Store.remove('meta/allJoined'); logEvent('Panel', 'Powrót do logowania'); };
 $('r-all').onclick = () => {
   if (!confirm('Skasować stan gry: obecność graczy, etapy, sejf, dziennik? (imiona i kod zostają)')) return;
