@@ -89,7 +89,7 @@ const STEPS = [
   { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary na telefonach → prawdziwa godzina na zegarze wieży → szufladka: 3 płytki pierwiastków' },
   { key: 'zdjecie',     act: 2, name: 'Wyblakłe zdjęcie',     how: 'AR: kryjówka totemu Płomień', who: 'odtworca' },
   { key: 'kola',        act: 2, name: 'Pierwiastki w schowku', how: '7 z 10 płytek (3 zmyłki) w slotach 1–7 wg skanu związku, kabelki do liczb atomowych → skrytka: fragment 2 + strona z dziennika', who: 'konstruktor', awake: true },
-  { key: 'kryptex',     act: 2, name: 'Kryptex',              how: 'śrubokrętem-statuetką (leży w schowku) odkręcić 2 śruby i zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → korba' },
+  { key: 'kryptex',     act: 2, name: 'Kryptex',              how: 'śrubokrętem z pręta-zawleczki odkręcić 2 śruby i zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → korba' },
   { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'schemat przekładni wieży na telefonie Fizyka → tyle razy kręcą korbą (nakręcenie maszyny)', who: 'konstruktor' },
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3', who: 'astronom', awake: true },
   { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → dzień i noc dostrojone' },

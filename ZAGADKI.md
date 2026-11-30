@@ -41,7 +41,7 @@ Jak zagadki niosą fabułę:
 - Blat = pas 4 ścianek na zawiasach (w nim czujniki, m.in. Halla), z lewej **jeden schowek** (trójkąt z 2 ścianek).
 - Oba sześciokąty na zawiasach przy blacie. Wieża **pięciokątna**, podnoszona ręcznie (bez serwa i silnika); po podniesieniu się rozświetla (czujnik Halla „wieża podniesiona”).
 - Na wieży **10 tabliczek** = cyfry 0–9 (4 wąskie boki po 2: 1–8, szeroki bok: 9 i 0). Kod z sejfu ma 6 różnych cyfr.
-- **Zdejmowana góra wieży (decyzja 2026-11-30, zamiast pasa 5 paneli)**: górna obudowa wieży to pięciokątna bryła wysoka ok. **10 cm**, przykręcona **2 śrubami**. Po ich odkręceniu bryłę się zdejmuje i odsłania **kryptex** (okrągła, cylindryczna część z pierścieniami), a obok niego luzem leży **pudełko Atlas**. Gracze odkładają Atlas i biorą się za kryptex. W zdejmowanej bryle nie ma elektroniki: pasek LED, tabliczki, zegar i korba są na dolnej, stałej części. Śruby z nietypowym łbem, więc zwykły śrubokręt nie pasuje — potrzebny **znaleziony śrubokręt w postaci małej statuetki**. **Kształt (decyzja autora): płomień** — końcówka jak **skręcony torx** (gwiazda) **zwężający się ku górze**, a łby śrub mają pasujące, skręcone gniazdo.
+- **Zdejmowana góra wieży (decyzja 2026-11-30, zamiast pasa 5 paneli)**: górna obudowa wieży to pięciokątna bryła wysoka ok. **10 cm**, przykręcona **2 śrubami**. Po ich odkręceniu bryłę się zdejmuje i odsłania **kryptex** (okrągła, cylindryczna część z pierścieniami), a obok niego luzem leży **pudełko Atlas**. Gracze odkładają Atlas i biorą się za kryptex. W zdejmowanej bryle nie ma elektroniki: pasek LED, tabliczki, zegar i korba są na dolnej, stałej części. Śruby z nietypowym łbem, więc zwykły śrubokręt nie pasuje — potrzebny **śrubokręt na końcu pręta-zawleczki** (wyciągniętego cegiełką przy podnoszeniu wieży). **Kształt (decyzja autora): płomień** — końcówka jak **skręcony torx** (gwiazda) **zwężający się ku górze**, a łby śrub mają pasujące, skręcone gniazdo.
 
 ## Kolejność początku (wersja 3, decyzje 2026-11-30 wieczór)
 > Tabela „Kolejność gry” niżej jest jeszcze w wersji 2 — do przebudowania po tych zmianach (krok po kroku).
@@ -71,7 +71,7 @@ Skutki do rozwiązania: dawna nagroda za sejf (segment wieży: fragment 1 + 3 p�
 | | 8 | Zegary, które kłamią → zegar wieży | wszyscy | szufladka: 3 płytki |
 | III Serce maszyny | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
 | | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 + strona z dziennika |
-| | 11 | Kryptex: **śrubokrętem-statuetką odkręcić 2 śruby i zdjąć górę wieży** → pudełko Atlas luzem + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | pudełko Atlas; korba |
+| | 11 | Kryptex: **śrubokrętem z pręta-zawleczki odkręcić 2 śruby i zdjąć górę wieży** → pudełko Atlas luzem + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | pudełko Atlas; korba |
 | | 12 | Przekładnia → korba: schemat przekładni wieży u Fizyka | Fizyk | maszyna nakręcona |
 | | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
 | IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
@@ -122,7 +122,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
 - **Zegar na wieży** (szeroki bok): prawdziwe wskazówki z czujnikami; w kroku 7 prawdziwą godzinę ustawia się na zegarze wieży (telefony dają zegary i podpowiedzi).
 - **Korba nakręcająca maszynę**: przekładnia w wieży (krok 12, Fizyk dostaje jej schemat na telefon) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
-- **Kryptex** (krok 11): **cylindryczna** część na szczycie stałej części wieży, schowana pod zdejmowaną górą (2 śruby), **5 obrotowych pierścieni z liczbami 1–20**. Górę odkręca się **śrubokrętem-statuetką**, który na razie leży **w schowku** (nie w skrytce; decyzja tymczasowa 2026-11-30). Obok kryptexu luzem leży pudełko Atlas. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
+- **Kryptex** (krok 11): **cylindryczna** część na szczycie stałej części wieży, schowana pod zdejmowaną górą (2 śruby), **5 obrotowych pierścieni z liczbami 1–20**. Górę odkręca się **śrubokrętem na końcu pręta-zawleczki** — gracze mają go od podniesienia wieży (decyzja 2026-11-30). Obok kryptexu luzem leży pudełko Atlas. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
 
   > Kiedy pierwszy raz uruchomiłem maszynę, wszystkie zegary na tej starej **wierzy** zatrzymały się naraz. *(wieży → 11)*
   > Wskazówki drżały, a z mosiężnego cylindra dobiegał głos, który **karze** mi czekać na was. *(każe → 10)*
@@ -200,7 +200,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Sowa otwiera wieżę**: kulka pod stopą Sowy zwalnia mechaniczny zatrzask (propozycja z gniazdem i popychaczem), wieżę podnosi się ręcznie, a **pod wieżą leży zagadka** (list jest już w paczce).
 - **Pierwiastki w skrytkach**: w każdej skrytce **po 2–3 płytki** (10 płytek: 7 właściwych + 3 zmyłki). Rozkład na skrytki do ustalenia.
 - **Wyblakłe zdjęcie pokazuje ukryty Płomień** (totem do kroku 14), a nie koło 6. Sowa jest pod ręką od początku (labirynt), Płomień trzeba znaleźć.
-  - **Potwierdzone 2026-11-30**: rozważana zamiana (Płomień pod cylindrem, Sowa ukryta) odrzucona — gracze mogliby za wcześnie dostać się do wieży. Zostaje: **Sowa pod cylindrem** przed wieżą (labirynt, odblokowanie wieży), **Płomień w doniczce**, a śrubokręt do góry wieży to **osobny totemik / mała statuetka**.
+  - **Potwierdzone 2026-11-30**: rozważana zamiana (Płomień pod cylindrem, Sowa ukryta) odrzucona — gracze mogliby za wcześnie dostać się do wieży. Zostaje: **Sowa pod cylindrem** przed wieżą (labirynt, odblokowanie wieży), **Płomień w doniczce**, a śrubokręt do góry wieży jest **na końcu pręta-zawleczki** (cegiełka na boku wieży, decyzja z tego samego wieczoru).
 - **Decyzja: pierwiastki zamiast kół zębatych** w schowku (krok 10). Przekładnia zostaje jako druga zagadka Fizyka (schemat przekładni wieży). Dawny krok 16 (obwód) połączony ze schowkiem — gra ma 17 kroków.
 - **Logowanie na samym początku** (decyzja): login do gry jest na spalonym liście z paczki.
 
@@ -252,14 +252,14 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
 - **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
-- **Śrubokręt-statuetka**: na razie leży **w schowku** (tymczasowo; w skrytce nie). Leży tam od rozłożenia, więc górę wieży da się zdjąć wcześniej — kryptex i tak czeka na kod z dziennika (krok 10). Kształt statuetki (propozycja: mały płomyk), końcówka jak skręcony torx; dobrać 2 śruby/wkładki góry wieży.
+- **Pręt-zawleczka ze śrubokrętem**: długość i trasa przez blokadę wieży (pręt prosty), mocowanie cegiełki na drugim końcu, końcówka jak skręcony torx (płomień); dobrać 2 śruby/wkładki góry wieży. Gracze mają go od podniesienia wieży, więc górę da się zdjąć wcześniej — kryptex i tak czeka na kod z dziennika (krok 10).
 - **Cylinder przed wieżą**: gwint, wysokość (Sowa + 2 płytki w środku), mocowanie do planszy.
   - Pomysł autora (2026-11-30): cylinder jako **labirynt cylindryczny** (tuleja z bolcem na walcu z labiryntem, jak wydruk testowy), a przypalony list podpowiada, jak kręcić. Ryzyko: gracze zaczną kręcić od razu i pomieszają kroki. **Moja propozycja:** cylinder stoi tam, gdzie **przykrywa go leżąca wieża** — dostępny dopiero po podniesieniu wieży; labirynt **ślepy** (ukryty pod tuleją), więc bez listu (AR) praktycznie nie do przejścia.
 - **Labirynt i podniesienie wieży** (pomysł autora 2026-11-30): na stole od początku **inny totem z metalową podstawą**; **kulka w labiryncie jest magnesem** (neodymowa), totem wyciąga ją z labiryntu.
   - **Cegiełka-zawleczka (autor, 2026-11-30, zastępuje wrzucanie kulki do wieży)**: na boku wieży **luźna, metalowa cegiełka**, schowana w gnieździe trochę głębiej — palcami nie da się jej chwycić. **Kulka-magnes ją łapie** i gracze wyciągają cegiełkę razem z przyczepionym **długim prętem**. Pręt działa jak **zawleczka**: przechodzi przez blokadę wieży, a po wyciągnięciu wieżę można podnieść. **Którą cegiełkę wyciągnąć — zaszyfrowane w przypalonym liście** (Odtwórca).
-  - **Pręt — do wyboru**: (a) pręt z **filamentu** (prosty, giętki — może iść łukiem przez zawias), albo (b) pręt zakończony **śrubokrętem** (statuetka-śrubokręt do góry wieży; jeden przedmiot mniej i śrubokręt pojawia się dokładnie, gdy wieża staje).
+  - **Pręt (decyzja 2026-11-30): zakończony śrubokrętem** do 2 śrub góry wieży — jeden przedmiot mniej, śrubokręt pojawia się dokładnie, gdy wieża staje. Pręt musi być prosty. (Odrzucony wariant: pręt z filamentu.)
   - Uwagi techniczne (moje): cegiełka na równo albo 1–2 mm poniżej powierzchni, ciasno w gnieździe, bez miejsca na paznokieć; najlepiej ukryta we wzorze cegieł na boku wieży. Kulka Ø 10–12 mm N42 trzyma stal z siłą rzędu 1–2 kg, więc pręt musi chodzić w otworach lekko (luz ok. +0,3 mm), bez sprężyny. Cegiełka: stalowa kostka albo wydruk z wklejoną stalową blaszką na czole. Reset: wsunąć pręt z powrotem przy położonej wieży.
-- **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2 + strona dziennika), pierścień planet na skośnej ściance i miejsce statuetki-śrubokrętu.
+- **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2 + strona dziennika), pierścień planet na skośnej ściance.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.
