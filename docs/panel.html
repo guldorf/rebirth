@@ -195,6 +195,7 @@ function detail(p) {
   if (p.key === 'labirynt') row('rozwiązanie', 'totemem kulka-magnes ze środka do wyjścia; kulką wyciągnąć cegiełkę z listu (z prętem-zawleczką); wieżę podnosi się ręcznie; pod nią strona z dziennika');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
   if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');
+  if (p.key === 'planety') row('rozwiązanie', 'noc 2/3 listopada 2036: <b style="color:var(--glow)">Merkury Skorpion · Wenus Waga · Mars Waga · Jowisz Bliźnięta · Saturn Panna</b>');
   if (p.key === 'totemy') row('rozwiązanie', 'Płomień na Słońce przy żółtym; Sowa na Księżyc przy zimnym białym');
   if (p.key === 'final') { const st = m.story || {}; row('dyplom', esc(st.dyplom || '— (wpisz w PRZED STARTEM)')); row('naukowiec / odkrywca', esc(st.naukowiec ? N(st.naukowiec) : '—') + ' / ' + esc(st.odkrywca ? N(st.odkrywca) : '—')); }
   if (TRANSMISJE_KEYS.includes(p.key)) {
