@@ -33,7 +33,7 @@ Jak zagadki niosą fabułę:
 
 **Początek gry (decyzja 2026-11-30):** wszyscy siadają przy stole. **Kurierka dzwoni** z firmy **Chronos Ekspres** (= nazwa sieci maszyny; mistrz gry odtwarza nagranie: panel → PRZED STARTEM → „Kurierka”). Jest dzisiaj jakaś zakręcona — nawet nie wiedziała, że będzie musiała dostarczyć taką paczkę; zostawiła ją pod drzwiami. Jak będą pytania, dzwońcie pod **205 920 360** — „ten numer pomaga otwierać różne drzwi”. W grze służy **tylko raz: jako hasło Wi-Fi** (reszta to zmyłka). **Na początku mistrz gry wysyła to nagranie przez WhatsApp do jednego z graczy** (plik `docs/audio/kurier.m4a`, link „nagranie do WhatsAppa” w panelu) — gracze odsłuchują je razem i mogą do niego wracać. Awaryjnie można je też puścić z panelu („▶ Kurierka”). Jeden z domowników idzie po nią — paczka **do połowy rozpakowana, papier przypalony**. W środku **przypalona kartka z kodem** (koło z 2 glifami, trzeci spalony — do zamka) i **spalony list**: na ocalałej części jest **login do gry** (adres strony i sieć Chronos Ekspres). **Gracze logują się od razu na początku** (hasło Wi-Fi z nagrania kurierki), więc transmisje i talenty działają od pierwszej minuty. Spaloną część listu odbuduje później Odtwórca (krok 5).
 
-**Finał — „Strażnicy antidotum” (decyzja, uzupełniona 2026-11-30):** reaktor łukowy stabilny, most otwarty, **rdzeń uwalnia Zegarmistrza z pętli** i się otwiera — w środku prawdziwa **fiolka** (rekwizyt). Na fiolce tylko **nazwa leku (ANT-36) i inicjały O.D.** Ostatnia transmisja: Zegarmistrz zdradza imię, **dziękuje** za wyciągnięcie z pętli, radzi **jeszcze raz odczytać dyplom** (soczewką — wtedy widać pełne imię odkrywczyni) i prosi, żeby po wszystkim **oddać fiolkę zaufanemu przyjacielowi rodziny** — on będzie wiedział, co z nią zrobić.
+**Finał — „Strażnicy antidotum” (decyzja, uzupełniona 2026-11-30):** reaktor łukowy stabilny, most otwarty, **rdzeń uwalnia Zegarmistrza z pętli** i się otwiera — w środku prawdziwa **fiolka** (rekwizyt). Na fiolce tylko **nazwa leku (ANT-36) i inicjały O.O.** (odkrywczyni; pełne imię i nazwisko tylko w panelu, nie w repo) Ostatnia transmisja: Zegarmistrz zdradza imię, **dziękuje** za wyciągnięcie z pętli, radzi **jeszcze raz odczytać dyplom** (soczewką — wtedy widać pełne imię odkrywczyni) i prosi, żeby po wszystkim **oddać fiolkę zaufanemu przyjacielowi rodziny** — on będzie wiedział, co z nią zrobić.
 - **Żart na koniec:** **3 minuty po zamknięciu ostatniej transmisji** Gracz 1 dostaje jeszcze jedną, zakłóconą: „Tylko nie dawajcie jej **[PRZYJACIEL]**. W końcu Ikcelug to **[PRZYJACIEL, mianownik]** czytany wspak. To on stworzył wirusa — chciał się zemścić na ludziach.” Nazwisko w celowniku i mianowniku wpisuje mistrz gry w panelu (Fabuła → przyjaciel rodziny); w repo go nie ma.
 
 ## Pudełko
@@ -41,7 +41,7 @@ Jak zagadki niosą fabułę:
 - Blat = pas 4 ścianek na zawiasach (w nim czujniki, m.in. Halla), z lewej **jeden schowek** (trójkąt z 2 ścianek).
 - Oba sześciokąty na zawiasach przy blacie. Wieża **pięciokątna**, podnoszona ręcznie (bez serwa i silnika); po podniesieniu się rozświetla (czujnik Halla „wieża podniesiona”).
 - Na wieży **10 tabliczek** = cyfry 0–9 (4 wąskie boki po 2: 1–8, szeroki bok: 9 i 0). Kod z sejfu ma 6 różnych cyfr.
-- **Pierścień paneli (decyzja 2026-11-30)**: wieża jest cała pięciokątna, ale w jednym miejscu (środkowa część) ma pas **5 paneli przykręconych kilkoma śrubami**. Po odkręceniu panele odpadają i odsłaniają **okrągłą, cylindryczną część z pierścieniami kryptexu**. Śruby z nietypowym łbem (np. gniazdo w kształcie pięciokąta albo trójkąta), więc zwykły śrubokręt nie pasuje — potrzebny **znaleziony klucz-śrubokręt**.
+- **Pierścień paneli (decyzja 2026-11-30)**: wieża jest cała pięciokątna, ale w jednym miejscu (środkowa część) ma pas **5 paneli przykręconych kilkoma śrubami**. Po odkręceniu panele odpadają i odsłaniają **okrągłą, cylindryczną część z pierścieniami kryptexu**. Śruby z nietypowym łbem, więc zwykły śrubokręt nie pasuje — potrzebny **znaleziony klucz-śrubokręt**. **Kształt (decyzja autora): płomień** — końcówka jak **skręcony torx** (gwiazda) **zwężający się ku górze**, a łby śrub mają pasujące, skręcone gniazdo.
 
 ## Kolejność początku
 1. **Kurierka** (nagranie na WhatsApp) → paczka pod drzwiami → w środku przypalona kartka z glifami i **spalony list z loginem**.
@@ -67,7 +67,7 @@ Jak zagadki niosą fabułę:
 | | 12 | Przekładnia → korba: schemat przekładni wieży u Fizyka | Fizyk | maszyna nakręcona |
 | | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
 | IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
-| | 15 | Pierścień 5 planet (Atlas nieba 2036) | Astronom | fragment 4 |
+| | 15 | Pierścień 5 planet na **skośnej ściance schowka** (obraz pod AR; Atlas nieba 2036 tylko u Astronoma) | Astronom | fragment 4 |
 | | 16 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | rdzeń się otwiera |
 | | 17 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
 
@@ -98,7 +98,7 @@ Jasność ograniczona (ok. 20–30 %), żadnego migania ani stroboskopu.
 | Logik | sejf czasu (widzi mechanizm) | ułożenie 4 fragmentów na finał wg zagadki logicznej (czujniki w blacie) |
 | Odtwórca przeszłości | spalony list (AR) | wyblakłe zdjęcie z 2059 odbudowane w AR → kryjówka Płomienia |
 | Fizyk (dawniej Konstruktor) | pierwiastki w schowku: skan związku → kolejność, liczby atomowe w AR | przekładnia wieży → liczba obrotów korby |
-| Astronom | tabliczki na wieży (AR: cyfry przy symbolach) | pierścień 5 planet na szczycie wieży |
+| Astronom | tabliczki na wieży (AR: cyfry przy symbolach) | pierścień 5 planet na skośnej ściance schowka (Atlas nieba) |
 
 Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu znaczek „obudzony”).
 
@@ -124,7 +124,8 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
   > — Zegarmistrz, 2059
 
 ## Pierścień 5 planet (Astronom)
-- Na pięciokątnym szczycie wieży 5 obrotowych pierścieni: Merkury, Wenus, Mars, Jowisz, Saturn; na obrzeżu 12 znaków zodiaku.
+- **Miejsce (decyzja 2026-11-30): skośna ścianka schowka** (zwolniona po kołach zębatych), zamiast szczytu wieży. 5 obrotowych pierścieni: Merkury, Wenus, Mars, Jowisz, Saturn; na obrzeżu 12 znaków zodiaku.
+- **Obraz pod AR**: grafika na ściance (pierścienie + niebo) jest znacznikiem AR. **Każdy może ją zeskanować**, ale **tylko Astronom może otworzyć Atlas nieba** i sprawdzić, jak ustawić planety; u innych skan pokazuje zaszyfrowane niebo.
 - **Atlas nieba 2036** (`docs/atlas.html`, decyzja 2026-11-30): aplikacja tylko dla Astronoma (przycisk w grze, gdy talent się obudzi). Katalog nieba (5 planet, 12 znaków zodiaku) i atlas: dowolny dzień 2036 → w jakim znaku stoi każda planeta (widok z Ziemi, długość ekliptyczna). Gracze muszą znać **datę** z innej wskazówki (do ustalenia: „noc, gdy pierwsza próbka zadziałała”), znaleźć ją w atlasie i ustawić pierścienie. Gdy planety stoją dobrze, wycięcia pod pierścieniami są w jednej linii i blokada puszcza → fragment 4.
 
 ## Zagadki logiczne (wspólne)
@@ -241,7 +242,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
 - **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
-- **Klucz-śrubokręt** (miejsce zatwierdzone: skrytka w schowku, krok 10): kształt łba śrub i klucza.
+- **Klucz-śrubokręt**: dopracować wymiary płomienia (gwiazda, skręt, zwężenie) i dobrać śruby/wkładki.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.
