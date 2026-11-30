@@ -25,8 +25,8 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Czujnik Halla cyfrowy (np. A3144 / SS441) | 14 | 6 trzpieni kół, wieża podniesiona, kryptex otwarty, planety ustawione, korba (licznik obrotów), zawleczka / pudełko otwarte, 3 zapas |
 | Czujnik Halla liniowy (SS49E / DRV5053) | 2 | pola Słońce i Księżyc — rozpoznaje totem po biegunie |
 | Mikrowyłącznik / kontaktron | 10 | 10 tabliczek (która podniesiona) — alternatywnie Hall + magnes w tabliczce |
-| Złącze magnetyczne pogo 2-pin (para) | 4 | gniazda 4 fragmentów rdzenia (każdy fragment z innym rezystorem = rozpoznanie) |
-| Rezystory (różne wartości do rozpoznawania fragmentów) | 4 | w fragmentach |
+| Czujnik Halla liniowy (DRV5053 / SS49E) | 8 | 4 gniazda fragmentów rdzenia × 2 (lewy, prawy koniec) — rozpoznaje fragment po miejscu i biegunie magnesu |
+| Magnes 6×3 mm w fragmentach | 4 | po jednym na lewym albo prawym końcu, N albo S w dół |
 | Mosiężne nity / śruby jako styki | 12 + 4 mostki | obwód Konstruktora na blacie |
 
 ## Światło

@@ -3,3 +3,4 @@ firmware/**/config.h
 DO_ZROBIENIA.md
 rekwizyty/*.png
 lektor/surowe/
+docs/_tmp/

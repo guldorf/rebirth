@@ -128,6 +128,11 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
     > Kto ruszy za wcześnie lub chwilę przeoczy,
     > ten znowu od świtu przez cały dzień kroczy.
 
+## Nowe pomysły (2026-11-30)
+- **Glify na pierścieniach zamka**: konstelacje z pliku autora (3 koncentryczne pierścienie glifów) — symbole na 3 pierścieniach przedniego sześciokąta; odręczne koło z 2 glifami i trzecim zdartym.
+- **Zagadka matematyczna (autor)**: 4 symbole = 4 różne cyfry; warunki: wszystkie różne, ⦶ > 3, ◎ − ⦶ > 3, ⦶ < 5, ▣ : ⊠ = 2, ◎ ≠ 8, 8 > ▣ > 3. **Jedno rozwiązanie: ◎ 9, ⊠ 3, ▣ 6, ⦶ 4** (sprawdzone wszystkie kombinacje). Kod z wzoru na dole kartki: ◎ ▣ / ⊠ ⦶ → **96 / 34**.
+- **4 klocki w kolejności (autor)**: 4 klocki/symbole z magnesem w różnym miejscu; czujniki Halla sprawdzają kolejność. Propozycja: to są **4 fragmenty rdzenia** (krok 16, Logik) — na każdym symbol z zagadki matematycznej, kolejność gniazd I–IV = od najmniejszej wartości (⊠ 3, ⦶ 4, ▣ 6, ◎ 9). Kodowanie: magnes na lewym albo prawym końcu klocka × biegun N/S = 4 różne klocki; w każdym gnieździe 2 liniowe czujniki Halla (lewy, prawy) rozpoznają klocek i jego obrót.
+
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
