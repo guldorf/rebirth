@@ -94,7 +94,7 @@ const STEPS = [
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3', who: 'astronom', awake: true },
   { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → szufladka z 7 kabelkami' },
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'planety jak na niebie → fragment 4', who: 'astronom' },
-  { key: 'obwod',       act: 3, name: 'Pierwiastki i obwód',  how: '7 płytek pierwiastków w ponumerowanych slotach, kabelki do liczb atomowych; kolejność ze skanu związku (Fizyk)', who: 'konstruktor' },
+  { key: 'obwod',       act: 3, name: 'Pierwiastki i obwód',  how: '7 z 10 płytek pierwiastków (3 zmyłki) w ponumerowanych slotach, kabelki do liczb atomowych; kolejność ze skanu związku (Fizyk)', who: 'konstruktor' },
   { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka logiczna, fragmenty świecą', who: 'logik' },
   { key: 'final',       act: 3, name: 'Finał',                how: 'wiadomość z 2059 podpisana imionami graczy' },
 ];

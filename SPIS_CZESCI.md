@@ -12,7 +12,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Moduł „powerbank” z USB-C, 5 V 2–3 A (np. IP5306 / IP5328) | 1 | ładowanie + 5 V dla całości |
 | Gniazdo USB-C panelowe (przedłużka) | 1 | ładowanie z tyłu wieży |
 | Włącznik ukryty (kołyskowy / suwak) | 1 | |
-| Ekspander I/O MCP23017 (I²C) | 2 | 10 tabliczek + obwód pierwiastków (7 slotów × ok. 12 zacisków) + reszta sygnałów |
+| Ekspander I/O MCP23017 (I²C) | 2 | 10 tabliczek + obwód pierwiastków (7 slotów × 10 zacisków) + reszta sygnałów |
 | Enkoder magnetyczny AS5600 (I²C) | 2 | wskazówki zegara wieży (godz., min.) — każdy na osobnej magistrali I²C |
 | Sterownik silnika DRV8833 | 1 | silnik koła 1 (schowek) |
 | Silnik N20 z przekładnią, 6 V, 30–60 obr./min, wałek D 3 mm | 1 | koło 1 w schowku |
@@ -27,7 +27,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Mikrowyłącznik / kontaktron | 10 | 10 tabliczek (która podniesiona) — alternatywnie Hall + magnes w tabliczce |
 | Magnes 6×3 mm w stopach pionków mostu i latarni | 5 | po jednym na środku stopy, wszystkie tym samym biegunem w dół |
 | Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |
-| Gniazda bananowe 2 mm (albo zaciski) | 7 + ok. 12 | obwód pierwiastków: 7 slotów + zaciski liczb atomowych (z nadmiarowymi) |
+| Gniazda bananowe 2 mm (albo zaciski) | 7 + 10 | obwód pierwiastków: 7 slotów + 10 zacisków liczb atomowych (7 właściwych + 3 zmyłki) |
 | Kabelki z wtykami bananowymi 2 mm | 7 | szufladka po totemach |
 
 ## Światło

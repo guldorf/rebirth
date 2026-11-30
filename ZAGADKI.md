@@ -30,7 +30,7 @@ Jak zagadki niosą fabułę:
 | Dostroić: **układ planet** | pierścień 5 planet |
 | Zamknąć obwód i uruchomić | obwód, 4 fragmenty rdzenia, finał |
 
-**Początek gry (decyzja 2026-11-30):** wszyscy siadają przy stole. **Kurierka dzwoni** z firmy **Chronos Ekspres** (= nazwa sieci maszyny; mistrz gry odtwarza nagranie: panel → PRZED STARTEM → „Kurierka”). Jest dzisiaj jakaś zakręcona — nawet nie wiedziała, że będzie musiała dostarczyć taką paczkę; zostawiła ją pod drzwiami. Jak będą pytania, dzwońcie pod **205 920 360** — ten numer to hasło Wi-Fi i **otwiera też inne drzwi** w grze. **Na początku mistrz gry wysyła to nagranie przez WhatsApp do jednego z graczy** (plik `docs/audio/kurier.m4a`, link „nagranie do WhatsAppa” w panelu) — gracze odsłuchują je razem i mogą do niego wracać. Awaryjnie można je też puścić z panelu („▶ Kurierka”). Jeden z domowników idzie po nią — paczka **do połowy rozpakowana, papier przypalony**. W środku **przypalona kartka z kodem** (koło z 2 glifami, trzeci spalony — krok 1) i **kartka z nazwą sieci i hasłem do Wi-Fi**.
+**Początek gry (decyzja 2026-11-30):** wszyscy siadają przy stole. **Kurierka dzwoni** z firmy **Chronos Ekspres** (= nazwa sieci maszyny; mistrz gry odtwarza nagranie: panel → PRZED STARTEM → „Kurierka”). Jest dzisiaj jakaś zakręcona — nawet nie wiedziała, że będzie musiała dostarczyć taką paczkę; zostawiła ją pod drzwiami. Jak będą pytania, dzwońcie pod **205 920 360** — „ten numer pomaga otwierać różne drzwi”. W grze służy **tylko raz: jako hasło Wi-Fi** (reszta to zmyłka). **Na początku mistrz gry wysyła to nagranie przez WhatsApp do jednego z graczy** (plik `docs/audio/kurier.m4a`, link „nagranie do WhatsAppa” w panelu) — gracze odsłuchują je razem i mogą do niego wracać. Awaryjnie można je też puścić z panelu („▶ Kurierka”). Jeden z domowników idzie po nią — paczka **do połowy rozpakowana, papier przypalony**. W środku **przypalona kartka z kodem** (koło z 2 glifami, trzeci spalony — krok 1) i **kartka z nazwą sieci i hasłem do Wi-Fi**.
 
 **Finał — „Strażnicy antidotum” (decyzja, uzupełniona 2026-11-30):** reaktor łukowy stabilny, most otwarty, **rdzeń uwalnia Zegarmistrza z pętli** i się otwiera — w środku prawdziwa **fiolka** (rekwizyt). Na fiolce tylko **nazwa leku (ANT-36) i inicjały O.D.** Ostatnia transmisja: Zegarmistrz zdradza imię, **dziękuje** za wyciągnięcie z pętli, radzi **jeszcze raz odczytać dyplom** (soczewką — wtedy widać pełne imię odkrywczyni) i prosi, żeby po wszystkim **oddać fiolkę zaufanemu przyjacielowi rodziny** — on będzie wiedział, co z nią zrobić.
 - **Żart na koniec:** **3 minuty po zamknięciu ostatniej transmisji** Gracz 1 dostaje jeszcze jedną, zakłóconą: „Tylko nie dawajcie jej **[PRZYJACIEL]**. To on stworzył wirusa — chciał się zemścić na ludziach.” Nazwisko (w celowniku) wpisuje mistrz gry w panelu (Fabuła → przyjaciel rodziny); w repo go nie ma.
@@ -187,7 +187,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ### Sieć maszyny i PIN
 - **Nazwa sieci jest potrzebna**: bez połączenia z siecią maszyny nie działają transmisje ani talenty. Kartka z nazwą sieci jest w paczce.
 - **Nazwa sieci = nazwa firmy kurierskiej: Chronos Ekspres** (np. sieć `Chronos_Ekspres`).
-- **Hasło Wi-Fi (decyzja)**: kurierka (głos kobiecy) dzwoni i mówi, że z pytaniami można dzwonić pod **205 920 360** — to hasło do sieci maszyny. Numer jest wymyślony (zaczyna się od 20, takiego numeru kierunkowego w Polsce nie ma). **Ten sam numer otwiera też inne drzwi** w grze — do ustalenia które (np. części numeru jako kody kłódek). Gracze muszą sami wpaść, że numer to hasło.
+- **Hasło Wi-Fi (decyzja)**: kurierka (głos kobiecy) dzwoni i mówi, że z pytaniami można dzwonić pod **205 920 360** — to hasło do sieci maszyny. Numer jest wymyślony (zaczyna się od 20, takiego numeru kierunkowego w Polsce nie ma). Kurierka mówi, że „ten numer pomaga otwierać różne drzwi”, ale **wykorzystany jest tylko raz — przy Wi-Fi**. Gracze muszą sami wpaść, że numer to hasło.
   - Do ustalenia technicznie: prawdziwe Wi-Fi (osobny router albo hotspot o tej nazwie, hasło = PIN) czy „sieć” w samej stronie gry (lista sieci, wybór sieci maszyny, wpisanie PIN-u, potem wybór osoby i układanka).
 
 ### Zagadka matematyczna — dwa warianty
@@ -215,7 +215,8 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
   | Hafn | Hf | 72 |
   | Bizmut | Bi | 83 |
 
-  Zaciski z liczbami: te 7 + 5 nadmiarowych (47, 58, 63, 77, 81) = 12. Do ustalenia: gdzie gracze znajdują każdą płytkę i kolejność slotów 1–7.
+  **+ 3 pierwiastki dla zmyłki** (płytki, które nie pasują do żadnego slotu): **Samar** Sm 62, **Gadolin** Gd 64, **Tul** Tm 69 — razem **10 płytek** i **10 zacisków** z liczbami atomowymi (44, 52, 59, 62, 64, 66, 69, 70, 72, 83). Kolejność slotów 1–7 wyznacza skan związku Fizyka; zmyłki zostają poza obwodem.
+  Do ustalenia: gdzie gracze znajdują każdą płytkę.
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
@@ -223,7 +224,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 ## Otwarte (stan 2026-11-30)
 - **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
 - **Data na niebie** dla pierścienia planet (jedna data w 2036) i skąd gracze ją znają.
-- **Sieć maszyny**: prawdziwe Wi-Fi czy sieć w stronie gry (Chronos Ekspres, hasło 205 920 360). Które jeszcze „drzwi” otwiera ten numer.
+- **Sieć maszyny**: prawdziwe Wi-Fi czy sieć w stronie gry (Chronos Ekspres, hasło 205 920 360).
 - **Zagadka matematyczna** (wariant B, Logik): jaki przedmiot skanuje, jakie hasło odblokowuje linijki, gdzie wpisuje się kod 96 / 34.
 - **Pierwiastki**: gdzie leży każda płytka, kolejność w slotach, skan związku czy nagranie.
 - **Przekładnia**: dokładne pytanie i liczba obrotów korby.
