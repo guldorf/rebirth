@@ -47,7 +47,7 @@ const TRANSMISJE = {
   zdjecie: { video: null, audio: 'audio/zdjecie.wav', lines: [
     'Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
-    'Wiecie już, gdzie szukać ostatniego koła.',
+    'Wiecie już, gdzie ukryłem płomień. Przyda się, gdy wieża pokaże dzień.',
     'Serce maszyny czeka, aż złożycie je z powrotem.' ] },
   kola: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',

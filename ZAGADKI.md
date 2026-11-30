@@ -52,13 +52,13 @@ Jak zagadki niosą fabułę:
 |---|---|---|---|---|
 | I Przebudzenie | 1 | Pierścienie z glifami (koło z 2 glifami, trzeci wypróbować) | wszyscy | otwarcie pudełka |
 | | 2 | Rozłożenie blatu i schowka | wszyscy | spalony list, koło 2; wieża jeszcze zablokowana |
-| | 3 | **Labirynt i klucz**: **Sową** (totem z magnesem w stopie) wyprowadzić kulkę ze środka; Sowa + kulka = klucz | wszyscy | wieżę podnosi się ręcznie (do ustalenia: czy klucz zwalnia mechaniczny zatrzask) → wieża staje, światło, nazwa sieci obok podstawy |
+| | 3 | **Labirynt i klucz**: **Sową** (totem z magnesem w stopie) wyprowadzić kulkę ze środka; Sowa + kulka = klucz | wszyscy | Sowa z kulką zwalnia zatrzask, wieżę podnosi się ręcznie → wieża staje i świeci; **pod wieżą leży list albo zagadka** |
 | | 4 | Logowanie: każdy na swoim telefonie układa krótką układankę (ok. 4 ruchy, rozgrzewka) | wszyscy | maszyna zna graczy; pasek na wieży zapala się ćwiartkami |
 | II Echo przeszłości | 5 | Spalony list (AR) | Odtwórca budzi się | treść listu (do ustalenia) |
 | | 6 | Most w czasie: 4 fizyczne pionki podróżników przenoszone przez most (gniazda z czujnikami), maszyna liczy minuty | wszyscy | szufladka: koło 3 |
 | | 7 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 + wyblakłe zdjęcie |
 | | 8 | Zegary, które kłamią → godzina na zegarze wieży | wszyscy | koło 5 |
-| III Serce maszyny | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
+| III Serce maszyny | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
 | | 10 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Fizyk budzi się | skrytka: fragment 2 + strona z dziennika |
 | | 11 | Kryptex: 5 pierścieni 1–20, kod z błędów w dzienniku | wszyscy | korba |
 | | 12 | Przekładnia → korba: tyle obrotów, ile wyliczą | wszyscy | maszyna nakręcona |
@@ -93,7 +93,7 @@ Jasność ograniczona (ok. 20–30 %), żadnego migania ani stroboskopu.
 | Talent | Zagadka 1 | Zagadka 2 |
 |---|---|---|
 | Logik | sejf czasu (widzi mechanizm) | ułożenie 4 fragmentów na finał wg zagadki logicznej (czujniki w blacie) |
-| Odtwórca przeszłości | spalony list (AR) | wyblakłe zdjęcie z 2059 odbudowane w AR → kryjówka koła |
+| Odtwórca przeszłości | spalony list (AR) | wyblakłe zdjęcie z 2059 odbudowane w AR → kryjówka Płomienia |
 | Fizyk (dawniej Konstruktor) | koła w schowku (AR: wielkości, ożebrowania, ruch po 1. kole) | pierwiastki i obwód: skan związku → kolejność, liczby atomowe w AR |
 | Astronom | tabliczki na wieży (AR: cyfry przy symbolach) | pierścień 5 planet na szczycie wieży |
 
@@ -183,6 +183,12 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - Rozwiązanie: 1+2 tam (2), 1 wraca (1), 5+10 tam (10), 2 wraca (2), 1+2 tam (2) = 17 — za każdym razem z latarnią.
 - Kształty i modelowanie pionków: do osobnego omówienia z autorem.
 
+## Ustalenia z 2026-11-30 (wieczór)
+- **Sowa otwiera wieżę**: kulka pod stopą Sowy zwalnia mechaniczny zatrzask (propozycja z gniazdem i popychaczem), wieżę podnosi się ręcznie, a **pod wieżą leży list albo zagadka** (do ustalenia co: może to miejsce na spalony list).
+- **Pierwiastki w skrytkach**: w każdej skrytce **po 2–3 płytki** (10 płytek: 7 właściwych + 3 zmyłki). Rozkład na skrytki do ustalenia.
+- **Wyblakłe zdjęcie pokazuje ukryty Płomień** (totem do kroku 14), a nie koło 6. Sowa jest pod ręką od początku (labirynt), Płomień trzeba znaleźć.
+- **Do decyzji: pierwiastki zamiast kół zębatych** w schowku (krok 10) — patrz rozmowa; wpływa na przekładnię i korbę (krok 12) oraz na to, skąd biorą się koła 2–6.
+
 ## Ustalenia z 2026-11-30 (popołudnie)
 ### Sieć maszyny i PIN
 - **Nazwa sieci jest potrzebna**: bez połączenia z siecią maszyny nie działają transmisje ani talenty. Kartka z nazwą sieci jest w paczce.
@@ -229,7 +235,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Pierwiastki**: gdzie leży każda płytka, kolejność w slotach, skan związku czy nagranie.
 - **Przekładnia**: dokładne pytanie i liczba obrotów korby.
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
-- **Wyblakłe zdjęcie**: kadr, kryjówka koła 6, inicjał siostry.
-- **Labirynt**: czy Sowa z kulką odblokowuje wieżę.
+- **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
+- **Pod wieżą**: list czy zagadka (i jaka).
 - **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.
 - Drobne: pasek LED przy 3 graczach; kalendarz z datą.

@@ -59,10 +59,10 @@
   "lines": [
    "Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.",
    "Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.",
-   "Wiecie już, gdzie szukać ostatniego koła.",
+   "Wiecie już, gdzie ukryłem płomień. Przyda się, gdy wieża pokaże dzień.",
    "Serce maszyny czeka, aż złożycie je z powrotem."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+24%' pitch='+8%'>Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.</prosody><break time='479ms'/><prosody rate='+14%' pitch='+8%'>Na stole leżały jej notatki. Ni<break time='110ms'/>Nikt ich wtedy nie rozumiał. Nawet ja.</prosody><break time='479ms'/><prosody rate='+22%' pitch='+5%'>Wiecie już, gdzie szukać ostatniego koła.</prosody><break time='479ms'/><prosody rate='+18%' pitch='+7%'>Serce maszyny czeka, aż złożycie je z powrotem.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+24%' pitch='+8%'>Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.</prosody><break time='479ms'/><prosody rate='+14%' pitch='+8%'>Na stole leżały jej notatki. Ni<break time='110ms'/>Nikt ich wtedy nie rozumiał. Nawet ja.</prosody><break time='479ms'/><prosody rate='+22%' pitch='+5%'>Wiecie już, gdzie ukryłem płomień. Przyda się, gdy wieża pokaże dzień.</prosody><break time='479ms'/><prosody rate='+18%' pitch='+7%'>Serce maszyny czeka, aż złożycie je z powrotem.</prosody></speak>"
  },
  {
   "key": "kola",

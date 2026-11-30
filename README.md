@@ -43,7 +43,7 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 
 - Wspólna strona AR: `docs/ar.html?co=list` (list) i `docs/ar.html?co=zdjecie` (zdjęcie); `ar-list.html` przekierowuje na `ar.html?co=list`.
 - Zdjęcie: `docs/ar/zdjecie.png` (wyblakłe, do druku, bez koła), `zdjecie-pelne.png` (kolory + koło w kryjówce), `zdjecie.json` (miejsce koła), `zdjecie.mind` (znacznik).
-- Złote cząsteczki przywracają kolory całemu kadrowi, potem pulsujący pierścień wskazuje koło 6. Działa tylko u Odtwórcy przeszłości i dopiero w kroku 8; po odbudowie krok zalicza się sam.
+- Złote cząsteczki przywracają kolory całemu kadrowi, potem pulsujący pierścień wskazuje kryjówkę Płomienia (totem). Działa tylko u Odtwórcy przeszłości i dopiero w kroku 8; po odbudowie krok zalicza się sam.
 - Pokaz bez blokad: `ar.html?co=zdjecie&pokaz=1`. Generator: `ar/generuj_zdjecie.ps1` (docelowo zastąpi go prawdziwe zdjęcie kryjówki).
 
 ## Transmisje z przyszłości
