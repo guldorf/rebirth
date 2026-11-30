@@ -27,6 +27,13 @@
   .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 130px; }
   .stat .v { font-family: Georgia, serif; font-size: 24px; color: var(--glow); }
   .stat .l { font-size: 12px; color: var(--muted); }
+  .pill.med { color: #9fe8d8; border-color: #2f5f58; }
+  table.media { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.media td { border-top: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
+  table.media td.n { color: var(--brass); font-family: Georgia, serif; white-space: nowrap; }
+  table.media .k { white-space: nowrap; }
+  table.media .q { color: var(--muted); font-size: 12px; }
+  table.media button { padding: 3px 10px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -38,9 +45,11 @@
   <div class="stats" id="stats"></div>
   <p class="muted" id="src" style="font-size:12px;margin:0 0 6px"></p>
   <div class="grid" id="grid"></div>
+  <div class="card" style="margin-top:18px"><h2>DŹWIĘKI I WYCINKI PO KOLEI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Co i kiedy pojawia się na telefonach. 🔊 transmisja z 2059 (lektor) · 📻 nagranie z archiwum radia (spikerka) · 📰 wycinek z gazety (bez dźwięku) · 📞 kurierka (wysyła mistrz gry). Każde trafia na jeden telefon, po kolei.</p><table class="media" id="media"></table></div>
   <div class="card" style="margin-top:18px"><h2>DO DOGRANIA</h2><ul class="open-list" id="open"><li class="muted">Wczytuję ZAGADKI.md…</li></ul></div>
 </div>
 <script src="common.js"></script>
+<script src="transmisje.js"></script>
 <script>
 // Make Rebirth: kroki z common.js (STEPS) + na żywo ZAGADKI.md z GitHuba (tabela kroków i sekcja „Otwarte”).
 // Obrazki: proste sceny SVG wg klucza kroku. Otwarte sprawy przypisane do kroków po słowach kluczowych.
@@ -98,6 +107,49 @@ function parseDoc(txt) {
   }
   return { rows, open };
 }
+// dźwięki i wycinki po kolei: kurierka na start, potem po każdym kroku transmisja / artykuł z archiwum, na końcu epilog
+const ICON = { kurier: '📞', trans: '🔊', radio: '📻', gazeta: '📰' };
+function mediaList() {
+  const L = [{ icon: ICON.kurier, when: 'START', title: 'Kurierka z Chronos Ekspres', file: 'audio/00_kurier.m4a', sub: 'nagranie przez WhatsApp (mistrz gry)' }];
+  let n = 0;
+  STEPS.forEach((s, i) => Object.keys(TRANSMISJE).forEach(k => {
+    const t = TRANSMISJE[k]; if ((t.after || k) !== s.key || t.epilog) return;
+    const kind = t.kind || 'trans'; if (kind === 'trans') n++;
+    L.push({ k, step: s.key, icon: ICON[kind], when: 'po kroku ' + (i + 1) + '. ' + s.name, file: t.audio,
+      title: kind === 'trans' ? (t.final ? 'Ostatnia transmisja (z imionami, bez lektora)' : 'Transmisja ' + n) : (kind === 'radio' ? 'Radio' : 'Gazeta') + ' · ' + t.date + ' — ' + t.title,
+      sub: t.lines[0] });
+  }));
+  Object.keys(TRANSMISJE).filter(k => TRANSMISJE[k].epilog).forEach(k => L.push({ icon: ICON.trans, when: '3 min po zamknięciu ostatniej transmisji (tylko Gracz 1)', title: 'Epilog — żart z Ikcelugiem', file: TRANSMISJE[k].audio, sub: 'imię przyjaciela tylko na ekranie, w nagraniu szum' }));
+  return L;
+}
+let player = null;
+// wycinek z gazety tak jak na telefonie (pożółkły papier); klik poza nim zamyka
+function showClip(k) {
+  const t = TRANSMISJE[k];
+  const tear = t.torn ? 'clip-path:polygon(0 0,100% 0,100% 93%,94% 97%,88% 92%,80% 98%,71% 93%,63% 99%,55% 94%,46% 98%,38% 92%,29% 97%,20% 93%,12% 99%,5% 94%,0 97%);padding-bottom:34px;' : '';
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto';
+  ov.innerHTML = '<div style="max-width:560px;width:100%;background:#e8dcc0;color:#2b2218;font-family:Georgia,serif;padding:18px 18px 22px;border-radius:2px;transform:rotate(-1deg);box-shadow:0 6px 24px rgba(0,0,0,.6);' + tear + '">'
+    + '<div style="text-align:center;font-weight:700;letter-spacing:.3em;font-size:20px;border-bottom:3px double #2b2218;padding-bottom:4px">' + esc(t.paper) + '</div>'
+    + '<div style="text-align:center;font-size:11px;letter-spacing:.12em;margin:4px 0 12px;font-style:italic">' + esc(t.date) + '</div>'
+    + '<div style="font-size:22px;font-weight:700;line-height:1.15;margin-bottom:10px">' + esc(t.title) + '</div>'
+    + '<div style="font-size:14.5px;line-height:1.5;text-align:justify;hyphens:auto;column-width:15em;column-gap:18px">' + t.lines.map(esc).join(' ') + '</div></div>';
+  ov.onclick = () => ov.remove();
+  document.body.appendChild(ov);
+}
+function renderMedia() {
+  const L = mediaList();
+  $('media').innerHTML = L.map((m, i) => '<tr><td class="n">' + (i + 1) + '</td><td class="k">' + m.icon + '</td><td>' + esc(m.when) + '</td><td><b>' + esc(m.title) + '</b><div class="q">' + esc(m.sub || '') + '</div></td><td class="k">'
+    + (m.file ? '<span class="q">' + esc(m.file.split('/').pop()) + ' <span data-d="' + esc(m.file) + '"></span></span><br><button data-f="' + esc(m.file) + '">▶</button>' : '<button data-g="' + esc(m.k) + '">📰 otwórz</button>') + '</td></tr>').join('');
+  $('media').querySelectorAll('[data-d]').forEach(sp => { const a = new Audio(); a.preload = 'metadata'; a.src = sp.dataset.d; a.onloadedmetadata = () => { sp.textContent = '· ' + Math.round(a.duration) + ' s'; }; });
+  $('media').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => showClip(b.dataset.g); });
+  $('media').querySelectorAll('[data-f]').forEach(b => { b.onclick = () => {
+    const was = player && player.src.endsWith(b.dataset.f) && !player.paused;
+    if (player) { player.pause(); document.querySelectorAll('[data-f]').forEach(x => { x.textContent = '▶'; }); }
+    if (was) return;
+    player = new Audio(b.dataset.f); player.play().catch(() => {}); b.textContent = '■'; player.onended = () => { b.textContent = '▶'; };
+  }; });
+}
 function render(doc) {
   const open = doc ? doc.open : [];
   const todoFor = k => open.filter(o => (TAGS[k] || []).some(w => o.toLowerCase().includes(w)));
@@ -114,7 +166,8 @@ function render(doc) {
     if (s.act !== act) { act = s.act; h += '<div class="act">AKT ' + ['I', 'II', 'III', 'IV'][act] + ' — ' + ACTS[act].toUpperCase() + '</div>'; }
     const r = doc && doc.rows[i + 1];
     const who = r ? r.who : (s.who ? TALENTS[s.who].name + (s.awake ? ' budzi się' : '') : 'wszyscy');
-    h += card(s.key, i + 1, s.name, r ? r.what : s.how, who, r ? r.gives : '');
+    const med = mediaList().filter(m => m.step === s.key).map(m => '<span class="pill med">' + m.icon + ' ' + esc(m.title.split(' — ')[0]) + '</span>').join('');
+    h += card(s.key, i + 1, s.name, r ? r.what : s.how, who, r ? r.gives : '').replace(/<\/div>$/, med + '</div>');
   });
   $('grid').innerHTML = h;
   const nOpen = open.length, nSteps = STEPS.length, withTodo = ['start'].concat(STEPS.map(s => s.key)).filter(k => todoFor(k).length).length;
@@ -123,7 +176,7 @@ function render(doc) {
     + '<div class="stat"><div class="v">' + nOpen + '</div><div class="l">spraw do dogrania</div></div>';
   $('open').innerHTML = open.length ? open.map(o => '<li>' + md(o) + '</li>').join('') : '<li class="muted">Brak danych z ZAGADKI.md.</li>';
 }
-render(null);
+render(null); renderMedia();
 fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
   render(parseDoc(t));
   $('src').textContent = 'Opisy kroków i lista „Do dogrania” na żywo z ZAGADKI.md na GitHubie (wersja wypchnięta).';

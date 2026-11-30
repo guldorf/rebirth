@@ -201,6 +201,9 @@ function detail(p) {
     const tr = S.trans && S.trans[p.key];
     row('transmisja', tr ? 'odtworzona ' + fmtTime(tr.t) + ' (' + esc(N(tr.by)) + ')' + (tr.done ? '' : ' — trwa') : 'po rozwiązaniu');
   }
+  // artykuł z archiwum po tym kroku (transmisje.js: kind gazeta/radio, after)
+  const ART = { kryptex: ['gazeta_2029', 'wycinek z gazety 2029'], most: ['radio_2033', 'nagranie radia 2033'], zegary: ['gazeta_2036', 'wycinek z gazety 2036'], kola: ['radio_2036', 'nagranie radia 2036'], tabliczki: ['gazeta_2041', 'wycinek z gazety 2041'], totemy: ['radio_2058', 'nagranie radia 2058'] };
+  if (ART[p.key]) { const [ak, an] = ART[p.key], ar = S.trans && S.trans[ak]; row('archiwum', an + ': ' + (ar ? 'otwarte ' + fmtTime(ar.t) + ' (' + esc(N(ar.by)) + ')' : 'po transmisji')); }
   return rows.length ? '<table class="kv" style="margin-top:8px">' + rows.join('') + '</table>' : '';
 }
 

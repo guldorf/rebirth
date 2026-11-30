@@ -12,7 +12,10 @@
  * {NAUKOWIEC} = imię z panelu (Fabuła). Odkrywczyni antidotum NIE pada — gracze czytają ją na dyplomie w finale.
  * {PRZYJACIEL} / {PRZYJACIEL_M} = przyjaciel rodziny w celowniku / mianowniku (panel → Fabuła), tylko w epilogu-żarcie.
  * Ikcelug = twórca wirusa (wspominany kilka razy); w epilogu wychodzi, że to nazwisko przyjaciela czytane wspak.
- * epilog: pokazuje się tylko Graczowi 1, 3 minuty po zamknięciu ostatniej transmisji (nie jest krokiem gry).
+ * epilog: pokazuje się tylko Graczowi 1, 3 minuty po zamknięciu ostatniej transmisji (nie jest krokiem gry). Nagranie epilogu
+ *   czyta pole say: w miejscu imienia przyjaciela [szum] (imię jest tylko na ekranie, nie w publicznym pliku audio).
+ * Artykuły z archiwum (między zagadkami): kind 'gazeta' = wycinek na pożółkłym papierze (bez lektora), kind 'radio' = serwis
+ *   radiowy czytany głosem spikerki; after = po którym kroku się pojawia. Liczą się do kolejki, ale nie do numerów transmisji.
  */
 const TRANSMISJE = {
   logowanie: { video: null, img: 'img/trans/rsc.svg', audio: 'audio/01_logowanie.wav', lines: [
@@ -38,8 +41,19 @@ const TRANSMISJE = {
     'Palce tam nie sięgną. To, co wyprowadzicie, sięgnie.' ] },
   labirynt: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/05_labirynt.wav', lines: [
     'Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
-    'Kiedy uruchomiłem ją pierwszy raz, wszystkie zegary stanęły naraz.',
-    'Pod wieżą zostawiłem stronę z mojego dziennika. Narzędzie trzymacie już w rękach — wieża ma jeszcze jedną tajemnicę pod śrubami.',
+    'Posłuchajcie mnie teraz uważnie, bo sygnał długo nie wytrzyma.',
+    'Ta maszyna to nie jedno urządzenie. To dziesiątki zamków, a każdy pilnuje innej chwili.',
+    'Będziecie musieli przejść tam, gdzie nie ma drogi, i zdążyć, zanim przejście się zamknie.',
+    'Będziecie słuchać zegarów, które kłamią, i szukać prawdy pomiędzy nimi.',
+    'Stare zdjęcie pokaże wam więcej, niż widać gołym okiem.',
+    'Serce maszyny jest martwe. Ożyje dopiero, gdy podacie mu właściwą materię, we właściwej kolejności.',
+    'Potem trzeba będzie ją nakręcić — ani obrotu za dużo.',
+    'Wieża przemówi znakami, których nie znacie. Ktoś je jednak odczyta.',
+    'Dzień i noc muszą wrócić na swoje miejsca. Ogień i mądrość — każde w swoim czasie.',
+    'A na końcu niebo. Pięciu wędrowców musi stanąć tak, jak stali tamtej nocy.',
+    'Cztery kawałki, każdy na swoim miejscu. Wtedy rdzeń się otworzy.',
+    'Każde z was ma w sobie coś, czego reszta nie ma. Ja to wiem. Wy jeszcze nie.',
+    'Ale najpierw dziennik. Pod wieżą zostawiłem jego stronę, a narzędzie trzymacie już w rękach. Wieża ma jeszcze jedną tajemnicę pod śrubami.',
     'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
   kryptex: { video: null, img: 'img/trans/most.svg', audio: 'audio/06_kryptex.wav', lines: [
     'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
@@ -47,47 +61,113 @@ const TRANSMISJE = {
     'Zdjęcie i korbę schowajcie. Przyjdzie na nie czas.',
     'Zanim pójdziecie dalej, musicie przejść na drugą stronę.',
     'Czworo podróżników, jedna latarnia i portal, który nie będzie czekał.' ] },
+  gazeta_2029: { kind: 'gazeta', after: 'kryptex', paper: 'KRONIKA DNIA', date: 'poniedziałek, 12 marca 2029', title: 'Genialny wirusolog odchodzi z Aurelis Biomedica', lines: [
+    'Doktor Ikcelug, jeden z najzdolniejszych wirusologów swojego pokolenia, odchodzi z Aurelis Biomedica w Bazylei.',
+    'Przez dziewięć lat kierował tam zespołem, który pracował nad szczepionkami nowej generacji.',
+    'Nieoficjalnie mówi się, że zarząd przerwał jego ostatni projekt o nazwie „Chimera”.',
+    'Według naszych informatorów eksperymenty wykraczały daleko poza to, na co pozwalała komisja etyczna.',
+    'Ikcelug miał łączyć ze sobą wirusy, które w naturze nigdy by się nie spotkały.',
+    'Rzecznik firmy zapewnia, że rozstanie odbyło się „za porozumieniem stron”.',
+    'Pracownicy laboratorium opowiadają jednak o głośnej kłótni i trzaśnięciu drzwiami.',
+    'Sam naukowiec odmówił komentarza, rzucił tylko w stronę dziennikarzy: „Świat jeszcze o mnie usłyszy”.',
+    'Koledzy z branży twierdzą, że od miesięcy był coraz bardziej zamknięty w sobie i nieufny.',
+    'Dokąd się teraz uda i co zrobi ze swoimi notatkami, tego na razie nie wie nikt.' ] },
   most: { video: null, img: 'img/trans/zegary.svg', audio: 'audio/07_most.wav', lines: [
     'Most między czasami nie jest drogą. To struna.',
     'Można ją nastroić — albo zerwać.',
     'Właśnie postawiliście na niej pierwszy krok.',
     'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
     'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
-  zegary: { video: null, audio: 'audio/08_zegary.wav', lines: [
+  radio_2033: { kind: 'radio', after: 'most', paper: 'RADIO KRONIKA', date: '27 września 2033', title: 'Laboratorium nad doliną', audio: 'audio/08_radio_2033.wav', lines: [
+    'Dobry wieczór, oto serwis informacyjny Radia Kronika.',
+    'Mieszkańcy małej górskiej wioski skarżą się na tajemnicze laboratorium, które powstało nad ich doliną.',
+    'Budynek należy do doktora Ikceluga, wirusologa, który cztery lata temu w niejasnych okolicznościach odszedł z Aurelis Biomedica.',
+    'Okoliczni rolnicy mówią o ciężarówkach przyjeżdżających nocą i o ogrodzeniu pod napięciem.',
+    'Inspekcja sanitarna dwukrotnie próbowała wejść na teren laboratorium — bez skutku.',
+    'Były asystent naukowca powiedział naszemu reporterowi, że Ikcelug „przestał widzieć w ludziach ludzi”.',
+    'Podobno nazywał ich pasożytami, które niszczą planetę.',
+    'Asystent odszedł, gdy zobaczył, co dzieje się z myszami w zamkniętej części laboratorium.',
+    'Sam doktor Ikcelug od lat nie udziela wywiadów i nie pokazuje się publicznie.',
+    'Sprawą ma się teraz zająć prokuratura. To wszystko w tym serwisie.' ] },
+  zegary: { video: null, audio: 'audio/09_zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
     'A potem wszystko od nowa.',
     'Wróćcie do zdjęcia z kryptexu.',
     'Czas wyssał z niego kolory, ale nie pamięć.' ] },
-  zdjecie: { video: null, audio: 'audio/09_zdjecie.wav', lines: [
+  gazeta_2036: { kind: 'gazeta', after: 'zegary', paper: 'KRONIKA DNIA', date: 'sobota, 14 czerwca 2036', title: 'Tajemnicza choroba w trzech miastach', lines: [
+    'Wczoraj, w piątek trzynastego, do szpitali w trzech miastach trafiło ponad dwustu chorych z tymi samymi objawami.',
+    'Wysoka gorączka, kaszel i dezorientacja pojawiają się już kilka godzin po zakażeniu.',
+    'Lekarze przyznają, że nigdy wcześniej nie widzieli tak szybko rozprzestrzeniającego się wirusa.',
+    'Laboratorium referencyjne nadało mu roboczą nazwę CH-36.',
+    'Według nieoficjalnych informacji jego budowa przypomina projekt „Chimera”, przerwany przed laty w Aurelis Biomedica.',
+    'Policja szuka doktora Ikceluga, byłego szefa tego projektu, ale jego górskie laboratorium jest puste.',
+    'Na miejscu znaleziono tylko spalone dokumenty i otwartą chłodziarkę na próbki.',
+    'Ministerstwo Zdrowia apeluje o spokój i unikanie dużych zgromadzeń.',
+    'Naukowcy z całego świata już pracują nad lekiem, ale ostrzegają, że to potrwa.',
+    'Przed nami trudne dni — piszą lekarze w otwartym liście, który publikujemy na stronie trzeciej.' ] },
+  zdjecie: { video: null, audio: 'audio/10_zdjecie.wav', lines: [
     'Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
     'Wiecie już, gdzie ukryłem płomień. Przyda się, gdy wieża pokaże dzień.',
     'Serce maszyny jest martwe. Ożywią je pierwiastki, które zbieracie — ktoś z was rozumie materię.' ] },
-  kola: { video: null, audio: 'audio/10_kola.wav', lines: [
+  kola: { video: null, audio: 'audio/11_kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
     'Tak samo biło, kiedy uruchomiłem ją pierwszy raz.',
     'Korba z wieży nakręci maszynę.',
     'Ale tylko tyle razy, ile wyliczy przekładnia — ani obrotu więcej, ani mniej. Ktoś z was zna prawa fizyki.' ] },
-  przekladnia: { video: null, audio: 'audio/11_przekladnia.wav', lines: [
+  radio_2036: { kind: 'radio', after: 'kola', paper: 'RADIO KRONIKA', date: '3 listopada 2036', title: 'Pierwsza próbka zadziałała', audio: 'audio/12_radio_2036.wav', lines: [
+    'Mówi Radio Kronika. Mamy dla państwa wiadomość, na którą czekał cały świat.',
+    'W nocy z drugiego na trzeciego listopada w małym laboratorium zadziałała pierwsza próbka leku na wirusa CH-36.',
+    'Odkryła go młoda badaczka, która od czerwca prawie nie wychodziła z pracowni.',
+    'Jej zespół liczy dziś zaledwie cztery osoby — wszyscy pozostali zachorowali.',
+    'Zamiast szukać leku w wielkich bazach danych, połączyła ze sobą siedem rzadkich pierwiastków.',
+    'Koledzy śmiali się, że gotuje zupę z tablicy Mendelejewa.',
+    'Dziś nikt się nie śmieje: zakażone komórki w probówce wróciły do zdrowia w ciągu jednej nocy.',
+    'Lek otrzymał nazwę ANT-36.',
+    'Do produkcji jeszcze daleko, a wirus każdego dnia zabiera tysiące ludzi.',
+    'Badaczka nie chciała rozmawiać z dziennikarzami. Powiedziała tylko: „Za późno. Ale nie na zawsze”.' ] },
+  przekladnia: { video: null, audio: 'audio/13_przekladnia.wav', lines: [
     'Maszyna nakręcona. Teraz trzeba ją dostroić: czas, dzień i noc, niebo.',
     'Jeden fałszywy ton i paczka znów zbłądzi.',
     'Na wieży są znaki, których nikt z was nie zna.',
     'Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.' ] },
-  tabliczki: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/12_tabliczki.wav', lines: [
+  tabliczki: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/14_tabliczki.wav', lines: [
     'W tamtych latach nikt nie patrzył w gwiazdy.',
     'Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.',
     'Dziewięciu na dziesięciu.',
     'Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.',
     'Teraz dzień i noc. Płomień i sowa czekają, aż wieża pokaże właściwą chwilę.',
     'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
-  totemy: { video: null, img: 'img/trans/niebo.svg', audio: 'audio/13_totemy.wav', lines: [
+  gazeta_2041: { kind: 'gazeta', after: 'tabliczki', torn: true, paper: 'KRONIKA DNIA', date: 'sobota, 15 czerwca 2041', title: 'Złoty Medal Ocalenia dla twórczyni ANT-36', lines: [
+    'W piątą rocznicę wybuchu zarazy Rada Ocalenia Ludzkości wręczyła w Genewie pierwszy w historii Złoty Medal Ocalenia.',
+    'Nagrodę przyznano za odkrycie ANT-36 — leku, który zatrzymał wirusa CH-36.',
+    'Laureatka przyjechała skromnie, bez ochrony i bez przygotowanego przemówienia.',
+    'Powiedziała tylko, że medal należy się tym, których nie zdążyła uratować.',
+    'Zaraza zabrała dziewięciu na dziesięciu ludzi, zanim lek trafił do szpitali.',
+    'Gdyby nie ona, nie zostałby nikt.',
+    'Twórca wirusa, doktor Ikcelug, wciąż pozostaje nieuchwytny.',
+    'Interpol nie wyklucza, że ukrywa się pod zmienionym nazwiskiem, gdzieś wśród zwykłych ludzi.',
+    'Uroczystość odbyła się w tej samej sali, w której pięć lat temu ogłoszono stan zagrożenia.',
+    'Złoty medal z rąk przewodniczącego Rady odebrała dr hab. O' ] },
+  totemy: { video: null, img: 'img/trans/niebo.svg', audio: 'audio/15_totemy.wav', lines: [
     'Dzień i noc są dla mostu jak dwa brzegi rzeki.',
     'Musieliście stanąć na obu naraz. Udało się.',
     'Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.',
     'Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć.' ] },
-  planety: { video: null, img: 'img/trans/fiolka.svg', audio: 'audio/14_planety.wav', lines: [
+  radio_2058: { kind: 'radio', after: 'totemy', paper: 'RADIO KRONIKA', date: '9 października 2058', title: 'Zegarmistrz i struny czasu', audio: 'audio/16_radio_2058.wav', lines: [
+    'Radio Kronika, wiadomości ze świata nauki.',
+    'W laboratorium chronofizyki na obrzeżach miasta trwają ostatnie testy urządzenia, które jego twórca nazywa Regulatorem Strun Czasu.',
+    'Konstruktor, młody fizyk nazywany przez kolegów Zegarmistrzem, pracuje nad nim od piętnastu lat.',
+    'Twierdzi, że czas nie płynie jak rzeka, tylko drga jak struna — i że da się go nastroić.',
+    'Środowisko naukowe jest podzielone: jedni mówią o geniuszu, inni o obsesji.',
+    'Zasilanie zapewnia eksperymentalny reaktor łukowy, który podczas ostatniej próby odciął prąd w całej dzielnicy.',
+    'Zegarmistrz nie ukrywa, skąd wzięła się jego pasja: zaraza odebrała mu wielu bliskich, gdy był jeszcze młody.',
+    'Mówi, że nie chce zmieniać historii — chce tylko, żeby lek zdążył na czas.',
+    'Pierwsza pełna próba zaplanowana jest na wiosnę przyszłego roku.',
+    'Zapytany, czego się boi, odpowiedział: „Że utknę w jednym dniu na zawsze”.' ] },
+  planety: { video: null, img: 'img/trans/fiolka.svg', audio: 'audio/17_planety.wav', lines: [
     'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
     'Ale nie musi być za późno.',
@@ -101,7 +181,9 @@ const TRANSMISJE = {
     'Spróbujcie jeszcze raz odczytać dyplom. Teraz zobaczycie, kto je stworzył.',
     'Fiolkę oddajcie zaufanemu przyjacielowi rodziny. On będzie wiedział, co z nią zrobić. Byle nie wpadła w ręce Ikceluga.',
     'Od dziś jesteście strażnikami antidotum.' ] },
-  epilog: { video: null, audio: null, epilog: true, title: 'JESZCZE JEDNA TRANSMISJA', lines: [
+  epilog: { video: null, audio: 'audio/18_epilog.wav', epilog: true,
+    say: ['…sygnał słabnie… jeszcze jedno…', 'Tylko nie dawajcie jej… [szum]', 'W końcu Ikcelug to [szum] …czytany wspak.', 'To on stworzył wirusa. Chciał się zemścić na ludziach.'],
+    title: 'JESZCZE JEDNA TRANSMISJA', lines: [
     '…sygnał słabnie… jeszcze jedno…',
     'Tylko nie dawajcie jej {PRZYJACIEL}.',
     'W końcu Ikcelug to {PRZYJACIEL_M} czytany wspak.',
@@ -129,9 +211,12 @@ const Trans = (() => {
     return act[idx % act.length];
   }
   const EPI_MS = 180000, epiRole = () => ROLE_KEYS[0];   // funkcja: eksport.js czyta ten plik bez common.js
-  const pending = st => KEYS.filter(k => { const i = stepIndex(k); return i >= 0 && stepSolved(st, i) && !(st.trans && st.trans[k]); });
+  // artykuły z archiwum (kind: 'gazeta' | 'radio') czekają na krok z pola after; transmisje — na swój krok
+  const pending = st => KEYS.filter(k => { const i = stepIndex(TRANSMISJE[k].after || k); return i >= 0 && stepSolved(st, i) && !(st.trans && st.trans[k]); });
   const played = st => KEYS.filter(k => st.trans && st.trans[k]);
-  const nr = k => KEYS.indexOf(k) + 1;
+  const TKEYS = KEYS.filter(k => !TRANSMISJE[k].kind);
+  const nr = k => TKEYS.indexOf(k) + 1;
+  const label = k => { const t = TRANSMISJE[k]; return t.kind === 'gazeta' ? 'Wycinek z gazety · ' + t.date : t.kind === 'radio' ? 'Nagranie z radia · ' + t.date : 'Transmisja ' + nr(k) + (t.final ? ' (ostatnia)' : ''); };
 
   function build() {
     el = document.createElement('div');
@@ -166,19 +251,37 @@ const Trans = (() => {
     mode = 'invite'; cur = k;
     if (typeof Snd !== 'undefined') Snd.chime();
     if (navigator.vibrate) try { navigator.vibrate([80, 60, 80]); } catch (e) {}
-    openView('<div class="big">NOWA TRANSMISJA</div><div style="color:#6fc3b2;letter-spacing:.2em;font-size:12px">Z 2059 · NR ' + nr(k) + '</div>'
+    const t = TRANSMISJE[k];
+    const head = t.kind ? '<div class="big">' + (t.kind === 'gazeta' ? 'WYCINEK Z ARCHIWUM' : 'NAGRANIE Z ARCHIWUM') + '</div><div style="color:#6fc3b2;letter-spacing:.2em;font-size:12px">' + esc(t.paper + ' · ' + t.date).toUpperCase() + '</div>'
+      : '<div class="big">NOWA TRANSMISJA</div><div style="color:#6fc3b2;letter-spacing:.2em;font-size:12px">Z 2059 · NR ' + nr(k) + '</div>';
+    openView(head
       + '<div class="bt"><button id="tr-go">Odtwórz</button></div>');
     el.querySelector('#tr-go').onclick = () => {
       Store.set('trans/' + k, { by: ROLE, t: Date.now() });
-      logEvent(N(ROLE), 'Transmisja ' + nr(k) + ' odtworzona');
+      logEvent(N(ROLE), label(k) + ' — odtworzone');
       play(k);
     };
   }
   // 2) odtwarzanie (tekst z zakłóceniami albo filmik)
+  // wycinek z gazety: pożółkły papier, od razu cały tekst (bez lektora)
+  function clipping(k) {
+    const t = TRANSMISJE[k];
+    const tear = t.torn ? 'clip-path:polygon(0 0,100% 0,100% 93%,94% 97%,88% 92%,80% 98%,71% 93%,63% 99%,55% 94%,46% 98%,38% 92%,29% 97%,20% 93%,12% 99%,5% 94%,0 97%);padding-bottom:34px;' : '';
+    openView('<div style="background:#e8dcc0;color:#2b2218;font-family:Georgia,\'Times New Roman\',serif;padding:18px 18px 22px;border-radius:2px;transform:rotate(-1deg);box-shadow:0 6px 24px rgba(0,0,0,.6);' + tear + 'background-image:radial-gradient(circle at 20% 15%,rgba(120,90,40,.18),transparent 40%),radial-gradient(circle at 85% 80%,rgba(120,90,40,.22),transparent 45%)">'
+      + '<div style="text-align:center;font-weight:700;letter-spacing:.3em;font-size:20px;border-bottom:3px double #2b2218;padding-bottom:4px">' + esc(t.paper) + '</div>'
+      + '<div style="text-align:center;font-size:11px;letter-spacing:.12em;margin:4px 0 12px;font-style:italic">' + esc(t.date) + '</div>'
+      + '<div style="font-size:22px;font-weight:700;line-height:1.15;margin-bottom:10px">' + esc(t.title) + '</div>'
+      + '<div style="font-size:14.5px;line-height:1.5;text-align:justify;hyphens:auto;column-width:15em;column-gap:18px">' + t.lines.map(l => esc(names(l, lastSt))).join(' ') + '</div></div>'
+      + '<div class="bt"><button id="tr-close">Zamknij</button></div>');
+    el.querySelector('#tr-close').onclick = close;
+  }
   function play(k) {
     mode = 'play'; cur = k;
     const t = TRANSMISJE[k];
-    openView('<div style="font-size:12px;letter-spacing:.25em;color:#6fc3b2;margin-bottom:14px">' + (t.title || (t.final ? 'OSTATNIA TRANSMISJA' : 'TRANSMISJA ' + nr(k))) + ' · 2059</div>'
+    if (t.kind === 'gazeta') { stopSnd(); clipping(k); return; }
+    const top = t.kind === 'radio' ? esc(t.paper + ' · ' + t.date).toUpperCase() + ' · ARCHIWUM</div><div style="font-size:19px;color:#e8dcc0;margin:-6px 0 14px">' + esc(t.title)
+      : (t.title || (t.final ? 'OSTATNIA TRANSMISJA' : 'TRANSMISJA ' + nr(k))) + ' · 2059';
+    openView('<div style="font-size:12px;letter-spacing:.25em;color:#6fc3b2;margin-bottom:14px">' + top + '</div>'
       + (t.video ? '<video id="tr-v" playsinline controls></video>' : '')
       + (t.img ? '<img id="tr-img" src="' + t.img + '" alt="" style="width:100%;max-height:36vh;object-fit:contain;border-radius:8px;margin-bottom:14px;opacity:0;transition:opacity 2s">' : '')
       + '<div class="tx" id="tr-t"></div>'
@@ -216,7 +319,7 @@ const Trans = (() => {
     mode = 'list';
     const p = played(lastSt);
     openView('<div style="font-size:12px;letter-spacing:.25em;color:#6fc3b2;margin-bottom:14px">TRANSMISJE Z 2059</div>'
-      + (p.length ? p.map(k => '<button data-k="' + k + '" style="display:block;width:100%;margin:6px 0;text-align:left">Transmisja ' + nr(k) + (TRANSMISJE[k].final ? ' (ostatnia)' : '') + '</button>').join('')
+      + (p.length ? p.map(k => '<button data-k="' + k + '" style="display:block;width:100%;margin:6px 0;text-align:left">' + esc(label(k)) + '</button>').join('')
         : '<p>Jeszcze żadnej.</p>')
       + '<div class="bt"><button id="tr-close">Zamknij</button></div>');
     el.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => play(b.dataset.k); });
@@ -239,7 +342,7 @@ const Trans = (() => {
     }
     const showBn = k && who !== ROLE;
     bn.style.display = showBn ? '' : 'none';
-    if (showBn) bn.textContent = 'Nowa transmisja z 2059 na telefonie: ' + N(who) + '.';
+    if (showBn) bn.textContent = (TRANSMISJE[k].kind === 'gazeta' ? 'Wycinek z gazety z archiwum' : TRANSMISJE[k].kind === 'radio' ? 'Nagranie z archiwum radia' : 'Nowa transmisja z 2059') + ' na telefonie: ' + N(who) + '.';
     const arch = document.getElementById('trans-arch');
     if (arch) { arch.style.display = played(lastSt).length ? '' : 'none'; arch.onclick = list; }
     // zaproszenie nieaktualne (ktoś już odtworzył albo transmisja przeszła na inny telefon)

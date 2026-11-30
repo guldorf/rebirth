@@ -27,19 +27,26 @@ function ssmlLine(line, stutter) {
   return esc(line);
 }
 
+const SPEAK = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'>";
 const out = Object.entries(T).filter(([k, t]) => t.audio).map(([k, t]) => {
+  const src = t.say || t.lines;   // say = wersja mówiona (np. epilog: imię przyjaciela zagłusza szum)
+  if (t.kind === 'radio') {       // serwis radiowy z archiwum: spikerka, spokojnie i równo, bez zająknięć
+    const ssml = SPEAK + src.map(l => "<prosody rate='+4%'>" + esc(l).replace(/…/g, "<break time='300ms'/>") + '</prosody>').join("<break time='450ms'/>") + '</speak>';
+    return { key: k, voice: 'Paulina', lines: src, ssml };
+  }
   let stutters = 0;
-  const parts = t.lines.map((l, i) => {
+  const parts = src.map((l, i) => {
     const st = stutters < 1 && i > 0 && rnd() < 0.45; if (st) stutters++;   // najwyżej jedno zająknięcie na transmisję
     const rate = 10 + Math.round(rnd() * 14);          // +10…+24 %: pośpiech, nierówno
     const pitch = 2 + Math.round(rnd() * 8);           // +2…+10 %: napięcie w głosie
     // „…” w tekście = chwila zawahania
-    const body = ssmlLine(l, st).replace(/…/g, "<break time='260ms'/>");
+    // [szum] = sygnał się urywa (cisza, którą radio.js wypełnia szumem)
+    const body = ssmlLine(l, st).replace(/…/g, "<break time='260ms'/>").replace(/\[szum\]/g, "<break time='1500ms'/>");
     return "<prosody rate='+" + rate + "%' pitch='+" + pitch + "%'>" + body + '</prosody>';
   });
   const ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'>"
     + parts.join("<break time='" + (280 + Math.round(rnd() * 220)) + "ms'/>") + '</speak>';
-  return { key: k, lines: t.lines, ssml };
+  return { key: k, lines: src, ssml };
 });
 fs.writeFileSync(path.join(__dirname, 'teksty.json'), JSON.stringify(out, null, 1), 'utf8');
 console.log('teksty.json:', out.length, 'transmisji');

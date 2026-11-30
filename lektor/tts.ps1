@@ -18,6 +18,11 @@ $null = New-Item -ItemType Directory -Force $dir
 $items = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'teksty.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
 foreach ($it in $items) {
   if ($Tylko -and $it.key -ne $Tylko) { continue }
+  # glos z teksty.json (np. spikerka radia z archiwum), inaczej domyslny
+  $g = if ($it.voice) { $it.voice } else { $Glos }
+  $v = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices | Where-Object { $_.DisplayName -like "*$g*" -and $_.Language -eq 'pl-PL' } | Select-Object -First 1
+  if (-not $v) { throw "Brak glosu $g (pl-PL)" }
+  $syn.Voice = $v
   $body = ($it.lines | ForEach-Object { [Security.SecurityElement]::Escape($_) }) -join "<break time='700ms'/>"
   # gotowy SSML z eksport.js (pospiech, napiecie, zajakniecia); bez niego spokojny odczyt
   if ($it.ssml) { $ssml = $it.ssml } else { $ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='-12%' pitch='-8%'>" + $body + "</prosody></speak>" }

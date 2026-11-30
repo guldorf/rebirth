@@ -239,13 +239,27 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
   **+ 3 pierwiastki dla zmyłki** (płytki, które nie pasują do żadnego slotu): **Samar** Sm 62, **Gadolin** Gd 64, **Tul** Tm 69 — razem **10 płytek** i **10 zacisków** z liczbami atomowymi (44, 52, 59, 62, 64, 66, 69, 70, 72, 83). Kolejność slotów 1–7 wyznacza skan związku Fizyka; zmyłki zostają poza obwodem.
   Do ustalenia: gdzie gracze znajdują każdą płytkę.
 
+## Transmisje i archiwum (2026-11-30, pełne teksty w docs/transmisje.js)
+- **Po podniesieniu wieży (krok 5)** dłuższa transmisja (ok. 1,5 min): Zegarmistrz zagadkowo zapowiada, co czeka graczy (most, zegary, zdjęcie, serce z materii, korba, znaki na wieży, dzień i noc, niebo, cztery fragmenty), na końcu dziennik pod wieżą.
+- **Artykuły z archiwum między zagadkami** (po 10 zdań; wycinki bez dźwięku, nagrania radia czyta spikerka): Kronika Dnia / Radio Kronika (nazwy wymyślone), firma **Aurelis Biomedica** (wymyślona), wirus **CH-36** z projektu **„Chimera”**.
+  | po kroku | co | o czym |
+  |---|---|---|
+  | 6 kryptex | 📰 12.03.2029 | Ikcelug odchodzi z Aurelis Biomedica, przerwany projekt „Chimera” |
+  | 7 most | 📻 27.09.2033 | laboratorium w górach, „przestał widzieć w ludziach ludzi” |
+  | 8 zegary | 📰 14.06.2036 | wybuch zarazy w piątek 13., CH-36, Ikcelug zniknął |
+  | 10 pierwiastki | 📻 3.11.2036 | młoda badaczka, 7 rzadkich pierwiastków, pierwsza próbka ANT-36 (data dla planet) |
+  | 12 tabliczki | 📰 15.06.2041 | Złoty Medal Ocalenia, wycinek urwany na „dr hab. O” |
+  | 13 totemy | 📻 9.10.2058 | Zegarmistrz i Regulator Strun Czasu, reaktor łukowy |
+- **Epilog** (3 min po końcu, Gracz 1) ma nagranie: w miejscu imienia przyjaciela sygnał się urywa (szum), imię jest tylko na ekranie — żeby nie było go w publicznym pliku.
+- Make Rebirth: tabela „Dźwięki i wycinki po kolei” z odsłuchem nagrań i podglądem wycinków.
+
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
 ## Otwarte (stan 2026-11-30)
 - **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
 - **Pudełko Atlas**: zaprojektować pudełko ze wzorkami (zmieści się obok kryptexu pod górą wieży), z wzorków znacznik AR i podpiąć Atlas nieba pod skan (tylko Astronom). Grafika pierścienia planet na ściance już nie musi być znacznikiem.
-- **Data na niebie** dla pierścienia planet (jedna data w 2036) i skąd gracze ją znają.
+- **Data na niebie** dla pierścienia planet: **propozycja — noc 2/3 listopada 2036** (pierwsza próbka ANT-36 zadziałała); gracze znają ją z nagrania radia z archiwum (po kroku 10). Do potwierdzenia przez autora; od tej daty zależy ustawienie planet w Atlasie.
 - **Sieć maszyny**: prawdziwe Wi-Fi czy sieć w stronie gry (Chronos Ekspres, hasło 205 920 360).
 - **Zagadka matematyczna** (wariant B, Logik): jaki przedmiot skanuje, jakie hasło odblokowuje linijki, gdzie wpisuje się kod 96 / 34.
 - **Pierwiastki**: gdzie leży każda płytka, kolejność w slotach, skan związku czy nagranie.

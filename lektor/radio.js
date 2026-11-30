@@ -6,8 +6,9 @@
 const fs = require('fs'), path = require('path');
 const IN = path.join(__dirname, 'surowe'), OUT = path.join(__dirname, '../docs/audio');
 fs.mkdirSync(OUT, { recursive: true });
-// numery plików = kolejność odtwarzania w grze (00 = kurierka na start)
-const NR = { logowanie: '01', sejf: '02', pierscienie: '03', list: '04', labirynt: '05', kryptex: '06', most: '07', zegary: '08', zdjecie: '09', kola: '10', przekladnia: '11', tabliczki: '12', totemy: '13', planety: '14' };
+// nazwa pliku wyjściowego = pole audio z docs/transmisje.js (numer = kolejność odtwarzania w grze, 00 = kurierka)
+const T = new Function(fs.readFileSync(path.join(__dirname, '../docs/transmisje.js'), 'utf8') + '; return TRANSMISJE;')();
+const outName = key => (T[key] && T[key].audio ? path.basename(T[key].audio) : key + '.wav');
 
 function readWav(file) {
   const b = fs.readFileSync(file); let p = 12, fmt = null, data = null;
@@ -87,7 +88,7 @@ function radio(key, seed) {
   const f = band(out.map(s => s * 0.9 / (mx || 1)), rate, 120, 3600);
   const step = Math.round(rate / 8000), y = new Float32Array(Math.floor(f.length / step));
   for (let i = 0; i < y.length; i++) y[i] = f[i * step];
-  writeWav(path.join(OUT, (NR[key] ? NR[key] + '_' : '') + key + '.wav'), Math.round(rate / step), y);
+  writeWav(path.join(OUT, outName(key)), Math.round(rate / step), y);
   return (y.length / (rate / step)).toFixed(1);
 }
 
