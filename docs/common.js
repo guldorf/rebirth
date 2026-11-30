@@ -73,14 +73,15 @@ function dialOwners(meta) {
 }
 const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).filter(i => i >= 0);
 
-// Kolejność gry: 17 kroków w 4 aktach (ZAGADKI.md). Krok odblokowuje się dopiero, gdy poprzedni jest rozwiązany,
+// Kolejność gry: 18 kroków w 4 aktach (ZAGADKI.md). Krok odblokowuje się dopiero, gdy poprzedni jest rozwiązany,
 // więc zagadka talentu (np. pierścień planet Astronoma) nie jest dostępna wcześniej.
 // who = talent z kluczem do zagadki, awake = tu ten talent się budzi. Stan: puzzles/{key} = { status: 'solved', t }.
-// Kroki 1–3 zalicza zalogowanie wszystkich (skoro telefony są w maszynie, pudełko jest otwarte, a wieża stoi).
+// Kroki do „logowania” włącznie zalicza zalogowanie wszystkich (skoro telefony są w maszynie, pudełko jest otwarte, a wieża stoi).
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
   { key: 'pierscienie', act: 0, name: 'Pierścienie',          how: 'koło z 2 cyframi, trzecią wypróbować → zawleczka' },
-  { key: 'rozlozenie',  act: 0, name: 'Rozłożenie i wieża',   how: 'blat, schowek, wieża; koło 2 przy liście; nazwa sieci obok podstawy wieży' },
+  { key: 'rozlozenie',  act: 0, name: 'Rozłożenie',           how: 'blat i schowek się rozkładają; wieża zablokowana; koło 2 przy liście' },
+  { key: 'labirynt',    act: 0, name: 'Labirynt i klucz',     how: 'pionkiem z magnesem wyprowadzić kulkę ze środka; pionek + kulka = klucz zwalnia wieżę; nazwa sieci obok podstawy' },
   { key: 'logowanie',   act: 0, name: 'Logowanie',            how: '4 telefony w maszynie (4 koła zębate)' },
   { key: 'list',        act: 1, name: 'Spalony list',         how: 'AR: cząsteczki odbudowują spaloną część', who: 'odtworca', awake: true },
   { key: 'most',        act: 1, name: 'Most w czasie',        how: '4 podróżników, portal 17 min → koło 3' },
@@ -100,7 +101,7 @@ const STEPS = [
 const PUZZLES = STEPS;
 const stepIndex = key => STEPS.findIndex(s => s.key === key);
 function stepSolved(st, i) {
-  if (i <= 2 && st && st.meta && st.meta.allJoined) return true;
+  if (i <= stepIndex('logowanie') && st && st.meta && st.meta.allJoined) return true;
   const p = st && st.puzzles && st.puzzles[STEPS[i].key];
   return !!(p && p.status === 'solved');
 }

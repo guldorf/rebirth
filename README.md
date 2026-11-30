@@ -23,7 +23,7 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 | `meta/awakened/{rola}/{talent}` | telefony | kiedy talent gracza się obudził |
 | `safe/off[6]`, `safe/dials/{0..5}` | telefony | ustawienie startowe kół i pozycje tarcz |
 | `zegary` `{t, x, y}` | telefon | krok 7: prawdziwa godzina (minuty 0–719), zegary spieszą się o x, 2x, x+y |
-| `puzzles/{krok}` `{status, t}` | pudełko / telefony / panel | `solved`; 17 kroków (`STEPS` w common.js), krok odblokowuje się po poprzednim; kroki 1–3 zalicza zalogowanie |
+| `puzzles/{krok}` `{status, t}` | pudełko / telefony / panel | `solved`; 18 kroków (`STEPS` w common.js), krok odblokowuje się po poprzednim; kroki do „logowania” włącznie zalicza zalogowanie |
 | `events/{id}` `{t, who, text}` | wszyscy | dziennik |
 | `hints/{osoba lub all}` `{text, t}` | panel | podpowiedź na telefon |
 | `box` `{seen, battery}` | pudełko (ESP32) | stan pudełka |

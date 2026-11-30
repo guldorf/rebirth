@@ -165,9 +165,10 @@ const mech = Mechanism($('mech'));
 // kiedy krok się zaczął: gdy poprzedni został rozwiązany (pierwsze trzy: start gry / logowanie)
 function stepTimes(i) {
   const pz = S.puzzles || {}, m = S.meta || {}, p = STEPS[i];
-  const end = i <= 2 ? (i === 2 ? m.allJoined : (pz[p.key] && pz[p.key].t) || m.allJoined) : (pz[p.key] && pz[p.key].t);
+  const L = stepIndex('logowanie');
+  const end = i <= L ? (i === L ? m.allJoined : (pz[p.key] && pz[p.key].t) || m.allJoined) : (pz[p.key] && pz[p.key].t);
   let start = i === 0 ? m.startedAt : null;
-  if (i > 0) { const q = STEPS[i - 1]; start = i - 1 <= 2 ? m.allJoined : (pz[q.key] && pz[q.key].t); }
+  if (i > 0) { const q = STEPS[i - 1]; start = i - 1 <= L ? m.allJoined : (pz[q.key] && pz[q.key].t); }
   return { start, end };
 }
 const evBetween = (a, b) => Object.values(S.events || {}).filter(e => e.t >= (a || 0) && e.t <= (b || Infinity)).sort((x, y) => y.t - x.t);
@@ -179,6 +180,8 @@ function detail(p) {
   if (p.who) row('talent', (p.awake ? '✦ budzi się: ' : '') + TALENTS[p.who].name + ' — <b>' + esc(N(whoHas(p.who, m))) + '</b>');
   if (p.key === 'logowanie') row('zalogowani', activeRoles(m).map(k => esc(N(k)) + (isOnline((S.players || {})[k]) ? ' ✓' : ' …')).join(', '));
   if (p.key === 'zegary' && S.zegary) { const z = S.zegary; row('prawdziwa godzina', '<b style="color:var(--glow)">' + clockFmt(z.t) + '</b>'); row('zegary pokazują', [z.x, 2 * z.x, z.x + z.y].map(d => clockFmt(z.t + d) + ' (+' + d + ')').join(', ')); }
+  if (p.key === 'fragmenty') row('kolejność (I→IV)', '<b style="color:var(--glow)">klucz 3 · koło zębate 4 · gwiazda 6 · oko 9</b>');
+  if (p.key === 'labirynt') row('rozwiązanie', 'kulka ze środka do wyjścia; pionek z kulką w otwór przy podstawie wieży');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
   if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');
   if (p.key === 'totemy') row('rozwiązanie', 'Płomień na Słońce przy żółtym; Sowa na Księżyc przy zimnym białym');

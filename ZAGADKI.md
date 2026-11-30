@@ -44,26 +44,27 @@ Jak zagadki niosą fabułę:
 3. Logowanie 4 telefonów (4 koła zębate) → dopiero potem AR.
 4. **Spalony list** (AR, cząsteczki odbudowują spaloną część) — treść listu: do ustalenia przez autora, nie podaje sieci i nie odsyła do kół.
 
-## Kolejność gry (zatwierdzona, 17 kroków)
+## Kolejność gry (zatwierdzona, 18 kroków)
 | Akt | # | Zagadka | Kto | Co daje |
 |---|---|---|---|---|
-| I Przebudzenie | 1 | Pierścienie (koło z 2 cyframi, trzecią wypróbować) | wszyscy | otwarcie pudełka |
-| | 2 | Rozłożenie blatu, podniesienie wieży | wszyscy | światło wieży; spalony list, koło 2; nazwa sieci |
-| | 3 | Logowanie (koła zębate na telefonach) | wszyscy | maszyna zna graczy |
-| II Echo przeszłości | 4 | Spalony list (AR) | Odtwórca budzi się | treść listu (do ustalenia) |
-| | 5 | Most w czasie | wszyscy | szufladka: koło 3 |
-| | 6 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 + wyblakłe zdjęcie |
-| | 7 | Zegary, które kłamią → godzina na zegarze wieży | wszyscy | koło 5 |
-| | 8 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
-| III Serce maszyny | 9 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Konstruktor budzi się | skrytka: fragment 2 + strona z dziennika |
-| | 10 | Kryptex: 5 pierścieni 1–20, kod z błędów w dzienniku Zegarmistrza | wszyscy | korba |
-| | 11 | Przekładnia → korba: tyle obrotów, ile wyliczą | wszyscy | maszyna nakręcona |
-| | 12 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 |
-| IV Niebo i światło | 13 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z mosiężnymi mostkami |
-| | 14 | Pierścień 5 planet | Astronom | fragment 4 |
-| | 15 | Naprawa obwodu | Konstruktor | zasilenie styków rdzenia |
-| | 16 | Ułożenie 4 fragmentów | Logik | fragmenty świecą |
-| | 17 | Finał | wszyscy | wiadomość z 2059 podpisana imionami graczy |
+| I Przebudzenie | 1 | Pierścienie z glifami (koło z 2 glifami, trzeci wypróbować) | wszyscy | otwarcie pudełka |
+| | 2 | Rozłożenie blatu i schowka | wszyscy | spalony list, koło 2; wieża jeszcze zablokowana |
+| | 3 | **Labirynt i klucz**: pionkiem z magnesem wyprowadzić kulkę ze środka; pionek + kulka = klucz | wszyscy | klucz zwalnia wieżę → wieża staje, światło, nazwa sieci obok podstawy |
+| | 4 | Logowanie | wszyscy | maszyna zna graczy |
+| II Echo przeszłości | 5 | Spalony list (AR) | Odtwórca budzi się | treść listu (do ustalenia) |
+| | 6 | Most w czasie | wszyscy | szufladka: koło 3 |
+| | 7 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 + wyblakłe zdjęcie |
+| | 8 | Zegary, które kłamią → godzina na zegarze wieży | wszyscy | koło 5 |
+| | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka koła 6 |
+| III Serce maszyny | 10 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Konstruktor budzi się | skrytka: fragment 2 + strona z dziennika |
+| | 11 | Kryptex: 5 pierścieni 1–20, kod z błędów w dzienniku | wszyscy | korba |
+| | 12 | Przekładnia → korba: tyle obrotów, ile wyliczą | wszyscy | maszyna nakręcona |
+| | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
+| IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z mosiężnymi mostkami |
+| | 15 | Pierścień 5 planet | Astronom | fragment 4 |
+| | 16 | Naprawa obwodu | Konstruktor | zasilenie styków rdzenia |
+| | 17 | Ułożenie 4 fragmentów: zagadka matematyczna z emblematami | Logik | fragmenty świecą |
+| | 18 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
 
 ## Elektronika
 - **Główne ESP32-S3 + 2× 18650 z ładowarką na dole wieży** (stabilność, krótkie kable do LED, zegara, kryptexu, tabliczek, serw); USB-C do ładowania z tyłu wieży.
@@ -131,7 +132,9 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Nowe pomysły (2026-11-30)
 - **Glify na pierścieniach zamka**: konstelacje z pliku autora (3 koncentryczne pierścienie glifów) — symbole na 3 pierścieniach przedniego sześciokąta; odręczne koło z 2 glifami i trzecim zdartym.
 - **Zagadka matematyczna (autor)**: 4 symbole = 4 różne cyfry; warunki: wszystkie różne, ⦶ > 3, ◎ − ⦶ > 3, ⦶ < 5, ▣ : ⊠ = 2, ◎ ≠ 8, 8 > ▣ > 3. **Jedno rozwiązanie: ◎ 9, ⊠ 3, ▣ 6, ⦶ 4** (sprawdzone wszystkie kombinacje). Kod z wzoru na dole kartki: ◎ ▣ / ⊠ ⦶ → **96 / 34**.
-- **4 klocki w kolejności (autor)**: 4 klocki/symbole z magnesem w różnym miejscu; czujniki Halla sprawdzają kolejność. Propozycja: to są **4 fragmenty rdzenia** (krok 16, Logik) — na każdym symbol z zagadki matematycznej, kolejność gniazd I–IV = od najmniejszej wartości (⊠ 3, ⦶ 4, ▣ 6, ◎ 9). Kodowanie: magnes na lewym albo prawym końcu klocka × biegun N/S = 4 różne klocki; w każdym gnieździe 2 liniowe czujniki Halla (lewy, prawy) rozpoznają klocek i jego obrót.
+- **4 klocki w kolejności (autor)**: 4 klocki/symbole z magnesem w różnym miejscu; czujniki Halla sprawdzają kolejność. **Decyzja: to są 4 fragmenty rdzenia** (krok 17, Logik) z **emblematami talentów** zamiast abstrakcyjnych symboli: **klucz = 3** (⊠), **koło zębate = 4** (⦶), **gwiazda = 6** (▣), **oko = 9** (◎) — na każdym fragmencie emblemat, kolejność gniazd I–IV = od najmniejszej wartości (⊠ 3, ⦶ 4, ▣ 6, ◎ 9). Kodowanie: magnes na lewym albo prawym końcu klocka × biegun N/S = 4 różne klocki; w każdym gnieździe 2 liniowe czujniki Halla (lewy, prawy) rozpoznają klocek i jego obrót.
+
+- **Labirynt z kluczem magnetycznym (autor)**: kwadratowy labirynt (wzór od autora), w środku stalowa kulka w zamkniętych korytarzach; gracze prowadzą ją pionkiem z magnesem od góry. Kulka wypada przy wyjściu i przyczepia się do pionka — pionek z kulką to klucz: wsunięty w otwór przy podstawie wieży naciska ukryty zatrzask i zwalnia wieżę (czysta mechanika). Proponowane miejsce: wewnętrzna strona przedniego sześciokąta (leży płasko po otwarciu).
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
