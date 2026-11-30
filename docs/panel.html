@@ -97,7 +97,7 @@ const ago = t => t ? fmtDur(Date.now() - t) + ' temu' : '—';
 const STATUS = { solved: 'rozwiązana', active: 'trwa', locked: 'czeka' };
 const ROMAN_ACT = ['I', 'II', 'III', 'IV'];
 // kroki, po których jest transmisja z przyszłości (jak w transmisje.js)
-const TRANSMISJE_KEYS = ['logowanie', 'list', 'most', 'sejf', 'zegary', 'zdjecie', 'kola', 'kryptex', 'przekladnia', 'tabliczki', 'totemy', 'planety', 'obwod', 'fragmenty'];
+const TRANSMISJE_KEYS = ['logowanie', 'labirynt', 'list', 'most', 'sejf', 'zegary', 'zdjecie', 'kola', 'kryptex', 'przekladnia', 'tabliczki', 'totemy', 'planety', 'fragmenty'];
 let S = {}, setupLoaded = false;
 const N = k => pname(k, S.meta);
 // ręcznie rozwinięte / zwinięte karty (klucz kroku albo 'setup')
@@ -172,7 +172,7 @@ $('steps').innerHTML = STEPS.map((p, i) =>
   + '</div></div>').join('');
 const mech = Mechanism($('mech'));
 
-// kiedy krok się zaczął: gdy poprzedni został rozwiązany (pierwsze trzy: start gry / logowanie)
+// kiedy krok się zaczął: gdy poprzedni został rozwiązany (pierwszy, logowanie: od startu gry do zalogowania wszystkich)
 function stepTimes(i) {
   const pz = S.puzzles || {}, m = S.meta || {}, p = STEPS[i];
   const L = stepIndex('logowanie');
@@ -190,7 +190,7 @@ function detail(p) {
   if (p.who) row('talent', (p.awake ? '✦ budzi się: ' : '') + TALENTS[p.who].name + ' — <b>' + esc(N(whoHas(p.who, m))) + '</b>');
   if (p.key === 'logowanie') row('zalogowani', activeRoles(m).map(k => esc(N(k)) + (isOnline((S.players || {})[k]) ? ' ✓' : ' …')).join(', '));
   if (p.key === 'zegary' && S.zegary) { const z = S.zegary; row('prawdziwa godzina', '<b style="color:var(--glow)">' + clockFmt(z.t) + '</b>'); row('zegary pokazują', [z.x, 2 * z.x, z.x + z.y].map(d => clockFmt(z.t + d) + ' (+' + d + ')').join(', ')); }
-  if (p.key === 'fragmenty') row('kolejność (I→IV)', '<b style="color:var(--glow)">klucz 3 · koło zębate 4 · gwiazda 6 · oko 9</b>');
+  if (p.key === 'fragmenty') row('kolejność (I→IV)', '<b style="color:var(--glow)">Re 3 · Ir 4 · Nb 6 · Os 9</b> (kod z kartki: 96 / 34)');
   if (p.key === 'labirynt') row('rozwiązanie', 'Sową kulka ze środka do wyjścia; Sowa z kulką = klucz; wieżę podnosi się ręcznie');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
   if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');

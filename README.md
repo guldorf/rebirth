@@ -2,7 +2,7 @@
 
 Pudełko-łamigłówka (stołowy escape room) dla 4 graczy; imiona wpisuje mistrz gry w panelu.
 
-- `docs/index.html` — strona gracza na telefonie: wybór osoby, logowanie (4 koła zębate), Sejf czasu
+- `docs/index.html` — strona gracza na telefonie: wybór osoby, logowanie (układanka, lobby z 4 kołami), Sejf czasu, Atlas nieba
 - `docs/panel.html` — panel prowadzącego (zdalny podgląd: gracze, pudełko, etapy, sejf, dziennik, podpowiedzi)
 - `docs/common.js` — konfiguracja Firebase, synchronizacja, logika sejfu, dźwięki
 - `database.rules.json` — reguły Realtime Database
@@ -22,8 +22,8 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 | `meta/talentMain`, `meta/talentOwner` | panel | talent wybrany dla gracza; pełny przydział talent → gracz (przy 3 graczach czwarty talent losowo); mechanizm sejfu widzi Logik |
 | `meta/awakened/{rola}/{talent}` | telefony | kiedy talent gracza się obudził |
 | `safe/off[6]`, `safe/dials/{0..5}` | telefony | ustawienie startowe kół i pozycje tarcz |
-| `zegary` `{t, x, y}` | telefon | krok 7: prawdziwa godzina (minuty 0–719), zegary spieszą się o x, 2x, x+y |
-| `puzzles/{krok}` `{status, t}` | pudełko / telefony / panel | `solved`; 18 kroków (`STEPS` w common.js), krok odblokowuje się po poprzednim; kroki do „logowania” włącznie zalicza zalogowanie |
+| `zegary` `{t, x, y}` | telefon | krok 8: prawdziwa godzina (minuty 0–719), zegary spieszą się o x, 2x, x+y |
+| `puzzles/{krok}` `{status, t}` | pudełko / telefony / panel | `solved`; 17 kroków (`STEPS` w common.js), krok odblokowuje się po poprzednim; pierwszy krok, logowanie, zalicza zalogowanie wszystkich |
 | `events/{id}` `{t, who, text}` | wszyscy | dziennik |
 | `hints/{osoba lub all}` `{text, t}` | panel | podpowiedź na telefon |
 | `box` `{seen, battery, towerUp}` | pudełko (ESP32) | stan pudełka; `towerUp` = kiedy postawiono wieżę (pasek LED: szybko w górę i gaśnie z góry, potem czeka na logowanie) |
@@ -42,7 +42,7 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 ## AR — wyblakłe zdjęcie (krok 9, akt III, ilustracja zastępcza)
 
 - Wspólna strona AR: `docs/ar.html?co=list` (list) i `docs/ar.html?co=zdjecie` (zdjęcie); `ar-list.html` przekierowuje na `ar.html?co=list`.
-- Zdjęcie: `docs/ar/zdjecie.png` (wyblakłe, do druku, bez koła), `zdjecie-pelne.png` (kolory + koło w kryjówce), `zdjecie.json` (miejsce koła), `zdjecie.mind` (znacznik).
+- Zdjęcie: `docs/ar/zdjecie.png` (wyblakłe, do druku, bez koła), `zdjecie-pelne.png` (kolory + kryjówka; na razie ilustracja z kołem, docelowo zdjęcie z ukrytym Płomieniem), `zdjecie.json` (miejsce kryjówki), `zdjecie.mind` (znacznik).
 - Złote cząsteczki przywracają kolory całemu kadrowi, potem pulsujący pierścień wskazuje kryjówkę Płomienia (totem). Działa tylko u Odtwórcy przeszłości i dopiero w kroku 8; po odbudowie krok zalicza się sam.
 - Pokaz bez blokad: `ar.html?co=zdjecie&pokaz=1`. Generator: `ar/generuj_zdjecie.ps1` (docelowo zastąpi go prawdziwe zdjęcie kryjówki).
 

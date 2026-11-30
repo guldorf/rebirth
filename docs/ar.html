@@ -113,7 +113,7 @@ function refreshFull() {
 refreshFull();
 
 // Płótno nakładane na kartkę. List: odbudowana TYLKO spalona część (oryginał na papierze zostaje widoczny).
-// Zdjęcie: cząsteczki przywracają kolory całemu kadrowi, a w kryjówce pojawia się koło.
+// Zdjęcie: cząsteczki przywracają kolory całemu kadrowi, a pierścień wskazuje kryjówkę (Płomień).
 // Odbudowują ją drobne cząsteczki: każda przylatuje na swoje miejsce i „odsłania” kawałek listu.
 const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
 const ctx = cv.getContext('2d');
@@ -159,7 +159,7 @@ function draw(t) {
       ctx.rect(x - r, y - r, 2 * r, 2 * r);
     }
     ctx.fill();
-  } else if (SPOT) {                         // zdjęcie gotowe: pulsujący pierścień wokół koła
+  } else if (SPOT) {                         // zdjęcie gotowe: pulsujący pierścień wokół kryjówki
     clipped(() => ctx.drawImage(FULL, 0, 0));
     const a = 0.5 + 0.4 * Math.sin(t * 3), r = SPOT[2] * (1 + 0.15 * Math.sin(t * 3));
     ctx.strokeStyle = 'rgba(255,190,70,' + a.toFixed(3) + ')'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(SPOT[0], SPOT[1], r, 0, 6.283); ctx.stroke();

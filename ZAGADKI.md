@@ -1,4 +1,4 @@
-# REBIRTH — zagadki i ustalenia (stan na 2026-11-29)
+# REBIRTH — zagadki i ustalenia (stan na 2026-11-30, wersja 2: pierwiastki zamiast kół, logowanie na starcie)
 
 Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w `docs/`, opis techniczny w `README.md`.
 
@@ -22,15 +22,15 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
 Jak zagadki niosą fabułę:
 | Część fabuły | Zagadki |
 |---|---|
-| Maszyna się budzi i poznaje graczy | pierścienie, rozłożenie, logowanie |
+| Maszyna się budzi i poznaje graczy | logowanie, pierścienie, rozłożenie, labirynt i wieża |
 | Poznać, co się wydarzyło i dlaczego | spalony list, wyblakłe zdjęcie, dziennik Zegarmistrza (kryptex), sejf |
-| Otworzyć most | most w czasie, koła w schowku (serce maszyny), korba (nakręcenie) |
+| Otworzyć most | most w czasie, pierwiastki w schowku (serce maszyny), korba (nakręcenie) |
 | Dostroić: **czas** | zegary, które kłamią → zegar wieży; przekładnia |
 | Dostroić: **dzień i noc** | totemy Płomień i Sowa |
 | Dostroić: **układ planet** | pierścień 5 planet |
-| Zamknąć obwód i uruchomić | obwód, 4 fragmenty rdzenia, finał |
+| Uruchomić | 4 fragmenty rdzenia, finał |
 
-**Początek gry (decyzja 2026-11-30):** wszyscy siadają przy stole. **Kurierka dzwoni** z firmy **Chronos Ekspres** (= nazwa sieci maszyny; mistrz gry odtwarza nagranie: panel → PRZED STARTEM → „Kurierka”). Jest dzisiaj jakaś zakręcona — nawet nie wiedziała, że będzie musiała dostarczyć taką paczkę; zostawiła ją pod drzwiami. Jak będą pytania, dzwońcie pod **205 920 360** — „ten numer pomaga otwierać różne drzwi”. W grze służy **tylko raz: jako hasło Wi-Fi** (reszta to zmyłka). **Na początku mistrz gry wysyła to nagranie przez WhatsApp do jednego z graczy** (plik `docs/audio/kurier.m4a`, link „nagranie do WhatsAppa” w panelu) — gracze odsłuchują je razem i mogą do niego wracać. Awaryjnie można je też puścić z panelu („▶ Kurierka”). Jeden z domowników idzie po nią — paczka **do połowy rozpakowana, papier przypalony**. W środku **przypalona kartka z kodem** (koło z 2 glifami, trzeci spalony — krok 1) i **kartka z nazwą sieci i hasłem do Wi-Fi**.
+**Początek gry (decyzja 2026-11-30):** wszyscy siadają przy stole. **Kurierka dzwoni** z firmy **Chronos Ekspres** (= nazwa sieci maszyny; mistrz gry odtwarza nagranie: panel → PRZED STARTEM → „Kurierka”). Jest dzisiaj jakaś zakręcona — nawet nie wiedziała, że będzie musiała dostarczyć taką paczkę; zostawiła ją pod drzwiami. Jak będą pytania, dzwońcie pod **205 920 360** — „ten numer pomaga otwierać różne drzwi”. W grze służy **tylko raz: jako hasło Wi-Fi** (reszta to zmyłka). **Na początku mistrz gry wysyła to nagranie przez WhatsApp do jednego z graczy** (plik `docs/audio/kurier.m4a`, link „nagranie do WhatsAppa” w panelu) — gracze odsłuchują je razem i mogą do niego wracać. Awaryjnie można je też puścić z panelu („▶ Kurierka”). Jeden z domowników idzie po nią — paczka **do połowy rozpakowana, papier przypalony**. W środku **przypalona kartka z kodem** (koło z 2 glifami, trzeci spalony — do zamka) i **spalony list**: na ocalałej części jest **login do gry** (adres strony i sieć Chronos Ekspres). **Gracze logują się od razu na początku** (hasło Wi-Fi z nagrania kurierki), więc transmisje i talenty działają od pierwszej minuty. Spaloną część listu odbuduje później Odtwórca (krok 5).
 
 **Finał — „Strażnicy antidotum” (decyzja, uzupełniona 2026-11-30):** reaktor łukowy stabilny, most otwarty, **rdzeń uwalnia Zegarmistrza z pętli** i się otwiera — w środku prawdziwa **fiolka** (rekwizyt). Na fiolce tylko **nazwa leku (ANT-36) i inicjały O.D.** Ostatnia transmisja: Zegarmistrz zdradza imię, **dziękuje** za wyciągnięcie z pętli, radzi **jeszcze raz odczytać dyplom** (soczewką — wtedy widać pełne imię odkrywczyni) i prosi, żeby po wszystkim **oddać fiolkę zaufanemu przyjacielowi rodziny** — on będzie wiedział, co z nią zrobić.
 - **Żart na koniec:** **3 minuty po zamknięciu ostatniej transmisji** Gracz 1 dostaje jeszcze jedną, zakłóconą: „Tylko nie dawajcie jej **[PRZYJACIEL]**. To on stworzył wirusa — chciał się zemścić na ludziach.” Nazwisko (w celowniku) wpisuje mistrz gry w panelu (Fabuła → przyjaciel rodziny); w repo go nie ma.
@@ -42,51 +42,52 @@ Jak zagadki niosą fabułę:
 - Na wieży **10 tabliczek** = cyfry 0–9 (4 wąskie boki po 2: 1–8, szeroki bok: 9 i 0). Kod z sejfu ma 6 różnych cyfr.
 
 ## Kolejność początku
-1. **Pierścienie** z przodu: gdzieś odręcznie narysowane koło z 2 cyframi, trzecia zdarta → gracze sprawdzają 10 możliwości jednego pierścienia.
-2. Otwarcie pudełka i podniesienie wieży → **nazwa sieci maszyny na wewnętrznej stronie tylnego sześciokąta**, w trójkącie obok podstawy wieży: widać ją dopiero, gdy wieża stoi.
-3. Logowanie 4 telefonów: każdy rozwiązuje krótką układankę (4 koła zębate w lobby) → dopiero potem AR.
-4. **Spalony list** (AR, cząsteczki odbudowują spaloną część) — treść listu: do ustalenia przez autora, nie podaje sieci i nie odsyła do kół.
+1. **Kurierka** (nagranie na WhatsApp) → paczka pod drzwiami → w środku przypalona kartka z glifami i **spalony list z loginem**.
+2. **Logowanie od razu**: sieć Chronos Ekspres + hasło 205 920 360 z nagrania, adres gry z listu, każdy układa swoją układankę.
+3. **Pierścienie** z glifami na przodzie pudełka (dwa glify z kartki, trzeci wypróbować) → pudełko otwarte.
+4. Rozłożenie, labirynt Sową → wieża staje, pod nią zagadka.
+5. **Spalony list** w AR (Odtwórca odbudowuje spaloną część).
 
-## Kolejność gry (zatwierdzona, 18 kroków)
+## Kolejność gry (wersja 2, 17 kroków)
 | Akt | # | Zagadka | Kto | Co daje |
 |---|---|---|---|---|
-| I Przebudzenie | 1 | Pierścienie z glifami (koło z 2 glifami, trzeci wypróbować) | wszyscy | otwarcie pudełka |
-| | 2 | Rozłożenie blatu i schowka | wszyscy | spalony list, koło 2; wieża jeszcze zablokowana |
-| | 3 | **Labirynt i klucz**: **Sową** (totem z magnesem w stopie) wyprowadzić kulkę ze środka; Sowa + kulka = klucz | wszyscy | Sowa z kulką zwalnia zatrzask, wieżę podnosi się ręcznie → wieża staje i świeci; **pod wieżą leży list albo zagadka** |
-| | 4 | Logowanie: każdy na swoim telefonie układa krótką układankę (ok. 4 ruchy, rozgrzewka) | wszyscy | maszyna zna graczy; pasek na wieży zapala się ćwiartkami |
+| I Przebudzenie | 1 | **Logowanie** (login na spalonym liście, hasło od kurierki, układanka na telefonie) | wszyscy | maszyna zna graczy, transmisje |
+| | 2 | Pierścienie z glifami (2 glify z przypalonej kartki, trzeci wypróbować) | wszyscy | otwarcie pudełka |
+| | 3 | Rozłożenie blatu i schowka | wszyscy | 2 płytki pierwiastków; wieża jeszcze zablokowana |
+| | 4 | **Labirynt i klucz**: Sową wyprowadzić kulkę; Sowa + kulka = klucz | wszyscy | wieża staje i świeci; **pod wieżą zagadka** (do ustalenia) |
 | II Echo przeszłości | 5 | Spalony list (AR) | Odtwórca budzi się | treść listu (do ustalenia) |
-| | 6 | Most w czasie: 4 fizyczne pionki podróżników przenoszone przez most (gniazda z czujnikami), maszyna liczy minuty | wszyscy | szufladka: koło 3 |
-| | 7 | Sejf czasu | Logik budzi się | kod 6 cyfr; górny segment: fragment 1 + koło 4 + wyblakłe zdjęcie |
-| | 8 | Zegary, które kłamią → godzina na zegarze wieży | wszyscy | koło 5 |
+| | 6 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 płytki |
+| | 7 | Sejf czasu | Logik budzi się | kod 6 cyfr; segment: fragment 1 + 3 płytki + wyblakłe zdjęcie |
+| | 8 | Zegary, które kłamią → zegar wieży | wszyscy | szufladka: 3 płytki |
 | III Serce maszyny | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
-| | 10 | Koła w schowku (ścianka odskakuje, koło 1 na silniku) | Fizyk budzi się | skrytka: fragment 2 + strona z dziennika |
+| | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 + strona z dziennika |
 | | 11 | Kryptex: 5 pierścieni 1–20, kod z błędów w dzienniku | wszyscy | korba |
-| | 12 | Przekładnia → korba: tyle obrotów, ile wyliczą | wszyscy | maszyna nakręcona |
+| | 12 | Przekładnia → korba: schemat przekładni wieży u Fizyka | Fizyk | maszyna nakręcona |
 | | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
-| IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z 7 kabelkami |
-| | 15 | Pierścień 5 planet (Atlas nieba 2036 na telefonie Astronoma) | Astronom | fragment 4 |
-| | 16 | Pierwiastki i obwód: 7 płytek w ponumerowanych slotach, kabelki do liczb atomowych | Fizyk | zasilenie rdzenia |
-| | 17 | Ułożenie 4 fragmentów: zagadka matematyczna z emblematami | Logik | fragmenty świecą |
-| | 18 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
+| IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
+| | 15 | Pierścień 5 planet (Atlas nieba 2036) | Astronom | fragment 4 |
+| | 16 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | rdzeń się otwiera |
+| | 17 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
+
+Płytki pierwiastków (10) wszystkie trafiają do graczy przed krokiem 10: 2 + 2 + 3 + 3.
 
 ## Elektronika
 - **Główne ESP32-S3 + 2× 18650 z ładowarką na dole wieży** (stabilność, krótkie kable do LED, zegara, kryptexu, tabliczek, serw); USB-C do ładowania z tyłu wieży.
-- **Jedno zasilanie w wieży** (decyzja): schowek bez własnej baterii. W schowku mały ESP32-C3 zasilany przewodem z wieży (5 V + GND), łączy się z wieżą przez ESP-NOW (albo trzecią żyłą UART); obsługuje silnik N20 koła 1, 6 czujników Halla i zatrzask odskakującej ścianki. Przez zawiasy idą więc tylko 2–3 cienkie żyły.
+- **Jedno zasilanie w wieży** (decyzja): schowek bez własnej baterii. W schowku mały ESP32-C3 zasilany przewodem z wieży (5 V + GND), łączy się z wieżą przez ESP-NOW (albo trzecią żyłą UART); sprawdza połączenia obwodu pierwiastków (7 slotów × 10 zacisków) i otwiera zatrzask skrytki. Przez zawiasy idą więc tylko 2–3 cienkie żyły.
 - **Trasa przewodu**: schowek → wzdłuż jego zawiasu do tylnego końca → rowkiem pod spodem pasa blatu do tylnego narożnika przy środkowym zawiasie → ten sam narożnik jest początkiem zawiasu tylnego sześciokąta → rowkiem w sześciokącie do podstawy wieży. Każdy zawias przecinany **w osi, na jego końcu** (ostatni knykieć z wycięciem, przewód biegnie wzdłuż osi), więc przy otwieraniu przewód się skręca, a nie łamie. Przewód: silikonowy 2–3 × 0,25 mm², z małym zapasem w kieszonce przy każdym zawiasie.
-- **Blat**: czujniki totemów, gniazda obwodu pierwiastków i rdzenia — taśmą do wieży przy zawiasie tylnego sześciokąta (w razie kłopotu osobne małe ESP).
+- **Blat**: czujniki totemów, mostu i rdzenia — taśmą do wieży przy zawiasie tylnego sześciokąta (w razie kłopotu osobne małe ESP).
 
 ### Program wieży — pasek LED (sekwencja dla ESP32-S3, decyzja 2026-11-30)
 Kod ESP32 jeszcze nie istnieje — to jest specyfikacja, którą program ma realizować:
-1. **Start gry**: pasek zgaszony.
-2. **Wieża postawiona** (czujnik Halla „wieża podniesiona”): pasek **szybko rośnie od dołu do góry** (dioda za diodą, ok. 25–30 ms na diodę, ciepła biel/złoto), na chwilę cały świeci, potem **gaśnie odwrotnie — od góry do dołu**, tym samym tempem. Jednorazowo (ponowne postawienie wieży w tej samej grze nie powtarza efektu). Wieża zgłasza w bazie `box/towerUp` = czas.
-3. **Czeka na logowanie**: pasek ciemny.
-4. **Każde zalogowanie** (`players/{osoba}` online po układance) zapala **jedną ćwiartkę na zielono** (od dołu, w kolejności logowania).
-5. **Wszyscy zalogowani** (`meta/allJoined`): pas gaśnie, zostaje **jeden piksel jeżdżący powoli góra–dół** — aż do kroku 14 (totemy), gdzie pasek przechodzi w cykl dnia i nocy.
+1. **Start gry**: pasek zgaszony (gracze logują się na telefonach, zanim pudełko jest otwarte — wieża jeszcze schowana).
+2. **Wieża postawiona** (czujnik Halla „wieża podniesiona”): pasek **szybko rośnie od dołu do góry** (dioda za diodą, ok. 25–30 ms na diodę, ciepła biel/złoto), na chwilę cały świeci, potem **gaśnie odwrotnie — od góry do dołu**, tym samym tempem. Jednorazowo. Wieża zgłasza w bazie `box/towerUp` = czas.
+3. Potem zostaje **jeden piksel jeżdżący powoli góra–dół** (maszyna oddycha) — aż do kroku 14 (totemy), gdzie pasek przechodzi w cykl dnia i nocy.
+(Zielone ćwiartki przy logowaniu odpadły: logowanie jest teraz przed otwarciem pudełka.)
 Jasność ograniczona (ok. 20–30 %), żadnego migania ani stroboskopu.
 
 ### Dźwięk z wieży (decyzja 2026-11-30)
 - W wieży **głośnik** (DFPlayer Mini + głośnik 3 W, pliki na karcie microSD).
-- **Zasada dla całego pudełka**: każdy element położony na czujniku (pionki mostu, latarnia, totemy, fragmenty rdzenia, koła na trzpieniach) daje od razu **krótki gong** — jasne potwierdzenie, że maszyna zauważyła ruch. Osobne dźwięki: błąd, otwarcie skrytki/szufladki, zaliczony krok (uderzenie zegara jak na telefonach).
+- **Zasada dla całego pudełka**: każdy element położony na czujniku (pionki mostu, latarnia, totemy, fragmenty rdzenia) i każdy wpięty kabelek obwodu pierwiastków daje od razu **krótki gong** — jasne potwierdzenie, że maszyna zauważyła ruch. Osobne dźwięki: błąd, otwarcie skrytki/szufladki, zaliczony krok (uderzenie zegara jak na telefonach).
 - Dźwięki krótkie i miękkie, głośność ograniczona.
 
 ## Ukryte talenty (przydziela mistrz gry w panelu)
@@ -94,22 +95,23 @@ Jasność ograniczona (ok. 20–30 %), żadnego migania ani stroboskopu.
 |---|---|---|
 | Logik | sejf czasu (widzi mechanizm) | ułożenie 4 fragmentów na finał wg zagadki logicznej (czujniki w blacie) |
 | Odtwórca przeszłości | spalony list (AR) | wyblakłe zdjęcie z 2059 odbudowane w AR → kryjówka Płomienia |
-| Fizyk (dawniej Konstruktor) | koła w schowku (AR: wielkości, ożebrowania, ruch po 1. kole) | pierwiastki i obwód: skan związku → kolejność, liczby atomowe w AR |
+| Fizyk (dawniej Konstruktor) | pierwiastki w schowku: skan związku → kolejność, liczby atomowe w AR | przekładnia wieży → liczba obrotów korby |
 | Astronom | tabliczki na wieży (AR: cyfry przy symbolach) | pierścień 5 planet na szczycie wieży |
 
 Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu znaczek „obudzony”).
 
 **Gra na 3 osoby** (minimum): mistrz gry wybiera w panelu 3 graczy i daje każdemu talent; czwarty talent dostaje losowo jedna z tych osób (ma wtedy dwa talenty). Tarcze sejfu dzielą się po 3 na dwie osoby bez mechanizmu.
 
-## Schowek z kołami
-- **Odskakująca ścianka** zasłania trzpienie do kroku 9 (ESP zwalnia zatrzask) — gracze nie wiedzą wcześniej, gdzie pójdą koła; znalezione odkładają na półkę na blacie.
-- **Koło 1 jest na stałe** za ścianką na wałku silnika (to ono napędza resztę). Gracze szukają 5 kół: 2–6.
-- Na ściance 6 pustych trzpieni i zarysy średnic, za ścianką czujniki Halla. Dokładnie 6 kół, bez fałszywych.
-- Koła mają różne wewnętrzne ożebrowania. 5 s po nałożeniu ostatniego koła silnik je obraca; krzywka na kole 6 zwalnia panel → skrytka.
+## Schowek — pierwiastki (wersja 2, zamiast kół zębatych)
+- Na ściance schowka **7 ponumerowanych slotów** (1–7) na płytki i **10 zacisków** z liczbami atomowymi (44, 52, 59, 62, 64, 66, 69, 70, 72, 83); przy schowku 7 kabelków.
+- Fizyk skanuje **związek chemiczny** (albo słucha nagrania) → wie, który pierwiastek stoi w którym slocie; liczby atomowe pokazuje jego telefon nad płytką.
+- Gracze kładą płytki i łączą kabelkiem **slot k ↔ liczba atomowa pierwiastka k**. Każde wpięcie = gong. Wszystkie 7 dobrze → serce maszyny bije (światło, buczenie reaktora) i otwiera się skrytka: fragment 2 + strona z dziennika.
+- 3 płytki to zmyłki (Samar, Gadolin, Tul) — zostają poza obwodem.
+- Koła zębate (`cad/kola*.scad`, `cad/krzywe/`, `cad/stl/kolo_*`) wycofane z gry — pliki zostają w repo na wszelki wypadek.
 
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
 - **Zegar na wieży** (szeroki bok): prawdziwe wskazówki z czujnikami; w kroku 7 prawdziwą godzinę ustawia się na zegarze wieży (telefony dają zegary i podpowiedzi).
-- **Korba nakręcająca maszynę**: przekładnia (krok 10) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
+- **Korba nakręcająca maszynę**: przekładnia w wieży (krok 12, Fizyk dostaje jej schemat na telefon) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
 - **Kryptex** (krok 10): w środkowej części wieży **5 obrotowych pierścieni z liczbami 1–20**. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku korba. Strona z dziennika leży w skrytce schowka (krok 9), razem z fragmentem 2.
 
   > Kiedy pierwszy raz uruchomiłem maszynę, wszystkie zegary na tej starej **wierzy** zatrzymały się naraz. *(wieży → 11)*
@@ -126,7 +128,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Zagadki logiczne (wspólne)
 - **Zegary, które kłamią** — 3 zegary spieszą się o x, 2x i x+y minut; każdy z 3 graczy widzi na telefonie tylko swój zegar, podpowiedzi są rozdzielone (klucz „B spieszy się dwa razy bardziej niż A” ma 4. gracz, przy 3 graczach gracz A); prawdziwą godzinę wpisuje się na telefonie. Zbudowane (wersja na telefonach).
 - **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia. **Decyzja 2026-11-30: fizycznie, pionkami** (szczegóły niżej, „Most w czasie — wersja fizyczna”).
-- **Przekładnia** — liczba zębów na kołach → ile obrotów zrobi koło 6 → cyfra.
+- **Przekładnia** (Fizyk) — schemat przekładni wieży na telefonie Fizyka: z liczby zębów wylicza, ile obrotów korbą nakręci maszynę. Dokładny schemat do ustalenia.
 - **Totemy** (zamiast klepsydr): totem **Płomień** (czerwony) i **Sowa** (biała), pola na blacie **Słońce** i **Księżyc** (magnesy + czujniki Halla).
   - Pasek LED na jednym boku wieży (proponowany: szeroki bok między tabliczkami 9 i 0), cykl ok. 30 s:
     czerwony (świt) → pomarańczowy (ranek) → **żółty, najjaśniej = Płomień na Słońce** → ciemność → **zimny biały = Sowa na Księżyc** → ciemność.
@@ -148,8 +150,8 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 
 ## Nowe pomysły (2026-11-30)
 - **Glify na pierścieniach zamka**: konstelacje z pliku autora (3 koncentryczne pierścienie glifów) — symbole na 3 pierścieniach przedniego sześciokąta; odręczne koło z 2 glifami i trzecim zdartym. **Model 3D gotowy (2026-11-30)**: `cad/zamek.py` — 23/17/12 glifów, mechanizm bez prądu (rowki z bramkami + zasuwka + zawleczka), zatrzask co glif; opis w `cad/README.md`. Rozwiązanie `SOL` w pliku (zmienia tylko bramki w pierścieniach). Gracze sprawdzają do 12 glifów wewnętrznego pierścienia.
-- **Zagadka matematyczna (autor)**: 4 symbole = 4 różne cyfry; warunki: wszystkie różne, ⦶ > 3, ◎ − ⦶ > 3, ⦶ < 5, ▣ : ⊠ = 2, ◎ ≠ 8, 8 > ▣ > 3. **Jedno rozwiązanie: ◎ 9, ⊠ 3, ▣ 6, ⦶ 4** (sprawdzone wszystkie kombinacje). Kod z wzoru na dole kartki: ◎ ▣ / ⊠ ⦶ → **96 / 34**.
-- **4 klocki w kolejności (autor)**: 4 klocki/symbole z magnesem w różnym miejscu; czujniki Halla sprawdzają kolejność. **Decyzja: to są 4 fragmenty rdzenia** (krok 17, Logik) z **emblematami talentów** zamiast abstrakcyjnych symboli: **klucz = 3** (⊠), **koło zębate = 4** (⦶), **gwiazda = 6** (▣), **oko = 9** (◎) — na każdym fragmencie emblemat, kolejność gniazd I–IV = od najmniejszej wartości (⊠ 3, ⦶ 4, ▣ 6, ◎ 9). Kodowanie (decyzja 2026-11-30, autor): **podstawa fragmentu nieforemna** (taka sama u wszystkich, np. z jednym ściętym rogiem), więc w gnieździe da się go położyć tylko w jednej pozycji. Wtedy wystarczy **jeden cyfrowy czujnik Halla na gniazdo**: każdy fragment ma magnes w innym miejscu podstawy (4 pozycje), a czujnik w gnieździe I–IV leży dokładnie pod magnesem fragmentu, który tam pasuje. Zły fragment nie trafia magnesem w czujnik, więc gniazdo „milczy”; wszystkie 4 włączone = kolejność dobra. (Wcześniej: magnes lewy/prawy × N/S i 2 liniowe czujniki na gniazdo.)
+- **Zagadka matematyczna (autor; decyzja 2026-11-30: zamiast symboli pierwiastki)**: 4 pierwiastki = 4 różne cyfry (to **nie** są liczby atomowe — zmyłka dla nieuważnych). Warunki: wszystkie różne, **Ir > 3**, **Os − Ir > 3**, **Ir < 5**, **Nb : Re = 2**, **Os ≠ 8**, **8 > Nb > 3**. **Jedno rozwiązanie: Os 9, Re 3, Nb 6, Ir 4** (sprawdzone wszystkie kombinacje). Kod z wzoru na dole kartki: Os Nb / Re Ir → **96 / 34**. Pierwiastki: **Osm, Ren, Niob, Iryd** — spoza 10 płytek ze schowka, żeby się nie myliły. (Wcześniej symbole ◎ ⊠ ▣ ⦶.)
+- **4 klocki w kolejności (autor)**: **to są 4 fragmenty rdzenia** (krok 16, Logik). Na każdym fragmencie **symbol pierwiastka z zagadki matematycznej** (decyzja 2026-11-30, zamiast emblematów talentów): **Re = 3**, **Ir = 4**, **Nb = 6**, **Os = 9** — kolejność gniazd I–IV = od najmniejszej wartości (Re, Ir, Nb, Os). Kodowanie: **podstawa fragmentu nieforemna** (taka sama u wszystkich), więc w gnieździe leży tylko w jednej pozycji; każdy fragment ma magnes w innym miejscu podstawy, a **jeden cyfrowy czujnik Halla** w gnieździe I–IV leży pod magnesem fragmentu, który tam pasuje. Wszystkie 4 włączone = kolejność dobra.
 
 - **Labirynt z kluczem magnetycznym (autor)**: kwadratowy labirynt (wzór od autora), w środku stalowa kulka w zamkniętych korytarzach; gracze prowadzą ją od góry **Sową** (decyzja 2026-11-30: pionkiem jest totem Sowa, magnes 10×3 w stopie; pokrywa labiryntu cienka, ok. 2 mm, żeby magnes ciągnął kulkę). Kulka wypada przy wyjściu i przyczepia się do stopy Sowy — Sowa z kulką to klucz. Sowa wraca potem do gry jako totem w kroku 14, więc nie może być schowana w wieży ani w doniczce. **Wieża podnoszona ręcznie** (decyzja 2026-11-30, bez serwa); do ustalenia, czy w podstawie zostaje czysto mechaniczny zatrzask, który kulka pod Sową naciska przez otwór, czy labirynt daje inną nagrodę. Propozycja zatrzasku (bez prądu): w podstawie obok wieży płytkie gniazdo Ø 46 z otworem ok. Ø 9 na środku (palec nie wejdzie); pod otworem popychacz z klinem, który przy wciśnięciu odsuwa sprężynową zasuwkę z wycięcia w nodze wieży. Kulka pod stopą Sowy wystaje kilka mm i wciska popychacz; potem wieżę podnosi się ręcznie. **Miejsce (decyzja): wewnętrzna strona przedniego sześciokąta** (leży płasko po otwarciu; zamek i labirynt to dwie strony tej samej ścianki). Kalendarz z zagadki z datą — jeśli wejdzie — trzeba umieścić gdzie indziej.
 
@@ -158,7 +160,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
   - Technicznie: ESP32 w wieży czyta z bazy `players/*` i `meta/allJoined`, dioda po diodzie, z ograniczoną jasnością. Ruch piksela ma być spokojny, bez migania.
 
 - **Logowanie przez układankę (autor, 2026-11-30)**: samo kliknięcie nie wystarcza. Po wyborze osoby każdy dostaje na telefonie szybką układankę na rozgrzewkę, wszystkie w tym samym stylu, każda z innym układem: siatka 3 × 3 mosiężnych płytek z torem, który trzeba połączyć od sygnału maszyny (góra) do swojego koła zębatego (dół). Dotknięcie obraca płytkę o 90°, 4 płytki są obrócone, więc najkrócej 4 ruchy. Połączona część toru świeci. Po połączeniu gracz jest „w maszynie” (koło w lobby się kręci, ćwiartka paska na wieży zapala się na zielono).
-- **Wyblakłe zdjęcie przeniesione do aktu III (2026-11-30)**: w akcie II zostaje jedno AR (spalony list). Kolejność kroków bez zmian, zdjęcie (krok 9) otwiera akt III, bo prowadzi do koła 6 potrzebnego zaraz w kole w schowku.
+- **Wyblakłe zdjęcie przeniesione do aktu III (2026-11-30)**: w akcie II zostaje jedno AR (spalony list); zdjęcie (krok 9) otwiera akt III i prowadzi do kryjówki Płomienia.
 
 ## Most w czasie — wersja fizyczna (decyzja 2026-11-30)
 - **Plansza** (na blacie): brzeg **„teraz”**, **most** i brzeg **„2059”**. Brzegi to zwykłe pola bez czujników. Na moście **5 gniazd** (4 podróżników + latarnia), każde w kształcie stopy jednego podróżnika.
@@ -184,10 +186,11 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - Kształty i modelowanie pionków: do osobnego omówienia z autorem.
 
 ## Ustalenia z 2026-11-30 (wieczór)
-- **Sowa otwiera wieżę**: kulka pod stopą Sowy zwalnia mechaniczny zatrzask (propozycja z gniazdem i popychaczem), wieżę podnosi się ręcznie, a **pod wieżą leży list albo zagadka** (do ustalenia co: może to miejsce na spalony list).
+- **Sowa otwiera wieżę**: kulka pod stopą Sowy zwalnia mechaniczny zatrzask (propozycja z gniazdem i popychaczem), wieżę podnosi się ręcznie, a **pod wieżą leży zagadka** (list jest już w paczce).
 - **Pierwiastki w skrytkach**: w każdej skrytce **po 2–3 płytki** (10 płytek: 7 właściwych + 3 zmyłki). Rozkład na skrytki do ustalenia.
 - **Wyblakłe zdjęcie pokazuje ukryty Płomień** (totem do kroku 14), a nie koło 6. Sowa jest pod ręką od początku (labirynt), Płomień trzeba znaleźć.
-- **Do decyzji: pierwiastki zamiast kół zębatych** w schowku (krok 10) — patrz rozmowa; wpływa na przekładnię i korbę (krok 12) oraz na to, skąd biorą się koła 2–6.
+- **Decyzja: pierwiastki zamiast kół zębatych** w schowku (krok 10). Przekładnia zostaje jako druga zagadka Fizyka (schemat przekładni wieży). Dawny krok 16 (obwód) połączony ze schowkiem — gra ma 17 kroków.
+- **Logowanie na samym początku** (decyzja): login do gry jest na spalonym liście z paczki.
 
 ## Ustalenia z 2026-11-30 (popołudnie)
 ### Sieć maszyny i PIN
@@ -198,8 +201,8 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 
 ### Zagadka matematyczna — dwa warianty
 - **A**: kartka z zagadką leży w jednej skrytce i służy do otwarcia innej.
-- **B** (autor, **wybrany**): **Logik** skanuje telefonem jakiś przedmiot. Po wpisaniu hasła przedmiot udostępnia **każdemu graczowi jedną linijkę** zagadki (7 warunków rozdzielonych między telefony). Gracze **spisują je na kartkę i rozwiązują razem**. Końcowy kod (◎ ▣ / ⊠ ⦶ = 96 / 34) **wpisuje się gdzieś** — do ustalenia gdzie.
-- Rozwiązanie bez zmian: ◎ 9, ⊠ 3, ▣ 6, ⦶ 4 (te same wartości porządkują fragmenty rdzenia w kroku 17).
+- **B** (autor, **wybrany**): **Logik** skanuje telefonem jakiś przedmiot. Po wpisaniu hasła przedmiot udostępnia **każdemu graczowi jedną linijkę** zagadki (7 warunków z pierwiastkami rozdzielonych między telefony). Gracze **spisują je na kartkę i rozwiązują razem**. Końcowy kod (◎ ▣ / ⊠ ⦶ = 96 / 34) **wpisuje się gdzieś** — do ustalenia gdzie.
+- Rozwiązanie: Os 9, Re 3, Nb 6, Ir 4 (te same wartości porządkują fragmenty rdzenia w kroku 16).
 
 ### Pierwiastki (nowy pomysł autora)
 - W trakcie gry gracze **zbierają kwadratowe płytki pierwiastków**, jak z układu okresowego (symbol, np. C, N, O).
@@ -233,9 +236,10 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Sieć maszyny**: prawdziwe Wi-Fi czy sieć w stronie gry (Chronos Ekspres, hasło 205 920 360).
 - **Zagadka matematyczna** (wariant B, Logik): jaki przedmiot skanuje, jakie hasło odblokowuje linijki, gdzie wpisuje się kod 96 / 34.
 - **Pierwiastki**: gdzie leży każda płytka, kolejność w slotach, skan związku czy nagranie.
-- **Przekładnia**: dokładne pytanie i liczba obrotów korby.
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
 - **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
-- **Pod wieżą**: list czy zagadka (i jaka).
+- **Pod wieżą**: jaka zagadka.
+- **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
+- **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.
 - Drobne: pasek LED przy 3 graczach; kalendarz z datą.

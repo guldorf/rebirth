@@ -89,7 +89,7 @@ $('c-out').onclick = () => {
 $('c-reload').onclick = reloadPhones;
 // kroki: zaliczanie jak z panelu mistrza gry (sejf lepiej rozwiązać ściągawką, wtedy działa jak u graczy)
 $('c-step').onclick = () => { const c = currentStep(S); if (!c) return say('Cała gra przeszła.'); if (stepIndex(c.key) <= stepIndex('logowanie')) return say('Kroki do logowania zalicza zalogowanie wszystkich.'); Store.set('puzzles/' + c.key, { status: 'solved', t: Date.now() }); logEvent('Test', 'Krok „' + c.name + '” zaliczony oszustwem'); };
-$('c-back').onclick = () => { const done = STEPS.filter((p, i) => i > 2 && stepSolved(S, i)); const l = done[done.length - 1]; if (!l) return say('Nie ma czego cofać.'); Store.remove('puzzles/' + l.key); if (l.key === 'sejf') Store.set('safe/dials', null); };
+$('c-back').onclick = () => { const done = STEPS.filter((p, i) => i > stepIndex('logowanie') && stepSolved(S, i)); const l = done[done.length - 1]; if (!l) return say('Nie ma czego cofać.'); Store.remove('puzzles/' + l.key); if (l.key === 'sejf') Store.set('safe/dials', null); };
 $('c-reset').onclick = () => {
   if (!confirm('Skasować stan gry testowej?')) return;
   for (let n = 1; n <= 4; n++) { sessionStorage.removeItem('rebirth-role-' + GAME_ID + '-slot' + n); sessionStorage.removeItem('rebirth-hint-seen-' + GAME_ID + '-slot' + n); }

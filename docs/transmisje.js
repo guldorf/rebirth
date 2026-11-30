@@ -19,7 +19,10 @@ const TRANSMISJE = {
     'Za wcześnie. Reaktor nie wytrzymał skoku — dziesięć lat za daleko.',
     'Dla mnie każdy dzień zaczyna się od nowa. Ten sam poranek, te same wiadomości.',
     'Nie mogę wam wszystkiego powiedzieć. Musicie sami zrozumieć, co się stało. I dlaczego.',
-    'Najpierw list — wiem, że go znaleźliście.',
+    'Najpierw otwórzcie paczkę. Ogień oszczędził tylko część kodu, resztę musicie sprawdzić sami.' ] },
+  labirynt: { video: null, audio: 'audio/labirynt.wav', lines: [
+    'Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
+    'Wróćcie do listu, który przyszedł z paczką.',
     'Ogień oszczędził tylko część słów, ale jedno z was zobaczy więcej niż reszta.' ] },
   list: { video: null, img: 'img/trans/most.svg', audio: 'audio/list.wav', lines: [
     'Pisałem ten list dziesiątki razy. Ogień zawsze zabiera tę samą część.',
@@ -48,7 +51,7 @@ const TRANSMISJE = {
     'Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
     'Wiecie już, gdzie ukryłem płomień. Przyda się, gdy wieża pokaże dzień.',
-    'Serce maszyny czeka, aż złożycie je z powrotem.' ] },
+    'Serce maszyny jest martwe. Ożywią je pierwiastki, które zbieracie — ktoś z was rozumie materię.' ] },
   kola: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
     'Tak samo biło, kiedy uruchomiłem ją pierwszy raz. Potem wszystkie zegary stanęły naraz.',
@@ -58,7 +61,7 @@ const TRANSMISJE = {
     'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
     'Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.',
     'Korba, którą znaleźliście, nakręci maszynę.',
-    'Ale tylko tyle razy, ile wyliczą koła — ani obrotu więcej, ani mniej.' ] },
+    'Ale tylko tyle razy, ile wyliczy przekładnia — ani obrotu więcej, ani mniej. Ktoś z was zna prawa fizyki.' ] },
   przekladnia: { video: null, audio: 'audio/przekladnia.wav', lines: [
     'Maszyna nakręcona. Teraz trzeba ją dostroić: czas, dzień i noc, niebo.',
     'Jeden fałszywy ton i paczka znów zbłądzi.',
@@ -79,13 +82,8 @@ const TRANSMISJE = {
     'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
     'Ale nie musi być za późno.',
-    'Reaktor potrzebuje prądu, a obwód jest przerwany.',
-    'Ktoś z was rozumie materię. Siedem pierwiastków musi stanąć na swoich miejscach, a przewody połączyć je z ich liczbami.' ] },
-  obwod: { video: null, audio: 'audio/obwod.wav', lines: [
-    'Prąd płynie. Reaktor łukowy się budzi.',
-    'Został już tylko rdzeń. Cztery fragmenty. Tak jak was.',
-    'Ułóżcie je tak, jak każe logika, nie serce.',
-    'Każdy fragment ma swoje miejsce i tylko jedno.' ] },
+    'Reaktor łukowy się budzi. Został już tylko rdzeń. Cztery fragmenty. Tak jak was.',
+    'Ułóżcie je tak, jak każe logika, nie serce. Każdy fragment ma swoje miejsce i tylko jedno.' ] },
   fragmenty: { video: null, audio: null, final: true, lines: [
     'Struny czasu drgają równo. Rdzeń mnie wypuścił. Pierwszy raz od lat jutro będzie inne niż dziś.',
     'Dziękuję. Wyciągnęliście mnie z pętli.',

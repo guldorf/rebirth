@@ -76,26 +76,25 @@ const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).
 // Kolejność gry: 18 kroków w 4 aktach (ZAGADKI.md). Krok odblokowuje się dopiero, gdy poprzedni jest rozwiązany,
 // więc zagadka talentu (np. pierścień planet Astronoma) nie jest dostępna wcześniej.
 // who = talent z kluczem do zagadki, awake = tu ten talent się budzi. Stan: puzzles/{key} = { status: 'solved', t }.
-// Kroki do „logowania” włącznie zalicza zalogowanie wszystkich (skoro telefony są w maszynie, pudełko jest otwarte, a wieża stoi).
+// Logowanie jest pierwszym krokiem (adres gry na spalonym liście z paczki) — zalicza je zalogowanie wszystkich.
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
-  { key: 'pierscienie', act: 0, name: 'Pierścienie',          how: 'koło z 2 cyframi, trzecią wypróbować → zawleczka' },
-  { key: 'rozlozenie',  act: 0, name: 'Rozłożenie',           how: 'blat i schowek się rozkładają; wieża zablokowana; koło 2 przy liście' },
-  { key: 'labirynt',    act: 0, name: 'Labirynt i klucz',     how: 'Sową (magnes w stopie) wyprowadzić kulkę ze środka; Sowa + kulka = klucz; wieżę podnosi się ręcznie; nazwa sieci obok podstawy' },
-  { key: 'logowanie',   act: 0, name: 'Logowanie',            how: 'każdy telefon: układanka z płytkami (ok. 4 ruchy) → koło zębate w maszynie' },
+  { key: 'logowanie',   act: 0, name: 'Logowanie',            how: 'od razu na starcie: adres gry ze spalonego listu z paczki, hasło Wi-Fi z nagrania kurierki; każdy telefon: układanka (ok. 4 ruchy)' },
+  { key: 'pierscienie', act: 0, name: 'Pierścienie',          how: 'przypalona kartka z 2 glifami, trzeci wypróbować → zawleczka' },
+  { key: 'rozlozenie',  act: 0, name: 'Rozłożenie',           how: 'blat i schowek się rozkładają; wieża zablokowana; 2 płytki pierwiastków przy liście' },
+  { key: 'labirynt',    act: 0, name: 'Labirynt i klucz',     how: 'Sową (magnes w stopie) wyprowadzić kulkę ze środka; Sowa + kulka zwalnia wieżę, podnosi się ją ręcznie; pod wieżą zagadka' },
   { key: 'list',        act: 1, name: 'Spalony list',         how: 'AR: cząsteczki odbudowują spaloną część', who: 'odtworca', awake: true },
-  { key: 'most',        act: 1, name: 'Most w czasie',        how: '4 pionki podróżników przez most (gniazda z czujnikami), portal 17 min → koło 3' },
-  { key: 'sejf',        act: 1, name: 'Sejf czasu',           how: '6 tarcz, 2 ogniwa → kod; segment: fragment 1 + koło 4', who: 'logik', awake: true },
-  { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary na telefonach → prawdziwa godzina na zegarze wieży → koło 5' },
+  { key: 'most',        act: 1, name: 'Most w czasie',        how: '4 pionki podróżników przez most (gniazda z czujnikami), portal 17 min → szufladka: 2 płytki pierwiastków' },
+  { key: 'sejf',        act: 1, name: 'Sejf czasu',           how: '6 tarcz, 2 ogniwa → kod; segment: fragment 1 + 3 płytki pierwiastków + zdjęcie', who: 'logik', awake: true },
+  { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary na telefonach → prawdziwa godzina na zegarze wieży → szufladka: 3 płytki pierwiastków' },
   { key: 'zdjecie',     act: 2, name: 'Wyblakłe zdjęcie',     how: 'AR: kryjówka totemu Płomień', who: 'odtworca' },
-  { key: 'kola',        act: 2, name: 'Koła w schowku',       how: 'ścianka odskakuje; koła 2–6 na trzpienie (koło 1 na silniku) → skrytka: fragment 2 + strona z dziennika', who: 'konstruktor', awake: true },
+  { key: 'kola',        act: 2, name: 'Pierwiastki w schowku', how: '7 z 10 płytek (3 zmyłki) w slotach 1–7 wg skanu związku, kabelki do liczb atomowych → skrytka: fragment 2 + strona z dziennika', who: 'konstruktor', awake: true },
   { key: 'kryptex',     act: 2, name: 'Kryptex',              how: '5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → korba' },
-  { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'zęby i obroty → tyle razy kręcą korbą w wieży (nakręcenie maszyny)' },
+  { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'schemat przekładni wieży na telefonie Fizyka → tyle razy kręcą korbą (nakręcenie maszyny)', who: 'konstruktor' },
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3', who: 'astronom', awake: true },
-  { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → szufladka z 7 kabelkami' },
+  { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → dzień i noc dostrojone' },
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'planety jak na niebie → fragment 4', who: 'astronom' },
-  { key: 'obwod',       act: 3, name: 'Pierwiastki i obwód',  how: '7 z 10 płytek pierwiastków (3 zmyłki) w ponumerowanych slotach, kabelki do liczb atomowych; kolejność ze skanu związku (Fizyk)', who: 'konstruktor' },
-  { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka logiczna, fragmenty świecą', who: 'logik' },
+  { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka matematyczna z pierwiastkami (Os 9, Re 3, Nb 6, Ir 4) → fragmenty Re Ir Nb Os w gniazdach I–IV, rdzeń się otwiera', who: 'logik' },
   { key: 'final',       act: 3, name: 'Finał',                how: 'wiadomość z 2059 podpisana imionami graczy' },
 ];
 const PUZZLES = STEPS;
