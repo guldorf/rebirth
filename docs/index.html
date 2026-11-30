@@ -357,7 +357,8 @@ const STEP_TEXT = {
   most: () => 'Czworo podróżników musi przejść przez most na brzeg 2059, zanim portal się zamknie: ma tylko 17 minut. Jeden idzie minutę, drugi 2, trzeci 5, czwarty aż 10. Przez most idą najwyżej dwie osoby naraz, w tempie wolniejszej, i zawsze z jedyną latarnią, więc ktoś musi ją odnieść. Kładźcie podróżników i latarnię na moście, potem zdejmujcie ich na drugi brzeg. Maszyna liczy minuty.',
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze.',
   zegary: () => zegaryHTML(),
-  final: () => 'Rdzeń jest gotowy. Zanim go otworzycie: ktoś, kto widzi przeszłość, może jeszcze zobaczyć, komu wręczono ten dyplom.' + lensBtn('dyplom'),
+  final: () => 'Rdzeń się otworzył, a Zegarmistrz jest wolny. Spróbujcie jeszcze raz odczytać dyplom: ktoś, kto widzi przeszłość, zobaczy teraz, komu go wręczono.' + lensBtn('dyplom'),
+  planety: () => 'Na szczycie wieży pięć planet musi stanąć tak, jak stały na niebie tamtej nocy. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' : 'Ktoś z Was umie czytać niebo.'),
   kryptex: () => 'W środku wieży jest pięć pierścieni z liczbami. Zegarmistrz pisał w pośpiechu i nie wszystko w jego dzienniku jest takie, jakie powinno być. Każde zdanie kryje jedną liczbę.',
   przekladnia: () => 'Policzcie zęby kół w schowku. Ile razy trzeba obrócić korbą, żeby nakręcić maszynę? Za mało albo za dużo i mechanizm się nie zwolni.',
 };
@@ -432,17 +433,18 @@ function renderStep() {
   const cur = currentStep(S), i = cur ? stepIndex(cur.key) : STEPS.length;
   const kt = knownTalents(S, ROLE);
   const mine = kt.length ? '<div class="muted" style="font-size:13px;margin-top:8px">✦ ' + (kt.length > 1 ? 'Twoje talenty: ' : 'Twój talent: ') + kt.map(t => TALENTS[t].name).join(' i ') + '</div>' : '';
+  const atlas = kt.includes('astronom') ? '<div style="margin-top:10px"><a class="btn" href="atlas.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Atlas nieba 2036</a></div>' : '';
   if (!cur) { $('step-area').dataset.sig = ''; $('step-area').innerHTML = '<div class="card"><div class="serif" style="color:var(--glow);font-size:20px">Pętla zamknięta</div>' + mine + '</div>'; return; }
   let body = STEP_TEXT[cur.key] ? STEP_TEXT[cur.key]() : 'Rozwiążcie zagadkę przy maszynie. Maszyna sama zauważy, gdy się uda.';
   if (cur.who && !cur.awake) {
     const k = whoHas(cur.who, S.meta);
     body = (k === ROLE ? '<b>To zadanie dla Ciebie.</b> ' : 'Klucz do tej zagadki ma <b>' + esc(N(k)) + '</b> (' + TALENTS[cur.who].name + '). ') + body;
   }
-  const sig = JSON.stringify([cur.key, ROLE, body, mine]);
+  const sig = JSON.stringify([cur.key, ROLE, body, mine, atlas]);
   if ($('step-area').dataset.sig === sig) return;
   $('step-area').dataset.sig = sig;
   $('step-area').innerHTML = '<div class="card"><div class="muted serif" style="font-size:12px">AKT ' + ['I', 'II', 'III', 'IV'][cur.act] + ' · ' + ACTS[cur.act].toUpperCase() + ' · KROK ' + (i + 1) + ' Z ' + STEPS.length + '</div>'
-    + '<h2 style="margin:6px 0 6px">' + esc(cur.name) + '</h2><div style="line-height:1.5">' + body + '</div>' + mine + '</div>';
+    + '<h2 style="margin:6px 0 6px">' + esc(cur.name) + '</h2><div style="line-height:1.5">' + body + '</div>' + mine + atlas + '</div>';
   if (cur.key === 'zegary') zegaryBind();
 }
 

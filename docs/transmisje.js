@@ -10,6 +10,8 @@
  * img: obraz „z archiwum 2059” pokazywany nad tekstem (prototyp RSC albo podpowiedź do następnej zagadki).
  * audio: nagranie lektora (docs/audio/<krok>.wav) — gra razem z pisanym tekstem; gdy go brak, sam tekst.
  * {NAUKOWIEC} = imię z panelu (Fabuła). Odkrywczyni antidotum NIE pada — gracze czytają ją na dyplomie w finale.
+ * {PRZYJACIEL} = przyjaciel rodziny w celowniku (panel → Fabuła), tylko w epilogu-żarcie.
+ * epilog: pokazuje się tylko Graczowi 1, 3 minuty po zamknięciu ostatniej transmisji (nie jest krokiem gry).
  */
 const TRANSMISJE = {
   logowanie: { video: null, img: 'img/trans/rsc.svg', audio: 'audio/logowanie.wav', lines: [
@@ -85,19 +87,23 @@ const TRANSMISJE = {
     'Ułóżcie je tak, jak każe logika, nie serce.',
     'Każdy fragment ma swoje miejsce i tylko jedno.' ] },
   fragmenty: { video: null, audio: null, final: true, lines: [
-    'Struny czasu drgają równo. Pierwszy raz od lat jutro będzie inne niż dziś.',
-    'Nazywam się {NAUKOWIEC}. Tak — to ja. Kiedyś usiądę przy tym samym stole co wy, tylko po drugiej stronie czasu.',
-    'Za dziesięć lat wybuchnie zaraza. Zginie dziewięciu na dziesięciu… chyba że antidotum będzie gotowe wcześniej.',
-    'Nie ja je wymyśliłem. Ja zbudowałem tylko maszynę, żeby zdążyć.',
-    'Kto je stworzył? Przeczytajcie sami — na dyplomie, który dostaliście. Ktoś z was zobaczy to, czego ogień nie oszczędził.',
-    'Musiałem wszystko ukryć, żeby fiolka nie przepadła. Wiedziałem, że sobie poradzicie.',
-    'Gdy już będziecie wiedzieć, otwórzcie rdzeń. Od dziś jesteście strażnikami antidotum.' ] },
+    'Struny czasu drgają równo. Rdzeń mnie wypuścił. Pierwszy raz od lat jutro będzie inne niż dziś.',
+    'Dziękuję. Wyciągnęliście mnie z pętli.',
+    'Nazywam się {NAUKOWIEC}. Tak — to ja, Zegarmistrz. Kiedyś usiądę przy tym samym stole co wy, tylko po drugiej stronie czasu.',
+    'Za dziesięć lat wybuchnie zaraza. Tym razem antidotum będzie gotowe wcześniej. Nie ja je wymyśliłem — ja zbudowałem tylko maszynę, żeby zdążyć.',
+    'Spróbujcie jeszcze raz odczytać dyplom. Teraz zobaczycie, kto je stworzył.',
+    'Fiolkę oddajcie zaufanemu przyjacielowi rodziny. On będzie wiedział, co z nią zrobić.',
+    'Od dziś jesteście strażnikami antidotum.' ] },
+  epilog: { video: null, audio: null, epilog: true, title: 'JESZCZE JEDNA TRANSMISJA', lines: [
+    '…sygnał słabnie… jeszcze jedno…',
+    'Tylko nie dawajcie jej {PRZYJACIEL}.',
+    'To on stworzył wirusa. Chciał się zemścić na ludziach.' ] },
 };
 
 /* ---------- ekran transmisji ---------- */
 const Trans = (() => {
   const KEYS = Object.keys(TRANSMISJE);
-  let el = null, timer = null, mode = null, cur = null, lastSt = {}, snd = null;
+  let el = null, timer = null, mode = null, cur = null, lastSt = {}, snd = null, epiTimer = null;
   const stopSnd = () => { if (snd) { snd.pause(); snd = null; } };
   // nagrania pobierane z góry (raz, przy wejściu do gry), żeby transmisja ruszała od razu
   const pre = {}; let preloaded = false;
@@ -106,7 +112,7 @@ const Trans = (() => {
   const names = (t, st) => {
     const story = (st.meta && st.meta.story) || {};
     const nm = k => (k && ROLES[k] ? pname(k, st.meta) : null);
-    return t.split('{NAUKOWIEC}').join(nm(story.naukowiec) || 'Zegarmistrz').split('{ODKRYWCA}').join(nm(story.odkrywca) || 'ktoś z was');
+    return t.split('{NAUKOWIEC}').join(nm(story.naukowiec) || 'Zegarmistrz').split('{ODKRYWCA}').join(nm(story.odkrywca) || 'ktoś z was').split('{PRZYJACIEL}').join((story.przyjaciel || '').trim() || 'nikomu obcemu');
   };
   // kto dostaje transmisję: po kolei wśród grających, z pominięciem telefonów offline
   function recipient(k, st) {
@@ -114,6 +120,7 @@ const Trans = (() => {
     for (let j = 0; j < act.length; j++) { const r = act[(idx + j) % act.length]; if (isOnline(pl[r])) return r; }
     return act[idx % act.length];
   }
+  const EPI_MS = 180000, EPI_ROLE = ROLE_KEYS[0];
   const pending = st => KEYS.filter(k => { const i = stepIndex(k); return i >= 0 && stepSolved(st, i) && !(st.trans && st.trans[k]); });
   const played = st => KEYS.filter(k => st.trans && st.trans[k]);
   const nr = k => KEYS.indexOf(k) + 1;
@@ -141,7 +148,7 @@ const Trans = (() => {
   }
   function close() {
     stopSnd();
-    if (mode === 'play' && cur && lastSt.trans && lastSt.trans[cur] && !lastSt.trans[cur].done) Store.set('trans/' + cur + '/done', true);
+    if (mode === 'play' && cur && lastSt.trans && lastSt.trans[cur] && !lastSt.trans[cur].done) Store.update('trans/' + cur, { done: true, doneAt: Date.now() });
     clearTimeout(timer); mode = null; cur = null;
     if (el) { const v = el.querySelector('video'); if (v) v.pause(); el.style.display = 'none'; }
     check(lastSt);
@@ -163,7 +170,7 @@ const Trans = (() => {
   function play(k) {
     mode = 'play'; cur = k;
     const t = TRANSMISJE[k];
-    openView('<div style="font-size:12px;letter-spacing:.25em;color:#6fc3b2;margin-bottom:14px">' + (t.final ? 'OSTATNIA TRANSMISJA' : 'TRANSMISJA ' + nr(k)) + ' · 2059</div>'
+    openView('<div style="font-size:12px;letter-spacing:.25em;color:#6fc3b2;margin-bottom:14px">' + (t.title || (t.final ? 'OSTATNIA TRANSMISJA' : 'TRANSMISJA ' + nr(k))) + ' · 2059</div>'
       + (t.video ? '<video id="tr-v" playsinline controls></video>' : '')
       + (t.img ? '<img id="tr-img" src="' + t.img + '" alt="" style="width:100%;max-height:36vh;object-fit:contain;border-radius:8px;margin-bottom:14px;opacity:0;transition:opacity 2s">' : '')
       + '<div class="tx" id="tr-t"></div>'
@@ -230,7 +237,14 @@ const Trans = (() => {
     // zaproszenie nieaktualne (ktoś już odtworzył albo transmisja przeszła na inny telefon)
     if (mode === 'invite' && (cur !== k || who !== ROLE)) { mode = null; cur = null; el.style.display = 'none'; }
     if (mode) return;                                    // coś już jest na ekranie
-    if (k && who === ROLE) invite(k);
+    if (k && who === ROLE) { invite(k); return; }
+    // epilog-żart: 3 min po zamknięciu ostatniej transmisji, tylko u Gracza 1
+    const fin = lastSt.trans && lastSt.trans.fragmenty;
+    if (ROLE === EPI_ROLE && fin && fin.done && !(lastSt.trans && lastSt.trans.epilog)) {
+      const due = (fin.doneAt || fin.t || 0) + EPI_MS - Date.now();
+      clearTimeout(epiTimer);
+      if (due <= 0) invite('epilog'); else epiTimer = setTimeout(() => check(lastSt), due + 500);
+    }
   }
   return { check };
 })();

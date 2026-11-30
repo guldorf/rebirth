@@ -14,8 +14,8 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
 - **Antidotum odkryła [ODKRYWCZYNI]** — inny członek rodziny (w rodzinnej wersji córka). Fiolka w paczce to jej odtrutka. **Decyzja: ujawnienie dopiero w finale** (etykieta fiolki z jej imieniem + wiadomość z 2059); wcześniej tylko ślady („moja siostra”, inicjał na zdjęciu).
 - **Dyplom „Złoty Medal Ocalenia”** (Rada Ocalenia Ludzkości, Genewa, 13 czerwca 2041 — w piątą rocznicę wybuchu zarazy) za antidotum ANT-36; urwany **zaraz za „dr hab. O”**. Leży w segmencie wieży po tabliczkach (krok 12). **W finale** Odtwórca patrzy na niego przez soczewkę: róg się odbudowuje i pojawia się pełne imię i nazwisko (wpisane w panelu: Fabuła → na dyplomie; w plikach repo go nie ma). Pliki: `docs/ar/dyplom*.png`, `dyplom.json`, `dyplom.mind`; generator `rekwizyty/generuj_dyplom.ps1`.
 - **Transmisje z przyszłości**: krótkie nagrania/wiadomości na telefonach na wstępie i po każdej zagadce — nic wprost, fabuła składa się po kawałku. Teraz tekst z efektem zakłóceń; każdą można podmienić na filmik (`docs/filmy/<krok>.mp4`).
-- **Przyszłość jest zapętlona.** W 2059 roku gracze — ci sami ludzie, tylko starsi (podpisują się jako *Zegarmistrz*) — utknęli w pętli: te same wydarzenia wracają w kółko.
-- **Dlaczego maszyna trafia do przeszłości:** żeby zmienić bieg wydarzeń, trzeba **otworzyć most** między czasami i **dostroić maszynę do przyszłości**. Ze swojej strony pętli nie mogą tego zrobić — więc wysłali maszynę do samych siebie z przeszłości.
+- **Zegarmistrz = [NAUKOWIEC]** (decyzja 2026-11-30: wersja „sam naukowiec”). Tak się podpisuje w dzienniku i transmisjach; prawdziwe imię zdradza dopiero w ostatniej transmisji. Siedzi sam w pętli dnia świstaka w 2059.
+- **Czego chce Zegarmistrz:** pomóc nam z antidotum — dostarczyć je, zanim wybuchnie zaraza. **Gracze pomagają jemu wydostać się z pętli**: dopiero gdy RSC jest dostrojony i rdzeń złożony, pętla pęka. Ze swojej strony nie da rady — dlatego wszystko trafiło do nas.
 - **Od czego zależy bieg wydarzeń:** od **czasu**, **dnia i nocy** oraz **układu planet**. To są „pokrętła” strojenia maszyny.
 - **Jak gracze to robią:** poznają, **co się wydarzyło i dlaczego** — ze śladów przeszłości (list, zdjęcie, dziennik) — i ustawiają maszynę.
 
@@ -30,7 +30,10 @@ Jak zagadki niosą fabułę:
 | Dostroić: **układ planet** | pierścień 5 planet |
 | Zamknąć obwód i uruchomić | obwód, 4 fragmenty rdzenia, finał |
 
-**Finał — „Strażnicy antidotum” (decyzja):** reaktor łukowy stabilny, most otwarty, rdzeń się otwiera — w środku prawdziwa **fiolka** (rekwizyt). Na telefonach wiadomość od dorosłego [NAUKOWCA] z 2059: dzień świstaka się skończył, do wybuchu zarazy zostało dokładnie 10 lat, rodzina jest od dziś **strażnikami antidotum**, a on — dziś jeszcze dziecko przy stole — kiedyś zbuduje tę maszynę. Podpis: imiona graczy.
+**Początek gry (decyzja 2026-11-30):** wszyscy siadają przy stole. Mistrz gry odtwarza **nagrany głos kuriera** (panel → PRZED STARTEM → „Kurier”): kurier się spieszy, zostawia paczkę pod drzwiami. Jeden z domowników idzie po nią — paczka **do połowy rozpakowana, papier przypalony**. W środku **przypalona kartka z kodem** (koło z 2 glifami, trzeci spalony — krok 1) i **kartka z nazwą sieci i hasłem do Wi-Fi**.
+
+**Finał — „Strażnicy antidotum” (decyzja, uzupełniona 2026-11-30):** reaktor łukowy stabilny, most otwarty, **rdzeń uwalnia Zegarmistrza z pętli** i się otwiera — w środku prawdziwa **fiolka** (rekwizyt). Na fiolce tylko **nazwa leku (ANT-36) i inicjały O.D.** Ostatnia transmisja: Zegarmistrz zdradza imię, **dziękuje** za wyciągnięcie z pętli, radzi **jeszcze raz odczytać dyplom** (soczewką — wtedy widać pełne imię odkrywczyni) i prosi, żeby po wszystkim **oddać fiolkę zaufanemu przyjacielowi rodziny** — on będzie wiedział, co z nią zrobić.
+- **Żart na koniec:** **3 minuty po zamknięciu ostatniej transmisji** Gracz 1 dostaje jeszcze jedną, zakłóconą: „Tylko nie dawajcie jej **[PRZYJACIEL]**. To on stworzył wirusa — chciał się zemścić na ludziach.” Nazwisko (w celowniku) wpisuje mistrz gry w panelu (Fabuła → przyjaciel rodziny); w repo go nie ma.
 
 ## Pudełko
 - Sześciokąt leżący na boku (wierzchołek u góry i u dołu), z przodu sześciokąt z **zamkiem szyfrowym** (3 pierścienie), z tyłu sześciokąt z **wieżą**.
@@ -61,7 +64,7 @@ Jak zagadki niosą fabułę:
 | | 12 | Przekładnia → korba: tyle obrotów, ile wyliczą | wszyscy | maszyna nakręcona |
 | | 13 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
 | IV Niebo i światło | 14 | Totemy (wiersz, pasek LED) | wszyscy | szufladka z mosiężnymi mostkami |
-| | 15 | Pierścień 5 planet | Astronom | fragment 4 |
+| | 15 | Pierścień 5 planet (Atlas nieba 2036 na telefonie Astronoma) | Astronom | fragment 4 |
 | | 16 | Naprawa obwodu | Konstruktor | zasilenie styków rdzenia |
 | | 17 | Ułożenie 4 fragmentów: zagadka matematyczna z emblematami | Logik | fragmenty świecą |
 | | 18 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
@@ -118,7 +121,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 
 ## Pierścień 5 planet (Astronom)
 - Na pięciokątnym szczycie wieży 5 obrotowych pierścieni: Merkury, Wenus, Mars, Jowisz, Saturn; na obrzeżu 12 znaków zodiaku.
-- Astronom widzi na telefonie niebo z dnia uruchomienia maszyny. Gdy planety stoją dobrze, wycięcia pod pierścieniami są w jednej linii i blokada puszcza → fragment 4.
+- **Atlas nieba 2036** (`docs/atlas.html`, decyzja 2026-11-30): aplikacja tylko dla Astronoma (przycisk w grze, gdy talent się obudzi). Katalog nieba (5 planet, 12 znaków zodiaku) i atlas: dowolny dzień 2036 → w jakim znaku stoi każda planeta (widok z Ziemi, długość ekliptyczna). Gracze muszą znać **datę** z innej wskazówki (do ustalenia: „noc, gdy pierwsza próbka zadziałała”), znaleźć ją w atlasie i ustawić pierścienie. Gdy planety stoją dobrze, wycięcia pod pierścieniami są w jednej linii i blokada puszcza → fragment 4.
 
 ## Zagadki logiczne (wspólne)
 - **Zegary, które kłamią** — 3 zegary spieszą się o x, 2x i x+y minut; każdy z 3 graczy widzi na telefonie tylko swój zegar, podpowiedzi są rozdzielone (klucz „B spieszy się dwa razy bardziej niż A” ma 4. gracz, przy 3 graczach gracz A); prawdziwą godzinę wpisuje się na telefonie. Zbudowane (wersja na telefonach).
@@ -183,5 +186,15 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
-## Otwarte
-Treść listu; szczegóły finału.
+## Otwarte (stan 2026-11-30)
+- **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
+- **Data na niebie** dla pierścienia planet (jedna data w 2036) i skąd gracze ją znają.
+- **Sieć**: kartka z Wi-Fi jest w paczce — czy nazwa sieci przy wieży zostaje i jak telefony trafiają na stronę gry (QR na tej samej kartce?).
+- **Zagadka matematyczna**: skąd gracze mają kartkę; kod 96 / 34 do niczego nie prowadzi.
+- **Obwód**: skąd Konstruktor wie, które styki połączyć.
+- **Przekładnia**: dokładne pytanie i liczba obrotów korby.
+- **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
+- **Wyblakłe zdjęcie**: kadr, kryjówka koła 6, inicjał siostry.
+- **Labirynt**: czy Sowa z kulką odblokowuje wieżę.
+- **Zamek z glifami**: które 3 glify są rozwiązaniem, wygląd przypalonej kartki.
+- Drobne: pasek LED przy 3 graczach; kalendarz z datą.

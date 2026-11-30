@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120f0b">
+<title>REBIRTH · Atlas nieba 2036</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.wheel { width: 100%; max-width: 440px; display: block; margin: 0 auto; }
+.datebar { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.datebar input { width: auto; font-size: 17px; }
+.datebar button { font-size: 20px; width: 52px; padding: 8px 0; }
+.dlabel { text-align: center; font-family: Georgia, serif; color: var(--glow); font-size: 20px; letter-spacing: .08em; margin: 10px 0 4px; }
+.ptab td { font-size: 15px; }
+.ptab .sym { font-size: 20px; width: 30px; text-align: center; }
+.cat { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 14px; }
+.cat .zs { font-size: 18px; color: var(--brass); display: inline-block; width: 24px; }
+.lock { text-align: center; padding: 40px 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro" style="padding-top:12px"><h1 style="font-size:24px">ATLAS NIEBA</h1><p class="muted serif" style="letter-spacing:.25em;margin-top:4px">2036 · dla Astronoma</p></div>
+  <div id="locked" class="card lock" style="display:none"></div>
+  <div id="atlas" style="display:none">
+    <div class="card">
+      <div class="datebar">
+        <button id="prev" aria-label="Dzień wcześniej">‹</button>
+        <input type="date" id="day" min="2036-01-01" max="2036-12-31" value="2036-01-01">
+        <button id="next" aria-label="Dzień później">›</button>
+      </div>
+      <div class="dlabel" id="dlabel"></div>
+      <p class="muted" style="text-align:center;font-size:12px;margin:0 0 8px">Niebo nocą (ok. 22:00), widziane z Ziemi. Każda planeta krąży po swoim pierścieniu, jak na szczycie wieży.</p>
+      <svg class="wheel" id="wheel" viewBox="-220 -220 440 440"></svg>
+      <table class="ptab" id="ptab" style="margin-top:10px"></table>
+    </div>
+    <div class="card">
+      <h2>KATALOG NIEBA</h2>
+      <p class="muted" style="font-size:13px;margin:0 0 8px;line-height:1.5">Dwanaście znaków zodiaku dzieli niebo na równe części po 30°. Planety wędrują przez nie, każda w swoim tempie: Merkury najszybciej, Saturn najwolniej.</p>
+      <div class="cat" id="zodiac"></div>
+      <div style="margin-top:12px" id="planets"></div>
+    </div>
+  </div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script>
+// Kto patrzy: ?r=g1..g4 (link z ekranu gry). Atlas otwiera się tylko Astronomowi, gdy jego talent się obudzi.
+// ?pokaz=1 = bez blokad (do testów).
+const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
+const $ = id => document.getElementById(id);
+const VS = '︎';   // znak tekstowy zamiast emoji
+const ZOD = [['Baran', '♈'], ['Byk', '♉'], ['Bliźnięta', '♊'], ['Rak', '♋'], ['Lew', '♌'], ['Panna', '♍'],
+             ['Waga', '♎'], ['Skorpion', '♏'], ['Strzelec', '♐'], ['Koziorożec', '♑'], ['Wodnik', '♒'], ['Ryby', '♓']];
+const PL = [
+  { k: 'Mercury', n: 'Merkury', s: '☿', c: '#b9b4a8', d: 'najbliżej Słońca, zawsze blisko niego na niebie; obiega je w 88 dni' },
+  { k: 'Venus',   n: 'Wenus',   s: '♀', c: '#f1d79a', d: 'najjaśniejsza „gwiazda” wieczorna i poranna' },
+  { k: 'Mars',    n: 'Mars',    s: '♂', c: '#d0603e', d: 'czerwona planeta, okrąża Słońce w niecałe 2 lata' },
+  { k: 'Jupiter', n: 'Jowisz',  s: '♃', c: '#d9a86a', d: 'olbrzym; w jednym znaku zostaje około roku' },
+  { k: 'Saturn',  n: 'Saturn',  s: '♄', c: '#c9b27a', d: 'z pierścieniami; w jednym znaku zostaje około 2,5 roku' },
+];
+const MIES = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+
+/* ---------- pozycje planet (P. Schlyter, „How to compute planetary positions”; dokładność kilka minut kątowych) ---------- */
+const rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI, rev = x => ((x % 360) + 360) % 360;
+const sind = x => Math.sin(rad(x)), cosd = x => Math.cos(rad(x));
+const dnum = (y, m, D, ut) => 367 * y - Math.floor(7 * (y + Math.floor((m + 9) / 12)) / 4) + Math.floor(275 * m / 9) + D - 730530 + ut / 24;
+const EL = {
+  Sun:     d => [0, 0, 282.9404 + 4.70935e-5 * d, 1.0, 0.016709 - 1.151e-9 * d, 356.0470 + 0.9856002585 * d],
+  Mercury: d => [48.3313 + 3.24587e-5 * d, 7.0047 + 5.00e-8 * d, 29.1241 + 1.01444e-5 * d, 0.387098, 0.205635 + 5.59e-10 * d, 168.6562 + 4.0923344368 * d],
+  Venus:   d => [76.6799 + 2.46590e-5 * d, 3.3946 + 2.75e-8 * d, 54.8910 + 1.38374e-5 * d, 0.723330, 0.006773 - 1.302e-9 * d, 48.0052 + 1.6021302244 * d],
+  Mars:    d => [49.5574 + 2.11081e-5 * d, 1.8497 - 1.78e-8 * d, 286.5016 + 2.92961e-5 * d, 1.523688, 0.093405 + 2.516e-9 * d, 18.6021 + 0.5240207766 * d],
+  Jupiter: d => [100.4542 + 2.76854e-5 * d, 1.3030 - 1.557e-7 * d, 273.8777 + 1.64505e-5 * d, 5.20256, 0.048498 + 4.469e-9 * d, 19.8950 + 0.0830853001 * d],
+  Saturn:  d => [113.6634 + 2.38980e-5 * d, 2.4886 - 1.081e-7 * d, 339.3939 + 2.97661e-5 * d, 9.55475, 0.055546 - 9.499e-9 * d, 316.9670 + 0.0334442282 * d],
+};
+function helio(name, d) {
+  const [N, i, w, a, e, M0] = EL[name](d), M = rev(M0);
+  let E = M + deg(e) * sind(M) * (1 + e * cosd(M));
+  for (let k = 0; k < 10; k++) E -= (E - deg(e) * sind(E) - M) / (1 - e * cosd(E));
+  const xv = a * (cosd(E) - e), yv = a * Math.sqrt(1 - e * e) * sind(E), v = deg(Math.atan2(yv, xv)), r = Math.hypot(xv, yv);
+  let xh = r * (cosd(N) * cosd(v + w) - sind(N) * sind(v + w) * cosd(i));
+  let yh = r * (sind(N) * cosd(v + w) + cosd(N) * sind(v + w) * cosd(i));
+  let zh = r * sind(v + w) * sind(i);
+  if (name === 'Jupiter' || name === 'Saturn') {
+    let lon = rev(deg(Math.atan2(yh, xh))), lat = deg(Math.atan2(zh, Math.hypot(xh, yh)));
+    const Mj = rev(19.8950 + 0.0830853001 * d), Ms = rev(316.9670 + 0.0334442282 * d);
+    if (name === 'Jupiter') lon += -0.332 * sind(2 * Mj - 5 * Ms - 67.6) - 0.056 * sind(2 * Mj - 2 * Ms + 21) + 0.042 * sind(3 * Mj - 5 * Ms + 21)
+      - 0.036 * sind(Mj - 2 * Ms) + 0.022 * cosd(Mj - Ms) + 0.023 * sind(2 * Mj - 3 * Ms + 52) - 0.016 * sind(Mj - 5 * Ms - 69);
+    else {
+      lon += 0.812 * sind(2 * Mj - 5 * Ms - 67.6) - 0.229 * cosd(2 * Mj - 4 * Ms - 2) + 0.119 * sind(Mj - 2 * Ms - 3) + 0.046 * sind(2 * Mj - 6 * Ms - 69) + 0.014 * sind(Mj - 3 * Ms + 32);
+      lat += -0.020 * cosd(2 * Mj - 4 * Ms - 2) + 0.018 * sind(2 * Mj - 6 * Ms - 49);
+    }
+    xh = r * cosd(lon) * cosd(lat); yh = r * sind(lon) * cosd(lat); zh = r * sind(lat);
+  }
+  return { xh, yh, r, lsun: v + w };
+}
+function geoLon(name, d) {   // geocentryczna długość ekliptyczna (zodiak tropikalny), stopnie
+  const p = helio(name, d), s = helio('Sun', d);
+  return rev(deg(Math.atan2(p.yh + s.r * sind(s.lsun), p.xh + s.r * cosd(s.lsun))));
+}
+
+/* ---------- rysowanie ---------- */
+function wheelSVG(pos) {
+  const pt = (r, lon) => [(-r * Math.cos(rad(lon))).toFixed(1), (-r * Math.sin(rad(lon))).toFixed(1)];   // Baran po lewej, dalej przeciwnie do zegara
+  let h = '<circle r="214" fill="#0e0b08" stroke="#5a4626" stroke-width="2"/><circle r="176" fill="none" stroke="#5a4626"/>';
+  for (let k = 0; k < 12; k++) {
+    const [x1, y1] = pt(176, k * 30), [x2, y2] = pt(214, k * 30), [tx, ty] = pt(195, k * 30 + 15);
+    h += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#5a4626"/>'
+      + '<text x="' + tx + '" y="' + ty + '" fill="#c9a24a" font-size="20" text-anchor="middle" dominant-baseline="central">' + ZOD[k][1] + VS + '</text>';
+    const [a1, b1] = pt(30, k * 30), [a2, b2] = pt(176, k * 30);
+    h += '<line x1="' + a1 + '" y1="' + b1 + '" x2="' + a2 + '" y2="' + b2 + '" stroke="#2a2218" stroke-dasharray="2 4"/>';
+  }
+  PL.forEach((p, i) => {
+    const r = 50 + i * 28;
+    h += '<circle r="' + r + '" fill="none" stroke="#3a2e1f" stroke-width="1.2"/>';
+    const [x, y] = pt(r, pos[i]);
+    h += '<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + p.c + '" stroke="#120f0b" stroke-width="2"/>'
+      + '<text x="' + x + '" y="' + y + '" font-size="13" text-anchor="middle" dominant-baseline="central" fill="#120f0b">' + p.s + VS + '</text>';
+  });
+  return h + '<circle r="22" fill="#2a2218" stroke="#5a4626"/><text y="1" font-size="11" fill="#9c8e74" text-anchor="middle" dominant-baseline="central">Ziemia</text>';
+}
+function show() {
+  const v = $('day').value || '2036-01-01', [y, m, d] = v.split('-').map(Number);
+  const dn = dnum(y, m, d, 21);   // ok. 22:00 czasu polskiego zimą (21 UT)
+  const pos = PL.map(p => geoLon(p.k, dn));
+  $('dlabel').textContent = d + ' ' + MIES[m - 1] + ' ' + y;
+  $('wheel').innerHTML = wheelSVG(pos);
+  $('ptab').innerHTML = PL.map((p, i) => {
+    const z = Math.floor(pos[i] / 30), dg = Math.floor(pos[i] - z * 30);
+    return '<tr><td class="sym" style="color:' + p.c + '">' + p.s + VS + '</td><td>' + p.n + '</td><td style="text-align:right"><span style="color:var(--brass)">' + ZOD[z][1] + VS + '</span> ' + ZOD[z][0] + ' <span class="muted">' + dg + '°</span></td></tr>';
+  }).join('');
+}
+function shift(n) {
+  const t = new Date($('day').value + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n);
+  const s = t.toISOString().slice(0, 10);
+  if (s >= '2036-01-01' && s <= '2036-12-31') { $('day').value = s; show(); }
+}
+$('prev').onclick = () => shift(-1); $('next').onclick = () => shift(1);
+$('day').onchange = show;
+$('zodiac').innerHTML = ZOD.map((z, k) => '<div><span class="zs">' + z[1] + VS + '</span>' + z[0] + ' <span class="muted">' + k * 30 + '–' + (k * 30 + 30) + '°</span></div>').join('');
+$('planets').innerHTML = PL.map(p => '<div style="margin:6px 0;font-size:14px;line-height:1.4"><b style="color:' + p.c + '">' + p.s + VS + ' ' + p.n + '</b> <span class="muted">— ' + p.d + '</span></div>').join('');
+
+/* ---------- dostęp ---------- */
+let S = {};
+function render() {
+  const ok = POKAZ || (KTO && hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'));
+  $('atlas').style.display = ok ? '' : 'none';
+  $('locked').style.display = ok ? 'none' : '';
+  if (!ok) $('locked').innerHTML = !KTO ? 'Otwórz atlas z ekranu gry na swoim telefonie.'
+    : '<span class="serif" style="color:var(--brass)">Mapy nieba są zaszyfrowane.</span><br><span class="muted">Odczyta je tylko ktoś, kto umie czytać niebo — gdy jego dar się obudzi.</span>';
+}
+show(); render();
+if (!POKAZ) Store.on('', v => { S = v || {}; render(); });
+</script>
+</body>
+</html>

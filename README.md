@@ -58,3 +58,8 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 
 ## Rok gry
 - `DRUK.rokZarazy` w `docs/common.js` = rok zarazy na wydrukowanym dyplomie (2036 dla gry w 2026). Panel ostrzega, gdy gracie w innym roku; nowy dyplom: `rekwizyty/generuj_dyplom.ps1 -RokZarazy <rok gry + 10>` + nowy znacznik `dyplom.mind`.
+
+## Start gry, finał, atlas
+- **Kurier** (początek): panel → PRZED STARTEM → „▶ Kurier” odtwarza `docs/audio/kurier.wav` na urządzeniu mistrza gry. Nagranie: `lektor/kurier.txt` → `powershell -ExecutionPolicy Bypass -File lektor\kurier.ps1` (głos Windows) albo własne nagranie pod tą nazwą.
+- **Epilog-żart**: 3 minuty po zamknięciu ostatniej transmisji Gracz 1 dostaje jeszcze jedną (`epilog` w `transmisje.js`), z nazwiskiem z panelu (Fabuła → przyjaciel rodziny, w celowniku; `meta/story/przyjaciel`, w repo go nie ma). Stan: `trans/fragmenty/doneAt`, `trans/epilog`.
+- **Atlas nieba 2036** (`docs/atlas.html`): tylko dla Astronoma (przycisk w grze, gdy talent się obudzi); dowolny dzień 2036 → znak zodiaku każdej z 5 planet (widok z Ziemi, ok. 22:00). Pozycje liczone w przeglądarce (algorytm P. Schlytera, dokładność kilku minut kątowych). Podgląd bez blokad: `atlas.html?pokaz=1`.
