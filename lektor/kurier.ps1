@@ -1,4 +1,4 @@
-# REBIRTH - glos kurierki na start gry (panel -> PRZED STARTEM -> Kurierka); numer do reklamacji = haslo Wi-Fi -> docs/audio/kurier.wav
+# REBIRTH - glos kurierki na start gry (panel -> PRZED STARTEM -> Kurierka); numer 205 920 360 = haslo Wi-Fi -> docs/audio/kurier.wav
 # Uruchom: powershell -ExecutionPolicy Bypass -File lektor\kurier.ps1  [-Glos Paulina|Adam]
 # Zamiast tego mozna nagrac prawdziwy glos i zapisac jako docs/audio/kurier.wav.
 param([string]$Glos = 'Paulina')
@@ -23,3 +23,18 @@ $reader.ReadBytes($bytes)
 $out = Join-Path $PSScriptRoot '..\docs\audio\kurier.wav'
 [IO.File]::WriteAllBytes($out, $bytes)
 "kurier.wav: $size B"
+
+# kopia m4a (AAC) do wyslania przez WhatsApp - koder wbudowany w Windows
+[Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime] | Out-Null
+[Windows.Media.Transcoding.MediaTranscoder, Windows.Media.Transcoding, ContentType = WindowsRuntime] | Out-Null
+[Windows.Media.MediaProperties.MediaEncodingProfile, Windows.Media.MediaProperties, ContentType = WindowsRuntime] | Out-Null
+$asTaskP = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncActionWithProgress`1' })[0]
+$outFull = (Resolve-Path $out).Path
+$src = Wait-Op ([Windows.Storage.StorageFile]::GetFileFromPathAsync($outFull)) ([Windows.Storage.StorageFile])
+$folder = Wait-Op ([Windows.Storage.StorageFolder]::GetFolderFromPathAsync((Split-Path $outFull))) ([Windows.Storage.StorageFolder])
+$dst = Wait-Op ($folder.CreateFileAsync('kurier.m4a', [Windows.Storage.CreationCollisionOption]::ReplaceExisting)) ([Windows.Storage.StorageFile])
+$prof = [Windows.Media.MediaProperties.MediaEncodingProfile]::CreateM4a([Windows.Media.MediaProperties.AudioEncodingQuality]::Medium)
+$prep = Wait-Op ((New-Object Windows.Media.Transcoding.MediaTranscoder).PrepareFileTranscodeAsync($src, $dst, $prof)) ([Windows.Media.Transcoding.PrepareTranscodeResult])
+if (-not $prep.CanTranscode) { throw "Nie da sie zakodowac m4a: $($prep.FailureReason)" }
+$t = $asTaskP.MakeGenericMethod([double]).Invoke($null, @($prep.TranscodeAsync())); $t.Wait() | Out-Null
+"kurier.m4a: $((Get-Item (Join-Path (Split-Path $outFull) 'kurier.m4a')).Length) B"
