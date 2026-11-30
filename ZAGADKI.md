@@ -183,14 +183,33 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - Rozwiązanie: 1+2 tam (2), 1 wraca (1), 5+10 tam (10), 2 wraca (2), 1+2 tam (2) = 17 — za każdym razem z latarnią.
 - Kształty i modelowanie pionków: do osobnego omówienia z autorem.
 
+## Ustalenia z 2026-11-30 (popołudnie)
+### Sieć maszyny i PIN
+- **Nazwa sieci jest potrzebna**: bez połączenia z siecią maszyny nie działają transmisje ani talenty. Kartka z nazwą sieci jest w paczce.
+- **Hasło / PIN**: nie leży w paczce — **gracze muszą go gdzieś odkryć**. Do ustalenia gdzie.
+  - Propozycja: PIN przy podstawie wieży (widać go dopiero, gdy wieża stoi). Wtedy labirynt → wieża → PIN → logowanie i nie da się zalogować za wcześnie.
+  - Do ustalenia technicznie: prawdziwe Wi-Fi (osobny router albo hotspot o tej nazwie, hasło = PIN) czy „sieć” w samej stronie gry (lista sieci, wybór sieci maszyny, wpisanie PIN-u, potem wybór osoby i układanka).
+
+### Zagadka matematyczna — dwa warianty
+- **A**: kartka z zagadką leży w jednej skrytce i służy do otwarcia innej.
+- **B** (autor): Odtwórca przeszłości skanuje telefonem jakiś przedmiot. Po wpisaniu hasła przedmiot udostępnia **każdemu graczowi jedną linijkę** zagadki (7 warunków rozdzielonych między telefony). Gracze **spisują je na kartkę i rozwiązują razem**. Końcowy kod (◎ ▣ / ⊠ ⦶ = 96 / 34) **wpisuje się gdzieś** — do ustalenia gdzie.
+- Rozwiązanie bez zmian: ◎ 9, ⊠ 3, ▣ 6, ⦶ 4 (te same wartości porządkują fragmenty rdzenia w kroku 17).
+
+### Pierwiastki (nowy pomysł autora)
+- W trakcie gry gracze **zbierają kwadratowe płytki pierwiastków**, jak z układu okresowego (symbol, np. C, N, O).
+- Kładą je po kolei w **sloty**; każdy pierwiastek trzeba połączyć z właściwą **liczbą atomową**. Liczby pokazują się dopiero, gdy **Konstruktor / Chemik** najedzie telefonem na slot (AR).
+- Pasuje do fabuły: antidotum ANT-36 to związek chemiczny, a płytki to jego „przepis”.
+- Do ustalenia: czy talent Konstruktor zmienia się w Chemika; czy to zastępuje naprawę obwodu (krok 16), czy jest nowym krokiem; ile i jakie pierwiastki i gdzie je znajdują; czujniki (np. jak przy fragmentach: magnes w innym miejscu każdej płytki, jeden hall pod slotem).
+
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
 ## Otwarte (stan 2026-11-30)
 - **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
 - **Data na niebie** dla pierścienia planet (jedna data w 2036) i skąd gracze ją znają.
-- **Sieć**: kartka z Wi-Fi jest w paczce — czy nazwa sieci przy wieży zostaje i jak telefony trafiają na stronę gry (QR na tej samej kartce?).
-- **Zagadka matematyczna**: skąd gracze mają kartkę; kod 96 / 34 do niczego nie prowadzi.
+- **PIN do sieci maszyny**: gdzie gracze go odkrywają; prawdziwe Wi-Fi czy sieć w stronie gry (patrz „Ustalenia z 2026-11-30”).
+- **Zagadka matematyczna**: wariant A czy B; jakie hasło odblokowuje linijki; gdzie wpisuje się kod 96 / 34.
+- **Pierwiastki**: Chemik zamiast Konstruktora?, który krok, jakie pierwiastki, gdzie leżą płytki.
 - **Obwód**: skąd Konstruktor wie, które styki połączyć.
 - **Przekładnia**: dokładne pytanie i liczba obrotów korby.
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
