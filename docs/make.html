@@ -167,7 +167,7 @@ function render(doc) {
       + (who ? '<span class="pill who">' + md(who) + '</span>' : '') + (gives ? '<span class="pill gives">→ ' + md(gives) + '</span>' : '')
       + (td.length ? '<ul class="todos">' + td.map(t => '<li>' + md(t) + '</li>').join('') + '</ul>' : '') + '</div>';
   };
-  let h = '<div class="act">START</div>' + card('start', 0, 'Kurierka z Chronos Ekspres', 'Nagranie przez WhatsApp, paczka pod drzwiami zawinięta w tkaninę z glifami (100 × 100 cm), w środku wizytówka Chronos Ekspres (QR do gry). Numer 205 920 360 = hasło Wi-Fi (hotspot mistrza gry).', 'mistrz gry', 'paczka');
+  let h = '<div class="act">START</div>' + card('start', 0, 'Kurierka z Chronos Ekspres', 'Nagranie przez WhatsApp, paczka pod drzwiami zawinięta w czarną płachtę (po rozwinięciu: tkanina 100 × 100 cm z glifami), w środku wizytówka Chronos Ekspres (QR do gry). Numer 205 920 360 = hasło Wi-Fi (hotspot mistrza gry).', 'mistrz gry', 'paczka');
   let act = -1;
   STEPS.forEach((s, i) => {
     if (s.act !== act) { act = s.act; h += '<div class="act">AKT ' + ['I', 'II', 'III', 'IV'][act] + ' — ' + ACTS[act].toUpperCase() + '</div>'; }

@@ -3,7 +3,7 @@
 // Tkanina jest też dużym znacznikiem AR (4 ćwiartki 50 × 50 cm) + 4 karty-znaczniki kładzione na pola (docs/tkanina.html).
 // Uruchom: node rekwizyty/generuj_tkanine.js
 //   → rekwizyty/tkanina_100x100.pdf (do druku 1:1), rekwizyty/tkanina_test_A4.pdf (próba na kartkach),
-//     rekwizyty/karty_AR.pdf (4 karty 9 × 9 cm), docs/ar/tkanina.png, tkanina-q1..q4.png, karta-1..4.png (znaczniki AR).
+//     rekwizyty/karty_AR.pdf (4 karty 18 × 18 cm), docs/ar/tkanina.png, tkanina-q1..q4.png, karta-1..4.png (znaczniki AR).
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const G = JSON.parse(fs.readFileSync(path.join(ROOT, 'cad/glify.json'), 'utf8')).glify;
@@ -60,14 +60,23 @@ function logoSVG(cx, cy, R, ink, bg) {
 /* ---------- układ tkaniny (mm, 0..1000, oś Y w dół) ---------- */
 const W = 1000, BAND = 46, INK = '#1d150c', BG = '#efe5cf', FAINT = '#cdbb94';
 // pola na karty (środek tkaniny = 500,500); w AR oś Y w górę, tu w dół — tkanina.html przelicza
-const POLA = [[-185, -185], [185, -185], [185, 185], [-185, 185]].map(([dx, dy]) => [500 + dx, 500 + dy]);
-const KARTA = 90;                        // karta 9 × 9 cm
-const LOGO_R = 95;
+const POLA = [[-255, -255], [255, -255], [255, 255], [-255, 255]].map(([dx, dy]) => [500 + dx, 500 + dy]);
+const KARTA = 180;                       // karta 18 × 18 cm (telefon z wysokości oczu: ok. 100 px w obrazie)
+const LOGO_R = 72;
+// symbole pól (każde pole inne; ten sam symbol na karcie): klepsydra, oko, atom, planeta — robocze, do ustalenia
+const SYMBOLE = ['klepsydra', 'oko', 'atom', 'planeta'];
+function symbol(i, ink, sw) {   // w ramce 0..100
+  const st = 'fill="none" stroke="' + ink + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"';
+  if (i === 0) return '<path ' + st + ' d="M24 10H76M24 90H76M30 10C30 38 48 44 48 50C48 56 30 62 30 90M70 10C70 38 52 44 52 50C52 56 70 62 70 90"/><path d="M36 86L64 86L50 66Z" fill="' + ink + '"/><path d="M40 30L60 30L50 44Z" fill="' + ink + '"/>';
+  if (i === 1) return '<path ' + st + ' d="M6 50Q50 6 94 50Q50 94 6 50Z"/><circle cx="50" cy="50" r="16" fill="' + ink + '"/><circle cx="44" cy="44" r="5" fill="#efe5cf"/><path ' + st + ' d="M50 16V6M28 22L22 13M72 22L78 13"/>';
+  if (i === 2) return [0, 60, 120].map(a => '<ellipse cx="50" cy="50" rx="44" ry="15" transform="rotate(' + a + ' 50 50)" ' + st + '/>').join('') + '<circle cx="50" cy="50" r="8" fill="' + ink + '"/>';
+  return '<circle cx="50" cy="50" r="22" fill="' + ink + '"/><ellipse cx="50" cy="50" rx="46" ry="12" transform="rotate(-22 50 50)" ' + st + '/><path d="M82 14L84.5 20.5L91 23L84.5 25.5L82 32L79.5 25.5L73 23L79.5 20.5Z" fill="' + ink + '"/>';
+}
 
 // 52 pary glif + numer: losowo, potem rozpychanie (równomiernie, z dala od logo, pól i brzegu)
 const pts = G.map(() => [BAND + 70 + r2() * (W - 2 * BAND - 140), BAND + 70 + r2() * (W - 2 * BAND - 140)]);
-const PR = 40, ODST = 92;                 // pieczątka (para glif + numer) = kółko Ø 80 mm; odstęp środków
-const obst = [[500, 500, LOGO_R + 95 + PR], [500, 500 + LOGO_R + 28, 150 + PR], ...POLA.map(([x, y]) => [x, y, KARTA * 0.72 + 8 + PR])];
+const PR = 38, ODST = 86;                 // pieczątka (para glif + numer) = kółko Ø 80 mm; odstęp środków
+const obst = [[500, 500, LOGO_R + 40 + PR], [500, 500 - LOGO_R - 16, 40 + PR], ...POLA.map(([x, y]) => [x, y, KARTA * 0.72 + 6 + PR])];
 for (let it = 0; it < 1500; it++) {
   const f = pts.map(() => [0, 0]);
   for (let i = 0; i < pts.length; i++) {
@@ -113,11 +122,12 @@ const pas = ['CHRONOS EKSPRES · ZNAKI SORTOWNICZE · PRZESYŁKI MIĘDZYCZASOWE 
 });
 for (const [x, y] of [[BAND / 2, BAND / 2], [W - BAND / 2, BAND / 2], [W - BAND / 2, W - BAND / 2], [BAND / 2, W - BAND / 2]]) tlo += '<circle cx="' + x + '" cy="' + y + '" r="' + (BAND / 2 + 4) + '" fill="' + BG + '"/>' + logoSVG(x, y, BAND / 2 + 1, INK, BG);
 tlo += logoSVG(500, 500, LOGO_R, INK, BG);
-tlo += '<text x="500" y="' + (500 + LOGO_R + 34) + '" text-anchor="middle" font-family="Georgia, serif" font-size="24" letter-spacing="6" fill="' + INK + '">CHRONOS EKSPRES</text>';
+// (nazwa firmy jest w ramce; w środku tylko logo i CE-36)
 tlo += '<text x="500" y="' + (500 - LOGO_R - 18) + '" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="4" fill="' + INK + '">CE-36</text>';
-// pola na karty: przerywany kwadrat (lekko większy od karty) z pieczątkami w rogach
-POLA.forEach(([x, y]) => {
+// pola na karty: przerywany kwadrat (lekko większy od karty), kropki w rogach, w środku symbol pola
+POLA.forEach(([x, y], i) => {
   const h = KARTA / 2 + 7;
+  tlo += '<g transform="translate(' + (x - 55) + ' ' + (y - 55) + ') scale(1.1)">' + symbol(i, INK, 4) + '</g>';
   tlo += '<rect x="' + (x - h) + '" y="' + (y - h) + '" width="' + 2 * h + '" height="' + 2 * h + '" rx="6" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-dasharray="9 6"/>';
   for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) tlo += '<circle cx="' + (x + sx * h) + '" cy="' + (y + sy * h) + '" r="5" fill="' + INK + '"/>';
 });
@@ -125,7 +135,7 @@ POLA.forEach(([x, y]) => {
 const TK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="VB" width="WW" height="HH">' + tlo + pary + '</svg>';
 const tk = (vb, w, h) => TK.replace('VB', vb).replace('WW', w).replace('HH', h);
 
-/* ---------- karty-znaczniki (9 × 9 cm): każda inna, dużo szczegółów dla AR ---------- */
+/* ---------- karty-znaczniki (18 × 18 cm): każda inna, dużo szczegółów dla AR; w środku symbol jej pola ---------- */
 const RZYM = ['I', 'II', 'III', 'IV'];
 function kartaSVG(i, w, h) {
   let s3 = 101 + i * 977; const r3 = () => (s3 = (s3 * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -133,7 +143,7 @@ function kartaSVG(i, w, h) {
   b += '<path d="M2.5 2.5 L22 2.5 L2.5 22 Z" fill="' + INK + '"/>';            // ścięty róg = góra karty
   const zeby = [10, 14, 18, 22][i];
   b += '<path d="' + kolo(50, 50, zeby, 30, 25) + '" fill="' + INK + '"/><circle cx="50" cy="50" r="21" fill="' + BG + '"/>';
-  b += '<text x="50" y="58" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="22" fill="' + INK + '">' + RZYM[i] + '</text>';
+  b += '<g transform="translate(35 35) scale(0.3)">' + symbol(i, INK, 6) + '</g>';
   const gl = [...G].sort(() => r3() - 0.5).slice(0, 7);                       // drobne glify wokół koła
   gl.forEach((g, k) => {
     const a = k / gl.length * 2 * Math.PI + r3(), rr = 40, x = 50 + rr * Math.sin(a), y = 50 - rr * Math.cos(a);
@@ -168,9 +178,8 @@ for (let i = 0; i < 4; i++) png('karta-' + (i + 1), kartaSVG(i, 512, 512), 512, 
 
 // do druku: tkanina 1:1, karty 9 cm, próba na kartkach A4 (skala 0,38: ćwiartka 19 cm, karta 3,4 cm)
 pdf('tkanina_100x100', '@page{size:1000mm 1000mm;margin:0}html,body{margin:0}svg{display:block}', tk('0 0 1000 1000', '1000mm', '1000mm'));
-pdf('karty_AR', '@page{size:A4;margin:12mm}body{margin:0;font-family:Georgia,serif}.k{display:inline-block;margin:0 6mm 8mm 0;text-align:center;font-size:9pt}svg{display:block}',
-  '<p style="font-size:10pt;margin:0 0 6mm">REBIRTH — karty-znaczniki AR do tkaniny (9 × 9 cm, drukować w skali 100 %). Ścięty róg = góra karty.</p>'
-  + [0, 1, 2, 3].map(i => '<div class="k">' + kartaSVG(i, '90mm', '90mm') + 'karta ' + RZYM[i] + '</div>').join(''));
+pdf('karty_AR', '@page{size:A4;margin:12mm}body{margin:0;font-family:Georgia,serif}.k{page-break-after:always;text-align:center;font-size:10pt}.k svg{display:block;margin:0 auto 4mm}',
+  [0, 1, 2, 3].map(i => '<div class="k"><p style="margin:0 0 6mm">REBIRTH — karta-znacznik AR ' + RZYM[i] + ' (' + SYMBOLE[i] + '), 18 × 18 cm, drukować w skali 100 %. Ścięty róg = góra karty.</p>' + kartaSVG(i, '180mm', '180mm') + '</div>').join(''));
 const S = 0.38;
 pdf('tkanina_test_A4', '@page{size:A4;margin:10mm}body{margin:0;font-family:Georgia,serif;font-size:10pt}.p{page-break-after:always}svg{display:block}',
   [['q1', 0, 0, 'lewa górna'], ['q2', 500, 0, 'prawa górna'], ['q4', 0, 500, 'lewa dolna'], ['q3', 500, 500, 'prawa dolna']].map(([q, x, y, n]) =>

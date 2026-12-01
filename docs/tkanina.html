@@ -42,13 +42,13 @@
   <p id="intro">Włącz aparat i skieruj go z góry na tkaninę.</p>
   <button id="go">Włącz aparat</button>
   <p id="err" style="color:#e07a5a"></p>
-  <p style="font-size:13px;line-height:1.8" id="tools"><a href="ar/tkanina_test_A4.pdf" target="_blank">Tkanina na kartkach A4 (próba)</a> · <a href="ar/karty_AR.pdf" target="_blank">Karty 9 cm</a><br><a href="#" id="demo">Podgląd bez aparatu</a> · <a href="#" id="dl" class="hidden">Pobierz tkanina.mind</a></p>
+  <p style="font-size:13px;line-height:1.8" id="tools"><a href="ar/tkanina_test_A4.pdf" target="_blank">Tkanina na kartkach A4 (próba)</a> · <a href="ar/karty_AR.pdf" target="_blank">Karty 18 cm</a><br><a href="#" id="demo">Podgląd bez aparatu</a> · <a href="#" id="dl" class="hidden">Pobierz tkanina.mind</a></p>
 </div>
 <div id="hint" class="hidden"><span id="hintTxt"></span></div>
 <div id="team" class="hidden"></div>
 <div id="sim" class="hidden">
   <b style="color:#d9b45a;font-weight:normal">symulacja</b>
-  <button class="s" data-k="0">karta I</button><button class="s" data-k="1">karta II</button><button class="s" data-k="2">karta III</button><button class="s" data-k="3">karta IV</button>
+  <button class="s" data-k="0">klepsydra</button><button class="s" data-k="1">oko</button><button class="s" data-k="2">atom</button><button class="s" data-k="3">planeta</button>
   <button class="s" id="simAll">4 telefony widzą</button>
   <button class="s" id="simReset">od nowa</button>
 </div>
@@ -58,7 +58,8 @@ import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
 
 // Tkanina 100 × 100 cm jako duży znacznik AR (próba). Generator: rekwizyty/generuj_tkanine.js.
-// Znaczniki: 4 ćwiartki tkaniny (q1 lewa górna, q2 prawa górna, q3 prawa dolna, q4 lewa dolna) + 4 karty 9 × 9 cm.
+// Znaczniki: 4 ćwiartki tkaniny (q1 lewa górna, q2 prawa górna, q3 prawa dolna, q4 lewa dolna) + 4 karty 18 × 18 cm.
+// Pola na tkaninie mają symbole (klepsydra, oko, atom, planeta); karta ma w środku symbol swojego pola.
 // Telefon liczy, gdzie leży karta względem tkaniny (promień z aparatu przez środek karty ∩ płaszczyzna tkaniny),
 // więc nie musi znać prawdziwego rozmiaru karty. Karta dobrze = w promieniu TOL cm od swojego pola.
 // Wszystkie 4 karty dobrze → telefon co sekundę zapisuje tkanina/widzi/{rola}. Gdy świeże (< 5 s) są u WSZYSTKICH graczy,
@@ -70,8 +71,8 @@ const SIM = POKAZ || GAME_ID === 'piaskownica' || GAME_ID === 'test';
 const IMGS = ['ar/tkanina-q1.png', 'ar/tkanina-q2.png', 'ar/tkanina-q3.png', 'ar/tkanina-q4.png', 'ar/karta-1.png', 'ar/karta-2.png', 'ar/karta-3.png', 'ar/karta-4.png'];
 const MIND = 'ar/tkanina.mind', CACHE = 'tkanina-mind-v1';
 const QC = [[-25, 25], [25, 25], [25, -25], [-25, -25]];            // środki ćwiartek (cm od środka tkaniny, Y w górę)
-const POLA = [[-18.5, 18.5], [18.5, 18.5], [18.5, -18.5], [-18.5, -18.5]];   // pole karty I–IV (z generatora)
-const TOL = 7, PAMIEC = 6000, SWIEZE = 5000;
+const POLA = [[-25.5, 25.5], [25.5, 25.5], [25.5, -25.5], [-25.5, -25.5]];   // pole karty I–IV (z generatora)
+const TOL = 9, PAMIEC = 6000, SWIEZE = 5000;
 const RZYM = ['I', 'II', 'III', 'IV'];
 const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
 if (!POKAZ) $('tools').style.display = 'none';
@@ -119,7 +120,7 @@ const gearGeo = (R, n, th) => new THREE.ExtrudeGeometry(gearShape(R, R * 0.84, n
 const ringMats = [], rings = POLA.map(([x, y]) => {
   const m = new THREE.MeshBasicMaterial({ color: 0x777777, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
   ringMats.push(m);
-  const r = new THREE.Mesh(new THREE.RingGeometry(6.2, 7.4, 48), m); r.position.set(x, y, 0.3); root.add(r); return r;
+  const r = new THREE.Mesh(new THREE.RingGeometry(11.5, 13, 64), m); r.position.set(x, y, 0.3); root.add(r); return r;
 });
 // stan uśpiony: szara, przezroczysta siatka wieży + mgiełka
 const ghost = new THREE.Group(); root.add(ghost);
@@ -268,7 +269,7 @@ $('demo').onclick = e => {
   floor.add(new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshBasicMaterial({ map: tex })));
   root.matrixAutoUpdate = true; root.matrix.identity(); floor.add(root);
   const karty = POLA.map(([x, y], i) => { const t = new THREE.TextureLoader().load('ar/karta-' + (i + 1) + '.png'); t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: t })); m.position.set(x, y, 0.4); m.visible = false; floor.add(m); return m; });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshBasicMaterial({ map: t })); m.position.set(x, y, 0.4); m.visible = false; floor.add(m); return m; });
   const lezy = [false, false, false, false];
   document.querySelectorAll('#sim [data-k]').forEach(b => b.onclick = () => { const k = +b.dataset.k; lezy[k] = !lezy[k]; karty[k].visible = lezy[k]; b.classList.toggle('on', lezy[k]); });
   const clk = new THREE.Clock();
