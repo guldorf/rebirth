@@ -227,10 +227,11 @@
   "key": "epilog",
   "lines": [
    "…sygnał słabnie… jeszcze jedno…",
-   "Tylko nie dawajcie jej… [szum]",
-   "W końcu Ikcelug to [szum] …czytany wspak.",
-   "To on stworzył wirusa. Chciał się zemścić na ludziach."
+   "Gratuluję wam jeszcze raz. Naprawdę. Pierwszy raz od lat wiem, że jutro będzie inne.",
+   "Cieszę się, że oddaliście fiolkę… [szum] Lepszego przyjaciela rodziny nie mogliście wybrać.",
+   "Mam tylko nadzieję, że [szum] …nigdy jej nie dostanie.",
+   "W końcu Ikcelug to jego nazwisko czytane wspak."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+19%' pitch='+5%'><break time='260ms'/>sygnał słabnie<break time='260ms'/> jeszcze jedno<break time='260ms'/></prosody><break time='486ms'/><prosody rate='+21%' pitch='+3%'>Tylko nie dawajcie jej<break time='260ms'/> <break time='1500ms'/></prosody><break time='486ms'/><prosody rate='+11%' pitch='+2%'>W końcu Ikcelug to <break time='1500ms'/> <break time='260ms'/>czytany wspak.</prosody><break time='486ms'/><prosody rate='+15%' pitch='+4%'>To on stworzył wirusa. Chciał się zemścić na ludziach.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+19%' pitch='+5%'><break time='260ms'/>sygnał słabnie<break time='260ms'/> jeszcze jedno<break time='260ms'/></prosody><break time='302ms'/><prosody rate='+21%' pitch='+3%'>Gratuluję wam jeszcze raz. Naprawdę. Pierwszy raz od lat wiem, że jutro będzie inne.</prosody><break time='302ms'/><prosody rate='+11%' pitch='+2%'>Cieszę się, że oddaliście fiolkę<break time='260ms'/> <break time='1500ms'/> Lepszego przyjaciela rodziny nie mogliście wybrać.</prosody><break time='302ms'/><prosody rate='+15%' pitch='+4%'>Mam tylko nadzieję, że <break time='1500ms'/> <break time='260ms'/>nigdy jej nie dostanie.</prosody><break time='302ms'/><prosody rate='+12%' pitch='+6%'>W końcu Ikcelug to jego nazwisko czytane wspak.</prosody></speak>"
  }
 ]

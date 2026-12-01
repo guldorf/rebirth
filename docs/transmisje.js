@@ -10,7 +10,8 @@
  * img: obraz „z archiwum 2059” pokazywany nad tekstem (prototyp RSC albo podpowiedź do następnej zagadki).
  * audio: nagranie lektora (docs/audio/<krok>.wav) — gra razem z pisanym tekstem; gdy go brak, sam tekst.
  * {NAUKOWIEC} = imię z panelu (Fabuła). Odkrywczyni antidotum NIE pada — gracze czytają ją na dyplomie w finale.
- * {PRZYJACIEL} / {PRZYJACIEL_M} = przyjaciel rodziny w celowniku / mianowniku (panel → Fabuła), tylko w epilogu-żarcie.
+ * {POWIERNIK} = komu gracze oddali fiolkę (celownik, przyjaciel rodziny), {PRZYJACIEL_M} = kto nie może jej dostać (imię, mianownik;
+ *   jego nazwisko czytane wspak to Ikcelug) — oba z panelu (Fabuła), tylko w epilogu-żarcie. {PRZYJACIEL} = stare pole (celownik).
  * Ikcelug = twórca wirusa (wspominany kilka razy); w epilogu wychodzi, że to nazwisko przyjaciela czytane wspak.
  * epilog: pokazuje się tylko Graczowi 1, 3 minuty po zamknięciu ostatniej transmisji (nie jest krokiem gry). Nagranie epilogu
  *   czyta pole say: w miejscu imienia przyjaciela [szum] (imię jest tylko na ekranie, nie w publicznym pliku audio).
@@ -178,7 +179,7 @@ const TRANSMISJE = {
     'Działajcie! Działajcie!' ],
     // mowa = własne SSML dla linijki (nr od 0): dwa „Działajcie!” w pośpiechu, drugie wyżej i szybciej
     mowa: { 4: "<prosody rate='+38%' pitch='+6%'>Działajcie!</prosody><break time='160ms'/><prosody rate='+55%' pitch='+24%'>Działajcie!</prosody>" } },
-  awaria: { video: null, audio: 'audio/20_most.wav', lines: [
+  awaria: { video: null, audio: 'audio/19_most.wav', lines: [
     'Słyszycie? Reaktor znowu buczy!',
     'Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.',
     'Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.',
@@ -191,15 +192,16 @@ const TRANSMISJE = {
     'Nazywam się {NAUKOWIEC}. Tak — to ja, Zegarmistrz. Kiedyś usiądę przy tym samym stole co wy, tylko po drugiej stronie czasu.',
     'Za dziesięć lat wybuchnie zaraza. Tym razem antidotum będzie gotowe wcześniej. Nie ja je wymyśliłem — ja zbudowałem tylko maszynę, żeby zdążyć.',
     'Spróbujcie jeszcze raz odczytać dyplom. Teraz zobaczycie, kto je stworzył.',
-    'Fiolkę oddajcie zaufanemu przyjacielowi rodziny. On będzie wiedział, co z nią zrobić. Byle nie wpadła w ręce Ikceluga.',
-    'Od dziś jesteście strażnikami antidotum.' ] },
-  epilog: { video: null, audio: 'audio/19_epilog.wav', epilog: true,
-    say: ['…sygnał słabnie… jeszcze jedno…', 'Tylko nie dawajcie jej… [szum]', 'W końcu Ikcelug to [szum] …czytany wspak.', 'To on stworzył wirusa. Chciał się zemścić na ludziach.'],
+    'Fiolkę oddajcie zaufanemu przyjacielowi rodziny. Ta osoba będzie wiedziała, co z nią zrobić. Byle nie wpadła w ręce Ikceluga.',
+    'Resztę zostawiam wam. Do zobaczenia — za dziesięć lat.' ] },
+  epilog: { video: null, audio: 'audio/20_epilog.wav', epilog: true,
+    say: ['…sygnał słabnie… jeszcze jedno…', 'Gratuluję wam jeszcze raz. Naprawdę. Pierwszy raz od lat wiem, że jutro będzie inne.', 'Cieszę się, że oddaliście fiolkę… [szum] Lepszego przyjaciela rodziny nie mogliście wybrać.', 'Mam tylko nadzieję, że [szum] …nigdy jej nie dostanie.', 'W końcu Ikcelug to jego nazwisko czytane wspak.'],
     title: 'JESZCZE JEDNA TRANSMISJA', lines: [
     '…sygnał słabnie… jeszcze jedno…',
-    'Tylko nie dawajcie jej {PRZYJACIEL}.',
-    'W końcu Ikcelug to {PRZYJACIEL_M} czytany wspak.',
-    'To on stworzył wirusa. Chciał się zemścić na ludziach.' ] },
+    'Gratuluję wam jeszcze raz. Naprawdę. Pierwszy raz od lat wiem, że jutro będzie inne.',
+    'Cieszę się, że oddaliście fiolkę {POWIERNIK}. Lepszego przyjaciela rodziny nie mogliście wybrać.',
+    'Mam tylko nadzieję, że {PRZYJACIEL_M} nigdy jej nie dostanie.',
+    'W końcu Ikcelug to jego nazwisko czytane wspak.' ] },
 };
 
 /* ---------- ekran transmisji ---------- */
@@ -214,7 +216,7 @@ const Trans = (() => {
   const names = (t, st) => {
     const story = (st.meta && st.meta.story) || {};
     const nm = k => (k && ROLES[k] ? pname(k, st.meta) : null);
-    return t.split('{NAUKOWIEC}').join(nm(story.naukowiec) || 'Zegarmistrz').split('{ODKRYWCA}').join(nm(story.odkrywca) || 'ktoś z was').split('{PRZYJACIEL_M}').join((story.przyjacielM || '').trim() || 'ktoś, kogo znacie').split('{PRZYJACIEL}').join((story.przyjaciel || '').trim() || 'nikomu obcemu');
+    return t.split('{NAUKOWIEC}').join(nm(story.naukowiec) || 'Zegarmistrz').split('{ODKRYWCA}').join(nm(story.odkrywca) || 'ktoś z was').split('{POWIERNIK}').join((story.powiernik || '').trim() || 'przyjacielowi rodziny').split('{PRZYJACIEL_M}').join((story.przyjacielM || '').trim() || 'ktoś, kogo znacie').split('{PRZYJACIEL}').join((story.przyjaciel || '').trim() || 'nikomu obcemu');
   };
   // kto dostaje transmisję: po kolei wśród grających, z pominięciem telefonów offline
   function recipient(k, st) {
