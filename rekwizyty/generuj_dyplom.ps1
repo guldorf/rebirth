@@ -2,7 +2,7 @@
 # Fikcyjna instytucja (Rada Ocalenia Ludzkosci). Widac tylko "dr hab. O", reszta nazwiska urwana.
 # Ukryta wskazowka do daty: "13 czerwca 2041 - w piata rocznice wybuchu Wielkiej Zarazy".
 # Uruchom:  powershell -ExecutionPolicy Bypass -File rekwizyty\generuj_dyplom.ps1
-# Do druku (caly, bez rozdarcia, 2x rozdzielczosc, bez podpisu Przewodniczacego - podpis recznie, rog przypala sie samemu):
+# Do druku (caly, bez rozdarcia, 2x rozdzielczosc, bez podpisow - podpisy recznie, rog przypala sie samemu):
 #   powershell -ExecutionPolicy Bypass -File rekwizyty\generuj_dyplom.ps1 -DoDruku -OutDir rekwizyty   -> rekwizyty\dyplom-druk.png
 
 # Wynik w docs/ar: dyplom.png (do druku i znacznik AR, urwany zaraz za 'dr hab. O'),
@@ -78,7 +78,7 @@ $g.DrawString('w piątą rocznicę wybuchu Wielkiej Zarazy', (New-Font 'Georgia'
 # podpisy
 foreach ($sx in @(150, 960)) {
   $pts = for ($k = 0; $k -lt 14; $k++) { PF ($sx + 20 + $k * 18) (800 + 18 * [Math]::Sin($k * 1.3) + (Get-Rnd -6 6)) }
-  if (-not ($DoDruku -and $sx -eq 150)) { $g.DrawCurve((New-Pen 230 30 40 90 3), [System.Drawing.PointF[]]$pts) }   # do druku: miejsce na podpis Przewodniczacego puste
+  if (-not $DoDruku) { $g.DrawCurve((New-Pen 230 30 40 90 3), [System.Drawing.PointF[]]$pts) }   # do druku: oba miejsca na podpisy puste (podpisy recznie)
   $g.DrawLine((New-Pen 255 90 64 30 2), [float]$sx, 840, [float]($sx + 280), 840)
 }
 $g.DrawString('Przewodniczący Rady', (New-Font 'Georgia' 18 'Italic'), $brInk, 205, 848)
