@@ -253,6 +253,12 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Epilog** (3 min po końcu, Gracz 1) ma nagranie: w miejscu imienia przyjaciela sygnał się urywa (szum), imię jest tylko na ekranie — żeby nie było go w publicznym pliku.
 - Make Rebirth: tabela „Dźwięki i wycinki po kolei” z odsłuchem nagrań i podglądem wycinków.
 
+## Pomysł: zegar ustawiany korbką (autor, 2026-12-01)
+- Gdzieś jest **zegar wskazówkowy**, którego wskazówki przesuwa się **korbką**. Trzeba ustawić na nim **godzinę z logo** (do ustalenia: które logo — np. Chronos Ekspres na wizytówce — i jaka godzina).
+- Gdy godzina jest dobra, **po kilku sekundach drugi zegar sam zaczyna się obracać** i zatrzymuje się na godzinie, która jest **rozwiązaniem innej zagadki**.
+- Do ustalenia: gdzie są oba zegary (wieża ma już zegar na szerokim boku), czy korbka to ta sama korba co przy przekładni (wtedy przekładnia mówi, ile obrotów korbki przesuwa wskazówkę), i do której zagadki prowadzi godzina z drugiego zegara.
+- Technicznie: na pierwszym zegarze czujnik położenia wskazówek (np. AS5600, jak w spisie), drugi zegar napędzany silnikiem krokowym albo serwem z ESP32 w wieży.
+
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
@@ -274,5 +280,6 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - Uwagi techniczne (moje): cegiełka na równo albo 1–2 mm poniżej powierzchni, ciasno w gnieździe, bez miejsca na paznokieć; najlepiej ukryta we wzorze cegieł na boku wieży. Kulka Ø 10–12 mm N42 trzyma stal z siłą rzędu 1–2 kg, więc pręt musi chodzić w otworach lekko (luz ok. +0,3 mm), bez sprężyny. Cegiełka: stalowa kostka albo wydruk z wklejoną stalową blaszką na czole. Reset: wsunąć pręt z powrotem przy położonej wieży.
 - **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2), pierścień planet na skośnej ściance.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
+- **Zegar na korbkę** (pomysł): godzina z logo, miejsce obu zegarów, do której zagadki prowadzi drugi zegar.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - Drobne: pasek LED przy 3 graczach; kalendarz z datą.

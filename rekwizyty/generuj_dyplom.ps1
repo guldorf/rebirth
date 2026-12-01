@@ -2,11 +2,13 @@
 # Fikcyjna instytucja (Rada Ocalenia Ludzkosci). Widac tylko "dr hab. O", reszta nazwiska urwana.
 # Ukryta wskazowka do daty: "13 czerwca 2041 - w piata rocznice wybuchu Wielkiej Zarazy".
 # Uruchom:  powershell -ExecutionPolicy Bypass -File rekwizyty\generuj_dyplom.ps1
+# Do druku (caly, bez rozdarcia, 2x rozdzielczosc, bez podpisu Przewodniczacego - podpis recznie, rog przypala sie samemu):
+#   powershell -ExecutionPolicy Bypass -File rekwizyty\generuj_dyplom.ps1 -DoDruku -OutDir rekwizyty   -> rekwizyty\dyplom-druk.png
 
 # Wynik w docs/ar: dyplom.png (do druku i znacznik AR, urwany zaraz za 'dr hab. O'),
 # dyplom-pelny.png (bez rozdarcia, do odbudowy w AR) i dyplom.json (rozdarcie + miejsce na resztę nazwiska).
 # Pelne imie i nazwisko NIE sa w plikach (repo publiczne) - AR dopisuje je z panelu (Fabula -> na dyplomie).
-param([string]$OutDir = (Join-Path $PSScriptRoot '../docs/ar'), [string]$Imie = 'O', [string]$Nazwisko = '', [int]$RokZarazy = 2036)
+param([string]$OutDir = (Join-Path $PSScriptRoot '../docs/ar'), [string]$Imie = 'O', [string]$Nazwisko = '', [int]$RokZarazy = 2036, [switch]$DoDruku)
 # RokZarazy = rok gry + 10 (fabula: paczka trafila 10 lat przed zaraza). Dyplom: 5. rocznica, antidotum ANT-rr.
 $RokDyplomu = $RokZarazy + 5; $Ant = 'ANT-' + ('{0:D2}' -f ($RokZarazy % 100))
 Add-Type -AssemblyName System.Drawing
@@ -19,8 +21,10 @@ function New-Pen($a, $r, $gg, $b, $wd) { $p = New-Object System.Drawing.Pen (Get
 function PF($x, $y) { New-Object System.Drawing.PointF ([float]$x), ([float]$y) }
 function New-Font($name, $size, $style) { New-Object System.Drawing.Font $name, $size, ([System.Drawing.FontStyle]$style), ([System.Drawing.GraphicsUnit]::Pixel) }
 
-$bmp = New-Object System.Drawing.Bitmap $PW, $PH
+$Skala = if ($DoDruku) { 2 } else { 1 }
+$bmp = New-Object System.Drawing.Bitmap ($PW * $Skala), ($PH * $Skala)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
+if ($DoDruku) { $g.ScaleTransform(2, 2) }
 $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAlias'
 $g.Clear((Get-Clr 255 243 235 214))
 
@@ -74,7 +78,7 @@ $g.DrawString('w piątą rocznicę wybuchu Wielkiej Zarazy', (New-Font 'Georgia'
 # podpisy
 foreach ($sx in @(150, 960)) {
   $pts = for ($k = 0; $k -lt 14; $k++) { PF ($sx + 20 + $k * 18) (800 + 18 * [Math]::Sin($k * 1.3) + (Get-Rnd -6 6)) }
-  $g.DrawCurve((New-Pen 230 30 40 90 3), [System.Drawing.PointF[]]$pts)
+  if (-not ($DoDruku -and $sx -eq 150)) { $g.DrawCurve((New-Pen 230 30 40 90 3), [System.Drawing.PointF[]]$pts) }   # do druku: miejsce na podpis Przewodniczacego puste
   $g.DrawLine((New-Pen 255 90 64 30 2), [float]$sx, 840, [float]($sx + 280), 840)
 }
 $g.DrawString('Przewodniczący Rady', (New-Font 'Georgia' 18 'Italic'), $brInk, 205, 848)
@@ -86,6 +90,7 @@ $g.FillPolygon((New-Brush 255 150 30 30), [System.Drawing.PointF[]]$seal)
 $g.DrawEllipse((New-Pen 200 220 120 110 3), 580, 780, 80, 80)
 $g.DrawString('R·O·L', (New-Font 'Georgia' 22 'Bold'), (New-Brush 230 245 200 190), (New-Object System.Drawing.RectangleF 560, 806, 120, 30), $center)
 
+if ($DoDruku) { $bmp.Save((Join-Path $OutDir 'dyplom-druk.png'), [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose(); "OK: dyplom-druk.png -> $OutDir"; return }
 $full = $bmp.Clone(); $full.Save((Join-Path $OutDir 'dyplom-pelny.png'), [System.Drawing.Imaging.ImageFormat]::Png); $full.Dispose()
 
 # urwany prawy dolny rog - tuz za pierwsza litera imienia

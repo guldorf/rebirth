@@ -67,4 +67,4 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 
 ## Sieć maszyny i dyplom do druku
 - Po zeskanowaniu QR telefon najpierw pokazuje **listę sieci Wi-Fi** (udawaną w stronie gry): trzeba wybrać `Chronos_Ekspres` i wpisać hasło = numer od kurierki (`WIFI` w `docs/common.js`). Dopiero potem wybór osoby i układanka. Pomijane w panelu testowym (`?slot=`, `?as=`) i na telefonie, który już wybrał osobę.
-- **Dyplom do druku**: `rekwizyty/dyplom_A5_do_druku.pdf` (A5 poziomo, 210 × 148 mm, z `docs/ar/dyplom.png`). Drukować w skali 100 %. Nie generować dyplomu od nowa bez potrzeby — nowy obraz wymaga nowego znacznika `dyplom.mind` do AR.
+- **Dyplom do druku**: `rekwizyty/dyplom_caly_A5_do_druku.pdf` — **cały** (bez rozdarcia, róg przypala się samemu), A5 poziomo 210 × 148 mm, 339 dpi, miejsce na podpis Przewodniczącego puste (podpis ręcznie). Robi go `generuj_dyplom.ps1 -DoDruku -OutDir rekwizyty`. Drukować w skali 100 %. Po przypaleniu najlepiej zeskanować dyplom i zrobić z niego nowy znacznik `dyplom.mind` (rozdarcie w AR jest z wersji cyfrowej).
