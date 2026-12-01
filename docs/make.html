@@ -173,9 +173,19 @@ function render(doc) {
   const nOpen = open.length, nSteps = STEPS.length, withTodo = ['start'].concat(STEPS.map(s => s.key)).filter(k => todoFor(k).length).length;
   $('stats').innerHTML = '<div class="stat"><div class="v">' + nSteps + '</div><div class="l">kroków gry</div></div>'
     + '<div class="stat"><div class="v">' + (nSteps + 1 - withTodo) + '</div><div class="l">kroków bez otwartych spraw</div></div>'
-    + '<div class="stat"><div class="v">' + nOpen + '</div><div class="l">spraw do dogrania</div></div>';
+    + '<div class="stat"><div class="v">' + nOpen + '</div><div class="l">spraw do dogrania</div></div>'
+    + '<div class="stat" title="Folder projektu utworzony w niedzielę 29.11.2026 o 8:04"><div class="v" id="since"></div><div class="l">pracy nad projektem (od niedzieli 29.11, 8:04)</div></div>';
+  tickSince();
   $('open').innerHTML = open.length ? open.map(o => '<li>' + md(o) + '</li>').join('') : '<li class="muted">Brak danych z ZAGADKI.md.</li>';
 }
+// licznik od założenia projektu (folder Rebirth: niedziela 29.11.2026, 8:04:56 czasu polskiego)
+const START = new Date('2026-11-29T08:04:56+01:00');
+function tickSince() {
+  const el = $('since'); if (!el) return;
+  const m = Math.max(0, Math.floor((Date.now() - START) / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60;
+  el.textContent = (d ? d + (d === 1 ? ' dzień ' : ' dni ') : '') + h + ' h ' + String(mm).padStart(2, '0') + ' min';
+}
+setInterval(tickSince, 30000);
 render(null); renderMedia();
 fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
   render(parseDoc(t));

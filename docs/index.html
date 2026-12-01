@@ -10,6 +10,22 @@
 <body>
 <div class="wrap">
 
+  <!-- 0. Sieć maszyny: po zeskanowaniu QR najpierw połączenie z siecią Chronos_Ekspres (hasło = numer od kurierki) -->
+  <section class="screen" id="s-wifi">
+    <div class="intro" style="padding-top:18px">
+      <h1 style="font-size:26px">REBIRTH</h1>
+      <p class="muted serif" style="letter-spacing:.2em;margin-top:6px">połącz z siecią maszyny</p>
+    </div>
+    <div class="card" style="padding:6px 0"><div id="nets"></div></div>
+    <div class="card" id="wifi-pass" style="display:none">
+      <div class="serif" style="color:var(--brass)" id="wifi-name"></div>
+      <label class="muted" style="font-size:13px;display:block;margin:8px 0 4px">Hasło sieci</label>
+      <input id="wifi-pw" inputmode="numeric" autocomplete="off" style="font-size:20px;letter-spacing:.15em">
+      <div class="row" style="margin-top:10px"><button id="wifi-ok" style="flex:1">Połącz</button><button class="small" id="wifi-cancel">Anuluj</button></div>
+      <div id="wifi-msg" style="min-height:20px;margin-top:8px;font-size:14px"></div>
+    </div>
+  </section>
+
   <!-- 1. Wybór osoby -->
   <section class="screen" id="s-intro">
     <div class="intro">
@@ -78,6 +94,36 @@ const $ = id => document.getElementById(id);
 const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
 const isOnline = p => !!(p && p.online && Date.now() - (p.seen || 0) < 60000);
 const N = k => pname(k, S.meta);
+
+/* ---------- sieć maszyny (pierwszy ekran po zeskanowaniu QR) ---------- */
+// Udawana lista sieci Wi-Fi: trzeba wybrać sieć maszyny i wpisać hasło (numer, który podała kurierka).
+// Pomijana w panelu testowym (?slot=, ?as=) i gdy telefon już wcześniej wybrał osobę.
+const LS_WIFI = 'rebirth-wifi-' + GAME_ID + SFX;
+const NETS = [['Orange_Swiatlowod_A3F2', 3], [WIFI.ssid, 2, true], ['UPC_Sasiedzi_5G', 2], ['DIRECT-HP-LaserJet', 1], ['Telewizor_Salon', 1]];
+const needWifi = () => !AS && !SLOT && !ROLE && !MEM.getItem(LS_WIFI);
+let wifiPick = null;
+const bars = n => '<span style="letter-spacing:-2px;color:var(--brass)">' + '▂▄▆█'.slice(0, n + 1) + '</span><span style="letter-spacing:-2px;color:var(--line)">' + '▂▄▆█'.slice(n + 1) + '</span>';
+$('nets').innerHTML = NETS.map(([n, s], i) => '<button data-i="' + i + '" style="display:flex;justify-content:space-between;width:100%;border:0;border-radius:0;background:none;padding:12px 16px;text-align:left"><span>' + esc(n) + '</span><span>🔒︎ ' + bars(s) + '</span></button>').join('');
+$('nets').querySelectorAll('button').forEach(b => b.onclick = () => {
+  Snd.unlock(); Snd.click();
+  const [n, , ok] = NETS[+b.dataset.i];
+  wifiPick = ok ? n : null;
+  $('wifi-pass').style.display = '';
+  $('wifi-name').textContent = n;
+  $('wifi-pw').value = ''; $('wifi-msg').textContent = ''; $('wifi-pw').focus();
+  $('wifi-pass').dataset.ok = ok ? '1' : '';
+});
+$('wifi-cancel').onclick = () => { $('wifi-pass').style.display = 'none'; };
+$('wifi-pw').oninput = () => { $('wifi-msg').textContent = ''; };
+$('wifi-ok').onclick = () => {
+  const pw = $('wifi-pw').value.replace(/\D/g, '');
+  if (!pw) { $('wifi-msg').style.color = 'var(--danger)'; $('wifi-msg').textContent = 'Wpisz hasło.'; return; }
+  if (!wifiPick || pw !== WIFI.haslo) { Snd.deny(); $('wifi-msg').style.color = 'var(--danger)'; $('wifi-msg').textContent = wifiPick ? 'Nieprawidłowe hasło.' : 'Nie udało się połączyć z tą siecią.'; return; }
+  Snd.clank(true);
+  $('wifi-msg').style.color = 'var(--ok)'; $('wifi-msg').textContent = 'Połączono z ' + wifiPick + '.';
+  MEM.setItem(LS_WIFI, Date.now());
+  setTimeout(render, 900);
+};
 
 /* ---------- wybór osoby ---------- */
 ROLE_KEYS.forEach(k => {
@@ -521,6 +567,7 @@ function renderHint() {
 function render() {
   const act = activeRoles(S.meta);
   ROLE_KEYS.forEach(k => { $('rb-' + k).style.display = act.includes(k) ? '' : 'none'; $('rn-' + k).textContent = N(k); $('rs-' + k).textContent = isOnline((S.players || {})[k]) ? 'już w maszynie' : ''; });
+  if (needWifi()) { show('s-wifi'); return; }
   if (!ROLE || !act.includes(ROLE)) { show(PZ.role && act.includes(PZ.role) ? 's-puzzle' : 's-intro'); return; }
   if (!(S.meta && S.meta.allJoined)) { show('s-lobby'); renderLobby(); return; }
   show('s-game'); renderGame();

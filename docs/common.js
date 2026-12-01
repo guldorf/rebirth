@@ -77,6 +77,8 @@ const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).
 // więc zagadka talentu (np. pierścień planet Astronoma) nie jest dostępna wcześniej.
 // who = talent z kluczem do zagadki, awake = tu ten talent się budzi. Stan: puzzles/{key} = { status: 'solved', t }.
 // Logowanie jest pierwszym krokiem (QR z wizytówki Chronos Ekspres) — zalicza je zalogowanie wszystkich.
+// Sieć maszyny (udawana w stronie gry): nazwa z wizytówki Chronos Ekspres, hasło = numer, który podaje kurierka.
+const WIFI = { ssid: 'Chronos_Ekspres', haslo: '205920360' };
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
   { key: 'logowanie',   act: 0, name: 'Logowanie',            how: 'na starcie: sieć Chronos_Ekspres (hasło = numer od kurierki), adres gry z QR na wizytówce; każdy telefon: układanka (ok. 4 ruchy)' },
