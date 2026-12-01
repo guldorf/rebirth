@@ -51,6 +51,8 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Magnes neodymowy 6×3 mm | 30 | zatrzaski, czujniki, przytrzymanie wieży, fragmenty |
 | Pręt mosiężny Ø 2 mm albo filament 1,75 | ok. 3 m | osie zawiasów |
 | Sprężynki, kulki stalowe Ø 3–4 mm | kilkanaście | zatrzaski (wieża, trzpienie), kryptex |
+| Kulka magnetyczna (neodymowa) Ø 3 mm | 2 (1 + zapas) | labirynt: wyprowadza się ją prętem z końcówek, potem wchodzi w szczelinę i naciska klik zwalniający szczękę wieży |
+| Magnesy neodymowe na końcówki wieży (np. 3×2 albo 4×2 mm) | 10 + 5 | po 2 w każdej z 5 złotych końcówek (łączenie w pręt, N–S w jednej kolejności) + 5 w narożnikach wieży |
 | Przewód silikonowy 0,25 mm², 2–3 żyły + taśma płaska | 5 m + 1 m | przez zawiasy do schowka i blatu |
 | Złącza JST-PH / XH, termokurczki, śrubki M2/M3, wkładki gwintowane M3 | zestaw | w tym zamek z glifami: 7 wkładek M3, 5× M3×6, 2× M3×10 |
 | Sprężyna Ø4 × ok. 14 mm | 1 | zasuwka zamka z glifami |
