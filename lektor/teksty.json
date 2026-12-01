@@ -210,6 +210,18 @@
   "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+10%'>Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.</prosody><break time='468ms'/><prosody rate='+16%' pitch='+6%'>Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.</prosody><break time='468ms'/><prosody rate='+13%' pitch='+8%'>Ale nie musi być za późno.</prosody><break time='468ms'/><prosody rate='+12%' pitch='+5%'>Reaktor łukowy się budzi. Został już tylko rdzeń. Czte<break time='110ms'/>Cztery fragmenty. Tak jak was.</prosody><break time='468ms'/><prosody rate='+16%' pitch='+4%'>Ułóżcie je tak, jak każe logika, nie serce. Każdy fragment ma swoje miejsce i tylko jedno.</prosody></speak>"
  },
  {
+  "key": "fragmenty",
+  "lines": [
+   "…sygnał… nie, nie, nie! Reaktor gaśnie!",
+   "Motyla noga! Zapomniałem, zapomniałem…",
+   "Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64.",
+   "Szybko, szybko, nie mamy czasu! Bez niego reaktor nie utrzyma mostu i pętla zamknie się na zawsze.",
+   "Połóżcie ostatnią płytkę na ósmym miejscu i podłączcie ją przewodem do jej liczby.",
+   "Działajcie!"
+  ],
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+12%' pitch='+5%'><break time='260ms'/>sygnał<break time='260ms'/> nie, nie, nie! Reaktor gaśnie!</prosody><break time='347ms'/><prosody rate='+15%' pitch='+7%'>Motyla noga! Za<break time='110ms'/>Zapomniałem, zapomniałem<break time='260ms'/></prosody><break time='347ms'/><prosody rate='+17%' pitch='+9%'>Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64.</prosody><break time='347ms'/><prosody rate='+23%' pitch='+3%'>Szybko, szybko, nie mamy czasu! Bez niego reaktor nie utrzyma mostu i pętla zamknie się na zawsze.</prosody><break time='347ms'/><prosody rate='+14%' pitch='+6%'>Połóżcie ostatnią płytkę na ósmym miejscu i podłączcie ją przewodem do jej liczby.</prosody><break time='347ms'/><prosody rate='+17%' pitch='+9%'>Działajcie!</prosody></speak>"
+ },
+ {
   "key": "epilog",
   "lines": [
    "…sygnał słabnie… jeszcze jedno…",
@@ -217,6 +229,6 @@
    "W końcu Ikcelug to [szum] …czytany wspak.",
    "To on stworzył wirusa. Chciał się zemścić na ludziach."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+12%' pitch='+5%'><break time='260ms'/>sygnał słabnie<break time='260ms'/> jeszcze jedno<break time='260ms'/></prosody><break time='338ms'/><prosody rate='+15%' pitch='+7%'>Tylko nie da<break time='110ms'/>dawajcie jej<break time='260ms'/> <break time='1500ms'/></prosody><break time='338ms'/><prosody rate='+17%' pitch='+9%'>W końcu Ikcelug to <break time='1500ms'/> <break time='260ms'/>czytany wspak.</prosody><break time='338ms'/><prosody rate='+23%' pitch='+3%'>To on stworzył wirusa. Chciał się zemścić na ludziach.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+18%' pitch='+7%'><break time='260ms'/>sygnał słabnie<break time='260ms'/> jeszcze jedno<break time='260ms'/></prosody><break time='297ms'/><prosody rate='+19%' pitch='+4%'>Tylko nie dawajcie jej<break time='260ms'/> <break time='1500ms'/></prosody><break time='297ms'/><prosody rate='+16%' pitch='+10%'>W końcu Ikcelug to <break time='1500ms'/> <break time='260ms'/>czytany wspak.</prosody><break time='297ms'/><prosody rate='+12%' pitch='+7%'>To on stworzył wirusa. Chciał się zemścić na ludziach.</prosody></speak>"
  }
 ]

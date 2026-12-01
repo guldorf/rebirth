@@ -108,7 +108,7 @@ const ago = t => t ? fmtDur(Date.now() - t) + ' temu' : '—';
 const STATUS = { solved: 'rozwiązana', active: 'trwa', locked: 'czeka' };
 const ROMAN_ACT = ['I', 'II', 'III', 'IV'];
 // kroki, po których jest transmisja z przyszłości (jak w transmisje.js)
-const TRANSMISJE_KEYS = ['logowanie', 'sejf', 'pierscienie', 'list', 'labirynt', 'kryptex', 'most', 'zegary', 'zdjecie', 'kola', 'przekladnia', 'tabliczki', 'totemy', 'planety', 'fragmenty'];
+const TRANSMISJE_KEYS = ['logowanie', 'sejf', 'pierscienie', 'list', 'labirynt', 'kryptex', 'most', 'zegary', 'zdjecie', 'kola', 'przekladnia', 'tabliczki', 'totemy', 'planety', 'fragmenty', 'awaria'];
 let S = {}, setupLoaded = false;
 const N = k => pname(k, S.meta);
 // ręcznie rozwinięte / zwinięte karty (klucz kroku albo 'setup')
@@ -205,6 +205,7 @@ function detail(p) {
   if (p.who) row('talent', (p.awake ? '✦ budzi się: ' : '') + TALENTS[p.who].name + ' — <b>' + esc(N(whoHas(p.who, m))) + '</b>');
   if (p.key === 'logowanie') row('zalogowani', activeRoles(m).map(k => esc(N(k)) + (isOnline((S.players || {})[k]) ? ' ✓' : ' …')).join(', '));
   if (p.key === 'zegary' && S.zegary && S.zegary.logo != null) { const z = S.zegary, zr = zegaryRole(m), ok = z.ok || {}; row('prawdziwa godzina', '<b style="color:var(--glow)">' + clockFmt(z.t) + '</b> (x = ' + z.x + ' min)'); row('zegary A–C', zr.clocks.map((r, i) => esc(N(r)) + ': ' + clockFmt(z.t + ZEGARY.mnoz[i] * z.x) + ' (+' + ZEGARY.mnoz[i] + 'x)' + (ok[r] ? ' ✓' : '')).join(', ')); row('korbka', esc(N(zr.crank)) + ' · AR: ' + clockFmt(z.korbka || 0) + ' → drugi zegar ' + clockFmt((z.korbka || 0) + z.x) + ' · cel (logo): ' + clockFmt(z.logo) + (z.logoAt ? ' ✓' : '')); }
+  if (p.key === 'awaria') row('rozwiązanie', '<b style="color:var(--glow)">' + OSTATNI.nazwa + ' (' + OSTATNI.sym + ', ' + OSTATNI.z + ')</b> na miejsce ' + OSTATNI.miejsce + ', przewód do okienka ' + OSTATNI.z);
   if (p.key === 'fragmenty') row('kolejność (I→IV)', '<b style="color:var(--glow)">Re 3 · Ir 4 · Nb 6 · Os 9</b> (kod z kartki: 96 / 34)');
   if (p.key === 'labirynt') row('rozwiązanie', 'totemem kulka-magnes ze środka do wyjścia; kulką wyciągnąć cegiełkę z listu (z prętem-zawleczką); wieżę podnosi się ręcznie; pod nią strona z dziennika');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');

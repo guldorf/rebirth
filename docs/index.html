@@ -403,6 +403,7 @@ const STEP_TEXT = {
   most: () => 'Czworo podróżników musi przejść przez most na brzeg 2059, zanim portal się zamknie: ma tylko 17 minut. Jeden idzie minutę, drugi 2, trzeci 5, czwarty aż 10. Przez most idą najwyżej dwie osoby naraz, w tempie wolniejszej, i zawsze z jedyną latarnią, więc ktoś musi ją odnieść. Kładźcie podróżników i latarnię na moście, potem zdejmujcie ich na drugi brzeg. Maszyna liczy minuty.',
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze. Jego cyfry otworzą więcej niż sejf.',
   zegary: () => zegaryHTML(),
+  awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Połóżcie płytkę na ósmym miejscu w schowku i podłączcie ją przewodem do jej liczby. Szybko!',
   final: () => 'Rdzeń się otworzył, a Zegarmistrz jest wolny. Spróbujcie jeszcze raz odczytać dyplom: ktoś, kto widzi przeszłość, zobaczy teraz, komu go wręczono.' + lensBtn('dyplom'),
   planety: () => 'Na skośnej ściance schowka pięć planet musi stanąć tak, jak stały na niebie tamtej nocy. Wzory na pudełku Atlas z wieży może zeskanować każdy, ale tylko jedno z Was odczyta z nich mapę. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' : 'Ktoś z Was umie czytać niebo.'),
   kryptex: () => 'Góra wieży trzyma się na dwóch śrubach, a narzędzie macie już w rękach. Pod nią kryje się pięć pierścieni z liczbami. Zegarmistrz pisał w pośpiechu i nie wszystko na stronie z jego dziennika jest takie, jakie powinno być. Każde zdanie kryje jedną liczbę.',
@@ -512,9 +513,31 @@ function stepSound() {
   const now = STEPS.filter((s, i) => stepSolved(S, i)).map(s => s.key);
   if (solvedSeen) {
     const fresh = now.filter(k => !solvedSeen.includes(k));
-    if (fresh.length && !fresh.includes('sejf')) Snd.clank(true);
+    if (fresh.includes('fragmenty')) blackout();          // finał: awaria reaktora
+    else if (fresh.includes('awaria')) powerUp();          // ostatni pierwiastek podłączony
+    else if (fresh.length && !fresh.includes('sejf')) Snd.clank(true);
   }
   solvedSeen = now;
+}
+// awaria: ekran mruga kilka razy (wolno, bez stroboskopu), gaśnie, ton maszyny opada do ciszy
+function blackout() {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;z-index:80;background:#000;pointer-events:none;opacity:0';
+  document.body.appendChild(d);
+  try { Snd.powerDown(); } catch (e) {}
+  const seq = [[0, .85], [220, 0], [520, .9], [700, .15], [1050, .95], [1250, .4], [1700, 1]];
+  seq.forEach(([t, o]) => setTimeout(() => { d.style.opacity = o; }, t));
+  setTimeout(() => { d.style.transition = 'opacity 1.2s'; d.style.opacity = 0; }, 4600);
+  setTimeout(() => d.remove(), 6000);
+}
+// reaktor wraca: ciepła poświata narasta z ciemności, słychać buczenie
+function powerUp() {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;z-index:80;pointer-events:none;background:radial-gradient(circle at 50% 55%,rgba(255,190,90,.55),rgba(0,0,0,.95) 70%);opacity:1;transition:opacity 2.5s';
+  document.body.appendChild(d);
+  try { Snd.reactorHum(7); } catch (e) {}
+  setTimeout(() => { d.style.opacity = 0; }, 2600);
+  setTimeout(() => d.remove(), 5400);
 }
 
 function renderGame() {

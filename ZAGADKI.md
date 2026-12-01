@@ -76,8 +76,9 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 | | 12 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
 | IV Niebo i światło | 13 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
 | | 14 | Pierścień 5 planet na **skośnej ściance schowka** (Atlas nieba 2036: skan **pudełka Atlas**, tylko Astronom) | Astronom | fragment 4 |
-| | 15 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | rdzeń się otwiera |
-| | 16 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
+| | 15 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | fragmenty świecą… i nagle **awaria** |
+| | 16 | **Awaria reaktora**: wszystko mruga i gaśnie, transmisja awaryjna — ostatni pierwiastek ma liczbę atomową **64** → Gadolin na miejsce 8, przewód do okienka 64 | Fizyk | reaktor znów buczy, rdzeń się otwiera |
+| | 17 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
 
 Płytki pierwiastków (10) trafiają do graczy przed krokiem 10: 3 (kryptex) + 2 (most) + 3 (zegary) + 2 (cylinder z Sową — miejsce i moment do ustalenia).
 Transmisje po krokach mają jeszcze zapowiedzi z wersji 2 — do przepisania pod nową kolejność.
@@ -114,7 +115,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 **Gra na 3 osoby** (minimum): mistrz gry wybiera w panelu 3 graczy i daje każdemu talent; czwarty talent dostaje losowo jedna z tych osób (ma wtedy dwa talenty). Tarcze sejfu dzielą się po 3 na dwie osoby bez mechanizmu.
 
 ## Schowek — pierwiastki (wersja 2, zamiast kół zębatych)
-- Na ściance schowka **7 ponumerowanych slotów** (1–7) na płytki i **10 zacisków** z liczbami atomowymi (44, 52, 59, 62, 64, 66, 69, 70, 72, 83); przy schowku 7 kabelków.
+- Na ściance schowka **10 miejsc na płytki, ponumerowanych 1–10**, a pod nimi **okienka z liczbami atomowymi w losowej kolejności** (44, 52, 59, 62, 64, 66, 69, 70, 72, 83 — liczba pod miejscem nie jest liczbą jego pierwiastka). Gracze łączą przewodem miejsce z płytką z okienkiem jej liczby. W kroku 10 używa się **7 miejsc**, w finale **jeszcze jednego (ósmego)**; 2 płytki zostają zmyłkami. Przy schowku 8 kabelków (decyzja 2026-12-01).
 - Fizyk skanuje **związek chemiczny** (albo słucha nagrania) → wie, który pierwiastek stoi w którym slocie; liczby atomowe pokazuje jego telefon nad płytką.
 - Gracze kładą płytki i łączą kabelkiem **slot k ↔ liczba atomowa pierwiastka k**. Każde wpięcie = gong. Wszystkie 7 dobrze → serce maszyny bije (światło, buczenie reaktora) i otwiera się skrytka: fragment 2.
 - 3 płytki to zmyłki (Samar, Gadolin, Tul) — zostają poza obwodem.
@@ -237,7 +238,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
   | Hafn | Hf | 72 |
   | Bizmut | Bi | 83 |
 
-  **+ 3 pierwiastki dla zmyłki** (płytki, które nie pasują do żadnego slotu): **Samar** Sm 62, **Gadolin** Gd 64, **Tul** Tm 69 — razem **10 płytek** i **10 zacisków** z liczbami atomowymi (44, 52, 59, 62, 64, 66, 69, 70, 72, 83). Kolejność slotów 1–7 wyznacza skan związku Fizyka; zmyłki zostają poza obwodem.
+  **+ 3 pozostałe płytki**: **Samar** Sm 62, **Gadolin** Gd 64, **Tul** Tm 69 — razem **10 płytek** i **10 okienek** z liczbami atomowymi (44, 52, 59, 62, 64, 66, 69, 70, 72, 83). **Gadolin to ukryty ósmy pierwiastek** — w kroku 10 wygląda na zmyłkę, w finale okazuje się potrzebny (awaria reaktora). Prawdziwe zmyłki: Samar i Tul.
   Do ustalenia: gdzie gracze znajdują każdą płytkę.
 
 ## Transmisje i archiwum (2026-11-30, pełne teksty w docs/transmisje.js)
@@ -263,9 +264,16 @@ Zagadka daje **zmienną x** (przesunięcie w minutach, np. **15**), a z niej pra
 - **Rozwiązanie**: każdy z trzech graczy wpisuje na swoim telefonie **prawdziwą godzinę** (jego zegar − 2x / 5x / 4x). Krok zalicza się, gdy **wszyscy trzej** wpiszą dobrze → szufladka z 3 płytkami.
 - Przykład: x = 15, prawdziwa 7:20 → zegary pokazują 7:50 (2x), 8:35 (5x), 8:20 (4x).
 - **Zbudowane w grze (2026-12-01)**: telefony A–C (tarcza + pole na godzinę, krok zaliczony po 3 dobrych odpowiedziach), korbka w AR `docs/zegar.html` (wirtualna korbka: 1 obrót = 1 godzina, terkot zapadki, zapis `zegary/korbka`), na razie z **testową tarczą** `docs/ar/zegar-test.png`/`.pdf`. Test: panel → **PIASKOWNICA** → „Zegar z korbką (AR)”.
-- Przyjęte na teraz (do zmiany): godzina z logo **10:10** (`ZEGARY.logo` w `common.js`; wizytówka poprawiona 2026-12-01 — wskazówki dokładnie na 10:10), **x losowane** z 10 / 15 / 20 min, prawdziwa godzina losowana co 5 min, **przy 3 graczach korbką kręci gracz A** (ma też swój zegar).
+- Przyjęte na teraz (do zmiany): godzina z logo **3:35** (`ZEGARY.logo` w `common.js`; zmiana 2026-12-01 — 10:10 jest zbyt powszechna, wizytówka poprawiona), **x losowane** z 10 / 15 / 20 min, prawdziwa godzina losowana co 5 min, **przy 3 graczach korbką kręci gracz A** (ma też swój zegar).
 - Do zrobienia: docelowa tarcza do druku (+ znacznik `ar/zegar.mind`), drugi zegar na planszy sterowany przez wieżę (czyta `zegary/korbka`, pokazuje korbka + x).
 - Technicznie: tarcza na planszy → znacznik `.mind` (z gotowej grafiki), obroty korbki → baza (`zegary/korbka`), wieża przesuwa drugi zegar (silnik krokowy albo wyświetlacz); telefony graczy A–C pokazują tarcze i pole na godzinę.
+
+## Finał z awarią reaktora (decyzja autora, 2026-12-01)
+- Po ułożeniu 4 fragmentów rdzeń zaczyna się rozświetlać… i **nagle wszystko mruga i gaśnie**. Słychać **opadający ton wyłączanej maszyny** (telefony: `Snd.powerDown`, ekran mruga kilka razy — wolno, bez stroboskopu — i gaśnie; wieża: pasek LED i światła mrugają i gasną, z głośnika ten sam opadający ton).
+- Przychodzi **transmisja awaryjna** (z lektorem, `audio/18_awaria.wav`): „Motyla noga, zapomniałem, zapomniałem! Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64. Szybko, szybko, nie mamy czasu… Połóżcie ostatnią płytkę na ósmym miejscu i podłączcie ją przewodem do jej liczby. Działajcie!”
+- Gracze szukają płytki o liczbie 64 (**Gadolin**, telefon Fizyka pokazuje liczby atomowe), kładą ją na **miejscu 8** i łączą przewodem z okienkiem **64**.
+- Wtedy **maszyna znowu się włącza**: słychać **buczenie reaktora** (telefony: `Snd.reactorHum`, ciepła poświata; wieża: światła wracają, buczenie z głośnika), rdzeń się otwiera, przychodzi ostatnia transmisja („Słyszycie? Reaktor znowu buczy…”) i fiolka.
+- W grze: krok `awaria` (po `fragmenty`, przed `final`), `OSTATNI` w `common.js`. Wieża zalicza krok, gdy wykryje połączenie miejsce 8 ↔ okienko 64 (albo mistrz gry w panelu).
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.

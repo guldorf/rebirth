@@ -81,7 +81,9 @@ const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).
 const WIFI = { ssid: 'Chronos_Ekspres', haslo: '205920360' };
 // Zegary, które kłamią (wersja z korbką): A, B, C = trzej pierwsi gracze, spieszą się o 2x, 5x, 4x minut.
 // Korbkę (AR) kręci czwarty gracz, a przy 3 graczach gracz A. logo = godzina z logo Chronos Ekspres (minuty 0–719).
-const ZEGARY = { logo: 10 * 60 + 10, mnoz: [2, 5, 4], xy: [10, 15, 20] };
+// Finał: ósmy, zapomniany pierwiastek (z trzech „zmyłek” — dopiero teraz okazuje się potrzebny)
+const OSTATNI = { z: 64, nazwa: 'Gadolin', sym: 'Gd', miejsce: 8 };
+const ZEGARY = { logo: 3 * 60 + 35, mnoz: [2, 5, 4], xy: [10, 15, 20] };
 const zegaryRole = meta => { const a = activeRoles(meta); return { clocks: a.slice(0, 3), crank: a[3] || a[0] }; };
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
@@ -99,7 +101,8 @@ const STEPS = [
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3 + dyplom', who: 'astronom', awake: true },
   { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → dzień i noc dostrojone' },
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'skan pudełka Atlas (tylko Astronom) → Atlas nieba → planety jak na niebie → fragment 4', who: 'astronom' },
-  { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka matematyczna z pierwiastkami (Os 9, Re 3, Nb 6, Ir 4) → fragmenty Re Ir Nb Os w gniazdach I–IV, rdzeń się otwiera', who: 'logik' },
+  { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka matematyczna z pierwiastkami (Os 9, Re 3, Nb 6, Ir 4) → fragmenty Re Ir Nb Os w gniazdach I–IV, fragmenty świecą… i nagle awaria', who: 'logik' },
+  { key: 'awaria',      act: 3, name: 'Awaria reaktora',      how: 'wszystko mruga i gaśnie; transmisja: ostatni pierwiastek ma liczbę atomową 64 (Gadolin) → płytka na miejsce 8, przewód do okienka 64 → reaktor znów buczy, rdzeń się otwiera', who: 'konstruktor' },
   { key: 'final',       act: 3, name: 'Finał',                how: 'wiadomość z 2059 podpisana imionami graczy' },
 ];
 const PUZZLES = STEPS;
@@ -315,6 +318,31 @@ const Snd = (() => {
     },
     deny() { const c = ac(); tone(c, c.currentTime, 95, 0.25, 0.18, 'sawtooth'); vib(80); },
     chime() { const c = ac(), t = c.currentTime; tone(c, t, 1320, 0.15, 0.9); tone(c, t + 0.12, 1760, 0.12, 1.1); vib(30); },
+    // awaria: trzaski, potem ton maszyny opadający aż do ciszy (jak wyłączana turbina)
+    powerDown() {
+      const c = ac(), t = c.currentTime;
+      for (let i = 0; i < 5; i++) { const n = noise(c, 0.06), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500 + Math.random() * 2000; n.connect(f).connect(env(c, t + i * 0.23 + Math.random() * 0.08, 0.5, 0.06)); n.start(t + i * 0.23); }
+      [1, 2.01, 3.02].forEach((m, i) => {
+        const o = c.createOscillator(); o.type = i ? 'sine' : 'sawtooth';
+        o.frequency.setValueAtTime(220 * m, t + 0.9); o.frequency.exponentialRampToValueAtTime(18 * m, t + 4.2);
+        const g = c.createGain(); g.gain.setValueAtTime(0.0001, t + 0.85); g.gain.exponentialRampToValueAtTime(0.28 / (i + 1), t + 1.0); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.3);
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+        o.connect(lp).connect(g).connect(c.destination); o.start(t + 0.85); o.stop(t + 4.4);
+      });
+      vib([60, 80, 60, 80, 400]);
+    },
+    // reaktor wraca: narastające buczenie (50 Hz + harmoniczne) z lekkim pulsowaniem
+    reactorHum(sec = 6) {
+      const c = ac(), t = c.currentTime;
+      [[55, .32], [110, .18], [165, .1], [220, .06]].forEach(([f, a]) => {
+        const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.55, t); o.frequency.exponentialRampToValueAtTime(f, t + 2.2);
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
+        const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 2.2); g.gain.setValueAtTime(a, t + sec - 1.5); g.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+        const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 3.1; lg.gain.value = a * 0.25; lfo.connect(lg).connect(g.gain); lfo.start(t); lfo.stop(t + sec);
+        o.connect(lp).connect(g).connect(c.destination); o.start(t); o.stop(t + sec + 0.1);
+      });
+      vib([30, 50, 30, 50, 30]);
+    },
   };
 })();
 

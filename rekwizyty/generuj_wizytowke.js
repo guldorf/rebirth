@@ -9,7 +9,7 @@ const ADRES = process.argv[2] || 'https://guldorf.github.io/rebirth/'; // QR = a
 const TEL = '205 920 360';                                          // numer = hasło Wi-Fi sieci Chronos_Ekspres
 const ZLOTY = '#b38b2d', CZARNY = '#141414';
 // godzina na logo (tarcza w kole zębatym) = godzina, którą 4. gracz ustawia korbką w zagadce z zegarami (ZEGARY.logo w docs/common.js)
-const LOGO_H = 10, LOGO_M = 10;
+const LOGO_H = 3, LOGO_M = 35;
 const GODZ_A = ((LOGO_H % 12) + LOGO_M / 60) * Math.PI / 6, MIN_A = LOGO_M * Math.PI / 30;
 
 // koło zębate: n zębów, promień zewnętrzny R, u podstawy r

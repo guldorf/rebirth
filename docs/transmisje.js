@@ -173,7 +173,15 @@ const TRANSMISJE = {
     'Ale nie musi być za późno.',
     'Reaktor łukowy się budzi. Został już tylko rdzeń. Cztery fragmenty. Tak jak was.',
     'Ułóżcie je tak, jak każe logika, nie serce. Każdy fragment ma swoje miejsce i tylko jedno.' ] },
-  fragmenty: { video: null, audio: null, final: true, lines: [
+  fragmenty: { video: null, audio: 'audio/18_awaria.wav', title: 'TRANSMISJA AWARYJNA', lines: [
+    '…sygnał… nie, nie, nie! Reaktor gaśnie!',
+    'Motyla noga! Zapomniałem, zapomniałem…',
+    'Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64.',
+    'Szybko, szybko, nie mamy czasu! Bez niego reaktor nie utrzyma mostu i pętla zamknie się na zawsze.',
+    'Połóżcie ostatnią płytkę na ósmym miejscu i podłączcie ją przewodem do jej liczby.',
+    'Działajcie!' ] },
+  awaria: { video: null, audio: null, final: true, lines: [
+    'Słyszycie? Reaktor znowu buczy. Udało się!',
     'Struny czasu drgają równo. Rdzeń mnie wypuścił. Pierwszy raz od lat jutro będzie inne niż dziś.',
     'Dziękuję. Wyciągnęliście mnie z pętli.',
     'Nazywam się {NAUKOWIEC}. Tak — to ja, Zegarmistrz. Kiedyś usiądę przy tym samym stole co wy, tylko po drugiej stronie czasu.',
@@ -181,7 +189,7 @@ const TRANSMISJE = {
     'Spróbujcie jeszcze raz odczytać dyplom. Teraz zobaczycie, kto je stworzył.',
     'Fiolkę oddajcie zaufanemu przyjacielowi rodziny. On będzie wiedział, co z nią zrobić. Byle nie wpadła w ręce Ikceluga.',
     'Od dziś jesteście strażnikami antidotum.' ] },
-  epilog: { video: null, audio: 'audio/18_epilog.wav', epilog: true,
+  epilog: { video: null, audio: 'audio/19_epilog.wav', epilog: true,
     say: ['…sygnał słabnie… jeszcze jedno…', 'Tylko nie dawajcie jej… [szum]', 'W końcu Ikcelug to [szum] …czytany wspak.', 'To on stworzył wirusa. Chciał się zemścić na ludziach.'],
     title: 'JESZCZE JEDNA TRANSMISJA', lines: [
     '…sygnał słabnie… jeszcze jedno…',
@@ -354,7 +362,7 @@ const Trans = (() => {
     if (mode) return;                                    // coś już jest na ekranie
     if (k && who === ROLE) { invite(k); return; }
     // epilog-żart: 3 min po zamknięciu ostatniej transmisji, tylko u Gracza 1
-    const fin = lastSt.trans && lastSt.trans.fragmenty;
+    const fin = lastSt.trans && lastSt.trans.awaria;   // ostatnia transmisja (po naprawie reaktora)
     if (ROLE === epiRole() && fin && fin.done && !(lastSt.trans && lastSt.trans.epilog)) {
       const due = (fin.doneAt || fin.t || 0) + EPI_MS - Date.now();
       clearTimeout(epiTimer);
