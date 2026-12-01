@@ -87,24 +87,151 @@ function lockedMsg() {
   return '';
 }
 
-/* ---------- wskazówki: płótno nakładane na tarczę ---------- */
-const W = 1200, cv = document.createElement('canvas'); cv.width = cv.height = W;
+/* ---------- zegar w AR: odsłonięty mechanizm (koła, wychwyt, balans) + wskazówki Bregueta ---------- */
+// Rysujemy w układzie 1200 × 1200 (tak jak obraz tarczy), płótno ma 800 px (lżejsze dla telefonu).
+// Koła zębate kręcą się razem z korbką (przekładnia od osi minutowej), wychwyt i balans pracują cały czas.
+const W = 1200, CW = 800, K = CW / W, cv = document.createElement('canvas'); cv.width = cv.height = CW;
 const ctx = cv.getContext('2d');
-function hand(ang, len, w, col) {
-  ctx.save(); ctx.translate(W / 2, W / 2); ctx.rotate(ang);
-  ctx.beginPath(); ctx.moveTo(-w / 2, 40); ctx.lineTo(-w * 0.35, -len * 0.75); ctx.lineTo(0, -len); ctx.lineTo(w * 0.35, -len * 0.75); ctx.lineTo(w / 2, 40); ctx.closePath();
-  ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#d9b45a'; ctx.stroke(); ctx.restore();
+const RW = 318;                                       // promień okienka z mechanizmem
+const P = (r, deg) => [r * Math.sin(deg * Math.PI / 180), -r * Math.cos(deg * Math.PI / 180)];
+const off = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; };
+const BRASS = ['#f3d27a', '#c9993a', '#7d5a1c'], STEEL = ['#f2f2ee', '#a9aaa6', '#5d5f5c'], GOLDR = ['#ffe6a8', '#d9a940', '#8a6420'];
+
+function makeGear(R, n, spokes, tone, opts = {}) {
+  const pad = 10, c = off(2 * R + 2 * pad), g = c.getContext('2d'), m = R + pad, rr = R * 0.86;
+  g.translate(m, m);
+  const gr = g.createRadialGradient(-R * .35, -R * .45, R * .1, 0, 0, R * 1.05);
+  gr.addColorStop(0, tone[0]); gr.addColorStop(.55, tone[1]); gr.addColorStop(1, tone[2]);
+  g.beginPath();
+  for (let i = 0; i < n; i++) {                       // zęby: trapezy na obwodzie (wychwytowe: ostre)
+    const a = i * 2 * Math.PI / n, s = Math.PI / n;
+    const pts = opts.sharp ? [[rr, a - s * .9], [R, a - s * .1], [rr * .96, a + s * .6]] : [[rr, a - s * .5], [R, a - s * .28], [R, a + s * .28], [rr, a + s * .5]];
+    pts.forEach(([r, b], j) => (i === 0 && j === 0 ? g.moveTo : g.lineTo).call(g, r * Math.sin(b), -r * Math.cos(b)));
+  }
+  g.closePath(); g.fillStyle = gr; g.fill(); g.lineWidth = 1.6; g.strokeStyle = 'rgba(40,25,8,.8)'; g.stroke();
+  g.globalCompositeOperation = 'destination-out';     // ażur: wycięcia między szprychami
+  const ri = rr * 0.78, rh = R * 0.24;
+  for (let i = 0; i < spokes; i++) {
+    const a0 = i * 2 * Math.PI / spokes, a1 = a0 + 2 * Math.PI / spokes, w = Math.min(.42, 4 / spokes) * .5;
+    g.beginPath(); g.arc(0, 0, ri, a0 + w, a1 - w); g.arc(0, 0, rh * 1.25, a1 - w * 2.2, a0 + w * 2.2, true); g.closePath(); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  g.lineWidth = 2; g.strokeStyle = 'rgba(255,240,200,.35)'; g.beginPath(); g.arc(0, 0, ri, 0, 7); g.stroke();
+  const hb = g.createRadialGradient(-rh * .3, -rh * .3, 1, 0, 0, rh); hb.addColorStop(0, tone[0]); hb.addColorStop(1, tone[2]);
+  g.beginPath(); g.arc(0, 0, rh, 0, 7); g.fillStyle = hb; g.fill(); g.stroke();
+  return c;
 }
-let lastDrawn = null;
-function drawHands() {
-  const m = wrap(M); if (m === lastDrawn) return; lastDrawn = m;
-  ctx.clearRect(0, 0, W, W);
-  hand(m / 720 * 2 * Math.PI, 250, 42, 'rgba(30,20,10,.95)');
-  hand((m % 60) / 60 * 2 * Math.PI, 400, 26, 'rgba(30,20,10,.95)');
-  ctx.beginPath(); ctx.arc(W / 2, W / 2, 34, 0, 7); ctx.fillStyle = '#b8913f'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#2a1f12'; ctx.stroke();
+function jewel(x, y, r) {                            // rubin w kamieniu łożyskowym
+  const j = ctx.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r);
+  j.addColorStop(0, '#ff9aa0'); j.addColorStop(.45, '#c0182c'); j.addColorStop(1, '#5a0710');
+  ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.fillStyle = '#d8d6cf'; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = j; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r * .28, 0, 7); ctx.fillStyle = '#2a0408'; ctx.fill();
+}
+function screw(g, x, y, r, a) {
+  const s = g.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r); s.addColorStop(0, '#5b78c8'); s.addColorStop(1, '#162650');
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = s; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#0b1230'; g.stroke();
+  g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#0b1230'; g.fillRect(-r * .8, -r * .14, r * 1.6, r * .28); g.restore();
+}
+
+// ---- elementy stałe (rysowane raz) ----
+const C0 = W / 2;
+const plate = off(W); {                               // płyta mechanizmu z perlażem + złota obręcz ze śrubkami
+  const g = plate.getContext('2d');
+  g.save(); g.beginPath(); g.arc(C0, C0, RW, 0, 7); g.clip();
+  const bg = g.createRadialGradient(C0 - 80, C0 - 120, 30, C0, C0, RW); bg.addColorStop(0, '#4a3a28'); bg.addColorStop(1, '#16100a');
+  g.fillStyle = bg; g.fillRect(0, 0, W, W);
+  for (let y = C0 - RW; y < C0 + RW; y += 26) for (let x = C0 - RW + ((y / 26) % 2) * 13; x < C0 + RW; x += 26) {
+    const p = g.createRadialGradient(x - 4, y - 4, 1, x, y, 15); p.addColorStop(0, 'rgba(255,230,180,.10)'); p.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = p; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill();
+  }
+  g.restore();
+  const ring = g.createLinearGradient(C0 - RW, C0 - RW, C0 + RW, C0 + RW); ring.addColorStop(0, '#f7dd8f'); ring.addColorStop(.5, '#a87a2c'); ring.addColorStop(1, '#f0cd75');
+  g.lineWidth = 20; g.strokeStyle = ring; g.beginPath(); g.arc(C0, C0, RW + 6, 0, 7); g.stroke();
+  g.lineWidth = 2; g.strokeStyle = '#3a2810'; g.beginPath(); g.arc(C0, C0, RW - 4, 0, 7); g.stroke(); g.beginPath(); g.arc(C0, C0, RW + 16, 0, 7); g.stroke();
+  for (let i = 0; i < 8; i++) { const [x, y] = P(RW + 6, i * 45 + 22.5); screw(g, C0 + x, C0 + y, 7, i * .7); }
+}
+// przekładnia: G1 na osi minutowej, G2 i G3 za nią; wychwyt i balans osobno
+const T = [
+  { R: 112, n: 48, sp: 5, tone: GOLDR, pos: [0, 0] },
+  { R: 52, n: 22, sp: 4, tone: BRASS, pos: P(166, 220) },
+  { R: 80, n: 34, sp: 6, tone: GOLDR, pos: null },
+  { R: 50, n: 15, sp: 5, tone: STEEL, pos: P(204, 48), sharp: true },
+  { R: 70, n: 30, sp: 5, tone: BRASS, pos: P(182, 315) },          // G5: z G1, lewa góra
+  { R: 40, n: 16, sp: 4, tone: STEEL, pos: null },                   // G6: szybki zębnik przy G5
+  { R: 60, n: 26, sp: 6, tone: BRASS, pos: P(173, 180) },          // G7: z G1, dół
+];
+T[5].pos = [T[4].pos[0] + P(111, 250)[0], T[4].pos[1] + P(111, 250)[1]];
+T[2].pos = [T[1].pos[0] + P(134, 300)[0], T[1].pos[1] + P(134, 300)[1]];
+T.forEach(t => t.img = makeGear(t.R, t.n, t.sp, t.tone, { sharp: t.sharp }));
+const BAL = { pos: P(214, 112), R: 72 };
+const balance = off(2 * BAL.R + 20); {                // balans: obręcz z 4 ramionami i śrubkami
+  const g = balance.getContext('2d'), m = BAL.R + 10; g.translate(m, m);
+  const gr = g.createRadialGradient(-20, -25, 5, 0, 0, BAL.R); gr.addColorStop(0, '#ffe6a8'); gr.addColorStop(1, '#8a6420');
+  g.lineWidth = 11; g.strokeStyle = gr; g.beginPath(); g.arc(0, 0, BAL.R - 6, 0, 7); g.stroke();
+  g.lineWidth = 6; for (let i = 0; i < 4; i++) { const [x, y] = P(BAL.R - 8, i * 90 + 45); g.beginPath(); g.moveTo(0, 0); g.lineTo(x, y); g.stroke(); }
+  for (let i = 0; i < 12; i++) { const [x, y] = P(BAL.R - 1, i * 30); g.beginPath(); g.arc(x, y, 4.2, 0, 7); g.fillStyle = '#e8c56a'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#5a4012'; g.stroke(); }
+}
+const bridges = off(W); {                             // mostki ze stali z kamieniami (nad kołami G2, G3 i balansem)
+  const g = bridges.getContext('2d'); g.translate(C0, C0);
+  const bar = (a, b, w) => {
+    const gr = g.createLinearGradient(a[0], a[1] - w, b[0], b[1] + w); gr.addColorStop(0, '#e9e9e4'); gr.addColorStop(.5, '#8d8f8b'); gr.addColorStop(1, '#d7d8d3');
+    g.lineCap = 'round'; g.lineWidth = w + 4; g.strokeStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.moveTo(a[0] + 5, a[1] + 7); g.lineTo(b[0] + 5, b[1] + 7); g.stroke();
+    g.lineWidth = w; g.strokeStyle = gr; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    g.lineWidth = 1.5; g.strokeStyle = 'rgba(40,40,40,.6)'; g.stroke();
+  };
+  bar(T[1].pos, T[2].pos, 30); bar(T[2].pos, P(RW - 20, 255), 26);
+  bar(BAL.pos, P(RW - 18, 128), 34);
+  [[P(RW - 34, 256), .3], [P(RW - 32, 128), 1.1]].forEach(([p, a]) => screw(g, p[0], p[1], 9, a));
+}
+const glass = off(W); {                               // szkiełko: delikatny odblask
+  const g = glass.getContext('2d'); g.save(); g.beginPath(); g.arc(C0, C0, RW, 0, 7); g.clip();
+  const gr = g.createLinearGradient(C0 - RW, C0 - RW, C0 + RW * .2, C0 + RW * .2); gr.addColorStop(0, 'rgba(255,255,255,.16)'); gr.addColorStop(.45, 'rgba(255,255,255,.03)'); gr.addColorStop(.5, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, W, W); g.restore();
+}
+
+function breguet(ang, len, w, ring) {                 // wskazówka Bregueta z oksydowanej stali
+  ctx.save(); ctx.translate(C0, C0); ctx.rotate(ang);
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 14; ctx.shadowOffsetX = 7; ctx.shadowOffsetY = 9;
+  const gr = ctx.createLinearGradient(-w, 0, w, 0); gr.addColorStop(0, '#0d1638'); gr.addColorStop(.45, '#3d5fb5'); gr.addColorStop(1, '#0d1638');
+  ctx.fillStyle = gr;
+  const ry = -len + ring * 2.2;
+  ctx.beginPath(); ctx.moveTo(-w * .5, 46); ctx.lineTo(-w * .32, ry + ring); ctx.lineTo(w * .32, ry + ring); ctx.lineTo(w * .5, 46); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, ry, ring, 0, 7); ctx.arc(0, ry, ring * .55, 0, 7, true); ctx.fill('evenodd');
+  ctx.beginPath(); ctx.moveTo(-w * .28, ry - ring * .9); ctx.lineTo(0, -len); ctx.lineTo(w * .28, ry - ring * .9); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 30, w * .75, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function rotImg(img, [x, y], a) { ctx.save(); ctx.translate(C0 + x, C0 + y); ctx.rotate(a); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore(); }
+
+let tex = null, dirty = true;
+function drawHands() { dirty = true; }                // wywoływane przy ruchu korbki
+function frame(t) {
+  const m = wrap(M), aMin = (m % 60) / 60 * 2 * Math.PI, aHr = m / 720 * 2 * Math.PI;
+  ctx.setTransform(K, 0, 0, K, 0, 0); ctx.clearRect(0, 0, W, W);
+  ctx.drawImage(plate, 0, 0);
+  ctx.save(); ctx.beginPath(); ctx.arc(C0, C0, RW - 6, 0, 7); ctx.clip();
+  const a1 = M / 60 * 2 * Math.PI, a2 = -a1 * 48 / 22 + .12, a3 = -a2 * 22 / 34 + .05;
+  const esc = (Math.floor(t * 5) + Math.min(1, (t * 5 % 1) * 6)) * 2 * Math.PI / 15;   // wychwyt: skok co 0,2 s
+  const a5 = -a1 * 48 / 30 + .2, a6 = -a5 * 30 / 16, a7 = -a1 * 48 / 26 + .07;
+  rotImg(T[4].img, T[4].pos, a5); rotImg(T[5].img, T[5].pos, a6); rotImg(T[6].img, T[6].pos, a7);
+  rotImg(T[0].img, T[0].pos, a1); rotImg(T[1].img, T[1].pos, a2); rotImg(T[2].img, T[2].pos, a3); rotImg(T[3].img, T[3].pos, esc);
+  const osc = 1.7 * Math.sin(2 * Math.PI * 2.5 * t);    // balans: 2,5 wahnięcia na sekundę
+  const [bx, by] = BAL.pos;
+  ctx.save(); ctx.translate(C0 + bx, C0 + by);         // włos (spiralka) — oddycha razem z balansem
+  ctx.beginPath(); for (let k = 0; k <= 160; k++) { const u = k / 160, r = 8 + u * 46, a = u * 7 * 2 * Math.PI * (1 + osc * .012); const x = r * Math.cos(a), y = r * Math.sin(a); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(210,215,225,.85)'; ctx.stroke(); ctx.restore();
+  rotImg(balance, BAL.pos, osc);
+  ctx.drawImage(bridges, 0, 0);
+  T.slice(1).forEach(g => jewel(C0 + g.pos[0], C0 + g.pos[1], g.R > 45 ? 9 : 7)); jewel(C0 + bx, C0 + by, 11);
+  ctx.restore();
+  ctx.drawImage(glass, 0, 0);
+  breguet(aHr, 250, 26, 20); breguet(aMin, 410, 18, 15);
+  const cap = ctx.createRadialGradient(C0 - 8, C0 - 8, 2, C0, C0, 30); cap.addColorStop(0, '#ffe6a8'); cap.addColorStop(1, '#7d5a1c');
+  ctx.beginPath(); ctx.arc(C0, C0, 28, 0, 7); ctx.fillStyle = cap; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#3a2810'; ctx.stroke();
+  screw(ctx, C0, C0, 11, aMin);
   if (tex) tex.needsUpdate = true;
 }
-let tex = null;
 
 /* ---------- korbka: jeden pełny obrót = 1 godzina; terkot zapadki co 2,5 min ---------- */
 let ac = null;
@@ -185,7 +312,8 @@ $('go').onclick = async () => {
     started = true; drawHands();
     $('start').classList.add('hidden'); $('crank').classList.remove('hidden'); if (POKAZ) $('sim').classList.remove('hidden');
     hint(seekMsg()); afterMove(true);
-    renderer.setAnimationLoop(() => renderer.render(scene, camera));
+    const clk = new THREE.Clock(); let lastF = 0;
+    renderer.setAnimationLoop(() => { const t = clk.getElapsedTime(); if (t - lastF > 1 / 30) { lastF = t; frame(t); } renderer.render(scene, camera); });
   } catch (e) {
     $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e);
   }
@@ -194,7 +322,8 @@ $('demo').onclick = e => {   // bez aparatu: tarcza z obrazka + wskazówki + kor
   e.preventDefault(); started = true;
   $('start').classList.add('hidden'); $('demoBox').classList.remove('hidden'); $('crank').classList.remove('hidden'); $('sim').classList.remove('hidden');
   cv.style.cssText = 'width:100%;height:100%'; $('demoCv').appendChild(cv);
-  tracking = true; drawHands(); afterMove(true); hint('Kręć korbką. Ustaw godzinę z logo (' + clockFmt(LOGO()) + ').');
+  tracking = true; afterMove(true);
+  const loop = now => { frame(now / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); hint('Kręć korbką. Ustaw godzinę z logo (' + clockFmt(LOGO()) + ').');
 };
 </script>
 </body>
