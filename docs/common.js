@@ -106,7 +106,7 @@ const STEPS = [
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'skan pudełka Atlas (tylko Astronom) → Atlas nieba → planety jak na niebie → fragment 4', who: 'astronom' },
   { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka matematyczna z pierwiastkami (Os 9, Re 3, Nb 6, Ir 4) → fragmenty Re Ir Nb Os w gniazdach I–IV, fragmenty świecą… i nagle awaria', who: 'logik' },
   { key: 'awaria',      act: 3, name: 'Awaria reaktora',      how: 'wszystko mruga i gaśnie; transmisja: ostatni pierwiastek ma liczbę atomową 64 (Gadolin) → płytka na ósme (kolejne wolne) miejsce, przewód do okienka 64 → reaktor znów buczy, otwiera się szuflada z 4 kartami talentów', who: 'konstruktor' },
-  { key: 'reaktor',     act: 3, name: 'Brama czasu',          how: 'tkanina z paczki rozłożona na podłodze; 4 karty talentów (klepsydra Logik, oko Odtwórca, atom Fizyk, planeta Astronom) na pola z tymi samymi znakami; wszyscy naraz patrzą przez telefony (tkanina.html) → z tkaniny wyrasta reaktor i most, Zegarmistrz przechodzi, rdzeń z fiolką się otwiera' },
+  { key: 'reaktor',     act: 3, name: 'Brama czasu',          how: 'tkanina z paczki rozłożona na podłodze; 4 karty talentów (klepsydra Logik, oko Odtwórca, atom Fizyk, planeta Astronom) na pola z tymi samymi znakami; wszyscy naraz patrzą przez telefony (tkanina.html) → z tkaniny składa się maszyna, w rdzeniu cień Zegarmistrza macha na pożegnanie (ok. 30 s) → rdzeń z fiolką się otwiera' },
   { key: 'final',       act: 3, name: 'Finał',                how: 'wiadomość z 2059 podpisana imionami graczy' },
 ];
 const PUZZLES = STEPS;
