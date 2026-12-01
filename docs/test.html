@@ -40,6 +40,7 @@
     </div>
     <div class="card"><h2>GRA</h2>
       <p style="font-size:13px;margin:0 0 8px">Bieżący krok: <b id="cur">—</b></p>
+      <div class="row" style="gap:6px;margin-bottom:8px"><select id="c-jump-k" style="flex:1"></select><button class="small" id="c-jump">Skocz do zagadki</button></div>
       <button class="small" id="c-step">Zalicz bieżący krok</button>
       <button class="small" id="c-back">Cofnij ostatni krok</button><br>
       <button class="small" id="c-reload">Odśwież telefony</button>
@@ -87,6 +88,26 @@ $('c-out').onclick = () => {
   Store.remove('players'); Store.remove('meta/allJoined'); reloadPhones();
 };
 $('c-reload').onclick = reloadPhones;
+// skok do wybranej zagadki: wszyscy zalogowani, wcześniejsze kroki zaliczone, ich transmisje obejrzane, sejf rozwiązany
+$('c-jump-k').innerHTML = STEPS.map((s, i) => '<option value="' + s.key + '">' + (i + 1) + '. ' + s.name + '</option>').join('');
+async function jumpTo(key) {
+  const idx = stepIndex(key); if (idx < 0) return say('Nie ma takiej zagadki.');
+  for (let n = 1; n <= playerCount(S.meta); n++) { const f = frame(n); if (f && !f.role) f.join(ORDER[n - 1]); }
+  const now = Date.now(), pz = {}, tr = {};
+  STEPS.forEach((s, i) => { if (i < idx && s.key !== 'logowanie') pz[s.key] = { status: 'solved', t: now - (idx - i) * 1000 }; });
+  Object.keys(TRANSMISJE).forEach(k => { const i = stepIndex(TRANSMISJE[k].after || k); if (i >= 0 && i < idx) tr[k] = { by: ORDER[0], t: now - 60000, done: true, doneAt: now - 60000 }; });
+  const upd = { puzzles: pz, trans: tr, 'meta/allJoined': S.meta && S.meta.allJoined || now, 'meta/startedAt': S.meta && S.meta.startedAt || now };
+  if (idx > stepIndex('sejf') && S.safe && S.safe.off) { const t = targets(S.safe.off), d = {}; t.forEach((v, i) => { d[i] = v; }); upd['safe/dials'] = d; }
+  if (idx <= stepIndex('zegary')) upd.zegary = null;          // zegary losują się od nowa, gdy do nich dojdziecie
+  await Store.update('', upd);
+  logEvent('Test', 'Skok do zagadki „' + STEPS[idx].name + '”');
+  say('Gotowe: bieżąca zagadka to „' + STEPS[idx].name + '”.');
+}
+$('c-jump').onclick = () => jumpTo($('c-jump-k').value);
+{ // test.html?skok=<klucz> (z piaskownicy w panelu): skok po wczytaniu telefonów
+  const sk = new URLSearchParams(location.search).get('skok');
+  if (sk) { $('c-jump-k').value = sk; let tries = 0; const go = () => { if (S.meta !== undefined && frame(1) && ++tries > 3) { jumpTo(sk); history.replaceState(null, '', 'test.html?g=' + GAME_ID); } else setTimeout(go, 800); }; setTimeout(go, 1500); }
+}
 // kroki: zaliczanie jak z panelu mistrza gry (sejf lepiej rozwiązać ściągawką, wtedy działa jak u graczy)
 $('c-step').onclick = () => { const c = currentStep(S); if (!c) return say('Cała gra przeszła.'); if (stepIndex(c.key) <= stepIndex('logowanie')) return say('Kroki do logowania zalicza zalogowanie wszystkich.'); Store.set('puzzles/' + c.key, { status: 'solved', t: Date.now() }); logEvent('Test', 'Krok „' + c.name + '” zaliczony oszustwem'); };
 $('c-back').onclick = () => { const done = STEPS.filter((p, i) => i > stepIndex('logowanie') && stepSolved(S, i)); const l = done[done.length - 1]; if (!l) return say('Nie ma czego cofać.'); Store.remove('puzzles/' + l.key); if (l.key === 'sejf') Store.set('safe/dials', null); };

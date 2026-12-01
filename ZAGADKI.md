@@ -262,7 +262,7 @@ Zagadka daje **zmienną x** (przesunięcie w minutach, np. **15**), a z niej pra
 - **Rozwiązanie**: każdy z trzech graczy wpisuje na swoim telefonie **prawdziwą godzinę** (jego zegar − 2x / 5x / 4x). Krok zalicza się, gdy **wszyscy trzej** wpiszą dobrze → szufladka z 3 płytkami.
 - Przykład: x = 15, prawdziwa 7:20 → zegary pokazują 7:50 (2x), 8:35 (5x), 8:20 (4x).
 - **Zbudowane w grze (2026-12-01)**: telefony A–C (tarcza + pole na godzinę, krok zaliczony po 3 dobrych odpowiedziach), korbka w AR `docs/zegar.html` (wirtualna korbka: 1 obrót = 1 godzina, terkot zapadki, zapis `zegary/korbka`), na razie z **testową tarczą** `docs/ar/zegar-test.png`/`.pdf`. Test: panel → **PIASKOWNICA** → „Zegar z korbką (AR)”.
-- Przyjęte na teraz (do zmiany): godzina z logo **10:10** (`ZEGARY.logo` w `common.js`; wskazówki na wizytówce pokazują ok. 10:07 — poprawić wizytówkę), **x losowane** z 10 / 15 / 20 min, prawdziwa godzina losowana co 5 min, **przy 3 graczach korbką kręci gracz A** (ma też swój zegar).
+- Przyjęte na teraz (do zmiany): godzina z logo **10:10** (`ZEGARY.logo` w `common.js`; wizytówka poprawiona 2026-12-01 — wskazówki dokładnie na 10:10), **x losowane** z 10 / 15 / 20 min, prawdziwa godzina losowana co 5 min, **przy 3 graczach korbką kręci gracz A** (ma też swój zegar).
 - Do zrobienia: docelowa tarcza do druku (+ znacznik `ar/zegar.mind`), drugi zegar na planszy sterowany przez wieżę (czyta `zegary/korbka`, pokazuje korbka + x).
 - Technicznie: tarcza na planszy → znacznik `.mind` (z gotowej grafiki), obroty korbki → baza (`zegary/korbka`), wieża przesuwa drugi zegar (silnik krokowy albo wyświetlacz); telefony graczy A–C pokazują tarcze i pole na godzinę.
 
@@ -287,6 +287,6 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - Uwagi techniczne (moje): cegiełka na równo albo 1–2 mm poniżej powierzchni, ciasno w gnieździe, bez miejsca na paznokieć; najlepiej ukryta we wzorze cegieł na boku wieży. Kulka Ø 10–12 mm N42 trzyma stal z siłą rzędu 1–2 kg, więc pręt musi chodzić w otworach lekko (luz ok. +0,3 mm), bez sprężyny. Cegiełka: stalowa kostka albo wydruk z wklejoną stalową blaszką na czole. Reset: wsunąć pręt z powrotem przy położonej wieży.
 - **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2), pierścień planet na skośnej ściance.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
-- **Zegary z korbką**: godzina na logo (dokładna), x, losowanie, drugi zegar na planszy, AR przy 3 graczach; zbudować w grze (telefony A–C, korbka w AR, sterowanie zegarem z wieży).
+- **Zegary z korbką**: x, losowanie, drugi zegar na planszy, AR przy 3 graczach; zbudować w grze (telefony A–C, korbka w AR, sterowanie zegarem z wieży).
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - Drobne: pasek LED przy 3 graczach; kalendarz z datą.

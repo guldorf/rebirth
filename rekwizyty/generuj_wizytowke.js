@@ -8,6 +8,9 @@ const QRCode = require(process.env.QRCODE_PATH || 'qrcode');
 const ADRES = process.argv[2] || 'https://guldorf.github.io/rebirth/'; // QR = adres gry („śledź przesyłkę”)
 const TEL = '205 920 360';                                          // numer = hasło Wi-Fi sieci Chronos_Ekspres
 const ZLOTY = '#b38b2d', CZARNY = '#141414';
+// godzina na logo (tarcza w kole zębatym) = godzina, którą 4. gracz ustawia korbką w zagadce z zegarami (ZEGARY.logo w docs/common.js)
+const LOGO_H = 10, LOGO_M = 10;
+const GODZ_A = ((LOGO_H % 12) + LOGO_M / 60) * Math.PI / 6, MIN_A = LOGO_M * Math.PI / 30;
 
 // koło zębate: n zębów, promień zewnętrzny R, u podstawy r
 function kolo(cx, cy, n, R, r) {
@@ -33,8 +36,8 @@ function logo(size) {
   <circle cx="${c}" cy="${c}" r="36" fill="#fff"/>
   <circle cx="${c}" cy="${c}" r="33.5" fill="none" stroke="${CZARNY}" stroke-width="1.6"/>
   ${ticks}
-  <line x1="${c}" y1="${c}" x2="${c - 11}" y2="${c - 9}" stroke="${CZARNY}" stroke-width="3.2" stroke-linecap="round"/>
-  <line x1="${c}" y1="${c}" x2="${c + 15}" y2="${c - 17}" stroke="${CZARNY}" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="${c}" y1="${c}" x2="${(c + 14.2 * Math.sin(GODZ_A)).toFixed(2)}" y2="${(c - 14.2 * Math.cos(GODZ_A)).toFixed(2)}" stroke="${CZARNY}" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="${c}" y1="${c}" x2="${(c + 22.7 * Math.sin(MIN_A)).toFixed(2)}" y2="${(c - 22.7 * Math.cos(MIN_A)).toFixed(2)}" stroke="${CZARNY}" stroke-width="2.2" stroke-linecap="round"/>
   <circle cx="${c}" cy="${c}" r="3" fill="${ZLOTY}" stroke="${CZARNY}" stroke-width="1"/>
 </svg>`;
 }

@@ -262,6 +262,8 @@ const Trans = (() => {
       play(k);
     };
   }
+  // w testach (panel testowy, piaskownica) transmisję można przerwać od razu
+  const canSkip = () => /[?&]slot=/.test(location.search) || GAME_ID === 'piaskownica' || GAME_ID === 'test';
   // 2) odtwarzanie (tekst z zakłóceniami albo filmik)
   // wycinek z gazety: pożółkły papier, od razu cały tekst (bez lektora)
   function clipping(k) {
@@ -285,7 +287,9 @@ const Trans = (() => {
       + (t.video ? '<video id="tr-v" playsinline controls></video>' : '')
       + (t.img ? '<img id="tr-img" src="' + t.img + '" alt="" style="width:100%;max-height:36vh;object-fit:contain;border-radius:8px;margin-bottom:14px;opacity:0;transition:opacity 2s">' : '')
       + '<div class="tx" id="tr-t"></div>'
-      + '<div class="bt" id="tr-end" style="display:none"><button id="tr-again">Odtwórz jeszcze raz</button><button id="tr-close">Zamknij</button></div>');
+      + '<div class="bt" id="tr-end" style="display:none"><button id="tr-again">Odtwórz jeszcze raz</button><button id="tr-close">Zamknij</button></div>'
+      + (canSkip() ? '<button id="tr-skip" style="position:fixed;top:12px;right:12px;font-size:13px;padding:6px 12px">Pomiń ⏭</button>' : ''));
+    if (canSkip()) el.querySelector('#tr-skip').onclick = close;
     el.querySelector('#tr-again').onclick = () => { stopSnd(); play(k); };
     const im = el.querySelector('#tr-img'); if (im) setTimeout(() => { im.style.opacity = '.92'; }, 400);   // obraz wyłania się z szumu
     el.querySelector('#tr-close').onclick = close;
