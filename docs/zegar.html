@@ -68,6 +68,7 @@ import { MindARThree } from 'mindar-image-three';
 // Korba jest FIZYCZNA (bok wieży): wieża liczy obroty i zapisuje zegary/korbka, a ta strona tylko przesuwa za nią wskazówki w AR.
 // Korbka na ekranie = symulacja korby z wieży: ?pokaz=1 (piaskownica w panelu: bez blokad, bez zapisu do bazy, drugi zegar x = 15),
 // gry „piaskownica” / „test” i ?sym=1 (wtedy korbka na ekranie zapisuje zegary/korbka zamiast wieży).
+// Korba w wieży: krzywka 12 garbów + mikrostyk (1 klik = 5 min), zapadka — tylko do przodu; stuk z głośnika wieży.
 // Znacznik AR: ar/zegar.mind, a jeśli go nie ma — telefon sam uczy się obrazu ar/zegar-test.png (kilka–kilkanaście sekund, wynik zapamiętuje).
 const $ = id => document.getElementById(id);
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
@@ -239,8 +240,8 @@ function frame(t) {
 
 /* ---------- korbka: jeden pełny obrót = 1 godzina; terkot zapadki co 2,5 min ---------- */
 let ac = null;
-function ratchet() {
-  try {
+function ratchet(cicho) {   // cicho: w grze stuk daje głośnik wieży, telefon tylko wibruje
+  if (!cicho) try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const t = ac.currentTime, n = ac.createBufferSource(), b = ac.createBuffer(1, 600, ac.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 90);
@@ -282,7 +283,7 @@ setInterval(() => {   // wskazówki płynnie doganiają korbę z wieży (krótsz
   const d = ((TG - M) % 720 + 1080) % 720 - 360;
   if (Math.abs(d) < 0.05) return;
   M += Math.abs(d) < 0.6 ? d : d * 0.3;
-  const tk = Math.floor(M / 2.5); if (tk !== lastTick) { lastTick = tk; ratchet(); }
+  const tk = Math.floor(M / 5); if (tk !== lastTick) { lastTick = tk; ratchet(true); }
   drawHands(); afterMove();
 }, 33);
 let tracking = false;
