@@ -41,7 +41,8 @@ Jak zagadki niosą fabułę:
 - Blat = pas 4 ścianek na zawiasach (w nim czujniki, m.in. Halla), z lewej **jeden schowek** (trójkąt z 2 ścianek).
 - Oba sześciokąty na zawiasach przy blacie. Wieża **pięciokątna**, podnoszona ręcznie (bez serwa i silnika); po podniesieniu się rozświetla (czujnik Halla „wieża podniesiona”).
 - Na wieży **10 tabliczek** = cyfry 0–9 (4 wąskie boki po 2: 1–8, szeroki bok: 9 i 0). Kod z sejfu ma 6 różnych cyfr.
-- **Zdejmowana góra wieży (decyzja 2026-11-30, zamiast pasa 5 paneli)**: górna obudowa wieży to pięciokątna bryła wysoka ok. **10 cm**, przykręcona **2 śrubami**. Po ich odkręceniu bryłę się zdejmuje i odsłania **kryptex** (okrągła, cylindryczna część z pierścieniami), a obok niego luzem leży **pudełko Atlas**. Gracze odkładają Atlas i biorą się za kryptex. W zdejmowanej bryle nie ma elektroniki: pasek LED, tabliczki, zegar i korba są na dolnej, stałej części. Śruby z nietypowym łbem, więc zwykły śrubokręt nie pasuje — potrzebny **śrubokręt na końcu pręta-zawleczki** (wyciągniętego cegiełką przy podnoszeniu wieży). **Kształt (decyzja autora): płomień** — końcówka jak **skręcony torx** (gwiazda) **zwężający się ku górze**, a łby śrub mają pasujące, skręcone gniazdo.
+- **Pasek LED na całą wysokość wieży (decyzja 2026-12-01)**: z góry wieży odkręca się tylko **1–2 panele** (nad kryptexem), a **bok z paskiem LED zostaje w całości** — pasek biegnie od dołu do samego szczytu wieży.
+- **Zdejmowana góra wieży (decyzja 2026-11-30, zamiast pasa 5 paneli; od 2026-12-01 odkręcane są tylko 1–2 panele, bok z LED zostaje)**: górna obudowa wieży to pięciokątna bryła wysoka ok. **10 cm**, przykręcona **2 śrubami**. Po ich odkręceniu bryłę się zdejmuje i odsłania **kryptex** (okrągła, cylindryczna część z pierścieniami), a obok niego luzem leży **pudełko Atlas**. Gracze odkładają Atlas i biorą się za kryptex. W zdejmowanej bryle nie ma elektroniki: pasek LED, tabliczki, zegar i korba są na dolnej, stałej części. Śruby z nietypowym łbem, więc zwykły śrubokręt nie pasuje — potrzebny **śrubokręt na końcu pręta-zawleczki** (wyciągniętego cegiełką przy podnoszeniu wieży). **Kształt (decyzja autora): płomień** — końcówka jak **skręcony torx** (gwiazda) **zwężający się ku górze**, a łby śrub mają pasujące, skręcone gniazdo.
 
 ## Kolejność początku (wersja 3, decyzje 2026-11-30 wieczór)
 > Tabela „Kolejność gry” niżej jest już w wersji 3 (16 kroków).
@@ -141,7 +142,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia. **Decyzja 2026-11-30: fizycznie, pionkami** (szczegóły niżej, „Most w czasie — wersja fizyczna”).
 - **Przekładnia** (Fizyk) — schemat przekładni wieży na telefonie Fizyka: z liczby zębów wylicza, ile obrotów korbą nakręci maszynę. Dokładny schemat do ustalenia.
 - **Totemy** (zamiast klepsydr): totem **Płomień** (czerwony) i **Sowa** (biała), pola na blacie **Słońce** i **Księżyc** (magnesy + czujniki Halla).
-  - Pasek LED na jednym boku wieży (proponowany: szeroki bok między tabliczkami 9 i 0), **sięga tylko do zdejmowanej góry** (2026-11-30), cykl ok. 30 s:
+  - Pasek LED na jednym boku wieży (proponowany: szeroki bok między tabliczkami 9 i 0), **na całą wysokość wieży** (2026-12-01; bok z paskiem nie jest odkręcany), cykl ok. 30 s:
     czerwony (świt) → pomarańczowy (ranek) → **żółty, najjaśniej = Płomień na Słońce** → ciemność → **zimny biały = Sowa na Księżyc** → ciemność.
   - Błąd = wieża mrugnie na czerwono, cykl od nowa.
   - Wiersz (zatwierdzony):

@@ -27,6 +27,12 @@
   .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 130px; }
   .stat .v { font-family: Georgia, serif; font-size: 24px; color: var(--glow); }
   .stat .l { font-size: 12px; color: var(--muted); }
+  .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 8px; margin: 0 0 14px; max-width: 720px; position: relative; }
+  .chart h3 { font-family: Georgia, serif; font-weight: 400; letter-spacing: .12em; color: var(--brass); font-size: 13px; margin: 0 0 6px; }
+  .chart svg { width: 100%; display: block; }
+  .chart .bar { cursor: default; }
+  .chart .bar:hover rect.m { fill: #ffd98a; }
+  .chart .tip { position: absolute; pointer-events: none; background: #0e0b08; border: 1px solid var(--brass-d); border-radius: 8px; padding: 5px 9px; font-size: 12px; color: var(--text); display: none; white-space: nowrap; }
   .pill.med { color: #9fe8d8; border-color: #2f5f58; }
   table.media { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   table.media td { border-top: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
@@ -43,6 +49,7 @@
     <a class="btn" href="panel.html">← panel</a>
   </div>
   <div class="stats" id="stats"></div>
+  <div class="chart" id="chart"><h3>POSTĘP PRAC</h3><svg id="chartSvg"></svg><div class="tip" id="chartTip"></div></div>
   <p class="muted" id="src" style="font-size:12px;margin:0 0 6px"></p>
   <div class="grid" id="grid"></div>
   <div class="card" style="margin-top:18px"><h2>DŹWIĘKI I WYCINKI PO KOLEI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Co i kiedy pojawia się na telefonach. 🔊 transmisja z 2059 (lektor) · 📻 nagranie z archiwum radia (spikerka) · 📰 wycinek z gazety (bez dźwięku) · 📞 kurierka (wysyła mistrz gry). Każde trafia na jeden telefon, po kolei.</p><table class="media" id="media"></table></div>
@@ -176,7 +183,38 @@ function render(doc) {
     + '<div class="stat"><div class="v">' + nOpen + '</div><div class="l">spraw do dogrania</div></div>'
     + '<div class="stat" title="Folder projektu utworzony w niedzielę 29.11.2026 o 8:04"><div class="v" id="since"></div><div class="l">pracy nad projektem (od niedzieli 29.11, 8:04)</div></div>';
   tickSince();
+  drawChart([
+    ['Kroki gry', nSteps, 'wszystkie kroki w kolejności gry'],
+    ['Kroki bez otwartych spraw', nSteps + 1 - withTodo, 'karty planu (start + kroki) bez etykiety „do dogrania”'],
+    ['Kroki z otwartymi sprawami', withTodo, 'karty z etykietą „do dogrania”'],
+    ['Sprawy do dogrania', nOpen, 'punkty z sekcji „Otwarte” w ZAGADKI.md'],
+  ]);
   $('open').innerHTML = open.length ? open.map(o => '<li>' + md(o) + '</li>').join('') : '<li class="muted">Brak danych z ZAGADKI.md.</li>';
+}
+// wykres słupkowy (poziomy, jedna seria): długość = liczba, wartość opisana przy końcu słupka, podpowiedź po najechaniu
+function drawChart(rows) {
+  const L = 210, R = 40, BH = 22, GAP = 12, top = 6, Wd = 680;
+  const max = Math.max(...rows.map(r => r[1]), 1), step = max > 20 ? 10 : 5, axMax = Math.ceil(max / step) * step;
+  const x = v => L + (Wd - L - R) * v / axMax, H = top + rows.length * (BH + GAP) + 22;
+  let h = '';
+  for (let v = 0; v <= axMax; v += step) h += '<line x1="' + x(v) + '" x2="' + x(v) + '" y1="' + top + '" y2="' + (H - 20) + '" stroke="#3a2e1f" stroke-width="1"/>'
+    + '<text x="' + x(v) + '" y="' + (H - 6) + '" fill="#9c8e74" font-size="11" text-anchor="middle">' + v + '</text>';
+  rows.forEach(([name, v, desc], i) => {
+    const y = top + i * (BH + GAP), w = Math.max(0, x(v) - L), r = Math.min(4, w / 2);
+    // słupek: zaokrąglony tylko na końcu z wartością, płaski przy osi
+    const path = w > 0 ? 'M' + L + ' ' + y + 'H' + (L + w - r) + 'Q' + (L + w) + ' ' + y + ' ' + (L + w) + ' ' + (y + r) + 'V' + (y + BH - r) + 'Q' + (L + w) + ' ' + (y + BH) + ' ' + (L + w - r) + ' ' + (y + BH) + 'H' + L + 'Z' : '';
+    h += '<g class="bar" data-i="' + i + '"><rect x="0" y="' + (y - GAP / 2) + '" width="' + Wd + '" height="' + (BH + GAP) + '" fill="transparent"/>'
+      + '<text x="' + (L - 10) + '" y="' + (y + BH / 2 + 4) + '" fill="#ecdfc4" font-size="13" text-anchor="end">' + name + '</text>'
+      + (path ? '<path class="m" d="' + path + '" fill="#c9a24a"/>' : '')
+      + '<text x="' + (L + w + 6) + '" y="' + (y + BH / 2 + 4) + '" fill="#ecdfc4" font-size="13" font-weight="600">' + v + '</text></g>';
+  });
+  h += '<line x1="' + L + '" x2="' + L + '" y1="' + top + '" y2="' + (H - 20) + '" stroke="#8a6a2c" stroke-width="1.5"/>';
+  const svg = $('chartSvg'); svg.setAttribute('viewBox', '0 0 ' + Wd + ' ' + H); svg.innerHTML = h;
+  svg.querySelectorAll('.bar').forEach(g => {
+    const [name, v, desc] = rows[+g.dataset.i], tip = $('chartTip');
+    g.onmousemove = e => { const b = $('chart').getBoundingClientRect(); tip.innerHTML = '<b>' + name + ': ' + v + '</b><br><span style="color:#9c8e74">' + desc + '</span>'; tip.style.display = 'block'; tip.style.left = (e.clientX - b.left + 14) + 'px'; tip.style.top = (e.clientY - b.top + 10) + 'px'; };
+    g.onmouseleave = () => { tip.style.display = 'none'; };
+  });
 }
 // licznik od założenia projektu (folder Rebirth: niedziela 29.11.2026, 8:04:56 czasu polskiego)
 const START = new Date('2026-11-29T08:04:56+01:00');

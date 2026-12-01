@@ -19,9 +19,10 @@
   .qr { position: absolute; right: 5mm; top: 19mm; width: 23mm; height: 23mm; }
   .qrpod { position: absolute; right: 5mm; top: 43.2mm; width: 23mm; text-align: center; font-size: 5.2pt; letter-spacing: .3pt; color: #555; }
   /* tył */
-  .tyl { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .tyl b { font-size: 12pt; letter-spacing: 3pt; margin-top: 2.5mm; }
-  .tyl span { font-size: 6pt; letter-spacing: 3.4pt; color: #b38b2d; font-weight: 600; margin-top: 1mm; }
+  /* tył: układ pionowy (55 × 85 mm obrócone na kartce) — duży zegar, pod nim nazwa */
+  .tyl .pion { position: absolute; width: 55mm; height: 85mm; left: 15mm; top: -15mm; transform: rotate(-90deg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 6mm; }
+  .tyl .pion b { font-size: 15pt; letter-spacing: 3pt; margin-top: 4mm; line-height: 1; }
+  .tyl .pion span { font-size: 7pt; letter-spacing: 4.2pt; color: #b38b2d; font-weight: 600; margin-top: 1.6mm; padding-left: 4.2pt; }
 </style></head><body>
 <div class="karta">
   <div class="logo"><svg viewBox="0 0 100 100" width="17mm" height="17mm" xmlns="http://www.w3.org/2000/svg">
@@ -42,7 +43,8 @@
   <div class="pasek"></div>
 </div>
 <div class="karta tyl">
-  <svg viewBox="0 0 100 100" width="22mm" height="22mm" xmlns="http://www.w3.org/2000/svg">
+  <div class="pion">
+  <svg viewBox="0 0 100 100" width="40mm" height="40mm" xmlns="http://www.w3.org/2000/svg">
   <path d="M42.00 9.79L45.66 9.23L46.73 1.11L53.27 1.11L54.34 9.23L58.00 9.79L61.59 10.67L65.69 3.58L71.73 6.08L69.61 13.99L72.78 15.91L75.76 18.10L82.26 13.12L86.88 17.74L81.90 24.24L84.09 27.22L86.01 30.39L93.92 28.27L96.42 34.31L89.33 38.41L90.21 42.00L90.77 45.66L98.89 46.73L98.89 53.27L90.77 54.34L90.21 58.00L89.33 61.59L96.42 65.69L93.92 71.73L86.01 69.61L84.09 72.78L81.90 75.76L86.88 82.26L82.26 86.88L75.76 81.90L72.78 84.09L69.61 86.01L71.73 93.92L65.69 96.42L61.59 89.33L58.00 90.21L54.34 90.77L53.27 98.89L46.73 98.89L45.66 90.77L42.00 90.21L38.41 89.33L34.31 96.42L28.27 93.92L30.39 86.01L27.22 84.09L24.24 81.90L17.74 86.88L13.12 82.26L18.10 75.76L15.91 72.78L13.99 69.61L6.08 71.73L3.58 65.69L10.67 61.59L9.79 58.00L9.23 54.34L1.11 53.27L1.11 46.73L9.23 45.66L9.79 42.00L10.67 38.41L3.58 34.31L6.08 28.27L13.99 30.39L15.91 27.22L18.10 24.24L13.12 17.74L17.74 13.12L24.24 18.10L27.22 15.91L30.39 13.99L28.27 6.08L34.31 3.58L38.41 10.67Z" fill="#b38b2d"/>
   <circle cx="50" cy="50" r="36" fill="#fff"/>
   <circle cx="50" cy="50" r="33.5" fill="none" stroke="#141414" stroke-width="1.6"/>
@@ -53,5 +55,6 @@
 </svg>
   <b>CHRONOS</b><span>EKSPRES</span>
   <div class="pasek"></div>
+  </div>
 </div>
 </body></html>

@@ -65,9 +65,10 @@ QRCode.toString(ADRES, { type: 'svg', errorCorrectionLevel: 'M', margin: 0, colo
   .qr { position: absolute; right: 5mm; top: 19mm; width: 23mm; height: 23mm; }
   .qrpod { position: absolute; right: 5mm; top: 43.2mm; width: 23mm; text-align: center; font-size: 5.2pt; letter-spacing: .3pt; color: #555; }
   /* tył */
-  .tyl { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .tyl b { font-size: 12pt; letter-spacing: 3pt; margin-top: 2.5mm; }
-  .tyl span { font-size: 6pt; letter-spacing: 3.4pt; color: ${ZLOTY}; font-weight: 600; margin-top: 1mm; }
+  /* tył: układ pionowy (55 × 85 mm obrócone na kartce) — duży zegar, pod nim nazwa */
+  .tyl .pion { position: absolute; width: 55mm; height: 85mm; left: 15mm; top: -15mm; transform: rotate(-90deg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 6mm; }
+  .tyl .pion b { font-size: 15pt; letter-spacing: 3pt; margin-top: 4mm; line-height: 1; }
+  .tyl .pion span { font-size: 7pt; letter-spacing: 4.2pt; color: ${ZLOTY}; font-weight: 600; margin-top: 1.6mm; padding-left: 4.2pt; }
 </style></head><body>
 <div class="karta">
   <div class="logo">${logo('17mm')}</div>
@@ -79,9 +80,11 @@ QRCode.toString(ADRES, { type: 'svg', errorCorrectionLevel: 'M', margin: 0, colo
   <div class="pasek"></div>
 </div>
 <div class="karta tyl">
-  ${logo('22mm')}
-  <b>CHRONOS</b><span>EKSPRES</span>
-  <div class="pasek"></div>
+  <div class="pion">
+    ${logo('40mm')}
+    <b>CHRONOS</b><span>EKSPRES</span>
+    <div class="pasek"></div>
+  </div>
 </div>
 </body></html>`;
   const out = path.join(__dirname, 'wizytowka.html');
