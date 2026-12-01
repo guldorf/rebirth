@@ -41,6 +41,7 @@ const out = Object.entries(T).filter(([k, t]) => t.audio).map(([k, t]) => {
     const pitch = 2 + Math.round(rnd() * 8);           // +2…+10 %: napięcie w głosie
     // „…” w tekście = chwila zawahania
     // [szum] = sygnał się urywa (cisza, którą radio.js wypełnia szumem)
+    if (t.mowa && t.mowa[i]) return t.mowa[i];         // linijka z własnym SSML (np. pośpieszne „Działajcie!”)
     const body = ssmlLine(l, st).replace(/…/g, "<break time='260ms'/>").replace(/\[szum\]/g, "<break time='1500ms'/>");
     return "<prosody rate='+" + rate + "%' pitch='+" + pitch + "%'>" + body + '</prosody>';
   });

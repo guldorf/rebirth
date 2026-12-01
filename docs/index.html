@@ -403,14 +403,14 @@ const STEP_TEXT = {
   most: () => 'Czworo podróżników musi przejść przez most na brzeg 2059, zanim portal się zamknie: ma tylko 17 minut. Jeden idzie minutę, drugi 2, trzeci 5, czwarty aż 10. Przez most idą najwyżej dwie osoby naraz, w tempie wolniejszej, i zawsze z jedyną latarnią, więc ktoś musi ją odnieść. Kładźcie podróżników i latarnię na moście, potem zdejmujcie ich na drugi brzeg. Maszyna liczy minuty.',
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze. Jego cyfry otworzą więcej niż sejf.',
   zegary: () => zegaryHTML(),
-  awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Połóżcie płytkę na ósmym miejscu w schowku i podłączcie ją przewodem do jej liczby. Szybko!',
+  awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie go, dołóżcie do pozostałych w schowku i podłączcie przewodem. Szybko!',
   final: () => 'Rdzeń się otworzył, a Zegarmistrz jest wolny. Spróbujcie jeszcze raz odczytać dyplom: ktoś, kto widzi przeszłość, zobaczy teraz, komu go wręczono.' + lensBtn('dyplom'),
   planety: () => 'Na skośnej ściance schowka pięć planet musi stanąć tak, jak stały na niebie tamtej nocy. Wzory na pudełku Atlas z wieży może zeskanować każdy, ale tylko jedno z Was odczyta z nich mapę. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' : 'Ktoś z Was umie czytać niebo.'),
   kryptex: () => 'Góra wieży trzyma się na dwóch śrubach, a narzędzie macie już w rękach. Pod nią kryje się pięć pierścieni z liczbami. Zegarmistrz pisał w pośpiechu i nie wszystko na stronie z jego dziennika jest takie, jakie powinno być. Każde zdanie kryje jedną liczbę.',
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na papierze, w który zawinięto paczkę, każda liczba ma swój znak.',
   labirynt: () => 'Wieża w pudełku jest zablokowana. W labiryncie uwięziona jest kulka. Wyprowadźcie ją na wolność, a list już podpowiedział, gdzie jej użyć.',
   przekladnia: () => 'Korba nakręca maszynę przez przekładnię ukrytą w wieży. Ile razy trzeba nią obrócić? Za mało albo za dużo i mechanizm się nie zwolni. ' + (hasTalent(ROLE, 'konstruktor', S.meta) && talentKnown(S, ROLE, 'konstruktor') ? 'Ty znasz prawa fizyki: policz przełożenie.' : 'Ktoś z Was zna prawa fizyki.'),
-  kola: () => 'Serce maszyny jest martwe. W schowku czeka siedem ponumerowanych slotów i zaciski z liczbami. Ktoś z Was rozumie materię: tylko on odczyta, który pierwiastek gdzie stoi i jaką ma liczbę.',
+  kola: () => 'Serce maszyny jest martwe. W schowku czeka rząd pustych miejsc, a pod nimi okienka z liczbami. Ktoś z Was rozumie materię: tylko on odczyta, który pierwiastek gdzie stoi i jaką ma liczbę.',
 };
 
 /* ---------- Zegary, które kłamią (wersja z korbką) ---------- */

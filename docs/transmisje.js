@@ -178,8 +178,9 @@ const TRANSMISJE = {
     'Motyla noga! Zapomniałem, zapomniałem…',
     'Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64.',
     'Szybko, szybko, nie mamy czasu! Bez niego reaktor nie utrzyma mostu i pętla zamknie się na zawsze.',
-    'Połóżcie ostatnią płytkę na ósmym miejscu i podłączcie ją przewodem do jej liczby.',
-    'Działajcie!' ] },
+    'Działajcie! Działajcie!' ],
+    // mowa = własne SSML dla linijki (nr od 0): dwa „Działajcie!” w pośpiechu, drugie wyżej i szybciej
+    mowa: { 4: "<prosody rate='+38%' pitch='+6%'>Działajcie!</prosody><break time='160ms'/><prosody rate='+55%' pitch='+24%'>Działajcie!</prosody>" } },
   awaria: { video: null, audio: null, final: true, lines: [
     'Słyszycie? Reaktor znowu buczy. Udało się!',
     'Struny czasu drgają równo. Rdzeń mnie wypuścił. Pierwszy raz od lat jutro będzie inne niż dziś.',

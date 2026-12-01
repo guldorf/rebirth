@@ -71,13 +71,13 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 | II Echo przeszłości | 7 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 płytki |
 | | 8 | **Zegary, które kłamią** (wersja z korbką): 4. gracz w AR ustawia wirtualną korbką godzinę z logo, drugi zegar na planszy zdradza przesunięcie x; trzej gracze wpisują prawdziwą godzinę | wszyscy | szufladka: 3 płytki |
 | | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
-| III Serce maszyny | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 |
+| III Serce maszyny | 10 | **Pierwiastki w schowku**: 7 z 10 płytek na pustych miejscach w kolejności z **karty AR Fizyka**, kabelki do okienek z liczbami atomowymi | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 |
 | | 11 | Przekładnia → korba: schemat przekładni wieży u Fizyka | Fizyk | maszyna nakręcona |
 | | 12 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
 | IV Niebo i światło | 13 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
 | | 14 | Pierścień 5 planet na **skośnej ściance schowka** (Atlas nieba 2036: skan **pudełka Atlas**, tylko Astronom) | Astronom | fragment 4 |
 | | 15 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | fragmenty świecą… i nagle **awaria** |
-| | 16 | **Awaria reaktora**: wszystko mruga i gaśnie, transmisja awaryjna — ostatni pierwiastek ma liczbę atomową **64** → Gadolin na miejsce 8, przewód do okienka 64 | Fizyk | reaktor znów buczy, rdzeń się otwiera |
+| | 16 | **Awaria reaktora**: wszystko mruga i gaśnie, transmisja awaryjna — ostatni pierwiastek ma liczbę atomową **64** → Gadolin na ósme (kolejne wolne) miejsce, przewód do okienka 64 | Fizyk | reaktor znów buczy, rdzeń się otwiera |
 | | 17 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
 
 Płytki pierwiastków (10) trafiają do graczy przed krokiem 10: 3 (kryptex) + 2 (most) + 3 (zegary) + 2 (cylinder z Sową — miejsce i moment do ustalenia).
@@ -115,9 +115,10 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 **Gra na 3 osoby** (minimum): mistrz gry wybiera w panelu 3 graczy i daje każdemu talent; czwarty talent dostaje losowo jedna z tych osób (ma wtedy dwa talenty). Tarcze sejfu dzielą się po 3 na dwie osoby bez mechanizmu.
 
 ## Schowek — pierwiastki (wersja 2, zamiast kół zębatych)
-- Na ściance schowka **10 miejsc na płytki, ponumerowanych 1–10**, a pod nimi **okienka z liczbami atomowymi w losowej kolejności** (44, 52, 59, 62, 64, 66, 69, 70, 72, 83 — liczba pod miejscem nie jest liczbą jego pierwiastka). Gracze łączą przewodem miejsce z płytką z okienkiem jej liczby. W kroku 10 używa się **7 miejsc**, w finale **jeszcze jednego (ósmego)**; 2 płytki zostają zmyłkami. Przy schowku 8 kabelków (decyzja 2026-12-01).
+- Na ściance schowka **rząd 10 pustych, nieopisanych miejsc** na płytki (decyzja 2026-12-01: bez numerów), a pod nimi **okienka z liczbami atomowymi w losowej kolejności** (44, 52, 59, 62, 64, 66, 69, 70, 72, 83). **Kolejność podaje Fizyk**: po zeskanowaniu **specjalnej karty** telefon pokazuje mu w AR symbole pierwiastków w kolejności i ich liczby atomowe. W kroku 10 zapełnia się pierwsze **7 miejsc**, w finale **ósme**; 2 płytki zostają zmyłkami. Przy schowku 8 kabelków.
+- **Płytki (decyzja 2026-12-01)**: kształt nieforemny (każda inna), ale **podstawa u wszystkich taka sama** i nieforemna (np. ścięty róg), więc w miejscu leży tylko w jednej pozycji. **Do ustalenia: jak wieża rozpozna, która płytka leży na którym miejscu** (propozycja: rezystor w płytce + 2 styki w miejscu, patrz Otwarte).
 - Fizyk skanuje **związek chemiczny** (albo słucha nagrania) → wie, który pierwiastek stoi w którym slocie; liczby atomowe pokazuje jego telefon nad płytką.
-- Gracze kładą płytki i łączą kabelkiem **slot k ↔ liczba atomowa pierwiastka k**. Każde wpięcie = gong. Wszystkie 7 dobrze → serce maszyny bije (światło, buczenie reaktora) i otwiera się skrytka: fragment 2.
+- Gracze kładą płytki i łączą kabelkiem **miejsce ↔ okienko z liczbą atomową płytki**. Każde wpięcie = gong. Wszystkie 7 dobrze → serce maszyny bije (światło, buczenie reaktora) i otwiera się skrytka: fragment 2 + strona z dziennika.
 - 3 płytki to zmyłki (Samar, Gadolin, Tul) — zostają poza obwodem.
 - Koła zębate (`cad/kola*.scad`, `cad/krzywe/`, `cad/stl/kolo_*`) wycofane z gry — pliki zostają w repo na wszelki wypadek.
 
@@ -223,7 +224,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Decyzje (autor):** talent Konstruktor → **Fizyk**. Pierwiastki **zastępują naprawę obwodu** (krok 16), ale obwód zostaje: **każdy pierwiastek łączy się kabelkiem z jego liczbą atomową**. Gracze znajdują **7 płytek**.
 - **Sloty są ponumerowane 1–7.** Kolejność płytek w slotach wyznacza **Fizyk po zeskanowaniu związku chemicznego** (AR na wzorze związku) **albo z nagrania** — do wyboru.
 - Liczby atomowe pokazuje telefon Fizyka (AR nad płytką); gracze łączą kabelkiem gniazdo slotu z zaciskiem właściwej liczby (zaciski z liczbami, kilka nadmiarowych).
-- **Bez magnesów i halli**: płytek nie trzeba rozpoznawać — wieża sprawdza tylko **połączenia kabelków** (slot k ↔ liczba atomowa pierwiastka k). Każde włożone połączenie = gong.
+- **Rozpoznawanie płytek** (do ustalenia, 2026-12-01): sama zgodność kabelków nie wystarczy, wieża musi wiedzieć, jaka płytka leży na danym miejscu. Propozycja: w każdej płytce rezystor o innej wartości i 2 mosiężne pola na spodzie, w każdym miejscu 2 sprężynujące styki; ESP mierzy rezystancję (multiplekser analogowy) i rozpoznaje płytkę.
 - 7 kabelków leży w szufladce po totemach (zamiast mosiężnych mostków).
 - Pasuje do fabuły: antidotum ANT-36 to związek chemiczny, a 7 płytek to jego „przepis”.
 - **Zestaw (decyzja: mniej znane, dziwne nazwy):**
@@ -270,15 +271,16 @@ Zagadka daje **zmienną x** (przesunięcie w minutach, np. **15**), a z niej pra
 
 ## Finał z awarią reaktora (decyzja autora, 2026-12-01)
 - Po ułożeniu 4 fragmentów rdzeń zaczyna się rozświetlać… i **nagle wszystko mruga i gaśnie**. Słychać **opadający ton wyłączanej maszyny** (telefony: `Snd.powerDown`, ekran mruga kilka razy — wolno, bez stroboskopu — i gaśnie; wieża: pasek LED i światła mrugają i gasną, z głośnika ten sam opadający ton).
-- Przychodzi **transmisja awaryjna** (z lektorem, `audio/18_awaria.wav`): „Motyla noga, zapomniałem, zapomniałem! Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64. Szybko, szybko, nie mamy czasu… Połóżcie ostatnią płytkę na ósmym miejscu i podłączcie ją przewodem do jej liczby. Działajcie!”
-- Gracze szukają płytki o liczbie 64 (**Gadolin**, telefon Fizyka pokazuje liczby atomowe), kładą ją na **miejscu 8** i łączą przewodem z okienkiem **64**.
+- Przychodzi **transmisja awaryjna** (z lektorem, `audio/18_awaria.wav`): „Motyla noga, zapomniałem, zapomniałem! Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64. Szybko, szybko, nie mamy czasu! Bez niego reaktor nie utrzyma mostu… Działajcie! Działajcie!” (dwa razy, coraz wyżej i szybciej)
+- Gracze szukają płytki o liczbie 64 (**Gadolin**, telefon Fizyka pokazuje liczby atomowe), kładą ją na **ósmym (kolejnym wolnym) miejscu** i łączą przewodem z okienkiem **64**.
 - Wtedy **maszyna znowu się włącza**: słychać **buczenie reaktora** (telefony: `Snd.reactorHum`, ciepła poświata; wieża: światła wracają, buczenie z głośnika), rdzeń się otwiera, przychodzi ostatnia transmisja („Słyszycie? Reaktor znowu buczy…”) i fiolka.
-- W grze: krok `awaria` (po `fragmenty`, przed `final`), `OSTATNI` w `common.js`. Wieża zalicza krok, gdy wykryje połączenie miejsce 8 ↔ okienko 64 (albo mistrz gry w panelu).
+- W grze: krok `awaria` (po `fragmenty`, przed `final`), `OSTATNI` w `common.js`. Wieża zalicza krok, gdy wykryje Gadolin na ósmym miejscu i połączenie z okienkiem 64 (albo mistrz gry w panelu).
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
 ## Otwarte (stan 2026-11-30)
+- **Rozpoznawanie płytek pierwiastków przez wieżę** (propozycja: rezystor w płytce + styki w miejscu) i **specjalna karta AR Fizyka** (symbole w kolejności + liczby atomowe).
 - **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
 - **Pudełko Atlas**: zaprojektować pudełko ze wzorkami (zmieści się obok kryptexu pod górą wieży), z wzorków znacznik AR i podpiąć Atlas nieba pod skan (tylko Astronom). Grafika pierścienia planet na ściance już nie musi być znacznikiem.
 - **Sieć maszyny**: prawdziwe Wi-Fi czy sieć w stronie gry (Chronos Ekspres, hasło 205 920 360).

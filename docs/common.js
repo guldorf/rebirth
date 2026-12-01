@@ -96,13 +96,13 @@ const STEPS = [
   { key: 'most',        act: 1, name: 'Most w czasie',        how: '4 pionki podróżników przez most (gniazda z czujnikami), portal 17 min → szufladka: 2 płytki pierwiastków' },
   { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary A–C spieszą się o 2x, 5x, 4x; 4. gracz korbką w AR ustawia godzinę z logo, drugi zegar zdradza x; trzej wpisują prawdziwą godzinę → szufladka: 3 płytki' },
   { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: kryjówka totemu Płomień', who: 'odtworca' },
-  { key: 'kola',        act: 2, name: 'Pierwiastki w schowku', how: '7 z 10 płytek (3 zmyłki) w slotach 1–7 wg skanu związku, kabelki do liczb atomowych → skrytka: fragment 2', who: 'konstruktor', awake: true },
+  { key: 'kola',        act: 2, name: 'Pierwiastki w schowku', how: '7 z 10 płytek (3 zmyłki) na pustych miejscach w kolejności z karty AR Fizyka, kabelki do okienek z liczbami atomowymi → skrytka: fragment 2', who: 'konstruktor', awake: true },
   { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'schemat przekładni wieży na telefonie Fizyka → tyle razy kręcą korbą (nakręcenie maszyny)', who: 'konstruktor' },
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3 + dyplom', who: 'astronom', awake: true },
   { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → dzień i noc dostrojone' },
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'skan pudełka Atlas (tylko Astronom) → Atlas nieba → planety jak na niebie → fragment 4', who: 'astronom' },
   { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka matematyczna z pierwiastkami (Os 9, Re 3, Nb 6, Ir 4) → fragmenty Re Ir Nb Os w gniazdach I–IV, fragmenty świecą… i nagle awaria', who: 'logik' },
-  { key: 'awaria',      act: 3, name: 'Awaria reaktora',      how: 'wszystko mruga i gaśnie; transmisja: ostatni pierwiastek ma liczbę atomową 64 (Gadolin) → płytka na miejsce 8, przewód do okienka 64 → reaktor znów buczy, rdzeń się otwiera', who: 'konstruktor' },
+  { key: 'awaria',      act: 3, name: 'Awaria reaktora',      how: 'wszystko mruga i gaśnie; transmisja: ostatni pierwiastek ma liczbę atomową 64 (Gadolin) → płytka na ósme (kolejne wolne) miejsce, przewód do okienka 64 → reaktor znów buczy, rdzeń się otwiera', who: 'konstruktor' },
   { key: 'final',       act: 3, name: 'Finał',                how: 'wiadomość z 2059 podpisana imionami graczy' },
 ];
 const PUZZLES = STEPS;
