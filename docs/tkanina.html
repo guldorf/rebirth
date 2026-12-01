@@ -131,212 +131,235 @@ const ghost = new THREE.Group(); root.add(ghost);
 { const c = new THREE.Mesh(new THREE.CylinderGeometry(16, 24, 95, 5, 8, true), GHOST); c.rotation.x = Math.PI / 2; c.position.z = 47.5; ghost.add(c);
   const f = new THREE.Mesh(new THREE.CircleGeometry(48, 64), new THREE.MeshBasicMaterial({ color: 0x2b2f33, transparent: true, opacity: 0.35 })); f.position.z = 0.2; ghost.add(f); }
 // stan żywy: sekwencja ok. 30 s liczona od tkanina/ozyla (ta sama chwila na wszystkich telefonach)
-//  0–4 s  cztery kryształy wyrastają nad kartami, promienie zbiegają się do środka
-//  4–14 s maszyna składa się jak transformer: płyty podstawy zjeżdżają się, kolumny podnoszą się z podłogi, tłoki,
-//         platforma spada z góry, trzy bębny wieży wysuwają się i obracają, pancerz się składa, koła zębate, korona
-// 14–18 s rdzeń w komorze między kolumnami się zapala
-// 18–29 s w świetle rdzenia cień człowieka (Zegarmistrz) macha na pożegnanie, potem znika
+//  (przed)  kryształ i słup światła wyrastają nad kartą, gdy tylko telefon ją rozpozna
+//  0–4 s    promienie z kryształów zbiegają się do środka
+//  4–14 s   maszyna WYSUWA SIĘ z tkaniny i jedna część z drugiej (jak transformer): płyty podstawy, kolumny, tłoki,
+//           platforma wyjeżdża ze środka, trzy bębny wysuwają się jak teleskop, pancerz wyjeżdża spod bębna i składa się do pionu,
+//           koła wyjeżdżają z bębna, korona i iglica wysuwają się z góry wieży
+// 14–18 s   rdzeń w komorze między kolumnami się zapala
+// 18–29 s   w świetle rdzenia ledwo widoczny, rozmyty cień człowieka (Zegarmistrz) macha na pożegnanie
 const KONIEC = 30;
 const alive = new THREE.Group(); alive.visible = false; root.add(alive);
-const cyl = (r0, r1, h, seg = 5, open = false) => { const g = new THREE.CylinderGeometry(r1, r0, h, seg, 1, open); g.rotateX(Math.PI / 2); return g; };   // oś Z, r0 na dole
+const cyl = (r0, r1, h, seg = 5, open = false) => { const g = new THREE.CylinderGeometry(r1, r0, h, seg, 1, open); g.rotateX(Math.PI / 2); g.translate(0, 0, h / 2); return g; };   // oś Z, podstawa w z = 0
 const BRASS = mat(0xb8903f, { metalness: 0.85, roughness: 0.3 }), STEEL = mat(0x5d5a55, { metalness: 0.8, roughness: 0.4 });
 const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3);
-const easeBack = k => { if (k <= 0) return 0; if (k >= 1) return 1; const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const easeIO = k => k <= 0 ? 0 : k >= 1 ? 1 : k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 const czesci = [];
-// obj stoi już w położeniu końcowym; from = przesunięcie [dx,dy,dz], obrót [rx,ry,rz] i skala na starcie
-function czesc(obj, t0, t1, from, rodzic = alive) {
+// obj stoi w położeniu końcowym; from: dp przesunięcie, dr obrót, s skala (całość), sz skala tylko w Z (wysuwanie z podstawy); dzw = rodzaj dźwięku
+function czesc(obj, t0, t1, from, rodzic = alive, dzw = null) {
   rodzic.add(obj);
-  czesci.push({ obj, t0, t1, to: { p: obj.position.clone(), r: obj.rotation.clone(), s: obj.scale.clone() }, f: { dp: from.dp || [0, 0, 0], dr: from.dr || [0, 0, 0], s: from.s == null ? 1 : from.s } });
+  czesci.push({ obj, t0, t1, dzw, v: from.v == null ? t0 : from.v, to: { p: obj.position.clone(), r: obj.rotation.clone(), s: obj.scale.clone() }, f: { dp: from.dp || [0, 0, 0], dr: from.dr || [0, 0, 0], s: from.s == null ? 1 : from.s, sz: from.sz == null ? 1 : from.sz } });
 }
 function ustawCzesci(el) {
-  czesci.forEach(({ obj, t0, t1, to, f }) => {
-    const k = easeBack((el - t0) / (t1 - t0)), u = 1 - k, ks = ease((el - t0) / (t1 - t0));
-    obj.visible = el >= t0;
+  czesci.forEach(({ obj, t0, t1, v, to, f }) => {
+    obj.visible = el >= v;
+    const k = easeIO((el - t0) / (t1 - t0)), u = 1 - k;
     obj.position.set(to.p.x + f.dp[0] * u, to.p.y + f.dp[1] * u, to.p.z + f.dp[2] * u);
     obj.rotation.set(to.r.x + f.dr[0] * u, to.r.y + f.dr[1] * u, to.r.z + f.dr[2] * u);
-    const s = f.s + (1 - f.s) * ks; obj.scale.set(to.s.x * s, to.s.y * s, to.s.z * s);
+    const s = f.s + (1 - f.s) * k, sz = Math.max(0.001, f.sz + (1 - f.sz) * k);
+    obj.scale.set(to.s.x * s, to.s.y * s, to.s.z * s * sz);
   });
 }
-const A = k => k * Math.PI * 2 / 5;          // kąty pięciokąta
-// zawias: grupa w punkcie (r, kąt, z) obrócona tak, że lokalne X wskazuje na zewnątrz; dziecko „swing” obraca się wokół lokalnego Y
-function zawias(r, ang, z) { const p = new THREE.Group(); p.position.set(r * Math.cos(ang), r * Math.sin(ang), z); p.rotation.z = ang; alive.add(p); return p; }
+const A = k => k * Math.PI * 2 / 5;
+const rad = (a, r) => [r * Math.cos(a), r * Math.sin(a)];
 
-// 1) cztery kryształy nad polami kart + słupy światła + promienie do komory
+// kryształy nad polami kart: rosną, gdy telefon rozpozna kartę (jeszcze przed otwarciem); promienie do środka po otwarciu
 const krysztaly = POLA.map(([x, y], i) => {
-  const g = new THREE.Group(); g.position.set(x, y, 0);
+  const g = new THREE.Group(); g.position.set(x, y, 0); g.visible = false; root.add(g);
   const kr = new THREE.Mesh(new THREE.OctahedronGeometry(3.6, 0), new THREE.MeshStandardMaterial({ color: 0xfff0c0, emissive: 0xffb340, emissiveIntensity: 1.6, metalness: 0.2, roughness: 0.2, flatShading: true }));
   kr.scale.set(1, 1, 1.9); kr.position.z = 12; g.add(kr);
   const slup = new THREE.Mesh(cyl(1.6, 0.3, 70, 16, true), new THREE.MeshBasicMaterial({ color: 0xffcf70, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  slup.position.z = 35; g.add(slup);
+  g.add(slup);
   const pod = new THREE.Mesh(new THREE.RingGeometry(5, 8.5, 5), new THREE.MeshBasicMaterial({ color: 0xffc860, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   pod.position.z = 0.6; g.add(pod);
-  const pr = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 12), new THREE.Vector3(-x, -y, 22)]), new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending }));
+  const pr = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 12), new THREE.Vector3(-x, -y, 22)]), new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending }));
   g.add(pr);
-  czesc(g, 0.2 + i * 0.7, 1.8 + i * 0.7, { dp: [0, 0, -14], s: 0.05 });
-  return { g, kr, slup, pod, pr };
+  return { g, kr, slup, pod, pr, od: 0 };
 });
 
-// 2) podstawa: 5 płyt-klinów zjeżdża się z zewnątrz, złoty pierścień
+// podstawa: 5 płyt-klinów wysuwa się spod tkaniny, jedna po drugiej, potem pierścień
 for (let k = 0; k < 5; k++) {
   const a0 = A(k) - Math.PI / 5 + 0.03, a1 = A(k) + Math.PI / 5 - 0.03, sh = new THREE.Shape();
-  sh.moveTo(7 * Math.cos(a0), 7 * Math.sin(a0)); sh.lineTo(30 * Math.cos(a0), 30 * Math.sin(a0)); sh.lineTo(30 * Math.cos(a1), 30 * Math.sin(a1)); sh.lineTo(7 * Math.cos(a1), 7 * Math.sin(a1));
+  sh.moveTo(...rad(a0, 7)); sh.lineTo(...rad(a0, 30)); sh.lineTo(...rad(a1, 30)); sh.lineTo(...rad(a1, 7));
   const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 4, bevelEnabled: true, bevelSize: 0.6, bevelThickness: 0.6, bevelSegments: 1 }), DARK);
-  czesc(m, 4.0 + k * 0.22, 5.6 + k * 0.22, { dp: [45 * Math.cos(A(k)), 45 * Math.sin(A(k)), -6], dr: [0, 0, 0.9] });
+  czesc(m, 4.0 + k * 0.32, 5.2 + k * 0.32, { dp: [...rad(A(k), -8), -6], dr: [0, 0, 0.35] }, alive, 'plyta');
 }
-{ const r = new THREE.Mesh(new THREE.TorusGeometry(29, 1.1, 10, 80), BRASS); r.position.z = 4.6; czesc(r, 5.6, 6.6, { s: 0.01, dr: [0, 0, 2] }); }
-// 3) kolumny: leżą płasko na podłodze i podnoszą się na zawiasach (kąt między płytami)
+{ const r = new THREE.Mesh(new THREE.TorusGeometry(29, 1.1, 10, 80), BRASS); r.position.z = 4.6; czesc(r, 5.6, 6.4, { dp: [0, 0, -7], dr: [0, 0, 1.5] }, alive, 'pierscien'); }
+// kolumny wysuwają się z podstawy w górę (pod tkaniną są schowane)
 for (let k = 0; k < 5; k++) {
-  const p = zawias(21, A(k) + Math.PI / 5, 5), sw = new THREE.Group();
-  const kol = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.4, 36), BRASS); kol.position.z = 18; sw.add(kol);
-  [6, 18, 30].forEach(z => { const o = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.5, 8, 20), STEEL); o.position.z = z; sw.add(o); });
-  czesc(sw, 6.0 + k * 0.18, 7.3 + k * 0.18, { dr: [0, Math.PI / 2, 0] }, p);
+  const g = new THREE.Group(); g.position.set(...rad(A(k) + Math.PI / 5, 21), 4);
+  const kol = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.4, 36), BRASS); kol.position.z = 18; g.add(kol);
+  [6, 18, 30].forEach(z => { const o = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.5, 8, 20), STEEL); o.position.z = z; g.add(o); });
+  czesc(g, 6.2 + k * 0.2, 7.4 + k * 0.2, { dp: [0, 0, -40] }, alive, 'kolumna');
 }
-// 4) tłoki wysuwają się między podstawą a platformą
+// tłoki wysuwają się z podstawy
 for (let k = 0; k < 5; k++) {
-  const a = A(k), t = new THREE.Mesh(cyl(1.1, 1.1, 34, 10), STEEL); t.position.set(14 * Math.cos(a), 14 * Math.sin(a), 22);
-  czesc(t, 7.2 + k * 0.1, 8.2 + k * 0.1, { s: 0.02 });
+  const t = new THREE.Mesh(cyl(1.1, 1.1, 37, 10), STEEL); t.position.set(...rad(A(k), 14), 4);
+  czesc(t, 7.5 + k * 0.12, 8.3 + k * 0.12, { sz: 0.02 }, alive, k === 0 ? 'tlok' : null);
 }
-// 5) platforma spada z góry i się obraca
+// platforma wyjeżdża spod tkaniny przez środek komory i obraca się
 { const g = new THREE.Group(); g.position.z = 41;
-  g.add(new THREE.Mesh(cyl(25, 23, 3.2), DARK)); const r = new THREE.Mesh(new THREE.TorusGeometry(24, 1, 10, 80), BRASS); r.position.z = 1.8; g.add(r);
-  czesc(g, 8.0, 9.2, { dp: [0, 0, 55], dr: [0, 0, 1.6] }); }
-// 6) trzy bębny wieży: wysuwają się z dołu, obracając się (teleskop)
-const bebny = [[21, 18, 14, 43], [17, 14, 12, 57], [13, 9, 12, 69]].map(([r0, r1, h, z], i) => {
-  const g = new THREE.Group(); g.position.z = z + h / 2;
+  g.add(new THREE.Mesh(cyl(25, 23, 3.2), DARK)); const r = new THREE.Mesh(new THREE.TorusGeometry(24, 1, 10, 80), BRASS); r.position.z = 3.2; g.add(r);
+  czesc(g, 8.3, 9.6, { dp: [0, 0, -46], dr: [0, 0, 1.4], s: 0.4 }, alive, 'platforma'); }
+// trzy bębny: każdy wysuwa się z poprzedniego (rośnie w górę od swojej podstawy) i obraca
+const bebny = [[21, 18, 14, 44.2], [17, 14, 12, 58.2], [13, 9, 12, 70.2]].map(([r0, r1, h, z], i) => {
+  const g = new THREE.Group(); g.position.z = z;
   g.add(new THREE.Mesh(cyl(r0, r1, h), i % 2 ? BRASS : DARK));
-  const rr = new THREE.Mesh(new THREE.TorusGeometry(r1 + 0.4, 0.6, 8, 60), i % 2 ? DARK : BRASS); rr.position.z = h / 2; g.add(rr);
-  for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, n = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, h * 0.7), STEEL); const rm = (r0 + r1) / 2 * Math.cos(Math.PI / 5) + 0.3; n.position.set(rm * Math.cos(a), rm * Math.sin(a), 0); n.rotation.z = a; g.add(n); }
-  czesc(g, 9.0 + i, 10.2 + i, { dp: [0, 0, -38], dr: [0, 0, Math.PI * (i % 2 ? -1 : 1)], s: 0.35 });
+  const rr = new THREE.Mesh(new THREE.TorusGeometry(r1 + 0.4, 0.6, 8, 60), i % 2 ? DARK : BRASS); rr.position.z = h; g.add(rr);
+  for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, n = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, h * 0.7), STEEL); n.position.set(...rad(a, (r0 + r1) / 2 * Math.cos(Math.PI / 5) + 0.3), h / 2); n.rotation.z = a; g.add(n); }
+  czesc(g, 9.6 + i * 1.1, 10.7 + i * 1.1, { sz: 0.03, dr: [0, 0, 1.2 * (i % 2 ? -1 : 1)] }, alive, 'beben');
   return g;
 });
-// 7) pancerz: 5 płyt leży płasko na platformie i składa się do pionu wokół pierwszego bębna
+// pancerz: płyty wyjeżdżają spod pierwszego bębna (leżąc), potem podnoszą się do pionu
 for (let k = 0; k < 5; k++) {
-  const p = zawias(22.5, A(k), 43), sw = new THREE.Group();
+  const p = new THREE.Group(); p.position.set(...rad(A(k), 22.5), 44.2); p.rotation.z = A(k);
+  const sw = new THREE.Group(); sw.rotation.y = -0.1;
   const pl = new THREE.Mesh(new THREE.BoxGeometry(1.2, 13, 15), BRASS); pl.position.set(0, 0, 7.5); sw.add(pl);
   const ok = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.45, 8, 24), STEEL); ok.rotation.y = Math.PI / 2; ok.position.set(0.8, 0, 8); sw.add(ok);
-  sw.rotation.y = -0.1;
-  czesc(sw, 12.0 + k * 0.15, 13.0 + k * 0.15, { dr: [0, Math.PI / 2 + 0.1, 0] }, p);
+  const t = 12.6 + k * 0.22;
+  czesc(p, t, t + 0.55, { dp: [...rad(A(k), -16), 0] }, alive, null);
+  czesc(sw, t + 0.55, t + 1.2, { dr: [0, Math.PI / 2 + 0.1, 0], v: t }, p, 'pancerz');
 }
-// 8) koła zębate na drugim bębnie (obracają się do końca)
+// koła zębate wyjeżdżają z drugiego bębna i kręcą się do końca
 const kola = [0, 1, 2].map(i => {
-  const a = i * Math.PI * 2 / 3 + 0.4, g = new THREE.Group(); g.position.set(16.5 * Math.cos(a), 16.5 * Math.sin(a), 63); g.rotation.z = a;
-  const kolo = new THREE.Mesh(gearGeo(8, 18, 1.6), BRASS); kolo.rotation.y = Math.PI / 2; g.add(kolo);
-  czesc(g, 12.4 + i * 0.25, 13.4 + i * 0.25, { s: 0.01, dr: [0, 0, 2] });
+  const a = i * Math.PI * 2 / 3 + 0.4, g = new THREE.Group(); g.position.set(...rad(a, 16), 64.2); g.rotation.z = a;
+  const kolo = new THREE.Mesh(gearGeo(5.5, 14, 1.6), BRASS); kolo.rotation.y = Math.PI / 2; g.add(kolo);
+  czesc(g, 13.0 + i * 0.3, 13.8 + i * 0.3, { dp: [...rad(a, -9), 0] }, alive, 'kolo');
   return kolo;
 });
-// 9) korona: pierścień, iglica i 5 płetw spada z góry, obracając się
-{ const g = new THREE.Group(); g.position.z = 81;
-  const t = new THREE.Mesh(new THREE.TorusGeometry(9.5, 1.2, 10, 50), BRASS); g.add(t);
-  const ig = new THREE.Mesh(cyl(4.5, 0.4, 22, 5), BRASS); ig.position.z = 11; g.add(ig);
-  for (let k = 0; k < 5; k++) { const f = new THREE.Mesh(new THREE.BoxGeometry(7, 0.8, 9), DARK); f.position.set(8 * Math.cos(A(k)), 8 * Math.sin(A(k)), 4); f.rotation.z = A(k); g.add(f); }
-  czesc(g, 13.1, 14.3, { dp: [0, 0, 70], dr: [0, 0, -3] }); }
-// 10) rdzeń w komorze między kolumnami + poświata + światło na mosiądz
+// korona wysuwa się z trzeciego bębna, potem iglica
+{ const g = new THREE.Group(); g.position.z = 82.2;
+  const t = new THREE.Mesh(new THREE.TorusGeometry(8.6, 1.1, 10, 50), BRASS); t.position.z = 1; g.add(t);
+  for (let k = 0; k < 5; k++) { const f = new THREE.Mesh(new THREE.BoxGeometry(6, 0.8, 8), DARK); f.position.set(...rad(A(k), 7), 4); f.rotation.z = A(k); g.add(f); }
+  czesc(g, 14.0, 14.8, { sz: 0.03, dr: [0, 0, -1.5] }, alive, 'korona');
+  const ig = new THREE.Mesh(cyl(4.2, 0.4, 22, 5), BRASS); ig.position.z = 82.2;
+  czesc(ig, 14.6, 15.6, { sz: 0.02 }, alive, 'iglica'); }
+// rdzeń w komorze + poświata + światło na mosiądz; dwa pierścienie wysuwają się z podłogi
 const RDZEN = new THREE.Mesh(cyl(9, 9, 32, 24), new THREE.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: 0 }));
-RDZEN.position.z = 21; alive.add(RDZEN);
-const POSW = new THREE.Mesh(cyl(10, 10, 34, 24, true), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-POSW.position.z = 21; alive.add(POSW);
+RDZEN.position.z = 5; alive.add(RDZEN);
+const POSW = new THREE.Mesh(cyl(10, 10, 36, 24, true), new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+POSW.position.z = 4; alive.add(POSW);
 const SWIATLO = new THREE.PointLight(0xffc070, 0, 0, 0); SWIATLO.position.z = 22; alive.add(SWIATLO);
-const zyro = [24, 27].map((r, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.5, 8, 90), BRASS); t.position.z = 22; alive.add(t); return t; });
-// 11) cień człowieka: płaska sylwetka (zawsze przodem do patrzącego) między rdzeniem a kolumnami, macha prawą ręką
-const MAN = new THREE.MeshBasicMaterial({ color: 0x0b0806, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
-const czlowiek = new THREE.Group(); czlowiek.position.z = 5.5; alive.add(czlowiek);
-const postac = new THREE.Group(); postac.rotation.x = Math.PI / 2; postac.position.y = -12; postac.scale.setScalar(1.25); czlowiek.add(postac);
-const poly = pts => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); return new THREE.Mesh(new THREE.ShapeGeometry(s), MAN); };
-{ const glowa = new THREE.Mesh(new THREE.CircleGeometry(2.5, 28), MAN); glowa.position.set(0, 25, 0); postac.add(glowa);
-  postac.add(poly([[-1, 22.2], [1, 22.2], [4.4, 21], [4.1, 12.5], [3.1, 11], [-3.1, 11], [-4.1, 12.5], [-4.4, 21]]));              // tułów
-  postac.add(poly([[-3.1, 11.5], [-0.3, 11.5], [-0.7, 0], [-3, 0]])); postac.add(poly([[0.3, 11.5], [3.1, 11.5], [3, 0], [0.7, 0]]));  // nogi
-  postac.add(poly([[-4.3, 21], [-5.6, 20.2], [-6, 12.6], [-4.8, 12.3], [-4.4, 19]]));                                               // lewa ręka wzdłuż ciała
+const zyro = [24, 27].map((r, i) => { const g = new THREE.Group(); g.position.z = 22; const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.5, 8, 90), BRASS); g.add(t); czesc(g, 15.2 + i * 0.5, 16.4 + i * 0.5, { dp: [0, 0, -30] }, alive, 'pierscien'); return t; });
+// cień człowieka: rozmyta sylwetka na przezroczystej płaszczyźnie, ledwo widoczna, zawsze przodem do patrzącego
+function rozmyty(w, h, rysuj) {   // w, h w cm; 1 cm = 12 px; rozmycie robi canvas
+  const c = document.createElement('canvas'); c.width = Math.round(w * 12); c.height = Math.round(h * 12);
+  const x = c.getContext('2d'); x.filter = 'blur(9px)'; x.fillStyle = '#080503'; x.translate(c.width / 2, c.height); x.scale(12, -12); rysuj(x);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const ramie = new THREE.Group(); ramie.position.set(4.2, 20.6, 0); postac.add(ramie);
-ramie.add(poly([[-0.75, 0], [0.75, 0], [0.65, 9.2], [-0.65, 9.2]]));
-{ const dlon = new THREE.Mesh(new THREE.CircleGeometry(1.25, 16), MAN); dlon.position.set(0, 10, 0); ramie.add(dlon); }
+const wiel = (x, pts) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); };
+const CIEN = [], CIEN_KRYCIE = QS.has('cien') ? +QS.get('cien') : 0.45;   // ?cien=0.6 = mocniejszy cień (do strojenia)
+const czlowiek = new THREE.Group(); czlowiek.position.z = 4.5; alive.add(czlowiek);
+const postac = new THREE.Group(); postac.rotation.x = Math.PI / 2; postac.position.y = -12; postac.scale.setScalar(1.25); czlowiek.add(postac);
+{ const tex = rozmyty(18, 30, x => {
+    x.beginPath(); x.arc(0, 25, 2.5, 0, Math.PI * 2); x.fill();
+    wiel(x, [[-1, 22.2], [1, 22.2], [4.4, 21], [4.1, 12.5], [3.1, 11], [-3.1, 11], [-4.1, 12.5], [-4.4, 21]]);
+    wiel(x, [[-3.1, 11.5], [-0.3, 11.5], [-0.7, 0.5], [-3, 0.5]]); wiel(x, [[0.3, 11.5], [3.1, 11.5], [3, 0.5], [0.7, 0.5]]);
+    wiel(x, [[-4.3, 21], [-5.6, 20.2], [-6, 12.6], [-4.8, 12.3], [-4.4, 19]]); });
+  const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); CIEN.push(m);
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(18, 30), m); pl.position.set(0, 15, 0); postac.add(pl); }
+const ramie = new THREE.Group(); ramie.position.set(4.2, 20.6, 0.05); postac.add(ramie);
+{ const tex = rozmyty(6, 13, x => { wiel(x, [[-0.75, 0.6], [0.75, 0.6], [0.65, 9.8], [-0.65, 9.8]]); x.beginPath(); x.arc(0, 10.6, 1.25, 0, Math.PI * 2); x.fill(); });
+  const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }); CIEN.push(m);
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(6, 13), m); pl.position.set(0, 6.5 - 0.6, 0); ramie.add(pl); }
 // iskry wirujące wokół wieży, po zapaleniu rdzenia wznoszą się wyżej
 const NP = 320, pgeo = new THREE.BufferGeometry(), ppos = new Float32Array(NP * 3), pseed = [];
 for (let i = 0; i < NP; i++) pseed.push([Math.random() * Math.PI * 2, 24 + Math.random() * 24, Math.random() * 100, 0.15 + Math.random() * 0.45]);
 pgeo.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
 const iskry = new THREE.Points(pgeo, new THREE.PointsMaterial({ color: 0xffd98a, size: 1.2, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
 alive.add(iskry);
+// zasłona: niewidoczna płaszczyzna tkaniny, która tylko zapisuje głębię — w AR części schowane pod tkaniną są niewidoczne
+const ZASLONA = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshBasicMaterial({ colorWrite: false }));
+ZASLONA.renderOrder = -1;
 
-/* ---------- dźwięk: telefony grają RAZEM ----------
-   Czekanie: telefon, który widzi dobry układ, gra swój ton (g1 D3, g2 A3, g3 D4, g4 F4) — im więcej osób widzi, tym pełniejszy akord.
-   Most otwarty: każdy telefon liczy czas od tkanina/ozyla (ten sam znacznik czasu w bazie), więc wszystkie grają naraz:
-   ciągły niski pomruk; 4 rosnące basowe uderzenia przy kryształach; przy każdej zatrzaskującej się części ciężki bas
-   (coraz wyżej: D1 → E2) + metaliczny stuk + serwo; każdy telefon gra swój interwał, razem akord; rdzeń: narastający szum;
-   18 s: wielki akord D-dur (każdy telefon swój ton). Bez „drabinki” wysokich tonów. */
+/* ---------- dźwięk: metal i mechanika, telefony grają RAZEM ----------
+   Kryształ wyrasta nad kartą: krótki mechaniczny „szczęk” + syk (tylko na telefonie, który go zobaczył).
+   Czekanie: telefon, który widzi dobry układ, cicho buczy i tyka jak mechanizm (każdy gracz w innym tempie).
+   Po otwarciu (ta sama chwila z bazy na wszystkich telefonach): każda część ma swój dźwięk — serwo w ruchu,
+   grzechotka zębatek, syk hydrauliki, a na końcu ruchu metaliczne uderzenie (nieharmoniczne, bez melodii);
+   na początku seria szczęków jak przy zmianie kształtu; rdzeń: narastający szum i trzaski; 18 s: głuchy, głęboki huk.
+   Każdy telefon losuje trochę inne wysokości (ziarno = gracz), więc razem brzmi pełniej. */
 let AC = null;
 const MUTE = QS.has('mute');
 const audio = () => { if (MUTE) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} return AC; };
-const WY = c => { if (!c.__wy) { const k = c.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 6; k.attack.value = 0.005; k.release.value = 0.25; k.connect(c.destination); c.__wy = k; } return c.__wy; };
-const NUTY = [146.83, 220, 293.66, 349.23];
-const MNOZ = [1, 1.5, 2, 2.378], MNOZ_DUR = [1, 1.5, 2, 2.52];       // interwały telefonów: pryma, kwinta, oktawa, tercja (moll → dur w bramie)
-const mojeNuty = () => POKAZ ? [0, 1, 2, 3] : [Math.max(0, ROLE_KEYS.indexOf(KTO))];
-function ping(c, t, f, a, dur) {
-  [[1, a], [2.76, a * 0.25]].forEach(([m, aa]) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * m;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(aa, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(WY(c)); o.start(t); o.stop(t + dur + 0.05); });
-}
-function braam(c, t, f, a, dur) {             // ciężki „dęty” bas: 3 rozstrojone piły + sub, filtr otwiera się i zamyka
-  const lp = c.createBiquadFilter(), g = c.createGain(); lp.type = 'lowpass'; lp.Q.value = 2.5;
-  lp.frequency.setValueAtTime(80, t); lp.frequency.exponentialRampToValueAtTime(1100, t + 0.3); lp.frequency.exponentialRampToValueAtTime(140, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.09); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  lp.connect(g).connect(WY(c));
-  [-10, 0, 9].forEach(ct => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = ct; o.connect(lp); o.start(t); o.stop(t + dur + 0.1); });
-  const s = c.createOscillator(), sg = c.createGain(); s.frequency.setValueAtTime(f * 0.53, t); s.frequency.exponentialRampToValueAtTime(f / 2, t + 0.35);
-  sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(a * 1.8, t + 0.05); sg.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.9);
-  s.connect(sg).connect(WY(c)); s.start(t); s.stop(t + dur);
-}
-function szum(c, t, dur, f0, f1, a) {
-  const n = c.createBufferSource(), b = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0);
+const WY = c => { if (!c.__wy) { const k = c.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 6; k.attack.value = 0.003; k.release.value = 0.2; k.connect(c.destination); c.__wy = k; } return c.__wy; };
+const nrGracza = () => POKAZ ? 0 : Math.max(0, ROLE_KEYS.indexOf(KTO));
+let ziarno = 1;
+const los = () => (ziarno = (ziarno * 16807) % 2147483647) / 2147483647;
+function szum(c, t, dur, f0, f1, a, typ = 'bandpass', q = 1.2) {
+  const n = c.createBufferSource(), b = c.createBuffer(1, Math.max(1, Math.ceil(c.sampleRate * dur)), c.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  n.buffer = b; const f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.Q.value = 1.2;
+  n.buffer = b; const f = c.createBiquadFilter(), g = c.createGain(); f.type = typ; f.Q.value = q;
   f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + Math.min(0.4, dur * 0.4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + Math.min(0.25, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   n.connect(f).connect(g).connect(WY(c)); n.start(t); n.stop(t + dur + 0.05);
 }
-function klank(c, t, a) { [1, 2.76, 5.4, 8.9].forEach((m, i) => ping(c, t, 150 * m, a / (i + 1.5), 1.1 / (1 + i * 0.4))); szum(c, t, 0.12, 2600, 1800, a); }
-function serwo(c, t, dur, a) {
-  const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth';
-  o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(420, t + dur); f.type = 'bandpass'; f.frequency.value = 800; f.Q.value = 3;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.08); g.gain.setValueAtTime(a, t + dur - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(f).connect(g).connect(WY(c)); o.start(t); o.stop(t + dur + 0.05);
+function dzwon(c, t, f, a, dur) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(WY(c)); o.start(t); o.stop(t + dur + 0.05); }
+function klik(c, t, a) { szum(c, t, 0.016, 3200 + los() * 3000, 2400, a, 'bandpass', 6); }
+function grzechotka(c, t, dur, a, tempo) { const n = Math.floor(dur * tempo); for (let k = 0; k < n; k++) klik(c, t + k / tempo + los() * 0.008, a * (0.55 + 0.45 * los())); }
+function uderzenie(c, t, a, duze) {      // metal o metal: głuchy dół + nieharmoniczne alikwoty + trzask
+  const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(duze ? 85 : 120, t); o.frequency.exponentialRampToValueAtTime(duze ? 30 : 55, t + 0.22);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a * (duze ? 1.6 : 1), t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + (duze ? 0.7 : 0.35));
+  o.connect(g).connect(WY(c)); o.start(t); o.stop(t + 0.8);
+  const baza = 170 + los() * 330;
+  [1, 1.47, 2.09, 2.56, 3.39, 4.71, 5.93].forEach((m, i) => dzwon(c, t, baza * m * (0.96 + 0.08 * los()), a * 0.35 / (i + 1), (duze ? 0.9 : 0.45) / (1 + i * 0.3)));
+  szum(c, t, 0.08, 4000, 1500, a * 0.9, 'bandpass', 0.8);
 }
-// chwile zatrzaśnięcia części (s) i wysokość basu (Hz) — rośnie przez całe składanie
-const HITY = [[5.9, 36.71], [7.3, 41.2], [8.2, 43.65], [9.2, 49], [10.2, 55], [11.2, 58.27], [12.2, 65.41], [13.4, 73.42], [14.3, 82.41]];
-const SERWA = [[4.0, 1.8], [6.0, 1.5], [7.2, 1.0], [8.0, 1.2], [9.0, 1.2], [10.0, 1.2], [11.0, 1.2], [12.0, 1.3], [13.1, 1.2]];
+function serwo(c, t, dur, a) {           // wycie silnika z „ziarnem” zębatek
+  const f0 = 110 + los() * 90, o = c.createOscillator(), o2 = c.createOscillator(), bp = c.createBiquadFilter(), g = c.createGain(), am = c.createOscillator(), amg = c.createGain();
+  o.type = 'sawtooth'; o2.type = 'square';
+  [o, o2].forEach((x, i) => { x.frequency.setValueAtTime(f0 * (1 + i * 0.013), t); x.frequency.exponentialRampToValueAtTime(f0 * 2.7 * (1 + i * 0.013), t + dur * 0.75); x.frequency.exponentialRampToValueAtTime(f0 * 1.9, t + dur); x.connect(bp); });
+  bp.type = 'bandpass'; bp.frequency.value = 900 + los() * 600; bp.Q.value = 2.5;
+  am.frequency.value = 32 + los() * 20; amg.gain.value = a * 0.7; am.connect(amg).connect(g.gain);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.06); g.gain.setValueAtTime(a, t + Math.max(0.07, dur - 0.08)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  bp.connect(g).connect(WY(c)); [o, o2, am].forEach(x => { x.start(t); x.stop(t + dur + 0.05); });
+}
+const syk = (c, t, dur, a) => szum(c, t, dur, 7000, 2500, a, 'highpass', 0.7);
+function szczeki(c, t, n, a) { let s = t; for (let k = 0; k < n; k++) { uderzenie(c, s, a * (0.5 + 0.5 * los()), false); s += 0.06 + los() * 0.07; } }   // „szczęk-szczęk-szczęk” zmiany kształtu
+// dźwięk części: ruch (t0..t1) + uderzenie na końcu
+function dzwiekCzesci(c, t0, t1, typ) {
+  const d = t1 - t0;
+  if (typ === 'plyta') { serwo(c, t0, d, 0.035); grzechotka(c, t0, d, 0.05, 22); uderzenie(c, t1, 0.22, false); }
+  else if (typ === 'pierscien') { serwo(c, t0, d, 0.025); uderzenie(c, t1, 0.14, false); }
+  else if (typ === 'kolumna') { serwo(c, t0, d, 0.04); grzechotka(c, t0, d, 0.04, 30); syk(c, t1 - 0.05, 0.4, 0.06); uderzenie(c, t1, 0.2, false); }
+  else if (typ === 'tlok') { syk(c, t0, d + 0.6, 0.12); szczeki(c, t1, 3, 0.12); }
+  else if (typ === 'platforma') { serwo(c, t0, d, 0.05); grzechotka(c, t0, d, 0.05, 18); uderzenie(c, t1, 0.35, true); syk(c, t1, 0.7, 0.08); }
+  else if (typ === 'beben') { serwo(c, t0, d, 0.05); grzechotka(c, t0, d, 0.06, 34); uderzenie(c, t1, 0.3, true); }
+  else if (typ === 'pancerz') { szczeki(c, t0, 2, 0.1); uderzenie(c, t1, 0.18, false); }
+  else if (typ === 'kolo') { grzechotka(c, t0, d + 1.2, 0.05, 40); uderzenie(c, t1, 0.12, false); }
+  else if (typ === 'korona') { serwo(c, t0, d, 0.045); uderzenie(c, t1, 0.3, true); }
+  else if (typ === 'iglica') { serwo(c, t0, d, 0.035); syk(c, t1 - 0.1, 0.5, 0.07); szczeki(c, t1, 4, 0.15); }
+}
+function krysztalDzwiek() {             // kryształ wyrasta nad kartą (lokalnie, od razu)
+  const c = AC; if (!c) return; const t = c.currentTime + 0.01;
+  szczeki(c, t, 2, 0.12); syk(c, t + 0.05, 0.45, 0.07); serwo(c, t, 0.35, 0.025);
+}
 let czeka = null, finalGrany = false;
-function tonCzekania(on) {
+function tonCzekania(on) {              // cichy pomruk maszyny + tykanie (tempo zależy od gracza)
   const c = AC; if (!c) return;
   if (on && !czeka) {
-    const g = c.createGain(); g.gain.value = 0.0001; g.connect(WY(c));
-    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.7; lg.gain.value = 0.25; lfo.connect(lg).connect(g.gain); lfo.start();
-    const os = mojeNuty().flatMap(i => [['sine', 1, 0.09], ['triangle', 2, 0.025]].map(([ty, m, a]) => {
-      const o = c.createOscillator(), og = c.createGain(); o.type = ty; o.frequency.value = NUTY[i] * m; og.gain.value = a; o.connect(og).connect(g); o.start(); return o; }));
-    g.gain.setTargetAtTime(1, c.currentTime, 0.5);
-    czeka = { g, os: [...os, lfo] };
+    const n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = b; n.loop = true; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 140; const g = c.createGain(); g.gain.value = 0.0001;
+    n.connect(lp).connect(g).connect(WY(c)); n.start(); g.gain.setTargetAtTime(0.09, c.currentTime, 0.6);
+    const tempo = [1.6, 2.1, 2.7, 3.3][nrGracza()], iv = setInterval(() => { if (AC) klik(AC, AC.currentTime + 0.01, 0.06); }, 1000 / tempo);
+    czeka = { g, n, iv };
   } else if (!on && czeka) {
-    const { g, os } = czeka; czeka = null;
-    g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0.0001, c.currentTime, 0.25); os.forEach(o => o.stop(c.currentTime + 1.5));
+    const { g, n, iv } = czeka; czeka = null; clearInterval(iv);
+    g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0.0001, c.currentTime, 0.25); n.stop(c.currentTime + 1.5);
   }
 }
 function finalDzwiek(oz) {
   const c = AC; if (!c || finalGrany) return; finalGrany = true;
   const el = (Date.now() - oz) / 1000; if (el > 12) return;           // telefon dołączył za późno albo strona odświeżona: bez dźwięku
+  ziarno = 7 + nrGracza() * 1009;                                    // każdy telefon trochę inne wysokości
   const t0 = c.currentTime - el, fut = s => t0 + s >= c.currentTime - 0.02, T = s => Math.max(c.currentTime + 0.01, t0 + s);
-  const moje = mojeNuty(), dz = 1 / Math.sqrt(moje.length);
-  { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 36.71;                 // pomruk przez całą sekwencję
-    g.gain.setValueAtTime(0.0001, T(0)); g.gain.exponentialRampToValueAtTime(0.22, T(4)); g.gain.setValueAtTime(0.22, T(17)); g.gain.exponentialRampToValueAtTime(0.0001, T(KONIEC));
-    o.connect(g).connect(WY(c)); o.start(T(0)); o.stop(T(KONIEC) + 0.1);
-    szum(c, T(0), Math.max(1, KONIEC - el - 2), 90, 160, 0.12); }
-  [0.2, 0.9, 1.6, 2.3].forEach((s, i) => { if (fut(s)) braam(c, t0 + s, [36.71, 43.65, 55, 73.42][i], 0.12, 2.6); });   // kryształy: 4 rosnące basy
-  HITY.forEach(([s, f]) => { if (!fut(s)) return; moje.forEach(i => braam(c, t0 + s, f * MNOZ[i], 0.17 * dz, 2.8)); klank(c, t0 + s, 0.16); });
-  SERWA.forEach(([s, d]) => { if (fut(s)) serwo(c, t0 + s, d, 0.03); });
-  if (fut(14.5)) { szum(c, t0 + 14.5, 3.6, 200, 4200, 0.16);                                      // rdzeń się zapala
-    const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(); o.type = 'sawtooth'; lp.type = 'lowpass'; lp.frequency.value = 900;
-    o.frequency.setValueAtTime(55, t0 + 14.5); o.frequency.exponentialRampToValueAtTime(220, t0 + 18);
-    g.gain.setValueAtTime(0.0001, t0 + 14.5); g.gain.exponentialRampToValueAtTime(0.12, t0 + 17.8); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 18.3);
-    o.connect(lp).connect(g).connect(WY(c)); o.start(t0 + 14.5); o.stop(t0 + 18.4); }
-  if (fut(18)) moje.forEach(i => { braam(c, t0 + 18, 73.42 * MNOZ_DUR[i], 0.2 * dz, 10); braam(c, t0 + 18, 36.71 * MNOZ_DUR[i], 0.12 * dz, 10);   // wielki akord D-dur
-    [2, 4].forEach(m => ping(c, t0 + 18.3, 146.83 * MNOZ_DUR[i] * m, 0.05 * dz, 8)); });
+  szum(c, T(0), Math.max(1, KONIEC - el - 1), 70, 120, 0.16, 'lowpass', 0.7);                         // pomruk maszyny przez całą sekwencję
+  [0.2, 0.9, 1.6, 2.3].forEach(s => { if (fut(s)) { syk(c, t0 + s, 0.5, 0.06); uderzenie(c, t0 + s, 0.12, false); } });   // promienie z kryształów
+  if (fut(3.6)) { szczeki(c, t0 + 3.6, 7, 0.2); serwo(c, t0 + 3.7, 0.6, 0.05); }                    // początek przemiany
+  czesci.forEach(p => { if (p.dzw && fut(p.t0)) dzwiekCzesci(c, t0 + p.t0, t0 + p.t1, p.dzw); });
+  if (fut(14.6)) { szum(c, t0 + 14.6, 3.4, 200, 4200, 0.14); for (let k = 0; k < 40; k++) { const s = 14.6 + 3.4 * Math.sqrt(los()); klik(c, t0 + s, 0.05 + 0.05 * los()); } }   // rdzeń: szum + trzaski
+  if (fut(18)) { uderzenie(c, t0 + 18, 0.45, true); szum(c, t0 + 18, 5, 60, 40, 0.25, 'lowpass', 0.7); szum(c, t0 + 18.1, 3, 3000, 400, 0.08); }   // głęboki huk
+  if (fut(18.5)) szum(c, t0 + 18.5, KONIEC - 18.5, 110, 90, 0.06, 'lowpass', 0.7);                  // ciche buczenie rdzenia
   if (fut(18)) setTimeout(() => { try { navigator.vibrate && navigator.vibrate([120, 80, 300]); } catch (e) {} }, Math.max(0, (18 - el) * 1000));
 }
 function dzwiek(oz) {
@@ -344,33 +367,44 @@ function dzwiek(oz) {
   if (oz) { tonCzekania(false); finalDzwiek(oz); } else { finalGrany = false; tonCzekania(wszystkieKarty()); }
 }
 
-let kamera = null;                              // ustawiane w AR i w podglądzie (do obracania sylwetki przodem)
+let kamera = null;                              // ustawiane w AR i w podglądzie (do obracania cienia przodem)
 const vKam = new THREE.Vector3();
 function animuj(t) {   // t = sekundy od startu strony
   const oz = ozyla(), on = !!oz;
   dzwiek(oz);
   ghost.visible = !on; alive.visible = on;
-  const now = Date.now();
+  const now = Date.now(), el = on ? (now - oz) / 1000 : -1;
   rings.forEach((r, i) => { const ok = now - cardOk[i] < PAMIEC || on; ringMats[i].color.set(ok ? 0xffcf5a : 0x777777); ringMats[i].opacity = ok ? 0.85 + 0.15 * Math.sin(t * 3 + i) : 0.4 + 0.15 * Math.sin(t * 1.2 + i); });
+  // kryształy: rosną, gdy karta jest rozpoznana (albo po otwarciu)
+  krysztaly.forEach((k, i) => {
+    const ok = on || now - cardOk[i] < PAMIEC;
+    if (ok && !k.od) { k.od = now; if (!on) krysztalDzwiek(); }
+    if (!ok) k.od = 0;
+    k.g.visible = ok;
+    if (!ok) return;
+    const w = ease((now - k.od) / 900);
+    k.kr.scale.set(w, w, 1.9 * w); k.kr.rotation.z = t * (0.8 + i * 0.15); k.kr.position.z = 12 * w + 1.2 * Math.sin(t * 1.6 + i);
+    k.slup.scale.set(1, 1, Math.max(0.001, ease((now - k.od - 200) / 1200))); k.slup.material.opacity = 0.25 + 0.12 * Math.sin(t * 2.3 + i);
+    k.pod.rotation.z = -t * 0.6; k.pod.scale.setScalar(Math.max(0.001, w));
+    k.pr.material.opacity = on ? ease((el - 0.2 - i * 0.7) / 0.8) * (0.6 + 0.3 * Math.sin(t * 4 + i)) : 0;
+  });
   if (!on) { ghost.children[0].material.opacity = 0.12 + 0.06 * Math.sin(t * 0.8); return; }
-  const el = (now - oz) / 1000;
   ustawCzesci(el);
-  krysztaly.forEach(({ kr, slup, pod }, i) => { kr.rotation.z = t * (0.8 + i * 0.15); kr.position.z = 12 + 1.2 * Math.sin(t * 1.6 + i); slup.material.opacity = 0.25 + 0.12 * Math.sin(t * 2.3 + i); pod.rotation.z = -t * 0.6; });
   kola.forEach((k, i) => { k.rotation.z = t * (i % 2 ? -0.9 : 0.7); });
-  bebny.forEach((b, i) => { if (el > 10.2 + i) b.rotation.z = (el - 10.2 - i) * 0.12 * (i % 2 ? -1 : 1); });
-  const kr = ease((el - 14) / 3.5);                                       // rdzeń się zapala
+  bebny.forEach((b, i) => { if (el > 10.7 + i * 1.1) b.rotation.z = (el - 10.7 - i * 1.1) * 0.12 * (i % 2 ? -1 : 1); });
+  const kr = ease((el - 14.5) / 3.5);                                     // rdzeń się zapala
   RDZEN.material.opacity = kr * (0.92 + 0.08 * Math.sin(t * 5)); RDZEN.scale.set(1, 1, Math.max(0.01, kr));
   POSW.material.opacity = kr * (0.45 + 0.1 * Math.sin(t * 3)); SWIATLO.intensity = kr * 2.6;
-  zyro.forEach((g, i) => { const s = Math.max(0.001, ease((el - 14.2 - i * 0.4) / 1.5)); g.scale.setScalar(s); g.rotation.x = t * (0.5 + i * 0.3); g.rotation.y = t * (0.35 + i * 0.2) * (i ? -1 : 1); });
+  zyro.forEach((g, i) => { g.rotation.x = t * (0.5 + i * 0.3); g.rotation.y = t * (0.35 + i * 0.2) * (i ? -1 : 1); });
   iskry.material.opacity = Math.min(1, el / 3) * 0.9;
-  const wys = 30 + 70 * ease((el - 14) / 4);
+  const wys = 30 + 70 * ease((el - 14.5) / 4);
   for (let i = 0; i < NP; i++) { const [a, r, z0, sp] = pseed[i], z = (z0 + t * 9 * sp) % wys; ppos[i * 3] = r * Math.cos(a + t * sp); ppos[i * 3 + 1] = r * Math.sin(a + t * sp); ppos[i * 3 + 2] = z; }
   pgeo.attributes.position.needsUpdate = true;
-  // cień człowieka: pojawia się w świetle rdzenia, macha, znika
-  const mo = Math.min(ease((el - 18) / 1.5), 1 - ease((el - 27) / 2));
-  MAN.opacity = Math.max(0, mo) * 0.94; czlowiek.visible = mo > 0.001;
+  // cień człowieka: rozmyty, ledwo widoczny; pojawia się, macha, znika
+  const mo = Math.max(0, Math.min(ease((el - 18) / 2), 1 - ease((el - 26.5) / 2.5)));
+  CIEN.forEach(m => { m.opacity = mo * CIEN_KRYCIE; }); czlowiek.visible = mo > 0.001;
   if (czlowiek.visible) {
-    ramie.rotation.z = -0.45 - 0.38 * Math.sin((el - 18) * 5.2) * ease((el - 19) / 0.6);
+    ramie.rotation.z = -0.45 - 0.38 * Math.sin((el - 18) * 4.6) * ease((el - 19) / 0.8);
     if (kamera) { kamera.getWorldPosition(vKam); root.worldToLocal(vKam); czlowiek.rotation.z = Math.atan2(vKam.y, vKam.x) + Math.PI / 2; }
   }
   if (el > KONIEC) koniec();
@@ -461,7 +495,7 @@ $('go').onclick = async () => {
     const src = await targetSrc();
     $('err').textContent = 'Uruchamiam aparat…';
     const mind = new MindARThree({ container: $('ar'), imageTargetSrc: src, maxTrack: 3, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 10 });
-    const { renderer, scene, camera } = mind; kamera = camera;
+    const { renderer, scene, camera } = mind; kamera = camera; root.add(ZASLONA);
     scene.add(new THREE.HemisphereLight(0xfff1d0, 0x332211, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(0.5, 1, 2); scene.add(dl);
     scene.add(root);
     const qOn = [false, false, false, false], cOn = [false, false, false, false];
