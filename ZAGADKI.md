@@ -56,9 +56,9 @@ Jak zagadki niosą fabułę:
 4. **Sejf czasu** (na telefonach, Logik budzi się) — pierwsza zagadka. Daje **6 cyfr = 3 liczby dwucyfrowe** (po jednej na pierścień).
 5. Liczby odszukane na tkaninie → **3 glify** → **pierścienie z konstelacjami** na przodzie pudełka → pudełko się otwiera.
 6. Po rozłożeniu widać **przypalony list** — od razu zajęcie dla następnego talentu (Odtwórca): zagadka + akcja AR, treść do ustalenia.
-7. **Antena z 5 złotych końcówek** → wieża staje, pod nią strona z dziennika → od razu **kryptex** (decyzja 2026-11-30; antena bez kulki i bez labiryntu 2026-12-01).
+7. **Antena z 5 złotych końcówek** → wieża staje → **słaby zasięg**: antenę montuje się na szczycie wieży, czujnik Halla ją wykrywa → otwiera się skrytka ze stroną z dziennika → **kryptex** (decyzje 2026-11-30 i 2026-12-01).
 
-Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki + wyblakłe zdjęcie) leży teraz **w kryptexie**; przypalona kartka z 2 glifami wypada (zastępuje ją tabelka); kod sejfu nadal służy tabliczkom na wieży (6 różnych cyfr); strona z dziennika leży **pod wieżą** (nie w skrytce schowka).
+Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki + wyblakłe zdjęcie) leży teraz **w kryptexie**; przypalona kartka z 2 glifami wypada (zastępuje ją tabelka); kod sejfu nadal służy tabliczkom na wieży (6 różnych cyfr); strona z dziennika leży w **skrytce otwieranej po zamontowaniu anteny** (propozycja 2026-12-01; wcześniej pod wieżą).
 
 ## Kolejność gry (wersja 3, 17 kroków, decyzja 2026-11-30 wieczór; finał z mostem 2026-12-01)
 | Akt | # | Zagadka | Kto | Co daje |
@@ -67,19 +67,20 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 | | 2 | **Sejf czasu** (na telefonach) | Logik budzi się | kod 6 cyfr = 3 liczby dwucyfrowe |
 | | 3 | **Pierścienie z konstelacjami**: liczby z sejfu → glify z tkaniny (rozłożonej na podłodze) | wszyscy | pudełko się otwiera i rozkłada |
 | | 4 | **Przypalony list** (AR), widoczny po rozłożeniu; odblokowuje rysunek techniczny wieży bez końcówek („wieża sama jest anteną”, przypatrzcie się wieży) | Odtwórca budzi się | podpowiedź: końcówki da się zdjąć |
-| | 5 | **Antena**: zdjąć 5 magnetycznych złotych końcówek z narożników wieży, połączyć w antenę i wsunąć w otwór ze złotym kołnierzem → klik zwalnia szczękę | wszyscy | wieża staje i świeci; **pod wieżą strona z dziennika** |
-| | 6 | **Kryptex**: śrubokrętem odkręcić 2 śruby, zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | fragment 1 + 3 płytki + wyblakłe zdjęcie + korba; pudełko Atlas |
-| II Echo przeszłości | 7 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 płytki |
-| | 8 | **Zegary, które kłamią** (wersja z korbką): **fizyczna korba** w boku wieży (z kryptexu) obraca wskazówki widoczne w AR u 4. gracza; ustawić godzinę z logo, drugi zegar na planszy zdradza przesunięcie x; trzej gracze wpisują prawdziwą godzinę | wszyscy | szufladka: 3 płytki |
-| | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
-| III Serce maszyny | 10 | **Pierwiastki w schowku**: 7 z 10 płytek na pustych miejscach w kolejności z **karty AR Fizyka**, kabelki do okienek z liczbami atomowymi | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 |
-| | 11 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
-| IV Niebo i światło | 12 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
-| | 13 | Pierścień 5 planet na **skośnej ściance schowka** (Atlas nieba 2036: skan **pudełka Atlas**, tylko Astronom) | Astronom | fragment 4 |
-| | 14 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | fragmenty świecą… i nagle **awaria** |
-| | 15 | **Awaria reaktora**: wszystko mruga i gaśnie, transmisja awaryjna — ostatni pierwiastek ma liczbę atomową **64** → Gadolin na ósme (kolejne wolne) miejsce, przewód do okienka 64 | Fizyk | reaktor znów buczy, **otwiera się płaska szuflada: 4 karty talentów** |
-| | 16 | **Brama czasu**: tkanina z paczki na podłodze, każdy kładzie swoją kartę talentu na pole z tym samym znakiem, **wszyscy naraz** patrzą przez telefony (AR) | wszyscy | z tkaniny składa się maszyna (AR, ok. 30 s), w świetle rdzenia cień Zegarmistrza macha na pożegnanie; rdzeń z fiolką się otwiera |
-| | 17 | Finał: dyplom (AR) + fiolka | wszyscy | fiolka trafia do zaufanego przyjaciela rodziny |
+| | 5 | **Antena**: zdjąć 5 magnetycznych złotych końcówek z narożników wieży, połączyć w antenę i wsunąć w otwór ze złotym kołnierzem → klik zwalnia szczękę | wszyscy | wieża staje i świeci, ale transmisja się rwie |
+| | 6 | **Zasięg** (decyzja autora 2026-12-01): po postawieniu wieży transmisja się rwie — „SŁABY ZASIĘG, wymyślcie coś”; antenę z 5 końcówek trzeba **zamontować na szczycie wieży** (gniazdo z magnesem), **czujnik Halla** ją wykrywa | wszyscy | sygnał wraca (długa transmisja), otwiera się skrytka: **strona z dziennika** (propozycja) |
+| | 7 | **Kryptex**: śrubokrętem odkręcić 2 śruby, zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | fragment 1 + 3 płytki + wyblakłe zdjęcie + korba; pudełko Atlas |
+| II Echo przeszłości | 8 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 płytki |
+| | 9 | **Zegary, które kłamią** (wersja z korbką): **fizyczna korba** w boku wieży (z kryptexu) obraca wskazówki widoczne w AR u 4. gracza; ustawić godzinę z logo, drugi zegar na planszy zdradza przesunięcie x; trzej gracze wpisują prawdziwą godzinę | wszyscy | szufladka: 3 płytki |
+| | 10 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
+| III Serce maszyny | 11 | **Pierwiastki w schowku**: 7 z 10 płytek na pustych miejscach w kolejności z **karty AR Fizyka**, kabelki do okienek z liczbami atomowymi | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 |
+| | 12 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
+| IV Niebo i światło | 13 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
+| | 14 | Pierścień 5 planet na **skośnej ściance schowka** (Atlas nieba 2036: skan **pudełka Atlas**, tylko Astronom) | Astronom | fragment 4 |
+| | 15 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | fragmenty świecą… i nagle **awaria** |
+| | 16 | **Awaria reaktora**: wszystko mruga i gaśnie, transmisja awaryjna — ostatni pierwiastek ma liczbę atomową **64** → Gadolin na ósme (kolejne wolne) miejsce, przewód do okienka 64 | Fizyk | reaktor znów buczy, **otwiera się płaska szuflada: 4 karty talentów** |
+| | 17 | **Brama czasu**: tkanina z paczki na podłodze, każdy kładzie swoją kartę talentu na pole z tym samym znakiem, **wszyscy naraz** patrzą przez telefony (AR) | wszyscy | z tkaniny składa się maszyna (AR, ok. 30 s), w świetle rdzenia cień Zegarmistrza macha na pożegnanie; rdzeń z fiolką się otwiera |
+| | 18 | Finał: dyplom (AR) + fiolka | wszyscy | fiolka trafia do zaufanego przyjaciela rodziny |
 
 Płytki pierwiastków (10) trafiają do graczy przed krokiem 10: 3 (kryptex) + 2 (most) + 3 (zegary) + 2 (cylinder z Sową — miejsce i moment do ustalenia).
 Transmisje po krokach mają jeszcze zapowiedzi z wersji 2 — do przepisania pod nową kolejność.
@@ -315,6 +316,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - Na **narożnikach wieży** jest **pięć krótkich złotych końcówek** (po jednej na każdym z 5 narożników, wyróżniają się kolorem), trzymane na **magnesach** — łatwo je zdjąć. Ich końce są magnetyczne, więc **łączą się w jedną antenę**.
   - **Przypalony list (AR, Odtwórca)**: **odręczny rysunek wieży w stylu szkiców Leonarda da Vinci** (piórko, sepia, kreskowanie, notatki lustrzane); **w części odbudowanej przez AR** widać **podświetlone końcówki** i to, że **łączą się w jeden pręt** („5 → 1”) oraz „Przypatrzcie się jej dobrze”. (Zdanie o antenie i przewyższeniu usunięte z rysunku.) Transmisja po pierścieniach uprzedza, że **list odczyta tylko jedna osoba**.
   - **Antena sama odblokowuje wieżę (bez kulki)**: wsuwa się ją w **otwór w wieży ze złotym kołnierzem** (kołnierz naprowadza). Antena jest **dłuższa niż otwór**, więc nie wpada w całości; jej koniec **naciska klik**, klik zwalnia **jedną szczękę** trzymającą wieżę i **wieżę można postawić**.
+  - **Potem antena na szczyt wieży (decyzja autora 2026-12-01)**: zaraz po postawieniu wieży przychodzi **rwana transmisja** („…za słaby… zasięg… muszę być… wyżej… wymyślcie coś…”, na końcu „SŁABY ZASIĘG — TRANSMISJA PRZERWANA”), a telefony pokazują „SŁABY ZASIĘG… wymyślcie, jak jej pomóc”. Gracze **montują antenę na górze wieży** (gniazdo na środku wieka, magnes trzyma antenę); **czujnik Halla** pod gniazdem wykrywa magnes w końcu anteny → ESP zalicza krok `antena` (na razie mistrz gry w panelu) → **sygnał wraca** (dopiero teraz długa transmisja z zapowiedzią gry) i **serwo otwiera skrytkę** — propozycja: ze **stroną z dziennika** do kryptexu (wcześniej leżała pod wieżą). Uwaga: do kryptexu zdejmuje się górę wieży, więc antena i gniazdo muszą dać się zdjąć razem z nią albo stać obok śrub.
   - **Do ustalenia**: gdzie teraz jest śrubokręt do 2 śrub góry wieży (propozycja: jedna z końcówek ma czubek jak skręcony torx — płomień, więc antena jest też śrubokrętem); magnesy w końcówkach ułożone N–S tak, żeby łączyły się tylko w jednej kolejności; **mechanizm kliku i jednej szczęki** (np. dźwigienka z zapadką albo popychacz z zatrzaskiem jak w długopisie); żeby klik nie dał się nacisnąć palcem ani pojedynczą końcówką — otwór głęboki i wąski, klik dopiero na dnie.
   - Rysunek do AR listu — **zrobiony 2026-12-01** (`ar/generuj_list_leonardo.js` → `docs/ar/list.png`, `list-pelny.png`, `list.json`, `list.mind`; do druku `rekwizyty/list_A4.pdf`): szkic wieży z przodu (zegar, korba, tabliczki, 2 śruby góry) i **z drugiej strony** (otwór ze złotym kołnierzem na wprost), widok z góry, wymiar 255, notatki lustrzane; w części spalonej (tylko AR) szczyt z 5 złotymi końcówkami i pręt „5 → 1” (pulsuje).
 - **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2), pierścień planet na skośnej ściance.

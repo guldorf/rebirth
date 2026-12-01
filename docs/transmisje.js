@@ -41,8 +41,16 @@ const TRANSMISJE = {
     'Wiedziałem, że ktoś z was go odczyta.',
     'Wieża śpi zamknięta. Wszystko, czego potrzebujecie, żeby ją obudzić, macie przed oczami.',
     'Przypatrzcie się jej. Nie wszystko, co do niej przymocowane, musi na niej zostać.' ] },
-  labirynt: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/05_labirynt.wav', lines: [
-    'Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
+  zasieg: { video: null, after: 'labirynt', title: 'SŁABY ZASIĘG', audio: 'audio/05_zasieg.wav',
+    say: ['…sy… [szum] …gnał… czy… słychać mnie?', '…wieża… stoi… widzę was… ale… [szum]', '…za słaby… zasięg… nie przebiję się… [szum]', '…muszę być… wyżej… wymyślcie… coś…'],
+    lines: [
+    '…sy…gnał… czy… słychać mnie?',
+    '…wieża… stoi… widzę was… ale…',
+    '…za słaby… zasięg… nie przebiję się…',
+    '…muszę być… wyżej… wymyślcie… coś…',
+    '— SŁABY ZASIĘG. TRANSMISJA PRZERWANA —' ] },
+  labirynt: { video: null, after: 'antena', img: 'img/trans/dziennik.svg', audio: 'audio/06_labirynt.wav', lines: [
+    'Teraz was słyszę! Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
     'Posłuchajcie mnie teraz uważnie, bo sygnał długo nie wytrzyma.',
     'Ta maszyna to nie jedno urządzenie. To dziesiątki zamków, a każdy pilnuje innej chwili.',
     'Będziecie musieli przejść tam, gdzie nie ma drogi, i zdążyć, zanim przejście się zamknie.',
@@ -54,9 +62,9 @@ const TRANSMISJE = {
     'A na końcu niebo. Pięciu wędrowców musi stanąć tak, jak stali tamtej nocy.',
     'Cztery kawałki, każdy na swoim miejscu. Wtedy rdzeń się otworzy.',
     'Każde z was ma w sobie coś, czego reszta nie ma. Ja to wiem. Wy jeszcze nie.',
-    'Ale najpierw dziennik. Pod wieżą zostawiłem jego stronę, a narzędzie trzymacie już w rękach. Wieża ma jeszcze jedną tajemnicę pod śrubami.',
+    'Ale najpierw dziennik. Maszyna właśnie oddała wam jego stronę. Wieża ma jeszcze jedną tajemnicę pod śrubami.',
     'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
-  kryptex: { video: null, img: 'img/trans/most.svg', audio: 'audio/06_kryptex.wav', lines: [
+  kryptex: { video: null, img: 'img/trans/most.svg', audio: 'audio/07_kryptex.wav', lines: [
     'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
     'Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.',
     'Zdjęcie i korbę schowajcie. Przyjdzie na nie czas.',
@@ -73,13 +81,13 @@ const TRANSMISJE = {
     'Sam naukowiec odmówił komentarza, rzucił tylko w stronę dziennikarzy: „Świat jeszcze o mnie usłyszy”.',
     'Koledzy z branży twierdzą, że od miesięcy był coraz bardziej zamknięty w sobie i nieufny.',
     'Dokąd się teraz uda i co zrobi ze swoimi notatkami, tego na razie nie wie nikt.' ] },
-  most: { video: null, img: 'img/trans/zegary.svg', audio: 'audio/07_most.wav', lines: [
+  most: { video: null, img: 'img/trans/zegary.svg', audio: 'audio/08_most.wav', lines: [
     'Most między czasami nie jest drogą. To struna.',
     'Można ją nastroić — albo zerwać.',
     'Właśnie postawiliście na niej pierwszy krok.',
     'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
     'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
-  radio_2033: { kind: 'radio', after: 'most', paper: 'RADIO KRONIKA', date: '27 września 2033', title: 'Laboratorium nad doliną', audio: 'audio/08_radio_2033.wav', lines: [
+  radio_2033: { kind: 'radio', after: 'most', paper: 'RADIO KRONIKA', date: '27 września 2033', title: 'Laboratorium nad doliną', audio: 'audio/09_radio_2033.wav', lines: [
     'Dobry wieczór, oto serwis informacyjny Radia Kronika.',
     'Mieszkańcy małej górskiej wioski skarżą się na tajemnicze laboratorium, które powstało nad ich doliną.',
     'Budynek należy do doktora Ikceluga, wirusologa, który cztery lata temu w niejasnych okolicznościach odszedł z Aurelis Biomedica.',
@@ -90,7 +98,7 @@ const TRANSMISJE = {
     'Asystent odszedł, gdy zobaczył, co dzieje się z myszami w zamkniętej części laboratorium.',
     'Sam doktor Ikcelug od lat nie udziela wywiadów i nie pokazuje się publicznie.',
     'Sprawą ma się teraz zająć prokuratura. To wszystko w tym serwisie.' ] },
-  zegary: { video: null, audio: 'audio/09_zegary.wav', lines: [
+  zegary: { video: null, audio: 'audio/10_zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
@@ -108,19 +116,19 @@ const TRANSMISJE = {
     'Ministerstwo Zdrowia apeluje o spokój i unikanie dużych zgromadzeń.',
     'Naukowcy z całego świata już pracują nad lekiem, ale ostrzegają, że to potrwa.',
     'Przed nami trudne dni — piszą lekarze w otwartym liście, który publikujemy na stronie trzeciej.' ] },
-  zdjecie: { video: null, audio: 'audio/10_zdjecie.wav', lines: [
+  zdjecie: { video: null, audio: 'audio/11_zdjecie.wav', lines: [
     'Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
     'Wiecie już, gdzie ukryłem płomień. Przyda się, gdy wieża pokaże dzień.',
     'Serce maszyny jest martwe. Ożywią je pierwiastki, które zbieracie — ktoś z was rozumie materię.' ] },
-  kola: { video: null, audio: 'audio/11_kola.wav', lines: [
+  kola: { video: null, audio: 'audio/12_kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
     'Tak samo biło, kiedy uruchomiłem ją pierwszy raz.',
     'Czas już dostroiliście. Zostały dzień i noc, i niebo.',
     'Jeden fałszywy ton i paczka znów zbłądzi.',
     'Na wieży są znaki, których nikt z was nie zna.',
     'Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.' ] },
-  radio_2036: { kind: 'radio', after: 'kola', paper: 'RADIO KRONIKA', date: '3 listopada 2036', title: 'Pierwsza próbka zadziałała', audio: 'audio/12_radio_2036.wav', lines: [
+  radio_2036: { kind: 'radio', after: 'kola', paper: 'RADIO KRONIKA', date: '3 listopada 2036', title: 'Pierwsza próbka zadziałała', audio: 'audio/13_radio_2036.wav', lines: [
     'Mówi Radio Kronika. Mamy dla państwa wiadomość, na którą czekał cały świat.',
     'W nocy z drugiego na trzeciego listopada w małym laboratorium zadziałała pierwsza próbka leku na wirusa CH-36.',
     'Odkryła go młoda badaczka, która od czerwca prawie nie wychodziła z pracowni.',
