@@ -302,13 +302,15 @@ const WY = c => { if (!c.__wy) { const k = c.createDynamicsCompressor(); k.thres
 const nrGracza = () => POKAZ ? 0 : Math.max(0, ROLE_KEYS.indexOf(KTO));
 let ziarno = 1;
 const los = () => (ziarno = (ziarno * 16807) % 2147483647) / 2147483647;
+let SZUM = null;
 function szum(c, t, dur, f0, f1, a, typ = 'bandpass', q = 1.2) {
-  const n = c.createBufferSource(), b = c.createBuffer(1, Math.max(1, Math.ceil(c.sampleRate * dur)), c.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  n.buffer = b; const f = c.createBiquadFilter(), g = c.createGain(); f.type = typ; f.Q.value = q;
+  // jeden wspólny bufor szumu (2 s, w pętli, losowy początek) zamiast nowego przy każdym dźwięku — tysiące buforów zatykały telefon
+  if (!SZUM || SZUM.sampleRate !== c.sampleRate) { SZUM = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = SZUM.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = c.createBufferSource(); n.buffer = SZUM; n.loop = true;
+  const f = c.createBiquadFilter(), g = c.createGain(); f.type = typ; f.Q.value = q;
   f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + Math.min(0.25, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  n.connect(f).connect(g).connect(WY(c)); n.start(t); n.stop(t + dur + 0.05);
+  n.connect(f).connect(g).connect(WY(c)); n.start(t, Math.random() * 1.9); n.stop(t + dur + 0.05);
 }
 function dzwon(c, t, f, a, dur) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(WY(c)); o.start(t); o.stop(t + dur + 0.05); }
 function klik(c, t, a) { szum(c, t, 0.016, 3200 + los() * 3000, 2400, a, 'bandpass', 6); }
@@ -405,33 +407,50 @@ function tonCzekania(on) {              // cichy pomruk maszyny + tykanie (tempo
     g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0.0001, c.currentTime, 0.25); n.stop(c.currentTime + 1.5);
   }
 }
+// Dźwięki finału planowane PO KAWAŁKU z kolejki (na 0,6 s naprzód, co klatkę). Wcześniej wszystkie tysiące dźwięków
+// tworzyły się w jednej chwili; telefon z włączonym AR nie nadążał i prawie cała przemiana przepadała.
+let kolejka = [], finT0 = null;
+function pompa(naprzod = 0.6) {
+  const c = AC; if (!c || finT0 == null) return;
+  const now = c.currentTime;
+  while (kolejka.length && finT0 + kolejka[0][0] < now + naprzod) {
+    const [s, f] = kolejka.shift(), t = finT0 + s;
+    if (t > now - 0.3) f(Math.max(t, now + 0.005));            // lekko spóźnione: od razu; mocno spóźnione: pomiń
+  }
+}
+function buczenie(c, s, dur) {                                  // buczenie rdzenia (słyszalne w telefonie, ciszej niż przemiana)
+  if (!KRZYWA) { KRZYWA = new Float32Array(512); for (let i = 0; i < 512; i++) KRZYWA[i] = Math.tanh(3.2 * (i / 256 - 1)); }
+  const o = c.createOscillator(), ws = c.createWaveShaper(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+  o.frequency.value = 55 + nrGracza() * 0.7; ws.curve = KRZYWA; lfo.frequency.value = 0.35; lg.gain.value = 0.025; lfo.connect(lg).connect(g.gain);
+  g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.07, s + 1.5); g.gain.setValueAtTime(0.07, s + Math.max(1.6, dur - 2.5)); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+  o.connect(ws).connect(g).connect(WY(c)); [o, lfo].forEach(x => { x.start(s); x.stop(s + dur + 0.05); });
+  szum(c, s, dur, 5000, 3000, 0.02, 'highpass', 0.7);
+}
 function finalDzwiek(oz) {
   const c = AC; if (!c || finalGrany) return; finalGrany = true;
-  const el = (Date.now() - oz) / 1000; if (el > 12) return;           // telefon dołączył za późno albo strona odświeżona: bez dźwięku
-  ziarno = 7 + nrGracza() * 1009;                                    // każdy telefon trochę inne wysokości
-  const t0 = c.currentTime - el, fut = s => t0 + s >= c.currentTime - 0.02, T = s => Math.max(c.currentTime + 0.01, t0 + s);
-  szum(c, T(0), Math.max(1, KONIEC - el - 1), 70, 120, 0.16, 'lowpass', 0.7);                         // pomruk maszyny przez całą sekwencję
-  [0.2, 0.9, 1.6, 2.3].forEach(s => { if (fut(s)) { syk(c, t0 + s, 0.5, 0.14); uderzenie(c, t0 + s, 0.3, false); bas(c, t0 + s, 90, 50, 0.18, 0.4); } });   // promienie z kryształów
-  if (fut(3.6)) { kaskada(c, t0 + 3.6, 0.9, 0.4); bas(c, t0 + 4.45, 64, 32, 0.45, 0.9); szczeki(c, t0 + 4.45, 4, 0.3); }   // początek przemiany
-  { const s0 = Math.max(3.8, el); if (s0 < 16.6) silnik(c, t0 + s0, 16.8 - s0, 0.13); }                  // warkot mechanizmu pod całą przemianą
-  if (fut(3.85)) kaskada(c, t0 + 3.85, 2.1, 0.2);                                                   // fala klapek wokół podstawy
-  [16.0, 16.35, 16.7].forEach((s, i) => { if (fut(s)) blokada(c, t0 + s, 0.45 + i * 0.12); });       // trzy końcowe zatrzaśnięcia całej wieży
-  czesci.forEach(p => { if (p.dzw && fut(p.t0)) dzwiekCzesci(c, t0 + p.t0, t0 + p.t1, p.dzw); });
-  if (fut(14.6)) { szum(c, t0 + 14.6, 3.4, 200, 4200, 0.14); for (let k = 0; k < 40; k++) { const s = 14.6 + 3.4 * Math.sqrt(los()); klik(c, t0 + s, 0.05 + 0.05 * los()); } }   // rdzeń: szum + trzaski
-  if (fut(18)) { uderzenie(c, t0 + 18, 0.45, true); bas(c, t0 + 18, 58, 28, 0.4, 2.4); szum(c, t0 + 18, 5, 60, 40, 0.25, 'lowpass', 0.7); szum(c, t0 + 18.1, 3, 3000, 400, 0.08); }   // głęboki huk
-  if (fut(18.5)) {                                                                                     // buczenie rdzenia (słyszalne w telefonie, ciszej niż przemiana)
-    const s = t0 + 18.5, dur = KONIEC - 18.5, o = c.createOscillator(), ws = c.createWaveShaper(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
-    if (!KRZYWA) { KRZYWA = new Float32Array(512); for (let i = 0; i < 512; i++) KRZYWA[i] = Math.tanh(3.2 * (i / 256 - 1)); }
-    o.frequency.value = 55 + nrGracza() * 0.7; ws.curve = KRZYWA; lfo.frequency.value = 0.35; lg.gain.value = 0.025; lfo.connect(lg).connect(g.gain);
-    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.07, s + 1.5); g.gain.setValueAtTime(0.07, s + dur - 2.5); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
-    o.connect(ws).connect(g).connect(WY(c)); [o, lfo].forEach(x => { x.start(s); x.stop(s + dur + 0.05); });
-    szum(c, s, dur, 5000, 3000, 0.02, 'highpass', 0.7);
-  }
-  if (fut(18)) setTimeout(() => { try { navigator.vibrate && navigator.vibrate([120, 80, 300]); } catch (e) {} }, Math.max(0, (18 - el) * 1000));
+  const el = (Date.now() - oz) / 1000; if (el > KONIEC - 2) return;          // strona odświeżona po końcu: bez dźwięku
+  ziarno = 7 + nrGracza() * 1009;                                            // każdy telefon trochę inne wysokości
+  finT0 = c.currentTime - el; kolejka = [];
+  const ev = (s, f) => kolejka.push([s, f]), d0 = Math.max(0, el);
+  ev(d0, t => szum(c, t, Math.max(1, KONIEC - d0 - 1), 70, 120, 0.16, 'lowpass', 0.7));                   // pomruk maszyny przez całą sekwencję
+  [0.2, 0.9, 1.6, 2.3].forEach(s => ev(s, t => { syk(c, t, 0.5, 0.14); uderzenie(c, t, 0.3, false); bas(c, t, 90, 50, 0.18, 0.4); }));   // promienie z kryształów
+  ev(3.6, t => kaskada(c, t, 0.9, 0.4));                                                                   // początek przemiany
+  ev(4.45, t => { bas(c, t, 64, 32, 0.45, 0.9); szczeki(c, t, 4, 0.3); });
+  { const s0 = Math.max(3.8, el); if (s0 < 16.6) ev(s0, t => silnik(c, t, 16.8 - s0, 0.13)); }           // warkot mechanizmu pod całą przemianą
+  ev(3.85, t => kaskada(c, t, 2.1, 0.2));                                                                  // fala klapek wokół podstawy
+  czesci.forEach(p => { if (p.dzw) ev(p.t0, t => dzwiekCzesci(c, t, t + (p.t1 - p.t0), p.dzw)); });       // każda część: ruch + zablokowanie
+  [16.0, 16.35, 16.7].forEach((s, i) => ev(s, t => blokada(c, t, 0.45 + i * 0.12)));                      // trzy końcowe zatrzaśnięcia całej wieży
+  ev(14.6, t => szum(c, t, 3.4, 200, 4200, 0.14));                                                         // rdzeń: szum + trzaski
+  for (let k = 0; k < 40; k++) { const s = 14.6 + 3.4 * Math.sqrt(los()), a = 0.05 + 0.05 * los(); ev(s, t => klik(c, t, a)); }
+  ev(18, t => { uderzenie(c, t, 0.45, true); bas(c, t, 58, 28, 0.4, 2.4); szum(c, t, 5, 60, 40, 0.25, 'lowpass', 0.7); szum(c, t + 0.1, 3, 3000, 400, 0.08);   // głęboki huk
+    try { navigator.vibrate && navigator.vibrate([120, 80, 300]); } catch (e) {} });
+  { const s0 = Math.max(18.5, el); if (s0 < KONIEC - 1) ev(s0, t => buczenie(c, t, KONIEC - s0)); }
+  kolejka.sort((x, y) => x[0] - y[0]);
+  pompa();
 }
 function dzwiek(oz) {
   if (!AC) return;
-  if (oz) { tonCzekania(false); finalDzwiek(oz); } else { finalGrany = false; tonCzekania(wszystkieKarty()); }
+  if (oz) { tonCzekania(false); finalDzwiek(oz); pompa(); } else { finalGrany = false; kolejka = []; finT0 = null; tonCzekania(wszystkieKarty()); }
 }
 
 let kamera = null;                              // ustawiane w AR i w podglądzie (do obracania cienia przodem)
@@ -614,10 +633,10 @@ $('simAll').onclick = () => { if (POKAZ) { for (let i = 0; i < 4; i++) cardOk[i]
 // ?glosnosc: liczy (bez odtwarzania) głośność dźwięku finału sekunda po sekundzie i wypisuje w konsoli — do strojenia
 if (QS.has('glosnosc')) (async () => {
   const off = new OfflineAudioContext(1, 22050 * (KONIEC + 1), 22050); AC = off; finalGrany = false;
-  finalDzwiek(Date.now());
+  const tp = performance.now(); finalDzwiek(Date.now()); pompa(1e9); const ms = Math.round(performance.now() - tp);
   const d = (await off.startRendering()).getChannelData(0); AC = null; finalGrany = false;
   const w = []; for (let s = 0; s < KONIEC; s++) { let q = 0; for (let i = s * 22050; i < (s + 1) * 22050; i++) q += d[i] * d[i]; w.push(Math.round(20 * Math.log10(Math.sqrt(q / 22050) + 1e-9))); }
-  window.GLOSNOSC = w; console.log('GLOSNOSC dB/s: ' + w.map((v, s) => s + ':' + v).join(' '));
+  window.GLOSNOSC = { ms, w }; console.log('planowanie ' + ms + ' ms; ' + 'GLOSNOSC dB/s: ' + w.map((v, s) => s + ':' + v).join(' '));
 })().catch(e => { window.GLOSNOSC = 'błąd: ' + (e && e.message || e); console.log('GLOSNOSC błąd', e); });
 $('simReset').onclick = () => { ozylaLok = null; simWidzi = 0; cardOk.fill(0); koniecZrobiony = false; $('wroc').classList.add('hidden'); if (!POKAZ) Store.set('tkanina', null); };
 </script>
