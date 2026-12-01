@@ -409,14 +409,13 @@ const STEP_TEXT = {
   kryptex: () => 'Góra wieży trzyma się na dwóch śrubach, a narzędzie macie już w rękach. Pod nią kryje się pięć pierścieni z liczbami. Zegarmistrz pisał w pośpiechu i nie wszystko na stronie z jego dziennika jest takie, jakie powinno być. Każde zdanie kryje jedną liczbę.',
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na papierze, w który zawinięto paczkę, każda liczba ma swój znak.',
   labirynt: () => 'Wieża w pudełku jest zablokowana. W labiryncie uwięziona jest kulka. Wyprowadźcie ją na wolność, a list już podpowiedział, gdzie jej użyć.',
-  przekladnia: () => 'Korba nakręca maszynę przez przekładnię ukrytą w wieży. Ile razy trzeba nią obrócić? Za mało albo za dużo i mechanizm się nie zwolni. ' + (hasTalent(ROLE, 'konstruktor', S.meta) && talentKnown(S, ROLE, 'konstruktor') ? 'Ty znasz prawa fizyki: policz przełożenie.' : 'Ktoś z Was zna prawa fizyki.'),
   kola: () => 'Serce maszyny jest martwe. W schowku czeka rząd pustych miejsc, a pod nimi okienka z liczbami. Ktoś z Was rozumie materię: tylko on odczyta, który pierwiastek gdzie stoi i jaką ma liczbę.',
 };
 
 /* ---------- Zegary, które kłamią (wersja z korbką) ---------- */
 // zegary/{t, x, logo, korbka, ok/{rola}}: t = prawdziwa godzina (minuty 0–719, co 5 min), x = przesunięcie (min).
-// Zegary A, B, C (trzej pierwsi gracze) spieszą się o 2x, 5x, 4x. Czwarty gracz w AR (zegar.html) ustawia wirtualną korbką
-// godzinę z logo Chronos Ekspres; drugi zegar na planszy (wieża) pokazuje wtedy logo + x — gracze poznają x.
+// Zegary A, B, C (trzej pierwsi gracze) spieszą się o 2x, 5x, 4x. Fizyczna korba w boku wieży obraca wskazówki, które czwarty gracz
+// widzi w AR (zegar.html); trzeba ustawić godzinę z logo Chronos Ekspres; drugi zegar na planszy (wieża) pokazuje wtedy logo + x — gracze poznają x.
 // Każdy z A–C wpisuje prawdziwą godzinę (swój zegar − k·x); krok zaliczony, gdy wszyscy trzej wpiszą dobrze.
 function zegaryInit() {
   Store.once('zegary').then(v => {
@@ -445,9 +444,9 @@ function zegaryHTML() {
   const z = S.zegary;
   if (!z || z.logo == null) { zegaryInit(); return 'Zegary nastawiają się…'; }
   const { clocks, crank } = zegaryRole(S.meta), k = clocks.indexOf(ROLE), ok = z.ok || {};
-  let h = 'Zegary maszyny się spieszą, każdy inaczej, ale wszystkie o wielokrotność tej samej liczby minut: <b>x</b>. Żeby poznać x, ktoś musi nakręcić zegar na planszy do godziny z logo Chronos Ekspres. Wtedy drugi zegar zdradzi, o ile się różnią.';
-  if (ROLE === crank) h += '<div class="card" style="margin:10px 0 0;background:#1b1611"><b>Ty masz korbkę.</b> Skieruj aparat na tarczę zegara na planszy i kręć korbką, aż wskazówki pokażą godzinę z logo.'
-    + '<div style="margin-top:10px"><a class="btn" href="zegar.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Korbka zegara (aparat)</a></div></div>';
+  let h = 'Zegary maszyny się spieszą, każdy inaczej, ale wszystkie o wielokrotność tej samej liczby minut: <b>x</b>. Żeby poznać x, ktoś musi korbą w boku wieży przestawić zegar na planszy na godzinę z logo Chronos Ekspres. Jego wskazówki widać tylko przez aparat. Wtedy drugi zegar zdradzi, o ile się różnią.';
+  if (ROLE === crank) h += '<div class="card" style="margin:10px 0 0;background:#1b1611"><b>Ty widzisz wskazówki.</b> Skieruj aparat na tarczę zegara na planszy. Ktoś kręci korbą w boku wieży, a Ty mówisz, kiedy wskazówki pokażą godzinę z logo.'
+    + '<div style="margin-top:10px"><a class="btn" href="zegar.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Zegar na planszy (aparat)</a></div></div>';
   if (k >= 0) {
     const m = ZEGARY.mnoz[k];
     h += '<div class="muted serif" style="text-align:center;margin-top:12px;font-size:13px">TWÓJ ZEGAR — SPIESZY SIĘ O ' + m + '·x MINUT</div>' + clockSVG(z.t + m * z.x);

@@ -47,7 +47,6 @@ const TRANSMISJE = {
     'Będziecie słuchać zegarów, które kłamią, i szukać prawdy pomiędzy nimi.',
     'Stare zdjęcie pokaże wam więcej, niż widać gołym okiem.',
     'Serce maszyny jest martwe. Ożyje dopiero, gdy podacie mu właściwą materię, we właściwej kolejności.',
-    'Potem trzeba będzie ją nakręcić — ani obrotu za dużo.',
     'Wieża przemówi znakami, których nie znacie. Ktoś je jednak odczyta.',
     'Dzień i noc muszą wrócić na swoje miejsca. Ogień i mądrość — każde w swoim czasie.',
     'A na końcu niebo. Pięciu wędrowców musi stanąć tak, jak stali tamtej nocy.',
@@ -115,8 +114,10 @@ const TRANSMISJE = {
   kola: { video: null, audio: 'audio/11_kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
     'Tak samo biło, kiedy uruchomiłem ją pierwszy raz.',
-    'Korba z wieży nakręci maszynę.',
-    'Ale tylko tyle razy, ile wyliczy przekładnia — ani obrotu więcej, ani mniej. Ktoś z was zna prawa fizyki.' ] },
+    'Czas już dostroiliście. Zostały dzień i noc, i niebo.',
+    'Jeden fałszywy ton i paczka znów zbłądzi.',
+    'Na wieży są znaki, których nikt z was nie zna.',
+    'Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.' ] },
   radio_2036: { kind: 'radio', after: 'kola', paper: 'RADIO KRONIKA', date: '3 listopada 2036', title: 'Pierwsza próbka zadziałała', audio: 'audio/12_radio_2036.wav', lines: [
     'Mówi Radio Kronika. Mamy dla państwa wiadomość, na którą czekał cały świat.',
     'W nocy z drugiego na trzeciego listopada w małym laboratorium zadziałała pierwsza próbka leku na wirusa CH-36.',
@@ -128,11 +129,6 @@ const TRANSMISJE = {
     'Lek otrzymał nazwę ANT-36.',
     'Do produkcji jeszcze daleko, a wirus każdego dnia zabiera tysiące ludzi.',
     'Badaczka nie chciała rozmawiać z dziennikarzami. Powiedziała tylko: „Za późno. Ale nie na zawsze”.' ] },
-  przekladnia: { video: null, audio: 'audio/13_przekladnia.wav', lines: [
-    'Maszyna nakręcona. Teraz trzeba ją dostroić: czas, dzień i noc, niebo.',
-    'Jeden fałszywy ton i paczka znów zbłądzi.',
-    'Na wieży są znaki, których nikt z was nie zna.',
-    'Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.' ] },
   tabliczki: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/14_tabliczki.wav', lines: [
     'W tamtych latach nikt nie patrzył w gwiazdy.',
     'Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.',

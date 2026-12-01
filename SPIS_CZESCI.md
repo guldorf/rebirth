@@ -13,6 +13,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Gniazdo USB-C panelowe (przedłużka) | 1 | ładowanie z tyłu wieży |
 | Włącznik ukryty (kołyskowy / suwak) | 1 | |
 | Ekspander I/O MCP23017 (I²C) | 2 | 10 tabliczek + obwód pierwiastków (7 slotów × 10 zacisków) + reszta sygnałów |
+| Enkoder obrotowy EC11, 24 zapadki (z osią) | 1 | korba w boku wieży: 1 obrót = 1 h na zegarze AR, zapadka = 2,5 min |
 | Enkoder magnetyczny AS5600 (I²C) | 2 | wskazówki zegara wieży (godz., min.) — każdy na osobnej magistrali I²C |
 | Mikroserwo SG90 / MG90S | 6 | zatrzaski: segment po sejfie, segment po tabliczkach, szufladka „most”, szufladka „zegary”, szufladka „totemy”, skrytka w schowku |
 | Moduł MP3 DFPlayer Mini + karta microSD + głośnik 3 W, 28–40 mm | 1 + 1 | **obowiązkowo** (decyzja 2026-11-30): gong potwierdzający każdy zarejestrowany ruch (pionek / latarnia / totem / fragment w gnieździe), błąd, otwarcie skrytek; plus tykanie i reaktor |
@@ -20,7 +21,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 ## Czujniki
 | Część | Ilość | Gdzie |
 |---|---|---|
-| Czujnik Halla cyfrowy (np. A3144 / SS441) | 17 | 5 gniazd mostu (4 podróżników + latarnia), 4 gniazda fragmentów rdzenia (jeden na gniazdo, pod magnesem właściwego fragmentu), wieża podniesiona, kryptex otwarty, planety ustawione, korba (licznik obrotów), zawleczka / pudełko otwarte, 3 zapas |
+| Czujnik Halla cyfrowy (np. A3144 / SS441) | 16 | 5 gniazd mostu (4 podróżników + latarnia), 4 gniazda fragmentów rdzenia (jeden na gniazdo, pod magnesem właściwego fragmentu), wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, 3 zapas |
 | Czujnik Halla liniowy (SS49E / DRV5053) | 2 | pola Słońce i Księżyc — rozpoznaje totem po biegunie |
 | Mikrowyłącznik / kontaktron | 10 | 10 tabliczek (która podniesiona) — alternatywnie Hall + magnes w tabliczce |
 | Magnes 6×3 mm w stopach pionków mostu i latarni | 5 | po jednym na środku stopy, wszystkie tym samym biegunem w dół |

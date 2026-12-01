@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>REBIRTH — korbka zegara (AR)</title>
+<title>REBIRTH — zegar na planszy (AR)</title>
 <style>
   html, body { margin: 0; height: 100%; background: #0d0a07; color: #e8dcc0; font-family: Georgia, serif; overflow: hidden; touch-action: none; }
   #ar { position: fixed; inset: 0; }
@@ -37,7 +37,7 @@
 <div class="ov" id="start">
   <h1>REBIRTH</h1>
   <p>Zegar na planszy stoi bez wskazówek. Maszyna je pamięta.</p>
-  <p>Włącz aparat, skieruj go na tarczę i kręć korbką na dole ekranu.</p>
+  <p>Włącz aparat i skieruj go na tarczę zegara na planszy. Wskazówki przestawia korba w boku wieży.</p>
   <button id="go">Włącz aparat</button>
   <p id="err" style="color:#e07a5a"></p>
   <p style="font-size:13px" id="tools"><a href="ar/zegar-test.pdf" target="_blank">Tarcza testowa do druku</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
@@ -57,23 +57,27 @@
     <g id="arm"><rect x="-6" y="-58" width="12" height="58" rx="5" fill="#b8913f" stroke="#4a3818"/><circle cy="-58" r="14" fill="#d9b45a" stroke="#4a3818" stroke-width="2"/><circle cy="-58" r="5" fill="#4a3818"/></g>
     <circle r="12" fill="#4a3818" stroke="#d9b45a" stroke-width="2"/>
   </svg>
-  <span class="lbl" id="lbl">kręć korbką</span>
+  <span class="lbl" id="lbl">symulacja korby z wieży</span>
 </div>
 
 <script type="module">
 import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
 
-// Korbka zegara (krok „Zegary, które kłamią”). Kto: ?r=g1..g4 (link z ekranu gry) — tylko gracz z korbką, gdy krok jest otwarty.
-// ?pokaz=1 = piaskownica (panel mistrza gry): bez blokad, bez zapisu do bazy, z symulacją drugiego zegara (x = 15).
+// Zegar na planszy (krok „Zegary, które kłamią”). Kto: ?r=g1..g4 (link z ekranu gry) — tylko gracz od wskazówek, gdy krok jest otwarty.
+// Korba jest FIZYCZNA (bok wieży): wieża liczy obroty i zapisuje zegary/korbka, a ta strona tylko przesuwa za nią wskazówki w AR.
+// Korbka na ekranie = symulacja korby z wieży: ?pokaz=1 (piaskownica w panelu: bez blokad, bez zapisu do bazy, drugi zegar x = 15),
+// gry „piaskownica” / „test” i ?sym=1 (wtedy korbka na ekranie zapisuje zegary/korbka zamiast wieży).
 // Znacznik AR: ar/zegar.mind, a jeśli go nie ma — telefon sam uczy się obrazu ar/zegar-test.png (kilka–kilkanaście sekund, wynik zapamiętuje).
 const $ = id => document.getElementById(id);
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
+const SIM = POKAZ || QS.has('sym') || GAME_ID === 'piaskownica' || GAME_ID === 'test';   // korbka na ekranie zamiast korby z wieży
 const FACE = 'ar/zegar-test.png', MIND = 'ar/zegar.mind', CACHE = 'rebirth-zegar-mind-v1';
 const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
 if (!POKAZ) $('tools').style.display = 'none';
 
-let S = {}; if (!POKAZ) Store.on('', v => { S = v || {}; if (!started && S.zegary && S.zegary.korbka != null) M = S.zegary.korbka; });
+let S = {}, TG = null;                         // TG = pozycja korby z wieży (minuty), za którą idą wskazówki
+if (!POKAZ) Store.on('', v => { S = v || {}; if (S.zegary && S.zegary.korbka != null) { if (!started) M = S.zegary.korbka; if (!SIM) TG = S.zegary.korbka; } });
 let M = 0, started = false;                    // minuty na zegarze AR (0–719, może być ułamkowe w trakcie kręcenia)
 const X = () => POKAZ ? 15 : ((S.zegary && S.zegary.x) || 0);
 const LOGO = () => (S.zegary && S.zegary.logo != null) ? S.zegary.logo : ZEGARY.logo;
@@ -82,7 +86,7 @@ const wrap = m => ((m % 720) + 720) % 720;
 function lockedMsg() {
   if (POKAZ) return '';
   if (!KTO) return 'Otwórz korbkę z ekranu gry na swoim telefonie.';
-  if (zegaryRole(S.meta).crank !== KTO) return 'Ta korbka nie jest dla Ciebie. Kręci nią ' + pname(zegaryRole(S.meta).crank, S.meta) + '.';
+  if (zegaryRole(S.meta).crank !== KTO) return 'Wskazówki zobaczy przez aparat ' + pname(zegaryRole(S.meta).crank, S.meta) + '.';
   if (stepStatus(S, 'zegary') === 'locked') return 'Zegar jeszcze śpi. Wróć, gdy przyjdzie jego czas.';
   return '';
 }
@@ -264,7 +268,7 @@ knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', 
 function afterMove(force) {
   const m = wrap(Math.round(M));
   $('simT').textContent = clockFmt(m + X());
-  if (!POKAZ && KTO && (force || Date.now() - sendT > 200)) { sendT = Date.now(); Store.set('zegary/korbka', m); }
+  if (SIM && !POKAZ && KTO && (force || Date.now() - sendT > 200)) { sendT = Date.now(); Store.set('zegary/korbka', m); }
   if (m === LOGO()) { if (!logoSince) logoSince = Date.now(); } else { logoSince = 0; hint(seekMsg()); }
 }
 setInterval(() => {   // wskazówki stoją na godzinie z logo przez 1,5 s → maszyna to zauważa
@@ -273,8 +277,16 @@ setInterval(() => {   // wskazówki stoją na godzinie z logo przez 1,5 s → ma
   if (!logoDone) { logoDone = true; try { Snd.chime(); } catch (e) {}
     if (!POKAZ && KTO) { Store.set('zegary/logoAt', Date.now()); logEvent(pname(KTO, S.meta), 'Zegary: wskazówki ustawione jak na logo'); } }
 }, 300);
+setInterval(() => {   // wskazówki płynnie doganiają korbę z wieży (krótszą drogą po tarczy), terkot co 2,5 min
+  if (SIM || TG == null || !started) return;
+  const d = ((TG - M) % 720 + 1080) % 720 - 360;
+  if (Math.abs(d) < 0.05) return;
+  M += Math.abs(d) < 0.6 ? d : d * 0.3;
+  const tk = Math.floor(M / 2.5); if (tk !== lastTick) { lastTick = tk; ratchet(); }
+  drawHands(); afterMove();
+}, 33);
 let tracking = false;
-const seekMsg = () => tracking ? 'Kręć korbką.' : 'Szukam tarczy zegara…';
+const seekMsg = () => tracking ? (SIM ? 'Kręć korbką.' : 'Kręćcie korbą w boku wieży.') : 'Szukam tarczy zegara…';
 
 /* ---------- znacznik AR: gotowy plik albo nauka obrazu w telefonie ---------- */
 async function targetSrc() {
@@ -310,7 +322,7 @@ $('go').onclick = async () => {
     anchor.onTargetLost = () => { tracking = false; hint(seekMsg()); };
     await mind.start();
     started = true; drawHands();
-    $('start').classList.add('hidden'); $('crank').classList.remove('hidden'); if (POKAZ) $('sim').classList.remove('hidden');
+    $('start').classList.add('hidden'); if (SIM) $('crank').classList.remove('hidden'); if (POKAZ) $('sim').classList.remove('hidden');
     hint(seekMsg()); afterMove(true);
     const clk = new THREE.Clock(); let lastF = 0;
     renderer.setAnimationLoop(() => { const t = clk.getElapsedTime(); if (t - lastF > 1 / 30) { lastF = t; frame(t); } renderer.render(scene, camera); });
@@ -320,10 +332,10 @@ $('go').onclick = async () => {
 };
 $('demo').onclick = e => {   // bez aparatu: tarcza z obrazka + wskazówki + korbka (do sprawdzenia na komputerze)
   e.preventDefault(); started = true;
-  $('start').classList.add('hidden'); $('demoBox').classList.remove('hidden'); $('crank').classList.remove('hidden'); $('sim').classList.remove('hidden');
+  $('start').classList.add('hidden'); $('demoBox').classList.remove('hidden'); if (SIM) $('crank').classList.remove('hidden'); if (POKAZ) $('sim').classList.remove('hidden');
   cv.style.cssText = 'width:100%;height:100%'; $('demoCv').appendChild(cv);
   tracking = true; afterMove(true);
-  const loop = now => { frame(now / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); hint('Kręć korbką. Ustaw godzinę z logo (' + clockFmt(LOGO()) + ').');
+  const loop = now => { frame(now / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); hint((SIM ? 'Kręć korbką' : 'Kręćcie korbą w boku wieży') + '. Ustaw godzinę z logo (' + clockFmt(LOGO()) + ').');
 };
 </script>
 </body>
