@@ -133,10 +133,12 @@ const ghost = new THREE.Group(); root.add(ghost);
 // stan żywy: sekwencja ok. 30 s liczona od tkanina/ozyla (ta sama chwila na wszystkich telefonach)
 //  (przed)  kryształ i słup światła wyrastają nad kartą, gdy tylko telefon ją rozpozna
 //  0–4 s    promienie z kryształów zbiegają się do środka
-//  4–14 s   maszyna WYSUWA SIĘ z tkaniny i jedna część z drugiej (jak transformer): płyty podstawy, kolumny, tłoki,
+//  3,9–6 s  fala 20 klapek wyskakuje z tkaniny wokół podstawy jak domino (kaskada kliknięć)
+//  4–14 s   maszyna WYSUWA SIĘ z tkaniny i jedna część z drugiej (jak transformer): płyty podstawy, kolumny (wykręcają się), tłoki,
 //           platforma wyjeżdża ze środka, trzy bębny wysuwają się jak teleskop, pancerz wyjeżdża spod bębna i składa się do pionu,
 //           koła wyjeżdżają z bębna, korona i iglica wysuwają się z góry wieży
-// 14–18 s   rdzeń w komorze między kolumnami się zapala
+//           każda część: wysunięcie → obrót z przestrzeleniem → podskok przy zablokowaniu (trzask zapadki + basowe „chunk”)
+// 14–18 s   rdzeń w komorze między kolumnami się zapala; 16,0 / 16,35 / 16,7 s trzy zatrzaśnięcia całej wieży (drga)
 // 18–29 s   w świetle rdzenia ledwo widoczny, rozmyty cień człowieka (Zegarmistrz) macha na pożegnanie
 const KONIEC = 30;
 const alive = new THREE.Group(); alive.visible = false; root.add(alive);
@@ -150,13 +152,17 @@ function czesc(obj, t0, t1, from, rodzic = alive, dzw = null) {
   rodzic.add(obj);
   czesci.push({ obj, t0, t1, dzw, v: from.v == null ? t0 : from.v, to: { p: obj.position.clone(), r: obj.rotation.clone(), s: obj.scale.clone() }, f: { dp: from.dp || [0, 0, 0], dr: from.dr || [0, 0, 0], s: from.s == null ? 1 : from.s, sz: from.sz == null ? 1 : from.sz } });
 }
+// ruch jak przy przemianie: najpierw część się wysuwa (pierwsze 70 % czasu), potem obraca z lekkim przestrzeleniem
+// (ostatnie 70 %, zachodzi na wysuwanie), a w chwili zablokowania podskakuje i osiada (0,22 s)
+const easeBack = k => { if (k <= 0) return 0; if (k >= 1) return 1; const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
 function ustawCzesci(el) {
   czesci.forEach(({ obj, t0, t1, v, to, f }) => {
     obj.visible = el >= v;
-    const k = easeIO((el - t0) / (t1 - t0)), u = 1 - k;
-    obj.position.set(to.p.x + f.dp[0] * u, to.p.y + f.dp[1] * u, to.p.z + f.dp[2] * u);
-    obj.rotation.set(to.r.x + f.dr[0] * u, to.r.y + f.dr[1] * u, to.r.z + f.dr[2] * u);
-    const s = f.s + (1 - f.s) * k, sz = Math.max(0.001, f.sz + (1 - f.sz) * k);
+    const d = t1 - t0, kp = easeIO((el - t0) / (d * 0.7)), kr = easeBack((el - t0 - d * 0.3) / (d * 0.7)), up = 1 - kp, ur = 1 - kr;
+    const j = el > t1 && el < t1 + 0.22 ? (el - t1) / 0.22 : -1, skok = j >= 0 ? Math.sin(j * Math.PI) * (1 - j) * 0.9 : 0;
+    obj.position.set(to.p.x + f.dp[0] * up, to.p.y + f.dp[1] * up, to.p.z + f.dp[2] * up + skok);
+    obj.rotation.set(to.r.x + f.dr[0] * ur, to.r.y + f.dr[1] * ur, to.r.z + f.dr[2] * ur);
+    const s = f.s + (1 - f.s) * kp, sz = Math.max(0.001, f.sz + (1 - f.sz) * kp);
     obj.scale.set(to.s.x * s, to.s.y * s, to.s.z * s * sz);
   });
 }
@@ -177,6 +183,15 @@ const krysztaly = POLA.map(([x, y], i) => {
   return { g, kr, slup, pod, pr, od: 0 };
 });
 
+// klapki: 20 płytek wokół podstawy wyskakuje z tkaniny jak domino (obracają się na wewnętrznej krawędzi,
+// spod spodu ciemne, z wierzchu mosiężne) — fala przemiany, zanim ruszy reszta
+for (let k = 0; k < 20; k++) {
+  const a = k * Math.PI / 10, zew = new THREE.Group(); zew.rotation.z = a; alive.add(zew);
+  const zaw = new THREE.Group(); zaw.position.set(31.5, 0, 0.35); zew.add(zaw);
+  const w = new THREE.Mesh(new THREE.BoxGeometry(5, 3.6, 0.45), BRASS); w.position.set(2.5, 0, 0.45); zaw.add(w);
+  const s = new THREE.Mesh(new THREE.BoxGeometry(5, 3.6, 0.45), DARK); s.position.set(2.5, 0, 0.0); zaw.add(s);
+  czesc(zaw, 3.85 + k * 0.085, 4.3 + k * 0.085, { dr: [0, Math.PI, 0] }, zew, null);
+}
 // podstawa: 5 płyt-klinów wysuwa się spod tkaniny, jedna po drugiej, potem pierścień
 for (let k = 0; k < 5; k++) {
   const a0 = A(k) - Math.PI / 5 + 0.03, a1 = A(k) + Math.PI / 5 - 0.03, sh = new THREE.Shape();
@@ -190,7 +205,7 @@ for (let k = 0; k < 5; k++) {
   const g = new THREE.Group(); g.position.set(...rad(A(k) + Math.PI / 5, 21), 4);
   const kol = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.4, 36), BRASS); kol.position.z = 18; g.add(kol);
   [6, 18, 30].forEach(z => { const o = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.5, 8, 20), STEEL); o.position.z = z; g.add(o); });
-  czesc(g, 6.2 + k * 0.2, 7.4 + k * 0.2, { dp: [0, 0, -40] }, alive, 'kolumna');
+  czesc(g, 6.2 + k * 0.2, 7.4 + k * 0.2, { dp: [0, 0, -40], dr: [0, 0, Math.PI / 2] }, alive, 'kolumna');   // wykręca się w górę
 }
 // tłoki wysuwają się z podstawy
 for (let k = 0; k < 5; k++) {
@@ -315,19 +330,47 @@ function serwo(c, t, dur, a) {           // wycie silnika z „ziarnem” zębat
   bp.connect(g).connect(WY(c)); [o, o2, am].forEach(x => { x.start(t); x.stop(t + dur + 0.05); });
 }
 const syk = (c, t, dur, a) => szum(c, t, dur, 7000, 2500, a, 'highpass', 0.7);
+// bas słyszalny także w małym głośniku telefonu: sinus przepuszczony przez przester (dochodzą alikwoty 2×, 3×…)
+let KRZYWA = null;
+function bas(c, t, f0, f1, a, dur) {
+  if (!KRZYWA) { KRZYWA = new Float32Array(512); for (let i = 0; i < 512; i++) KRZYWA[i] = Math.tanh(3.2 * (i / 256 - 1)); }
+  const o = c.createOscillator(), ws = c.createWaveShaper(), g = c.createGain(); ws.curve = KRZYWA;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(ws).connect(g).connect(WY(c)); o.start(t); o.stop(t + dur + 0.05);
+}
+// zablokowanie części: wysoki trzask zapadki, a zaraz po nim ciężkie basowe „chunk”
+function blokada(c, t, a) {
+  uderzenie(c, t, a * 0.5, false);
+  bas(c, t + 0.045, 78, 36, a * 1.3, 0.55);
+  szum(c, t + 0.045, 0.3, 300, 80, a * 0.7, 'lowpass', 0.8);
+}
+// kaskada przemiany: seria metalicznych kliknięć, najpierw coraz szybsza, potem zwalnia, z rosnącym tonem
+// i świstem powietrza; co kilka kliknięć mały szczęk płytki
+function kaskada(c, t, dur, a) {
+  const n = Math.round(dur * 46);
+  for (let k = 0; k < n; k++) {
+    const s = t + dur * (0.5 - 0.5 * Math.cos(Math.PI * k / n)) + los() * 0.006;
+    klik(c, s, a * (0.5 + 0.5 * los()));
+    if (k % 5 === 2) dzwon(c, s, 900 + 1400 * k / n + los() * 300, a * 0.12, 0.08);
+    if (k % 9 === 4) uderzenie(c, s, a * 0.35, false);
+  }
+  szum(c, t, dur + 0.2, 500, 3800, a * 0.35, 'bandpass', 1.4);
+  serwo(c, t, dur * 0.8, a * 0.18);
+}
 function szczeki(c, t, n, a) { let s = t; for (let k = 0; k < n; k++) { uderzenie(c, s, a * (0.5 + 0.5 * los()), false); s += 0.06 + los() * 0.07; } }   // „szczęk-szczęk-szczęk” zmiany kształtu
 // dźwięk części: ruch (t0..t1) + uderzenie na końcu
 function dzwiekCzesci(c, t0, t1, typ) {
   const d = t1 - t0;
-  if (typ === 'plyta') { serwo(c, t0, d, 0.035); grzechotka(c, t0, d, 0.05, 22); uderzenie(c, t1, 0.22, false); }
+  if (typ === 'plyta') { serwo(c, t0, d, 0.035); grzechotka(c, t0, d, 0.05, 22); blokada(c, t1, 0.2); }
   else if (typ === 'pierscien') { serwo(c, t0, d, 0.025); uderzenie(c, t1, 0.14, false); }
-  else if (typ === 'kolumna') { serwo(c, t0, d, 0.04); grzechotka(c, t0, d, 0.04, 30); syk(c, t1 - 0.05, 0.4, 0.06); uderzenie(c, t1, 0.2, false); }
+  else if (typ === 'kolumna') { serwo(c, t0, d, 0.04); grzechotka(c, t0, d * 0.7, 0.04, 30); kaskada(c, t0 + d * 0.35, d * 0.6, 0.05); syk(c, t1 - 0.05, 0.4, 0.06); blokada(c, t1, 0.16); }
   else if (typ === 'tlok') { syk(c, t0, d + 0.6, 0.12); szczeki(c, t1, 3, 0.12); }
-  else if (typ === 'platforma') { serwo(c, t0, d, 0.05); grzechotka(c, t0, d, 0.05, 18); uderzenie(c, t1, 0.35, true); syk(c, t1, 0.7, 0.08); }
-  else if (typ === 'beben') { serwo(c, t0, d, 0.05); grzechotka(c, t0, d, 0.06, 34); uderzenie(c, t1, 0.3, true); }
-  else if (typ === 'pancerz') { szczeki(c, t0, 2, 0.1); uderzenie(c, t1, 0.18, false); }
+  else if (typ === 'platforma') { serwo(c, t0, d, 0.05); kaskada(c, t0, d * 0.8, 0.07); blokada(c, t1, 0.34); syk(c, t1, 0.7, 0.08); }
+  else if (typ === 'beben') { serwo(c, t0, d, 0.05); grzechotka(c, t0, d, 0.06, 34); blokada(c, t1, 0.3); }
+  else if (typ === 'pancerz') { kaskada(c, t0, 0.5, 0.06); blokada(c, t1, 0.15); }
   else if (typ === 'kolo') { grzechotka(c, t0, d + 1.2, 0.05, 40); uderzenie(c, t1, 0.12, false); }
-  else if (typ === 'korona') { serwo(c, t0, d, 0.045); uderzenie(c, t1, 0.3, true); }
+  else if (typ === 'korona') { serwo(c, t0, d, 0.045); kaskada(c, t0 + 0.1, d * 0.6, 0.06); blokada(c, t1, 0.32); }
   else if (typ === 'iglica') { serwo(c, t0, d, 0.035); syk(c, t1 - 0.1, 0.5, 0.07); szczeki(c, t1, 4, 0.15); }
 }
 function krysztalDzwiek() {             // kryształ wyrasta nad kartą (lokalnie, od razu)
@@ -355,10 +398,12 @@ function finalDzwiek(oz) {
   const t0 = c.currentTime - el, fut = s => t0 + s >= c.currentTime - 0.02, T = s => Math.max(c.currentTime + 0.01, t0 + s);
   szum(c, T(0), Math.max(1, KONIEC - el - 1), 70, 120, 0.16, 'lowpass', 0.7);                         // pomruk maszyny przez całą sekwencję
   [0.2, 0.9, 1.6, 2.3].forEach(s => { if (fut(s)) { syk(c, t0 + s, 0.5, 0.06); uderzenie(c, t0 + s, 0.12, false); } });   // promienie z kryształów
-  if (fut(3.6)) { szczeki(c, t0 + 3.6, 7, 0.2); serwo(c, t0 + 3.7, 0.6, 0.05); }                    // początek przemiany
+  if (fut(3.6)) { kaskada(c, t0 + 3.6, 0.9, 0.16); bas(c, t0 + 4.45, 64, 32, 0.3, 0.9); szczeki(c, t0 + 4.45, 4, 0.16); }   // początek przemiany
+  if (fut(3.85)) kaskada(c, t0 + 3.85, 2.1, 0.07);                                                   // fala klapek wokół podstawy
+  [16.0, 16.35, 16.7].forEach((s, i) => { if (fut(s)) blokada(c, t0 + s, 0.3 + i * 0.12); });       // trzy końcowe zatrzaśnięcia całej wieży
   czesci.forEach(p => { if (p.dzw && fut(p.t0)) dzwiekCzesci(c, t0 + p.t0, t0 + p.t1, p.dzw); });
   if (fut(14.6)) { szum(c, t0 + 14.6, 3.4, 200, 4200, 0.14); for (let k = 0; k < 40; k++) { const s = 14.6 + 3.4 * Math.sqrt(los()); klik(c, t0 + s, 0.05 + 0.05 * los()); } }   // rdzeń: szum + trzaski
-  if (fut(18)) { uderzenie(c, t0 + 18, 0.45, true); szum(c, t0 + 18, 5, 60, 40, 0.25, 'lowpass', 0.7); szum(c, t0 + 18.1, 3, 3000, 400, 0.08); }   // głęboki huk
+  if (fut(18)) { uderzenie(c, t0 + 18, 0.45, true); bas(c, t0 + 18, 58, 28, 0.5, 2.4); szum(c, t0 + 18, 5, 60, 40, 0.25, 'lowpass', 0.7); szum(c, t0 + 18.1, 3, 3000, 400, 0.08); }   // głęboki huk
   if (fut(18.5)) szum(c, t0 + 18.5, KONIEC - 18.5, 110, 90, 0.06, 'lowpass', 0.7);                  // ciche buczenie rdzenia
   if (fut(18)) setTimeout(() => { try { navigator.vibrate && navigator.vibrate([120, 80, 300]); } catch (e) {} }, Math.max(0, (18 - el) * 1000));
 }
@@ -390,6 +435,8 @@ function animuj(t) {   // t = sekundy od startu strony
   });
   if (!on) { ghost.children[0].material.opacity = 0.12 + 0.06 * Math.sin(t * 0.8); return; }
   ustawCzesci(el);
+  // trzy końcowe zatrzaśnięcia: cała wieża drga w dół i w górę
+  alive.position.z = [16.0, 16.35, 16.7].reduce((s, tz, i) => { const j = (el - tz) / 0.28; return s + (j > 0 && j < 1 ? -Math.sin(j * Math.PI * 3) * (1 - j) * (0.5 + 0.25 * i) : 0); }, 0);
   kola.forEach((k, i) => { k.rotation.z = t * (i % 2 ? -0.9 : 0.7); });
   bebny.forEach((b, i) => { if (el > 10.7 + i * 1.1) b.rotation.z = (el - 10.7 - i * 1.1) * 0.12 * (i % 2 ? -1 : 1); });
   const kr = ease((el - 14.5) / 3.5);                                     // rdzeń się zapala
