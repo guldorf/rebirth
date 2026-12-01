@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>REBIRTH — tkanina (AR)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0a07; color: #e8dcc0; font-family: Georgia, serif; overflow: hidden; touch-action: none; }
+  #ar, #demo3d { position: fixed; inset: 0; }
+  .ov { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; background: #0d0a07; z-index: 10; }
+  .ov h1 { font-weight: normal; letter-spacing: .25em; color: #d9b45a; margin: 0; font-size: 26px; }
+  .ov p { max-width: 360px; line-height: 1.5; margin: 0; color: #c9b892; }
+  button { font: inherit; font-size: 18px; padding: 12px 28px; border-radius: 10px; border: 1px solid #b08d3a; background: #2a1f12; color: #f0d58a; }
+  button.s { font-size: 13px; padding: 6px 10px; }
+  button.on { background: #6b5320; color: #fff3c8; }
+  a { color: #c9a24c; }
+  #hint { position: fixed; left: 0; right: 0; top: 14px; text-align: center; z-index: 5; pointer-events: none; }
+  #hint span { display: inline-block; padding: 8px 16px; border-radius: 20px; background: rgba(13,10,7,.78); color: #f0d58a; font-size: 15px; max-width: 88vw; }
+  #team { position: fixed; left: 0; right: 0; bottom: 14px; z-index: 5; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+  #team span { padding: 5px 11px; border-radius: 14px; background: rgba(13,10,7,.8); border: 1px solid #4a3a20; color: #9c8e74; font-size: 13px; }
+  #team span.ok { border-color: #d9b45a; color: #ffe08a; }
+  #sim { position: fixed; right: 10px; top: 60px; z-index: 6; display: flex; flex-direction: column; gap: 6px; background: rgba(13,10,7,.85); border: 1px solid #5a4626; border-radius: 12px; padding: 8px; font-size: 12px; }
+  .hidden { display: none !important; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<div id="demo3d" class="hidden"></div>
+<div class="ov" id="start">
+  <h1>REBIRTH</h1>
+  <p>Tkanina z paczki leży na podłodze. Coś pod nią śpi.</p>
+  <p id="intro">Włącz aparat i skieruj go z góry na tkaninę.</p>
+  <button id="go">Włącz aparat</button>
+  <p id="err" style="color:#e07a5a"></p>
+  <p style="font-size:13px;line-height:1.8" id="tools"><a href="ar/tkanina_test_A4.pdf" target="_blank">Tkanina na kartkach A4 (próba)</a> · <a href="ar/karty_AR.pdf" target="_blank">Karty 9 cm</a><br><a href="#" id="demo">Podgląd bez aparatu</a> · <a href="#" id="dl" class="hidden">Pobierz tkanina.mind</a></p>
+</div>
+<div id="hint" class="hidden"><span id="hintTxt"></span></div>
+<div id="team" class="hidden"></div>
+<div id="sim" class="hidden">
+  <b style="color:#d9b45a;font-weight:normal">symulacja</b>
+  <button class="s" data-k="0">karta I</button><button class="s" data-k="1">karta II</button><button class="s" data-k="2">karta III</button><button class="s" data-k="3">karta IV</button>
+  <button class="s" id="simAll">4 telefony widzą</button>
+  <button class="s" id="simReset">od nowa</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { MindARThree } from 'mindar-image-three';
+
+// Tkanina 100 × 100 cm jako duży znacznik AR (próba). Generator: rekwizyty/generuj_tkanine.js.
+// Znaczniki: 4 ćwiartki tkaniny (q1 lewa górna, q2 prawa górna, q3 prawa dolna, q4 lewa dolna) + 4 karty 9 × 9 cm.
+// Telefon liczy, gdzie leży karta względem tkaniny (promień z aparatu przez środek karty ∩ płaszczyzna tkaniny),
+// więc nie musi znać prawdziwego rozmiaru karty. Karta dobrze = w promieniu TOL cm od swojego pola.
+// Wszystkie 4 karty dobrze → telefon co sekundę zapisuje tkanina/widzi/{rola}. Gdy świeże (< 5 s) są u WSZYSTKICH graczy,
+// zapisuje się tkanina/ozyla i na każdym telefonie maszyna ożywa naraz.
+// ?pokaz=1: piaskownica (bez bazy, wystarczy 1 telefon, przyciski symulacji). Inaczej ?g=…&r=g1..g4 (np. g=piaskownica).
+const $ = id => document.getElementById(id);
+const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
+const SIM = POKAZ || GAME_ID === 'piaskownica' || GAME_ID === 'test';
+const IMGS = ['ar/tkanina-q1.png', 'ar/tkanina-q2.png', 'ar/tkanina-q3.png', 'ar/tkanina-q4.png', 'ar/karta-1.png', 'ar/karta-2.png', 'ar/karta-3.png', 'ar/karta-4.png'];
+const MIND = 'ar/tkanina.mind', CACHE = 'tkanina-mind-v1';
+const QC = [[-25, 25], [25, 25], [25, -25], [-25, -25]];            // środki ćwiartek (cm od środka tkaniny, Y w górę)
+const POLA = [[-18.5, 18.5], [18.5, 18.5], [18.5, -18.5], [-18.5, -18.5]];   // pole karty I–IV (z generatora)
+const TOL = 7, PAMIEC = 6000, SWIEZE = 5000;
+const RZYM = ['I', 'II', 'III', 'IV'];
+const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
+if (!POKAZ) $('tools').style.display = 'none';
+if (SIM) $('sim').classList.remove('hidden');
+
+/* ---------- stan wspólny ---------- */
+let S = {}, T = {}, ozylaLok = null;
+if (!POKAZ) Store.on('', v => { S = v || {}; T = S.tkanina || {}; });
+const gracze = () => POKAZ ? ['pokaz'] : activeRoles(S.meta);
+const ozyla = () => POKAZ ? ozylaLok : (T.ozyla || null);
+const widzi = r => { const w = POKAZ ? simWidzi : (T.widzi || {})[r]; return !!w && Math.abs(Date.now() - w) < SWIEZE; };
+let simWidzi = 0;
+function sprawdzWszyscy() {
+  if (ozyla()) return;
+  if (gracze().length && gracze().every(widzi)) {
+    if (POKAZ) ozylaLok = Date.now();
+    else { Store.set('tkanina/ozyla', Date.now()); if (KTO) logEvent(pname(KTO, S.meta), 'Tkanina: wszyscy widzą, maszyna ożyła'); }
+  }
+}
+function team() {
+  if (POKAZ) return;
+  $('team').innerHTML = gracze().map(r => '<span class="' + (widzi(r) ? 'ok' : '') + '">' + esc(pname(r, S.meta)) + '</span>').join('');
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- model w układzie tkaniny: cm, środek tkaniny = 0, Z w górę (od podłogi) ---------- */
+const root = new THREE.Group(); root.matrixAutoUpdate = false;
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.75, roughness: 0.35, ...o });
+const GOLD = mat(0xc9a14a), DARK = mat(0x3a2c18, { metalness: 0.5, roughness: 0.6 }), GHOST = new THREE.MeshBasicMaterial({ color: 0x9aa3a8, transparent: true, opacity: 0.18, wireframe: true });
+
+function gearShape(R, r, n, hole) {
+  const sh = new THREE.Shape();
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, st = Math.PI * 2 / n;
+    const pts = [[r, a - st * 0.5], [r, a - st * 0.27], [R, a - st * 0.17], [R, a + st * 0.17], [r, a + st * 0.27]];
+    pts.forEach(([rr, aa], k) => (i === 0 && k === 0 ? sh.moveTo : sh.lineTo).call(sh, rr * Math.cos(aa), rr * Math.sin(aa)));
+  }
+  sh.closePath();
+  if (hole) { const h = new THREE.Path(); h.absarc(0, 0, hole, 0, Math.PI * 2, true); sh.holes.push(h); }
+  return sh;
+}
+const gearGeo = (R, n, th) => new THREE.ExtrudeGeometry(gearShape(R, R * 0.84, n, R * 0.35), { depth: th, bevelEnabled: false });
+
+// pola na karty: pierścień szary → złoty, gdy karta leży dobrze
+const ringMats = [], rings = POLA.map(([x, y]) => {
+  const m = new THREE.MeshBasicMaterial({ color: 0x777777, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+  ringMats.push(m);
+  const r = new THREE.Mesh(new THREE.RingGeometry(6.2, 7.4, 48), m); r.position.set(x, y, 0.3); root.add(r); return r;
+});
+// stan uśpiony: szara, przezroczysta siatka wieży + mgiełka
+const ghost = new THREE.Group(); root.add(ghost);
+{ const c = new THREE.Mesh(new THREE.CylinderGeometry(11, 13, 60, 5, 6, true), GHOST); c.rotation.x = Math.PI / 2; c.position.z = 30; ghost.add(c);
+  const f = new THREE.Mesh(new THREE.CircleGeometry(48, 64), new THREE.MeshBasicMaterial({ color: 0x2b2f33, transparent: true, opacity: 0.35 })); f.position.z = 0.2; ghost.add(f); }
+// stan żywy: wieża wyrasta z tkaniny, koła zębate, słup światła, iskry
+const alive = new THREE.Group(); alive.visible = false; root.add(alive);
+const tower = new THREE.Group(); alive.add(tower);
+[[13, 12, 0, 14, DARK], [12, 11, 14, 4, GOLD], [11, 10, 18, 16, DARK], [10, 9.5, 34, 3, GOLD], [9.5, 8.5, 37, 15, DARK], [8.5, 6, 52, 6, GOLD], [6, 0.5, 58, 10, GOLD]].forEach(([r0, r1, z, h, m]) => {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, 5), m); c.rotation.x = Math.PI / 2; c.position.z = z + h / 2; tower.add(c);
+});
+const gears = [];
+[[22, 18, 8, 24, 1], [17, 12, 26, 18, -1.4], [27, 22, 42, 30, 0.7], [12, 9, 55, 14, -2]].forEach(([R, n, z, rad, sp], i) => {
+  const g = new THREE.Mesh(gearGeo(R * 0.45, n, 1.6), GOLD); const piv = new THREE.Group();
+  g.position.set(rad, 0, 0); piv.add(g); piv.position.z = z; piv.rotation.z = i * 1.7; alive.add(piv); gears.push([piv, g, sp]);
+});
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 6, 160, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+beam.rotation.x = Math.PI / 2; beam.position.z = 68 + 80; alive.add(beam);
+const NP = 260, pgeo = new THREE.BufferGeometry(), ppos = new Float32Array(NP * 3), pseed = [];
+for (let i = 0; i < NP; i++) pseed.push([Math.random() * Math.PI * 2, 14 + Math.random() * 34, Math.random() * 120, 0.15 + Math.random() * 0.5]);
+pgeo.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
+alive.add(new THREE.Points(pgeo, new THREE.PointsMaterial({ color: 0xffd98a, size: 1.1, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
+const lines = POLA.map(([x, y]) => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, 0.5), new THREE.Vector3(0, 0, 2)]); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.8 })); alive.add(l); return l; });
+
+function animuj(t) {   // t = sekundy od startu strony
+  const oz = ozyla(), on = !!oz;
+  ghost.visible = !on; alive.visible = on;
+  const now = Date.now();
+  rings.forEach((r, i) => { const ok = now - cardOk[i] < PAMIEC || on; ringMats[i].color.set(ok ? 0xffcf5a : 0x777777); ringMats[i].opacity = ok ? 0.85 + 0.15 * Math.sin(t * 3 + i) : 0.4 + 0.15 * Math.sin(t * 1.2 + i); });
+  if (!on) { ghost.children[0].material.opacity = 0.12 + 0.06 * Math.sin(t * 0.8); return; }
+  const k = Math.min(1, (now - oz) / 3000), e = 1 - Math.pow(1 - k, 3);   // wieża wyrasta przez 3 s
+  tower.scale.set(1, 1, Math.max(0.001, e));
+  gears.forEach(([piv, g, sp], i) => { piv.scale.setScalar(e); piv.rotation.z += 0.004 * sp; g.rotation.z = t * sp; });
+  beam.material.opacity = 0.22 * e * (0.85 + 0.15 * Math.sin(t * 2));
+  for (let i = 0; i < NP; i++) { const [a, r, z0, sp] = pseed[i], z = (z0 + t * 12 * sp) % 120; ppos[i * 3] = r * Math.cos(a + t * sp); ppos[i * 3 + 1] = r * Math.sin(a + t * sp); ppos[i * 3 + 2] = z * e; }
+  pgeo.attributes.position.needsUpdate = true;
+  lines.forEach(l => { l.material.opacity = 0.5 + 0.4 * Math.sin(t * 4); });
+}
+
+/* ---------- karty: pamięć „leżała dobrze” ---------- */
+const cardOk = [0, 0, 0, 0];
+const wszystkieKarty = () => cardOk.every(t => Date.now() - t < PAMIEC);
+let lastBeat = 0;
+function puls() {           // co sekundę: czy ten telefon widzi dobry układ
+  if (Date.now() - lastBeat < 1000) return; lastBeat = Date.now();
+  if (wszystkieKarty() && !ozyla()) { if (POKAZ) simWidzi = Date.now(); else if (KTO) Store.set('tkanina/widzi/' + KTO, Date.now()); }
+  sprawdzWszyscy(); team();
+}
+function opis(tracking) {
+  if (ozyla()) return 'Maszyna ożyła!';
+  if (!tracking) return 'Szukam tkaniny… Skieruj aparat z góry.';
+  const n = cardOk.filter(t => Date.now() - t < PAMIEC).length;
+  if (n < 4) return 'Karty na swoich polach: ' + n + ' z 4.';
+  const brak = gracze().filter(r => !widzi(r));
+  return POKAZ ? 'Wszystkie karty dobrze.' : (brak.length ? 'Widzisz! Czekamy na: ' + brak.map(r => pname(r, S.meta)).join(', ') + '.' : 'Wszyscy widzą…');
+}
+
+/* ---------- AR ---------- */
+const idb = (mode, fn) => new Promise((res, rej) => {
+  const o = indexedDB.open('rebirth-ar', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('kv');
+  o.onsuccess = () => { const tx = o.result.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); };
+  o.onerror = () => rej(o.error);
+});
+let mindBuf = null;
+async function targetSrc() {
+  const r = await fetch(MIND, { method: 'HEAD' }).catch(() => null);
+  if (r && r.ok) return MIND;
+  let buf = await idb('readonly', st => st.get(CACHE)).catch(() => null);
+  if (!buf) {
+    const { Compiler } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
+    const imgs = await Promise.all(IMGS.map(async s => { const im = new Image(); im.src = s; await im.decode(); return im; }));
+    const comp = new Compiler();
+    await comp.compileImageTargets(imgs, p => { $('err').textContent = 'Uczę się tkaniny i kart… ' + Math.round(p) + '% (raz, ok. minuty)'; });
+    buf = await comp.exportData();
+    await idb('readwrite', st => st.put(buf, CACHE)).catch(() => {});
+  }
+  mindBuf = buf;
+  if (POKAZ) $('dl').classList.remove('hidden');
+  return URL.createObjectURL(new Blob([buf]));
+}
+$('dl').onclick = async e => {
+  e.preventDefault();
+  if (!mindBuf) { $('err').textContent = 'Najpierw „Włącz aparat” (telefon uczy się znaczników).'; return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([mindBuf])); a.download = 'tkanina.mind'; a.click();
+};
+
+const v3 = () => new THREE.Vector3();
+const M4 = () => new THREE.Matrix4();
+function update(qAnchors, cAnchors, qOn, cOn) {
+  const qi = qOn.findIndex(Boolean);
+  root.visible = qi >= 0;
+  if (qi < 0) return false;
+  // root = ćwiartka × przesunięcie do środka tkaniny × skala cm → jednostki ćwiartki (1 = 50 cm)
+  const Mq = qAnchors[qi].group.matrix;
+  root.matrix.copy(Mq).multiply(M4().makeTranslation(-QC[qi][0] / 50, -QC[qi][1] / 50, 0)).multiply(M4().makeScale(1 / 50, 1 / 50, 1 / 50));
+  root.matrixWorldNeedsUpdate = true;
+  const inv = M4().copy(root.matrix).invert();
+  const p0 = v3().setFromMatrixPosition(Mq), n = v3().setFromMatrixColumn(Mq, 2).normalize();
+  cAnchors.forEach((a, i) => {
+    if (!cOn[i]) return;
+    const d = v3().setFromMatrixPosition(a.group.matrix).normalize(), dn = d.dot(n);
+    if (Math.abs(dn) < 1e-4) return;
+    const hit = d.multiplyScalar(p0.dot(n) / dn).applyMatrix4(inv);
+    if (Math.hypot(hit.x - POLA[i][0], hit.y - POLA[i][1]) < TOL) cardOk[i] = Date.now();
+  });
+  return true;
+}
+
+$('go').onclick = async () => {
+  if (!POKAZ && !KTO) { $('err').textContent = 'Otwórz tę stronę z ekranu gry na swoim telefonie.'; return; }
+  $('go').disabled = true; $('err').textContent = 'Przygotowuję…';
+  try {
+    const src = await targetSrc();
+    $('err').textContent = 'Uruchamiam aparat…';
+    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: src, maxTrack: 3, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 10 });
+    const { renderer, scene, camera } = mind;
+    scene.add(new THREE.HemisphereLight(0xfff1d0, 0x332211, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(0.5, 1, 2); scene.add(dl);
+    scene.add(root);
+    const qOn = [false, false, false, false], cOn = [false, false, false, false];
+    const qA = [0, 1, 2, 3].map(i => { const a = mind.addAnchor(i); a.onTargetFound = () => { qOn[i] = true; }; a.onTargetLost = () => { qOn[i] = false; }; return a; });
+    const cA = [0, 1, 2, 3].map(i => { const a = mind.addAnchor(4 + i); a.onTargetFound = () => { cOn[i] = true; }; a.onTargetLost = () => { cOn[i] = false; }; return a; });
+    await mind.start();
+    $('start').classList.add('hidden'); if (!POKAZ) $('team').classList.remove('hidden');
+    const clk = new THREE.Clock();
+    renderer.setAnimationLoop(() => {
+      const tr = update(qA, cA, qOn, cOn); puls(); animuj(clk.getElapsedTime()); hint(opis(tr));
+      renderer.render(scene, camera);
+    });
+  } catch (e) {
+    $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e);
+  }
+};
+
+/* ---------- podgląd bez aparatu: tkanina na podłodze, kamera krąży, karty z przycisków ---------- */
+$('demo').onclick = e => {
+  e.preventDefault();
+  $('start').classList.add('hidden'); $('demo3d').classList.remove('hidden');
+  const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
+  $('demo3d').appendChild(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a241d);
+  const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 1, 2000);
+  scene.add(new THREE.HemisphereLight(0xfff1d0, 0x332211, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(50, 150, 100); scene.add(dl);
+  const floor = new THREE.Group(); floor.rotation.x = -Math.PI / 2; scene.add(floor);     // układ tkaniny: Z w górę → Y w górę sceny
+  const tex = new THREE.TextureLoader().load('ar/tkanina.png'); tex.colorSpace = THREE.SRGBColorSpace;
+  floor.add(new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshBasicMaterial({ map: tex })));
+  root.matrixAutoUpdate = true; root.matrix.identity(); floor.add(root);
+  const karty = POLA.map(([x, y], i) => { const t = new THREE.TextureLoader().load('ar/karta-' + (i + 1) + '.png'); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: t })); m.position.set(x, y, 0.4); m.visible = false; floor.add(m); return m; });
+  const lezy = [false, false, false, false];
+  document.querySelectorAll('#sim [data-k]').forEach(b => b.onclick = () => { const k = +b.dataset.k; lezy[k] = !lezy[k]; karty[k].visible = lezy[k]; b.classList.toggle('on', lezy[k]); });
+  const clk = new THREE.Clock();
+  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+  renderer.setAnimationLoop(() => {
+    const t = clk.getElapsedTime(), a = t * 0.15;
+    cam.position.set(120 * Math.sin(a), 105, 120 * Math.cos(a)); cam.lookAt(0, 18, 0);
+    lezy.forEach((l, i) => { if (l) cardOk[i] = Date.now(); });
+    puls(); animuj(t); hint(opis(true));
+    renderer.render(scene, cam);
+  });
+};
+$('simAll').onclick = () => { if (POKAZ) { for (let i = 0; i < 4; i++) cardOk[i] = Date.now(); simWidzi = Date.now(); } else gracze().forEach(r => Store.set('tkanina/widzi/' + r, Date.now())); };
+$('simReset').onclick = () => { ozylaLok = null; simWidzi = 0; cardOk.fill(0); if (!POKAZ) Store.set('tkanina', null); };
+</script>
+</body>
+</html>

@@ -28,7 +28,7 @@ const TRANSMISJE = {
   sejf: { video: null, audio: 'audio/02_sejf.wav', lines: [
     'Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.',
     'Zapiszcie te cyfry. Wrócą do was jeszcze nie raz.',
-    'Same liczby nic nie znaczą. Spójrzcie na papier, w który zawinąłem paczkę — każda liczba ma tam swój znak.',
+    'Same liczby nic nie znaczą. Spójrzcie na płachtę, w którą zawinąłem paczkę — każda liczba ma tam swój znak.',
     'Trzy znaki, trzy pierścienie. Maszyna otworzy się tylko przed nimi.' ] },
   pierscienie: { video: null, audio: 'audio/03_pierscienie.wav', lines: [
     'Maszyna otwarta. Pierwszy raz od dziesięciu lat ktoś zajrzał do środka.',

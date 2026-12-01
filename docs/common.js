@@ -90,8 +90,8 @@ const zegaryRole = meta => { const a = activeRoles(meta); return { clocks: a.sli
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
   { key: 'logowanie',   act: 0, name: 'Logowanie',            how: 'na starcie: sieć Chronos_Ekspres (hasło = numer od kurierki), adres gry z QR na wizytówce; każdy telefon: układanka (ok. 4 ruchy)' },
-  { key: 'sejf',        act: 0, name: 'Sejf czasu',           how: '6 tarcz, 2 ogniwa → kod 6 cyfr = 3 liczby dwucyfrowe (numery glifów w tabelce na papierze do pakowania)', who: 'logik', awake: true },
-  { key: 'pierscienie', act: 0, name: 'Pierścienie',          how: 'liczby z sejfu → 3 glify z tabelki → pierścienie z konstelacjami → pudełko się otwiera i rozkłada' },
+  { key: 'sejf',        act: 0, name: 'Sejf czasu',           how: '6 tarcz, 2 ogniwa → kod 6 cyfr = 3 liczby dwucyfrowe (numery glifów na tkaninie, w którą zawinięto paczkę)', who: 'logik', awake: true },
+  { key: 'pierscienie', act: 0, name: 'Pierścienie',          how: 'liczby z sejfu → 3 glify z tkaniny (rozsypane numery) → pierścienie z konstelacjami → pudełko się otwiera i rozkłada' },
   { key: 'list',        act: 0, name: 'Przypalony list',      how: 'widoczny po rozłożeniu; AR: cząsteczki odbudowują spaloną część → która cegiełka na boku wieży', who: 'odtworca', awake: true },
   { key: 'labirynt',    act: 0, name: 'Labirynt i cegiełka',  how: 'totem z metalową podstawą wyprowadza kulkę-magnes; kulka wyciąga cegiełkę z prętem-zawleczką → wieża staje; pod wieżą strona z dziennika, na końcu pręta śrubokręt' },
   { key: 'kryptex',     act: 0, name: 'Kryptex',              how: 'śrubokrętem odkręcić 2 śruby i zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → fragment 1 + 3 płytki pierwiastków + wyblakłe zdjęcie + korba' },
@@ -226,8 +226,8 @@ const SAFE = {
   // Cyfry na kołach: w okienku nad kołem widać cyfrę z pozycji, która jest na górze.
   // Gdy koło stoi dobrze (wycięcie pod sztyftem), w okienku jest cyfra kodu -> po otwarciu 6-cyfrowy kod.
   // Kod = 6 RÓŻNYCH cyfr: na wieży jest jedna tabliczka na cyfrę 0–9, gracze podnoszą 6 z 10.
-  // Kod jest STAŁY: 3 liczby dwucyfrowe = numery właściwych glifów w tabelce na papierze do pakowania
-  // (rekwizyty/generuj_tabelke_glifow.js, rozwiązanie zamka SOL w cad/zamek.py). Zmiana tabelki = zmiana kodu tutaj.
+  // Kod jest STAŁY: 3 liczby dwucyfrowe = numery właściwych glifów na tkaninie z paczki
+  // (rekwizyty/generuj_tkanine.js = te same numery co generuj_tabelke_glifow.js, rozwiązanie zamka SOL w cad/zamek.py). Zmiana tabelki = zmiana kodu tutaj.
   KOD: '145872',
   newCode() { return SAFE.KOD; },
   validCode(c) { return /^[0-9]{6}$/.test(String(c || '')) && new Set(String(c)).size === 6; },

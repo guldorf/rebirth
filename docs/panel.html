@@ -57,6 +57,8 @@
           <div class="muted" style="font-size:12px;line-height:1.4;margin:0 0 8px">Otwiera panel testowy (4 telefony + mistrz gry) na osobnej grze „piaskownica”, od razu na wybranej zagadce: wcześniejsze kroki zaliczone, ich transmisje pominięte. Transmisje w piaskownicy można przerwać przyciskiem „Pomiń”.</div>
           <div>⏱ <a href="zegar.html?pokaz=1" target="_blank" style="color:var(--brass)">Zegar na planszy (AR)</a> · <a href="ar/zegar-test.pdf" target="_blank" style="color:var(--muted)">tarcza testowa do druku</a></div>
           <div class="muted" style="font-size:12px;line-height:1.4;margin:-4px 0 6px 22px">Wydrukuj tarczę (120 mm), otwórz link na telefonie i „Włącz aparat”. Korbka na ekranie zastępuje tu fizyczną korbę z wieży. Za pierwszym razem telefon uczy się tarczy kilka–kilkanaście sekund. Na komputerze: „Podgląd bez aparatu”. Symulacja drugiego zegara: x = 15.</div>
+          <div>🧵 <a href="tkanina.html?pokaz=1" target="_blank" style="color:var(--brass)">Tkanina (AR)</a> · <a href="ar/tkanina_test_A4.pdf" target="_blank" style="color:var(--muted)">tkanina na kartkach A4</a> · <a href="ar/karty_AR.pdf" target="_blank" style="color:var(--muted)">karty 9 cm</a></div>
+          <div class="muted" style="font-size:12px;line-height:1.4;margin:-4px 0 6px 22px">Jeden telefon: link wyżej. Cztery telefony naraz (wszyscy muszą widzieć): <a href="tkanina.html?g=piaskownica&r=g1" target="_blank">g1</a> · <a href="tkanina.html?g=piaskownica&r=g2" target="_blank">g2</a> · <a href="tkanina.html?g=piaskownica&r=g3" target="_blank">g3</a> · <a href="tkanina.html?g=piaskownica&r=g4" target="_blank">g4</a>. Za pierwszym razem telefon uczy się tkaniny i kart (ok. minuty).</div>
           <div>📜 <a href="ar.html?co=list&pokaz=1" target="_blank" style="color:var(--brass)">Spalony list (AR)</a> · <a href="ar.html?co=zdjecie&pokaz=1" target="_blank" style="color:var(--brass)">Wyblakłe zdjęcie (AR)</a> · <a href="ar.html?co=dyplom&pokaz=1" target="_blank" style="color:var(--brass)">Dyplom (AR)</a></div>
           <div>✦ <a href="atlas.html?pokaz=1" target="_blank" style="color:var(--brass)">Atlas nieba 2036</a></div>
         </div></div>
@@ -139,7 +141,7 @@ $('setup-save').onclick = () => {
   const code = $('code').value.trim();
   if (!/^[0-9]{6}$/.test(code)) { $('setup-err').textContent = 'Kod musi mieć dokładnie 6 cyfr.'; $('code').focus(); return; }
   if (!SAFE.validCode(code)) { $('setup-err').textContent = 'Cyfry w kodzie nie mogą się powtarzać (na wieży jest jedna tabliczka na cyfrę).'; $('code').focus(); return; }
-  if (code !== SAFE.KOD && !confirm('Ten kod nie pasuje do tabelki glifów (' + SAFE.KOD + ') — pierścienie się nie otworzą. Zapisać mimo to?')) return;
+  if (code !== SAFE.KOD && !confirm('Ten kod nie pasuje do glifów na tkaninie (' + SAFE.KOD + ') — pierścienie się nie otworzą. Zapisać mimo to?')) return;
   const count = +$('count').value, act = ROLE_KEYS.slice(0, count);
   const main = {}; act.forEach(k => { main[k] = $('tl-' + k).value; });
   if (new Set(Object.values(main)).size !== count) { $('setup-err').textContent = 'Każdy gracz musi mieć inny talent.'; return; }
@@ -171,7 +173,7 @@ function loadSetup() {
   const mainSaved = (S.meta && S.meta.talentMain) || {};
   activeRoles(S.meta).forEach(k => { $('tl-' + k).value = mainSaved[k] || talentOf(k, S.meta); });
   $('code').value = (S.safe && S.safe.code) || '';
-  if (S.safe && S.safe.code && S.safe.code !== SAFE.KOD) $('setup-err').textContent = 'Zapisany kod sejfu (' + S.safe.code + ') nie pasuje do tabelki glifów. Naciśnij „Kod z tabelki” i zapisz.';
+  if (S.safe && S.safe.code && S.safe.code !== SAFE.KOD) $('setup-err').textContent = 'Zapisany kod sejfu (' + S.safe.code + ') nie pasuje do glifów na tkaninie. Naciśnij „Kod z tabelki” i zapisz.';
 }
 
 /* ---------- karty kroków (tworzone raz; render tylko je zwija, rozwija i uzupełnia) ---------- */
@@ -210,7 +212,7 @@ function detail(p) {
   if (p.key === 'labirynt') row('rozwiązanie', 'totemem kulka-magnes ze środka do wyjścia; kulką wyciągnąć cegiełkę z listu (z prętem-zawleczką); wieżę podnosi się ręcznie; pod nią strona z dziennika');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
   if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');
-  if (p.key === 'pierscienie') row('rozwiązanie', 'kod sejfu ' + SAFE.KOD + ' → <b style="color:var(--glow);letter-spacing:.15em">' + SAFE.KOD.match(/../g).join(' · ') + '</b> → glify z tabelki (pierścień zewn., środk., wewn.)');
+  if (p.key === 'pierscienie') row('rozwiązanie', 'kod sejfu ' + SAFE.KOD + ' → <b style="color:var(--glow);letter-spacing:.15em">' + SAFE.KOD.match(/../g).join(' · ') + '</b> → glify z tkaniny (pierścień zewn., środk., wewn.)');
   if (p.key === 'planety') row('rozwiązanie', 'noc 2/3 listopada 2036: <b style="color:var(--glow)">Merkury Skorpion · Wenus Waga · Mars Waga · Jowisz Bliźnięta · Saturn Panna</b>');
   if (p.key === 'totemy') row('rozwiązanie', 'Płomień na Słońce przy żółtym; Sowa na Księżyc przy zimnym białym');
   if (p.key === 'final') { const st = m.story || {}; row('dyplom', esc(st.dyplom || '— (wpisz w PRZED STARTEM)')); row('naukowiec / odkrywca', esc(st.naukowiec ? N(st.naukowiec) : '—') + ' / ' + esc(st.odkrywca ? N(st.odkrywca) : '—')); }

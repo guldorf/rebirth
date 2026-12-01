@@ -16,10 +16,10 @@
   "lines": [
    "Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.",
    "Zapiszcie te cyfry. Wrócą do was jeszcze nie raz.",
-   "Same liczby nic nie znaczą. Spójrzcie na papier, w który zawinąłem paczkę — każda liczba ma tam swój znak.",
+   "Same liczby nic nie znaczą. Spójrzcie na płachtę, w którą zawinąłem paczkę — każda liczba ma tam swój znak.",
    "Trzy znaki, trzy pierścienie. Maszyna otworzy się tylko przed nimi."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+10%'>Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.</prosody><break time='393ms'/><prosody rate='+13%' pitch='+7%'>Zapiszcie te cyfry. Wrócą do was jeszcze nie raz.</prosody><break time='393ms'/><prosody rate='+14%' pitch='+8%'>Same liczby nic nie znaczą. Spójrzcie na papier, w który zawinąłem paczkę — każda liczba ma tam swój znak.</prosody><break time='393ms'/><prosody rate='+15%' pitch='+9%'>Trzy znaki, trzy pierścienie. Maszyna otworzy się tylko przed nimi.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+10%'>Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.</prosody><break time='393ms'/><prosody rate='+13%' pitch='+7%'>Zapiszcie te cyfry. Wrócą do was jeszcze nie raz.</prosody><break time='393ms'/><prosody rate='+14%' pitch='+8%'>Same liczby nic nie znaczą. Spójrzcie na płachtę, w którą zawinąłem paczkę — każda liczba ma tam swój znak.</prosody><break time='393ms'/><prosody rate='+15%' pitch='+9%'>Trzy znaki, trzy pierścienie. Maszyna otworzy się tylko przed nimi.</prosody></speak>"
  },
  {
   "key": "pierscienie",

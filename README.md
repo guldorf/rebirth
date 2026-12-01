@@ -79,3 +79,9 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 
 ## Finał z awarią
 - Po kroku `fragmenty` telefony mrugają i gasną (`blackout()` w `index.html`, `Snd.powerDown()`), przychodzi transmisja awaryjna (`fragmenty` w `transmisje.js`, `audio/18_awaria.wav`). Krok `awaria`: Gadolin (64) na miejsce 8 + przewód do okienka 64 (`OSTATNI` w `common.js`). Po zaliczeniu: `powerUp()` + `Snd.reactorHum()`, ostatnia transmisja to teraz `awaria` (bez lektora), epilog 3 min po niej (`audio/19_epilog.wav`).
+
+## Tkanina z glifami (AR)
+- `rekwizyty/generuj_tkanine.js` → `rekwizyty/tkanina_100x100.pdf` (druk 1:1, blackback), `karty_AR.pdf` (4 karty 9 cm), `tkanina_test_A4.pdf` (próba na kartkach, skala 0,38) oraz znaczniki `docs/ar/tkanina-q1..q4.png` (ćwiartki) i `karta-1..4.png`. Numery glifów jak w tabelce (kod sejfu 145872 bez zmian).
+- `docs/tkanina.html`: MindAR, 8 znaczników (4 ćwiartki + 4 karty), `maxTrack: 3`. Karta „leży dobrze”, gdy promień z aparatu przez jej środek trafia w tkaninę w promieniu 7 cm od jej pola. Wszystkie karty dobrze → `tkanina/widzi/{rola}` co sekundę; gdy świeże u wszystkich graczy → `tkanina/ozyla` i na każdym telefonie wyrasta wieża. Gotowy znacznik: `docs/ar/tkanina.mind` (8 obrazów, 3,7 MB). **Po każdej zmianie tkaniny albo kart trzeba go zrobić od nowa**: usuń plik, otwórz piaskownicę na telefonie lub komputerze, „Włącz aparat” (strona uczy się znaczników, ok. minuty) i „Pobierz tkanina.mind” → `docs/ar/`. Bez pliku telefon uczy się sam (raz, wynik w IndexedDB).
+- Test: panel → PIASKOWNICA → „Tkanina (AR)” (`?pokaz=1`, jeden telefon, przyciski symulacji, „Podgląd bez aparatu”) albo 4 telefony `tkanina.html?g=piaskownica&r=g1..g4`.
+- Kurierka (`lektor/kurier.txt`): energiczna, rozkojarzona, z niepotrzebną opowieścią osobistą (bez wpływu na grę); paczka zawinięta w tkaninę.
