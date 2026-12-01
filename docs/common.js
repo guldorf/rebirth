@@ -41,6 +41,8 @@ const TALENTS = {
   astronom:    { name: 'Astronom',             desc: 'odczytuje znaki na tabliczkach wieży' },
 };
 const TALENT_KEYS = Object.keys(TALENTS);
+// karty talentów na finał (tkanina): symbol karty = symbol pola na tkaninie; kolejność = karty I–IV w tkanina.html
+const TALENT_ZNAK = { logik: 'klepsydra', odtworca: 'oko', konstruktor: 'atom', astronom: 'planeta' };
 // poprawny przydział: każdy talent ma grającą osobę i każdy grający ma co najmniej jeden talent
 const validOwners = (o, meta) => { const act = activeRoles(meta); return !!o && TALENT_KEYS.every(t => act.includes(o[t])) && act.every(k => TALENT_KEYS.some(t => o[t] === k)); };
 function talentOwners(meta) {
@@ -103,7 +105,8 @@ const STEPS = [
   { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → dzień i noc dostrojone' },
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'skan pudełka Atlas (tylko Astronom) → Atlas nieba → planety jak na niebie → fragment 4', who: 'astronom' },
   { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka matematyczna z pierwiastkami (Os 9, Re 3, Nb 6, Ir 4) → fragmenty Re Ir Nb Os w gniazdach I–IV, fragmenty świecą… i nagle awaria', who: 'logik' },
-  { key: 'awaria',      act: 3, name: 'Awaria reaktora',      how: 'wszystko mruga i gaśnie; transmisja: ostatni pierwiastek ma liczbę atomową 64 (Gadolin) → płytka na ósme (kolejne wolne) miejsce, przewód do okienka 64 → reaktor znów buczy, rdzeń się otwiera', who: 'konstruktor' },
+  { key: 'awaria',      act: 3, name: 'Awaria reaktora',      how: 'wszystko mruga i gaśnie; transmisja: ostatni pierwiastek ma liczbę atomową 64 (Gadolin) → płytka na ósme (kolejne wolne) miejsce, przewód do okienka 64 → reaktor znów buczy, otwiera się szuflada z 4 kartami talentów', who: 'konstruktor' },
+  { key: 'reaktor',     act: 3, name: 'Brama czasu',          how: 'tkanina z paczki rozłożona na podłodze; 4 karty talentów (klepsydra Logik, oko Odtwórca, atom Fizyk, planeta Astronom) na pola z tymi samymi znakami; wszyscy naraz patrzą przez telefony (tkanina.html) → z tkaniny wyrasta reaktor i most, Zegarmistrz przechodzi, rdzeń z fiolką się otwiera' },
   { key: 'final',       act: 3, name: 'Finał',                how: 'wiadomość z 2059 podpisana imionami graczy' },
 ];
 const PUZZLES = STEPS;

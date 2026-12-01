@@ -212,6 +212,17 @@
   "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+16%' pitch='+9%'><break time='260ms'/>sygnał<break time='260ms'/> nie, nie, nie! Reaktor gaśnie!</prosody><break time='481ms'/><prosody rate='+16%' pitch='+4%'>Motyla noga! Zapomniałem, zapomniałem<break time='260ms'/></prosody><break time='481ms'/><prosody rate='+12%' pitch='+5%'>Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64.</prosody><break time='481ms'/><prosody rate='+15%' pitch='+7%'>Szybko, szybko, nie mamy czasu! Bez niego reaktor nie u<break time='110ms'/>utrzyma mostu i pętla zamknie się na zawsze.</prosody><break time='481ms'/><prosody rate='+38%' pitch='+6%'>Działajcie!</prosody><break time='160ms'/><prosody rate='+55%' pitch='+24%'>Działajcie!</prosody></speak>"
  },
  {
+  "key": "awaria",
+  "lines": [
+   "Słyszycie? Reaktor znowu buczy!",
+   "Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.",
+   "Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.",
+   "Rozłóżcie płachtę, w którą zawinąłem paczkę. Ona od początku była mapą.",
+   "Połóżcie karty na ich znakach i spójrzcie przez soczewki czasu. Wszyscy razem. Jeśli choć jedno z was odwróci wzrok, most się nie utrzyma."
+  ],
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+12%' pitch='+4%'>Słyszycie? Reaktor znowu buczy!</prosody><break time='448ms'/><prosody rate='+17%' pitch='+9%'>Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.</prosody><break time='448ms'/><prosody rate='+18%' pitch='+7%'>Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda je<break time='110ms'/>jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.</prosody><break time='448ms'/><prosody rate='+14%' pitch='+7%'>Rozłóżcie płachtę, w którą zawinąłem paczkę. Ona od początku była mapą.</prosody><break time='448ms'/><prosody rate='+16%' pitch='+10%'>Połóżcie karty na ich znakach i spójrzcie przez soczewki czasu. Wszyscy razem. Jeśli choć jedno z was odwróci wzrok, most się nie utrzyma.</prosody></speak>"
+ },
+ {
   "key": "epilog",
   "lines": [
    "…sygnał słabnie… jeszcze jedno…",
@@ -219,6 +230,6 @@
    "W końcu Ikcelug to [szum] …czytany wspak.",
    "To on stworzył wirusa. Chciał się zemścić na ludziach."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+12%' pitch='+4%'><break time='260ms'/>sygnał słabnie<break time='260ms'/> jeszcze jedno<break time='260ms'/></prosody><break time='374ms'/><prosody rate='+17%' pitch='+9%'>Tylko nie dawajcie jej<break time='260ms'/> <break time='1500ms'/></prosody><break time='374ms'/><prosody rate='+18%' pitch='+7%'>W końcu I<break time='110ms'/>Ikcelug to <break time='1500ms'/> <break time='260ms'/>czytany wspak.</prosody><break time='374ms'/><prosody rate='+14%' pitch='+7%'>To on stworzył wirusa. Chciał się zemścić na ludziach.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+12%' pitch='+7%'><break time='260ms'/>sygnał słabnie<break time='260ms'/> jeszcze jedno<break time='260ms'/></prosody><break time='317ms'/><prosody rate='+11%' pitch='+6%'>Ty<break time='110ms'/>ty<break time='90ms'/>Tylko nie dawajcie jej<break time='260ms'/> <break time='1500ms'/></prosody><break time='317ms'/><prosody rate='+23%' pitch='+3%'>W końcu Ikcelug to <break time='1500ms'/> <break time='260ms'/>czytany wspak.</prosody><break time='317ms'/><prosody rate='+17%' pitch='+3%'>To on stworzył wirusa. Chciał się zemścić na ludziach.</prosody></speak>"
  }
 ]

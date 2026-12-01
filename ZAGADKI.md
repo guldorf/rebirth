@@ -60,7 +60,7 @@ Jak zagadki niosą fabułę:
 
 Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki + wyblakłe zdjęcie) leży teraz **w kryptexie**; przypalona kartka z 2 glifami wypada (zastępuje ją tabelka); kod sejfu nadal służy tabliczkom na wieży (6 różnych cyfr); strona z dziennika leży **pod wieżą** (nie w skrytce schowka).
 
-## Kolejność gry (wersja 3, 16 kroków, decyzja 2026-11-30 wieczór)
+## Kolejność gry (wersja 3, 17 kroków, decyzja 2026-11-30 wieczór; finał z mostem 2026-12-01)
 | Akt | # | Zagadka | Kto | Co daje |
 |---|---|---|---|---|
 | I Przebudzenie | 1 | **Logowanie**: sieć Chronos_Ekspres (hasło = numer od kurierki), QR z wizytówki, układanka na telefonie | wszyscy | maszyna zna graczy, transmisje |
@@ -77,8 +77,9 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 | IV Niebo i światło | 12 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
 | | 13 | Pierścień 5 planet na **skośnej ściance schowka** (Atlas nieba 2036: skan **pudełka Atlas**, tylko Astronom) | Astronom | fragment 4 |
 | | 14 | Ułożenie 4 fragmentów (zagadka matematyczna z pierwiastkami) | Logik | fragmenty świecą… i nagle **awaria** |
-| | 15 | **Awaria reaktora**: wszystko mruga i gaśnie, transmisja awaryjna — ostatni pierwiastek ma liczbę atomową **64** → Gadolin na ósme (kolejne wolne) miejsce, przewód do okienka 64 | Fizyk | reaktor znów buczy, rdzeń się otwiera |
-| | 16 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
+| | 15 | **Awaria reaktora**: wszystko mruga i gaśnie, transmisja awaryjna — ostatni pierwiastek ma liczbę atomową **64** → Gadolin na ósme (kolejne wolne) miejsce, przewód do okienka 64 | Fizyk | reaktor znów buczy, **otwiera się płaska szuflada: 4 karty talentów** |
+| | 16 | **Brama czasu**: tkanina z paczki na podłodze, każdy kładzie swoją kartę talentu na pole z tym samym znakiem, **wszyscy naraz** patrzą przez telefony (AR) | wszyscy | z tkaniny wyrasta reaktor i most, Zegarmistrz przechodzi, rdzeń z fiolką się otwiera |
+| | 17 | Finał: dyplom (AR) + fiolka | wszyscy | strażnicy antidotum |
 
 Płytki pierwiastków (10) trafiają do graczy przed krokiem 10: 3 (kryptex) + 2 (most) + 3 (zegary) + 2 (cylinder z Sową — miejsce i moment do ustalenia).
 Transmisje po krokach mają jeszcze zapowiedzi z wersji 2 — do przepisania pod nową kolejność.
@@ -279,14 +280,25 @@ Zagadka daje **zmienną x** (przesunięcie w minutach, np. **15**), a z niej pra
 - Po ułożeniu 4 fragmentów rdzeń zaczyna się rozświetlać… i **nagle wszystko mruga i gaśnie**. Słychać **opadający ton wyłączanej maszyny** (telefony: `Snd.powerDown`, ekran mruga kilka razy — wolno, bez stroboskopu — i gaśnie; wieża: pasek LED i światła mrugają i gasną, z głośnika ten sam opadający ton).
 - Przychodzi **transmisja awaryjna** (z lektorem, `audio/18_awaria.wav`): „Motyla noga, zapomniałem, zapomniałem! Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64. Szybko, szybko, nie mamy czasu! Bez niego reaktor nie utrzyma mostu… Działajcie! Działajcie!” (dwa razy, coraz wyżej i szybciej)
 - Gracze szukają płytki o liczbie 64 (**Gadolin**, telefon Fizyka pokazuje liczby atomowe), kładą ją na **ósmym (kolejnym wolnym) miejscu** i łączą przewodem z okienkiem **64**.
-- Wtedy **maszyna znowu się włącza**: słychać **buczenie reaktora** (telefony: `Snd.reactorHum`, ciepła poświata; wieża: światła wracają, buczenie z głośnika), rdzeń się otwiera, przychodzi ostatnia transmisja („Słyszycie? Reaktor znowu buczy…”) i fiolka.
-- W grze: krok `awaria` (po `fragmenty`, przed `final`), `OSTATNI` w `common.js`. Wieża zalicza krok, gdy wykryje Gadolin na ósmym miejscu i połączenie z okienkiem 64 (albo mistrz gry w panelu).
+- Wtedy **maszyna znowu się włącza**: słychać **buczenie reaktora** (telefony: `Snd.reactorHum`, ciepła poświata; wieża: światła wracają, buczenie z głośnika), otwiera się **płaska szuflada z 4 kartami talentów** i przychodzi transmisja „Słyszycie? Reaktor znowu buczy! Ale most w czasie wciąż jest zamknięty…” (z lektorem, `audio/20_most.wav`). Dalej: „Most w czasie” niżej.
+- W grze: krok `awaria` (po `fragmenty`, przed `reaktor`), `OSTATNI` w `common.js`. Wieża zalicza krok, gdy wykryje Gadolin na ósmym miejscu i połączenie z okienkiem 64 (albo mistrz gry w panelu).
+
+## Brama czasu — finał na tkaninie (propozycja 2026-12-01, „zobaczymy, co wyjdzie”)
+Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**. Gracze mają ją od pierwszej minuty i nie wiedzą, że to najważniejszy rekwizyt.
+1. **Awaria** (jak wyżej): Gadolin na ósme miejsce, przewód do okienka 64 → reaktor znów buczy.
+2. Wieża otwiera **nowy schowek: płaską szufladę w podstawie planszy** (ok. 20 × 20 × 1,5 cm, cztery karty jedna na drugiej). Szuflada jest od początku w krawędzi planszy, ale wygląda jak listwa i nie ma uchwytu; zatrzask (mikroserwo albo elektromagnes) puszcza dopiero po awarii, a sprężynka ją lekko wysuwa. Karty: **18 × 18 cm, sztywne** (druk na PCV / spienionym PCV 2–3 mm albo gruby karton laminowany matowo — muszą leżeć płasko, matowe, bez odblasków).
+3. **Transmisja** (`awaria`, z lektorem): reaktor buczy, ale most jest zamknięty, Zegarmistrz potrzebuje wszystkich naraz; cztery karty, „każda jest jednym z was”; „rozłóżcie płachtę, w którą zawinąłem paczkę — ona od początku była mapą”; „jeśli choć jedno z was odwróci wzrok, most się nie utrzyma”.
+4. **Karty = talenty**: klepsydra — Logik, oko — Odtwórca przeszłości, atom — Fizyk, planeta — Astronom (`TALENT_ZNAK` w `common.js`). Telefon każdego gracza mówi mu, która karta jest jego („Twoja karta: oko”). Przy 3 graczach ktoś ma 2 talenty i kładzie 2 karty. Pola na tkaninie mają te same znaki, więc samo kładzenie jest proste — trudność to **zgranie czterech osób**.
+5. **Wszyscy naraz patrzą przez telefony** (`tkanina.html`, przycisk w grze „Soczewka czasu: tkanina”): każdy telefon widzi tkaninę i karty, sprawdza, czy leżą na swoich polach (±9 cm), i co sekundę zgłasza to w bazie. Gdy zgłaszają się **wszyscy gracze naraz** (ostatnie 5 s), na każdym telefonie: z tkaniny **wyrasta reaktor** (złoty rdzeń w obracających się pierścieniach), nad tkaniną **buduje się łuk mostu** od brzegu do brzegu, na końcu otwiera się **brama do 2059**. Krok `reaktor` się zalicza.
+6. **Wieża** (czyta `tkanina/ozyla` albo zaliczony krok): otwiera **rdzeń z fiolką**, światła i buczenie na pełną moc. Przychodzi **ostatnia transmisja** („Widzę was! Most stoi. Przeszedłem. Udało się!…”, imię naukowca, dyplom, fiolka), 3 minuty później epilog.
+- Test: panel → PIASKOWNICA → „Uruchom zagadkę” → „Brama czasu” (4 telefony), albo „Tkanina (AR)” (`?pokaz=1`, jeden telefon, przyciski symulacji).
+- **Do ustalenia**: gdzie dokładnie szuflada (która krawędź planszy, czy zmieści się pod schowkiem), czy karty mają też coś z tyłu (np. imię talentu), co jeśli tkanina zostanie złożona po kroku 3 (transmisja każe ją rozłożyć — wystarczy); próba rozpoznawania na podłodze (`docs/ar/tkanina_test_A4.pdf`).
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
 ## Otwarte (stan 2026-11-30)
-- **Tkanina AR**: kiedy w grze (propozycja: finał z reaktorem), co kładzie się na pola z symbolami (klepsydra, oko, atom, planeta), co daje scena „wszyscy widzą”; próba druku i rozpoznawania na podłodze (`docs/ar/tkanina_test_A4.pdf`).
+- **Brama czasu (finał na tkaninie)**: miejsce płaskiej szuflady na karty w planszy, materiał kart; próba druku i rozpoznawania na podłodze (`docs/ar/tkanina_test_A4.pdf`).
 - **Specjalna karta AR Fizyka** (symbole pierwiastków w kolejności + liczby atomowe).
 - **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
 - **Pudełko Atlas**: zaprojektować pudełko ze wzorkami (zmieści się obok kryptexu pod górą wieży), z wzorków znacznik AR i podpiąć Atlas nieba pod skan (tylko Astronom). Grafika pierścienia planet na ściance już nie musi być znacznikiem.

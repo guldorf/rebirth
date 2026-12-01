@@ -15,7 +15,8 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Ekspander I/O MCP23017 (I²C) | 2 | 10 tabliczek + obwód pierwiastków (7 slotów × 10 zacisków) + reszta sygnałów |
 | Mikrostyk (mikroprzełącznik z dźwignią i rolką) | 1 (+1 zapas) | korba w boku wieży: krzywka z 12 garbami → 1 klik = 5 min, 1 obrót = 1 h na zegarze AR; zapadka na osi (druk 3D) — kręci się tylko do przodu |
 | Enkoder magnetyczny AS5600 (I²C) | 2 | wskazówki zegara wieży (godz., min.) — każdy na osobnej magistrali I²C |
-| Mikroserwo SG90 / MG90S | 6 | zatrzaski: segment po sejfie, segment po tabliczkach, szufladka „most”, szufladka „zegary”, szufladka „totemy”, skrytka w schowku |
+| Mikroserwo SG90 / MG90S | 7 | zatrzaski: segment po sejfie, segment po tabliczkach, szufladka „most”, szufladka „zegary”, szufladka „totemy”, skrytka w schowku, **płaska szuflada z kartami talentów (po awarii)** |
+| Karty talentów 18 × 18 cm, sztywne, matowe (spienione PCV 2–3 mm albo laminowany karton) | 4 | finał „Brama czasu”: klepsydra, oko, atom, planeta (`rekwizyty/karty_AR.pdf`) |
 | Moduł MP3 DFPlayer Mini + karta microSD + głośnik 3 W, 28–40 mm | 1 + 1 | **obowiązkowo** (decyzja 2026-11-30): gong potwierdzający każdy zarejestrowany ruch (pionek / latarnia / totem / fragment w gnieździe), błąd, otwarcie skrytek; plus tykanie i reaktor |
 
 ## Czujniki

@@ -99,6 +99,7 @@ async function jumpTo(key) {
   const upd = { puzzles: pz, trans: tr, 'meta/allJoined': S.meta && S.meta.allJoined || now, 'meta/startedAt': S.meta && S.meta.startedAt || now };
   if (idx > stepIndex('sejf') && S.safe && S.safe.off) { const t = targets(S.safe.off), d = {}; t.forEach((v, i) => { d[i] = v; }); upd['safe/dials'] = d; }
   if (idx <= stepIndex('zegary')) upd.zegary = null;          // zegary losują się od nowa, gdy do nich dojdziecie
+  if (idx <= stepIndex('reaktor')) upd.tkanina = null;        // most w czasie od nowa
   await Store.update('', upd);
   logEvent('Test', 'Skok do zagadki „' + STEPS[idx].name + '”');
   say('Gotowe: bieżąca zagadka to „' + STEPS[idx].name + '”.');

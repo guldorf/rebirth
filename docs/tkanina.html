@@ -38,7 +38,7 @@
 <div id="demo3d" class="hidden"></div>
 <div class="ov" id="start">
   <h1>REBIRTH</h1>
-  <p>Tkanina z paczki leży na podłodze. Coś pod nią śpi.</p>
+  <p>Płachta z paczki leży na podłodze. Pod nią śpi most w czasie.</p>
   <p id="intro">Włącz aparat i skieruj go z góry na tkaninę.</p>
   <button id="go">Włącz aparat</button>
   <p id="err" style="color:#e07a5a"></p>
@@ -48,7 +48,7 @@
 <div id="team" class="hidden"></div>
 <div id="sim" class="hidden">
   <b style="color:#d9b45a;font-weight:normal">symulacja</b>
-  <button class="s" data-k="0">klepsydra</button><button class="s" data-k="1">oko</button><button class="s" data-k="2">atom</button><button class="s" data-k="3">planeta</button>
+  <button class="s" data-k="0">klepsydra (Logik)</button><button class="s" data-k="1">oko (Odtwórca)</button><button class="s" data-k="2">atom (Fizyk)</button><button class="s" data-k="3">planeta (Astronom)</button>
   <button class="s" id="simAll">4 telefony widzą</button>
   <button class="s" id="simReset">od nowa</button>
 </div>
@@ -57,7 +57,9 @@
 import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
 
-// Tkanina 100 × 100 cm jako duży znacznik AR (próba). Generator: rekwizyty/generuj_tkanine.js.
+// Finał „Brama czasu” (krok reaktor): tkanina 100 × 100 cm jako duży znacznik AR. Generator: rekwizyty/generuj_tkanine.js.
+// Karty I–IV = talenty (TALENT_ZNAK w common.js): klepsydra Logik, oko Odtwórca, atom Fizyk, planeta Astronom.
+// Most otwarty → tkanina/ozyla + puzzles/reaktor (krok zaliczony); wieża otwiera rdzeń z fiolką.
 // Znaczniki: 4 ćwiartki tkaniny (q1 lewa górna, q2 prawa górna, q3 prawa dolna, q4 lewa dolna) + 4 karty 18 × 18 cm.
 // Pola na tkaninie mają symbole (klepsydra, oko, atom, planeta); karta ma w środku symbol swojego pola.
 // Telefon liczy, gdzie leży karta względem tkaniny (promień z aparatu przez środek karty ∩ płaszczyzna tkaniny),
@@ -89,7 +91,7 @@ function sprawdzWszyscy() {
   if (ozyla()) return;
   if (gracze().length && gracze().every(widzi)) {
     if (POKAZ) ozylaLok = Date.now();
-    else { Store.set('tkanina/ozyla', Date.now()); if (KTO) logEvent(pname(KTO, S.meta), 'Tkanina: wszyscy widzą, maszyna ożyła'); }
+    else { const now = Date.now(); Store.set('tkanina/ozyla', now); if (!SIM || stepStatus(S, 'reaktor') === 'active') Store.set('puzzles/reaktor', { status: 'solved', t: now }); if (KTO) logEvent(pname(KTO, S.meta), 'Most w czasie: wszyscy widzą, most otwarty'); }
   }
 }
 function team() {
@@ -126,21 +128,30 @@ const ringMats = [], rings = POLA.map(([x, y]) => {
 const ghost = new THREE.Group(); root.add(ghost);
 { const c = new THREE.Mesh(new THREE.CylinderGeometry(11, 13, 60, 5, 6, true), GHOST); c.rotation.x = Math.PI / 2; c.position.z = 30; ghost.add(c);
   const f = new THREE.Mesh(new THREE.CircleGeometry(48, 64), new THREE.MeshBasicMaterial({ color: 0x2b2f33, transparent: true, opacity: 0.35 })); f.position.z = 0.2; ghost.add(f); }
-// stan żywy: wieża wyrasta z tkaniny, koła zębate, słup światła, iskry
+// stan żywy: z tkaniny wyrasta reaktor (rdzeń w obracających się pierścieniach), potem nad tkaniną buduje się most w czasie
 const alive = new THREE.Group(); alive.visible = false; root.add(alive);
-const tower = new THREE.Group(); alive.add(tower);
-[[13, 12, 0, 14, DARK], [12, 11, 14, 4, GOLD], [11, 10, 18, 16, DARK], [10, 9.5, 34, 3, GOLD], [9.5, 8.5, 37, 15, DARK], [8.5, 6, 52, 6, GOLD], [6, 0.5, 58, 10, GOLD]].forEach(([r0, r1, z, h, m]) => {
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, 5), m); c.rotation.x = Math.PI / 2; c.position.z = z + h / 2; tower.add(c);
-});
-const gears = [];
-[[22, 18, 8, 24, 1], [17, 12, 26, 18, -1.4], [27, 22, 42, 30, 0.7], [12, 9, 55, 14, -2]].forEach(([R, n, z, rad, sp], i) => {
-  const g = new THREE.Mesh(gearGeo(R * 0.45, n, 1.6), GOLD); const piv = new THREE.Group();
-  g.position.set(rad, 0, 0); piv.add(g); piv.position.z = z; piv.rotation.z = i * 1.7; alive.add(piv); gears.push([piv, g, sp]);
-});
-const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 6, 160, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-beam.rotation.x = Math.PI / 2; beam.position.z = 68 + 80; alive.add(beam);
+const reactor = new THREE.Group(); alive.add(reactor);
+{ const base = new THREE.Mesh(new THREE.CylinderGeometry(14, 16, 6, 5), DARK); base.rotation.x = Math.PI / 2; base.position.z = 3; reactor.add(base);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(15, 1.2, 12, 60), GOLD); ring.position.z = 6; reactor.add(ring);
+  for (let k = 0; k < 5; k++) { const r = k * 72 * Math.PI / 180, p = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 24, 8), GOLD); p.rotation.x = Math.PI / 2; p.position.set(13.5 * Math.cos(r), 13.5 * Math.sin(r), 18); reactor.add(p); } }
+const core = new THREE.Mesh(new THREE.SphereGeometry(6, 32, 24), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffa630, emissiveIntensity: 2, roughness: 0.3 }));
+core.position.z = 20; reactor.add(core);
+const halo = new THREE.Mesh(new THREE.SphereGeometry(9.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffc860, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
+halo.position.z = 20; reactor.add(halo);
+const gyro = [9.5, 11.5, 13.5].map(r => { const g = new THREE.Mesh(new THREE.TorusGeometry(r, 0.6, 10, 72), GOLD); g.position.z = 20; reactor.add(g); return g; });
+// most: łuk od brzegu do brzegu nad reaktorem, buduje się od lewej; na końcu brama (portal) do 2059
+const arc = new THREE.CatmullRomCurve3([[-48, 0, 1], [-38, 0, 24], [-20, 0, 40], [0, 0, 45], [20, 0, 40], [38, 0, 24], [48, 0, 1]].map(p => new THREE.Vector3(...p)));
+const tube = new THREE.Mesh(new THREE.TubeGeometry(arc, 240, 1.4, 10), new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xc98a2a, emissiveIntensity: 1.2, metalness: 0.4, roughness: 0.4 }));
+const TUBE_N = tube.geometry.index.count; alive.add(tube);
+const planks = [];
+for (let k = 0; k <= 28; k++) { const u = k / 28, p = arc.getPointAt(u), tg = arc.getTangentAt(u);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(2.2, 9, 0.8), GOLD); m.position.copy(p); m.position.z += 1.2; m.rotation.y = -Math.atan2(tg.z, tg.x); alive.add(m); planks.push(m); }
+const portal = new THREE.Group(); portal.position.set(48, 0, 15); portal.rotation.y = Math.PI / 2; alive.add(portal);
+portal.add(new THREE.Mesh(new THREE.TorusGeometry(13, 1.3, 14, 72), GOLD));
+const portalDisk = new THREE.Mesh(new THREE.CircleGeometry(12, 48), new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+portal.add(portalDisk);
 const NP = 260, pgeo = new THREE.BufferGeometry(), ppos = new Float32Array(NP * 3), pseed = [];
-for (let i = 0; i < NP; i++) pseed.push([Math.random() * Math.PI * 2, 14 + Math.random() * 34, Math.random() * 120, 0.15 + Math.random() * 0.5]);
+for (let i = 0; i < NP; i++) pseed.push([Math.random() * Math.PI * 2, 10 + Math.random() * 30, Math.random() * 60, 0.15 + Math.random() * 0.5]);
 pgeo.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
 alive.add(new THREE.Points(pgeo, new THREE.PointsMaterial({ color: 0xffd98a, size: 1.1, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
 const lines = POLA.map(([x, y]) => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, 0.5), new THREE.Vector3(0, 0, 2)]); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.8 })); alive.add(l); return l; });
@@ -151,10 +162,15 @@ function animuj(t) {   // t = sekundy od startu strony
   const now = Date.now();
   rings.forEach((r, i) => { const ok = now - cardOk[i] < PAMIEC || on; ringMats[i].color.set(ok ? 0xffcf5a : 0x777777); ringMats[i].opacity = ok ? 0.85 + 0.15 * Math.sin(t * 3 + i) : 0.4 + 0.15 * Math.sin(t * 1.2 + i); });
   if (!on) { ghost.children[0].material.opacity = 0.12 + 0.06 * Math.sin(t * 0.8); return; }
-  const k = Math.min(1, (now - oz) / 3000), e = 1 - Math.pow(1 - k, 3);   // wieża wyrasta przez 3 s
-  tower.scale.set(1, 1, Math.max(0.001, e));
-  gears.forEach(([piv, g, sp], i) => { piv.scale.setScalar(e); piv.rotation.z += 0.004 * sp; g.rotation.z = t * sp; });
-  beam.material.opacity = 0.22 * e * (0.85 + 0.15 * Math.sin(t * 2));
+  const k = Math.min(1, (now - oz) / 2500), e = 1 - Math.pow(1 - k, 3);   // reaktor wyrasta przez 2,5 s
+  reactor.scale.set(1, 1, Math.max(0.001, e));
+  gyro.forEach((g, i) => { g.rotation.x = t * (0.6 + i * 0.35); g.rotation.y = t * (0.4 + i * 0.25) * (i % 2 ? -1 : 1); });
+  core.scale.setScalar(0.92 + 0.08 * Math.sin(t * 3)); halo.material.opacity = 0.18 + 0.1 * Math.sin(t * 3);
+  const kb = Math.min(1, Math.max(0, (now - oz - 2500) / 3500));          // most buduje się przez 3,5 s
+  tube.geometry.setDrawRange(0, Math.floor(kb * TUBE_N / 6) * 6);
+  planks.forEach((p, i) => { p.visible = i / planks.length < kb; });
+  const kp = Math.min(1, Math.max(0, (now - oz - 6000) / 1500));          // potem otwiera się brama
+  portal.scale.setScalar(Math.max(0.001, kp)); portalDisk.material.opacity = 0.55 * kp * (0.8 + 0.2 * Math.sin(t * 2));
   for (let i = 0; i < NP; i++) { const [a, r, z0, sp] = pseed[i], z = (z0 + t * 12 * sp) % 120; ppos[i * 3] = r * Math.cos(a + t * sp); ppos[i * 3 + 1] = r * Math.sin(a + t * sp); ppos[i * 3 + 2] = z * e; }
   pgeo.attributes.position.needsUpdate = true;
   lines.forEach(l => { l.material.opacity = 0.5 + 0.4 * Math.sin(t * 4); });
@@ -170,7 +186,7 @@ function puls() {           // co sekundę: czy ten telefon widzi dobry układ
   sprawdzWszyscy(); team();
 }
 function opis(tracking) {
-  if (ozyla()) return 'Maszyna ożyła!';
+  if (ozyla()) return 'Most stoi! Zegarmistrz przechodzi.';
   if (!tracking) return 'Szukam tkaniny… Skieruj aparat z góry.';
   const n = cardOk.filter(t => Date.now() - t < PAMIEC).length;
   if (n < 4) return 'Karty na swoich polach: ' + n + ' z 4.';
@@ -232,6 +248,7 @@ function update(qAnchors, cAnchors, qOn, cOn) {
 
 $('go').onclick = async () => {
   if (!POKAZ && !KTO) { $('err').textContent = 'Otwórz tę stronę z ekranu gry na swoim telefonie.'; return; }
+  if (!SIM && stepStatus(S, 'reaktor') === 'locked') { $('err').textContent = 'Most jeszcze śpi. Najpierw reaktor musi znowu zabuczeć.'; return; }
   $('go').disabled = true; $('err').textContent = 'Przygotowuję…';
   try {
     const src = await targetSrc();

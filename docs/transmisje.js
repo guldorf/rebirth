@@ -177,8 +177,14 @@ const TRANSMISJE = {
     'Działajcie! Działajcie!' ],
     // mowa = własne SSML dla linijki (nr od 0): dwa „Działajcie!” w pośpiechu, drugie wyżej i szybciej
     mowa: { 4: "<prosody rate='+38%' pitch='+6%'>Działajcie!</prosody><break time='160ms'/><prosody rate='+55%' pitch='+24%'>Działajcie!</prosody>" } },
-  awaria: { video: null, audio: null, final: true, lines: [
-    'Słyszycie? Reaktor znowu buczy. Udało się!',
+  awaria: { video: null, audio: 'audio/20_most.wav', lines: [
+    'Słyszycie? Reaktor znowu buczy!',
+    'Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.',
+    'Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.',
+    'Rozłóżcie płachtę, w którą zawinąłem paczkę. Ona od początku była mapą.',
+    'Połóżcie karty na ich znakach i spójrzcie przez soczewki czasu. Wszyscy razem. Jeśli choć jedno z was odwróci wzrok, most się nie utrzyma.' ] },
+  reaktor: { video: null, audio: null, final: true, lines: [
+    'Widzę was! Most stoi. Przeszedłem. Udało się!',
     'Struny czasu drgają równo. Rdzeń mnie wypuścił. Pierwszy raz od lat jutro będzie inne niż dziś.',
     'Dziękuję. Wyciągnęliście mnie z pętli.',
     'Nazywam się {NAUKOWIEC}. Tak — to ja, Zegarmistrz. Kiedyś usiądę przy tym samym stole co wy, tylko po drugiej stronie czasu.',
@@ -359,7 +365,7 @@ const Trans = (() => {
     if (mode) return;                                    // coś już jest na ekranie
     if (k && who === ROLE) { invite(k); return; }
     // epilog-żart: 3 min po zamknięciu ostatniej transmisji, tylko u Gracza 1
-    const fin = lastSt.trans && lastSt.trans.awaria;   // ostatnia transmisja (po naprawie reaktora)
+    const fin = lastSt.trans && lastSt.trans.reaktor;   // ostatnia transmisja (po otwarciu mostu w czasie)
     if (ROLE === epiRole() && fin && fin.done && !(lastSt.trans && lastSt.trans.epilog)) {
       const due = (fin.doneAt || fin.t || 0) + EPI_MS - Date.now();
       clearTimeout(epiTimer);
