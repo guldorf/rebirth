@@ -56,7 +56,7 @@ Jak zagadki niosą fabułę:
 4. **Sejf czasu** (na telefonach, Logik budzi się) — pierwsza zagadka. Daje **6 cyfr = 3 liczby dwucyfrowe** (po jednej na pierścień).
 5. Liczby odszukane na tkaninie → **3 glify** → **pierścienie z konstelacjami** na przodzie pudełka → pudełko się otwiera.
 6. Po rozłożeniu widać **przypalony list** — od razu zajęcie dla następnego talentu (Odtwórca): zagadka + akcja AR, treść do ustalenia.
-7. **Labirynt i cegiełka** → wieża staje, pod nią strona z dziennika, na końcu pręta-zawleczki śrubokręt → od razu **kryptex** (decyzja 2026-11-30).
+7. **Labirynt i 4 złote końcówki** → wieża staje, pod nią strona z dziennika → od razu **kryptex** (decyzja 2026-11-30; mechanizm z końcówkami 2026-12-01).
 
 Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki + wyblakłe zdjęcie) leży teraz **w kryptexie**; przypalona kartka z 2 glifami wypada (zastępuje ją tabelka); kod sejfu nadal służy tabliczkom na wieży (6 różnych cyfr); strona z dziennika leży **pod wieżą** (nie w skrytce schowka).
 
@@ -66,8 +66,8 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 | I Przebudzenie | 1 | **Logowanie**: sieć Chronos_Ekspres (hasło = numer od kurierki), QR z wizytówki, układanka na telefonie | wszyscy | maszyna zna graczy, transmisje |
 | | 2 | **Sejf czasu** (na telefonach) | Logik budzi się | kod 6 cyfr = 3 liczby dwucyfrowe |
 | | 3 | **Pierścienie z konstelacjami**: liczby z sejfu → glify z tkaniny (rozłożonej na podłodze) | wszyscy | pudełko się otwiera i rozkłada |
-| | 4 | **Przypalony list** (AR), widoczny po rozłożeniu; zaszyfrowane, którą cegiełkę wyciągnąć | Odtwórca budzi się | która cegiełka |
-| | 5 | **Labirynt i cegiełka**: totem z metalową podstawą wyprowadza kulkę-magnes; kulka wyciąga cegiełkę z prętem-zawleczką | wszyscy | wieża staje i świeci; **pod wieżą strona z dziennika**; na końcu pręta **śrubokręt** |
+| | 4 | **Przypalony list** (AR), widoczny po rozłożeniu; odblokowuje rysunek techniczny wieży bez końcówek („wieża sama jest anteną”, przypatrzcie się wieży) | Odtwórca budzi się | podpowiedź: końcówki da się zdjąć |
+| | 5 | **Labirynt i 4 złote końcówki**: zdjąć magnetyczne końcówki z narożników wieży, połączyć w pręt, wyprowadzić nim kulkę-magnes z labiryntu; pręt z kulką w otwór ze złotym kołnierzem → klik otwiera szczęki | wszyscy | wieża staje i świeci; **pod wieżą strona z dziennika** |
 | | 6 | **Kryptex**: śrubokrętem odkręcić 2 śruby, zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | fragment 1 + 3 płytki + wyblakłe zdjęcie + korba; pudełko Atlas |
 | II Echo przeszłości | 7 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 płytki |
 | | 8 | **Zegary, które kłamią** (wersja z korbką): **fizyczna korba** w boku wieży (z kryptexu) obraca wskazówki widoczne w AR u 4. gracza; ustawić godzinę z logo, drugi zegar na planszy zdradza przesunięcie x; trzej gracze wpisują prawdziwą godzinę | wszyscy | szufladka: 3 płytki |
@@ -308,13 +308,15 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
 - **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
-- **Pręt-zawleczka ze śrubokrętem**: długość i trasa przez blokadę wieży (pręt prosty), mocowanie cegiełki na drugim końcu, końcówka jak skręcony torx (płomień); dobrać 2 śruby/wkładki góry wieży. Gracze mają go od podniesienia wieży, więc górę da się zdjąć wcześniej — kryptex to i tak następny krok (strona z dziennika leży pod wieżą).
+- **4 złote końcówki wieży**: długość każdej i pręta po złożeniu (za krótki bez kulki, z kulką akurat do kliku), magnesy na końcach, gniazda na narożnikach wieży, otwór ze złotym kołnierzem, klik + szczęki; śrubokręt do góry wieży (propozycja: torx-płomień na jednej końcówce).
 - **Cylinder przed wieżą**: gwint, wysokość (Sowa + 2 płytki w środku), mocowanie do planszy.
   - Pomysł autora (2026-11-30): cylinder jako **labirynt cylindryczny** (tuleja z bolcem na walcu z labiryntem, jak wydruk testowy), a przypalony list podpowiada, jak kręcić. Ryzyko: gracze zaczną kręcić od razu i pomieszają kroki. **Moja propozycja:** cylinder stoi tam, gdzie **przykrywa go leżąca wieża** — dostępny dopiero po podniesieniu wieży; labirynt **ślepy** (ukryty pod tuleją), więc bez listu (AR) praktycznie nie do przejścia.
-- **Labirynt i podniesienie wieży** (pomysł autora 2026-11-30): na stole od początku **inny totem z metalową podstawą**; **kulka w labiryncie jest magnesem** (neodymowa), totem wyciąga ją z labiryntu.
-  - **Cegiełka-zawleczka (autor, 2026-11-30, zastępuje wrzucanie kulki do wieży)**: na boku wieży **luźna, metalowa cegiełka**, schowana w gnieździe trochę głębiej — palcami nie da się jej chwycić. **Kulka-magnes ją łapie** i gracze wyciągają cegiełkę razem z przyczepionym **długim prętem**. Pręt działa jak **zawleczka**: przechodzi przez blokadę wieży, a po wyciągnięciu wieżę można podnieść. **Którą cegiełkę wyciągnąć — zaszyfrowane w przypalonym liście** (Odtwórca).
-  - **Pręt (decyzja 2026-11-30): zakończony śrubokrętem** do 2 śrub góry wieży — jeden przedmiot mniej, śrubokręt pojawia się dokładnie, gdy wieża staje. Pręt musi być prosty. (Odrzucony wariant: pręt z filamentu.)
-  - Uwagi techniczne (moje): cegiełka na równo albo 1–2 mm poniżej powierzchni, ciasno w gnieździe, bez miejsca na paznokieć; najlepiej ukryta we wzorze cegieł na boku wieży. Kulka Ø 10–12 mm N42 trzyma stal z siłą rzędu 1–2 kg, więc pręt musi chodzić w otworach lekko (luz ok. +0,3 mm), bez sprężyny. Cegiełka: stalowa kostka albo wydruk z wklejoną stalową blaszką na czole. Reset: wsunąć pręt z powrotem przy położonej wieży.
+- **Labirynt i podniesienie wieży — 4 złote końcówki (decyzja autora 2026-12-01, zastępuje totem z metalową podstawą i cegiełkę-zawleczkę)**:
+  - Na **narożnikach wieży** są **cztery krótkie złote końcówki** (wyróżniają się kolorem), trzymane na **magnesach** — łatwo je zdjąć. Ich końce są magnetyczne, więc **łączą się w jeden dłuższy pręt**.
+  - **Przypalony list (AR, Odtwórca)** odblokowuje **rysunek techniczny wieży — bez końcówek** — i informację, że **wieża sama jest anteną i nie potrzebuje przewyższenia**, a także że trzeba się **dobrze przypatrzyć wieży**. To podpowiedź, że końcówki można zdjąć i połączyć.
+  - **Połączonym prętem wyprowadza się kulkę-magnes z labiryntu** (magnes na końcu pręta ciągnie kulkę przez cienką pokrywę); przy wyjściu kulka przyczepia się do końca pręta.
+  - Pręt **z kulką na końcu** wkłada się w **otwór w wieży ze złotym kołnierzem** (kołnierz naprowadza). Sam pręt jest **za krótki** — dopiero z kulką sięga i **naciska „klik”**. Klik **otwiera szczęki** trzymające wieżę i **wieżę można postawić**.
+  - **Do ustalenia**: wieża jest pięciokątna (5 narożników) — końcówki na 4 z nich czy piąta jest zmyłką; gdzie teraz jest śrubokręt do 2 śrub góry wieży (propozycja: jedna z końcówek ma czubek jak skręcony torx — płomień, więc połączony pręt jest też śrubokrętem); magnesy w końcówkach ułożone N–S tak, żeby łączyły się tylko w jednej kolejności; mechanizm klik + szczęki (np. zatrzask jak w długopisie); rysunek techniczny do AR listu.
 - **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2), pierścień planet na skośnej ściance.
 - **Zegary z korbką**: x, losowanie, drugi zegar na planszy, AR przy 3 graczach; w wieży: enkoder korby → `zegary/korbka`, sterowanie drugim zegarem.
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).

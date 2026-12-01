@@ -210,7 +210,7 @@ function detail(p) {
   if (p.key === 'reaktor') { const tk = S.tkanina || {}, w = tk.widzi || {}; row('karty', TALENT_KEYS.map(t => TALENT_ZNAK[t] + ' → ' + (whoHas(t, m) ? esc(N(whoHas(t, m))) : TALENTS[t].name)).join(' · ')); row('widzą przez telefon', activeRoles(m).map(r => esc(N(r)) + (w[r] && Date.now() - w[r] < 5000 ? ' ✓' : '')).join(', ') + (tk.ozyla ? ' — <b style="color:var(--glow)">most otwarty</b>' : '')); }
   if (p.key === 'awaria') row('rozwiązanie', '<b style="color:var(--glow)">' + OSTATNI.nazwa + ' (' + OSTATNI.sym + ', ' + OSTATNI.z + ')</b> na miejsce ' + OSTATNI.miejsce + ', przewód do okienka ' + OSTATNI.z);
   if (p.key === 'fragmenty') row('kolejność (I→IV)', '<b style="color:var(--glow)">Re 3 · Ir 4 · Nb 6 · Os 9</b> (kod z kartki: 96 / 34)');
-  if (p.key === 'labirynt') row('rozwiązanie', 'totemem kulka-magnes ze środka do wyjścia; kulką wyciągnąć cegiełkę z listu (z prętem-zawleczką); wieżę podnosi się ręcznie; pod nią strona z dziennika');
+  if (p.key === 'labirynt') row('rozwiązanie', 'zdjąć 4 złote końcówki z narożników wieży, połączyć w pręt; prętem wyprowadzić kulkę z labiryntu; pręt z kulką w otwór ze złotym kołnierzem → klik, szczęki puszczają, wieżę stawia się ręcznie; pod nią strona z dziennika');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
   if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');
   if (p.key === 'pierscienie') row('rozwiązanie', 'kod sejfu ' + SAFE.KOD + ' → <b style="color:var(--glow);letter-spacing:.15em">' + SAFE.KOD.match(/../g).join(' · ') + '</b> → glify z tkaniny (pierścień zewn., środk., wewn.)');
