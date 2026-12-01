@@ -68,7 +68,7 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 | | 5 | **Labirynt i cegiełka**: totem z metalową podstawą wyprowadza kulkę-magnes; kulka wyciąga cegiełkę z prętem-zawleczką | wszyscy | wieża staje i świeci; **pod wieżą strona z dziennika**; na końcu pręta **śrubokręt** |
 | | 6 | **Kryptex**: śrubokrętem odkręcić 2 śruby, zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | fragment 1 + 3 płytki + wyblakłe zdjęcie + korba; pudełko Atlas |
 | II Echo przeszłości | 7 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 płytki |
-| | 8 | Zegary, które kłamią → zegar wieży | wszyscy | szufladka: 3 płytki |
+| | 8 | **Zegary, które kłamią** (wersja z korbką): 4. gracz w AR ustawia wirtualną korbką godzinę z logo, drugi zegar na planszy zdradza przesunięcie x; trzej gracze wpisują prawdziwą godzinę | wszyscy | szufladka: 3 płytki |
 | | 9 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
 | III Serce maszyny | 10 | **Pierwiastki w schowku**: 7 z 10 płytek w slotach 1–7 (kolejność ze skanu związku), kabelki do liczb atomowych | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 |
 | | 11 | Przekładnia → korba: schemat przekładni wieży u Fizyka | Fizyk | maszyna nakręcona |
@@ -120,7 +120,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - Koła zębate (`cad/kola*.scad`, `cad/krzywe/`, `cad/stl/kolo_*`) wycofane z gry — pliki zostają w repo na wszelki wypadek.
 
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
-- **Zegar na wieży** (szeroki bok): prawdziwe wskazówki z czujnikami; w kroku 7 prawdziwą godzinę ustawia się na zegarze wieży (telefony dają zegary i podpowiedzi).
+- **Zegar na wieży** (szeroki bok): przy nowej wersji zagadki z zegarami (2026-12-01) zastępuje go **drugi zegar na planszy**, który porusza się razem z wirtualną korbką — do ustalenia, czy to ten sam zegar.
 - **Korba nakręcająca maszynę**: przekładnia w wieży (krok 12, Fizyk dostaje jej schemat na telefon) daje liczbę obrotów, gracze kręcą korbą w boku wieży dokładnie tyle razy (licznik z zapadką, mechanicznie).
 - **Kryptex** (krok 6, zaraz po podniesieniu wieży — wersja 3): **cylindryczna** część na szczycie stałej części wieży, schowana pod zdejmowaną górą (2 śruby), **5 obrotowych pierścieni z liczbami 1–20**. Górę odkręca się **śrubokrętem na końcu pręta-zawleczki** — gracze mają go od podniesienia wieży (decyzja 2026-11-30). Obok kryptexu luzem leży pudełko Atlas. Kod daje **strona z dziennika Zegarmistrza** z 5 błędami-pułapkami (słowa prawdziwe, ale w złym znaczeniu). Liczba = **numer błędnego słowa w zdaniu** (liczą się wszystkie słowa, przecinki nie). Kod: **11 · 10 · 8 · 3 · 15** → blokada puszcza, w środku **fragment 1 + 3 płytki + wyblakłe zdjęcie + korba** (wersja 3). Strona z dziennika leży **pod wieżą** (widać ją po podniesieniu wieży, krok 5).
 
@@ -137,7 +137,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Atlas nieba 2036** (`docs/atlas.html`, decyzja 2026-11-30): aplikacja tylko dla Astronoma, otwierana skanem pudełka Atlas. Katalog nieba (5 planet, 12 znaków zodiaku) i atlas: dowolny dzień 2036 → w jakim znaku stoi każda planeta (widok z Ziemi, długość ekliptyczna). Gracze muszą znać **datę**: **noc 2/3 listopada 2036** (decyzja 2026-11-30) — wtedy zadziałała pierwsza próbka ANT-36; podaje ją nagranie radia z archiwum po kroku 10, a transmisja po planetach mówi „tamtej nocy, gdy pierwsza próbka zadziałała”. Znaleźć ją w atlasie i ustawić pierścienie. **Rozwiązanie** (Atlas nieba, przez całą noc bez zmian): **Merkury — Skorpion, Wenus — Waga, Mars — Waga, Jowisz — Bliźnięta, Saturn — Panna**. Gdy planety stoją dobrze, wycięcia pod pierścieniami są w jednej linii i blokada puszcza → fragment 4.
 
 ## Zagadki logiczne (wspólne)
-- **Zegary, które kłamią** — 3 zegary spieszą się o x, 2x i x+y minut; każdy z 3 graczy widzi na telefonie tylko swój zegar, podpowiedzi są rozdzielone (klucz „B spieszy się dwa razy bardziej niż A” ma 4. gracz, przy 3 graczach gracz A); prawdziwą godzinę wpisuje się na telefonie. Zbudowane (wersja na telefonach).
+- **Zegary, które kłamią** — **wersja z korbką (decyzja 2026-12-01)**, opis niżej w „Zegary, które kłamią — wersja z korbką”. (Wcześniej: 3 zegary spieszące się o x, 2x i x+y z podpowiedziami rozdzielonymi między graczy.)
 - **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia. **Decyzja 2026-11-30: fizycznie, pionkami** (szczegóły niżej, „Most w czasie — wersja fizyczna”).
 - **Przekładnia** (Fizyk) — schemat przekładni wieży na telefonie Fizyka: z liczby zębów wylicza, ile obrotów korbą nakręci maszynę. Dokładny schemat do ustalenia.
 - **Totemy** (zamiast klepsydr): totem **Płomień** (czerwony) i **Sowa** (biała), pola na blacie **Słońce** i **Księżyc** (magnesy + czujniki Halla).
@@ -253,11 +253,16 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Epilog** (3 min po końcu, Gracz 1) ma nagranie: w miejscu imienia przyjaciela sygnał się urywa (szum), imię jest tylko na ekranie — żeby nie było go w publicznym pliku.
 - Make Rebirth: tabela „Dźwięki i wycinki po kolei” z odsłuchem nagrań i podglądem wycinków.
 
-## Pomysł: zegar ustawiany korbką (autor, 2026-12-01)
-- Gdzieś jest **zegar wskazówkowy**, którego wskazówki przesuwa się **korbką**. Trzeba ustawić na nim **godzinę z logo** (do ustalenia: które logo — np. Chronos Ekspres na wizytówce — i jaka godzina).
-- Gdy godzina jest dobra, **po kilku sekundach drugi zegar sam zaczyna się obracać** i zatrzymuje się na godzinie, która jest **rozwiązaniem innej zagadki**.
-- Do ustalenia: gdzie są oba zegary (wieża ma już zegar na szerokim boku), czy korbka to ta sama korba co przy przekładni (wtedy przekładnia mówi, ile obrotów korbki przesuwa wskazówkę), i do której zagadki prowadzi godzina z drugiego zegara.
-- Technicznie: na pierwszym zegarze czujnik położenia wskazówek (np. AS5600, jak w spisie), drugi zegar napędzany silnikiem krokowym albo serwem z ESP32 w wieży.
+## Zegary, które kłamią — wersja z korbką (decyzja autora, 2026-12-01)
+Zagadka daje **zmienną x** (przesunięcie w minutach, np. **15**), a z niej prawdziwą godzinę.
+- **Trzech graczy** widzi na telefonie po **jednej tarczy**: zegar A „**spieszy się o 2x**”, zegar B „**o 5x**”, zegar C „**o 4x**”. Każdy pokazuje prawdziwą godzinę przesuniętą o swoje 2x / 5x / 4x minut. Bez x nie da się jej policzyć.
+- **Czwarty gracz** najeżdża aparatem na **tarczę zegara bez wskazówek** wydrukowaną na planszy (znacznik AR) i widzi na niej **wskazówki w AR**. **Wirtualną korbką** w telefonie obraca wskazówki; telefon wydaje **odgłosy nakręcania**.
+- Gdy kręci, **na planszy drugi zegar** (cyfrowy albo wskazówkowy, sterowany przez wieżę) **przesuwa się razem z nim**.
+- Cel: ustawić w AR **godzinę z logo Chronos Ekspres** (wizytówka). Wtedy drugi zegar pokazuje godzinę **przesuniętą o x** — gracze widzą różnicę i znają x.
+- **Rozwiązanie**: każdy z trzech graczy wpisuje na swoim telefonie **prawdziwą godzinę** (jego zegar − 2x / 5x / 4x). Krok zalicza się, gdy **wszyscy trzej** wpiszą dobrze → szufladka z 3 płytkami.
+- Przykład: x = 15, prawdziwa 7:20 → zegary pokazują 7:50 (2x), 8:35 (5x), 8:20 (4x).
+- Do ustalenia: godzina na logo (teraz wskazówki pokazują ok. 10:07 — lepiej dokładnie, np. 10:10, i poprawić wizytówkę), wartość x, czy x i prawdziwa godzina są losowane na każdą grę, wygląd i miejsce drugiego zegara, kto robi AR przy 3 graczach.
+- Technicznie: tarcza na planszy → znacznik `.mind` (z gotowej grafiki), obroty korbki → baza (`zegary/korbka`), wieża przesuwa drugi zegar (silnik krokowy albo wyświetlacz); telefony graczy A–C pokazują tarcze i pole na godzinę.
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
@@ -280,6 +285,6 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - Uwagi techniczne (moje): cegiełka na równo albo 1–2 mm poniżej powierzchni, ciasno w gnieździe, bez miejsca na paznokieć; najlepiej ukryta we wzorze cegieł na boku wieży. Kulka Ø 10–12 mm N42 trzyma stal z siłą rzędu 1–2 kg, więc pręt musi chodzić w otworach lekko (luz ok. +0,3 mm), bez sprężyny. Cegiełka: stalowa kostka albo wydruk z wklejoną stalową blaszką na czole. Reset: wsunąć pręt z powrotem przy położonej wieży.
 - **Czy duży schowek zostaje** (głośne przemyślenie autora, 2026-11-30): skoro zasilanie jest w wieży, schowek nie jest na nią potrzebny. Od niego zależy obwód pierwiastków (krok 10), skrytka (fragment 2), pierścień planet na skośnej ściance.
 - **Przekładnia**: schemat przekładni wieży i liczba obrotów korby.
-- **Zegar na korbkę** (pomysł): godzina z logo, miejsce obu zegarów, do której zagadki prowadzi drugi zegar.
+- **Zegary z korbką**: godzina na logo (dokładna), x, losowanie, drugi zegar na planszy, AR przy 3 graczach; zbudować w grze (telefony A–C, korbka w AR, sterowanie zegarem z wieży).
 - **Totemy**: co poza dostrojeniem dnia i nocy (nagroda).
 - Drobne: pasek LED przy 3 graczach; kalendarz z datą.
