@@ -68,3 +68,10 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 ## Sieć maszyny i dyplom do druku
 - Po zeskanowaniu QR telefon najpierw pokazuje **listę sieci Wi-Fi** (udawaną w stronie gry): trzeba wybrać `Chronos_Ekspres` i wpisać hasło = numer od kurierki (`WIFI` w `docs/common.js`). Dopiero potem wybór osoby i układanka. Pomijane w panelu testowym (`?slot=`, `?as=`) i na telefonie, który już wybrał osobę.
 - **Dyplom do druku**: `rekwizyty/dyplom_caly_A5_do_druku.pdf` — **cały** (bez rozdarcia, róg przypala się samemu), A5 poziomo 210 × 148 mm, 339 dpi, miejsca na oba podpisy (Przewodniczący i Sekretarz) puste — podpisy ręcznie. Robi go `generuj_dyplom.ps1 -DoDruku -OutDir rekwizyty`. Drukować w skali 100 %. Po przypaleniu najlepiej zeskanować dyplom i zrobić z niego nowy znacznik `dyplom.mind` (rozdarcie w AR jest z wersji cyfrowej).
+
+## Zegary z korbką i piaskownica
+- **Zegary, które kłamią** (`index.html`): gracze A–C (trzej pierwsi) widzą tarcze spieszące się o 2x / 5x / 4x i wpisują prawdziwą godzinę; korbkę (AR) ma czwarty gracz, przy 3 graczach gracz A. Stałe w `ZEGARY` (`common.js`).
+- **Korbka w AR** (`docs/zegar.html`): MindAR + wskazówki na tarczy, wirtualna korbka (1 obrót = 1 h, terkot co 2,5 min). Znacznik: `ar/zegar.mind`, a jeśli go nie ma — telefon sam uczy się obrazu `ar/zegar-test.png` (kilka sekund, wynik w pamięci telefonu). Tarcza testowa: `rekwizyty/generuj_tarcze_testowa.py` → `docs/ar/zegar-test.png` + `zegar-test.pdf` (120 mm na A4).
+- Baza: `zegary` `{t, x, logo, korbka, logoAt, ok/{rola}}` — wieża ma pokazywać na drugim zegarze `korbka + x`.
+- **Piaskownica** w panelu: zegar z korbką, soczewki AR (list, zdjęcie, dyplom) i Atlas w trybie pokazowym, bez zapisu do bazy.
+- Dyplom z pełnym imieniem i nazwiskiem do druku: tylko lokalnie (`rekwizyty/*PRYWATNY*` w `.gitignore`), robiony `generuj_dyplom.ps1 -DoDruku -Imie … -Nazwisko …`.

@@ -79,6 +79,10 @@ const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).
 // Logowanie jest pierwszym krokiem (QR z wizytówki Chronos Ekspres) — zalicza je zalogowanie wszystkich.
 // Sieć maszyny (udawana w stronie gry): nazwa z wizytówki Chronos Ekspres, hasło = numer, który podaje kurierka.
 const WIFI = { ssid: 'Chronos_Ekspres', haslo: '205920360' };
+// Zegary, które kłamią (wersja z korbką): A, B, C = trzej pierwsi gracze, spieszą się o 2x, 5x, 4x minut.
+// Korbkę (AR) kręci czwarty gracz, a przy 3 graczach gracz A. logo = godzina z logo Chronos Ekspres (minuty 0–719).
+const ZEGARY = { logo: 10 * 60 + 10, mnoz: [2, 5, 4], xy: [10, 15, 20] };
+const zegaryRole = meta => { const a = activeRoles(meta); return { clocks: a.slice(0, 3), crank: a[3] || a[0] }; };
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
   { key: 'logowanie',   act: 0, name: 'Logowanie',            how: 'na starcie: sieć Chronos_Ekspres (hasło = numer od kurierki), adres gry z QR na wizytówce; każdy telefon: układanka (ok. 4 ruchy)' },
@@ -88,7 +92,7 @@ const STEPS = [
   { key: 'labirynt',    act: 0, name: 'Labirynt i cegiełka',  how: 'totem z metalową podstawą wyprowadza kulkę-magnes; kulka wyciąga cegiełkę z prętem-zawleczką → wieża staje; pod wieżą strona z dziennika, na końcu pręta śrubokręt' },
   { key: 'kryptex',     act: 0, name: 'Kryptex',              how: 'śrubokrętem odkręcić 2 śruby i zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → fragment 1 + 3 płytki pierwiastków + wyblakłe zdjęcie + korba' },
   { key: 'most',        act: 1, name: 'Most w czasie',        how: '4 pionki podróżników przez most (gniazda z czujnikami), portal 17 min → szufladka: 2 płytki pierwiastków' },
-  { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary na telefonach → prawdziwa godzina na zegarze wieży → szufladka: 3 płytki pierwiastków' },
+  { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary A–C spieszą się o 2x, 5x, 4x; 4. gracz korbką w AR ustawia godzinę z logo, drugi zegar zdradza x; trzej wpisują prawdziwą godzinę → szufladka: 3 płytki' },
   { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: kryjówka totemu Płomień', who: 'odtworca' },
   { key: 'kola',        act: 2, name: 'Pierwiastki w schowku', how: '7 z 10 płytek (3 zmyłki) w slotach 1–7 wg skanu związku, kabelki do liczb atomowych → skrytka: fragment 2', who: 'konstruktor', awake: true },
   { key: 'przekladnia', act: 2, name: 'Przekładnia',          how: 'schemat przekładni wieży na telefonie Fizyka → tyle razy kręcą korbą (nakręcenie maszyny)', who: 'konstruktor' },

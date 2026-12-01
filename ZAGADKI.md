@@ -261,7 +261,9 @@ Zagadka daje **zmienną x** (przesunięcie w minutach, np. **15**), a z niej pra
 - Cel: ustawić w AR **godzinę z logo Chronos Ekspres** (wizytówka). Wtedy drugi zegar pokazuje godzinę **przesuniętą o x** — gracze widzą różnicę i znają x.
 - **Rozwiązanie**: każdy z trzech graczy wpisuje na swoim telefonie **prawdziwą godzinę** (jego zegar − 2x / 5x / 4x). Krok zalicza się, gdy **wszyscy trzej** wpiszą dobrze → szufladka z 3 płytkami.
 - Przykład: x = 15, prawdziwa 7:20 → zegary pokazują 7:50 (2x), 8:35 (5x), 8:20 (4x).
-- Do ustalenia: godzina na logo (teraz wskazówki pokazują ok. 10:07 — lepiej dokładnie, np. 10:10, i poprawić wizytówkę), wartość x, czy x i prawdziwa godzina są losowane na każdą grę, wygląd i miejsce drugiego zegara, kto robi AR przy 3 graczach.
+- **Zbudowane w grze (2026-12-01)**: telefony A–C (tarcza + pole na godzinę, krok zaliczony po 3 dobrych odpowiedziach), korbka w AR `docs/zegar.html` (wirtualna korbka: 1 obrót = 1 godzina, terkot zapadki, zapis `zegary/korbka`), na razie z **testową tarczą** `docs/ar/zegar-test.png`/`.pdf`. Test: panel → **PIASKOWNICA** → „Zegar z korbką (AR)”.
+- Przyjęte na teraz (do zmiany): godzina z logo **10:10** (`ZEGARY.logo` w `common.js`; wskazówki na wizytówce pokazują ok. 10:07 — poprawić wizytówkę), **x losowane** z 10 / 15 / 20 min, prawdziwa godzina losowana co 5 min, **przy 3 graczach korbką kręci gracz A** (ma też swój zegar).
+- Do zrobienia: docelowa tarcza do druku (+ znacznik `ar/zegar.mind`), drugi zegar na planszy sterowany przez wieżę (czyta `zegary/korbka`, pokazuje korbka + x).
 - Technicznie: tarcza na planszy → znacznik `.mind` (z gotowej grafiki), obroty korbki → baza (`zegary/korbka`), wieża przesuwa drugi zegar (silnik krokowy albo wyświetlacz); telefony graczy A–C pokazują tarcze i pole na godzinę.
 
 ## Odrzucone

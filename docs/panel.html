@@ -50,6 +50,14 @@
         <table id="hints" style="margin-top:10px"></table></div>
       <div class="card"><h2>DZIENNIK</h2><div class="log" id="log"><span class="muted">Brak zdarzeń.</span></div></div>
       <div class="card"><h2>PUDEŁKO</h2><table id="box"></table></div>
+      <div class="card"><h2>PIASKOWNICA</h2>
+        <p class="muted" style="font-size:13px;line-height:1.5;margin-top:0">Testowanie rzeczy bez wpływu na grę (nic nie zapisuje się w bazie).</p>
+        <div style="font-size:14px;line-height:2">
+          <div>⏱ <a href="zegar.html?pokaz=1" target="_blank" style="color:var(--brass)">Zegar z korbką (AR)</a> · <a href="ar/zegar-test.pdf" target="_blank" style="color:var(--muted)">tarcza testowa do druku</a></div>
+          <div class="muted" style="font-size:12px;line-height:1.4;margin:-4px 0 6px 22px">Wydrukuj tarczę (120 mm), otwórz link na telefonie, „Włącz aparat” i kręć korbką. Za pierwszym razem telefon uczy się tarczy kilka–kilkanaście sekund. Na komputerze: „Podgląd bez aparatu”. Symulacja drugiego zegara: x = 15.</div>
+          <div>📜 <a href="ar.html?co=list&pokaz=1" target="_blank" style="color:var(--brass)">Spalony list (AR)</a> · <a href="ar.html?co=zdjecie&pokaz=1" target="_blank" style="color:var(--brass)">Wyblakłe zdjęcie (AR)</a> · <a href="ar.html?co=dyplom&pokaz=1" target="_blank" style="color:var(--brass)">Dyplom (AR)</a></div>
+          <div>✦ <a href="atlas.html?pokaz=1" target="_blank" style="color:var(--brass)">Atlas nieba 2036</a></div>
+        </div></div>
       <div class="card"><h2>ADMINISTRACJA</h2>
         <p class="muted" style="font-size:13px;line-height:1.5;margin-top:0">Link dla graczy:<br><a id="plink" style="color:var(--brass)"></a><br>
           <a href="test.html" target="_blank" style="color:var(--brass)">Panel testowy (4 telefony + mistrz gry)</a></p>
@@ -191,7 +199,7 @@ function detail(p) {
   const row = (k, v) => rows.push('<tr><td class="muted">' + k + '</td><td>' + v + '</td></tr>');
   if (p.who) row('talent', (p.awake ? '✦ budzi się: ' : '') + TALENTS[p.who].name + ' — <b>' + esc(N(whoHas(p.who, m))) + '</b>');
   if (p.key === 'logowanie') row('zalogowani', activeRoles(m).map(k => esc(N(k)) + (isOnline((S.players || {})[k]) ? ' ✓' : ' …')).join(', '));
-  if (p.key === 'zegary' && S.zegary) { const z = S.zegary; row('prawdziwa godzina', '<b style="color:var(--glow)">' + clockFmt(z.t) + '</b>'); row('zegary pokazują', [z.x, 2 * z.x, z.x + z.y].map(d => clockFmt(z.t + d) + ' (+' + d + ')').join(', ')); }
+  if (p.key === 'zegary' && S.zegary && S.zegary.logo != null) { const z = S.zegary, zr = zegaryRole(m), ok = z.ok || {}; row('prawdziwa godzina', '<b style="color:var(--glow)">' + clockFmt(z.t) + '</b> (x = ' + z.x + ' min)'); row('zegary A–C', zr.clocks.map((r, i) => esc(N(r)) + ': ' + clockFmt(z.t + ZEGARY.mnoz[i] * z.x) + ' (+' + ZEGARY.mnoz[i] + 'x)' + (ok[r] ? ' ✓' : '')).join(', ')); row('korbka', esc(N(zr.crank)) + ' · AR: ' + clockFmt(z.korbka || 0) + ' → drugi zegar ' + clockFmt((z.korbka || 0) + z.x) + ' · cel (logo): ' + clockFmt(z.logo) + (z.logoAt ? ' ✓' : '')); }
   if (p.key === 'fragmenty') row('kolejność (I→IV)', '<b style="color:var(--glow)">Re 3 · Ir 4 · Nb 6 · Os 9</b> (kod z kartki: 96 / 34)');
   if (p.key === 'labirynt') row('rozwiązanie', 'totemem kulka-magnes ze środka do wyjścia; kulką wyciągnąć cegiełkę z listu (z prętem-zawleczką); wieżę podnosi się ręcznie; pod nią strona z dziennika');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');

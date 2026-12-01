@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>REBIRTH — korbka zegara (AR)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0a07; color: #e8dcc0; font-family: Georgia, serif; overflow: hidden; touch-action: none; }
+  #ar { position: fixed; inset: 0; }
+  .ov { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; background: #0d0a07; z-index: 10; }
+  .ov h1 { font-weight: normal; letter-spacing: .25em; color: #d9b45a; margin: 0; font-size: 26px; }
+  .ov p { max-width: 340px; line-height: 1.5; margin: 0; color: #c9b892; }
+  button { font: inherit; font-size: 18px; padding: 12px 28px; border-radius: 10px; border: 1px solid #b08d3a; background: #2a1f12; color: #f0d58a; }
+  a { color: #c9a24c; }
+  #hint { position: fixed; left: 0; right: 0; top: 18px; text-align: center; z-index: 5; pointer-events: none; }
+  #hint span { display: inline-block; padding: 8px 16px; border-radius: 20px; background: rgba(13,10,7,.75); color: #f0d58a; font-size: 15px; max-width: 88vw; }
+  #crank { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #crank svg { width: 150px; height: 150px; touch-action: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+  #crank .lbl { font-size: 13px; color: #f0d58a; background: rgba(13,10,7,.7); padding: 3px 10px; border-radius: 10px; }
+  #sim { position: fixed; right: 12px; bottom: 190px; z-index: 6; background: rgba(13,10,7,.85); border: 1px solid #5a4626; border-radius: 12px; padding: 8px 12px; font-size: 12px; text-align: center; }
+  #sim b { display: block; font-family: 'Courier New', monospace; font-size: 26px; color: #ffcf6b; letter-spacing: .08em; }
+  .hidden { display: none !important; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<div class="ov" id="start">
+  <h1>REBIRTH</h1>
+  <p>Zegar na planszy stoi bez wskazówek. Maszyna je pamięta.</p>
+  <p>Włącz aparat, skieruj go na tarczę i kręć korbką na dole ekranu.</p>
+  <button id="go">Włącz aparat</button>
+  <p id="err" style="color:#e07a5a"></p>
+  <p style="font-size:13px" id="tools"><a href="ar/zegar-test.pdf" target="_blank">Tarcza testowa do druku</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
+</div>
+<div id="demoBox" class="hidden" style="position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:60px;background:#3a3026">
+  <div style="position:relative;width:min(92vw,58vh);aspect-ratio:1">
+    <img src="ar/zegar-test.png" style="position:absolute;inset:0;width:100%;height:100%">
+    <div id="demoCv" style="position:absolute;inset:0"></div>
+  </div>
+</div>
+<div id="hint" class="hidden"><span id="hintTxt"></span></div>
+<div id="sim" class="hidden">drugi zegar na planszy<br><span style="color:#9c8e74">(symulacja)</span><b id="simT">--:--</b></div>
+<div id="crank" class="hidden">
+  <svg id="knob" viewBox="-80 -80 160 160">
+    <circle r="74" fill="#2a1f12" stroke="#b08d3a" stroke-width="3"/>
+    <g id="ticks"></g>
+    <g id="arm"><rect x="-6" y="-58" width="12" height="58" rx="5" fill="#b8913f" stroke="#4a3818"/><circle cy="-58" r="14" fill="#d9b45a" stroke="#4a3818" stroke-width="2"/><circle cy="-58" r="5" fill="#4a3818"/></g>
+    <circle r="12" fill="#4a3818" stroke="#d9b45a" stroke-width="2"/>
+  </svg>
+  <span class="lbl" id="lbl">kręć korbką</span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { MindARThree } from 'mindar-image-three';
+
+// Korbka zegara (krok „Zegary, które kłamią”). Kto: ?r=g1..g4 (link z ekranu gry) — tylko gracz z korbką, gdy krok jest otwarty.
+// ?pokaz=1 = piaskownica (panel mistrza gry): bez blokad, bez zapisu do bazy, z symulacją drugiego zegara (x = 15).
+// Znacznik AR: ar/zegar.mind, a jeśli go nie ma — telefon sam uczy się obrazu ar/zegar-test.png (kilka–kilkanaście sekund, wynik zapamiętuje).
+const $ = id => document.getElementById(id);
+const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
+const FACE = 'ar/zegar-test.png', MIND = 'ar/zegar.mind', CACHE = 'rebirth-zegar-mind-v1';
+const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
+if (!POKAZ) $('tools').style.display = 'none';
+
+let S = {}; if (!POKAZ) Store.on('', v => { S = v || {}; if (!started && S.zegary && S.zegary.korbka != null) M = S.zegary.korbka; });
+let M = 0, started = false;                    // minuty na zegarze AR (0–719, może być ułamkowe w trakcie kręcenia)
+const X = () => POKAZ ? 15 : ((S.zegary && S.zegary.x) || 0);
+const LOGO = () => (S.zegary && S.zegary.logo != null) ? S.zegary.logo : ZEGARY.logo;
+const wrap = m => ((m % 720) + 720) % 720;
+
+function lockedMsg() {
+  if (POKAZ) return '';
+  if (!KTO) return 'Otwórz korbkę z ekranu gry na swoim telefonie.';
+  if (zegaryRole(S.meta).crank !== KTO) return 'Ta korbka nie jest dla Ciebie. Kręci nią ' + pname(zegaryRole(S.meta).crank, S.meta) + '.';
+  if (stepStatus(S, 'zegary') === 'locked') return 'Zegar jeszcze śpi. Wróć, gdy przyjdzie jego czas.';
+  return '';
+}
+
+/* ---------- wskazówki: płótno nakładane na tarczę ---------- */
+const W = 1200, cv = document.createElement('canvas'); cv.width = cv.height = W;
+const ctx = cv.getContext('2d');
+function hand(ang, len, w, col) {
+  ctx.save(); ctx.translate(W / 2, W / 2); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(-w / 2, 40); ctx.lineTo(-w * 0.35, -len * 0.75); ctx.lineTo(0, -len); ctx.lineTo(w * 0.35, -len * 0.75); ctx.lineTo(w / 2, 40); ctx.closePath();
+  ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#d9b45a'; ctx.stroke(); ctx.restore();
+}
+let lastDrawn = null;
+function drawHands() {
+  const m = wrap(M); if (m === lastDrawn) return; lastDrawn = m;
+  ctx.clearRect(0, 0, W, W);
+  hand(m / 720 * 2 * Math.PI, 250, 42, 'rgba(30,20,10,.95)');
+  hand((m % 60) / 60 * 2 * Math.PI, 400, 26, 'rgba(30,20,10,.95)');
+  ctx.beginPath(); ctx.arc(W / 2, W / 2, 34, 0, 7); ctx.fillStyle = '#b8913f'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#2a1f12'; ctx.stroke();
+  if (tex) tex.needsUpdate = true;
+}
+let tex = null;
+
+/* ---------- korbka: jeden pełny obrót = 1 godzina; terkot zapadki co 2,5 min ---------- */
+let ac = null;
+function ratchet() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime, n = ac.createBufferSource(), b = ac.createBuffer(1, 600, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 90);
+    n.buffer = b; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400 + Math.random() * 600; f.Q.value = 3;
+    const g = ac.createGain(); g.gain.value = 0.5; n.connect(f); f.connect(g); g.connect(ac.destination); n.start(t);
+  } catch (e) {}
+  if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
+}
+{ let h = ''; for (let k = 0; k < 24; k++) { const a = k * 15 * Math.PI / 180; h += '<line x1="' + (66 * Math.sin(a)).toFixed(1) + '" y1="' + (-66 * Math.cos(a)).toFixed(1) + '" x2="' + (72 * Math.sin(a)).toFixed(1) + '" y2="' + (-72 * Math.cos(a)).toFixed(1) + '" stroke="#b08d3a" stroke-width="2"/>'; } $('ticks').innerHTML = h; }
+let crankAng = 0, lastA = null, lastTick = 0, sendT = 0, logoSince = 0, logoDone = false;
+const knob = $('knob');
+const angOf = e => { const r = knob.getBoundingClientRect(); return Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI; };
+knob.addEventListener('pointerdown', e => { knob.setPointerCapture(e.pointerId); lastA = angOf(e); try { ac && ac.resume(); } catch (er) {} });
+knob.addEventListener('pointermove', e => {
+  if (lastA === null) return;
+  const a = angOf(e); let d = a - lastA; if (d > 180) d -= 360; if (d < -180) d += 360; lastA = a;
+  crankAng += d; $('arm').setAttribute('transform', 'rotate(' + crankAng.toFixed(1) + ')');
+  M += d / 360 * 60;
+  const tk = Math.floor(M / 2.5); if (tk !== lastTick) { lastTick = tk; ratchet(); }
+  drawHands(); afterMove();
+});
+const end = () => { lastA = null; M = Math.round(M); drawHands(); afterMove(true); };
+knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', end);
+
+function afterMove(force) {
+  const m = wrap(Math.round(M));
+  $('simT').textContent = clockFmt(m + X());
+  if (!POKAZ && KTO && (force || Date.now() - sendT > 200)) { sendT = Date.now(); Store.set('zegary/korbka', m); }
+  if (m === LOGO()) { if (!logoSince) logoSince = Date.now(); } else { logoSince = 0; hint(seekMsg()); }
+}
+setInterval(() => {   // wskazówki stoją na godzinie z logo przez 1,5 s → maszyna to zauważa
+  if (!logoSince || Date.now() - logoSince < 1500) return;
+  hint('Wskazówki stoją jak na logo. Spójrzcie na drugi zegar na planszy.');
+  if (!logoDone) { logoDone = true; try { Snd.chime(); } catch (e) {}
+    if (!POKAZ && KTO) { Store.set('zegary/logoAt', Date.now()); logEvent(pname(KTO, S.meta), 'Zegary: wskazówki ustawione jak na logo'); } }
+}, 300);
+let tracking = false;
+const seekMsg = () => tracking ? 'Kręć korbką.' : 'Szukam tarczy zegara…';
+
+/* ---------- znacznik AR: gotowy plik albo nauka obrazu w telefonie ---------- */
+async function targetSrc() {
+  const r = await fetch(MIND, { method: 'HEAD' }).catch(() => null);
+  if (r && r.ok) return MIND;
+  let b64 = null; try { b64 = localStorage.getItem(CACHE); } catch (e) {}
+  let buf;
+  if (b64) buf = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
+  else {
+    const { Compiler } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
+    const img = new Image(); img.src = FACE; await img.decode();
+    const comp = new Compiler();
+    await comp.compileImageTargets([img], p => { $('err').textContent = 'Uczę się tarczy… ' + Math.round(p) + '%'; });
+    buf = await comp.exportData();
+    try { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); localStorage.setItem(CACHE, btoa(s)); } catch (e) {}
+  }
+  return URL.createObjectURL(new Blob([buf]));
+}
+
+$('go').onclick = async () => {
+  const lm = lockedMsg(); if (lm) { $('err').textContent = lm; return; }
+  $('go').disabled = true; $('err').textContent = 'Przygotowuję…';
+  try {
+    const src = await targetSrc();
+    $('err').textContent = 'Uruchamiam aparat…';
+    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: src, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 8 });
+    const { renderer, scene, camera } = mind;
+    tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const anchor = mind.addAnchor(0);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+    mesh.position.z = 0.003; anchor.group.add(mesh);
+    anchor.onTargetFound = () => { tracking = true; if (navigator.vibrate) navigator.vibrate(30); hint(seekMsg()); };
+    anchor.onTargetLost = () => { tracking = false; hint(seekMsg()); };
+    await mind.start();
+    started = true; drawHands();
+    $('start').classList.add('hidden'); $('crank').classList.remove('hidden'); if (POKAZ) $('sim').classList.remove('hidden');
+    hint(seekMsg()); afterMove(true);
+    renderer.setAnimationLoop(() => renderer.render(scene, camera));
+  } catch (e) {
+    $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e);
+  }
+};
+$('demo').onclick = e => {   // bez aparatu: tarcza z obrazka + wskazówki + korbka (do sprawdzenia na komputerze)
+  e.preventDefault(); started = true;
+  $('start').classList.add('hidden'); $('demoBox').classList.remove('hidden'); $('crank').classList.remove('hidden'); $('sim').classList.remove('hidden');
+  cv.style.cssText = 'width:100%;height:100%'; $('demoCv').appendChild(cv);
+  tracking = true; drawHands(); afterMove(true); hint('Kręć korbką. Ustaw godzinę z logo (' + clockFmt(LOGO()) + ').');
+};
+</script>
+</body>
+</html>
