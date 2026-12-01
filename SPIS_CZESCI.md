@@ -6,7 +6,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie / po co |
 |---|---|---|
 | ESP32-S3 DevKit | 1 | główny sterownik, dół wieży (masz) |
-| ESP32-C3 DevKit | 1 | schowek: obwód pierwiastków (7 slotów × 10 zacisków), zatrzask skrytki (masz) |
+| ESP32-C3 DevKit | 1 | schowek: rozpoznawanie płytek (10 miejsc), kabelki do okienek z liczbami, zatrzask skrytki (masz) |
 | Ogniwo 18650 (np. MJ1 3500 mAh) | 2 | równolegle (1S2P), dół wieży |
 | Koszyk 2× 18650 równolegle | 1 | |
 | Moduł „powerbank” z USB-C, 5 V 2–3 A (np. IP5306 / IP5328) | 1 | ładowanie + 5 V dla całości |
@@ -25,8 +25,12 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Mikrowyłącznik / kontaktron | 10 | 10 tabliczek (która podniesiona) — alternatywnie Hall + magnes w tabliczce |
 | Magnes 6×3 mm w stopach pionków mostu i latarni | 5 | po jednym na środku stopy, wszystkie tym samym biegunem w dół |
 | Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |
-| Gniazda bananowe 2 mm (albo zaciski) | 7 + 10 | obwód pierwiastków: 7 slotów + 10 zacisków liczb atomowych (7 właściwych + 3 zmyłki) |
-| Kabelki z wtykami bananowymi 2 mm | 7 | szufladka po totemach |
+| Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
+| Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w płytkach pierwiastków (każda płytka inna wartość) |
+| Rezystor 10 kΩ | 1 | stały rezystor dzielnika w schowku |
+| Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 1 | przełącza 10 miejsc na jedno wejście ADC |
+| Styki: pogo pin albo magnesy 4×2 / mosiężne gwoździki | 20 + 20 | 2 w każdym miejscu + 2 pola na spodzie każdej płytki |
+| Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
 
 ## Światło
 | Część | Ilość | Gdzie |

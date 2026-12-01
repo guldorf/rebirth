@@ -116,7 +116,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 
 ## Schowek — pierwiastki (wersja 2, zamiast kół zębatych)
 - Na ściance schowka **rząd 10 pustych, nieopisanych miejsc** na płytki (decyzja 2026-12-01: bez numerów), a pod nimi **okienka z liczbami atomowymi w losowej kolejności** (44, 52, 59, 62, 64, 66, 69, 70, 72, 83). **Kolejność podaje Fizyk**: po zeskanowaniu **specjalnej karty** telefon pokazuje mu w AR symbole pierwiastków w kolejności i ich liczby atomowe. W kroku 10 zapełnia się pierwsze **7 miejsc**, w finale **ósme**; 2 płytki zostają zmyłkami. Przy schowku 8 kabelków.
-- **Płytki (decyzja 2026-12-01)**: kształt nieforemny (każda inna), ale **podstawa u wszystkich taka sama** i nieforemna (np. ścięty róg), więc w miejscu leży tylko w jednej pozycji. **Do ustalenia: jak wieża rozpozna, która płytka leży na którym miejscu** (propozycja: rezystor w płytce + 2 styki w miejscu, patrz Otwarte).
+- **Płytki (decyzja 2026-12-01)**: kształt nieforemny (każda inna), ale **podstawa u wszystkich taka sama** i nieforemna (np. ścięty róg), więc w miejscu leży tylko w jednej pozycji. Wieża rozpoznaje płytki **po rezystorze** (opis niżej: „Rozpoznawanie płytek”).
 - Fizyk skanuje **związek chemiczny** (albo słucha nagrania) → wie, który pierwiastek stoi w którym slocie; liczby atomowe pokazuje jego telefon nad płytką.
 - Gracze kładą płytki i łączą kabelkiem **miejsce ↔ okienko z liczbą atomową płytki**. Każde wpięcie = gong. Wszystkie 7 dobrze → serce maszyny bije (światło, buczenie reaktora) i otwiera się skrytka: fragment 2 + strona z dziennika.
 - 3 płytki to zmyłki (Samar, Gadolin, Tul) — zostają poza obwodem.
@@ -224,7 +224,10 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Decyzje (autor):** talent Konstruktor → **Fizyk**. Pierwiastki **zastępują naprawę obwodu** (krok 16), ale obwód zostaje: **każdy pierwiastek łączy się kabelkiem z jego liczbą atomową**. Gracze znajdują **7 płytek**.
 - **Sloty są ponumerowane 1–7.** Kolejność płytek w slotach wyznacza **Fizyk po zeskanowaniu związku chemicznego** (AR na wzorze związku) **albo z nagrania** — do wyboru.
 - Liczby atomowe pokazuje telefon Fizyka (AR nad płytką); gracze łączą kabelkiem gniazdo slotu z zaciskiem właściwej liczby (zaciski z liczbami, kilka nadmiarowych).
-- **Rozpoznawanie płytek** (do ustalenia, 2026-12-01): sama zgodność kabelków nie wystarczy, wieża musi wiedzieć, jaka płytka leży na danym miejscu. Propozycja: w każdej płytce rezystor o innej wartości i 2 mosiężne pola na spodzie, w każdym miejscu 2 sprężynujące styki; ESP mierzy rezystancję (multiplekser analogowy) i rozpoznaje płytkę.
+- **Rozpoznawanie płytek — rezystor w płytce (decyzja 2026-12-01)**: w każdej płytce schowany rezystor o innej wartości, nóżki do **2 metalowych pól na spodzie** (główki mosiężnych gwoździków albo 2 małe magnesy neodymowe — niklowane, przewodzą i same „wciągają” płytkę na miejsce). W każdym miejscu **2 styki** (pogo pin albo magnesy / stalowe śrubki naprzeciw pól).
+  - Pomiar: ESP podaje 3,3 V przez stały rezystor **10 kΩ** (w schowku) → styk → rezystor płytki → masa; mierzy napięcie między nimi: **U = 3,3 · Rx / (10 kΩ + Rx)**. Multiplekser **CD74HC4067** przełącza po kolei 10 miejsc na jedno wejście ADC (ESP32-C3 w schowku); pusty slot = 3,3 V.
+  - Wartości (różnica sąsiednich ≥ 0,22 V, szum i tolerancja 5 % to kilka setnych): **Ruten 1 kΩ (0,30 V), Tellur 2,2 kΩ (0,60 V), Prazeodym 3,3 kΩ (0,82 V), Dysproz 4,7 kΩ (1,06 V), Iterb 6,8 kΩ (1,34 V), Hafn 10 kΩ (1,65 V), Bizmut 15 kΩ (1,98 V), Samar 22 kΩ (2,27 V), Gadolin 33 kΩ (2,53 V), Tul 68 kΩ (2,88 V)**. Okno rozpoznania ±0,1 V.
+  - Kabelki do okienek z liczbami sprawdzane osobno (jak dotąd). Płytka na złym miejscu → wieża może od razu dać niski ton.
 - 7 kabelków leży w szufladce po totemach (zamiast mosiężnych mostków).
 - Pasuje do fabuły: antidotum ANT-36 to związek chemiczny, a 7 płytek to jego „przepis”.
 - **Zestaw (decyzja: mniej znane, dziwne nazwy):**
@@ -280,7 +283,7 @@ Zagadka daje **zmienną x** (przesunięcie w minutach, np. **15**), a z niej pra
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
 ## Otwarte (stan 2026-11-30)
-- **Rozpoznawanie płytek pierwiastków przez wieżę** (propozycja: rezystor w płytce + styki w miejscu) i **specjalna karta AR Fizyka** (symbole w kolejności + liczby atomowe).
+- **Specjalna karta AR Fizyka** (symbole pierwiastków w kolejności + liczby atomowe).
 - **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
 - **Pudełko Atlas**: zaprojektować pudełko ze wzorkami (zmieści się obok kryptexu pod górą wieży), z wzorków znacznik AR i podpiąć Atlas nieba pod skan (tylko Astronom). Grafika pierścienia planet na ściance już nie musi być znacznikiem.
 - **Sieć maszyny**: prawdziwe Wi-Fi czy sieć w stronie gry (Chronos Ekspres, hasło 205 920 360).
