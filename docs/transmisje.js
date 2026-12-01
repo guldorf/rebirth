@@ -181,8 +181,8 @@ const TRANSMISJE = {
     'Słyszycie? Reaktor znowu buczy!',
     'Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.',
     'Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.',
-    'Rozłóżcie płachtę, w którą zawinąłem paczkę. Ona od początku była mapą.',
-    'Połóżcie karty na ich znakach i spójrzcie przez soczewki czasu. Wszyscy razem. Jeśli choć jedno z was odwróci wzrok, most się nie utrzyma.' ] },
+    'Nie spuszczajcie oczu z maty. Ani na chwilę.',
+    'I nie wszystko naraz — jedno po drugim. Most musi poznać każde z was osobno.' ] },
   reaktor: { video: null, audio: null, final: true, lines: [
     'Widzę was! Most stoi. Przeszedłem. Udało się!',
     'Struny czasu drgają równo. Rdzeń mnie wypuścił. Pierwszy raz od lat jutro będzie inne niż dziś.',

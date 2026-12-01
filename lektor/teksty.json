@@ -217,10 +217,10 @@
    "Słyszycie? Reaktor znowu buczy!",
    "Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.",
    "Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.",
-   "Rozłóżcie płachtę, w którą zawinąłem paczkę. Ona od początku była mapą.",
-   "Połóżcie karty na ich znakach i spójrzcie przez soczewki czasu. Wszyscy razem. Jeśli choć jedno z was odwróci wzrok, most się nie utrzyma."
+   "Nie spuszczajcie oczu z maty. Ani na chwilę.",
+   "I nie wszystko naraz — jedno po drugim. Most musi poznać każde z was osobno."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+12%' pitch='+4%'>Słyszycie? Reaktor znowu buczy!</prosody><break time='448ms'/><prosody rate='+17%' pitch='+9%'>Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.</prosody><break time='448ms'/><prosody rate='+18%' pitch='+7%'>Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda je<break time='110ms'/>jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.</prosody><break time='448ms'/><prosody rate='+14%' pitch='+7%'>Rozłóżcie płachtę, w którą zawinąłem paczkę. Ona od początku była mapą.</prosody><break time='448ms'/><prosody rate='+16%' pitch='+10%'>Połóżcie karty na ich znakach i spójrzcie przez soczewki czasu. Wszyscy razem. Jeśli choć jedno z was odwróci wzrok, most się nie utrzyma.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+12%' pitch='+4%'>Słyszycie? Reaktor znowu buczy!</prosody><break time='448ms'/><prosody rate='+17%' pitch='+9%'>Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.</prosody><break time='448ms'/><prosody rate='+18%' pitch='+7%'>Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda je<break time='110ms'/>jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.</prosody><break time='448ms'/><prosody rate='+14%' pitch='+7%'>Nie spuszczajcie oczu z maty. Ani na chwilę.</prosody><break time='448ms'/><prosody rate='+16%' pitch='+10%'>I nie wszystko naraz — jedno po drugim. Most musi poznać każde z was osobno.</prosody></speak>"
  },
  {
   "key": "epilog",
