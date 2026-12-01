@@ -1,7 +1,7 @@
 // REBIRTH — przypalony list (krok 4, AR Odtwórcy) jako szkic wieży w stylu Leonarda da Vinci.
 // Część drukowana (lewa): odręczny rysunek wieży BEZ końcówek — kreskowanie, linie konstrukcyjne, wymiary, notatki pisane lustrzanie.
 // Część spalona (prawa) — widać ją tylko w AR: szczyt wieży z 5 ZŁOTYMI końcówkami, te same końcówki złączone w jeden pręt
-// i zdanie, że wieża sama jest anteną i nie potrzebuje przewyższenia.
+// i zachęta, żeby się jej przypatrzyć (bez labiryntu i bez zdania o antenie — decyzja 2026-12-01).
 // Wynik (docs/ar): list-pelny.png (całość, dla AR), list.png (do druku i znacznik AR, prawa część spalona), list.json
 // (obrys spalenia + prostokąt kw = pręt, który w AR pulsuje), rekwizyty/list_A4.pdf do druku.
 // Potem skompilować list.mind z list.png (MindAR Compiler w przeglądarce, 1 obraz) i zapisać w docs/ar.
@@ -122,10 +122,9 @@ function konstrukcja() {
   s += kreska(110, TOP, 110, BOT, 1, 0.7, 1) + kreska(104, TOP + 10, 110, TOP, 1, 0.7, 1) + kreska(116, TOP + 10, 110, TOP, 1, 0.7, 1) + kreska(104, BOT - 10, 110, BOT, 1, 0.7, 1) + kreska(116, BOT - 10, 110, BOT, 1, 0.7, 1);
   s += `<text x="96" y="${(TOP + BOT) / 2}" font-family="Segoe Script" font-size="20" fill="${INK}" opacity=".75" transform="rotate(-90 96 ${(TOP + BOT) / 2})">255</text>`;
   s += `<circle cx="${CX}" cy="${TOP}" r="150" fill="none" stroke="${INK}" stroke-width=".6" opacity=".22"/>`;
-  // widok z góry (bez końcówek) w lewym dolnym rogu
-  const pc = [58, 778], pk = k => [pc[0] + 34 * Math.cos(-Math.PI / 2 + k * 2 * Math.PI / 5), pc[1] + 34 * Math.sin(-Math.PI / 2 + k * 2 * Math.PI / 5)];
-  s += lam([0, 1, 2, 3, 4].map(pk), 1.4, 0.8) + `<circle cx="${pc[0]}" cy="${pc[1]}" r="13" fill="none" stroke="${INK}" stroke-width="1.1" opacity=".7"/>` + kresk([0, 1, 2, 3, 4].map(pk), 6, 0.25, -1);
-  s += labirynt(468, 598, 126, 6);
+  // widok z góry (bez końcówek); labirynt na razie usunięty (funkcja labirynt() zostaje na później)
+  const pc = [528, 668], pk = k => [pc[0] + 52 * Math.cos(-Math.PI / 2 + k * 2 * Math.PI / 5), pc[1] + 52 * Math.sin(-Math.PI / 2 + k * 2 * Math.PI / 5)];
+  s += lam([0, 1, 2, 3, 4].map(pk), 1.4, 0.8) + `<circle cx="${pc[0]}" cy="${pc[1]}" r="20" fill="none" stroke="${INK}" stroke-width="1.1" opacity=".7"/>` + kresk([0, 1, 2, 3, 4].map(pk), 6, 0.25, -1);
   return s;
 }
 function lustro(x, y, linie, rozm = 19, op = 0.6) {   // pismo lustrzane jak w notatnikach Leonarda
@@ -156,9 +155,9 @@ function ukryte() {
   for (let i = 1; i < PR.n; i++) s += `<circle cx="${PR.x + i * PR.dl}" cy="${PR.y}" r="6" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".9"/>`;
   s += `<text x="${PR.x + PR.n * PR.dl / 2 - 30}" y="${PR.y + 50}" font-family="Ink Free" font-size="30" fill="${INK}">5 → 1</text>`;
   // tekst (czytelny, ręcznie)
-  const linie = ['Wieża sama jest anteną —', 'nie potrzebuje przewyższenia.', 'Przypatrzcie się jej dobrze.'];
-  linie.forEach((t, i) => { s += `<text x="${738 + i * 6 + R(-4, 4)}" y="${520 + i * 58 + R(-3, 3)}" font-family="Ink Free" font-size="33" fill="${INK}" opacity=".95">${t}</text>`; });
-  s += lustro(1150, 760, ['la torre è antenna', 'cinque punte, una verga'], 17, 0.5);
+  const linie = ['Przypatrzcie się jej dobrze.'];
+  linie.forEach((t, i) => { s += `<text x="${770 + R(-4, 4)}" y="${540 + i * 58 + R(-3, 3)}" font-family="Ink Free" font-size="33" fill="${INK}" opacity=".95">${t}</text>`; });
+  s += lustro(1150, 760, ['cinque punte, una verga'], 17, 0.5);
   return s;
 }
 

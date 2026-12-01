@@ -33,12 +33,13 @@ const TRANSMISJE = {
   pierscienie: { video: null, audio: 'audio/03_pierscienie.wav', lines: [
     'Maszyna otwarta. Pierwszy raz od dziesięciu lat ktoś zajrzał do środka.',
     'Na planszy leży mój list. Ogień zawsze zabiera tę samą część.',
-    'Przeszłość nie oddaje wszystkiego od razu. Ale jedno z was zobaczy więcej niż reszta.' ] },
+    'Nie każdy go odczyta. Tylko jedno z was potrafi zajrzeć w przeszłość — reszta zobaczy zwykły, nadpalony papier.',
+    'Znajdźcie tę osobę. Bez niej wieża się nie obudzi.' ] },
   list: { video: null, audio: 'audio/04_list.wav', lines: [
     'Pisałem ten list dziesiątki razy. Ogień zawsze zabiera tę samą część.',
     'Wiedziałem, że ktoś z was go odczyta.',
-    'Wieża śpi zamknięta. Klucz leży w labiryncie, a list powiedział wam, gdzie go użyć.',
-    'Palce tam nie sięgną. To, co wyprowadzicie, sięgnie.' ] },
+    'Wieża śpi zamknięta. Wszystko, czego potrzebujecie, żeby ją obudzić, macie przed oczami.',
+    'Przypatrzcie się jej. Nie wszystko, co do niej przymocowane, musi na niej zostać.' ] },
   labirynt: { video: null, img: 'img/trans/dziennik.svg', audio: 'audio/05_labirynt.wav', lines: [
     'Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
     'Posłuchajcie mnie teraz uważnie, bo sygnał długo nie wytrzyma.',
