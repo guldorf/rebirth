@@ -39,7 +39,7 @@
 <div class="ov" id="start">
   <h1>REBIRTH</h1>
   <p>Płachta z paczki leży na podłodze. Pod nią śpi most w czasie.</p>
-  <p id="intro">Włącz aparat i skieruj go z góry na tkaninę.</p>
+  <p id="intro">Włącz aparat i skieruj go z góry na tkaninę. Podgłośnijcie telefony: grają razem.</p>
   <button id="go">Włącz aparat</button>
   <p id="err" style="color:#e07a5a"></p>
   <p style="font-size:13px;line-height:1.8" id="tools"><a href="ar/tkanina_test_A4.pdf" target="_blank">Tkanina na kartkach A4 (próba)</a> · <a href="ar/karty_AR.pdf" target="_blank">Karty 18 cm</a><br><a href="#" id="demo">Podgląd bez aparatu</a> · <a href="#" id="dl" class="hidden">Pobierz tkanina.mind</a></p>
@@ -156,8 +156,60 @@ pgeo.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
 alive.add(new THREE.Points(pgeo, new THREE.PointsMaterial({ color: 0xffd98a, size: 1.1, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
 const lines = POLA.map(([x, y]) => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, 0.5), new THREE.Vector3(0, 0, 2)]); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.8 })); alive.add(l); return l; });
 
+/* ---------- dźwięk: telefony grają RAZEM ----------
+   Czekanie: telefon, który widzi dobry układ, gra swój ton (g1 D3, g2 A3, g3 D4, g4 F4) — im więcej osób widzi, tym pełniejszy akord.
+   Most otwarty: każdy telefon liczy czas od tkanina/ozyla (ten sam znacznik czasu w bazie), więc wszystkie grają naraz:
+   0–2,5 s buczenie reaktora, 2,5–6 s stuk każdej deski mostu (coraz wyżej), 6 s brama: akord D-dur (każdy telefon swój ton) + szum. */
+let AC = null;
+const MUTE = QS.has('mute');
+const audio = () => { if (MUTE) return null; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} return AC; };
+const NUTY = [146.83, 220, 293.66, 349.23], DUR = [146.83, 220, 293.66, 369.99];
+const mojeNuty = () => POKAZ ? [0, 1, 2, 3] : [Math.max(0, ROLE_KEYS.indexOf(KTO))];
+function ping(c, t, f, a, dur) {
+  [[1, a], [2.76, a * 0.25]].forEach(([m, aa]) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * m;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(aa, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05); });
+}
+let czeka = null, finalGrany = false;
+function tonCzekania(on) {
+  const c = AC; if (!c) return;
+  if (on && !czeka) {
+    const g = c.createGain(); g.gain.value = 0.0001; g.connect(c.destination);
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.7; lg.gain.value = 0.25; lfo.connect(lg).connect(g.gain); lfo.start();
+    const os = mojeNuty().flatMap(i => [['sine', 1, 0.09], ['triangle', 2, 0.025]].map(([ty, m, a]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.type = ty; o.frequency.value = NUTY[i] * m; og.gain.value = a; o.connect(og).connect(g); o.start(); return o; }));
+    g.gain.setTargetAtTime(1, c.currentTime, 0.5);
+    czeka = { g, os: [...os, lfo] };
+  } else if (!on && czeka) {
+    const { g, os } = czeka; czeka = null;
+    g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0.0001, c.currentTime, 0.25); os.forEach(o => o.stop(c.currentTime + 1.5));
+  }
+}
+function finalDzwiek(oz) {
+  const c = AC; if (!c || finalGrany) return; finalGrany = true;
+  const el = (Date.now() - oz) / 1000; if (el > 8) return;            // telefon dołączył za późno albo strona odświeżona: bez dźwięku
+  const t0 = c.currentTime - el, at = s => Math.max(c.currentTime + 0.01, t0 + s);
+  [[55, 0.28], [110, 0.14], [165, 0.07]].forEach(([f, a]) => {       // reaktor wyrasta
+    const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; lp.type = 'lowpass'; lp.frequency.value = 500;
+    o.frequency.setValueAtTime(f * 0.5, at(0)); o.frequency.exponentialRampToValueAtTime(f, at(2.5));
+    g.gain.setValueAtTime(0.0001, at(0)); g.gain.exponentialRampToValueAtTime(a, at(2.4)); g.gain.exponentialRampToValueAtTime(a * 0.25, at(8)); g.gain.exponentialRampToValueAtTime(0.0001, at(16));
+    o.connect(lp).connect(g).connect(c.destination); o.start(at(0)); o.stop(at(16.2));
+  });
+  for (let k = 0; k < planks.length; k++) { const s = 2.5 + 3.5 * k / planks.length; if (t0 + s >= c.currentTime) ping(c, t0 + s, 330 * Math.pow(2, 2 * k / planks.length), 0.07, 0.45); }   // deski mostu
+  mojeNuty().forEach(i => [1, 2, 3].forEach((m, h) => ping(c, at(6), DUR[i] * m, 0.16 / (h + 1), 7)));                                                   // brama: akord D-dur
+  { const n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = b; const f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.Q.value = 1.5; f.frequency.setValueAtTime(400, at(5.8)); f.frequency.exponentialRampToValueAtTime(3200, at(7.2));
+    g.gain.setValueAtTime(0.0001, at(5.8)); g.gain.exponentialRampToValueAtTime(0.18, at(6.3)); g.gain.exponentialRampToValueAtTime(0.0001, at(7.6)); n.connect(f).connect(g).connect(c.destination); n.start(at(5.8)); n.stop(at(7.8)); }
+  setTimeout(() => { try { navigator.vibrate && navigator.vibrate([80, 60, 200]); } catch (e) {} }, Math.max(0, (6 - el) * 1000));
+}
+function dzwiek(oz) {
+  if (!AC) return;
+  if (oz) { tonCzekania(false); finalDzwiek(oz); } else { finalGrany = false; tonCzekania(wszystkieKarty()); }
+}
+
 function animuj(t) {   // t = sekundy od startu strony
   const oz = ozyla(), on = !!oz;
+  dzwiek(oz);
   ghost.visible = !on; alive.visible = on;
   const now = Date.now();
   rings.forEach((r, i) => { const ok = now - cardOk[i] < PAMIEC || on; ringMats[i].color.set(ok ? 0xffcf5a : 0x777777); ringMats[i].opacity = ok ? 0.85 + 0.15 * Math.sin(t * 3 + i) : 0.4 + 0.15 * Math.sin(t * 1.2 + i); });
@@ -171,7 +223,7 @@ function animuj(t) {   // t = sekundy od startu strony
   planks.forEach((p, i) => { p.visible = i / planks.length < kb; });
   const kp = Math.min(1, Math.max(0, (now - oz - 6000) / 1500));          // potem otwiera się brama
   portal.scale.setScalar(Math.max(0.001, kp)); portalDisk.material.opacity = 0.55 * kp * (0.8 + 0.2 * Math.sin(t * 2));
-  for (let i = 0; i < NP; i++) { const [a, r, z0, sp] = pseed[i], z = (z0 + t * 12 * sp) % 120; ppos[i * 3] = r * Math.cos(a + t * sp); ppos[i * 3 + 1] = r * Math.sin(a + t * sp); ppos[i * 3 + 2] = z * e; }
+  for (let i = 0; i < NP; i++) { const [a, r, z0, sp] = pseed[i], z = (z0 + t * 8 * sp) % 60; ppos[i * 3] = r * Math.cos(a + t * sp); ppos[i * 3 + 1] = r * Math.sin(a + t * sp); ppos[i * 3 + 2] = z * e; }
   pgeo.attributes.position.needsUpdate = true;
   lines.forEach(l => { l.material.opacity = 0.5 + 0.4 * Math.sin(t * 4); });
 }
@@ -249,7 +301,7 @@ function update(qAnchors, cAnchors, qOn, cOn) {
 $('go').onclick = async () => {
   if (!POKAZ && !KTO) { $('err').textContent = 'Otwórz tę stronę z ekranu gry na swoim telefonie.'; return; }
   if (!SIM && stepStatus(S, 'reaktor') === 'locked') { $('err').textContent = 'Most jeszcze śpi. Najpierw reaktor musi znowu zabuczeć.'; return; }
-  $('go').disabled = true; $('err').textContent = 'Przygotowuję…';
+  audio(); $('go').disabled = true; $('err').textContent = 'Przygotowuję…';
   try {
     const src = await targetSrc();
     $('err').textContent = 'Uruchamiam aparat…';
@@ -274,7 +326,7 @@ $('go').onclick = async () => {
 
 /* ---------- podgląd bez aparatu: tkanina na podłodze, kamera krąży, karty z przycisków ---------- */
 $('demo').onclick = e => {
-  e.preventDefault();
+  e.preventDefault(); audio();
   $('start').classList.add('hidden'); $('demo3d').classList.remove('hidden');
   const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
   $('demo3d').appendChild(renderer.domElement);
