@@ -77,8 +77,9 @@ const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).
 // więc zagadka talentu (np. pierścień planet Astronoma) nie jest dostępna wcześniej.
 // who = talent z kluczem do zagadki, awake = tu ten talent się budzi. Stan: puzzles/{key} = { status: 'solved', t }.
 // Logowanie jest pierwszym krokiem (QR z wizytówki Chronos Ekspres) — zalicza je zalogowanie wszystkich.
-// Sieć maszyny (udawana w stronie gry): nazwa z wizytówki Chronos Ekspres, hasło = numer, który podaje kurierka.
-const WIFI = { ssid: 'Chronos_Ekspres', haslo: '205920360' };
+// Sieć maszyny = prawdziwe Wi-Fi: hotspot z komórki mistrza gry (decyzja 2026-12-01), nazwa z wizytówki Chronos Ekspres, hasło = numer, który podaje kurierka.
+// wStronie: true włącza z powrotem udawaną listę sieci w stronie gry (ekran s-wifi w index.html).
+const WIFI = { ssid: 'Chronos_Ekspres', haslo: '205920360', wStronie: false };
 // Zegary, które kłamią (wersja z korbką): A, B, C = trzej pierwsi gracze, spieszą się o 2x, 5x, 4x minut.
 // Korbkę (AR) kręci czwarty gracz, a przy 3 graczach gracz A. logo = godzina z logo Chronos Ekspres (minuty 0–719).
 // Finał: ósmy, zapomniany pierwiastek (z trzech „zmyłek” — dopiero teraz okazuje się potrzebny)

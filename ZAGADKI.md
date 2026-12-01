@@ -212,7 +212,8 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Nazwa sieci jest potrzebna**: bez połączenia z siecią maszyny nie działają transmisje ani talenty. Kartka z nazwą sieci jest w paczce.
 - **Nazwa sieci = nazwa firmy kurierskiej: Chronos Ekspres** (np. sieć `Chronos_Ekspres`).
 - **Hasło Wi-Fi (decyzja)**: kurierka (głos kobiecy) dzwoni i mówi, że z pytaniami można dzwonić pod **205 920 360** — to hasło do sieci maszyny. Numer jest wymyślony (zaczyna się od 20, takiego numeru kierunkowego w Polsce nie ma). Kurierka mówi, że „ten numer pomaga otwierać różne drzwi”, ale **wykorzystany jest tylko raz — przy Wi-Fi**. Gracze muszą sami wpaść, że numer to hasło.
-  - Do ustalenia technicznie: prawdziwe Wi-Fi (osobny router albo hotspot o tej nazwie, hasło = PIN) czy „sieć” w samej stronie gry (lista sieci, wybór sieci maszyny, wpisanie PIN-u, potem wybór osoby i układanka).
+  - **Technicznie (decyzja 2026-12-01): prawdziwe Wi-Fi z hotspota komórki** mistrza gry (sieć `Chronos_Ekspres`, hasło 205920360). Gracze łączą się w ustawieniach telefonu, potem skanują QR. Udawana lista sieci w stronie gry jest wyłączona (`WIFI.wStronie` w `common.js`, można włączyć z powrotem).
+  - Uwaga: telefon z włączonymi danymi komórkowymi otworzy grę i bez tej sieci, więc zagadkę da się ominąć. Warto, żeby spalony list mówił, że „maszyna odpowiada tylko w sieci Chronos Ekspres”.
 
 ### Zagadka matematyczna — dwa warianty
 - **A**: kartka z zagadką leży w jednej skrytce i służy do otwarcia innej.
@@ -286,7 +287,6 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Specjalna karta AR Fizyka** (symbole pierwiastków w kolejności + liczby atomowe).
 - **Spalony list**: treść i co daje w grze (dziś krok 5 nic nie otwiera) — „później”.
 - **Pudełko Atlas**: zaprojektować pudełko ze wzorkami (zmieści się obok kryptexu pod górą wieży), z wzorków znacznik AR i podpiąć Atlas nieba pod skan (tylko Astronom). Grafika pierścienia planet na ściance już nie musi być znacznikiem.
-- **Sieć maszyny**: prawdziwe Wi-Fi czy sieć w stronie gry (Chronos Ekspres, hasło 205 920 360).
 - **Zagadka matematyczna** (wariant B, Logik): jaki przedmiot skanuje, jakie hasło odblokowuje linijki, gdzie wpisuje się kod 96 / 34.
 - **Pierwiastki**: gdzie leży każda płytka, kolejność w slotach, skan związku czy nagranie.
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
