@@ -8,7 +8,7 @@
 #  - rączka ↔ ramię: rozcięty kołek z zadziorem wciskany w otwór Ø4,0 (klik); rączka obraca się swobodnie.
 # Ramię 20 mm między osiami (korba „jak w pozytywce”): 1 obrót = 1 godzina na zegarze AR, więc kręci się kilka razy.
 #
-# Uruchom: python cad/korba.py [folder]   → korba_ramie.stl, korba_raczka.stl (domyślnie cad/stl)
+# Uruchom: python cad/korba.py [folder]   → korba_ramie.stl, korba_raczka.stl (domyślnie cad/stl/korba)
 # Wymaga: pip install manifold3d trimesh
 import math, os, sys
 import numpy as np, manifold3d as m3
@@ -70,7 +70,7 @@ def zapisz(obj, plik):
 
 
 if __name__ == '__main__':
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stl')
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stl', 'korba')
     os.makedirs(out, exist_ok=True)
     for nazwa, obj in [('korba_ramie', ramie()), ('korba_raczka', raczka())]:
         t = zapisz(obj, os.path.join(out, nazwa + '.stl'))

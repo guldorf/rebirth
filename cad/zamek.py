@@ -11,7 +11,7 @@
 #  - Pierścienie trzymają się nawzajem stożkowymi zakładkami 45°, a całość trzyma nakrętka-środek (2× M3 od tyłu).
 #
 # Układ: z = 0 tył (wnętrze pudełka), z = 12 przód. Sześciokąt o boku 100 mm, wierzchołek u góry (+Y).
-# Uruchomienie:  python cad/zamek.py   → cad/stl/zamek_*.stl + cad/podglad/zamek_*.png
+# Uruchomienie:  python cad/zamek.py   → cad/stl/zamek/zamek_*.stl + cad/podglad/zamek_*.png
 import json, math, os, struct, sys
 import shapely
 from shapely.geometry import Polygon, MultiPolygon, Point, box
@@ -83,7 +83,7 @@ def slab(shape, z0, z1):
                 tris.append(((ax, ay, z0), (bx, by, z1), (ax, ay, z1)))
     return tris
 def stl(name, tris):
-    path = os.path.join(DIR, 'stl', name)
+    path = os.path.join(DIR, 'stl', 'zamek', name)
     with open(path, 'wb') as f:
         f.write(b'REBIRTH zamek'.ljust(80, b' ')); f.write(struct.pack('<I', len(tris)))
         for a, b, c in tris:
@@ -185,7 +185,7 @@ def pin_part():      # zawleczka Ø4: rowek (rdzeń Ø2,8) na wysokości zasuwki
     return t
 
 if __name__ == '__main__':
-    os.makedirs(os.path.join(DIR, 'stl'), exist_ok=True)
+    os.makedirs(os.path.join(DIR, 'stl', 'zamek'), exist_ok=True)
     parts = {}
     for k, name in enumerate(['zew', 'srod', 'wewn']):
         body, inl = ring_part(k)

@@ -8,6 +8,7 @@
 // Na wierzchu piasty wgłębiony trójkącik pokazuje, gdzie jest ścięcie.
 // Koło 6 ma na wierzchu bolec-krzywkę, który po obrotach zwalnia zatrzask skrytki.
 //
+// WYCOFANE z gry (pierwiastki zamiast kół); STL usunięte 2026-12-02, w razie potrzeby wygenerować od nowa:
 // Eksport jednego koła:  openscad -o stl/kolo_3.stl -D NR=3 kola.scad
 // Podgląd układu:        openscad -o podglad/kola_uklad.png -D NR=0 kola.scad
 

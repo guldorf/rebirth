@@ -122,7 +122,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - Fizyk skanuje **związek chemiczny** (albo słucha nagrania) → wie, który pierwiastek stoi w którym slocie; liczby atomowe pokazuje jego telefon nad płytką.
 - Gracze kładą płytki i łączą kabelkiem **miejsce ↔ okienko z liczbą atomową płytki**. Każde wpięcie = gong. Wszystkie 7 dobrze → serce maszyny bije (światło, buczenie reaktora) i otwiera się skrytka: fragment 2 + strona z dziennika.
 - 3 płytki to zmyłki (Samar, Gadolin, Tul) — zostają poza obwodem.
-- Koła zębate (`cad/kola*.scad`, `cad/krzywe/`, `cad/stl/kolo_*`) wycofane z gry — pliki zostają w repo na wszelki wypadek.
+- Koła zębate (`cad/kola*.scad`, `cad/krzywe/`) wycofane z gry — skrypty zostają w repo na wszelki wypadek, STL kół usunięte 2026-12-02 (porządki w `cad/stl`).
 
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
 - **Zegar na wieży** (szeroki bok): przy nowej wersji zagadki z zegarami (2026-12-01) zastępuje go **drugi zegar na planszy**, który porusza się razem z korbą — do ustalenia, czy to ten sam zegar.
@@ -310,7 +310,7 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 - **Figurka ze schowkiem (zrobione 2026-12-02)**: chibi Dr Doom (MakerWorld, autor darkovy). Jego okrągła podstawa ma tylko ~5,7 mm, a nad nią są wąskie nogi, więc **schowek jest w nowym cokole**: podstawa przedłużona w dół o 14 mm (ten sam promień, ozdobny pierścień na łączeniu), figurka ma teraz 99 mm wysokości. **Od spodu wkręcana zakrętka** (gwint 2 mm, luz 0,3 mm) z rowkiem na monetę, w środku kubeczek. Miejsce w środku ok. **12–13 cm³** (komora Ø35 mm, wnętrze ok. 16 mm wysokości; przez otwór przejdzie rzecz do Ø32 mm). Pliki do druku: `_MEGA/Bambu/39 figurki/Doom_schowek_figurka.stl` i `Doom_schowek_zakretka.stl` (model jest cudzy, więc nie ma go w repo); generator `cad/doom_schowek.py`.
 - **Wszystko do druku w jednym pliku (2026-12-02):** `_MEGA/Bambu/39 figurki/Doom_i_korba_do_druku.3mf` (poza repo — figurka jest cudza): figurka, zakrętka, ramię i rączka korby ułożone na jednym stole, spodami w dół.
 - Druk: figurka pionowo jak oryginał; komora ma sufit ze skosem 45° i mostem Ø25 mm, więc **w komorze nie potrzeba podpór** — w Bambu dać blokadę podpór w otworze (otwór stoi na stole, podpory „tylko od stołu” by go zapchały). Zakrętka rowkiem do stołu.
-- **W schowku jest korba (decyzja autora 2026-12-02)**, w dwóch częściach — dlatego **zdjęcie jest teraz krokiem 9, a zegary 10** (najpierw trzeba znaleźć korbę). Model: `cad/korba.py` → `cad/stl/korba_ramie.stl`, `korba_raczka.stl`.
+- **W schowku jest korba (decyzja autora 2026-12-02)**, w dwóch częściach — dlatego **zdjęcie jest teraz krokiem 9, a zegary 10** (najpierw trzeba znaleźć korbę). Model: `cad/korba.py` → `cad/stl/korba/korba_ramie.stl`, `korba_raczka.stl`.
   - **Ramię**: 20 mm między osiami (korba „jak w pozytywce”), płaskie 4,5 mm, piasta Ø12 × 5 mm od strony wieży. Gniazdo **D** na oś wieży (**Ø6 ze ścięciem na 5,0 mm**, głęb. 6 mm, luz 0,2), od przodu kieszeń na **magnes 6×3** — w czole osi drugi magnes, więc korba trzyma się sama, a da się ją zdjąć.
   - **Rączka**: beczułka Ø9 × 14 mm z **rozciętym kołkiem z zadziorem** — wciska się w otwór Ø4,0 w ramieniu (klik) i obraca swobodnie.
   - **Sprawdzone na bryłach**: ramię leży płasko w kubeczku zakrętki, rączka w poprzek na nim, bez kolizji ze ściankami (nad rączką 0,9 mm zapasu). Druk: ramię przodem (magnes) do stołu, rączka pionowo kołkiem do góry; kołek najlepiej z PETG (sprężynuje).

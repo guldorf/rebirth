@@ -1,8 +1,7 @@
 // REBIRTH — małe wydruki testowe, zanim pójdą duże części
-// openscad -o stl/test_magnesy.stl   -D 'CO="magnesy"' testy.scad   — luz gniazd na magnesy
-// openscad -o stl/test_trzpien_D.stl -D 'CO="trzpien"' testy.scad   — trzpień D + piasty o różnych luzach
-// openscad -o stl/test_kola_para.stl -D 'CO="para"'    testy.scad   — płytka z 2 trzpieniami pod koła 1 i 2
-// openscad -o stl/test_stopa_totemu.stl -D 'CO="stopa"' testy.scad  — stopa Ø44 + pole z wgłębieniem Ø46
+// openscad -o stl/testy/test_magnesy.stl   -D 'CO="magnesy"' testy.scad   — luz gniazd na magnesy
+// openscad -o stl/testy/test_stopa_totemu.stl -D 'CO="stopa"' testy.scad  — stopa Ø44 + pole z wgłębieniem Ø46
+// (wycofane razem z kołami zębatymi, STL usunięte 2026-12-02: CO="trzpien" — trzpień D Ø5, CO="para" — para kół)
 
 CO = "magnesy";
 $fn = 64;

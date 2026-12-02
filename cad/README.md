@@ -1,5 +1,10 @@
 # CAD — części do druku (OpenSCAD)
 
+Pliki STL są w `stl/` w katalogach (2026-12-02):
+- `stl/zamek/` — zamek z glifami (14 plików), `stl/korba/` — korba zegara (ramię + rączka),
+- `stl/pudelko/` — ścianka pudełka, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu).
+- Figurka Dr Dooma jest poza repo (model cudzy): `_MEGA/Bambu/39 figurki/` (tam też `Doom_i_korba_do_druku.3mf`).
+
 ## Ścianka z zawiasem — `scianka.scad`
 
 - 6 jednakowych ścianek 300 × 100 mm (rozstaw osi zawiasów), grubość 6 mm → mata 60 × 30 cm.
@@ -9,8 +14,8 @@
 - Szósty szew (między ścianką 6 i 1) ma te same knykcie — jego oś może być zawleczką, którą się wyciąga.
 
 ### Pliki
-- `stl/test_zawiasu_60x40.stl` — **wydrukuj najpierw 2 sztuki** i sprawdź luz osi i obrót.
-- `stl/scianka_300x100.stl` — ścianka docelowa, 6 sztuk.
+- `stl/testy/test_zawiasu_60x40.stl` — **wydrukuj najpierw 2 sztuki** i sprawdź luz osi i obrót.
+- `stl/pudelko/scianka_300x100.stl` — ścianka docelowa, 6 sztuk.
 
 ### Druk (Bambu Studio)
 - Na płasko, tak jak w pliku (wierzch = blat maty).
@@ -21,15 +26,15 @@ Zmień parametry na górze `scianka.scad` i wyeksportuj ponownie:
 `PIN` (otwór osi), `GAP` (luz między knykciami wzdłuż osi), `CLR` (luz knykcia do krawędzi sąsiada).
 
 ```
-openscad -o stl/scianka_300x100.stl scianka.scad
-openscad -o stl/test_zawiasu_60x40.stl -D L=60 -D W=40 -D N=4 scianka.scad
+openscad -o stl/pudelko/scianka_300x100.stl scianka.scad
+openscad -o stl/testy/test_zawiasu_60x40.stl -D L=60 -D W=40 -D N=4 scianka.scad
 ```
 
 ## Złożenie — `zlozenie.scad`
 `MODE = "zamkniete" | "mata" | "kolizja"`. Tryb `kolizja` liczy część wspólną dwóch sąsiednich ścianek
 w pozycji zamkniętej — pusty wynik („top level object is empty”) znaczy, że nic się nie zderza.
 
-## Koła zębate do schowka — `kola.scad` (krok 9)
+## Koła zębate do schowka — `kola.scad` — WYCOFANE (pierwiastki zamiast kół; STL usunięte 2026-12-02, skrypt zostaje)
 - 6 kół, zęby ewolwentowe, **moduł 2**, kąt przyporu 20°, grubość 6 mm. Zęby: 24, 36, 20, 40, 28, 32.
 - Odległość osi sąsiednich trzpieni = suma promieni podziałowych (z = 2r/m) — rozstaw w `TRZPIENIE` (mm na ukośnej ściance schowka).
 - Każde koło ma inne ożebrowanie: 3 szprychy, 4 szprychy, 5 łukowych, 6 cienkich, 5 otworów, 3 okna.
@@ -62,7 +67,7 @@ Przedni sześciokąt (bok 100 mm, wierzchołek u góry) z 3 obrotowymi pierście
 - **Rozwiązanie**: `SOL = [4, 9, 2]` na górze `zamek.py` (numery glifów od góry, zgodnie z zegarem, od 0).
   Zmiana rozwiązania = przedrukować 3 pierścienie (bramki).
 
-| Plik STL | Ile | Druk |
+| Plik STL (w `stl/zamek/`) | Ile | Druk |
 |---|---|---|
 | `zamek_korpus.stl` (+ `zamek_korpus_znacznik.stl` — czerwony trójkąt) | 1 | tyłem do stołu; **podpory tylko pod 3 języczkami** (dostępne od tyłu) |
 | `zamek_pierscien_zew/srod/wewn.stl` + `…_glify.stl` | po 1 | przodem do góry; glify drugim kolorem (wczytać oba pliki naraz → „jeden obiekt z wieloma częściami”) |
@@ -83,15 +88,13 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - Wysokość totemu dowolna (proponowane ok. 90–100 mm); środek ciężkości nisko, żeby się nie przewracał.
 
 ## Korba zegara — `korba.py` (2026-12-02)
-- Dwie części do schowka w figurce Dr Dooma: **ramię** (`stl/korba_ramie.stl`, 30 × 12 × 9,5 mm, 20 mm między osiami) i **rączka** (`stl/korba_raczka.stl`, Ø9 × 14 mm + kołek). `python cad/korba.py`.
+- Dwie części do schowka w figurce Dr Dooma: **ramię** (`stl/korba/korba_ramie.stl`, 30 × 12 × 9,5 mm, 20 mm między osiami) i **rączka** (`stl/korba/korba_raczka.stl`, Ø9 × 14 mm + kołek). `python cad/korba.py`.
 - Ramię na oś wieży: gniazdo D (oś **Ø6, ścięcie na 5,0 mm**, głęb. 6 mm, luz 0,2), od przodu magnes 6×3 (drugi w czole osi). Rączka: rozcięty kołek Ø3,8 z zadziorem Ø4,6 w otwór Ø4,0 — klik, obraca się swobodnie.
 - Druk: ramię magnesem do stołu; rączka pionowo, kołek do góry (PETG sprężynuje lepiej niż PLA).
 
 ## Wydruki testowe — `testy.scad` (najpierw te!)
 | Plik | Co sprawdza |
 |---|---|
-| `stl/test_zawiasu_60x40.stl` ×2 | luz i obrót zawiasu ścianek (oś: filament 1,75 albo pręt 2 mm) |
-| `stl/test_magnesy.stl` | gniazda na magnesy 4×2, 6×3, 10×3 z luzem +0,1 / +0,2 / +0,3 mm — który luz trzyma, a da się wcisnąć |
-| `stl/test_trzpien_D.stl` | drukowane trzpienie D Ø5 + 3 piasty z otworem D 5,2 / 5,3 / 5,4 — który pasuje bez luzu |
-| `stl/test_kola_para.stl` + `stl/kolo_1.stl` + `stl/kolo_2.stl` | czy koła się zazębiają przy rozstawie 60 mm i kręcą bez zacięć |
-| `stl/test_stopa_totemu.stl` | stopa totemu Ø44 z gniazdem 10×3 + pole z wgłębieniem Ø46 — czy totem „wskakuje” na miejsce |
+| `stl/testy/test_zawiasu_60x40.stl` ×2 | luz i obrót zawiasu ścianek (oś: filament 1,75 albo pręt 2 mm) |
+| `stl/testy/test_magnesy.stl` | gniazda na magnesy 4×2, 6×3, 10×3 z luzem +0,1 / +0,2 / +0,3 mm — który luz trzyma, a da się wcisnąć |
+| `stl/testy/test_stopa_totemu.stl` | stopa totemu Ø44 z gniazdem 10×3 + pole z wgłębieniem Ø46 — czy totem „wskakuje” na miejsce |
