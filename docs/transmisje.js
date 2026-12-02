@@ -62,7 +62,7 @@ const TRANSMISJE = {
     'A na końcu niebo. Pięciu wędrowców musi stanąć tak, jak stali tamtej nocy.',
     'Cztery kawałki, każdy na swoim miejscu. Wtedy rdzeń się otworzy.',
     'Każde z was ma w sobie coś, czego reszta nie ma. Ja to wiem. Wy jeszcze nie.',
-    'Ale najpierw dziennik. Maszyna właśnie oddała wam jego stronę. Wieża ma jeszcze jedną tajemnicę pod śrubami.',
+    'Ale najpierw dziennik. Wieża właśnie otworzyła przed wami swój panel. Za nim czeka strona z mojego dziennika i pięć pierścieni.',
     'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
   kryptex: { video: null, img: 'img/trans/most.svg', audio: 'audio/07_kryptex.wav', lines: [
     'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',

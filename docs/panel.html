@@ -211,7 +211,7 @@ function detail(p) {
   if (p.key === 'awaria') row('rozwiązanie', '<b style="color:var(--glow)">' + OSTATNI.nazwa + ' (' + OSTATNI.sym + ', ' + OSTATNI.z + ')</b> na miejsce ' + OSTATNI.miejsce + ', przewód do okienka ' + OSTATNI.z);
   if (p.key === 'fragmenty') row('kolejność (I→IV)', '<b style="color:var(--glow)">Re 3 · Ir 4 · Nb 6 · Os 9</b> (kod z kartki: 96 / 34)');
   if (p.key === 'labirynt') row('rozwiązanie', 'zdjąć złote końcówki z narożników wieży, złożyć w śrubokręt (kwadratowe, na magnesach), w otwór ze złotym kołnierzem i wykręcić śrubę → wieżę stawia się ręcznie');
-  if (p.key === 'antena') row('rozwiązanie', 'antenę z 5 końcówek zamontować na szczycie wieży (gniazdo z magnesem); czujnik Halla w wieży zalicza krok (na razie zalicza mistrz gry) → skrytka ze stroną z dziennika');
+  if (p.key === 'antena') row('rozwiązanie', 'antenę z 5 końcówek zamontować na szczycie wieży (gniazdo z magnesem); czujnik Halla w wieży zalicza krok (na razie zalicza mistrz gry) → serwo otwiera panel wieży: kryptex + strona z dziennika');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
   if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');
   if (p.key === 'pierscienie') row('rozwiązanie', 'kod sejfu ' + SAFE.KOD + ' → <b style="color:var(--glow);letter-spacing:.15em">' + SAFE.KOD.match(/../g).join(' · ') + '</b> → glify z tkaniny (pierścień zewn., środk., wewn.)');
