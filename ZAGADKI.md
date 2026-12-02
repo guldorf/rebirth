@@ -239,15 +239,17 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 
   | Pierwiastek | Symbol | Liczba atomowa |
   |---|---|---|
-  | Ruten | Ru | 44 |
-  | Tellur | Te | 52 |
-  | Prazeodym | Pr | 59 |
-  | Dysproz | Dy | 66 |
-  | Iterb | Yb | 70 |
-  | Hafn | Hf | 72 |
-  | Bizmut | Bi | 83 |
+  | Ruten | RU | 44 |
+  | Tellur | TE | 52 |
+  | Prazeodym | PR | 59 |
+  | Dysproz | DY | 66 |
+  | Iterb | YB | 70 |
+  | Hafn | HF | 72 |
+  | Bizmut | BI | 83 |
 
-  **+ 3 pozostałe płytki**: **Samar** Sm 62, **Gadolin** Gd 64, **Tul** Tm 69 — razem **10 płytek** i **10 okienek** z liczbami atomowymi (44, 52, 59, 62, 64, 66, 69, 70, 72, 83). **Gadolin to ukryty ósmy pierwiastek** — w kroku 10 wygląda na zmyłkę, w finale okazuje się potrzebny (awaria reaktora). Prawdziwe zmyłki: Samar i Tul.
+  **Symbole na płytkach WIELKIMI literami (decyzja autora 2026-12-02)**: RU, TE, PR, DY, YB, HF, BI (i SM, GD, TM) — gracze mogą pomyśleć, że to litery do ułożenia słowa, więc zagadka jest trudniejsza. Rozwiązanie się nie zmienia.
+
+  **+ 3 pozostałe płytki**: **Samar** SM 62, **Gadolin** GD 64, **Tul** TM 69 — razem **10 płytek** i **10 okienek** z liczbami atomowymi (44, 52, 59, 62, 64, 66, 69, 70, 72, 83). **Gadolin to ukryty ósmy pierwiastek** — w kroku 10 wygląda na zmyłkę, w finale okazuje się potrzebny (awaria reaktora). Prawdziwe zmyłki: Samar i Tul.
   Do ustalenia: gdzie gracze znajdują każdą płytkę.
 
 ## Transmisje i archiwum (2026-11-30, pełne teksty w docs/transmisje.js)

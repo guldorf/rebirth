@@ -86,7 +86,7 @@ const WIFI = { ssid: 'Chronos_Ekspres', haslo: '205920360', wStronie: false };
 // Korba jest fizyczna (gracze składają ją z 2 części z figurki Dooma i nakładają na oś w boku wieży): wieża liczy jej obroty i zapisuje zegary/korbka (minuty 0–719, 1 obrót = 1 h).
 // Wskazówki widzi w AR czwarty gracz (przy 3 graczach gracz A). logo = godzina z logo Chronos Ekspres (minuty 0–719).
 // Finał: ósmy, zapomniany pierwiastek (z trzech „zmyłek” — dopiero teraz okazuje się potrzebny)
-const OSTATNI = { z: 64, nazwa: 'Gadolin', sym: 'Gd', miejsce: 8 };
+const OSTATNI = { z: 64, nazwa: 'Gadolin', sym: 'GD', miejsce: 8 };   // symbole na płytkach WIELKIMI literami (zmyłka: wyglądają jak litery do słowa)
 const ZEGARY = { logo: 3 * 60 + 35, mnoz: [2, 5, 4], xy: [10, 15, 20] };
 const zegaryRole = meta => { const a = activeRoles(meta); return { clocks: a.slice(0, 3), crank: a[3] || a[0] }; };
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
