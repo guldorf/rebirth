@@ -301,6 +301,8 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 - Odbitka do druku: **bardzo wyblakła**, sepia, plamy i rysy (`docs/ar/zdjecie.png`, `rekwizyty/zdjecie_do_druku.pdf` — 15 × 10,5 cm). Po odtworzeniu w AR (Odtwórca) zdjęcie **nie wraca do oryginału**, tylko wygląda jak **przerysowany rysunek** (kontury tuszem, płaskie kolory), a figurka jest **zakreślona czerwonym kółkiem ze strzałką** i wskazana złotym pierścieniem (`zdjecie-pelne.png`, miejsce w `zdjecie.json`).
 - Zdjęcia w ramkach na półkach są rozmyte (repo jest publiczne). Oryginał: `rekwizyty/zdjecie_zrodlo_PRYWATNY.jpg` (tylko lokalnie). Generator: `rekwizyty/generuj_zdjecie.py`.
 - Znacznik: telefon uczy się odbitki sam przy pierwszym uruchomieniu (kilka sekund, wynik w pamięci telefonu), dopóki nie ma gotowego `docs/ar/zdjecie.mind`.
+- **Figurka ze schowkiem (zrobione 2026-12-02)**: chibi Dr Doom (MakerWorld, autor darkovy). Jego okrągła podstawa ma tylko ~5,7 mm, a nad nią są wąskie nogi, więc **schowek jest w nowym cokole**: podstawa przedłużona w dół o 14 mm (ten sam promień, ozdobny pierścień na łączeniu), figurka ma teraz 99 mm wysokości. **Od spodu wkręcana zakrętka** (gwint 2 mm, luz 0,3 mm) z rowkiem na monetę, w środku kubeczek. Miejsce w środku ok. **12–13 cm³** (komora Ø35 mm, wnętrze ok. 16 mm wysokości; przez otwór przejdzie rzecz do Ø32 mm). Pliki do druku: `Bambu9 figurki\Doom_schowek_figurka.stl` i `Doom_schowek_zakretka.stl` (model jest cudzy, więc nie ma go w repo); generator `cad/doom_schowek.py`.
+- Druk: figurka pionowo jak oryginał; komora ma sufit ze skosem 45° i mostem Ø25 mm, więc **w komorze nie potrzeba podpór** — w Bambu dać blokadę podpór w otworze (otwór stoi na stole, podpory „tylko od stołu” by go zapchały). Zakrętka rowkiem do stołu.
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
@@ -313,7 +315,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Zagadka matematyczna** (wariant B, Logik): jaki przedmiot skanuje, jakie hasło odblokowuje linijki, gdzie wpisuje się kod 96 / 34.
 - **Pierwiastki**: gdzie leży każda płytka, kolejność w slotach, skan związku czy nagranie.
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
-- **Wyblakłe zdjęcie** (zrobione 2026-12-02): figurka Dr Dooma do wydruku od nowa z **gwintowanym schowkiem** (plik od autora), co w środku (Płomień, jeśli się zmieści), inicjał siostry.
+- **Wyblakłe zdjęcie** (zrobione 2026-12-02, figurka ze schowkiem też): co włożyć do schowka (do Ø32 mm, ok. 12 cm³ — Płomień, jeśli się zmieści), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
 - **5 złotych końcówek wieży (antena)**: długość każdej i anteny po złożeniu (dłuższa niż otwór, a z dna otworu sięga kliku), magnesy na końcach, gniazda na narożnikach wieży, otwór ze złotym kołnierzem, klik + jedna szczęka.
 - **Żółta cegła ze śrubokrętem**: zatrzask push-push (klik i wysunięcie), sprężyna wypychająca, gniazdo śrubokręta w boku wieży, na którym wieża leży (cegła nie może się wcisnąć pod ciężarem leżącej wieży — schować ją o 1–2 mm albo dać ramkę); kolor żółty wśród białych ścian.
