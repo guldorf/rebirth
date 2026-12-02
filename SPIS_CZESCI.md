@@ -55,7 +55,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Przewód silikonowy 0,25 mm², 2–3 żyły + taśma płaska | 5 m + 1 m | przez zawiasy do schowka i blatu |
 | Złącza JST-PH / XH, termokurczki, śrubki M2/M3, wkładki gwintowane M3 | zestaw | w tym zamek z glifami: 7 wkładek M3, 5× M3×6, 2× M3×10 |
 | Sprężyna Ø4 × ok. 14 mm | 1 | zasuwka zamka z glifami |
-| Zatrzask push-push — **click** (korpus 7,8 × 15 mm, całość 19,8 mm, płytka zaczepu 21 mm) | 2 (+1 zapas) | 1) żółta cegła na boku wieży: klik → wysuwa się śrubokręt; 2) do ustalenia |
+| Zatrzask push-push — **click** (korpus 7,8 × 15 mm, całość 19,8 mm, płytka zaczepu 21 mm) | 2 (+1 zapas) | 1) **otwarcie wieży**: koniec anteny na dnie otworu ze złotym kołnierzem wciska click → zwalnia szczękę, wieżę można postawić; 2) **żółta cegła** na boku wieży: klik → wysuwa się śrubokręt |
 | Fiolka szklana z korkiem (rekwizyt antidotum) | 1 | rdzeń finału |
 
 ## Filament (szacunek, PLA/PETG, z zapasem ok. 25 %)
