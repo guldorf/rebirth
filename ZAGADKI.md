@@ -72,7 +72,7 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 | | 7 | **Kryptex**: nacisnąć **żółtą cegłę** na boku wieży (klik) → wysuwa się śrubokręt; odkręcić nim 2 śruby, zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod z błędów w dzienniku | wszyscy | fragment 1 + 3 płytki + wyblakłe zdjęcie + korba; pudełko Atlas |
 | II Echo przeszłości | 8 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 płytki |
 | | 9 | **Zegary, które kłamią** (wersja z korbką): **fizyczna korba** w boku wieży (z kryptexu) obraca wskazówki widoczne w AR u 4. gracza; ustawić godzinę z logo, drugi zegar na planszy zdradza przesunięcie x; trzej gracze wpisują prawdziwą godzinę | wszyscy | szufladka: 3 płytki |
-| | 10 | Wyblakłe zdjęcie (AR) | Odtwórca | kryjówka totemu **Płomień** |
+| | 10 | Wyblakłe zdjęcie (AR): pokój, w którym gracie; w AR odtwarza się jako rysunek z zaznaczoną **figurką Dr Dooma** na półce | Odtwórca | figurka ze schowkiem na gwint → w środku kryjówka (Płomień?) |
 | III Serce maszyny | 11 | **Pierwiastki w schowku**: 7 z 10 płytek na pustych miejscach w kolejności z **karty AR Fizyka**, kabelki do okienek z liczbami atomowymi | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 |
 | | 12 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
 | IV Niebo i światło | 13 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
@@ -296,6 +296,12 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 - Test: panel → PIASKOWNICA → „Uruchom zagadkę” → „Brama czasu” (4 telefony), albo „Tkanina (AR)” (`?pokaz=1`, jeden telefon, przyciski symulacji).
 - **Do ustalenia**: gdzie dokładnie szuflada (która krawędź planszy, czy zmieści się pod schowkiem), czy karty mają też coś z tyłu (np. imię talentu), co jeśli tkanina zostanie złożona po kroku 3 (transmisja każe ją rozłożyć — wystarczy); próba rozpoznawania na podłodze (`docs/ar/tkanina_test_A4.pdf`).
 
+## Wyblakłe zdjęcie — figurka ze schowkiem (decyzja autora, 2026-12-02)
+- Zdjęcie to **prawdziwy pokój, w którym gracie** (z półkami po lewej). Na dolnej półce, obok figurki kota, stoi mała **figurka Dr Dooma** (zielona). Autor wydrukuje ją od nowa **z gwintem i schowkiem w środku**.
+- Odbitka do druku: **bardzo wyblakła**, sepia, plamy i rysy (`docs/ar/zdjecie.png`, `rekwizyty/zdjecie_do_druku.pdf` — 15 × 10,5 cm). Po odtworzeniu w AR (Odtwórca) zdjęcie **nie wraca do oryginału**, tylko wygląda jak **przerysowany rysunek** (kontury tuszem, płaskie kolory), a figurka jest **zakreślona czerwonym kółkiem ze strzałką** i wskazana złotym pierścieniem (`zdjecie-pelne.png`, miejsce w `zdjecie.json`).
+- Zdjęcia w ramkach na półkach są rozmyte (repo jest publiczne). Oryginał: `rekwizyty/zdjecie_zrodlo_PRYWATNY.jpg` (tylko lokalnie). Generator: `rekwizyty/generuj_zdjecie.py`.
+- Znacznik: telefon uczy się odbitki sam przy pierwszym uruchomieniu (kilka sekund, wynik w pamięci telefonu), dopóki nie ma gotowego `docs/ar/zdjecie.mind`.
+
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
@@ -307,7 +313,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Zagadka matematyczna** (wariant B, Logik): jaki przedmiot skanuje, jakie hasło odblokowuje linijki, gdzie wpisuje się kod 96 / 34.
 - **Pierwiastki**: gdzie leży każda płytka, kolejność w slotach, skan związku czy nagranie.
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
-- **Wyblakłe zdjęcie**: kadr i miejsce, gdzie ukryty jest Płomień (np. doniczka), inicjał siostry.
+- **Wyblakłe zdjęcie** (zrobione 2026-12-02): figurka Dr Dooma do wydruku od nowa z **gwintowanym schowkiem** (plik od autora), co w środku (Płomień, jeśli się zmieści), inicjał siostry.
 - **Pod wieżą**: jaka zagadka.
 - **5 złotych końcówek wieży (antena)**: długość każdej i anteny po złożeniu (dłuższa niż otwór, a z dna otworu sięga kliku), magnesy na końcach, gniazda na narożnikach wieży, otwór ze złotym kołnierzem, klik + jedna szczęka.
 - **Żółta cegła ze śrubokrętem**: zatrzask push-push (klik i wysunięcie), sprężyna wypychająca, gniazdo śrubokręta w boku wieży, na którym wieża leży (cegła nie może się wcisnąć pod ciężarem leżącej wieży — schować ją o 1–2 mm albo dać ramkę); kolor żółty wśród białych ścian.

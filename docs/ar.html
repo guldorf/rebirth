@@ -51,7 +51,7 @@
 import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
 
-const V = '6';
+const V = '7';
 const $ = id => document.getElementById(id);
 const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
 
@@ -63,7 +63,7 @@ const CFG = {
     locked: 'Maszyna jeszcze nie przypomniała sobie tego listu. Wróć, gdy przyjdzie jego czas.', doneLog: 'Spalony list odczytany', tried: 'próbował(a) odczytać list — bez skutku' },
   zdjecie: { step: 'zdjecie', name: 'zdjecie', intro: ['Czas wyssał ze zdjęcia kolory. Maszyna pamięta tę chwilę.', 'Połóż zdjęcie na stole, włącz aparat i skieruj go na odbitkę.'],
     seek: 'Szukam zdjęcia…', work: 'Maszyna przywraca zdjęciu życie…', silent: 'Zdjęcie milczy. Ta chwila nie należy do Ciebie.',
-    locked: 'To zdjęcie jeszcze nic nie znaczy. Wróć, gdy przyjdzie jego czas.', doneLog: 'Zdjęcie odtworzone — kryjówka Płomienia', tried: 'próbował(a) odczytać zdjęcie — bez skutku' },
+    locked: 'To zdjęcie jeszcze nic nie znaczy. Wróć, gdy przyjdzie jego czas.', doneLog: 'Zdjęcie odtworzone — kryjówka: figurka na półce', tried: 'próbował(a) odczytać zdjęcie — bez skutku' },
 };
 CFG.dyplom = { step: 'final', name: 'dyplom', full: 'dyplom-pelny', solve: false,
   intro: ['Ktoś oderwał róg dyplomu. Maszyna pamięta, komu go wręczono.', 'Połóż dyplom na stole, włącz aparat i skieruj go na kartkę.'],
@@ -182,12 +182,35 @@ function restart() { s = 0; done = false; P.forEach(p => p.landed = false); mctx
 
 const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
 
+// znacznik: gotowy plik ar/<nazwa>.mind, a jeśli go nie ma — telefon raz uczy się obrazu ar/<nazwa>.png (wynik w IndexedDB)
+const idb = (mode, fn) => new Promise((res, rej) => {
+  const o = indexedDB.open('rebirth-ar', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('kv');
+  o.onsuccess = () => { const tx = o.result.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); };
+  o.onerror = () => rej(o.error);
+});
+async function targetSrc() {
+  const plik = 'ar/' + C.name + '.mind?v=' + V, r = await fetch(plik, { method: 'HEAD' }).catch(() => null);
+  if (r && r.ok) return plik;
+  const KLUCZ = 'mind-' + C.name + '-' + V;
+  let buf = await idb('readonly', st => st.get(KLUCZ)).catch(() => null);
+  if (!buf) {
+    const { Compiler } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
+    const im = new Image(); im.src = 'ar/' + C.name + '.png?v=' + V; await im.decode();
+    const comp = new Compiler();
+    await comp.compileImageTargets([im], p => { $('err').textContent = 'Uczę się odbitki… ' + Math.round(p) + '% (tylko za pierwszym razem)'; });
+    buf = await comp.exportData();
+    await idb('readwrite', st => st.put(buf, KLUCZ)).catch(() => {});
+  }
+  return URL.createObjectURL(new Blob([buf]));
+}
 $('go').onclick = async () => {
   const lm = lockedMsg(); if (lm) { $('err').textContent = lm; return; }
   $('go').disabled = true; $('err').textContent = 'Uruchamiam aparat…';
   try {
     // filterMinCF / filterBeta: mocniejsze wygładzanie drgań (kosztem lekkiego opóźnienia przy ruchu)
-    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: 'ar/' + C.name + '.mind?v=' + V,
+    const src = await targetSrc(); $('err').textContent = 'Uruchamiam aparat…';
+    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: src,
       uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 8 });
     const { renderer, scene, camera } = mind;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();

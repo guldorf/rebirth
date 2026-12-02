@@ -40,12 +40,12 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 - Druk: `docs/ar/list.png` (1200×840), np. szerokość 18–20 cm, matowy papier. Wyciąć po czarnej linii spalenia (wolno lekko przypalić brzeg, środka nie).
 - Zmiana treści: `ar/list_tekst.txt` → `powershell -ExecutionPolicy Bypass -File ar\generuj_list.ps1` → ponownie skompilować `list.mind` (MindAR Compiler, np. https://hiukim.github.io/mind-ar-js-doc/tools/compile z pliku `list.png`).
 
-## AR — wyblakłe zdjęcie (krok 9, akt III, ilustracja zastępcza)
+## AR — wyblakłe zdjęcie (krok 10, akt III)
 
 - Wspólna strona AR: `docs/ar.html?co=list` (list) i `docs/ar.html?co=zdjecie` (zdjęcie); `ar-list.html` przekierowuje na `ar.html?co=list`.
-- Zdjęcie: `docs/ar/zdjecie.png` (wyblakłe, do druku, bez koła), `zdjecie-pelne.png` (kolory + kryjówka; na razie ilustracja z kołem, docelowo zdjęcie z ukrytym Płomieniem), `zdjecie.json` (miejsce kryjówki), `zdjecie.mind` (znacznik).
-- Złote cząsteczki przywracają kolory całemu kadrowi, potem pulsujący pierścień wskazuje kryjówkę Płomienia (totem). Działa tylko u Odtwórcy przeszłości i dopiero w kroku 8; po odbudowie krok zalicza się sam.
-- Pokaz bez blokad: `ar.html?co=zdjecie&pokaz=1`. Generator: `ar/generuj_zdjecie.ps1` (docelowo zastąpi go prawdziwe zdjęcie kryjówki).
+- Zdjęcie: `docs/ar/zdjecie.png` (pokój, bardzo wyblakłe, do druku), `zdjecie-pelne.png` (po odtworzeniu: przerysowane jak rysunek, figurka Dr Dooma zakreślona), `zdjecie.json` (miejsce figurki). Generator: `rekwizyty/generuj_zdjecie.py` (oryginał `rekwizyty/zdjecie_zrodlo_PRYWATNY.jpg` tylko lokalnie; zdjęcia w ramkach rozmyte). Znacznik: `zdjecie.mind`, a bez niego telefon raz uczy się odbitki (IndexedDB) — tak samo działa każdy `ar.html?co=…`.
+- Złote cząsteczki odsłaniają rysunek całego kadru, potem pulsujący pierścień wskazuje figurkę (w środku schowek na gwint).
+- Pokaz bez blokad: `ar.html?co=zdjecie&pokaz=1` („Podgląd bez aparatu”). Stary generator ilustracji zastępczej: `ar/generuj_zdjecie.ps1` (nieużywany).
 
 ## Transmisje z przyszłości
 - `docs/transmisje.js`: krótkie wiadomości z 2059 — po zalogowaniu i po każdym rozwiązanym kroku. Każda trafia na **jeden telefon, po kolei** (Gracz 1, 2, 3…; pomija offline): najpierw ekran „Nowa transmisja”, ktoś naciska „Odtwórz”, cała rodzina ogląda; na końcu „Odtwórz jeszcze raz”. Pozostałe telefony widzą, przy kim się zebrać. Następna czeka, aż poprzednia zostanie zamknięta. Przycisk „Transmisje” = archiwum. Stan: `trans/{krok}` = {by, t, done}.
