@@ -66,27 +66,30 @@ function wieza(zKoncowkami, tyl = false) {
     s += kreska(...c, c[0] - 14, c[1] - 28, 2, 0.9) + kreska(...c, c[0] + 22, c[1] - 6, 1.6, 0.9); }
   if (!tyl) { const p = P(4, 420), q = P(0, 420), c = [(p[0] + q[0]) / 2 + 6, (p[1] + q[1]) / 2];
     s += kreska(...c, c[0] + 58, c[1] - 6, 2.4, 0.9) + kreska(c[0] + 58, c[1] - 6, c[0] + 58, c[1] + 34, 2.2, 0.9) + `<ellipse cx="${f(c[0] + 58)}" cy="${f(c[1] + 40)}" rx="7" ry="10" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".8"/>`; }
-  // zdejmowana góra: pas z 2 śrubami
+  // segment z kryptexem (odsłania go serwo — bez śrub, decyzja 2026-12-02)
   for (let k = 0; k < 5; k++) if (widoczna(k)) s += kreska(...P(k, TOP + 46), ...P(k + 1, TOP + 46), 1.4, 0.8);
-  [[0.3, 0], [0.7, 0]].forEach(([u]) => { const p = P(0, TOP + 23), q = P(1, TOP + 23), x = p[0] + (q[0] - p[0]) * u, y = p[1] + (q[1] - p[1]) * u;
-    s += `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="none" stroke="${INK}" stroke-width="1.3" opacity=".85"/>` + kreska(x - 3, y - 3, x + 3, y + 3, 1, 0.8, 1); });
   // wieko: pełny pięciokąt
   s += lam([0, 1, 2, 3, 4].map(k => P(k, TOP)), 2, 0.9);
   // otwór ze złotym kołnierzem: z przodu widać go z boku, na drugiej stronie wieży — na wprost
-  if (tyl) { const p = P(4, 600), q = P(0, 600), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;
-    s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="${ZL}" opacity=".95"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="none" stroke="${INK}" stroke-width="2.4"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="8" fill="${INK}" opacity=".85"/>`; }
+  if (tyl) { const p = P(4, 600), q = P(0, 600), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;   // w kołnierzu łeb śruby z kwadratowym gniazdem
+    s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="${ZL}" opacity=".95"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="none" stroke="${INK}" stroke-width="2.4"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="8" fill="${INK}" opacity=".85"/>`; s += `<rect x="${f(x - 4)}" y="${f(y - 4)}" width="8" height="8" fill="#e8d9b8" stroke="${INK}" stroke-width="1.4"/>`; }
   else { const p = P(1, 610), q = P(2, 610), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="9" fill="none" stroke="${INK}" stroke-width="2.2" opacity=".85"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="3" ry="4" fill="${INK}" opacity=".7"/>`; }
   if (zKoncowkami) for (let k = 0; k < 5; k++) s += koncowka(...P(k, TOP), 1, true);
   return s;
 }
 // złota końcówka (iglica z gałką i magnesem na obu końcach); x,y = podstawa
 function koncowka(x, y, sk = 1, zloto = true, kat = 0) {
-  const h = 62 * sk, w = 7 * sk, pts = [[-w, 0], [-w * 0.55, -h * 0.55], [-w * 0.25, -h * 0.9], [0, -h], [w * 0.25, -h * 0.9], [w * 0.55, -h * 0.55], [w, 0]];
+  // segment anteny / śrubokręta (decyzja 2026-12-02): przekrój KWADRATOWY, na górze kwadratowy czop z magnesem, na dole gniazdo
+  const w = 5 * sk, h = 58 * sk, d = 4 * sk, cz = 6 * sk, wc = w * 0.45;
   const tr = ([px, py]) => [x + px * Math.cos(kat) - py * Math.sin(kat), y + px * Math.sin(kat) + py * Math.cos(kat)];
-  const pp = pts.map(tr), g = tr([0, -h * 0.62]);
-  return (zloto ? `<polygon points="${pp.map(p => p.map(f).join(',')).join(' ')}" fill="${ZL}" opacity=".95"/><circle cx="${f(g[0])}" cy="${f(g[1])}" r="${f(4.2 * sk)}" fill="${ZL}"/>` : '')
-    + lam(pp, 1.4, 0.9, false) + `<circle cx="${f(g[0])}" cy="${f(g[1])}" r="${f(4.2 * sk)}" fill="none" stroke="${INK}" stroke-width="1.2"/>`
-    + `<circle cx="${f(tr([0, 0])[0])}" cy="${f(tr([0, 0])[1])}" r="${f(2.6 * sk)}" fill="${INK}" opacity=".8"/><circle cx="${f(tr([0, -h])[0])}" cy="${f(tr([0, -h])[1])}" r="${f(2.2 * sk)}" fill="${INK}" opacity=".8"/>`;
+  const pol = (pts, fill, op) => `<polygon points="${pts.map(tr).map(q => q.map(f).join(',')).join(' ')}" fill="${fill}" opacity="${op}"/>`;
+  const przod = [[-w, 0], [w, 0], [w, -h], [-w, -h]], bok = [[w, 0], [w + d, -d], [w + d, -h - d], [w, -h]], gora = [[-w, -h], [w, -h], [w + d, -h - d], [-w + d, -h - d]];
+  const czop = [[-wc + d / 2, -h - d / 2], [wc + d / 2, -h - d / 2], [wc + d / 2, -h - d / 2 - cz], [-wc + d / 2, -h - d / 2 - cz]];
+  let s = zloto ? pol(przod, ZL, 0.95) + pol(bok, '#b07d16', 0.95) + pol(gora, '#f1c84d', 0.95) + pol(czop, ZL, 0.95) : '';
+  s += lam(przod.map(tr), 1.3, 0.9) + lam(bok.map(tr), 1.1, 0.85) + lam(gora.map(tr), 1, 0.8) + lam(czop.map(tr), 1, 0.85);
+  const m = tr([d / 2, -h - d / 2 - cz]); s += `<circle cx="${f(m[0])}" cy="${f(m[1])}" r="${f(1.8 * sk)}" fill="${INK}" opacity=".8"/>`;   // magnes w czole czopa
+  for (let i = 1; i < 4; i++) { const q1 = tr([-w * 0.7, -h * i / 4]), q2 = tr([w * 0.7, -h * i / 4]); s += kreska(...q1, ...q2, 0.6, 0.4, 1); }   // kreskowanie Leonarda
+  return s;
 }
 
 // labirynt (kwadrat n × n pól, korytarze z losowego drzewa), kulka Ø 3 mm w środku, wyjście z prawej strony
