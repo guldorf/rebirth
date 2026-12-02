@@ -91,7 +91,7 @@ const ZEGARY = { logo: 3 * 60 + 35, mnoz: [2, 5, 4], xy: [10, 15, 20] };
 const zegaryRole = meta => { const a = activeRoles(meta); return { clocks: a.slice(0, 3), crank: a[3] || a[0] }; };
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
-  { key: 'logowanie',   act: 0, name: 'Logowanie',            how: 'na starcie: sieć Chronos_Ekspres (hasło = numer od kurierki), adres gry z QR na wizytówce; każdy telefon: układanka (ok. 4 ruchy)' },
+  { key: 'logowanie',   act: 0, name: 'Logowanie',            how: 'na starcie: sieć Chronos_Ekspres (hasło = numer z wizytówki kurierki), adres gry z QR na wizytówce; każdy telefon: układanka (ok. 4 ruchy)' },
   { key: 'sejf',        act: 0, name: 'Sejf czasu',           how: '6 tarcz, 2 ogniwa → kod 6 cyfr = 3 liczby dwucyfrowe (numery glifów na tkaninie, w którą zawinięto paczkę)', who: 'logik', awake: true },
   { key: 'pierscienie', act: 0, name: 'Pierścienie',          how: 'liczby z sejfu → 3 glify z tkaniny (rozsypane numery) → pierścienie z konstelacjami → pudełko się otwiera i rozkłada' },
   { key: 'list',        act: 0, name: 'Przypalony list',      how: 'widoczny po rozłożeniu; AR: cząsteczki odbudowują spaloną część → rysunek techniczny wieży bez końcówek: wieża sama jest anteną, przypatrzcie się jej', who: 'odtworca', awake: true },

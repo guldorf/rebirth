@@ -1,4 +1,4 @@
-# REBIRTH - glos kurierki na start gry (panel -> PRZED STARTEM -> Kurierka); numer 205 920 360 = haslo Wi-Fi -> docs/audio/00_kurier.wav
+# REBIRTH - glos kurierki na start gry (panel -> PRZED STARTEM -> Kurierka); numer 205 920 360 (haslo Wi-Fi) jest tylko na wizytowce, w nagraniu nie pada -> docs/audio/00_kurier.wav
 # Uruchom: powershell -ExecutionPolicy Bypass -File lektor\kurier.ps1  [-Glos Paulina|Adam]
 # Zamiast tego mozna nagrac prawdziwy glos i zapisac jako docs/audio/00_kurier.wav.
 param([string]$Glos = 'Paulina')
