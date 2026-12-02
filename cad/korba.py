@@ -1,10 +1,13 @@
 # REBIRTH — korba zegara (krok „Zegary, które kłamią”) w dwóch częściach: ramię + rączka.
 # Obie części mieszczą się w schowku figurki Dr Dooma (kubeczek Ø32 + komora Ø35, patrz cad/doom_schowek.py):
-# ramię leży płasko w kubeczku zakrętki, rączka w poprzek na nim. Gracze składają korbę i nakładają ją na oś w boku wieży.
+# ramię leży płasko w kubeczku zakrętki (czop do góry), rączka w poprzek obok czopa (sprawdza: python cad/korba.py --schowek).
+# Gracze składają korbę i WKŁADAJĄ jej czop w gniazdo w boku wieży — z wieży nic nie wystaje (zmiana autora 2026-12-02).
 #
 # Połączenia:
-#  - ramię ↔ oś wieży: gniazdo D (oś Ø6 ze ścięciem na 5,0 mm), głębokość 6 mm; od przodu magnes 6×3 mm w kieszeni,
-#    a w czole osi drugi magnes (albo podkładka stalowa) — korba trzyma się sama, ale da się ją zdjąć.
+#  - ramię → wieża: CZOP D (Ø6 ze ścięciem na 5,0 mm, minus 0,15 mm luzu), długość 8 mm, fazka na końcu; w czole czopa
+#    magnes 3×2 mm. W wieży: gniazdo D Ø6 / 5,0 mm, głęb. min. 8,5 mm, w czole osi mechanizmu (oś równo ze ścianą),
+#    na dnie drugi magnes 3×2 (albo podkładka stalowa) — korba trzyma się sama, ale da się ją wyjąć.
+#  - krótka piasta-dystans 3 mm: ramię nie trze o ścianę, a zadzior kołka rączki (wystaje ok. 1,9 mm z tyłu) ma miejsce.
 #  - rączka ↔ ramię: rozcięty kołek z zadziorem wciskany w otwór Ø4,0 (klik); rączka obraca się swobodnie.
 # Ramię 20 mm między osiami (korba „jak w pozytywce”): 1 obrót = 1 godzina na zegarze AR, więc kręci się kilka razy.
 #
@@ -16,12 +19,12 @@ import numpy as np, manifold3d as m3
 SEG = 96
 L = 20.0            # rozstaw: oś korby → oś rączki
 T = 4.5             # grubość ramienia
-R_PIASTA, H_PIASTA = 6.0, 5.0       # piasta od strony wieży (odsuwa ramię od ściany)
+R_PIASTA, H_PIASTA = 6.0, 3.0       # piasta-dystans od strony wieży
 R_KONIEC = 4.0      # zaokrąglenie końca z rączką
 OS_D, OS_SCIECIE = 6.0, 5.0         # oś wieży: Ø6, ścięcie D na 5,0 mm (od krawędzi do ścięcia)
-LUZ = 0.2           # luz w gnieździe osi
-G_GNIAZDO = 6.0     # głębokość gniazda (od tyłu piasty)
-MAGNES = (6.2, 3.1) # kieszeń na magnes 6×3 od przodu
+CZOP_LUZ = 0.15     # czop cieńszy o tyle od gniazda D w wieży (promieniowo i na ścięciu)
+CZOP_L = 8.0        # długość czopa (gniazdo w wieży min. 8,5 mm)
+MAGNES = (3.2, 2.1) # kieszeń na magnes 3×2 w czole czopa
 OTW = 4.0           # otwór na kołek rączki
 R_RACZKA, H_RACZKA = 4.5, 14.0      # rączka (beczułka Ø9 × 14)
 KOLEK, ZADZIOR = 3.8, 4.6           # kołek Ø3,8 (obraca się w Ø4,0), zadzior Ø4,6
@@ -37,14 +40,15 @@ def ramie():
     plyta = m3.CrossSection.circle(R_PIASTA - 0.5, SEG) + m3.CrossSection.circle(R_KONIEC, SEG).translate([L, 0])
     a = plyta.hull().extrude(T)
     a += walec(R_PIASTA, H_PIASTA).translate([0, 0, T])
-    # gniazdo D od tyłu
-    r = OS_D / 2 + LUZ
-    plaskie = OS_SCIECIE - OS_D / 2 + LUZ                                     # ścięcie: 2,0 mm od środka (+ luz)
+    # czop D od tyłu (wchodzi w gniazdo w wieży), z fazką na końcu i magnesem w czole
+    r = OS_D / 2 - CZOP_LUZ
+    plaskie = OS_SCIECIE - OS_D / 2 - CZOP_LUZ                                # ścięcie: 1,85 mm od środka
     d = m3.CrossSection.circle(r, SEG) ^ m3.CrossSection.square([2 * r, r + plaskie]).translate([-r, -r])
-    a -= d.extrude(G_GNIAZDO + 0.01).translate([0, 0, T + H_PIASTA - G_GNIAZDO])
-    a -= walec(r, 0.61, r + 0.6).translate([0, 0, T + H_PIASTA - 0.6])        # fazka wejścia
-    # magnes od przodu (nad gniazdem zostaje 0,4 mm ścianki)
-    a -= walec(MAGNES[0] / 2, MAGNES[1] + 0.01).translate([0, 0, -0.01])
+    z0 = T + H_PIASTA
+    czop = d.extrude(CZOP_L + 0.01).translate([0, 0, z0 - 0.01])
+    czop ^= walec(r + 2, CZOP_L - 0.6).translate([0, 0, z0 - 0.01]) + walec(r + 0.5, 0.61, r - 0.6).translate([0, 0, z0 + CZOP_L - 0.6])
+    a += czop
+    a -= walec(MAGNES[0] / 2, MAGNES[1] + 0.01).translate([0, 0, z0 + CZOP_L - MAGNES[1]])
     # otwór na kołek rączki + fazki
     a -= walec(OTW / 2, T + 0.02).translate([L, 0, -0.01])
     a -= walec(OTW / 2 + 0.5, 0.5, OTW / 2).translate([L, 0, -0.01])
@@ -68,6 +72,34 @@ def zapisz(obj, plik):
     t = trimesh.Trimesh(v - [0, 0, v[:, 2].min()], f, process=False); t.export(plik)
     return t
 
+
+def schowek():
+    # wnętrze schowka figurki (cad/doom_schowek.py): kubeczek zakrętki Ø32 (dno z = 2, do 8), komora Ø35 (8–13),
+    # sufit-stożek 45° do Ø25,4 na z = 17,8
+    return walec(16.0, 6.0).translate([0, 0, 2.0]) + walec(17.5, 5.0).translate([0, 0, 8.0]) + walec(17.5, 4.8, 12.7).translate([0, 0, 13.0])
+
+
+def sprawdz_schowek(ra, rc):
+    # ramię płasko na dnie kubeczka (czop do góry), rączka leży w poprzek obok czopa; szuka ułożenia bez kolizji
+    S = schowek(); naj = None
+    rb = ra.bounding_box(); cx = (rb[0] + rb[3]) / 2
+    for dx in np.arange(-4, 4.1, 0.5):
+        A = ra.translate([-cx + dx, 0, 2.0 - rb[2]])
+        if (A - S).volume() > 1e-3: continue
+        for ang in range(0, 180, 15):
+            for x in np.arange(-8, 14.1, 0.5):
+                for z in np.arange(2.0, 9.6, 0.5):
+                    B = rc.rotate([0, 90, 0]).rotate([0, 0, ang])
+                    bb = B.bounding_box(); B = B.translate([x - (bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, z - bb[2]])
+                    if (B - S).volume() < 1e-3 and (A ^ B).volume() < 1e-3:
+                        return dx, ang, x, z
+    return None
+
+
+if __name__ == '__main__' and '--schowek' in sys.argv:
+    r = sprawdz_schowek(ramie(), raczka())
+    print('MIEŚCI SIĘ: ramię przesunięte o %.1f mm, rączka obrót %d°, x = %.1f, spód na z = %.1f mm' % r if r else 'NIE MIEŚCI SIĘ')
+    sys.exit(0)
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stl', 'korba')

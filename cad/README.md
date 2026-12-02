@@ -88,9 +88,9 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - Wysokość totemu dowolna (proponowane ok. 90–100 mm); środek ciężkości nisko, żeby się nie przewracał.
 
 ## Korba zegara — `korba.py` (2026-12-02)
-- Dwie części do schowka w figurce Dr Dooma: **ramię** (`stl/korba/korba_ramie.stl`, 30 × 12 × 9,5 mm, 20 mm między osiami) i **rączka** (`stl/korba/korba_raczka.stl`, Ø9 × 14 mm + kołek). `python cad/korba.py`.
-- Ramię na oś wieży: gniazdo D (oś **Ø6, ścięcie na 5,0 mm**, głęb. 6 mm, luz 0,2), od przodu magnes 6×3 (drugi w czole osi). Rączka: rozcięty kołek Ø3,8 z zadziorem Ø4,6 w otwór Ø4,0 — klik, obraca się swobodnie.
-- Druk: ramię magnesem do stołu; rączka pionowo, kołek do góry (PETG sprężynuje lepiej niż PLA).
+- Dwie części do schowka w figurce Dr Dooma: **ramię** (`stl/korba/korba_ramie.stl`, 30 × 12 × 15,5 mm, 20 mm między osiami) i **rączka** (`stl/korba/korba_raczka.stl`, Ø9 × 14 mm + kołek). `python cad/korba.py`.
+- Ramię wchodzi **czopem D** w gniazdo w wieży (zmiana 2026-12-02 — z wieży nic nie wystaje): czop **Ø6, ścięcie na 5,0 mm**, minus 0,15 luzu, długość 8 mm, fazka, magnes 3×2 w czole; w wieży gniazdo D Ø6 / 5,0, głęb. min. 8,5 mm, magnes 3×2 na dnie. Piasta-dystans 3 mm (miejsce na zadzior rączki). `python cad/korba.py --schowek` sprawdza, czy obie części mieszczą się w figurce Dooma. Rączka: rozcięty kołek Ø3,8 z zadziorem Ø4,6 w otwór Ø4,0 — klik, obraca się swobodnie.
+- Druk: ramię płaską stroną do stołu, czop do góry; rączka pionowo, kołek do góry (PETG sprężynuje lepiej niż PLA).
 
 ## Wydruki testowe — `testy.scad` (najpierw te!)
 | Plik | Co sprawdza |

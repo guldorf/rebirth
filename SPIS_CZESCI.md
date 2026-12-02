@@ -27,6 +27,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Mikrowyłącznik / kontaktron | 10 | 10 tabliczek (która podniesiona) — alternatywnie Hall + magnes w tabliczce |
 | Magnes 6×3 mm w stopach pionków mostu i latarni | 5 | po jednym na środku stopy, wszystkie tym samym biegunem w dół |
 | Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |
+| Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
 | Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
 | Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w płytkach pierwiastków (każda płytka inna wartość) |
 | Rezystor 10 kΩ | 1 | stały rezystor dzielnika w schowku |
