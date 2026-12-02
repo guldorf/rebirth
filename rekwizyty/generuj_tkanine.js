@@ -3,7 +3,7 @@
 // Tkanina jest też dużym znacznikiem AR (4 ćwiartki 50 × 50 cm) + 4 karty-znaczniki kładzione na pola (docs/tkanina.html).
 // Uruchom: node rekwizyty/generuj_tkanine.js
 //   → rekwizyty/tkanina_100x100.pdf (do druku 1:1), rekwizyty/tkanina_test_A4.pdf (próba na kartkach),
-//     rekwizyty/karty_AR.pdf (4 karty 18 × 18 cm), docs/ar/tkanina.png, tkanina-q1..q4.png, karta-1..4.png (znaczniki AR).
+//     rekwizyty/karty_AR.pdf (4 karty 18 × 18 cm), docs/ar/tkanina.png, tkanina-cala.png, tkanina-q1..q4.png, karta-1..4.png (znaczniki AR).
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const G = JSON.parse(fs.readFileSync(path.join(ROOT, 'cad/glify.json'), 'utf8')).glify;
@@ -173,6 +173,7 @@ function pdf(name, css, body) {
 
 // znaczniki AR (PNG): cała tkanina (podgląd) + 4 ćwiartki (q1 = lewa górna, q2 = prawa górna, q3 = prawa dolna, q4 = lewa dolna)
 png('tkanina', tk('0 0 1000 1000', 2000, 2000), 2000, 2000);
+png('tkanina-cala', tk('0 0 1000 1000', 1024, 1024), 1024, 1024);   // cała tkanina jako 9. znacznik: łapie się z daleka, z wysokości stojącego
 [['q1', 0, 0], ['q2', 500, 0], ['q3', 500, 500], ['q4', 0, 500]].forEach(([q, x, y]) => png('tkanina-' + q, tk(x + ' ' + y + ' 500 500', 1024, 1024), 1024, 1024));
 for (let i = 0; i < 4; i++) png('karta-' + (i + 1), kartaSVG(i, 512, 512), 512, 512);
 

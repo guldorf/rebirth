@@ -40,7 +40,7 @@
 <div class="ov" id="start">
   <h1>REBIRTH</h1>
   <p>Płachta z paczki leży na podłodze. Pod nią śpi most w czasie.</p>
-  <p id="intro">Włącz aparat i skieruj go z góry na tkaninę. Podgłośnijcie telefony: grają razem.</p>
+  <p id="intro">Każdy kuca przy swojej karcie i trzyma telefon nad nią, aparatem w dół (ok. pół metra), telefon pionowo. Podgłośnijcie telefony: grają razem.</p>
   <button id="go">Włącz aparat</button>
   <p id="err" style="color:#e07a5a"></p>
   <p style="font-size:13px;line-height:1.8" id="tools"><a href="ar/tkanina_test_A4.pdf" target="_blank">Tkanina na kartkach A4 (próba)</a> · <a href="ar/karty_AR.pdf" target="_blank">Karty 18 cm</a><br><a href="#" id="demo">Podgląd bez aparatu</a> · <a href="#" id="dl" class="hidden">Pobierz tkanina.mind</a></p>
@@ -58,6 +58,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
+import { lepszaKamera } from './ar-kamera.js';
 
 // Finał „Brama czasu” (krok reaktor): tkanina 100 × 100 cm jako duży znacznik AR. Generator: rekwizyty/generuj_tkanine.js.
 // Karty I–IV = talenty (TALENT_ZNAK w common.js): klepsydra Logik, oko Odtwórca, atom Fizyk, planeta Astronom.
@@ -66,17 +67,21 @@ import { MindARThree } from 'mindar-image-three';
 // Pola na tkaninie mają symbole (klepsydra, oko, atom, planeta); karta ma w środku symbol swojego pola.
 // Telefon liczy, gdzie leży karta względem tkaniny (promień z aparatu przez środek karty ∩ płaszczyzna tkaniny),
 // więc nie musi znać prawdziwego rozmiaru karty. Karta dobrze = w promieniu TOL cm od swojego pola.
-// Wszystkie 4 karty dobrze → telefon co sekundę zapisuje tkanina/widzi/{rola}. Gdy świeże (< 5 s) są u WSZYSTKICH graczy,
+// Znaczniki: 4 ćwiartki + 4 karty + cała tkanina (9., łapie się z daleka; z bliska lepsza jest ćwiartka).
+// Karta rozpoznana dobrze na którymkolwiek telefonie → tkanina/karty/{0..3} = czas (wspólne: każdy pilnuje swojej karty,
+// nie trzeba obchodzić aparatem wszystkich czterech). Telefon, który TERAZ widzi tkaninę, gdy wszystkie 4 karty są świeże
+// (< KARTY_SWIEZE), co sekundę zapisuje tkanina/widzi/{rola}. Gdy świeże (< 5 s) są u WSZYSTKICH graczy,
 // zapisuje się tkanina/ozyla i na każdym telefonie maszyna ożywa naraz.
+// Aparat: ar-kamera.js (1280 × 720, prawdziwe pole widzenia, restart po obrocie); ?diag pokazuje parametry w rogu.
 // ?pokaz=1: piaskownica (bez bazy, wystarczy 1 telefon, przyciski symulacji). Inaczej ?g=…&r=g1..g4 (np. g=piaskownica).
 const $ = id => document.getElementById(id);
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
 const SIM = POKAZ || GAME_ID === 'piaskownica' || GAME_ID === 'test';
-const IMGS = ['ar/tkanina-q1.png', 'ar/tkanina-q2.png', 'ar/tkanina-q3.png', 'ar/tkanina-q4.png', 'ar/karta-1.png', 'ar/karta-2.png', 'ar/karta-3.png', 'ar/karta-4.png'];
-const MIND = 'ar/tkanina.mind', CACHE = 'tkanina-mind-v1';
+const IMGS = ['ar/tkanina-q1.png', 'ar/tkanina-q2.png', 'ar/tkanina-q3.png', 'ar/tkanina-q4.png', 'ar/karta-1.png', 'ar/karta-2.png', 'ar/karta-3.png', 'ar/karta-4.png', 'ar/tkanina-cala.png'];
+const MIND = 'ar/tkanina.mind?v=2', CACHE = 'tkanina-mind-v2';
 const QC = [[-25, 25], [25, 25], [25, -25], [-25, -25]];            // środki ćwiartek (cm od środka tkaniny, Y w górę)
 const POLA = [[-25.5, 25.5], [25.5, 25.5], [25.5, -25.5], [-25.5, -25.5]];   // pole karty I–IV (z generatora)
-const TOL = 9, PAMIEC = 6000, SWIEZE = 5000;
+const TOL = 9, PAMIEC = 6000, SWIEZE = 5000, KARTY_SWIEZE = 10000;
 const RZYM = ['I', 'II', 'III', 'IV'];
 const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
 if (!POKAZ) $('tools').style.display = 'none';
@@ -460,10 +465,10 @@ function animuj(t) {   // t = sekundy od startu strony
   dzwiek(oz);
   ghost.visible = !on; alive.visible = on;
   const now = Date.now(), el = on ? (now - oz) / 1000 : -1;
-  rings.forEach((r, i) => { const ok = now - cardOk[i] < PAMIEC || on; ringMats[i].color.set(ok ? 0xffcf5a : 0x777777); ringMats[i].opacity = ok ? 0.85 + 0.15 * Math.sin(t * 3 + i) : 0.4 + 0.15 * Math.sin(t * 1.2 + i); });
+  rings.forEach((r, i) => { const ok = on || kartaOk(i); ringMats[i].color.set(ok ? 0xffcf5a : 0x777777); ringMats[i].opacity = ok ? 0.85 + 0.15 * Math.sin(t * 3 + i) : 0.4 + 0.15 * Math.sin(t * 1.2 + i); });
   // kryształy: rosną, gdy karta jest rozpoznana (albo po otwarciu)
   krysztaly.forEach((k, i) => {
-    const ok = on || now - cardOk[i] < PAMIEC;
+    const ok = on || kartaOk(i);
     if (ok && !k.od) { k.od = now; if (!on) krysztalDzwiek(); }
     if (!ok) k.od = 0;
     k.g.visible = ok;
@@ -505,20 +510,29 @@ function koniec() {            // po całej sekwencji: krok zaliczony (każdy te
 }
 
 /* ---------- karty: pamięć „leżała dobrze” ---------- */
-const cardOk = [0, 0, 0, 0];
-const wszystkieKarty = () => cardOk.every(t => Date.now() - t < PAMIEC);
-let lastBeat = 0;
-function puls() {           // co sekundę: czy ten telefon widzi dobry układ
+const cardOk = [0, 0, 0, 0], cardZapis = [0, 0, 0, 0];
+// karta i leży dobrze: widziana tu (PAMIEC) albo na którymkolwiek telefonie (tkanina/karty/i, KARTY_SWIEZE)
+const kartaOk = i => Date.now() - cardOk[i] < PAMIEC || (!POKAZ && Math.abs(Date.now() - ((T.karty || {})[i] || 0)) < KARTY_SWIEZE);
+const wszystkieKarty = () => [0, 1, 2, 3].every(kartaOk);
+const mojeKarty = () => POKAZ || !KTO ? [] : talentsOfRole(KTO, S.meta).map(t => TALENT_KEYS.indexOf(t)).filter(i => i >= 0);
+function kartaWidziana(i) {          // ten telefon widzi kartę i na jej polu → pamięć lokalna + co sekundę do bazy
+  cardOk[i] = Date.now();
+  if (!POKAZ && Date.now() - cardZapis[i] > 1000) { cardZapis[i] = Date.now(); Store.set('tkanina/karty/' + i, Date.now()); }
+}
+let lastBeat = 0, sledziOd = 0;
+function puls() {           // co sekundę: czy ten telefon widzi tkaninę, a wszystkie karty leżą dobrze
   if (Date.now() - lastBeat < 1000) return; lastBeat = Date.now();
-  if (wszystkieKarty() && !ozyla()) { if (POKAZ) simWidzi = Date.now(); else if (KTO) Store.set('tkanina/widzi/' + KTO, Date.now()); }
+  const widziTeraz = Date.now() - sledziOd < 1500;
+  if (wszystkieKarty() && widziTeraz && !ozyla()) { if (POKAZ) simWidzi = Date.now(); else if (KTO) Store.set('tkanina/widzi/' + KTO, Date.now()); }
   sprawdzWszyscy(); team();
 }
 function opis(tracking) {
   const oz = ozyla();
   if (oz) { const el = (Date.now() - oz) / 1000; return el < 4 ? 'Cztery znaki się budzą…' : el < 14.5 ? 'Maszyna się składa…' : el < 18 ? 'Rdzeń się zapala…' : el < 29 ? 'Zegarmistrz przeszedł! Macha do Was.' : 'Most stoi. Wróćcie do gry.'; }
-  if (!tracking) return 'Szukam tkaniny… Skieruj aparat z góry.';
-  const n = cardOk.filter(t => Date.now() - t < PAMIEC).length;
-  if (n < 4) return 'Karty na swoich polach: ' + n + ' z 4.';
+  const n = [0, 1, 2, 3].filter(kartaOk).length, moje = mojeKarty().filter(i => !kartaOk(i));
+  if (!tracking) return 'Szukam tkaniny… Kucnij przy swojej karcie i trzymaj telefon nad nią, aparatem w dół (ok. pół metra).';
+  if (moje.length) return 'Pokaż aparatowi swoją kartę (' + moje.map(i => TALENT_ZNAK[TALENT_KEYS[i]]).join(', ') + ') razem z tkaniną wokół niej. Karty: ' + n + ' z 4.';
+  if (n < 4) return 'Twoja karta leży dobrze. Karty na swoich polach: ' + n + ' z 4.';
   const brak = gracze().filter(r => !widzi(r));
   return POKAZ ? 'Wszystkie karty dobrze.' : (brak.length ? 'Widzisz! Czekamy na: ' + brak.map(r => pname(r, S.meta)).join(', ') + '.' : 'Wszyscy widzą…');
 }
@@ -555,13 +569,16 @@ $('dl').onclick = async e => {
 
 const v3 = () => new THREE.Vector3();
 const M4 = () => new THREE.Matrix4();
-function update(qAnchors, cAnchors, qOn, cOn) {
+function update(qAnchors, cAnchors, qOn, cOn, fA, fOn) {
   const qi = qOn.findIndex(Boolean);
-  root.visible = qi >= 0;
-  if (qi < 0) return false;
-  // root = ćwiartka × przesunięcie do środka tkaniny × skala cm → jednostki ćwiartki (1 = 50 cm)
-  const Mq = qAnchors[qi].group.matrix;
-  root.matrix.copy(Mq).multiply(M4().makeTranslation(-QC[qi][0] / 50, -QC[qi][1] / 50, 0)).multiply(M4().makeScale(1 / 50, 1 / 50, 1 / 50));
+  root.visible = qi >= 0 || fOn[0];
+  if (!root.visible) return false;
+  sledziOd = Date.now();
+  // root = ćwiartka × przesunięcie do środka tkaniny × skala cm → jednostki ćwiartki (1 = 50 cm);
+  // bez ćwiartki: cała tkanina (środek = środek tkaniny, 1 = 100 cm)
+  const Mq = qi >= 0 ? qAnchors[qi].group.matrix : fA.group.matrix;
+  if (qi >= 0) root.matrix.copy(Mq).multiply(M4().makeTranslation(-QC[qi][0] / 50, -QC[qi][1] / 50, 0)).multiply(M4().makeScale(1 / 50, 1 / 50, 1 / 50));
+  else root.matrix.copy(Mq).multiply(M4().makeScale(1 / 100, 1 / 100, 1 / 100));
   root.matrixWorldNeedsUpdate = true;
   const inv = M4().copy(root.matrix).invert();
   const p0 = v3().setFromMatrixPosition(Mq), n = v3().setFromMatrixColumn(Mq, 2).normalize();
@@ -570,7 +587,7 @@ function update(qAnchors, cAnchors, qOn, cOn) {
     const d = v3().setFromMatrixPosition(a.group.matrix).normalize(), dn = d.dot(n);
     if (Math.abs(dn) < 1e-4) return;
     const hit = d.multiplyScalar(p0.dot(n) / dn).applyMatrix4(inv);
-    if (Math.hypot(hit.x - POLA[i][0], hit.y - POLA[i][1]) < TOL) cardOk[i] = Date.now();
+    if (Math.hypot(hit.x - POLA[i][0], hit.y - POLA[i][1]) < TOL) kartaWidziana(i);
   });
   return true;
 }
@@ -582,18 +599,19 @@ $('go').onclick = async () => {
   try {
     const src = await targetSrc();
     $('err').textContent = 'Uruchamiam aparat…';
-    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: src, maxTrack: 3, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 10 });
+    const mind = lepszaKamera(new MindARThree({ container: $('ar'), imageTargetSrc: src, maxTrack: 3, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 10 }));
     const { renderer, scene, camera } = mind; kamera = camera; root.add(ZASLONA);
     scene.add(new THREE.HemisphereLight(0xfff1d0, 0x332211, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(0.5, 1, 2); scene.add(dl);
     scene.add(root);
     const qOn = [false, false, false, false], cOn = [false, false, false, false];
     const qA = [0, 1, 2, 3].map(i => { const a = mind.addAnchor(i); a.onTargetFound = () => { qOn[i] = true; }; a.onTargetLost = () => { qOn[i] = false; }; return a; });
     const cA = [0, 1, 2, 3].map(i => { const a = mind.addAnchor(4 + i); a.onTargetFound = () => { cOn[i] = true; }; a.onTargetLost = () => { cOn[i] = false; }; return a; });
+    const fOn = [false], fA = mind.addAnchor(8); fA.onTargetFound = () => { fOn[0] = true; }; fA.onTargetLost = () => { fOn[0] = false; };
     await mind.start();
     $('start').classList.add('hidden'); if (!POKAZ) $('team').classList.remove('hidden');
     const clk = new THREE.Clock();
     renderer.setAnimationLoop(() => {
-      const tr = update(qA, cA, qOn, cOn); puls(); animuj(clk.getElapsedTime()); hint(opis(tr));
+      const tr = update(qA, cA, qOn, cOn, fA, fOn); puls(); animuj(clk.getElapsedTime()); hint(opis(tr));
       renderer.render(scene, camera);
     });
   } catch (e) {
@@ -623,13 +641,13 @@ $('demo').onclick = e => {
   renderer.setAnimationLoop(() => {
     const t = clk.getElapsedTime(), a = t * 0.15;
     cam.position.set(165 * Math.sin(a), 135, 165 * Math.cos(a)); cam.lookAt(0, 38, 0);
-    lezy.forEach((l, i) => { if (l) cardOk[i] = Date.now(); });
+    sledziOd = Date.now(); lezy.forEach((l, i) => { if (l) cardOk[i] = Date.now(); });
     puls(); animuj(t); hint(opis(true));
     renderer.render(scene, cam);
   });
 };
 $('wroc').onclick = e => { e.preventDefault(); const q = new URLSearchParams(); ['g', 'demo'].forEach(k => QS.has(k) && q.set(k, QS.get(k))); location.href = 'index.html' + (q.toString() ? '?' + q : ''); };
-$('simAll').onclick = () => { if (POKAZ) { for (let i = 0; i < 4; i++) cardOk[i] = Date.now(); simWidzi = Date.now(); } else gracze().forEach(r => Store.set('tkanina/widzi/' + r, Date.now())); };
+$('simAll').onclick = () => { if (POKAZ) { for (let i = 0; i < 4; i++) cardOk[i] = Date.now(); simWidzi = Date.now(); } else { for (let i = 0; i < 4; i++) Store.set('tkanina/karty/' + i, Date.now()); gracze().forEach(r => Store.set('tkanina/widzi/' + r, Date.now())); } };
 // ?glosnosc: liczy (bez odtwarzania) głośność dźwięku finału sekunda po sekundzie i wypisuje w konsoli — do strojenia
 if (QS.has('glosnosc')) (async () => {
   const off = new OfflineAudioContext(1, 22050 * (KONIEC + 1), 22050); AC = off; finalGrany = false;

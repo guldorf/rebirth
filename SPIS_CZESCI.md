@@ -48,14 +48,14 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie |
 |---|---|---|
 | Magnes neodymowy 10×3 mm | 4 | 2 totemy + zapas |
-| Magnes neodymowy 6×3 mm | 30 | zatrzaski, czujniki, przytrzymanie wieży, fragmenty |
+| Magnes neodymowy 6×3 mm | 32 | zatrzaski, czujniki, przytrzymanie wieży, fragmenty, korba na osi (1 w ramieniu + 1 w czole osi) |
 | Pręt mosiężny Ø 2 mm albo filament 1,75 | ok. 3 m | osie zawiasów |
 | Sprężynki, kulki stalowe Ø 3–4 mm | kilkanaście | zatrzaski (wieża, trzpienie), kryptex |
 | Magnesy neodymowe na końcówki wieży (np. 3×2 albo 4×2 mm) | 10 + 5 | po 2 w każdej z 5 złotych końcówek (łączenie w antenę, N–S w jednej kolejności) + 5 w narożnikach wieży |
 | Przewód silikonowy 0,25 mm², 2–3 żyły + taśma płaska | 5 m + 1 m | przez zawiasy do schowka i blatu |
 | Złącza JST-PH / XH, termokurczki, śrubki M2/M3, wkładki gwintowane M3 | zestaw | w tym zamek z glifami: 7 wkładek M3, 5× M3×6, 2× M3×10 |
 | Sprężyna Ø4 × ok. 14 mm | 1 | zasuwka zamka z glifami |
-| Zatrzask push-push (jak w długopisie / meblowy mini) + sprężyna | 1 | żółta cegła na boku wieży: klik → wysuwa się śrubokręt |
+| Zatrzask push-push — **click** (korpus 7,8 × 15 mm, całość 19,8 mm, płytka zaczepu 21 mm) | 2 (+1 zapas) | 1) żółta cegła na boku wieży: klik → wysuwa się śrubokręt; 2) do ustalenia |
 | Fiolka szklana z korkiem (rekwizyt antidotum) | 1 | rdzeń finału |
 
 ## Filament (szacunek, PLA/PETG, z zapasem ok. 25 %)

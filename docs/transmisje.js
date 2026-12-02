@@ -67,7 +67,7 @@ const TRANSMISJE = {
   kryptex: { video: null, img: 'img/trans/most.svg', audio: 'audio/07_kryptex.wav', lines: [
     'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
     'Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.',
-    'Zdjęcie i korbę schowajcie. Przyjdzie na nie czas.',
+    'Zdjęcie schowajcie. Przyjdzie na nie czas.',
     'Zanim pójdziecie dalej, musicie przejść na drugą stronę.',
     'Czworo podróżników, jedna latarnia i portal, który nie będzie czekał.' ] },
   gazeta_2029: { kind: 'gazeta', after: 'kryptex', paper: 'KRONIKA DNIA', date: 'poniedziałek, 12 marca 2029', title: 'Genialny wirusolog odchodzi z Aurelis Biomedica', lines: [
@@ -85,8 +85,8 @@ const TRANSMISJE = {
     'Most między czasami nie jest drogą. To struna.',
     'Można ją nastroić — albo zerwać.',
     'Właśnie postawiliście na niej pierwszy krok.',
-    'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
-    'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
+    'Wróćcie do zdjęcia z kryptexu.',
+    'Czas wyssał z niego kolory, ale nie pamięć.' ] },
   radio_2033: { kind: 'radio', after: 'most', paper: 'RADIO KRONIKA', date: '27 września 2033', title: 'Laboratorium nad doliną', audio: 'audio/09_radio_2033.wav', lines: [
     'Dobry wieczór, oto serwis informacyjny Radia Kronika.',
     'Mieszkańcy małej górskiej wioski skarżą się na tajemnicze laboratorium, które powstało nad ich doliną.',
@@ -98,13 +98,12 @@ const TRANSMISJE = {
     'Asystent odszedł, gdy zobaczył, co dzieje się z myszami w zamkniętej części laboratorium.',
     'Sam doktor Ikcelug od lat nie udziela wywiadów i nie pokazuje się publicznie.',
     'Sprawą ma się teraz zająć prokuratura. To wszystko w tym serwisie.' ] },
-  zegary: { video: null, audio: 'audio/10_zegary.wav', lines: [
+  zegary: { video: null, audio: 'audio/11_zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
     'A potem wszystko od nowa.',
-    'Wróćcie do zdjęcia z kryptexu.',
-    'Czas wyssał z niego kolory, ale nie pamięć.' ] },
+    'Serce maszyny jest martwe. Ożywią je pierwiastki, które zbieracie — ktoś z was rozumie materię.' ] },
   gazeta_2036: { kind: 'gazeta', after: 'zegary', paper: 'KRONIKA DNIA', date: 'sobota, 14 czerwca 2036', title: 'Tajemnicza choroba w trzech miastach', lines: [
     'Wczoraj, w piątek trzynastego, do szpitali w trzech miastach trafiło ponad dwustu chorych z tymi samymi objawami.',
     'Wysoka gorączka, kaszel i dezorientacja pojawiają się już kilka godzin po zakażeniu.',
@@ -116,11 +115,12 @@ const TRANSMISJE = {
     'Ministerstwo Zdrowia apeluje o spokój i unikanie dużych zgromadzeń.',
     'Naukowcy z całego świata już pracują nad lekiem, ale ostrzegają, że to potrwa.',
     'Przed nami trudne dni — piszą lekarze w otwartym liście, który publikujemy na stronie trzeciej.' ] },
-  zdjecie: { video: null, audio: 'audio/11_zdjecie.wav', lines: [
+  zdjecie: { video: null, audio: 'audio/10_zdjecie.wav', lines: [
     'Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
-    'Wiecie już, gdzie ukryłem płomień. Przyda się, gdy wieża pokaże dzień.',
-    'Serce maszyny jest martwe. Ożywią je pierwiastki, które zbieracie — ktoś z was rozumie materię.' ] },
+    'Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.',
+    'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
+    'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
   kola: { video: null, audio: 'audio/12_kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
     'Tak samo biło, kiedy uruchomiłem ją pierwszy raz.',

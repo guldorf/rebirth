@@ -399,7 +399,7 @@ const STEP_TEXT = {
       ? 'Tylko Ty potrafisz odczytać przeszłość. Spójrz na list przez soczewkę czasu.'
       : 'Na planszy leży przypalony list. Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
     + lensBtn('list'),
-  zdjecie: () => 'Na wyblakłym zdjęciu z 2059 prawie nic już nie widać. Ktoś, kto potrafi odczytać przeszłość, przywróci mu życie, a zdjęcie pokaże, gdzie ktoś ukrył płomień.' + lensBtn('zdjecie'),
+  zdjecie: () => 'Na wyblakłym zdjęciu z 2059 prawie nic już nie widać. Ktoś, kto potrafi odczytać przeszłość, przywróci mu życie, a zdjęcie pokaże, gdzie czeka coś, czym da się poruszyć czas.' + lensBtn('zdjecie'),
   most: () => 'Czworo podróżników musi przejść przez most na brzeg 2059, zanim portal się zamknie: ma tylko 17 minut. Jeden idzie minutę, drugi 2, trzeci 5, czwarty aż 10. Przez most idą najwyżej dwie osoby naraz, w tempie wolniejszej, i zawsze z jedyną latarnią, więc ktoś musi ją odnieść. Kładźcie podróżników i latarnię na moście, potem zdejmujcie ich na drugi brzeg. Maszyna liczy minuty.',
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze. Jego cyfry otworzą więcej niż sejf.',
   zegary: () => zegaryHTML(),
@@ -449,7 +449,7 @@ function zegaryHTML() {
   const z = S.zegary;
   if (!z || z.logo == null) { zegaryInit(); return 'Zegary nastawiają się…'; }
   const { clocks, crank } = zegaryRole(S.meta), k = clocks.indexOf(ROLE), ok = z.ok || {};
-  let h = 'Zegary maszyny się spieszą, każdy inaczej, ale wszystkie o wielokrotność tej samej liczby minut: <b>x</b>. Żeby poznać x, ktoś musi korbą w boku wieży przestawić zegar na planszy na godzinę z logo Chronos Ekspres. Jego wskazówki widać tylko przez aparat. Wtedy drugi zegar zdradzi, o ile się różnią.';
+  let h = 'Zegary maszyny się spieszą, każdy inaczej, ale wszystkie o wielokrotność tej samej liczby minut: <b>x</b>. Żeby poznać x, ktoś musi korbą (złóżcie ją z dwóch części z figurki i nałóżcie na oś w boku wieży) przestawić zegar na planszy na godzinę z logo Chronos Ekspres. Jego wskazówki widać tylko przez aparat. Wtedy drugi zegar zdradzi, o ile się różnią.';
   if (ROLE === crank) h += '<div class="card" style="margin:10px 0 0;background:#1b1611"><b>Ty widzisz wskazówki.</b> Skieruj aparat na tarczę zegara na planszy. Ktoś kręci korbą w boku wieży, a Ty mówisz, kiedy wskazówki pokażą godzinę z logo.'
     + '<div style="margin-top:10px"><a class="btn" href="zegar.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Zegar na planszy (aparat)</a></div></div>';
   if (k >= 0) {

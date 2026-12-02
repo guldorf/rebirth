@@ -83,7 +83,7 @@ const myDials = (k, meta) => dialOwners(meta).map((o, i) => (o === k ? i : -1)).
 // wStronie: true włącza z powrotem udawaną listę sieci w stronie gry (ekran s-wifi w index.html).
 const WIFI = { ssid: 'Chronos_Ekspres', haslo: '205920360', wStronie: false };
 // Zegary, które kłamią (wersja z korbką): A, B, C = trzej pierwsi gracze, spieszą się o 2x, 5x, 4x minut.
-// Korba jest fizyczna (w boku wieży, z kryptexu): wieża liczy jej obroty i zapisuje zegary/korbka (minuty 0–719, 1 obrót = 1 h).
+// Korba jest fizyczna (gracze składają ją z 2 części z figurki Dooma i nakładają na oś w boku wieży): wieża liczy jej obroty i zapisuje zegary/korbka (minuty 0–719, 1 obrót = 1 h).
 // Wskazówki widzi w AR czwarty gracz (przy 3 graczach gracz A). logo = godzina z logo Chronos Ekspres (minuty 0–719).
 // Finał: ósmy, zapomniany pierwiastek (z trzech „zmyłek” — dopiero teraz okazuje się potrzebny)
 const OSTATNI = { z: 64, nazwa: 'Gadolin', sym: 'Gd', miejsce: 8 };
@@ -97,10 +97,10 @@ const STEPS = [
   { key: 'list',        act: 0, name: 'Przypalony list',      how: 'widoczny po rozłożeniu; AR: cząsteczki odbudowują spaloną część → rysunek techniczny wieży bez końcówek: wieża sama jest anteną, przypatrzcie się jej', who: 'odtworca', awake: true },
   { key: 'labirynt',    act: 0, name: 'Antena',               how: '5 złotych końcówek z narożników wieży (magnesy) łączą się w antenę; antena w otwór ze złotym kołnierzem → klik zwalnia szczękę → wieża staje (klucz labirynt został z wcześniejszej wersji)' },
   { key: 'antena',      act: 0, name: 'Zasięg',               how: 'po postawieniu wieży transmisja się rwie: SŁABY ZASIĘG; antenę z 5 końcówek trzeba zamontować na szczycie wieży (gniazdo z magnesem) → czujnik Halla ją wykrywa, sygnał wraca, otwiera się skrytka ze stroną z dziennika' },
-  { key: 'kryptex',     act: 0, name: 'Kryptex',              how: 'żółta cegła na boku wieży (klik) wysuwa śrubokręt; nim odkręcić 2 śruby i zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → fragment 1 + 3 płytki pierwiastków + wyblakłe zdjęcie + korba' },
+  { key: 'kryptex',     act: 0, name: 'Kryptex',              how: 'żółta cegła na boku wieży (klik) wysuwa śrubokręt; nim odkręcić 2 śruby i zdjąć górę wieży → pudełko Atlas + 5 pierścieni 1–20; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → fragment 1 + 3 płytki pierwiastków + wyblakłe zdjęcie' },
   { key: 'most',        act: 1, name: 'Most w czasie',        how: '4 pionki podróżników przez most (gniazda z czujnikami), portal 17 min → szufladka: 2 płytki pierwiastków' },
-  { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary A–C spieszą się o 2x, 5x, 4x; fizyczna korba w boku wieży obraca wskazówki widoczne w AR (telefon 4. gracza) → godzina z logo, drugi zegar zdradza x; trzej wpisują prawdziwą godzinę → szufladka: 3 płytki' },
-  { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: kryjówka totemu Płomień', who: 'odtworca' },
+  { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: zdjęcie pokoju jak rysunek, zakreślona figurka Dr Dooma na półce → w schowku od spodu (zakrętka) korba w 2 częściach: ramię + rączka', who: 'odtworca' },
+  { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary A–C spieszą się o 2x, 5x, 4x; korba z figurki (ramię + rączka) nałożona na oś w boku wieży obraca wskazówki widoczne w AR (telefon 4. gracza) → godzina z logo, drugi zegar zdradza x; trzej wpisują prawdziwą godzinę → szufladka: 3 płytki' },
   { key: 'kola',        act: 2, name: 'Pierwiastki w schowku', how: '7 z 10 płytek (3 zmyłki) na pustych miejscach w kolejności z karty AR Fizyka, kabelki do okienek z liczbami atomowymi → skrytka: fragment 2', who: 'konstruktor', awake: true },
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3 + dyplom', who: 'astronom', awake: true },
   { key: 'totemy',      act: 3, name: 'Totemy',               how: 'Płomień i Sowa, wiersz, pasek LED → dzień i noc dostrojone' },
