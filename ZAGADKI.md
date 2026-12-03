@@ -27,7 +27,7 @@ Jak zagadki niosą fabułę:
 | Poznać, co się wydarzyło i dlaczego | spalony list, wyblakłe zdjęcie, dziennik Zegarmistrza (kryptex), sejf |
 | Otworzyć most | most w czasie, pierwiastki w schowku (serce maszyny) |
 | Dostroić: **czas** | zegary, które kłamią (fizyczna korba + wskazówki w AR) |
-| Dostroić: **dzień i noc** | totemy Płomień i Sowa |
+| Dostroić: **dzień i noc** | totemy Kogut i Sowa |
 | Dostroić: **układ planet** | pierścień 5 planet |
 | Uruchomić | 4 fragmenty rdzenia, finał |
 
@@ -113,7 +113,7 @@ Jasność ograniczona (ok. 20–30 %), żadnego migania ani stroboskopu.
 | Talent | Zagadka 1 | Zagadka 2 |
 |---|---|---|
 | Logik | sejf czasu (widzi mechanizm) | ułożenie 4 fragmentów na finał wg zagadki logicznej (czujniki w blacie) |
-| Odtwórca przeszłości | spalony list (AR) | wyblakłe zdjęcie z 2059 odbudowane w AR → kryjówka Płomienia |
+| Odtwórca przeszłości | spalony list (AR) | wyblakłe zdjęcie z 2059 odbudowane w AR → kryjówka Koguta |
 | Fizyk (dawniej Konstruktor) | pierwiastki w schowku: karta AR → kolejność i liczby atomowe | awaria reaktora: ostatni pierwiastek (liczba atomowa 64 → Gadolin) |
 | Astronom | tabliczki na wieży (AR: cyfry przy symbolach) | pierścień 5 planet na skośnej ściance schowka (Atlas nieba) |
 
@@ -165,18 +165,20 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Zagadki logiczne (wspólne)
 - **Zegary, które kłamią** — **wersja z korbką (decyzja 2026-12-01)**, opis niżej w „Zegary, które kłamią — wersja z korbką”. (Wcześniej: 3 zegary spieszące się o x, 2x i x+y z podpowiedziami rozdzielonymi między graczy.)
 - **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia. **Decyzja 2026-11-30: fizycznie, pionkami** (szczegóły niżej, „Most w czasie — wersja fizyczna”).
-- **Totemy** (zamiast klepsydr): totem **Płomień** (czerwony) i **Sowa** (biała), pola na blacie **Słońce** i **Księżyc** (magnesy + czujniki Halla).
+- **Totemy** (zamiast klepsydr): totem **Kogut** (czerwony) i **Sowa** (biała), pola na blacie **Słońce** i **Księżyc** (magnesy + czujniki Halla).
   - Pasek LED na jednym boku wieży (proponowany: szeroki bok między tabliczkami 9 i 0), **na całą wysokość wieży** (2026-12-01; bok z paskiem nie jest odkręcany), cykl ok. 30 s:
-    czerwony (świt) → pomarańczowy (ranek) → **żółty, najjaśniej = Płomień na Słońce** → ciemność → **zimny biały = Sowa na Księżyc** → ciemność.
+    czerwony (świt) → pomarańczowy (ranek) → **żółty, najjaśniej = Kogut na Słońce** → ciemność → **zimny biały = Sowa na Księżyc** → ciemność.
   - **Pierścienie światła w blacie (autor, 2026-12-03)**: gdy totem stanie na swoim polu we właściwej chwili, **wokół pola zapala się pierścień światła** — **Słońce: biały ciepły**, **Księżyc: biały zimny**. Gdy oba są na miejscu, świecą oba (krok zaliczony). Światło: **LED COB autora**, schowane w blacie pod pierścieniem z półprzezroczystego filamentu (rozprasza punkty); każdy kolor przez MOSFET z PWM ESP32 (płynne rozjaśnienie ok. 1 s, bez migania). Do sprawdzenia: napięcie taśm COB (5 V — prosto z modułu; 12 V — mała przetwornica podwyższająca, np. MT3608).
-  - **Symbol poranka zamiast Płomienia (autor, 2026-12-03, do decyzji)**: Sowa zostaje (noc). Propozycje: **kogut** (pieje o świcie, czerwony grzebień zostawia czerwony kolor totemu; dodatkowo kusi, żeby postawić go już przy czerwonym świcie — a wiersz mówi „to jeszcze nie czas”) albo **skowronek** (para „skowronki i sowy” = ranne ptaszki i nocne marki). Po wyborze: zmienić nazwę w wierszu (4. wers), w `common.js`, panelu, kryjówce z wyblakłego zdjęcia i w spisie.
+  - **KOGUT zamiast Płomienia (decyzja autora 2026-12-03)**: Sowa = noc, Kogut = poranek (pieje o świcie, czerwony — kolor totemu zostaje; kusi, żeby postawić go już przy czerwonym świcie, a wiersz mówi „to jeszcze nie czas”). Wszędzie zmieniona nazwa (wiersz, gra, panel, transmisja „tabliczki” nagrana od nowa).
+  - **Figurki (2026-12-03, `cad/totemy.py`)**: z modeli autora z MakerWorld (kogut „Gallo ornamental”, sowa „Owl — Japandi”; licencje tylko do własnego użytku — siatki i STL **nie idą do repozytorium**, leżą w `_MEGA/Bambu/68_Rebirth`: `totem_kogut.stl`, `totem_sowa.stl`). Obie **50 mm wysokości razem z podstawą**: podstawa **Ø44 × 5 mm** (pasuje do wgłębienia Ø46 w polu), figurka 45 mm; od spodu na środku **gniazdo Ø7,2 × 2,4 na magnes jak w antenie (Ø6,9 × 2,2)**, zakryte **dekielkiem Ø12 × 0,8 mm** (osobny wydruk `totem_dekielek.stl`, wciskany z kroplą kleju równo ze spodem) — **magnesu nie widać**, na spodzie bez oznaczeń. Biegun na dole: **Kogut N, Sowa S** (sprawdzić przed wklejeniem). Kogut ma przy tej skali cienkie nogi (ok. 2 mm) — drukować z podporami, ostrożnie zdejmować.
+  - **Do sprawdzenia**: Sowa jest też pionkiem labiryntu (ciągnie stalową kulkę przez ok. 2 mm pokrywy, a kulka zwalnia zatrzask wieży). Magnes Ø6,9 × 2,2 jest słabszy niż planowany 10 × 3 — próba z kulką; gdyby za słaby, gniazdo Sowy można pogłębić na **2 magnesy jeden na drugim**.
   - Błąd = wieża mrugnie na czerwono, cykl od nowa.
   - Wiersz (zatwierdzony):
 
     > Czerwony świt wstaje — to jeszcze nie czas,
     > pomarańczowy ranek niech nie zwiedzie was.
     > Gdy złoto w zenicie rozbłyśnie najjaśniej,
-    > płomień niech spocznie, gdzie dzień nie gaśnie.
+    > kogut niech spocznie, gdzie dzień nie gaśnie.
     >
     > Gdy zmrok zgasi wieżę i noc się rozleje,
     > sowa wciąż czeka, choć nic się nie dzieje.
@@ -198,7 +200,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
   - Technicznie: ESP32 w wieży czyta z bazy `players/*` i `meta/allJoined`, dioda po diodzie, z ograniczoną jasnością. Ruch piksela ma być spokojny, bez migania.
 
 - **Logowanie przez układankę (autor, 2026-11-30)**: samo kliknięcie nie wystarcza. Po wyborze osoby każdy dostaje na telefonie szybką układankę na rozgrzewkę, wszystkie w tym samym stylu, każda z innym układem: siatka 3 × 3 mosiężnych płytek z torem, który trzeba połączyć od sygnału maszyny (góra) do swojego koła zębatego (dół). Dotknięcie obraca płytkę o 90°, 4 płytki są obrócone, więc najkrócej 4 ruchy. Połączona część toru świeci. Po połączeniu gracz jest „w maszynie” (koło w lobby się kręci, ćwiartka paska na wieży zapala się na zielono).
-- **Wyblakłe zdjęcie przeniesione do aktu III (2026-11-30)**: w akcie II zostaje jedno AR (spalony list); zdjęcie (krok 9) otwiera akt III i prowadzi do kryjówki Płomienia.
+- **Wyblakłe zdjęcie przeniesione do aktu III (2026-11-30)**: w akcie II zostaje jedno AR (spalony list); zdjęcie (krok 9) otwiera akt III i prowadzi do kryjówki Koguta.
 
 ## Most w czasie — wersja fizyczna (decyzja 2026-11-30)
 - **Plansza** (na blacie): brzeg **„teraz”**, **most** i brzeg **„2059”**. Brzegi to zwykłe pola bez czujników. Na moście **5 gniazd** (4 podróżników + latarnia), każde w kształcie stopy jednego podróżnika.
@@ -226,8 +228,8 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Ustalenia z 2026-11-30 (wieczór)
 - **Sowa otwiera wieżę**: kulka pod stopą Sowy zwalnia mechaniczny zatrzask (propozycja z gniazdem i popychaczem), wieżę podnosi się ręcznie, a **pod wieżą leży zagadka** (list jest już w paczce).
 - **Pierwiastki w skrytkach**: w każdej skrytce **po 2–3 płytki** (10 płytek: 7 właściwych + 3 zmyłki). Rozkład na skrytki do ustalenia.
-- **Wyblakłe zdjęcie pokazuje ukryty Płomień** (totem do kroku 12), a nie koło 6. Sowa jest pod ręką od początku (labirynt), Płomień trzeba znaleźć.
-  - **Potwierdzone 2026-11-30**: rozważana zamiana (Płomień pod cylindrem, Sowa ukryta) odrzucona — gracze mogliby za wcześnie dostać się do wieży. Zostaje: **Sowa pod cylindrem** przed wieżą (labirynt, odblokowanie wieży), **Płomień w doniczce**, a śrubokręt do góry wieży jest **na końcu pręta-zawleczki** (cegiełka na boku wieży, decyzja z tego samego wieczoru).
+- **Wyblakłe zdjęcie pokazuje ukryty Kogut** (totem do kroku 12), a nie koło 6. Sowa jest pod ręką od początku (labirynt), Koguta trzeba znaleźć.
+  - **Potwierdzone 2026-11-30**: rozważana zamiana (Kogut pod cylindrem, Sowa ukryta) odrzucona — gracze mogliby za wcześnie dostać się do wieży. Zostaje: **Sowa pod cylindrem** przed wieżą (labirynt, odblokowanie wieży), **Kogut w doniczce**, a śrubokręt do góry wieży jest **na końcu pręta-zawleczki** (cegiełka na boku wieży, decyzja z tego samego wieczoru).
 - **Decyzja: pierwiastki zamiast kół zębatych** w schowku (krok 10). Przekładnia zostaje jako druga zagadka Fizyka (schemat przekładni wieży) — **usunięta 2026-12-01**, korba obraca teraz wskazówki zegara (krok 8). Dawny krok 16 (obwód) połączony ze schowkiem — gra ma 17 kroków.
 - **Logowanie na samym początku** (decyzja): login do gry jest na spalonym liście z paczki.
 
@@ -344,7 +346,7 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
   - **Rączka**: beczułka Ø9 × 14 mm z **rozciętym kołkiem z zadziorem** — wciska się w otwór Ø4,0 w ramieniu (klik) i obraca swobodnie.
   - **Sprawdzone na bryłach**: ramię leży płasko w kubeczku zakrętki, rączka w poprzek na nim, bez kolizji ze ściankami (nad rączką 0,9 mm zapasu). Druk: ramię przodem (magnes) do stołu, rączka pionowo kołkiem do góry; kołek najlepiej z PETG (sprężynuje).
   - Transmisje: po moście „Wróćcie do zdjęcia z kryptexu”, po zdjęciu „Mój mały strażnik w zielonym płaszczu pilnował korby… Złóżcie ją” i wstęp do zegarów, po zegarach zapowiedź pierwiastków (nagrania 07, 08, 10, 11 nowe).
-  - **Płomień** (totem) nie mieści się już w figurce — **nowa kryjówka do ustalenia**.
+  - **Kogut** (totem) nie mieści się już w figurce — **nowa kryjówka do ustalenia**.
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
@@ -358,7 +360,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Baterie z pierwiastków (2026-12-03)**: gdzie leży każda bateria; kolory 10 baterii; **śrubokręt: ?** (może zamiast kostek złączki Wago — wtedy bez śrubokręta); wydruk testowy baterii (`cad/bateria.py`): luz zakrętki, czy światło LED przechodzi przez ściankę i litery; Gadolin w awarii na swoje miejsce czy na koniec; próba LED w baterii na płytce stykowej; ESP32-S3 w schowku zamiast C3.
 - **Antena — test 2026-12-03** (`cad/antena_test.py`): czy magnesy Ø6,9 × 2,2 trzymają przez 2 × 0,8 mm ścianki; luz czopa 0,2; trójkątny klucz na trzpień; gwint śruby; potem długości segmentów i polaryzacja magnesów (w każdym segmencie oba magnesy tym samym biegunem w stronę czopa).
 - **Tabliczki**: jakie symbole i co pokazuje AR Astronoma.
-- **Wyblakłe zdjęcie** (zrobione 2026-12-02, figurka ze schowkiem i korbą też): inicjał siostry; **gdzie teraz Płomień** (w figurce jest korba); gniazdo korby w wieży: D Ø6 (ścięcie 5,0), głęb. min. 8,5 mm, magnes 3×2 na dnie (korba ma czop, z wieży nic nie wystaje).
+- **Wyblakłe zdjęcie** (zrobione 2026-12-02, figurka ze schowkiem i korbą też): inicjał siostry; **gdzie teraz Kogut** (w figurce jest korba); gniazdo korby w wieży: D Ø6 (ścięcie 5,0), głęb. min. 8,5 mm, magnes 3×2 na dnie (korba ma czop, z wieży nic nie wystaje).
 - **Click (zatrzask push, 2 szt., wymiary autora)**: korpus 7,8 mm szer. × 15 mm, całość 19,8 mm, płytka zaczepu 21 mm. **Decyzja autora 2026-12-02: jeden click otwiera wieżę (antena), drugi wysuwa śrubokręt (żółta cegła).** **Od 2026-12-02 na razie bez zastosowania**: wieżę blokuje śruba wykręcana śrubokrętem z segmentów, a kryptex odsłania serwo.
 - **Pod wieżą**: jaka zagadka.
 - **Złote końcówki = śrubokręt i antena (decyzja autora 2026-12-02)**: przekrój **kwadratowy** (wielokąt), żeby po złożeniu nie obracały się względem siebie — na złączach **kwadratowy czop w kwadratowym gnieździe** + magnes (sam magnes nie przeniesie obrotu); końcówka ostatniego segmentu pasuje do łba śruby (**od 2026-12-03: trójkątne gniazdo w końcówce na trójkątny trzpień łba, jak klucz trójkątny do szafek**); długość po złożeniu: dłuższa niż otwór, żeby nie wpadła; śruba blokująca wieżę (kilka obrotów, lekko), gniazda końcówek na narożnikach wieży, otwór ze złotym kołnierzem.

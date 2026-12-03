@@ -220,7 +220,7 @@ function detail(p) {
   if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');
   if (p.key === 'pierscienie') row('rozwiązanie', 'kod sejfu ' + SAFE.KOD + ' → <b style="color:var(--glow);letter-spacing:.15em">' + SAFE.KOD.match(/../g).join(' · ') + '</b> → glify z tkaniny (pierścień zewn., środk., wewn.)');
   if (p.key === 'planety') row('rozwiązanie', 'noc 2/3 listopada 2036: <b style="color:var(--glow)">Merkury Skorpion · Wenus Waga · Mars Waga · Jowisz Bliźnięta · Saturn Panna</b>');
-  if (p.key === 'totemy') row('rozwiązanie', 'Płomień na Słońce przy żółtym; Sowa na Księżyc przy zimnym białym');
+  if (p.key === 'totemy') row('rozwiązanie', 'Kogut na Słońce przy żółtym; Sowa na Księżyc przy zimnym białym');
   if (p.key === 'final') { const st = m.story || {}; row('dyplom', esc(st.dyplom || '— (wpisz w PRZED STARTEM)')); row('naukowiec / odkrywca', esc(st.naukowiec ? N(st.naukowiec) : '—') + ' / ' + esc(st.odkrywca ? N(st.odkrywca) : '—')); }
   if (TRANSMISJE_KEYS.includes(p.key)) {
     const tr = S.trans && S.trans[p.key];

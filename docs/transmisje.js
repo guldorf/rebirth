@@ -145,7 +145,7 @@ const TRANSMISJE = {
     'Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.',
     'Dziewięciu na dziesięciu.',
     'Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.',
-    'Teraz dzień i noc. Płomień i sowa czekają, aż wieża pokaże właściwą chwilę.',
+    'Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.',
     'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
   gazeta_2041: { kind: 'gazeta', after: 'tabliczki', torn: true, paper: 'KRONIKA DNIA', date: 'sobota, 15 czerwca 2041', title: 'Złoty Medal Ocalenia dla twórczyni ANT-36', lines: [
     'W piątą rocznicę wybuchu zarazy Rada Ocalenia Ludzkości wręczyła w Genewie pierwszy w historii Złoty Medal Ocalenia.',

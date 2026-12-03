@@ -80,12 +80,12 @@ Drobne: 7× wkładka M3 (5 w narożnikach korpusu od tyłu, 2 w środku), 5× M3
 Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `zamek_mechanizm.png`, `zamek_pierscien_spod.png`
 (`python cad/zamek_podglad.py`). Do dopracowania: połączenie sześciokąta z zawiasami pudełka i miejsce zawleczki w szwie.
 
-## Totemy (krok 12) — modeluje autor, tu tylko wymiary stopy
-- **Stopa: Ø 44 mm** (okrągła), wysokość 7 mm, spód płaski. Totem może być węższy, ale stopa zostaje Ø 44, żeby stabilnie stał i trafiał w pole.
-- **Gniazdo na magnes od spodu, dokładnie na środku: Ø 10,3 mm, głębokość 3,2 mm** (magnes 10×3 mm, wklejony na równo ze spodem).
-- Płomień: magnes biegunem **N** w dół. Sowa: biegunem **S** w dół. Czujnik Halla pod polem rozpoznaje totem po biegunie.
-- Pola na blacie (Słońce, Księżyc): płytkie wgłębienie **Ø 46 mm, 1 mm** — totem sam „wskakuje” na środek, nad czujnik.
-- Wysokość totemu dowolna (proponowane ok. 90–100 mm); środek ciężkości nisko, żeby się nie przewracał.
+## Totemy Kogut i Sowa (krok 12) — `totemy.py` (2026-12-03)
+- Figurki z modeli autora z MakerWorld (licencje tylko do własnego użytku): **siatki i STL nie są w repozytorium**. `python cad/totemy.py` czyta `_MEGA/Bambu/68_Rebirth/gallo_tribal.3mf` i `sowa.3mf`, zapisuje tam `totem_kogut.stl`, `totem_sowa.stl` i `totem_dekielek.stl` (×2) (inne pliki: `python cad/totemy.py kogut.3mf sowa.3mf folder`).
+- **Wysokość 50 mm razem z podstawą**, obie figurki w tej samej wysokości (45 mm, 0,4 mm wtopione w podstawę), siatki uproszczone do 0,015 mm.
+- **Podstawa Ø44 × 5 mm**, fazki 0,5 (dół) i 1 mm (góra). Pola na blacie (Słońce, Księżyc): płytkie wgłębienie **Ø 46 mm, 1 mm** — totem sam „wskakuje” na środek, nad czujnik.
+- **Gniazdo na magnes od spodu, na środku: Ø7,2 × 2,4 mm** — magnes jak w antenie **Ø6,9 × 2,2**. Pod gniazdem wgłębienie Ø12,2 × 0,8 na **dekielek Ø12 × 0,8** (`totem_dekielek.stl`, płasko, wcisnąć z kroplą kleju równo ze spodem) — magnesu nie widać, spód bez oznaczeń. Biegun **na dole**: **Kogut N, Sowa S** (czujnik Halla liniowy pod polem rozpoznaje totem po biegunie) — sprawdzić przed zamknięciem dekielkiem.
+- Druk: Kogut czerwony, Sowa biała; Kogut ma cienkie nogi (ok. 2 mm) — podpory drzewiaste, ostrożnie zdejmować.
 
 ## Korba zegara — `korba.py` (2026-12-02)
 - Dwie części do schowka w figurce Dr Dooma: **ramię** (`stl/korba/korba_ramie.stl`, 30 × 12 × 15,5 mm, 20 mm między osiami) i **rączka** (`stl/korba/korba_raczka.stl`, Ø9 × 14 mm + kołek). `python cad/korba.py`.

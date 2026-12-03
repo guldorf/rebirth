@@ -52,7 +52,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 ## Mechanika i drobne
 | Część | Ilość | Gdzie |
 |---|---|---|
-| Magnes neodymowy 10×3 mm | 4 | 2 totemy + zapas |
+| Magnes Ø6,9 × 2,2 mm (jak w antenie) | 2 + zapas | totemy Kogut (N w dół) i Sowa (S w dół), gniazdo od spodu podstawy (2026-12-03, zamiast 10×3) |
 | Magnes neodymowy 6×3 mm | 32 | zatrzaski, czujniki, przytrzymanie wieży, fragmenty, korba na osi (1 w ramieniu + 1 w czole osi) |
 | Pręt mosiężny Ø 2 mm albo filament 1,75 | ok. 3 m | osie zawiasów |
 | Sprężynki, kulki stalowe Ø 3–4 mm | kilkanaście | zatrzaski (wieża, trzpienie), kryptex |
@@ -72,7 +72,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Wieża pięciokątna (segmenty, wnętrze, szufladki) | ok. 450 g |
 | Pierścienie zamka, planety, kryptex, zegar, korba, 10 tabliczek | ok. 150 g |
 | 10 płytek pierwiastków | ok. 40 g |
-| Totemy (Płomień, Sowa) | ok. 120 g |
+| Totemy (Kogut, Sowa) | ok. 120 g |
 | Rdzeń + 4 fragmenty | ok. 80 g |
 | Mocowania elektroniki, kanały na przewody, drobne | ok. 150 g |
 | **Razem** (z zapasem) | **ok. 2,2 kg** |
@@ -83,6 +83,6 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | **Biały** (główny) | ścianki pudełka, sześciokąty, płaszcz wieży, blat, wnętrze schowka i wieży, Sowa | ok. 1,6 kg → **2 kg** |
 | **Złoty** (akcenty) | pierścienie zamka, planety, kryptex, ramki tabliczek, zegar, korba, zawiasy, ozdoby (baterie z pierwiastków: każda w innym kolorze, najlepiej półprzezroczysty PETG) | ok. 0,4–0,5 kg → **0,5–1 kg** |
 | **Czarny** (kontrast) | krawędzie i listwy, napisy i symbole, tła tabliczek, wnętrza mechanizmów, uchwyty elektroniki | ok. 0,25 kg → **0,5 kg** |
-| Czerwony | Płomień | ok. 0,07 kg |
+| Czerwony | Kogut | ok. 0,07 kg |
 
 Biel z czarnymi liniami i złotymi mechanizmami wygląda jak czysta, „laboratoryjna” maszyna z przyszłości — pasuje do fabuły (naukowiec, 2059). Na H2D czarne napisy i symbole można drukować w tej samej części (zmiana koloru na warstwie albo druga dysza).
