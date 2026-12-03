@@ -93,7 +93,7 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 
 ## Korba zegara — `korba.py` (jednoczęściowa, 2026-12-03)
 - Po wydruku próbnym: **jedna część** — ramię (17 mm między osiami, 4 mm grubości), **nieruchomy uchwyt** Ø8 × 10 i od tyłu **kwadratowy czop 6 × 6 × 7 mm** z fazką i magnesem 3×2 w czole. Plik `stl/korba/korba.stl` (26,5 × 22,5 × 8,4 mm).
-- **Gniazdo w wieży** — osobny klocek jak nakrętka śruby wieży: `stl/korba/korba_gniazdo.stl` (16 × 16 × 16), kwadrat 6,4 (luz 0,2 na stronę) × 7,5 mm, fazka wejścia, magnes 3×2 na dnie. Wkleja się go w ścianę wieży na oś mechanizmu korby (krzywka z mikrostykiem); z wieży nic nie wystaje.
+- **Gniazdo w wieży** — osobny klocek jak nakrętka śruby wieży: `stl/korba/korba_gniazdo.stl` (16 × 16 × 16), kwadrat 6,6 (luz 0,3 na stronę — po teście 2026-12-03 o 0,1 luźniej) × 7,5 mm, fazka wejścia, magnes 3×2 na dnie. Wkleja się go w ścianę wieży na oś mechanizmu korby (krzywka z mikrostykiem); z wieży nic nie wystaje.
 - **Mieści się w figurce Dooma** z nową zakrętką (`python cad/korba.py --schowek`): korba leży na boku, cała w schowku.
 - Druk: **na płaskim boku** (ramię i uchwyt mają spłaszczenie 3,4 mm od osi) — czop i uchwyt leżą poziomo, bez podpór.
 
