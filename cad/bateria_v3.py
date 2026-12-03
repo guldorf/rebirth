@@ -1,6 +1,6 @@
 # REBIRTH — bateria z pierwiastka, WERSJA 3 (druk PIONOWY) = wersja 1 (cad/bateria_v1.py) + „LIANY” (pomysł autora 2026-12-03):
-# na dwóch bokach BEZ napisów (±y) po 5 wypukłych nitek, jak przewody/pnącza: zaczynają się przy dolnej krawędzi, idą do góry,
-# łagodnie się wiją i splatają, a na końcu każda zwija się w mały wąs. Reszta jak w v1: symbol (2 litery) i + / − na bokach ±x,
+# na dwóch bokach BEZ napisów (±y) po 5 wypukłych nitek jak ŻYŁY (poprawka autora 2026-12-03: bez wąsów, „idą bez końca”):
+# biegną przez całą wysokość — wychodzą spod dolnej krawędzi i znikają za górną — łagodnie się wiją i splatają. Reszta jak w v1: symbol (2 litery) i + / − na bokach ±x,
 # komora, otwory na przewody, ta sama zakrętka (v1).
 # Nitki DELIKATNIE wypukłe (prośba autora): łagodny garb 0,3 mm, szerokość ok. 1 mm — bez nawisu, druk pionowy bez problemu.
 #
@@ -15,7 +15,7 @@ import bateria_v1 as B
 S, R, H = B.S, B.R, B.H
 NITKA_R, NITKA_GL = 0.6, 0.3   # delikatnie wypukłe (prośba autora): środek nitki 0,3 mm w ściance → garb 0,3 mm, szer. ok. 1 mm
 ILE = 5                     # nitek na boku
-Z0, Z_KONIEC = 0.9, H - 4.0 # od dolnej krawędzi do ok. 3–4 mm pod czołem „+”
+Z0, Z_KONIEC = -1.5, H + 1.5   # przez całą wysokość (końce obcięte równo z czołami — nitki „nie mają końca”)
 
 
 def obwod_punkt(s, off):
@@ -45,27 +45,15 @@ def rura(pts, r, seg=10):
     return m3.Manifold.batch_boolean([m3.Manifold.batch_hull([kule[i], kule[i + 1]]) for i in range(len(kule) - 1)], m3.OpType.Add)
 
 
-def liana(u0, faza, lam, amp, z_kon, zwrot, strona):
-    # ścieżka (s, z) na boku: u0 = położenie startu, falowanie amp/lam, na końcu wąs (spirala ok. 1,4 obrotu)
-    pts, n = [], 140
+def liana(u0, faza, lam, amp, strona):
+    # ścieżka (s, z) na boku: u0 = położenie, falowanie amp/lam — przez całą wysokość, bez wąsa na końcu
+    pts, n = [], 160
     for i in range(n + 1):
-        p = i / n; z = Z0 + (z_kon - Z0) * p
-        u = u0 * (1 - 0.25 * math.sin(math.pi * p)) + amp * math.sin(2 * math.pi * (z - Z0) / lam + faza) * (0.4 + 0.6 * p)
+        p = i / n; z = Z0 + (Z_KONIEC - Z0) * p
+        u = u0 * (1 - 0.22 * math.sin(math.pi * p)) + amp * math.sin(2 * math.pi * (z - Z0) / lam + faza)
         pts.append((u, z))
-    u_e, z_e = pts[-1]
-    du = pts[-1][0] - pts[-3][0]; dz = pts[-1][1] - pts[-3][1]; kier = math.atan2(dz, du)   # kierunek końca
-    rr0 = 1.15
-    cx, cz = u_e + zwrot * rr0 * math.cos(kier + math.pi / 2), z_e + zwrot * rr0 * math.sin(kier + math.pi / 2)
-    a0 = math.atan2(z_e - cz, u_e - cx)
-    for i in range(1, 46):
-        t = i / 45; rr = rr0 * (1 - 0.62 * t); a = a0 + zwrot * 2 * math.pi * 1.4 * t
-        pts.append((cx + rr * math.cos(a), cz + rr * math.sin(a)))
     s_mid = 0.0 if strona > 0 else obwod_dl() / 2
-    out = []
-    for u, z in pts:
-        x, y = obwod_punkt(s_mid + u, -NITKA_GL)
-        out.append((x, y, z))
-    return out
+    return [(*obwod_punkt(s_mid + u, -NITKA_GL), z) for u, z in pts]
 
 
 def liany():
@@ -77,9 +65,7 @@ def liany():
             faza = i * 1.9 + (0.8 if strona < 0 else 0.0)
             lam = 19.0 + 3.0 * ((i * 7) % 5) / 4
             amp = 1.15 + 0.25 * ((i * 3) % 3) / 2
-            z_kon = Z_KONIEC - [0.0, 2.2, 0.8, 3.0, 1.4][i]
-            zwrot = 1 if (i + (strona < 0)) % 2 else -1
-            wynik.append(rura(liana(u0, faza, lam, amp, z_kon, zwrot, strona), NITKA_R))
+            wynik.append(rura(liana(u0, faza, lam, amp, strona), NITKA_R))
     return m3.Manifold.batch_boolean(wynik, m3.OpType.Add)
 
 
@@ -89,10 +75,12 @@ def korpus(sym):
     if _LIANY is None:
         _LIANY = liany()
     k = B.korpus(sym)
-    # liany tylko na zewnątrz ścianki (nie wchodzą do komory) i nie wychodzą poza dolną krawędź
+    # żyły tylko na zewnątrz ścianki (nie wchodzą do komory), obcięte równo z dolną krawędzią i z górnym czołem (z jego fazką)
     a = S - 2 * B.W
-    komora = B.kwadrat(a, R - B.W).extrude(H + 2).translate([0, 0, -1])
-    return k + (_LIANY - komora) - m3.Manifold.cube([40, 40, 10], True).translate([0, 0, -5])
+    komora = B.kwadrat(a, R - B.W).extrude(H + 4).translate([0, 0, -2])
+    g = NITKA_R - NITKA_GL
+    obrys = B.pryzmat_fazka(S + 2 * g, R + g, H, B.FAZ + g, dol=False, gora=True)
+    return k + ((_LIANY - komora) ^ obrys)
 
 
 def zapisz(obj, plik):

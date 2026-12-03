@@ -355,7 +355,7 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 - **Śruba wieży**: bez łba i kołnierza (gwint + trójkątny trzpień), gwint w przeciwnym kierunku; trzpień nie większy niż segment (Ø opisany 9,2).
 - **Segmenty anteny**: okrągłe, łączenie kwadratowe o 1 mm głębsze, kieszenie magnesów +0,1 mm na średnicy; dwa warianty: **A** magnes Ø6,9 × 2,2 (segment Ø11) i **B** dwa magnesy Ø2,9 × 3,9 (segment Ø9,5, polecany). Trójkąt klucza bez zmian (pasował).
 - **Postument totemów**: kieszeń magnesu głębsza o 1 mm, **dekielek na cały spód** Ø30 × 1 z fazką 1 mm.
-- **Bateria**: wyszła dobrze — bez zmian. Nowa **wersja 3** do druku pionowego (`cad/bateria_v3.py`): jak v1 + na bokach bez napisów po 5 delikatnie wypukłych nitek jak liany (pomysł autora).
+- **Bateria**: wyszła dobrze — bez zmian. Nowa **wersja 3** do druku pionowego (`cad/bateria_v3.py`): jak v1 + na bokach bez napisów po 5 delikatnie wypukłych nitek jak żyły — przez całą wysokość, bez zakończeń, splatają się (pomysł autora).
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
