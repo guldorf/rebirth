@@ -40,6 +40,21 @@
   table.media .k { white-space: nowrap; }
   table.media .q { color: var(--muted); font-size: 12px; }
   table.media button { padding: 3px 10px; font-size: 12px; }
+  /* rozpiska do odhaczania */
+  .rz-tabs, .rz-fs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rz-tab, .rz-f { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 99px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+  .rz-tab span { color: var(--brass); font-size: 12px; }
+  .rz-tab.on { border-color: var(--brass); color: var(--glow); }
+  .rz-f { font-size: 12px; padding: 3px 10px; } .rz-f.on { border-color: var(--brass-d); color: var(--text); }
+  .rz-bar { height: 6px; background: #1c1610; border-radius: 3px; overflow: hidden; margin: 4px 2px 10px; max-width: 720px; }
+  .rz-bar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
+  .rz-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 6px 16px; margin-top: 10px; }
+  .rz-i { display: flex; gap: 10px; align-items: flex-start; padding: 7px 4px; border-top: 1px solid var(--line); cursor: pointer; }
+  .rz-i input { width: 18px; height: 18px; margin-top: 2px; accent-color: #3c9a5f; flex: none; }
+  .rz-t { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.4; }
+  .rz-i.ok .rz-co { color: var(--muted); text-decoration: line-through; }
+  .rz-st { font-size: 11.5px; } .rz-st.tr { color: var(--ok); } .rz-st.cz { color: #f0997b; }
+  .rz-in { font-size: 12px; color: var(--muted); } .rz-in a { color: var(--brass); }
 </style>
 </head>
 <body>
@@ -50,6 +65,7 @@
   </div>
   <div class="stats" id="stats"></div>
   <div class="chart" id="chart"><h3>POSTĘP PRAC</h3><svg id="chartSvg"></svg><div class="tip" id="chartTip"></div></div>
+  <div class="card" style="margin:0 0 18px"><h2>ROZPISKA — CO MOŻNA ROBIĆ</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Zaznaczenia zapisują się w tej przeglądarce (każde urządzenie osobno). „Można teraz” = pliki i decyzje są gotowe.</p><div id="rozpiska"></div></div>
   <p class="muted" id="src" style="font-size:12px;margin:0 0 6px"></p>
   <div class="grid" id="grid"></div>
   <div class="card" style="margin-top:18px"><h2>DŹWIĘKI I WYCINKI PO KOLEI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Co i kiedy pojawia się na telefonach. 🔊 transmisja z 2059 (lektor) · 📻 nagranie z archiwum radia (spikerka) · 📰 wycinek z gazety (bez dźwięku) · 📞 kurierka (wysyła mistrz gry). Każde trafia na jeden telefon, po kolei.</p><table class="media" id="media"></table></div>
@@ -57,6 +73,7 @@
 </div>
 <script src="common.js"></script>
 <script src="transmisje.js"></script>
+<script src="rozpiska.js"></script>
 <script>
 // Make Rebirth: kroki z common.js (STEPS) + na żywo ZAGADKI.md z GitHuba (tabela kroków i sekcja „Otwarte”).
 // Obrazki: proste sceny SVG wg klucza kroku. Otwarte sprawy przypisane do kroków po słowach kluczowych.

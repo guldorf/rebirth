@@ -67,10 +67,15 @@ import { lepszaKamera } from './ar-kamera.js';
 // Pola na tkaninie mają symbole (klepsydra, oko, atom, planeta); karta ma w środku symbol swojego pola.
 // Telefon liczy, gdzie leży karta względem tkaniny (promień z aparatu przez środek karty ∩ płaszczyzna tkaniny),
 // więc nie musi znać prawdziwego rozmiaru karty. Karta dobrze = w promieniu TOL cm od swojego pola.
+// Karta rozpoznana dobrze ZOSTAJE zaliczona (kryształ nad nią świeci dalej) — gracze nie muszą jej pilnować aparatem.
+// Odlicza się tylko, gdy telefon zobaczy ją wyraźnie w złym miejscu (dalej niż ZLE cm od swojego pola przez ok. 1 s).
+// Rozpoznawanie (poprawka 2026-12-03): MindAR szuka znaczników po kolei (najpierw ćwiartki) i śledzi najwyżej 3 naraz —
+// nad tkaniną wszystkie 3 miejsca zajmowały ćwiartki i karty NIGDY nie dostawały miejsca. Teraz karty są szukane
+// pierwsze, a tkanina tylko wtedy, gdy żaden jej znacznik nie jest jeszcze śledzony (1 miejsce tkanina + 2 karty).
 // Znaczniki: 4 ćwiartki + 4 karty + cała tkanina (9., łapie się z daleka; z bliska lepsza jest ćwiartka).
 // Karta rozpoznana dobrze na którymkolwiek telefonie → tkanina/karty/{0..3} = czas (wspólne: każdy pilnuje swojej karty,
-// nie trzeba obchodzić aparatem wszystkich czterech). Telefon, który TERAZ widzi tkaninę, gdy wszystkie 4 karty są świeże
-// (< KARTY_SWIEZE), co sekundę zapisuje tkanina/widzi/{rola}. Gdy świeże (< 5 s) są u WSZYSTKICH graczy,
+// nie trzeba obchodzić aparatem wszystkich czterech). Telefon, który TERAZ widzi tkaninę, gdy wszystkie 4 karty są zaliczone,
+// co sekundę zapisuje tkanina/widzi/{rola}. Gdy świeże (< 5 s) są u WSZYSTKICH graczy,
 // zapisuje się tkanina/ozyla i na każdym telefonie maszyna ożywa naraz.
 // Aparat: ar-kamera.js (1280 × 720, prawdziwe pole widzenia, restart po obrocie); ?diag pokazuje parametry w rogu.
 // ?pokaz=1: piaskownica (bez bazy, wystarczy 1 telefon, przyciski symulacji). Inaczej ?g=…&r=g1..g4 (np. g=piaskownica).
@@ -81,7 +86,8 @@ const IMGS = ['ar/tkanina-q1.png', 'ar/tkanina-q2.png', 'ar/tkanina-q3.png', 'ar
 const MIND = 'ar/tkanina.mind?v=2', CACHE = 'tkanina-mind-v2';
 const QC = [[-25, 25], [25, 25], [25, -25], [-25, -25]];            // środki ćwiartek (cm od środka tkaniny, Y w górę)
 const POLA = [[-25.5, 25.5], [25.5, 25.5], [25.5, -25.5], [-25.5, -25.5]];   // pole karty I–IV (z generatora)
-const TOL = 9, PAMIEC = 6000, SWIEZE = 5000, KARTY_SWIEZE = 10000;
+const TOL = 12, ZLE = 22, SWIEZE = 5000;                          // cm; pola są 51 cm od siebie, więc 12 cm nie pomyli pól
+const DIAG = QS.has('diag');
 const RZYM = ['I', 'II', 'III', 'IV'];
 const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
 if (!POKAZ) $('tools').style.display = 'none';
@@ -510,14 +516,22 @@ function koniec() {            // po całej sekwencji: krok zaliczony (każdy te
 }
 
 /* ---------- karty: pamięć „leżała dobrze” ---------- */
-const cardOk = [0, 0, 0, 0], cardZapis = [0, 0, 0, 0];
-// karta i leży dobrze: widziana tu (PAMIEC) albo na którymkolwiek telefonie (tkanina/karty/i, KARTY_SWIEZE)
-const kartaOk = i => Date.now() - cardOk[i] < PAMIEC || (!POKAZ && Math.abs(Date.now() - ((T.karty || {})[i] || 0)) < KARTY_SWIEZE);
+const cardOk = [0, 0, 0, 0], cardZapis = [0, 0, 0, 0], zleOd = [0, 0, 0, 0];
+// karta i zaliczona: rozpoznana dobrze na tym telefonie albo na którymkolwiek innym (tkanina/karty/i > 0) — zostaje,
+// aż ktoś zobaczy ją w złym miejscu (wtedy 0). Lokalny zapis liczy się od razu (zanim baza odpowie), potem decyduje baza.
+const zBazy = i => (T.karty || {})[i];
+const kartaOk = i => POKAZ ? cardOk[i] > 0 : (zBazy(i) > 0 || (cardOk[i] > 0 && Date.now() - cardOk[i] < 3000 && zBazy(i) !== 0));
 const wszystkieKarty = () => [0, 1, 2, 3].every(kartaOk);
+function kartaZle(i) {              // ten telefon widzi kartę i wyraźnie poza jej polem (ok. 1 s) → karta odliczona
+  if (!zleOd[i]) { zleOd[i] = Date.now(); return; }
+  if (Date.now() - zleOd[i] < 1000) return;
+  zleOd[i] = 0; cardOk[i] = 0;
+  if (!POKAZ && zBazy(i)) Store.set('tkanina/karty/' + i, 0);
+}
 const mojeKarty = () => POKAZ || !KTO ? [] : talentsOfRole(KTO, S.meta).map(t => TALENT_KEYS.indexOf(t)).filter(i => i >= 0);
 function kartaWidziana(i) {          // ten telefon widzi kartę i na jej polu → pamięć lokalna + co sekundę do bazy
-  cardOk[i] = Date.now();
-  if (!POKAZ && Date.now() - cardZapis[i] > 1000) { cardZapis[i] = Date.now(); Store.set('tkanina/karty/' + i, Date.now()); }
+  cardOk[i] = Date.now(); zleOd[i] = 0;
+  if (!POKAZ && !(zBazy(i) > 0) && Date.now() - cardZapis[i] > 1000) { cardZapis[i] = Date.now(); Store.set('tkanina/karty/' + i, Date.now()); }
 }
 let lastBeat = 0, sledziOd = 0;
 function puls() {           // co sekundę: czy ten telefon widzi tkaninę, a wszystkie karty leżą dobrze
@@ -530,9 +544,11 @@ function opis(tracking) {
   const oz = ozyla();
   if (oz) { const el = (Date.now() - oz) / 1000; return el < 4 ? 'Cztery znaki się budzą…' : el < 14.5 ? 'Maszyna się składa…' : el < 18 ? 'Rdzeń się zapala…' : el < 29 ? 'Zegarmistrz przeszedł! Macha do Was.' : 'Most stoi. Wróćcie do gry.'; }
   const n = [0, 1, 2, 3].filter(kartaOk).length, moje = mojeKarty().filter(i => !kartaOk(i));
-  if (!tracking) return 'Szukam tkaniny… Kucnij przy swojej karcie i trzymaj telefon nad nią, aparatem w dół (ok. pół metra).';
-  if (moje.length) return 'Pokaż aparatowi swoją kartę (' + moje.map(i => TALENT_ZNAK[TALENT_KEYS[i]]).join(', ') + ') razem z tkaniną wokół niej. Karty: ' + n + ' z 4.';
-  if (n < 4) return 'Twoja karta leży dobrze. Karty na swoich polach: ' + n + ' z 4.';
+  if (!tracking) return wszystkieKarty() ? 'Cztery znaki płoną! Skieruj aparat na tkaninę (z góry, z ok. metra), razem z resztą.'
+    : kartaBezTk ? 'Widzę kartę, ale za mało tkaniny wokół niej. Podnieś telefon wyżej (ok. 70 cm nad tkaniną).'
+    : 'Szukam tkaniny… Stań przy swojej karcie i trzymaj telefon nad nią, aparatem w dół (ok. 70 cm nad tkaniną).';
+  if (moje.length) return 'Pokaż aparatowi swoją kartę (' + moje.map(i => TALENT_ZNAK[TALENT_KEYS[i]]).join(', ') + ') razem z tkaniną wokół niej (ok. 70 cm nad nią). Znaki: ' + n + ' z 4.';
+  if (n < 4) return (POKAZ ? 'Pokaż kolejną kartę z tkaniną wokół niej (kryształ zostaje). ' : 'Twoja karta leży dobrze. ') + 'Znaki: ' + n + ' z 4 (' + [0, 1, 2, 3].filter(i => !kartaOk(i)).map(i => RZYM[i]).join(', ') + ' jeszcze śpi).';
   const brak = gracze().filter(r => !widzi(r));
   return POKAZ ? 'Wszystkie karty dobrze.' : (brak.length ? 'Widzisz! Czekamy na: ' + brak.map(r => pname(r, S.meta)).join(', ') + '.' : 'Wszyscy widzą…');
 }
@@ -569,25 +585,65 @@ $('dl').onclick = async e => {
 
 const v3 = () => new THREE.Vector3();
 const M4 = () => new THREE.Matrix4();
+const diagTxt = []; let zrodloTk = '', kartaBezTk = false;
+// MindAR szuka znaczników w kolejności z pliku .mind (ćwiartki 0–3, karty 4–7, cała tkanina 8) i bierze PIERWSZY pasujący;
+// śledzi najwyżej maxTrack naraz. Bez tej poprawki nad tkaniną 3 ćwiartki zajmowały wszystkie miejsca i karty nie były
+// nigdy szukane. Kolejność: najpierw karty; znaczniki tkaniny tylko, gdy żaden z nich nie jest jeszcze śledzony.
+// (Kontroler powstaje od nowa przy każdym restarcie aparatu — dlatego sprawdzane co klatkę.)
+let detTk = null;                     // ostatnie rozpoznanie tkaniny (do DET_WAZNE ms): { i: znacznik, m: macierz, t }
+const DET_WAZNE = 700;
+function kartyNajpierw(mind) {
+  const c = mind.controller;
+  if (!c || c.__kartyNajpierw) return; c.__kartyNajpierw = true;
+  const orig = c._detectAndMatch.bind(c);
+  c._detectAndMatch = async (inputT, idx) => {
+    const st = c.trackingStates || [], tk = [0, 1, 2, 3, 8].some(i => st[i] && st[i].isTracking);
+    const lista = [...idx.filter(i => i >= 4 && i <= 7), ...(tk ? [] : idx.filter(i => i < 4 || i === 8))];
+    if (!lista.length) return { targetIndex: -1, modelViewTransform: null };
+    const w = await orig(inputT, lista), i = w.targetIndex;
+    // położenie tkaniny prosto z rozpoznania (bez śledzenia): ćwiartka z kartą na środku jest rozpoznawana kilka razy
+    // na sekundę, ale tracker MindAR gubi ją w następnej klatce (karta zasłania środek) — „nie widzi” jej nigdy na stałe
+    if (w.modelViewTransform && (i < 4 || i === 8)) {
+      const m = M4(); m.elements = [...c._glModelViewMatrix(w.modelViewTransform, i)]; m.multiply(mind.postMatrixs[i]);
+      detTk = { i, m, t: Date.now() };
+    }
+    return w;
+  };
+}
+function diagPokaz(qOn, cOn, fOn) {
+  if (!DIAG) return;
+  let el = $('diagAR');
+  if (!el) { el = document.createElement('div'); el.id = 'diagAR'; el.style.cssText = 'position:fixed;left:8px;bottom:60px;z-index:6;font:12px/1.4 monospace;color:#cfe;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(el); }
+  el.textContent = 'tkanina: ' + (zrodloTk || '—')
+    + '\nkarty: ' + (RZYM.filter((r, i) => cOn[i]).join(' ') || '—') + '\nod pola: ' + (diagTxt.join(', ') || '—')
+    + '\nzaliczone: ' + (RZYM.filter((r, i) => kartaOk(i)).join(' ') || '—');
+}
 function update(qAnchors, cAnchors, qOn, cOn, fA, fOn) {
-  const qi = qOn.findIndex(Boolean);
-  root.visible = qi >= 0 || fOn[0];
+  // skąd położenie tkaniny: śledzona ćwiartka → śledzona cała tkanina → świeże rozpoznanie (detTk, telefon trzymany w miejscu)
+  const qi = qOn.findIndex(Boolean), det = detTk && Date.now() - detTk.t < DET_WAZNE ? detTk : null;
+  const zr = qi >= 0 ? qi : fOn[0] ? 8 : det ? det.i : -1;
+  zrodloTk = qi >= 0 ? 'q' + (qi + 1) : fOn[0] ? 'cała' : det ? (det.i < 4 ? 'q' + (det.i + 1) : 'cała') + ' (rozpozn.)' : '';
+  kartaBezTk = zr < 0 && cOn.some(Boolean);
+  if (zr < 0) diagTxt.length = 0;
+  root.visible = zr >= 0;
   if (!root.visible) return false;
   sledziOd = Date.now();
   // root = ćwiartka × przesunięcie do środka tkaniny × skala cm → jednostki ćwiartki (1 = 50 cm);
   // bez ćwiartki: cała tkanina (środek = środek tkaniny, 1 = 100 cm)
-  const Mq = qi >= 0 ? qAnchors[qi].group.matrix : fA.group.matrix;
-  if (qi >= 0) root.matrix.copy(Mq).multiply(M4().makeTranslation(-QC[qi][0] / 50, -QC[qi][1] / 50, 0)).multiply(M4().makeScale(1 / 50, 1 / 50, 1 / 50));
+  const Mq = qi >= 0 ? qAnchors[qi].group.matrix : fOn[0] ? fA.group.matrix : det.m;
+  if (zr < 4) root.matrix.copy(Mq).multiply(M4().makeTranslation(-QC[zr][0] / 50, -QC[zr][1] / 50, 0)).multiply(M4().makeScale(1 / 50, 1 / 50, 1 / 50));
   else root.matrix.copy(Mq).multiply(M4().makeScale(1 / 100, 1 / 100, 1 / 100));
   root.matrixWorldNeedsUpdate = true;
   const inv = M4().copy(root.matrix).invert();
   const p0 = v3().setFromMatrixPosition(Mq), n = v3().setFromMatrixColumn(Mq, 2).normalize();
+  diagTxt.length = 0;
   cAnchors.forEach((a, i) => {
-    if (!cOn[i]) return;
+    if (!cOn[i]) { zleOd[i] = 0; return; }
     const d = v3().setFromMatrixPosition(a.group.matrix).normalize(), dn = d.dot(n);
     if (Math.abs(dn) < 1e-4) return;
-    const hit = d.multiplyScalar(p0.dot(n) / dn).applyMatrix4(inv);
-    if (Math.hypot(hit.x - POLA[i][0], hit.y - POLA[i][1]) < TOL) kartaWidziana(i);
+    const hit = d.multiplyScalar(p0.dot(n) / dn).applyMatrix4(inv), odl = Math.hypot(hit.x - POLA[i][0], hit.y - POLA[i][1]);
+    if (odl < TOL) kartaWidziana(i); else if (odl > ZLE) kartaZle(i); else zleOd[i] = 0;
+    if (DIAG) diagTxt.push(RZYM[i] + ' ' + Math.round(odl) + ' cm');
   });
   return true;
 }
@@ -600,7 +656,7 @@ $('go').onclick = async () => {
     const src = await targetSrc();
     $('err').textContent = 'Uruchamiam aparat…';
     const mind = lepszaKamera(new MindARThree({ container: $('ar'), imageTargetSrc: src, maxTrack: 3, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 10 }));
-    const { renderer, scene, camera } = mind; kamera = camera; root.add(ZASLONA);
+    const { renderer, scene, camera } = mind; kamera = camera; root.add(ZASLONA); if (DIAG) window.__mind = mind;
     scene.add(new THREE.HemisphereLight(0xfff1d0, 0x332211, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(0.5, 1, 2); scene.add(dl);
     scene.add(root);
     const qOn = [false, false, false, false], cOn = [false, false, false, false];
@@ -611,7 +667,8 @@ $('go').onclick = async () => {
     $('start').classList.add('hidden'); if (!POKAZ) $('team').classList.remove('hidden');
     const clk = new THREE.Clock();
     renderer.setAnimationLoop(() => {
-      const tr = update(qA, cA, qOn, cOn, fA, fOn); puls(); animuj(clk.getElapsedTime()); hint(opis(tr));
+      kartyNajpierw(mind);
+      const tr = update(qA, cA, qOn, cOn, fA, fOn); puls(); animuj(clk.getElapsedTime()); hint(opis(tr)); diagPokaz(qOn, cOn, fOn);
       renderer.render(scene, camera);
     });
   } catch (e) {
@@ -641,7 +698,7 @@ $('demo').onclick = e => {
   renderer.setAnimationLoop(() => {
     const t = clk.getElapsedTime(), a = t * 0.15;
     cam.position.set(165 * Math.sin(a), 135, 165 * Math.cos(a)); cam.lookAt(0, 38, 0);
-    sledziOd = Date.now(); lezy.forEach((l, i) => { if (l) cardOk[i] = Date.now(); });
+    sledziOd = Date.now(); lezy.forEach((l, i) => { cardOk[i] = l ? Date.now() : 0; });
     puls(); animuj(t); hint(opis(true));
     renderer.render(scene, cam);
   });
@@ -656,7 +713,7 @@ if (QS.has('glosnosc')) (async () => {
   const w = []; for (let s = 0; s < KONIEC; s++) { let q = 0; for (let i = s * 22050; i < (s + 1) * 22050; i++) q += d[i] * d[i]; w.push(Math.round(20 * Math.log10(Math.sqrt(q / 22050) + 1e-9))); }
   window.GLOSNOSC = { ms, w }; console.log('planowanie ' + ms + ' ms; ' + 'GLOSNOSC dB/s: ' + w.map((v, s) => s + ':' + v).join(' '));
 })().catch(e => { window.GLOSNOSC = 'błąd: ' + (e && e.message || e); console.log('GLOSNOSC błąd', e); });
-$('simReset').onclick = () => { ozylaLok = null; simWidzi = 0; cardOk.fill(0); koniecZrobiony = false; $('wroc').classList.add('hidden'); if (!POKAZ) Store.set('tkanina', null); };
+$('simReset').onclick = () => { ozylaLok = null; simWidzi = 0; cardOk.fill(0); zleOd.fill(0); koniecZrobiony = false; $('wroc').classList.add('hidden'); if (!POKAZ) Store.set('tkanina', null); };
 </script>
 </body>
 </html>

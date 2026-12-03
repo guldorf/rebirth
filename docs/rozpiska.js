@@ -1,0 +1,134 @@
+// REBIRTH — rozpiska do odhaczania w Make Rebirth (prośba autora 2026-12-03): rekwizyty, wydruki 3D, testy,
+// elementy elektryczne, testy elektryczne. „teraz” = można robić już (pliki / decyzje gotowe); „czeka” = na co.
+// Zaznaczenia zapisują się w tej przeglądarce (localStorage), osobno na każdym urządzeniu.
+// Uzupełniając: nowy punkt = nowe, niepowtarzalne id (stare id zostają, żeby nie zgubić zaznaczeń).
+const ROZPISKA = [
+  { id: 'rek', nazwa: 'Rekwizyty', opis: 'papier, druk, zakupy (bez druku 3D)', lista: [
+    { id: 'rek-tkanina-a4', co: 'Tkanina — próba na A4 (skala 0,38)', plik: 'rekwizyty/tkanina_test_A4.pdf', info: '4 kartki w kwadrat 2 × 2 + małe karty; do testu AR na telefonie' },
+    { id: 'rek-tkanina', co: 'Tkanina 100 × 100 cm (druk na tkaninie, blackback)', plik: 'rekwizyty/tkanina_100x100.pdf', info: 'najpierw próba A4 i test AR' },
+    { id: 'rek-karty', co: 'Karty talentów 18 × 18 cm × 4 (PCV 2–3 mm albo laminat, mat)', plik: 'rekwizyty/karty_AR.pdf', info: 'matowe — połysk oślepia aparat' },
+    { id: 'rek-wizytowka', co: 'Wizytówka kurierki z QR', plik: 'rekwizyty/wizytowka.pdf' },
+    { id: 'rek-list', co: 'Przypalony list A4', plik: 'rekwizyty/list_A4.pdf', info: 'znacznik AR — przypalać tylko brzegi poza rysunkiem' },
+    { id: 'rek-zdjecie', co: 'Wyblakłe zdjęcie 15 × 10,5 cm', plik: 'rekwizyty/zdjecie_do_druku.pdf' },
+    { id: 'rek-dyplom', co: 'Dyplom A5 (urwany za „dr hab. O”)', plik: 'rekwizyty/dyplom_caly_A5_do_druku.pdf' },
+    { id: 'rek-fiolka', co: 'Fiolka szklana z korkiem (antidotum)', info: 'zakup' },
+    { id: 'rek-dziennik', co: 'Strona z dziennika Zegarmistrza (kryptex)', czeka: 'plik do przygotowania (błędne słowa → kod 11 10 8 …)' },
+    { id: 'rek-matma', co: 'Kartka z zagadką matematyczną (Os, Re, Nb, Ir)', czeka: 'plik do przygotowania' },
+    { id: 'rek-atlas', co: 'Pudełko Atlas (wzorki = znacznik AR)', czeka: 'grafika + znacznik AR do zrobienia' },
+    { id: 'rek-wiersz', co: 'Wiersz totemów (dzień i noc)', czeka: 'miejsce i forma; nowy symbol poranka zamiast Płomienia' },
+  ] },
+  { id: 'druk', nazwa: 'Wydruki 3D', opis: 'najpierw testy, potem komplety', lista: [
+    { id: 'druk-zawias', co: 'Test zawiasu 60 × 40 × 2', plik: 'cad/stl/testy/test_zawiasu_60x40.stl', domyslnie: true, info: 'zrobione 2026-12-03: filament wchodzi z delikatnym luzem' },
+    { id: 'druk-magnesy', co: 'Test gniazd na magnesy (4×2, 6×3, 10×3; luz +0,1/+0,2/+0,3)', plik: 'cad/stl/testy/test_magnesy.stl' },
+    { id: 'druk-stopa', co: 'Test stopy totemu Ø44 + pole Ø46', plik: 'cad/stl/testy/test_stopa_totemu.stl' },
+    { id: 'druk-antena', co: 'Antena — test: 2 połówki segmentu, klucz, śruba, nakrętka, płyta', plik: 'cad/stl/testy/antena/', info: 'magnesy 6,9 × 2,2 schowane w środku' },
+    { id: 'druk-bat2', co: 'Bateria v2 (na leżąco): wklęsła + dwukolorowa', plik: 'cad/stl/baterie/', info: 'na próbę 1–2 symbole i zakrętka' },
+    { id: 'druk-bat1', co: 'Bateria v1 (pionowo, napisy z obu stron, + i −)', plik: 'cad/stl/baterie/v1/' },
+    { id: 'druk-korba', co: 'Korba: ramię + rączka', plik: 'cad/stl/korba/' },
+    { id: 'druk-zamek', co: 'Zamek z glifami (korpus, 3 pierścienie, środek, zasuwka, zawleczka, pokrywa)', plik: 'cad/stl/zamek/' },
+    { id: 'druk-doom', co: 'Figurka Dr Dooma ze schowkiem od spodu', plik: 'cad/doom_schowek.py', info: 'z Twojego modelu (lokalnie, nie w repo)' },
+    { id: 'druk-scianka', co: 'Ścianki pudełka 300 × 100 × 6 (×6 + ukośna schowka)', plik: 'cad/stl/pudelko/scianka_300x100.stl', czeka: 'test magnesów i zawiasu w ściance' },
+    { id: 'druk-bat-komplet', co: 'Baterie — komplet 10 (RU … TM) w kolorach', czeka: 'wybór v1 / v2 po teście' },
+    { id: 'druk-antena-komplet', co: 'Antena — 5 złotych segmentów', czeka: 'wynik testu anteny' },
+    { id: 'druk-totemy', co: 'Totemy: Sowa + symbol poranka', czeka: 'Twój model; symbol zamiast Płomienia do wyboru' },
+    { id: 'druk-wieza', co: 'Wieża pięciokątna (segmenty, panel z serwem, szufladki)', czeka: 'model wieży' },
+    { id: 'druk-szesciokaty', co: '2 sześciokąty (zamek, podstawa wieży)', czeka: 'model' },
+    { id: 'druk-kryptex', co: 'Kryptex (5 pierścieni 1–20)', czeka: 'model' },
+    { id: 'druk-planety', co: 'Pierścień 5 planet + zodiak', czeka: 'model' },
+    { id: 'druk-rdzen', co: 'Rdzeń + 4 fragmenty (Re, Ir, Nb, Os)', czeka: 'model; wielkie litery?' },
+    { id: 'druk-most', co: 'Most: 4 pionki + latarnia', czeka: 'model' },
+    { id: 'druk-tabliczki', co: '10 tabliczek 0–9', czeka: 'model wieży' },
+    { id: 'druk-labirynt', co: 'Labirynt + cylinder przed wieżą', czeka: 'wzór labiryntu i wymiary cylindra' },
+  ] },
+  { id: 'test', nazwa: 'Testy', opis: 'gra, AR i dopasowanie części', lista: [
+    { id: 'test-ar-tkanina', co: 'AR tkaniny na próbie A4: każda karta zapala kryształ', plik: 'tkanina.html?pokaz=1&diag', info: 'telefon ok. 70 cm nad kartą (na próbie A4 ok. 27 cm); w rogu widać, co rozpoznał' },
+    { id: 'test-ar-list', co: 'AR listu, zdjęcia i dyplomu na wydrukach', plik: 'ar.html' },
+    { id: 'test-demo', co: 'Przejście całej gry w trybie demo (telefony)', plik: 'index.html?demo=1' },
+    { id: 'test-zegar', co: 'Zegar gry: start po kurierce, stop po finale', info: 'panel → ▶ Kurierka albo ⏱ Zegar od teraz' },
+    { id: 'test-dzwieki', co: 'Transmisje i nagrania na telefonach (głośność, kolejność)' },
+    { id: 'test-magnesy', co: 'Który luz gniazda trzyma magnes', czeka: 'wydruk testu magnesów' },
+    { id: 'test-stopa', co: 'Totem „wskakuje” na pole', czeka: 'wydruk testu stopy' },
+    { id: 'test-antena', co: 'Antena: magnesy trzymają, klucz wchodzi, śruba się wykręca', czeka: 'wydruk testu anteny' },
+    { id: 'test-bateria', co: 'Bateria: zakrętka trzyma, przewody z węzłem, LED prześwieca', czeka: 'wydruk baterii + LED' },
+    { id: 'test-korba', co: 'Korba wchodzi w gniazdo D i trzyma na magnesie', czeka: 'gniazdo w wieży' },
+    { id: 'test-gra', co: 'Gra testowa z ludźmi (stoper)', czeka: 'komplet rekwizytów' },
+  ] },
+  { id: 'el', nazwa: 'Elementy elektryczne', opis: 'zaznacz, co już masz', lista: [
+    { id: 'el-esp-wieza', co: 'ESP32-S3 DevKit — wieża', domyslnie: true },
+    { id: 'el-esp-schowek', co: 'ESP32-S3 DevKit — schowek (baterie, LED, zatrzask)' },
+    { id: 'el-18650', co: 'Ogniwa 18650 × 2 (np. MJ1) + koszyk równoległy' },
+    { id: 'el-ip5328', co: 'Moduł powerbank 5 V min. 3 A z USB-C (IP5328P)' },
+    { id: 'el-usbc', co: 'Gniazdo USB-C panelowe + ukryty włącznik' },
+    { id: 'el-mcp', co: 'Ekspander MCP23017 × 2' },
+    { id: 'el-as5600', co: 'Enkoder AS5600 × 2 (wskazówki zegara)' },
+    { id: 'el-mikrostyk', co: 'Mikrostyk z rolką × 2 (korba)' },
+    { id: 'el-serwa', co: 'Mikroserwa SG90 / MG90S × 8' },
+    { id: 'el-dfplayer', co: 'DFPlayer Mini + microSD + głośnik 3 W' },
+    { id: 'el-hall', co: 'Czujniki Halla cyfrowe A3144 / SS441 × 17' },
+    { id: 'el-hall-lin', co: 'Czujniki Halla liniowe SS49E × 2 (Słońce, Księżyc)' },
+    { id: 'el-kontaktron', co: 'Mikrowyłączniki / kontaktrony × 10 (tabliczki)' },
+    { id: 'el-ws-tasma', co: 'Taśma WS2812B 60 LED/m, 5 V — 2 m' },
+    { id: 'el-ws-ring', co: 'Pierścień WS2812B 16 LED (rdzeń)' },
+    { id: 'el-cob', co: 'LED COB: biały ciepły + biały zimny (pierścienie wokół pól totemów, w blacie)', domyslnie: true, info: 'masz; sprawdź napięcie taśmy (5 / 12 V)' },
+    { id: 'el-mosfet', co: 'Moduły MOSFET (logiczne, np. AO3400 / IRLZ44N) × 2 — do COB' },
+    { id: 'el-bat-led', co: 'Do baterii: LED 5 mm białe, 150 Ω, 1N4148 — po 10' },
+    { id: 'el-rezystory', co: 'Rezystory do rozpoznawania baterii (1 k … 68 k, 10 wartości) + 10 k' },
+    { id: 'el-kostki', co: 'Kostki elektryczne ze śrubkami albo Wago 221 — 16 torów', czeka: 'decyzja: kostki + śrubokręt czy Wago' },
+    { id: 'el-przewody', co: 'Przewód 0,5 mm² czerwony / czarny + tulejki 0,5 mm²' },
+    { id: 'el-silikon', co: 'Przewód silikonowy 0,25 mm², taśma płaska, JST, termokurczki' },
+  ] },
+  { id: 'tel', nazwa: 'Testy elektryczne', opis: 'na stole, przed montażem', lista: [
+    { id: 'tel-bat-led', co: 'Obwód baterii: rezystor + 1N4148 + LED + 150 Ω świeci tylko przy dobrym kierunku', info: 'jeden przewód wchodzi, jeden wychodzi' },
+    { id: 'tel-adc', co: 'ESP32-S3: odczyt 10 rezystorów przez dzielnik 10 k (ADC1) — czy wartości się nie mylą', czeka: 'drugie ESP32-S3' },
+    { id: 'tel-hall', co: 'A3144 + magnes 6×3: zadziałanie przez 2 mm PLA' },
+    { id: 'tel-hall-lin', co: 'SS49E: rozpoznaje N / S magnesu 10×3 przez 1 mm blatu' },
+    { id: 'tel-cob', co: 'COB ciepły i zimny: jasność z PWM przez MOSFET z ESP32', info: 'płynne rozjaśnianie, bez migania' },
+    { id: 'tel-df', co: 'DFPlayer: gong i głośność w zamkniętym pudełku', czeka: 'DFPlayer + głośnik' },
+    { id: 'tel-ws', co: 'WS2812B z limitem prądu (np. 1,5 A) — kolory paska dzień / noc' },
+    { id: 'tel-serwo', co: 'Serwo otwiera panel wieży (siła, ruch)', czeka: 'panel wieży' },
+    { id: 'tel-as5600', co: 'AS5600: odczyt wskazówek godz. i min.', czeka: 'AS5600 + mechanizm zegara' },
+    { id: 'tel-korba', co: 'Mikrostyk korby: 12 kliknięć na obrót', czeka: 'krzywka w wieży' },
+    { id: 'tel-i2c', co: 'MCP23017 × 2 + AS5600 na magistralach I²C razem', czeka: 'części' },
+    { id: 'tel-zasilanie', co: 'Zasilanie: 5 V pod obciążeniem 2–3 A (LED + serwa) i 2 h pracy na 18650', czeka: 'IP5328P + ogniwa' },
+  ] },
+];
+
+// widok: zakładki działów, filtr „można teraz / czeka / zrobione”, pasek postępu działu
+(function () {
+  const KLUCZ = 'rebirth-rozpiska', el = document.getElementById('rozpiska');
+  if (!el) return;
+  let stan = {}; try { stan = JSON.parse(localStorage.getItem(KLUCZ) || '{}'); } catch (e) {}
+  const zrobione = p => p.id in stan ? !!stan[p.id] : !!p.domyslnie;
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let dzial = ROZPISKA[0].id, filtr = 'wszystko';
+  const link = p => !p.plik ? '' : /\.(html)(\?|$)/.test(p.plik) ? '<a href="' + e(p.plik) + '" target="_blank">' + e(p.plik) + '</a>'
+    : '<a href="https://github.com/guldorf/rebirth/' + (p.plik.endsWith('/') ? 'tree' : 'blob') + '/main/' + e(p.plik) + '" target="_blank">' + e(p.plik) + '</a>';
+  function rysuj() {
+    const d = ROZPISKA.find(x => x.id === dzial);
+    const tabs = ROZPISKA.map(x => { const n = x.lista.filter(zrobione).length;
+      return '<button class="rz-tab' + (x.id === dzial ? ' on' : '') + '" data-d="' + x.id + '">' + e(x.nazwa) + ' <span>' + n + '/' + x.lista.length + '</span></button>'; }).join('');
+    const ile = f => d.lista.filter(f).length;
+    const F = { wszystko: () => true, teraz: p => !p.czeka && !zrobione(p), czeka: p => p.czeka && !zrobione(p), zrobione };
+    const filtry = [['wszystko', 'wszystko'], ['teraz', 'można teraz'], ['czeka', 'czeka'], ['zrobione', d.id === 'el' ? 'mam' : 'zrobione']]
+      .map(([k, n]) => '<button class="rz-f' + (k === filtr ? ' on' : '') + '" data-f="' + k + '">' + n + ' (' + ile(F[k]) + ')</button>').join('');
+    const proc = Math.round(100 * ile(zrobione) / d.lista.length);
+    const lista = d.lista.filter(F[filtr]).map(p => '<label class="rz-i' + (zrobione(p) ? ' ok' : '') + '"><input type="checkbox" data-id="' + p.id + '"' + (zrobione(p) ? ' checked' : '') + '>'
+      + '<span class="rz-t"><span class="rz-co">' + e(p.co) + '</span>'
+      + (zrobione(p) ? '' : p.czeka ? '<span class="rz-st cz">czeka: ' + e(p.czeka) + '</span>' : '<span class="rz-st tr">można teraz</span>')
+      + (p.info ? '<span class="rz-in">' + e(p.info) + '</span>' : '') + (p.plik ? '<span class="rz-in">' + link(p) + '</span>' : '') + '</span></label>').join('')
+      || '<p class="muted" style="font-size:13px">Nic w tym widoku.</p>';
+    el.innerHTML = '<div class="rz-tabs">' + tabs + '</div><div class="muted" style="font-size:12px;margin:6px 2px">' + e(d.opis) + '</div>'
+      + '<div class="rz-bar"><i style="width:' + proc + '%"></i></div><div class="rz-fs">' + filtry + '</div><div class="rz-l">' + lista + '</div>';
+  }
+  el.addEventListener('click', ev => {
+    const t = ev.target.closest('button'); if (!t) return;
+    if (t.dataset.d) { dzial = t.dataset.d; filtr = 'wszystko'; } else if (t.dataset.f) filtr = t.dataset.f;
+    rysuj();
+  });
+  el.addEventListener('change', ev => {
+    const id = ev.target.dataset.id; if (!id) return;
+    stan[id] = ev.target.checked; try { localStorage.setItem(KLUCZ, JSON.stringify(stan)); } catch (x) {}
+    rysuj();
+  });
+  rysuj();
+})();

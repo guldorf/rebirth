@@ -43,7 +43,8 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 |---|---|---|
 | Taśma WS2812B 60 LED/m, 5 V | 2 m | pasek na boku wieży (dzień i noc, ok. 15 LED), krawędzie wieży (rozświetlenie), podświetlenia segmentów |
 | Pierścień WS2812B 16 LED | 1 | rdzeń finału (reaktor łukowy) |
-| Pierścień WS2812B 8 LED | 2 | pola Słońce i Księżyc (opcjonalnie) |
+| LED COB biały ciepły + biały zimny (autor ma) | po ok. 25–30 cm | **pierścienie światła wokół pól Słońce (ciepły) i Księżyc (zimny)** w blacie (2026-12-03, zamiast pierścieni WS2812B); pod pierścieniem z półprzezroczystego filamentu |
+| Moduł MOSFET logiczny (AO3400 / IRLZ44N) | 2 | PWM z ESP32 do taśm COB; przy taśmach 12 V dodać przetwornicę MT3608 5→12 V |
 | Pojedyncze diody WS2812B (moduły) | 6 | oczy / okienka / akcenty |
 
 > Uwaga: 150 diod na pełnej bieli to ponad 7 A — w programie ograniczymy jasność (zasilacz 5 V 2–3 A wystarczy przy ~20–30 %).
