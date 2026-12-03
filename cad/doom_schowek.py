@@ -4,6 +4,8 @@
 # Gwint 2 mm skoku (60°), luz 0,3 mm promieniowo; zakrętka z kubeczkiem i rowkiem na monetę.
 # Zakrętka v2 (po wydruku próbnym 2026-12-03 — gwint za ciasny; figurki NIE drukujemy drugi raz): gwint zakrętki cieńszy
 # o dodatkowe 0,2 mm (luz 0,5), gwintowany pierścień o połowę niższy (3,8 mm, ok. 2 zwoje), rowek na monetę głębszy o 0,5 mm.
+# Wersja 3 (2026-12-03, figurka pękła przy odkręcaniu poprzedniej zakrętki — nowa figurka + zakrętka v2): GWINT W DRUGĄ
+# STRONĘ (figurka i zakrętka), szczelina pod spodem zakrętki o połowę krótsza i węższa (11 × 1,2 mm) i NA WYLOT.
 # Model figurki jest cudzy (MakerWorld, autor darkovy) — NIE trafia do repo, skrypt czyta go z dysku.
 # Uruchom: python cad/doom_schowek.py "C:/.../Doom3MF(3).3mf" "C:/.../folder_wynikowy" [--tylko-zakretka]
 #   → Doom_schowek_figurka.stl, Doom_schowek_zakretka.stl (spód w z = 0)
@@ -23,7 +25,8 @@ LUZ = 0.3                                               # luz promieniowy gwintu
 L_GW = 8.0                                              # długość gwintu (4 zwoje)
 LUZ_ZAK = LUZ + 0.2                                     # zakrętka v2: +0,2 mm (wydruk próbny był za ciasny)
 H_ZAK = (L_GW - 0.4) / 2                                # zakrętka v2: gwintowany pierścień o połowę niższy (3,8 mm)
-DNO_ZAK, ROWEK_GL = 2.4, 1.7                            # dno kubeczka 2,4; rowek na monetę 1,7 głęb. (było 1,2)
+DNO_ZAK = 2.4                                           # dno kubeczka 2,4
+SZCZ = (11.0, 1.2)                                      # v3: szczelina pod spodem 11 × 1,2 mm (było 22 × 2,4), na wylot
 R_KOM = 17.5                                            # komora nad gwintem
 SEG = 160
 
@@ -38,7 +41,7 @@ def gwint(rmax, h):                                     # bryła gwintu (pełna 
     rmin = rmax - GL
     pts = [((profil(i / SEG * P, rmin, rmax)) * math.cos(2 * math.pi * i / SEG), (profil(i / SEG * P, rmin, rmax)) * math.sin(2 * math.pi * i / SEG)) for i in range(SEG)]
     cs = m3.CrossSection([pts])
-    return cs.extrude(h, n_divisions=int(h / P * 48), twist_degrees=-360.0 * h / P)
+    return cs.extrude(h, n_divisions=int(h / P * 48), twist_degrees=360.0 * h / P)      # v3: kierunek odwrócony
 def walec(r, h, r2=None): return m3.Manifold.cylinder(h, r, r if r2 is None else r2, SEG)
 def w(obj, z): return obj.translate([CX, CY, z])
 
@@ -58,7 +61,7 @@ bryla = bryla - wyc
 zak = w(gwint(r_gw - LUZ_ZAK, H_ZAK), zb)
 zak = zak ^ w(walec(r_gw + 2, H_ZAK - 0.9) + w(walec(r_gw + 2, 0.9, r_gw - GL - 0.5), H_ZAK - 0.9).translate([-CX, -CY, 0]), zb)   # fazka na wejściu
 zak = zak - w(walec(r_gw - GL - LUZ_ZAK - 1.6, L_GW), zb + DNO_ZAK)                                 # kubeczek: ścianka 1,6, dno 2,4
-zak = zak - w(m3.Manifold.cube([22, 2.4, 2 * ROWEK_GL], True), zb)                                  # rowek na monetę / śrubokręt (1,7 mm)
+zak = zak - w(m3.Manifold.cube([SZCZ[0], SZCZ[1], 2 * (DNO_ZAK + 1)], True), zb)                    # szczelina na wylot przez dno (v3)
 for nazwa, obj in [('bryla', bryla), ('zakretka', zak)]:
     print(nazwa, 'status', obj.status(), 'objętość cm3 %.1f' % (obj.volume() / 1000), 'genus', obj.genus())
 kom = w(walec(R_KOM, 5.0), zb + L_GW) + w(walec(R_KOM, 4.8, R_KOM - 4.8), zb + L_GW + 5.0) + w(walec(r_gw - GL + LUZ, L_GW - H_ZAK), zb + H_ZAK) + w(walec(r_gw - GL - LUZ_ZAK - 1.6, H_ZAK - DNO_ZAK), zb + DNO_ZAK)

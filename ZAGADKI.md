@@ -350,7 +350,7 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
   - **Kogut** (totem) nie mieści się już w figurce — **nowa kryjówka do ustalenia**.
 
 ## Wydruki próbne — poprawki (2026-12-03)
-- **Figurka Dooma**: gwint za ciasny → nowa **zakrętka** (luz +0,2, pierścień gwintu o połowę niższy, rowek na monetę +0,5 mm); figurka bez zmian. Zazębienie gwintu tylko ok. 0,3 mm — jeśli zakrętka będzie wypadać, cofnąć część luzu.
+- **Figurka Dooma**: gwint za ciasny → nowa **zakrętka** (luz +0,2, pierścień gwintu o połowę niższy, rowek na monetę +0,5 mm); figurka bez zmian. Zakrętka v2 pasuje dobrze, ale figurka pękła przy odkręcaniu poprzedniej → **figurka v3**: nowa figurka do zakrętki v2, **gwint w drugą stronę**, szczelina pod spodem 11 × 1,2 mm **na wylot** (`Doom_i_korba_do_druku.3mf`). Zazębienie gwintu tylko ok. 0,3 mm — jeśli zakrętka będzie wypadać, cofnąć część luzu.
 - **Korba**: jednoczęściowa z kwadratowym czopem, w wieży klocek-gniazdo (`cad/korba.py`).
 - **Śruba wieży**: bez łba i kołnierza (gwint + trójkątny trzpień), gwint w przeciwnym kierunku; trzpień nie większy niż segment (Ø opisany 9,2).
 - **Segmenty anteny**: okrągłe, łączenie kwadratowe o 1 mm głębsze, kieszenie magnesów +0,1 mm na średnicy; dwa warianty: **A** magnes Ø6,9 × 2,2 (segment Ø11) i **B** dwa magnesy Ø2,9 × 3,9 (segment Ø9,5, polecany). Trójkąt klucza bez zmian (pasował).

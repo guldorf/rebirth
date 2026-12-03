@@ -108,6 +108,7 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 
 ## Figurka Dr Dooma — zakrętka v2 (`doom_schowek.py`, 2026-12-03)
 - Gwint wyszedł za ciasno; figurki nie drukujemy drugi raz, zmieniona tylko **zakrętka**: gwint cieńszy o dodatkowe 0,2 mm (luz 0,3 + 0,5), gwintowany pierścień **o połowę niższy (3,8 mm, ok. 2 zwoje)**, **rowek na monetę głębszy o 0,5 mm** (1,7 mm), dno kubeczka 2,4 mm. `python cad/doom_schowek.py figurka.3mf folder --tylko-zakretka` → `Doom_schowek_zakretka.stl` (poza repo, w `_MEGA/Bambu/39 figurki/`).
+- **Wersja 3 (2026-12-03)** — figurka pękła przy odkręcaniu poprzedniej zakrętki, więc **nowa figurka + zakrętka v2**: **gwint w drugą stronę** (w obu częściach), szczelina pod spodem zakrętki **11 × 1,2 mm** (o połowę krótsza i węższa) i **na wylot**. Sprawdzone: zakrętka wkręcona w figurkę bez kolizji. Do druku: `_MEGA/Bambu/39 figurki/Doom_i_korba_do_druku.3mf` (figurka, zakrętka, korba). Wskazówka: przy figurce więcej obwodów (4–5) i wypełnienia w cokole, żeby nie pękała przy wykręcaniu.
 
 ## Bateria z pierwiastka — `bateria.py` (wydruk testowy, wersja 2, 2026-12-03)
 - Wielkość AA (50,5 mm), przekrój zaokrąglony kwadrat 14,5 × 14,5 (r 3,5). **Komora okrągła Ø11,4** → korpus **drukuje się leżąc, napisem do góry** (pliki są już tak obrócone). Zakrętka „−” (`bateria_zakretka.stl`, okrągły wtyk 4 mm, luz 0,15) — płytką do stołu.
