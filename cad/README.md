@@ -2,7 +2,7 @@
 
 Pliki STL są w `stl/` w katalogach (2026-12-02):
 - `stl/zamek/` — zamek z glifami (14 plików), `stl/korba/` — korba zegara (ramię + rączka),
-- `stl/pudelko/` — ścianka pudełka, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu).
+- `stl/pudelko/` — ścianka pudełka, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu), `stl/testy/antena/` — segmenty anteny, klucz trójkątny, śruba.
 - Figurka Dr Dooma jest poza repo (model cudzy): `_MEGA/Bambu/39 figurki/` (tam też `Doom_i_korba_do_druku.3mf`).
 
 ## Ścianka z zawiasem — `scianka.scad`
@@ -14,7 +14,7 @@ Pliki STL są w `stl/` w katalogach (2026-12-02):
 - Szósty szew (między ścianką 6 i 1) ma te same knykcie — jego oś może być zawleczką, którą się wyciąga.
 
 ### Pliki
-- `stl/testy/test_zawiasu_60x40.stl` — **wydrukuj najpierw 2 sztuki** i sprawdź luz osi i obrót.
+- `stl/testy/test_zawiasu_60x40.stl` — **wydrukuj najpierw 2 sztuki** i sprawdź luz osi i obrót. **Wydrukowany 2026-12-03: dobrze** — filament 1,75 wchodzi z delikatnym luzem, `PIN = 2.2` zostaje.
 - `stl/pudelko/scianka_300x100.stl` — ścianka docelowa, 6 sztuk.
 
 ### Druk (Bambu Studio)
@@ -92,9 +92,16 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - Ramię wchodzi **czopem D** w gniazdo w wieży (zmiana 2026-12-02 — z wieży nic nie wystaje): czop **Ø6, ścięcie na 5,0 mm**, minus 0,15 luzu, długość 8 mm, fazka, magnes 3×2 w czole; w wieży gniazdo D Ø6 / 5,0, głęb. min. 8,5 mm, magnes 3×2 na dnie. Piasta-dystans 3 mm (miejsce na zadzior rączki). `python cad/korba.py --schowek` sprawdza, czy obie części mieszczą się w figurce Dooma. Rączka: rozcięty kołek Ø3,8 z zadziorem Ø4,6 w otwór Ø4,0 — klik, obraca się swobodnie.
 - Druk: ramię płaską stroną do stołu, czop do góry; rączka pionowo, kołek do góry (PETG sprężynuje lepiej niż PLA).
 
+## Antena / klucz — `antena_test.py` (wydruk testowy 2026-12-03)
+- Magnesy autora **Ø6,9 × 2,2** schowane w środku: segment (12 × 12 mm, 20 mm + czop 2 mm) drukowany w **dwóch połówkach** płaszczyzną podziału do stołu; magnes do kieszeni, kołki z filamentu 1,75 (dł. ok. 7,5 mm) w otwory Ø2,0, skleić (CA / klej do PLA).
+- Złącze: **kwadratowy czop 9 × 9 × 2** w gnieździe 9,4 × 9,4 × 2,2 (luz 0,2 na stronę) przenosi obrót; magnes w czopie i pod dnem gniazda, ścianka 0,8 mm (2 linie) → magnesy 1,8 mm od siebie.
+- **Polaryzacja**: przed klejeniem przyłóż magnesy — w każdym segmencie oba magnesy tym samym biegunem w stronę czopa, wtedy każdy segment łączy się z każdym.
+- **Klucz**: końcówka z gniazdem na segment od dołu i **trójkątnym gniazdem** (bok 8 + 0,25 luzu, głęb. 7) — jak klucz trójkątny do szafek. **Śruba**: łeb Ø18 z **trójkątnym trzpieniem** (bok 8, wys. 6), zaokrąglony gwint Ø10,8 / skok 3 (koło skręcone — drukuje się bez podpór, stożek pod łbem), **nakrętka-klocek** 24 × 24 × 10 (luz gwintu 0,35).
+- Pliki `stl/testy/antena/`: `segment_polowka_A/B` (po 2 szt. = 2 segmenty), `klucz_polowka_A/B`, `sruba` (gwintem do stołu), `nakretka`, albo wszystko naraz: `antena_test_plyta.stl`. `python cad/antena_test.py` sprawdza też kolizje po złożeniu (wszystkie 0).
+
 ## Wydruki testowe — `testy.scad` (najpierw te!)
 | Plik | Co sprawdza |
 |---|---|
-| `stl/testy/test_zawiasu_60x40.stl` ×2 | luz i obrót zawiasu ścianek (oś: filament 1,75 albo pręt 2 mm) |
+| `stl/testy/test_zawiasu_60x40.stl` ×2 | luz i obrót zawiasu ścianek (oś: filament 1,75 albo pręt 2 mm) — **sprawdzony 2026-12-03: filament wchodzi z delikatnym luzem** |
 | `stl/testy/test_magnesy.stl` | gniazda na magnesy 4×2, 6×3, 10×3 z luzem +0,1 / +0,2 / +0,3 mm — który luz trzyma, a da się wcisnąć |
 | `stl/testy/test_stopa_totemu.stl` | stopa totemu Ø44 z gniazdem 10×3 + pole z wgłębieniem Ø46 — czy totem „wskakuje” na miejsce |

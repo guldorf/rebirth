@@ -403,7 +403,7 @@ const STEP_TEXT = {
   most: () => 'Czworo podróżników musi przejść przez most na brzeg 2059, zanim portal się zamknie: ma tylko 17 minut. Jeden idzie minutę, drugi 2, trzeci 5, czwarty aż 10. Przez most idą najwyżej dwie osoby naraz, w tempie wolniejszej, i zawsze z jedyną latarnią, więc ktoś musi ją odnieść. Kładźcie podróżników i latarnię na moście, potem zdejmujcie ich na drugi brzeg. Maszyna liczy minuty.',
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze. Jego cyfry otworzą więcej niż sejf.',
   zegary: () => zegaryHTML(),
-  awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie go, dołóżcie do pozostałych w schowku i podłączcie przewodem. Szybko!',
+  awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie jego baterię i wepnijcie ją na właściwe miejsce w szeregu. Szybko!',
   reaktor: () => { const moje = TALENT_KEYS.filter(t => hasTalent(ROLE, t, S.meta)).map(t => '<b>' + TALENT_ZNAK[t] + '</b> (' + TALENTS[t].name + ')');
     return 'Reaktor buczy, ale most w czasie jest zamknięty. Maszyna oddała Wam cztery karty: każda to jedno z Was. Rozłóżcie płachtę z paczki na podłodze, połóżcie karty na polach z tymi samymi znakami i spójrzcie przez soczewki czasu — <b>wszyscy naraz</b>.'
       + (moje.length ? '<div style="margin-top:8px">Twoja karta: ' + moje.join(', ') + '.</div>' : '')
@@ -414,7 +414,7 @@ const STEP_TEXT = {
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na tkaninie, w którą zawinięto paczkę, każda liczba ma swój znak. Rozłóżcie ją na podłodze.',
   antena: () => 'SŁABY ZASIĘG. Transmisja z 2059 nie może się przebić — maszyna łapie tylko strzępy sygnału. Wymyślcie, jak jej pomóc.',
   labirynt: () => 'Wieża w pudełku jest zablokowana. Przypatrzcie się jej: rysunek z listu pokazuje ją inaczej niż ta, która leży przed Wami.',
-  kola: () => 'Serce maszyny jest martwe. W schowku czeka rząd pustych miejsc, a pod nimi okienka z liczbami. Ktoś z Was rozumie materię: tylko on odczyta, który pierwiastek gdzie stoi i jaką ma liczbę.',
+  kola: () => 'Serce maszyny jest martwe. W schowku czeka rząd starych kostek elektrycznych. Zasilą je tylko baterie z właściwych pierwiastków, wpięte od największej liczby atomowej do najmniejszej. Ktoś z Was rozumie materię: tylko on odczyta, które to pierwiastki i jakie mają liczby.',
 };
 
 /* ---------- Zegary, które kłamią (wersja z korbką) ---------- */

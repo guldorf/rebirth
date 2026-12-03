@@ -6,7 +6,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie / po co |
 |---|---|---|
 | ESP32-S3 DevKit | 1 | główny sterownik, dół wieży (masz) |
-| ESP32-C3 DevKit | 1 | schowek: rozpoznawanie płytek (10 miejsc), kabelki do okienek z liczbami, zatrzask skrytki (masz) |
+| ESP32-C3 DevKit | 1 | schowek: rozpoznawanie baterii z pierwiastków (8 miejsc w kostkach), zatrzask skrytki (masz). **Z diodami w bateriach: ESP32-S3** (2 nóżki na miejsce, 10 wejść ADC1 — bez multipleksera) |
 | Ogniwo 18650 (np. MJ1 3500 mAh) | 2 | równolegle (1S2P), dół wieży |
 | Koszyk 2× 18650 równolegle | 1 | |
 | Moduł „powerbank” z USB-C, 5 V 2–3 A (np. IP5306 / IP5328) | 1 | ładowanie + 5 V dla całości |
@@ -29,10 +29,12 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
 | Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
-| Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w płytkach pierwiastków (każda płytka inna wartość) |
+| Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość) |
 | Rezystor 10 kΩ | 1 | stały rezystor dzielnika w schowku |
-| Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 1 | przełącza 10 miejsc na jedno wejście ADC |
-| Styki: pogo pin albo magnesy 4×2 / mosiężne gwoździki | 20 + 20 | 2 w każdym miejscu + 2 pola na spodzie każdej płytki |
+| Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 0–1 | tylko z ESP32-C3 w schowku (przełącza miejsca na jedno wejście ADC); z ESP32-S3 niepotrzebny |
+| Stare kostki elektryczne ze śrubkami (porcelanowe / bakelitowe albo listwa 12-torowa) | 16 torów (8 miejsc × + i −) | schowek: gracze przykręcają przewody baterii (2026-12-03, zamiast styków pod płytkami) |
+| Tulejki zaciskowe 0,5 mm² + przewód 0,5 mm² (czerwony / czarny) | 20 + 2 m | końce przewodów baterii (10 baterii × 2 × 10 cm) |
+| Diody LED 5 mm białe + rezystory 150 Ω + diody 1N4148 | po 10 (+ zapas) | w bateriach (propozycja: bateria świeci, gdy dobrze wpięta) |
 | Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
 
 ## Światło
@@ -77,7 +79,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Kolor | Na co | Ile |
 |---|---|---|
 | **Biały** (główny) | ścianki pudełka, sześciokąty, płaszcz wieży, blat, wnętrze schowka i wieży, Sowa | ok. 1,6 kg → **2 kg** |
-| **Złoty** (akcenty) | pierścienie zamka, planety, kryptex, ramki tabliczek, zegar, korba, płytki pierwiastków, zawiasy, ozdoby | ok. 0,4–0,5 kg → **0,5–1 kg** |
+| **Złoty** (akcenty) | pierścienie zamka, planety, kryptex, ramki tabliczek, zegar, korba, zawiasy, ozdoby (baterie z pierwiastków: każda w innym kolorze, najlepiej półprzezroczysty PETG) | ok. 0,4–0,5 kg → **0,5–1 kg** |
 | **Czarny** (kontrast) | krawędzie i listwy, napisy i symbole, tła tabliczek, wnętrza mechanizmów, uchwyty elektroniki | ok. 0,25 kg → **0,5 kg** |
 | Czerwony | Płomień | ok. 0,07 kg |
 

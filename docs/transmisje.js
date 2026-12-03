@@ -103,7 +103,8 @@ const TRANSMISJE = {
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
     'A potem wszystko od nowa.',
-    'Serce maszyny jest martwe. Ożywią je pierwiastki, które zbieracie — ktoś z was rozumie materię.' ] },
+    'Serce maszyny jest martwe. Zasilą je baterie, które zbieracie.',
+    'Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Ktoś z was rozumie materię.' ] },
   gazeta_2036: { kind: 'gazeta', after: 'zegary', paper: 'KRONIKA DNIA', date: 'sobota, 14 czerwca 2036', title: 'Tajemnicza choroba w trzech miastach', lines: [
     'Wczoraj, w piątek trzynastego, do szpitali w trzech miastach trafiło ponad dwustu chorych z tymi samymi objawami.',
     'Wysoka gorączka, kaszel i dezorientacja pojawiają się już kilka godzin po zakażeniu.',
