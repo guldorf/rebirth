@@ -2,8 +2,10 @@
 # Podstawa figurki ma tylko ~5,7 mm wysokości, a nad nią są wąskie nogi, więc schowek siedzi w nowym cokole
 # (przedłużenie okrągłej podstawy w dół o 14 mm, ten sam promień, ozdobny pierścień na łączeniu).
 # Gwint 2 mm skoku (60°), luz 0,3 mm promieniowo; zakrętka z kubeczkiem i rowkiem na monetę.
+# Zakrętka v2 (po wydruku próbnym 2026-12-03 — gwint za ciasny; figurki NIE drukujemy drugi raz): gwint zakrętki cieńszy
+# o dodatkowe 0,2 mm (luz 0,5), gwintowany pierścień o połowę niższy (3,8 mm, ok. 2 zwoje), rowek na monetę głębszy o 0,5 mm.
 # Model figurki jest cudzy (MakerWorld, autor darkovy) — NIE trafia do repo, skrypt czyta go z dysku.
-# Uruchom: python cad/doom_schowek.py "C:/.../Doom3MF(3).3mf" "C:/.../folder_wynikowy"
+# Uruchom: python cad/doom_schowek.py "C:/.../Doom3MF(3).3mf" "C:/.../folder_wynikowy" [--tylko-zakretka]
 #   → Doom_schowek_figurka.stl, Doom_schowek_zakretka.stl (spód w z = 0)
 # Wymaga: pip install trimesh manifold3d
 import numpy as np, manifold3d as m3, math, os, sys, re, zipfile, trimesh
@@ -17,8 +19,11 @@ R_POD = 24.0                                            # promień podstawy (dol
 COKOL = 14.0                                            # o ile przedłużamy podstawę w dół
 P, GL = 2.0, 1.1                                        # skok i głębokość gwintu (mm)
 D_OTW = 38.0                                            # gwint w cokole: średnica zewnętrzna
-LUZ = 0.3                                               # luz promieniowy gwintu
+LUZ = 0.3                                               # luz promieniowy gwintu (figurka)
 L_GW = 8.0                                              # długość gwintu (4 zwoje)
+LUZ_ZAK = LUZ + 0.2                                     # zakrętka v2: +0,2 mm (wydruk próbny był za ciasny)
+H_ZAK = (L_GW - 0.4) / 2                                # zakrętka v2: gwintowany pierścień o połowę niższy (3,8 mm)
+DNO_ZAK, ROWEK_GL = 2.4, 1.7                            # dno kubeczka 2,4; rowek na monetę 1,7 głęb. (było 1,2)
 R_KOM = 17.5                                            # komora nad gwintem
 SEG = 160
 
@@ -50,15 +55,18 @@ wyc += w(walec(R_KOM, 5.0), zb + L_GW)
 wyc += w(walec(R_KOM, 4.8, R_KOM - 4.8), zb + L_GW + 5.0)          # sufit na wysokości z0 + 3,8
 bryla = bryla - wyc
 # zakrętka: gwint zewnętrzny, w środku kubeczek (więcej miejsca), na spodzie rowek na monetę
-zak = w(gwint(r_gw - LUZ, L_GW - 0.4), zb)
-zak = zak ^ w(walec(r_gw + 2, L_GW - 0.4 - 0.9) + w(walec(r_gw + 2, 0.9, r_gw - GL - 0.5), L_GW - 0.4 - 0.9).translate([-CX, -CY, 0]), zb)   # fazka na wejściu
-zak = zak - w(walec(r_gw - GL - LUZ - 1.6, L_GW), zb + 2.0)                                        # kubeczek: ścianka 1,6, dno 2
-zak = zak - w(m3.Manifold.cube([22, 2.4, 2.4], True), zb)                                           # rowek na monetę / śrubokręt
+zak = w(gwint(r_gw - LUZ_ZAK, H_ZAK), zb)
+zak = zak ^ w(walec(r_gw + 2, H_ZAK - 0.9) + w(walec(r_gw + 2, 0.9, r_gw - GL - 0.5), H_ZAK - 0.9).translate([-CX, -CY, 0]), zb)   # fazka na wejściu
+zak = zak - w(walec(r_gw - GL - LUZ_ZAK - 1.6, L_GW), zb + DNO_ZAK)                                 # kubeczek: ścianka 1,6, dno 2,4
+zak = zak - w(m3.Manifold.cube([22, 2.4, 2 * ROWEK_GL], True), zb)                                  # rowek na monetę / śrubokręt (1,7 mm)
 for nazwa, obj in [('bryla', bryla), ('zakretka', zak)]:
     print(nazwa, 'status', obj.status(), 'objętość cm3 %.1f' % (obj.volume() / 1000), 'genus', obj.genus())
-kom = w(walec(R_KOM, 5.0), zb + L_GW) + w(walec(R_KOM, 4.8, R_KOM - 4.8), zb + L_GW + 5.0) + w(walec(r_gw - GL - LUZ - 1.6, L_GW - 2.4), zb + 2.0)
-print('miejsce w schowku ok. %.1f cm3; komora Ø%.0f mm, wysokość wnętrza %.1f mm; otwór Ø%.1f mm' % (kom.volume() / 1000, 2 * R_KOM, L_GW + 9.8 - 2, 2 * (r_gw - GL - LUZ - 1.6)))
+kom = w(walec(R_KOM, 5.0), zb + L_GW) + w(walec(R_KOM, 4.8, R_KOM - 4.8), zb + L_GW + 5.0) + w(walec(r_gw - GL + LUZ, L_GW - H_ZAK), zb + H_ZAK) + w(walec(r_gw - GL - LUZ_ZAK - 1.6, H_ZAK - DNO_ZAK), zb + DNO_ZAK)
+print('miejsce w schowku ok. %.1f cm3; komora Ø%.0f mm, wysokość wnętrza %.1f mm (od dna kubeczka); otwór kubeczka Ø%.1f mm' % (kom.volume() / 1000, 2 * R_KOM, L_GW + 9.8 - DNO_ZAK, 2 * (r_gw - GL - LUZ_ZAK - 1.6)))
+print('zakrętka: gwint %.1f mm (%.1f zwoju), luz promieniowy %.1f + %.1f mm, zazębienie ok. %.1f mm' % (H_ZAK, H_ZAK / P, LUZ, LUZ_ZAK, GL - LUZ - LUZ_ZAK))
+if '--tylko-zakretka' in sys.argv: bryla = None
 for nazwa, obj in [('Doom_schowek_figurka', bryla), ('Doom_schowek_zakretka', zak)]:
+    if obj is None: continue
     mm = obj.to_mesh(); t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts, process=False)
     t.apply_translation([0, 0, -t.bounds[0][2]]); t.export(os.path.join(OUT, nazwa + '.stl'))
     print(nazwa, (t.bounds[1] - t.bounds[0]).round(1), 'szczelny', t.is_watertight)

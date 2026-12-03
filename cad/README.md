@@ -1,7 +1,7 @@
 # CAD — części do druku (OpenSCAD)
 
 Pliki STL są w `stl/` w katalogach (2026-12-02):
-- `stl/zamek/` — zamek z glifami (14 plików), `stl/korba/` — korba zegara (ramię + rączka),
+- `stl/zamek/` — zamek z glifami (14 plików), `stl/korba/` — korba zegara (jednoczęściowa) i klocek gniazda w wieży,
 - `stl/pudelko/` — ścianka pudełka, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu), `stl/testy/antena/` — segmenty anteny, klucz trójkątny, śruba, `stl/baterie/` — baterie z pierwiastków.
 - Figurka Dr Dooma jest poza repo (model cudzy): `_MEGA/Bambu/39 figurki/` (tam też `Doom_i_korba_do_druku.3mf`).
 
@@ -87,21 +87,27 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 ## Totemy Kogut i Sowa (krok 12) — `totemy.py` (2026-12-03)
 - Figurki z modeli autora z MakerWorld (licencje tylko do własnego użytku): **siatki i STL nie są w repozytorium**. `python cad/totemy.py` czyta `_MEGA/Bambu/68_Rebirth/gallo_tribal.3mf` i `sowa.3mf`, zapisuje tam `totem_kogut.stl`, `totem_sowa.stl` i `totem_dekielek.stl` (×2) (inne pliki: `python cad/totemy.py kogut.3mf sowa.3mf folder`).
 - **Wysokość 50 mm razem z podstawą**, obie figurki w tej samej wysokości (45 mm, 0,4 mm wtopione w podstawę), siatki uproszczone do 0,015 mm.
-- **Podstawa Ø30 × 5 mm** (2026-12-03, było Ø44 — łatwiej schować), fazki 0,5 (dół) i 1 mm (góra); figurka wyśrodkowana na swojej stopie (ogon koguta wystaje ok. 1,5 mm). Pola na blacie (Słońce, Księżyc): płytkie wgłębienie **Ø 32 mm, 1 mm** — totem sam „wskakuje” na środek, nad czujnik.
-- **Gniazdo na magnes od spodu, na środku: Ø7,2 × 2,4 mm** — magnes jak w antenie **Ø6,9 × 2,2**. Pod gniazdem wgłębienie Ø12,2 × 0,8 na **dekielek Ø12 × 0,8** (`totem_dekielek.stl`, płasko, wcisnąć z kroplą kleju równo ze spodem) — magnesu nie widać, spód bez oznaczeń. Biegun **na dole**: **Kogut N, Sowa S** (czujnik Halla liniowy pod polem rozpoznaje totem po biegunie) — sprawdzić przed zamknięciem dekielkiem.
+- **Podstawa Ø30 × 5 mm** (2026-12-03, było Ø44 — łatwiej schować), płaski spód, fazka 1 mm na górze; figurka wyśrodkowana na swojej stopie (ogon koguta wystaje ok. 1,5 mm). Pola na blacie (Słońce, Księżyc): płytkie wgłębienie **Ø 32 mm, 1 mm** — totem sam „wskakuje” na środek, nad czujnik.
+- **Gniazdo na magnes od spodu, na środku: Ø7,2 × 3,4 mm** (po wydruku próbnym 2026-12-03 głębsze o 1 mm) — magnes **Ø6,9 × 2,2**. **Dekielek na cały spód**: krążek **Ø30 × 1 mm z fazką 1 mm** (`totem_dekielek.stl`, płasko fazką do stołu, przykleić pod podstawę) — zakrywa magnes i cały spód; totem z dekielkiem ma 51 mm. Biegun **na dole**: **Kogut N, Sowa S** (czujnik Halla liniowy pod polem rozpoznaje totem po biegunie) — sprawdzić przed zamknięciem dekielkiem.
 - Druk: Kogut czerwony, Sowa biała; Kogut ma cienkie nogi (ok. 2 mm) — podpory drzewiaste, ostrożnie zdejmować.
 
-## Korba zegara — `korba.py` (2026-12-02)
-- Dwie części do schowka w figurce Dr Dooma: **ramię** (`stl/korba/korba_ramie.stl`, 30 × 12 × 15,5 mm, 20 mm między osiami) i **rączka** (`stl/korba/korba_raczka.stl`, Ø9 × 14 mm + kołek). `python cad/korba.py`.
-- Ramię wchodzi **czopem D** w gniazdo w wieży (zmiana 2026-12-02 — z wieży nic nie wystaje): czop **Ø6, ścięcie na 5,0 mm**, minus 0,15 luzu, długość 8 mm, fazka, magnes 3×2 w czole; w wieży gniazdo D Ø6 / 5,0, głęb. min. 8,5 mm, magnes 3×2 na dnie. Piasta-dystans 3 mm (miejsce na zadzior rączki). `python cad/korba.py --schowek` sprawdza, czy obie części mieszczą się w figurce Dooma. Rączka: rozcięty kołek Ø3,8 z zadziorem Ø4,6 w otwór Ø4,0 — klik, obraca się swobodnie.
-- Druk: ramię płaską stroną do stołu, czop do góry; rączka pionowo, kołek do góry (PETG sprężynuje lepiej niż PLA).
+## Korba zegara — `korba.py` (jednoczęściowa, 2026-12-03)
+- Po wydruku próbnym: **jedna część** — ramię (17 mm między osiami, 4 mm grubości), **nieruchomy uchwyt** Ø8 × 10 i od tyłu **kwadratowy czop 6 × 6 × 7 mm** z fazką i magnesem 3×2 w czole. Plik `stl/korba/korba.stl` (26,5 × 22,5 × 8,4 mm).
+- **Gniazdo w wieży** — osobny klocek jak nakrętka śruby wieży: `stl/korba/korba_gniazdo.stl` (16 × 16 × 16), kwadrat 6,4 (luz 0,2 na stronę) × 7,5 mm, fazka wejścia, magnes 3×2 na dnie. Wkleja się go w ścianę wieży na oś mechanizmu korby (krzywka z mikrostykiem); z wieży nic nie wystaje.
+- **Mieści się w figurce Dooma** z nową zakrętką (`python cad/korba.py --schowek`): korba leży na boku, cała w schowku.
+- Druk: **na płaskim boku** (ramię i uchwyt mają spłaszczenie 3,4 mm od osi) — czop i uchwyt leżą poziomo, bez podpór.
 
-## Antena / klucz — `antena_test.py` (wydruk testowy 2026-12-03)
-- Magnesy autora **Ø6,9 × 2,2** schowane w środku: segment (12 × 12 mm, 20 mm + czop 2 mm) drukowany w **dwóch połówkach** płaszczyzną podziału do stołu; magnes do kieszeni, kołki z filamentu 1,75 (dł. ok. 7,5 mm) w otwory Ø2,0, skleić (CA / klej do PLA).
-- Złącze: **kwadratowy czop 9 × 9 × 2** w gnieździe 9,4 × 9,4 × 2,2 (luz 0,2 na stronę) przenosi obrót; magnes w czopie i pod dnem gniazda, ścianka 0,8 mm (2 linie) → magnesy 1,8 mm od siebie.
+## Antena / klucz i śruba wieży — `antena_test.py` (wersja 2 po wydruku próbnym, 2026-12-03)
+- **Segmenty okrągłe** (delikatniejsze niż kwadrat 12 × 12), **łączenie kwadratowe** (czop w gnieździe przenosi obrót), **czop 3 mm / gniazdo 3,2 mm** (o 1 mm głębiej), luz czopa 0,2 na stronę. Kieszenie magnesów **+0,4 mm na średnicy** (było +0,3), +0,3 na wysokości, ścianka nad magnesem 0,8 mm — magnesów nie widać. Segment drukowany w **dwóch połówkach** (płaszczyzną podziału do stołu), kołki z filamentu 1,75 w otwory Ø2, skleić.
+- **Wariant A** — magnes **Ø6,9 × 2,2**: segment **Ø11**, czop 6 × 6. Magnes Ø6,9 nie mieści się w czopie, więc oba magnesy siedzą w korpusie (pod czopem i nad gniazdem) — po złożeniu ok. 4,6 mm od siebie, trzymają słabiej.
+- **Wariant B** — **dwa magnesy Ø2,9 × 3,9 jeden na drugim** (Ø2,9 × 7,8): segment **Ø9,5**, czop 5 × 5, magnesy w osi (w czopie i nad gniazdem), ok. 1,8 mm od siebie — **trzymają mocniej, polecany**.
+- **Klucz**: trójkątne gniazdo bez zmian (bok 8 + 0,25 luzu, głęb. 7 — pasowało), koniec klucza rozszerzony do **Ø12** (trójkąt nie mieści się w Ø9,5).
+- **Śruba wieży**: **bez łba i kołnierza** — gwint Ø10,8 / skok 3, krótka szyjka Ø9,8 i od razu **trójkątny trzpień** (bok 8, Ø opisany 9,2 — nie większy niż segment); **kierunek gwintu odwrócony** (śruba i nakrętka). Nakrętka-klocek 24 × 24 × 10 bez zmian.
+- Pliki `stl/testy/antena/`: `segment_A_polowka_1/2`, `klucz_A_polowka_1/2`, `antena_A_plyta` (2 segmenty + klucz), to samo dla **B**, oraz `sruba` (gwintem do stołu) i `nakretka`. `python cad/antena_test.py` sprawdza kolizje po złożeniu (wszystkie 0).
 - **Polaryzacja**: przed klejeniem przyłóż magnesy — w każdym segmencie oba magnesy tym samym biegunem w stronę czopa, wtedy każdy segment łączy się z każdym.
-- **Klucz**: końcówka z gniazdem na segment od dołu i **trójkątnym gniazdem** (bok 8 + 0,25 luzu, głęb. 7) — jak klucz trójkątny do szafek. **Śruba**: łeb Ø18 z **trójkątnym trzpieniem** (bok 8, wys. 6), zaokrąglony gwint Ø10,8 / skok 3 (koło skręcone — drukuje się bez podpór, stożek pod łbem), **nakrętka-klocek** 24 × 24 × 10 (luz gwintu 0,35).
-- Pliki `stl/testy/antena/`: `segment_polowka_A/B` (po 2 szt. = 2 segmenty), `klucz_polowka_A/B`, `sruba` (gwintem do stołu), `nakretka`, albo wszystko naraz: `antena_test_plyta.stl`. `python cad/antena_test.py` sprawdza też kolizje po złożeniu (wszystkie 0).
+
+## Figurka Dr Dooma — zakrętka v2 (`doom_schowek.py`, 2026-12-03)
+- Gwint wyszedł za ciasno; figurki nie drukujemy drugi raz, zmieniona tylko **zakrętka**: gwint cieńszy o dodatkowe 0,2 mm (luz 0,3 + 0,5), gwintowany pierścień **o połowę niższy (3,8 mm, ok. 2 zwoje)**, **rowek na monetę głębszy o 0,5 mm** (1,7 mm), dno kubeczka 2,4 mm. `python cad/doom_schowek.py figurka.3mf folder --tylko-zakretka` → `Doom_schowek_zakretka.stl` (poza repo, w `_MEGA/Bambu/39 figurki/`).
 
 ## Bateria z pierwiastka — `bateria.py` (wydruk testowy, wersja 2, 2026-12-03)
 - Wielkość AA (50,5 mm), przekrój zaokrąglony kwadrat 14,5 × 14,5 (r 3,5). **Komora okrągła Ø11,4** → korpus **drukuje się leżąc, napisem do góry** (pliki są już tak obrócone). Zakrętka „−” (`bateria_zakretka.stl`, okrągły wtyk 4 mm, luz 0,15) — płytką do stołu.

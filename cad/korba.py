@@ -1,109 +1,111 @@
-# REBIRTH — korba zegara (krok „Zegary, które kłamią”) w dwóch częściach: ramię + rączka.
-# Obie części mieszczą się w schowku figurki Dr Dooma (kubeczek Ø32 + komora Ø35, patrz cad/doom_schowek.py):
-# ramię leży płasko w kubeczku zakrętki (czop do góry), rączka w poprzek obok czopa (sprawdza: python cad/korba.py --schowek).
-# Gracze składają korbę i WKŁADAJĄ jej czop w gniazdo w boku wieży — z wieży nic nie wystaje (zmiana autora 2026-12-02).
+# REBIRTH — korba zegara (krok „Zegary, które kłamią”), JEDNOCZĘŚCIOWA (zmiana autora 2026-12-03 po wydruku próbnym):
+# ramię + nieruchomy uchwyt + KWADRATOWY CZOP od tyłu. Czop wchodzi w gniazdo w boku wieży (z wieży nic nie wystaje),
+# gniazdo jest osobnym klockiem jak nakrętka śruby wieży (cad/antena_test.py) — wkleja się go w ścianę wieży na oś mechanizmu.
+# Korba mieści się w schowku figurki Dr Dooma (po zmianie zakrętki 2026-12-03) — sprawdza: python cad/korba.py --schowek
 #
-# Połączenia:
-#  - ramię → wieża: CZOP D (Ø6 ze ścięciem na 5,0 mm, minus 0,15 mm luzu), długość 8 mm, fazka na końcu; w czole czopa
-#    magnes 3×2 mm. W wieży: gniazdo D Ø6 / 5,0 mm, głęb. min. 8,5 mm, w czole osi mechanizmu (oś równo ze ścianą),
-#    na dnie drugi magnes 3×2 (albo podkładka stalowa) — korba trzyma się sama, ale da się ją wyjąć.
-#  - krótka piasta-dystans 3 mm: ramię nie trze o ścianę, a zadzior kołka rączki (wystaje ok. 1,9 mm z tyłu) ma miejsce.
-#  - rączka ↔ ramię: rozcięty kołek z zadziorem wciskany w otwór Ø4,0 (klik); rączka obraca się swobodnie.
-# Ramię 20 mm między osiami (korba „jak w pozytywce”): 1 obrót = 1 godzina na zegarze AR, więc kręci się kilka razy.
+#  - czop: kwadrat CZOP × CZOP mm, długość CZOP_L, fazka na końcu, w czole magnes 3×2 (drugi na dnie gniazda);
+#  - gniazdo: kwadrat CZOP + 2 × LUZ, głębokość CZOP_L + 0,5, fazka wejścia, kieszeń na magnes 3×2 na dnie;
+#  - uchwyt: walec z zaokrągleniem, przyklejony na stałe do ramienia (bez osi).
 #
-# Uruchom: python cad/korba.py [folder]   → korba_ramie.stl, korba_raczka.stl (domyślnie cad/stl/korba)
+# Uruchom: python cad/korba.py [folder]   → korba.stl, korba_gniazdo.stl (domyślnie cad/stl/korba)
 # Wymaga: pip install manifold3d trimesh
-import math, os, sys
+import os, sys
 import numpy as np, manifold3d as m3
 
 SEG = 96
-L = 20.0            # rozstaw: oś korby → oś rączki
-T = 4.5             # grubość ramienia
-R_PIASTA, H_PIASTA = 6.0, 3.0       # piasta-dystans od strony wieży
-R_KONIEC = 4.0      # zaokrąglenie końca z rączką
-OS_D, OS_SCIECIE = 6.0, 5.0         # oś wieży: Ø6, ścięcie D na 5,0 mm (od krawędzi do ścięcia)
-CZOP_LUZ = 0.15     # czop cieńszy o tyle od gniazda D w wieży (promieniowo i na ścięciu)
-CZOP_L = 8.0        # długość czopa (gniazdo w wieży min. 8,5 mm)
-MAGNES = (3.2, 2.1) # kieszeń na magnes 3×2 w czole czopa
-OTW = 4.0           # otwór na kołek rączki
-R_RACZKA, H_RACZKA = 4.5, 14.0      # rączka (beczułka Ø9 × 14)
-KOLEK, ZADZIOR = 3.8, 4.6           # kołek Ø3,8 (obraca się w Ø4,0), zadzior Ø4,6
-SZCZELINA = 1.2
+L = float(os.environ.get("KORBA_L", 17.0))   # promień korby: oś czopa → oś uchwytu
+T = 4.0                  # grubość ramienia
+R_PIASTA, R_KONIEC = 4.5, 4.0
+H_PIASTA = 1.5           # dystans od ściany wieży (ramię nie trze o ścianę)
+CZOP, CZOP_L = 6.0, 7.0  # kwadratowy czop 6 × 6 × 7 mm
+FAZ = 0.6
+LUZ = 0.2                # luz czopa w gnieździe (na stronę)
+MAGNES = (3.2, 2.1)      # kieszeń na magnes 3×2
+R_UCHW, H_UCHW = 4.0, 10.0
+GNIAZDO = (16.0, 16.0)   # klocek gniazda: bok × wysokość
+SPLASZCZ = 3.4           # płaski bok ramienia i uchwytu (3,4 mm od osi) — do druku na boku
 
 
 def walec(r, h, r2=None, seg=SEG):
     return m3.Manifold.cylinder(h, r, r if r2 is None else r2, seg)
 
 
-def ramie():
-    # płaskie ramię: otoczka dwóch kół, z = 0 (przód) … T (tył); piasta od tyłu z = T … T + H_PIASTA
-    plyta = m3.CrossSection.circle(R_PIASTA - 0.5, SEG) + m3.CrossSection.circle(R_KONIEC, SEG).translate([L, 0])
-    a = plyta.hull().extrude(T)
+def kwadrat(a):
+    return m3.CrossSection.square([a, a], True)
+
+
+def korba():
+    # układ: z = 0 przód ramienia (strona gracza) … z = T tył; czop od tyłu w +z, uchwyt od przodu w −z
+    a = (m3.CrossSection.circle(R_PIASTA, SEG) + m3.CrossSection.circle(R_KONIEC, SEG).translate([L, 0])).hull().extrude(T)
     a += walec(R_PIASTA, H_PIASTA).translate([0, 0, T])
-    # czop D od tyłu (wchodzi w gniazdo w wieży), z fazką na końcu i magnesem w czole
-    r = OS_D / 2 - CZOP_LUZ
-    plaskie = OS_SCIECIE - OS_D / 2 - CZOP_LUZ                                # ścięcie: 1,85 mm od środka
-    d = m3.CrossSection.circle(r, SEG) ^ m3.CrossSection.square([2 * r, r + plaskie]).translate([-r, -r])
     z0 = T + H_PIASTA
-    czop = d.extrude(CZOP_L + 0.01).translate([0, 0, z0 - 0.01])
-    czop ^= walec(r + 2, CZOP_L - 0.6).translate([0, 0, z0 - 0.01]) + walec(r + 0.5, 0.61, r - 0.6).translate([0, 0, z0 + CZOP_L - 0.6])
-    a += czop
+    c = kwadrat(CZOP)
+    a += c.extrude(CZOP_L - FAZ + 0.01).translate([0, 0, z0 - 0.01])
+    a += c.extrude(FAZ, scale_top=[(CZOP - 2 * FAZ) / CZOP] * 2).translate([0, 0, z0 + CZOP_L - FAZ])
     a -= walec(MAGNES[0] / 2, MAGNES[1] + 0.01).translate([0, 0, z0 + CZOP_L - MAGNES[1]])
-    # otwór na kołek rączki + fazki
-    a -= walec(OTW / 2, T + 0.02).translate([L, 0, -0.01])
-    a -= walec(OTW / 2 + 0.5, 0.5, OTW / 2).translate([L, 0, -0.01])
-    return a
+    # uchwyt: walec od przodu, zaokrąglony koniec, przejście (fillet) przy ramieniu
+    u = walec(R_UCHW, H_UCHW - 1.2).translate([0, 0, -H_UCHW + 1.2]) + walec(R_UCHW - 1.2, 1.2, R_UCHW).translate([0, 0, -H_UCHW])
+    u += walec(R_UCHW + 1.0, 1.0, R_UCHW).translate([0, 0, -1.0])
+    k = a + u.translate([L, 0, 0])
+    # płaski bok (y = −SPLASZCZ) — na nim korba leży przy druku, bez podpór
+    return k ^ m3.Manifold.cube([200, 200, 200], True).translate([0, 100 - SPLASZCZ, 0])
 
 
-def raczka():
-    # beczułka (z = 0 … H_RACZKA), od spodu kołek (z < 0) przechodzący przez ramię, zadzior na końcu, rozcięty
-    b = walec(R_RACZKA - 0.6, H_RACZKA / 2, R_RACZKA) + walec(R_RACZKA, H_RACZKA / 2, R_RACZKA - 0.9).translate([0, 0, H_RACZKA / 2])
-    b += walec(R_RACZKA + 0.6, 1.2, R_RACZKA - 0.6)                         # kołnierz od strony ramienia
-    dl = T + 0.3                                                              # 0,3 mm luzu osiowego
-    b += walec(KOLEK / 2, dl + 0.3).translate([0, 0, -dl - 0.2])
-    b += walec(KOLEK / 2 - 0.3, 1.6, ZADZIOR / 2).translate([0, 0, -dl - 1.6])   # zadzior: stożek (wchodzi łatwo, nie wychodzi)
-    b -= m3.Manifold.cube([SZCZELINA, ZADZIOR + 1, dl + 1.6 - 0.5]).translate([-SZCZELINA / 2, -(ZADZIOR + 1) / 2, -dl - 1.6 - 0.01])
-    return b
+def gniazdo():
+    b, h = GNIAZDO
+    g = m3.Manifold.cube([b, b, h], True).translate([0, 0, h / 2])
+    k = CZOP + 2 * LUZ
+    g -= kwadrat(k).extrude(CZOP_L + 0.5 + 0.01).translate([0, 0, h - CZOP_L - 0.5])
+    g -= kwadrat(k + 2 * FAZ).extrude(FAZ + 0.01, scale_top=[k / (k + 2 * FAZ)] * 2).rotate([180, 0, 0]).translate([0, 0, h + 0.01])
+    g -= walec(MAGNES[0] / 2, MAGNES[1] + 0.01).translate([0, 0, h - CZOP_L - 0.5 - MAGNES[1]])
+    return g
+
+
+def schowek():
+    # wnętrze schowka figurki Dooma po zmianie zakrętki (cad/doom_schowek.py, 2026-12-03), z = 0 spód cokołu:
+    # kubeczek zakrętki Ø31,6 (dno 2,4 … 3,8), dalej gwint figurki (wewn. Ø36,4) do 8, komora Ø35 do 13, stożek do Ø25,4 na 17,8
+    return (walec(15.8, 1.4).translate([0, 0, 2.4]) + walec(18.2, 4.2).translate([0, 0, 3.8])
+            + walec(17.5, 5.0).translate([0, 0, 8.0]) + walec(17.5, 4.8, 12.7).translate([0, 0, 13.0]))
+
+
+def sprawdz_schowek(k):
+    S = schowek()
+    for tilt in (90, 75, 60):
+        for yaw in range(0, 180, 10):
+            K = k.rotate([tilt, 0, 0]).rotate([0, 0, yaw]); bb = K.bounding_box()
+            K = K.translate([-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2]])
+            for dx in np.arange(-3, 3.1, 1.0):
+                for dy in np.arange(-3, 3.1, 1.0):
+                    for z in np.arange(2.4, 8.1, 0.5):
+                        P = K.translate([dx, dy, z])
+                        if (P - S).volume() < 1e-3:
+                            return tilt, yaw, dx, dy, z
+    return None
 
 
 def zapisz(obj, plik):
     import trimesh
-    m = obj.to_mesh(); v = np.asarray(m.vert_properties)[:, :3]; f = np.asarray(m.tri_verts)
+    me = obj.to_mesh(); v = np.asarray(me.vert_properties)[:, :3]; f = np.asarray(me.tri_verts)
     t = trimesh.Trimesh(v - [0, 0, v[:, 2].min()], f, process=False); t.export(plik)
     return t
 
 
-def schowek():
-    # wnętrze schowka figurki (cad/doom_schowek.py): kubeczek zakrętki Ø32 (dno z = 2, do 8), komora Ø35 (8–13),
-    # sufit-stożek 45° do Ø25,4 na z = 17,8
-    return walec(16.0, 6.0).translate([0, 0, 2.0]) + walec(17.5, 5.0).translate([0, 0, 8.0]) + walec(17.5, 4.8, 12.7).translate([0, 0, 13.0])
-
-
-def sprawdz_schowek(ra, rc):
-    # ramię płasko na dnie kubeczka (czop do góry), rączka leży w poprzek obok czopa; szuka ułożenia bez kolizji
-    S = schowek(); naj = None
-    rb = ra.bounding_box(); cx = (rb[0] + rb[3]) / 2
-    for dx in np.arange(-4, 4.1, 0.5):
-        A = ra.translate([-cx + dx, 0, 2.0 - rb[2]])
-        if (A - S).volume() > 1e-3: continue
-        for ang in range(0, 180, 15):
-            for x in np.arange(-8, 14.1, 0.5):
-                for z in np.arange(2.0, 9.6, 0.5):
-                    B = rc.rotate([0, 90, 0]).rotate([0, 0, ang])
-                    bb = B.bounding_box(); B = B.translate([x - (bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, z - bb[2]])
-                    if (B - S).volume() < 1e-3 and (A ^ B).volume() < 1e-3:
-                        return dx, ang, x, z
-    return None
-
-
 if __name__ == '__main__' and '--schowek' in sys.argv:
-    r = sprawdz_schowek(ramie(), raczka())
-    print('MIEŚCI SIĘ: ramię przesunięte o %.1f mm, rączka obrót %d°, x = %.1f, spód na z = %.1f mm' % r if r else 'NIE MIEŚCI SIĘ')
+    r = sprawdz_schowek(korba())
+    print('MIESCI SIE: pochylenie %d st., obrot %d st., przesuniecie %.1f / %.1f mm, spod na z = %.1f mm' % r if r else 'NIE MIESCI SIE')
     sys.exit(0)
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stl', 'korba')
     os.makedirs(out, exist_ok=True)
-    for nazwa, obj in [('korba_ramie', ramie()), ('korba_raczka', raczka())]:
+    k = korba()
+    # druk NA BOKU: płaski bok (y = −SPLASZCZ) na stole, czop i uchwyt leżą poziomo — bez podpór
+    kp = k.rotate([90, 0, 0])
+    for nazwa, obj in [('korba', kp), ('korba_gniazdo', gniazdo())]:
         t = zapisz(obj, os.path.join(out, nazwa + '.stl'))
         print(nazwa, 'szczelny' if t.is_watertight else 'NIESZCZELNY', 'wymiary', np.round(t.extents, 1), 'genus', obj.genus())
+    # kontrola: czop w gnieździe (gniazdo od ściany: wejście na górze klocka)
+    b, h = GNIAZDO
+    kz = k.translate([0, 0, -(T + H_PIASTA)])                 # tył ramienia (dystans) na z = 0
+    gz = gniazdo().rotate([180, 0, 0]).translate([0, 0, h])   # wejście gniazda na z = 0, klocek w +z
+    print('czop w gniezdzie: kolizja', round((kz ^ gz).volume(), 3), 'mm3')

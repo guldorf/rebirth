@@ -72,7 +72,7 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 | | 7 | **Kryptex**: za panelem otwartym przez serwo (po antenie) — kryptex (5 pierścieni 1–20), strona z dziennika, pudełko Atlas; kod z błędów w dzienniku | wszyscy | fragment 1 + 3 płytki + wyblakłe zdjęcie; pudełko Atlas |
 | II Echo przeszłości | 8 | Most w czasie (4 pionki + latarnia) | wszyscy | szufladka: 2 baterie z pierwiastków |
 | | 9 | Wyblakłe zdjęcie (AR): pokój, w którym gracie; w AR odtwarza się jako rysunek z zaznaczoną **figurką Dr Dooma** na półce | Odtwórca | figurka ze schowkiem od spodu → w środku **korba w 2 częściach** (ramię + rączka) |
-| | 10 | **Zegary, które kłamią** (wersja z korbką): **fizyczna korba** (z figurki: złożyć i nałożyć na oś w boku wieży) obraca wskazówki widoczne w AR u 4. gracza; ustawić godzinę z logo, drugi zegar na planszy zdradza przesunięcie x; trzej gracze wpisują prawdziwą godzinę | wszyscy | szufladka: 3 baterie |
+| | 10 | **Zegary, które kłamią** (wersja z korbką): **fizyczna korba** (z figurki: jednoczęściowa, kwadratowy czop wkłada się w gniazdo w boku wieży) obraca wskazówki widoczne w AR u 4. gracza; ustawić godzinę z logo, drugi zegar na planszy zdradza przesunięcie x; trzej gracze wpisują prawdziwą godzinę | wszyscy | szufladka: 3 baterie |
 | III Serce maszyny | 11 | **Baterie z pierwiastków** (decyzja 2026-12-03): 7 z 10 baterii (które — z **karty AR Fizyka**), przewody przykręcone śrubokrętem w starych kostkach elektrycznych **od największej liczby atomowej** | Fizyk budzi się | serce maszyny bije; skrytka: fragment 2 |
 | | 12 | Tabliczki na wieży (kod z sejfu) | Astronom budzi się | segment wieży: fragment 3 + dyplom |
 | IV Niebo i światło | 13 | Totemy (wiersz, pasek LED) | wszyscy | dzień i noc dostrojone |
@@ -342,11 +342,20 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 - **Wszystko do druku w jednym pliku (2026-12-02):** `_MEGA/Bambu/39 figurki/Doom_i_korba_do_druku.3mf` (poza repo — figurka jest cudza): figurka, zakrętka, ramię i rączka korby ułożone na jednym stole, spodami w dół.
 - Druk: figurka pionowo jak oryginał; komora ma sufit ze skosem 45° i mostem Ø25 mm, więc **w komorze nie potrzeba podpór** — w Bambu dać blokadę podpór w otworze (otwór stoi na stole, podpory „tylko od stołu” by go zapchały). Zakrętka rowkiem do stołu.
 - **W schowku jest korba (decyzja autora 2026-12-02)**, w dwóch częściach — dlatego **zdjęcie jest teraz krokiem 9, a zegary 10** (najpierw trzeba znaleźć korbę). Model: `cad/korba.py` → `cad/stl/korba/korba_ramie.stl`, `korba_raczka.stl`.
+  - **Zmiana po wydruku próbnym (2026-12-03): korba JEDNOCZĘŚCIOWA** — ramię 17 mm, nieruchomy uchwyt, od tyłu **kwadratowy czop 6 × 6 × 7** z magnesem 3×2; w wieży **klocek-gniazdo** (jak nakrętka śruby wieży, `cad/stl/korba/korba_gniazdo.stl`). Mieści się w figurce (z nową zakrętką). Opis poniżej (czop D, rączka na kołku) jest nieaktualny.
   - **Ramię (zmiana autora 2026-12-02: czop zamiast gniazda — z wieży nic nie wystaje)**: 20 mm między osiami (korba „jak w pozytywce”), płaskie 4,5 mm, piasta-dystans Ø12 × 3 mm, z niej wystaje **czop D** (**Ø6 ze ścięciem na 5,0 mm**, minus 0,15 mm luzu, długość 8 mm, fazka) z **magnesem 3×2** w czole. W wieży: **gniazdo D Ø6 / 5,0, głęb. min. 8,5 mm** w czole osi mechanizmu (oś równo ze ścianą), na dnie drugi magnes 3×2 — korba trzyma się sama, a da się ją wyjąć. Ramię 30 × 12 × 15,5 mm. **Mieści się w figurce** (sprawdzone: `python cad/korba.py --schowek`): ramię płasko na dnie kubeczka zakrętki czopem do góry, rączka leży wzdłuż ramienia obok czopa — ciasno, ok. 0,3 mm luzu przy czopie.
   - **Rączka**: beczułka Ø9 × 14 mm z **rozciętym kołkiem z zadziorem** — wciska się w otwór Ø4,0 w ramieniu (klik) i obraca swobodnie.
   - **Sprawdzone na bryłach**: ramię leży płasko w kubeczku zakrętki, rączka w poprzek na nim, bez kolizji ze ściankami (nad rączką 0,9 mm zapasu). Druk: ramię przodem (magnes) do stołu, rączka pionowo kołkiem do góry; kołek najlepiej z PETG (sprężynuje).
   - Transmisje: po moście „Wróćcie do zdjęcia z kryptexu”, po zdjęciu „Mój mały strażnik w zielonym płaszczu pilnował korby… Złóżcie ją” i wstęp do zegarów, po zegarach zapowiedź pierwiastków (nagrania 07, 08, 10, 11 nowe).
   - **Kogut** (totem) nie mieści się już w figurce — **nowa kryjówka do ustalenia**.
+
+## Wydruki próbne — poprawki (2026-12-03)
+- **Figurka Dooma**: gwint za ciasny → nowa **zakrętka** (luz +0,2, pierścień gwintu o połowę niższy, rowek na monetę +0,5 mm); figurka bez zmian. Zazębienie gwintu tylko ok. 0,3 mm — jeśli zakrętka będzie wypadać, cofnąć część luzu.
+- **Korba**: jednoczęściowa z kwadratowym czopem, w wieży klocek-gniazdo (`cad/korba.py`).
+- **Śruba wieży**: bez łba i kołnierza (gwint + trójkątny trzpień), gwint w przeciwnym kierunku; trzpień nie większy niż segment (Ø opisany 9,2).
+- **Segmenty anteny**: okrągłe, łączenie kwadratowe o 1 mm głębsze, kieszenie magnesów +0,1 mm na średnicy; dwa warianty: **A** magnes Ø6,9 × 2,2 (segment Ø11) i **B** dwa magnesy Ø2,9 × 3,9 (segment Ø9,5, polecany). Trójkąt klucza bez zmian (pasował).
+- **Postument totemów**: kieszeń magnesu głębsza o 1 mm, **dekielek na cały spód** Ø30 × 1 z fazką 1 mm.
+- **Bateria**: wyszła dobrze — bez zmian.
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.

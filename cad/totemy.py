@@ -5,8 +5,9 @@
 #  - PODSTAWA Ø30 × 5 mm (zmiana autora 2026-12-03, było Ø44 — łatwiej schować); pole na blacie: wgłębienie Ø32 × 1,
 #    totem sam „wskakuje” na środek. Figurka wyśrodkowana na swojej STOPIE (nie na obrysie z ogonem / dziobem),
 #    fazka 0,5 mm na dole (bez „słoniowej stopy”) i 1 mm na górze,
-#  - od spodu na środku GNIAZDO na magnes jak w antenie Ø6,9 × 2,2 → gniazdo Ø7,2 × 2,4, a pod nim płytkie wgłębienie
-#    na DEKIELEK Ø12 × 0,8 mm (osobny wydruk, wciskany z kroplą kleju, równo ze spodem) — magnesu nie widać (prośba autora).
+#  - od spodu na środku GNIAZDO na magnes Ø6,9 × 2,2 → gniazdo Ø7,2 × 3,4 (2026-12-03: głębsze o 1 mm po wydruku próbnym).
+#    DEKIELEK na CAŁY SPÓD (2026-12-03): krążek Ø30 × 1 mm z fazką 1 mm na dolnej krawędzi, przyklejany pod podstawę —
+#    zakrywa magnes i cały spód (podstawa ma teraz płaski spód bez fazki; totem z dekielkiem ma 51 mm).
 #    Biegun NA DOLE (czujnik Halla liniowy pod polem rozpoznaje totem po biegunie): KOGUT — N, SOWA — S.
 #    Bez oznaczeń na spodzie (decyzja autora) — biegun sprawdzić przed wklejeniem (kompas / inny magnes / czujnik).
 #  - siatki uproszczone do dokładności 0,015 mm (przy 5 cm i tak niewidoczne), sprawdzone jako szczelne bryły.
@@ -23,8 +24,8 @@ PODST_D, PODST_H = 30.0, 5.0     # Ø30 (2026-12-03, było 44 — mniejsze łatw
 WTOP = 0.4                  # figurka wtopiona w podstawę
 FAZ_DOL, FAZ_GORA = 0.5, 1.0
 MAG_D, MAG_H = 6.9, 2.2     # magnes jak w antenie
-GN_D, GN_H = MAG_D + 0.3, MAG_H + 0.2
-DEK_D, DEK_T, DEK_LUZ = 12.0, 0.8, 0.1   # dekielek Ø12 × 0,8; wgłębienie Ø12,2 × 0,8
+GN_D, GN_H = MAG_D + 0.3, MAG_H + 0.2 + 1.0    # 2026-12-03: kieszeń głębsza o 1 mm
+DEK_D, DEK_T, DEK_FAZ = PODST_D, 1.0, 1.0   # dekielek na cały spód: Ø30 × 1 mm, fazka 1 mm
 UPROSC = 0.015
 BAZA = os.path.join(os.path.expanduser('~'), 'Documents', '_MEGA', 'Bambu', '68_Rebirth')
 TOTEMY = [('kogut', 'gallo_tribal.3mf', 'N'), ('sowa', 'sowa.3mf', 'S')]   # biegun magnesu na dole
@@ -52,18 +53,16 @@ def figurka(m, wys):
 
 def podstawa():
     r = PODST_D / 2
-    p = (m3.Manifold.cylinder(FAZ_DOL + 0.01, r - FAZ_DOL, r, 128)
-         + m3.Manifold.cylinder(PODST_H - FAZ_DOL - FAZ_GORA + 0.02, r, r, 128).translate([0, 0, FAZ_DOL])
+    # płaski spód (bez fazki — fazkę ma dekielek, który zakrywa cały spód), fazka 1 mm na górze
+    p = (m3.Manifold.cylinder(PODST_H - FAZ_GORA + 0.01, r, r, 128)
          + m3.Manifold.cylinder(FAZ_GORA, r, r - FAZ_GORA, 128).translate([0, 0, PODST_H - FAZ_GORA]))
-    p -= m3.Manifold.cylinder(DEK_T + 0.01, DEK_D / 2 + DEK_LUZ, DEK_D / 2 + DEK_LUZ, 96).translate([0, 0, -0.01])   # wgłębienie na dekielek
-    p -= m3.Manifold.cylinder(GN_H + 0.01, GN_D / 2, GN_D / 2, 64).translate([0, 0, DEK_T - 0.005])                  # gniazdo magnesu nad nim
+    p -= m3.Manifold.cylinder(GN_H + 0.01, GN_D / 2, GN_D / 2, 64).translate([0, 0, -0.01])                          # gniazdo magnesu od spodu
     return p
 
 
 def dekielek():
-    # krążek Ø12 × 0,8 z fazką 0,2 na górnej krawędzi (łatwiej wcisnąć); drukowany płasko — dół wydruku = widoczny spód totemu
-    return (m3.Manifold.cylinder(DEK_T - 0.2 + 0.01, DEK_D / 2, DEK_D / 2, 96)
-            + m3.Manifold.cylinder(0.2, DEK_D / 2, DEK_D / 2 - 0.2, 96).translate([0, 0, DEK_T - 0.2]))
+    # krążek Ø30 × 1 mm na cały spód, fazka 1 mm na dolnej (widocznej) krawędzi: na stole Ø28, na górze Ø30 (= podstawa)
+    return m3.Manifold.cylinder(DEK_T, DEK_D / 2 - DEK_FAZ, DEK_D / 2, 128)
 
 
 def zapisz(obj, plik):
@@ -85,11 +84,11 @@ if __name__ == '__main__':
         print(f'{nazwa:6s} {bb[3]-bb[0]:5.1f} × {bb[4]-bb[1]:5.1f} × {bb[5]-bb[2]:5.1f} mm  {t.volume()/1000:5.2f} cm³  trójkątów {t.num_tri()}  '
               f'ok={t.status() == m3.Error.NoError}  stopa figurki x {stopa[0]:.1f}..{stopa[2]:.1f} y {stopa[1]:.1f}..{stopa[3]:.1f}  magnes {biegun} w dół, stopa do r {rmax:.1f} mm')
         zapisz(t, os.path.join(out, f'totem_{nazwa}.stl'))
-        if nazwa == 'kogut':   # kontrola złożenia: dekielek w wgłębieniu, magnes w gnieździe
-            dk = dekielek(); mag = m3.Manifold.cylinder(MAG_H, MAG_D / 2, MAG_D / 2, 64).translate([0, 0, DEK_T])
+        if nazwa == 'kogut':   # kontrola złożenia: dekielek pod podstawą, magnes w gnieździe na dekielku
+            dk = dekielek().translate([0, 0, -DEK_T]); mag = m3.Manifold.cylinder(MAG_H, MAG_D / 2, MAG_D / 2, 64)
             print('   kolizja dekielek/podstawa:', round((t ^ dk).volume(), 4), 'mm³, magnes/podstawa:', round((t ^ mag).volume(), 4),
                   'mm³, magnes/dekielek:', round((dk ^ mag).volume(), 4), 'mm³, luz nad magnesem:', round(GN_H - MAG_H, 2), 'mm')
-    zapisz(dekielek(), os.path.join(out, 'totem_dekielek.stl')); print('dekielek Ø', DEK_D, '×', DEK_T, 'mm (2 szt.)')
+    zapisz(dekielek(), os.path.join(out, 'totem_dekielek.stl')); print('dekielek Ø', DEK_D, '×', DEK_T, 'mm, fazka', DEK_FAZ, 'mm (2 szt.)')
     # wydruk testowy (bez figurek, można go wrzucić do repo): podstawa + kawałek blatu z polem Ø(PODST_D+2) × 1
     pole = m3.Manifold.cube([PODST_D + 10, PODST_D + 10, 4], True).translate([PODST_D + 10, 0, 2])
     pole -= m3.Manifold.cylinder(1.11, PODST_D / 2 + 1, PODST_D / 2 + 1, 128).translate([PODST_D + 10, 0, 3])
