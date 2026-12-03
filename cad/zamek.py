@@ -29,7 +29,10 @@ SOL = [4, 9, 2]          # numery właściwych glifów (zew., środ., wewn.), li
 HEX = 106.0              # bok sześciokąta zamka (osie zawiasów pudełka leżą na sześciokącie o boku 100; ścianki i knykcie sięgają 103,5)
 B = [80.0, 61.77, 43.23, 25.02]   # granice: kieszeń / zew|środ / środ|wewn / wewn|środek (z pliku glifów)
 POCKET = 80.3            # promień kieszeni na pierścienie
-C = 0.2                  # luz promieniowy na stronę
+GAP = 0.3                # SZCZELINA między ruchomymi częściami — wszędzie 0,3 mm (decyzja autora 2026-12-03)
+C = GAP / 2              # odsunięcie każdej z dwóch sąsiednich części od wspólnej granicy (szczelina = 2C = GAP)
+BOLT_R = 1.5             # bolce zasuwki
+GROOVE_W = BOLT_R + GAP  # pół-szerokość rowka i bramki w pierścieniach
 DR = 2.5                 # szerokość zakładki stożkowej 45°
 Z0, ZA, ZT = 5.0, 8.0, 12.0          # spód pierścieni, początek stożka, przód
 RG = [71.0, 52.0, 33.0]  # promień rowka (bolce zasuwki)
@@ -110,10 +113,10 @@ def zones():
 def ring_part(k):
     """Pierścień k (0 zew., 1 środ., 2 wewn.): lista trójkątów korpusu i wpustu glifów."""
     def rin(z, z1): return cone_r(B[k + 1], z1, +1)          # krawędź wewnętrzna: bierzemy górę stopnia (bezpiecznie)
-    def rout(z, z1): return POCKET - 0.3 if k == 0 else cone_r(B[k], z, -1)   # zewnętrzna: dół stopnia
+    def rout(z, z1): return POCKET - GAP if k == 0 else cone_r(B[k], z, -1)   # zewnętrzna: dół stopnia
     sol = SLOT[k][SOL[k]]
-    groove = ring(RG[k] - 1.7, RG[k] + 1.7)
-    gate = radial_slot(RG[k] - TRAVEL - 1.7 - 0.4, RG[k], 3.4, sol)
+    groove = ring(RG[k] - GROOVE_W, RG[k] + GROOVE_W)
+    gate = radial_slot(RG[k] - TRAVEL - GROOVE_W - 0.4, RG[k], 2 * GROOVE_W, sol)
     dimples = unary_union([circle(1.2, *polar(RD[k], a + 180), n=24) for a in SLOT[k]])
     gl = glyph_shape(k)
     tris = []
@@ -147,8 +150,8 @@ def finger(k):   # sprężysty języczek zatrzasku pod pierścieniem k (kotwica 
     return body, slot
 def body_part():
     hx = hexagon()
-    channel = box(-5.2, 14, 5.2, PIN_Y + 1.0)
-    pin = circle(PIN_R + 0.15, 0, PIN_Y, 48)
+    channel = box(-5.0 - GAP, 14, 5.0 + GAP, PIN_Y + 1.0)
+    pin = circle(PIN_R + GAP, 0, PIN_Y, 48)
     capholes = unary_union([circle(1.7, 10, 0, 24), circle(1.7, -10, 0, 24)])
     inserts = unary_union([circle(2.0, x, y, 32) for x, y in SCREWS])
     fb = unary_union([finger(k)[0] for k in range(3)]); fs = unary_union([finger(k)[1] for k in range(3)])
@@ -167,16 +170,17 @@ def body_part():
     return tris, inlay
 
 def back_part():
-    s = hexagon().difference(circle(PIN_R + 0.15, 0, PIN_Y, 48))
+    s = hexagon().difference(circle(PIN_R + GAP, 0, PIN_Y, 48))
     s = s.difference(unary_union([circle(1.7, x, y, 24) for x, y in SCREWS] + [circle(1.7, 10, 0, 24), circle(1.7, -10, 0, 24)]))
     return slab(s, 0.0, 2.0)
 
 def slider_part():   # w pozycji zamkniętej (koniec w rowku zawleczki)
     tip = PIN_Y - PIN_CORE
-    tris = slab(box(-5.0, 28.0, 5.0, tip - 0.5), 2.2, 4.8)
-    tris += slab(box(-5.0, tip - 0.5, 5.0, tip), 2.7, 4.8)                     # skos od spodu na końcu
+    zd, zg = 2.0 + GAP, 5.0 - GAP                                              # kanał z = 2,0 … 5,0 → szczelina 0,3 z tyłu i z przodu
+    tris = slab(box(-5.0, 28.0, 5.0, tip - 0.5), zd, zg)
+    tris += slab(box(-5.0, tip - 0.5, 5.0, tip), 2.7, zg)                     # skos od spodu na końcu
     tris += slab(box(-5.0, tip - 0.5, 5.0, tip - 0.25), 2.45, 2.7)
-    for r in RG: tris += slab(circle(1.5, 0, r, 32), 4.8, 6.8)                 # bolce
+    for r in RG: tris += slab(circle(BOLT_R, 0, r, 32), zg, 6.8)                 # bolce
     tris += slab(circle(1.4, 0, 25.5, 24).union(box(-1.4, 23, 1.4, 28)), 2.6, 4.4)  # trzpień na sprężynę Ø4
     return tris
 
