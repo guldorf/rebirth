@@ -59,7 +59,7 @@ Przedni sześciokąt (**bok 106 mm** — osie zawiasów pudełka leżą na sześ
 (`glyphs.pdf` → `glify_z_pdf.py` → `glify.json`): **23 / 17 / 12 glifów**. Bez prądu.
 
 - **Działanie**: od spodu każdy pierścień ma rowek z jedną bramką pod właściwym glifem. Pod pierścieniami w kanale
-  leży zasuwka z 3 bolcami; sprężyna Ø4 dociska ją do rowka w zawleczce (Ø4, przy górnym narożniku). Gdy 3 właściwe
+  leży zasuwka z 3 bolcami; sprężyna Ø4 dociska ją do rowka w zawleczce (Ø5, w górnym narożniku, na osi górnego szwu). Gdy 3 właściwe
   glify stoją pod czerwonym znacznikiem, pociągnięcie zawleczki (skos w rowku) wpycha zasuwkę do środka i zawleczka wychodzi.
   Każdy inny glif blokuje (sprawdza `zamek_test.py`: brak kolizji części + blokada dla wszystkich błędnych glifów).
 - **Zawleczka otwiera pudełko (przeróbka 2026-12-03)**: zawleczka **Ø5** leży **dokładnie na osi górnego (szóstego) szwu** pudełka — w górnym narożniku zamka, 100 mm od środka. Oś tego szwu to **jeden kawałek filamentu 1,75, ok. 31 cm** (300 mm przez wszystkie 10 knykci + 11 mm w zawleczce): od tyłu zawleczka ma otwór **Ø1,85 × 11 mm**, filament wkleić klejem CA. Właściwe glify → zasuwka puszcza → gracz ciągnie zawleczkę do siebie, a za nią **filament wysuwa się z knykci** (ok. 31 cm przed pudełkiem) → górny szew się rozpina → ścianki się rozkładają. Ta sama oś trzyma przedni sześciokąt w pionie.
