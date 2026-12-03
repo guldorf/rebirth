@@ -1,7 +1,7 @@
 # REBIRTH — bateria z pierwiastka, WERSJA 1 (druk PIONOWY) — zostawiona na życzenie autora 2026-12-03, z symbolem (2 litery)
 # zamiast pełnej nazwy. Wersja 2 (okrągła komora, druk na leżąco, napis w drugim kolorze): cad/bateria.py.
-# Wielkość baterii AA (50,5 mm), ale przekrój ZAOKRĄGLONY KWADRAT 14,5 × 14,5. Na jednej ściance wklęsły SYMBOL pierwiastka (2 litery),
-# na przeciwnej znaki + (przy wypustce) i − (przy zakrętce). Przewody (+ i −, po 10 cm) wychodzą otworami Ø2,6 na środku obu czół.
+# Wielkość baterii AA (50,5 mm), ale przekrój ZAOKRĄGLONY KWADRAT 14,5 × 14,5. Na DWÓCH przeciwległych ściankach wklęsły SYMBOL pierwiastka
+# (2 litery) i na każdej z nich znaki + (przy wypustce) i − (przy zakrętce). Przewody (+ i −, po 10 cm) wychodzą otworami Ø2,6 na środku obu czół.
 #  - KORPUS: końcówka + zamknięta, z wypustką jak w baterii; drukowany otwartym końcem do stołu (dach komory skośny — bez podpór).
 #  - ZAKRĘTKA (koniec −): płytka 1,6 mm + wtyk 4 mm w komorę (luz 0,15 na stronę: wciskana, ewentualnie kropla kleju).
 #  - W środku (komora 12,1 × 12,1 × ok. 41 mm): rezystor rozpoznawania, dioda 1N4148, biała LED 5 mm + rezystor 150 Ω.
@@ -107,10 +107,12 @@ def korpus(nazwa):
     kom += m3.Manifold.hull(kwadrat(a, R - W).extrude(0.01).translate([0, 0, z_skos]) + m3.CrossSection.square([3, 3], True).extrude(0.01).translate([0, 0, H - DACH]))
     k -= kom
     k -= walec(OTW / 2, 10, seg=32).translate([0, 0, H - 8])
-    k -= na_scianke(napis(nazwa, NAPIS_H, NAPIS_MAXL), NAPIS_GL, 1, (H - ZAK_T) / 2 + ZAK_T / 2)
+    # po obu stronach (ścianki +x i −x) to samo: symbol na środku, „+” przy wypustce, „−” przy zakrętce (zmiana autora 2026-12-03)
     kreska = m3.CrossSection.square([6, 1.4], True)
-    k -= na_scianke(kreska + kreska.rotate(90), NAPIS_GL, -1, H - 7)      # „+” przy wypustce
-    k -= na_scianke(kreska, NAPIS_GL, -1, 7)                               # „−” przy zakrętce
+    for strona in (1, -1):
+        k -= na_scianke(napis(nazwa, NAPIS_H, NAPIS_MAXL), NAPIS_GL, strona, H / 2)
+        k -= na_scianke(kreska + kreska.rotate(90), NAPIS_GL, strona, H - 6)   # „+”
+        k -= na_scianke(kreska, NAPIS_GL, strona, 6)                            # „−”
     return k
 
 
