@@ -61,6 +61,7 @@
   <section class="screen" id="s-game">
     <div class="topbar">
       <span><span class="dot" id="conn"></span><b id="me-name"></b></span>
+      <span class="zegar" id="zegar" title="czas gry"></span>
       <span><button class="small" id="trans-arch" style="display:none">Transmisje</button> <button class="small" id="change-role">Zmień osobę</button></span>
     </div>
     <div class="card hint" id="hint">
@@ -613,6 +614,13 @@ Store.connected(c =>$('conn').classList.toggle('on', c));
 Store.on('', v => { S = v || {}; render(); });
 if (ROLE) presence();
 setInterval(() => { if (ROLE && !(S.meta && S.meta.allJoined)) renderLobby(); }, 10000);
+// zegar gry w pasku u góry (wspólny dla wszystkich telefonów: liczony z czasu w bazie)
+function tickZegar() {
+  const z = zegarGry(S), el = $('zegar');
+  el.textContent = z ? '⏱ ' + z.tekst : '';
+  el.className = 'zegar' + (z && z.po ? ' po' : '') + (z && z.stop ? ' stop' : '');
+}
+setInterval(tickZegar, 1000); tickZegar();
 // dostęp dla panelu testowego (test.html steruje telefonami jak prawdziwy gracz)
 window.rebirth = { get role() { return ROLE; }, join, turn };
 </script>

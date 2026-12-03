@@ -99,11 +99,12 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - **Klucz**: końcówka z gniazdem na segment od dołu i **trójkątnym gniazdem** (bok 8 + 0,25 luzu, głęb. 7) — jak klucz trójkątny do szafek. **Śruba**: łeb Ø18 z **trójkątnym trzpieniem** (bok 8, wys. 6), zaokrąglony gwint Ø10,8 / skok 3 (koło skręcone — drukuje się bez podpór, stożek pod łbem), **nakrętka-klocek** 24 × 24 × 10 (luz gwintu 0,35).
 - Pliki `stl/testy/antena/`: `segment_polowka_A/B` (po 2 szt. = 2 segmenty), `klucz_polowka_A/B`, `sruba` (gwintem do stołu), `nakretka`, albo wszystko naraz: `antena_test_plyta.stl`. `python cad/antena_test.py` sprawdza też kolizje po złożeniu (wszystkie 0).
 
-## Bateria z pierwiastka — `bateria.py` (wydruk testowy 2026-12-03)
-- Wielkość AA (50,5 mm), przekrój zaokrąglony kwadrat 14,5 × 14,5 (r 3,5), ścianka 1,2. **Korpus** (`stl/baterie/bateria_<nazwa>.stl`, 10 sztuk z nazwami) z wypustką „+” i **zakrętka** „−” (`bateria_zakretka.stl`, wtyk 4 mm, luz 0,15).
-- Nazwa wklęsła 0,6 mm (Copperplate Gothic Bold), na przeciwnej ściance + i −. Przewody: otwory Ø2,6 na środku czół, w środku węzeł.
-- Komora 12,1 × 12,1 × ok. 37 mm: rezystor rozpoznawania + 1N4148 + biała LED 5 mm + 150 Ω (opis w ZAGADKI.md, „Schowek — pierwiastki”).
-- Druk: korpus otwartym końcem do stołu (bez podpór), zakrętka płytką do stołu; półprzezroczysty PETG/PLA w 10 kolorach.
+## Bateria z pierwiastka — `bateria.py` (wydruk testowy, wersja 2, 2026-12-03)
+- Wielkość AA (50,5 mm), przekrój zaokrąglony kwadrat 14,5 × 14,5 (r 3,5). **Komora okrągła Ø11,4** → korpus **drukuje się leżąc, napisem do góry** (pliki są już tak obrócone). Zakrętka „−” (`bateria_zakretka.stl`, okrągły wtyk 4 mm, luz 0,15) — płytką do stołu.
+- Na górnej ściance **symbol (2 litery)** + znaki − i + przy końcach. Warianty:
+  - `bateria_<sym>.stl` — napis wklęsły 0,6 mm, jeden kolor;
+  - `bateria_<sym>_korpus.stl` + `bateria_<sym>_napis.stl` — **napis płaski w drugim kolorze**: w Bambu Studio wczytać oba naraz → „jeden obiekt z wieloma częściami” → części napisu drugi filament (wkładka 0,6 mm, równo z powierzchnią).
+- Symbole: RU, TE, PR, DY, YB, HF, BI, SM, GD, TM. Przewody: otwory Ø2,6 na środku czół, w środku węzeł. W środku rezystor + 1N4148 + biała LED 5 mm + 150 Ω.
 
 ## Wydruki testowe — `testy.scad` (najpierw te!)
 | Plik | Co sprawdza |

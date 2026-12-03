@@ -118,6 +118,24 @@ function stepSolved(st, i) {
   return !!(p && p.status === 'solved');
 }
 // 'solved' | 'active' | 'locked'
+// Zegar gry na telefonach graczy (decyzja autora 2026-12-03). Start: koniec nagrania kurierki w panelu (▶ Kurierka) albo
+// przycisk „⏱ Zegar od teraz” w panelu (gdy kurierka idzie przez WhatsApp) → meta/zegarOd; bez tego pierwsze logowanie (meta/startedAt).
+// odliczanieMin = 0 → stoper (gra testowa: zobaczymy, ile im zajmie); 60 → odliczanie od godziny (po czasie „+mm:ss” na czerwono).
+// Zegar staje po ostatnim kroku (final).
+const ZEGAR = { odliczanieMin: 0 };
+function fmtZegar(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
+}
+function zegarGry(st) {
+  const m = (st && st.meta) || {}, od = m.zegarOd || m.startedAt;
+  if (!od) return null;
+  const p = ((st && st.puzzles) || {})[STEPS[STEPS.length - 1].key];
+  const koniec = p && p.status === 'solved' ? (p.t || Date.now()) : null;
+  const ms = (koniec || Date.now()) - od, lim = ZEGAR.odliczanieMin * 60000;
+  return { ms, stop: !!koniec, po: !!lim && ms > lim, tekst: !lim ? fmtZegar(ms) : ms <= lim ? fmtZegar(lim - ms) : '+' + fmtZegar(ms - lim) };
+}
+
 function stepStatus(st, key) {
   const i = stepIndex(key);
   if (stepSolved(st, i)) return 'solved';

@@ -20,6 +20,8 @@ a.btn { display: inline-block; text-decoration: none; font: inherit; color: var(
 .roles button { padding: 22px 10px; font-size: 20px; font-family: Georgia, serif; border-width: 2px; }
 .roles button small { display: block; font-family: system-ui, sans-serif; font-size: 12px; color: var(--muted); margin-top: 4px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; font-size: 14px; }
+.zegar { font-family: Georgia, serif; font-size: 17px; letter-spacing: .08em; color: var(--glow); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zegar.po { color: var(--danger); } .zegar.stop { color: var(--ok); }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); margin-right: 6px; vertical-align: 1px; }
 .dot.on { background: var(--ok); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }

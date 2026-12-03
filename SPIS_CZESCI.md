@@ -8,9 +8,9 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | ESP32-S3 DevKit | 1 | główny sterownik, dół wieży (masz) |
 | ESP32-S3 DevKit (drugi) | 1 | **schowek** (decyzja 2026-12-03): rozpoznawanie baterii z pierwiastków (8 miejsc), diody w bateriach (2 nóżki na miejsce, 10 wejść ADC1 — bez multipleksera), zatrzask; schowany w schowku za zasłoną |
 | ESP32-C3 DevKit | 0 (zapas) | dawniej schowek — zastąpiony przez ESP32-S3 (masz) |
-| Ogniwo 18650 (np. MJ1 3500 mAh) | 2 | równolegle (1S2P), dół wieży |
+| Ogniwo 18650 (np. MJ1 3500 mAh) | 2 | równolegle (1S2P), dół wieży — **na 2 h gry wystarczą z zapasem ok. ×2** (zużycie ok. 0,9 A przy 5 V, ok. 11 Wh; wyliczenie w ZAGADKI.md, „Elektronika”) |
 | Koszyk 2× 18650 równolegle | 1 | |
-| Moduł „powerbank” z USB-C, 5 V 2–3 A (np. IP5306 / IP5328) | 1 | ładowanie + 5 V dla całości |
+| Moduł „powerbank” z USB-C, 5 V **min. 3 A** (np. IP5328P; IP5306 ma tylko 2,1 A) | 1 | ładowanie + 5 V dla całości (szczyty LED + serwa 2–3 A) |
 | Gniazdo USB-C panelowe (przedłużka) | 1 | ładowanie z tyłu wieży |
 | Włącznik ukryty (kołyskowy / suwak) | 1 | |
 | Ekspander I/O MCP23017 (I²C) | 2 | 10 tabliczek + obwód pierwiastków (7 slotów × 10 zacisków) + reszta sygnałów |

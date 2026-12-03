@@ -87,7 +87,7 @@
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">naukowiec z przyszłości</label><select id="st-nauk" style="max-width:170px"></select><label class="muted" style="font-size:12px">odkrył(a) antidotum</label><select id="st-odkr" style="max-width:170px"></select></div>
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">na dyplomie (pełne imię i nazwisko)</label><input id="st-dypl" maxlength="40" placeholder="Imię Nazwisko" style="max-width:220px"></div>
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">komu gracze oddadzą fiolkę — przyjaciel rodziny (celownik, do epilogu)</label><input id="st-powi" maxlength="40" placeholder="np. Annie" style="max-width:220px"><label class="muted" style="font-size:12px">kto nie może jej dostać (imię w mianowniku; jego nazwisko czytane wspak = Ikcelug)</label><input id="st-przyM" maxlength="40" placeholder="np. Jan" style="max-width:220px"></div>
-          <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small" id="kurier" type="button">▶ Kurierka</button><a class="small" href="audio/00_kurier.m4a" download="Chronos_Ekspres.m4a" style="font-size:12px;color:var(--brass)">nagranie do WhatsAppa</a><span class="muted" style="font-size:12px">Na start wyślij to nagranie przez WhatsApp do jednego z graczy: kurierka z Chronos Ekspres (numer 205 920 360 = hasło Wi-Fi). Przycisk ▶ puszcza je awaryjnie z tego urządzenia.</span></div>
+          <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small" id="kurier" type="button">▶ Kurierka</button><button class="small" id="zegar-start" type="button" title="zegar gry na telefonach od tej chwili (np. gdy kurierka poszła przez WhatsApp)">⏱ Zegar od teraz</button><a class="small" href="audio/00_kurier.m4a" download="Chronos_Ekspres.m4a" style="font-size:12px;color:var(--brass)">nagranie do WhatsAppa</a><span class="muted" style="font-size:12px">Na start wyślij to nagranie przez WhatsApp do jednego z graczy: kurierka z Chronos Ekspres (numer 205 920 360 = hasło Wi-Fi). Przycisk ▶ puszcza je awaryjnie z tego urządzenia.</span></div>
           <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
           <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Kod z tabelki</button></div>
           <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
@@ -160,7 +160,11 @@ let kurierAudio = null;
 $('kurier').onclick = () => {
   if (kurierAudio && !kurierAudio.paused) { kurierAudio.pause(); kurierAudio = null; $('kurier').textContent = '▶ Kurierka'; return; }
   kurierAudio = new Audio('audio/00_kurier.wav'); kurierAudio.play().catch(() => {});
-  $('kurier').textContent = '■ Stop'; kurierAudio.onended = () => { $('kurier').textContent = '▶ Kurierka'; kurierAudio = null; };
+  $('kurier').textContent = '■ Stop'; kurierAudio.onended = () => {
+    $('kurier').textContent = '▶ Kurierka'; kurierAudio = null;
+    // po odsłuchaniu kurierki rusza zegar gry na telefonach (jeśli jeszcze nie ruszył)
+    Store.once('meta/zegarOd').then(v => { if (!v) { Store.set('meta/zegarOd', Date.now()); logEvent('Panel', 'Kurierka odsłuchana — zegar gry ruszył'); } });
+  };
   logEvent('Panel', 'Kurierka z Chronos Ekspres zadzwoniła: paczka pod drzwiami');
 };
 // piaskownica: skok do wybranej zagadki na osobnej grze testowej
@@ -300,10 +304,14 @@ function render() {
   tick();
 }
 function tick() {
-  const m = S.meta || {};
-  $('clock').textContent = m.startedAt ? fmtDur(Date.now() - m.startedAt) : '0:00';
-  $('started').textContent = m.startedAt ? 'start ' + fmtTime(m.startedAt) : 'gra nie wystartowała';
+  const m = S.meta || {}, z = zegarGry(S);
+  $('clock').textContent = z ? z.tekst : '0:00';
+  $('started').textContent = m.zegarOd ? 'zegar gry od ' + fmtTime(m.zegarOd) + (z && z.stop ? ' (koniec)' : '') : m.startedAt ? 'start ' + fmtTime(m.startedAt) + ' (zegar od 1. logowania)' : 'gra nie wystartowała';
 }
+$('zegar-start').onclick = () => {
+  if ((S.meta || {}).zegarOd && !confirm('Zegar gry już idzie. Liczyć od nowa, od teraz?')) return;
+  Store.set('meta/zegarOd', Date.now()); logEvent('Panel', 'Zegar gry ruszył (ręcznie)');
+};
 setInterval(tick, 1000);
 setInterval(render, 15000);
 
