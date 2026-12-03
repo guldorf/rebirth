@@ -20,7 +20,7 @@ const ROZPISKA = [
   { id: 'druk', nazwa: 'Wydruki 3D', opis: 'najpierw testy, potem komplety', lista: [
     { id: 'druk-zawias', co: 'Test zawiasu 60 × 40 × 2', plik: 'cad/stl/testy/test_zawiasu_60x40.stl', domyslnie: true, info: 'zrobione 2026-12-03: filament wchodzi z delikatnym luzem' },
     { id: 'druk-magnesy', co: 'Test gniazd na magnesy (4×2, 6×3, 10×3; luz +0,1/+0,2/+0,3)', plik: 'cad/stl/testy/test_magnesy.stl' },
-    { id: 'druk-stopa', co: 'Test stopy totemu Ø44 + pole Ø46', plik: 'cad/stl/testy/test_stopa_totemu.stl' },
+    { id: 'druk-stopa', co: 'Test podstawy totemu Ø30 + pole Ø32 (z dekielkiem)', plik: 'cad/stl/testy/test_stopa_totemu.stl' },
     { id: 'druk-antena', co: 'Antena — test: 2 połówki segmentu, klucz, śruba, nakrętka, płyta', plik: 'cad/stl/testy/antena/', info: 'magnesy 6,9 × 2,2 schowane w środku' },
     { id: 'druk-bat2', co: 'Bateria v2 (na leżąco): wklęsła + dwukolorowa', plik: 'cad/stl/baterie/', info: 'na próbę 1–2 symbole i zakrętka' },
     { id: 'druk-bat1', co: 'Bateria v1 (pionowo, napisy z obu stron, + i −)', plik: 'cad/stl/baterie/v1/' },

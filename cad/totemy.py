@@ -2,7 +2,8 @@
 # Figurki z modeli, które autor ma z MakerWorld (licencje „Standard Digital File License” / „MakerWorld Exclusive License”
 # — tylko do własnego użytku): siatek NIE MA w repozytorium, tu jest tylko skrypt. Wynik też zostaje lokalnie.
 #  - obie figurki w tej samej skali wysokości: całość (z podstawą) WYS = 50 mm, figurka 45,4 mm (0,4 mm wtopiona w podstawę),
-#  - PODSTAWA Ø44 × 5 mm (jak stopa totemu: pole na blacie ma wgłębienie Ø46 × 1, totem sam „wskakuje” na środek),
+#  - PODSTAWA Ø30 × 5 mm (zmiana autora 2026-12-03, było Ø44 — łatwiej schować); pole na blacie: wgłębienie Ø32 × 1,
+#    totem sam „wskakuje” na środek. Figurka wyśrodkowana na swojej STOPIE (nie na obrysie z ogonem / dziobem),
 #    fazka 0,5 mm na dole (bez „słoniowej stopy”) i 1 mm na górze,
 #  - od spodu na środku GNIAZDO na magnes jak w antenie Ø6,9 × 2,2 → gniazdo Ø7,2 × 2,4, a pod nim płytkie wgłębienie
 #    na DEKIELEK Ø12 × 0,8 mm (osobny wydruk, wciskany z kroplą kleju, równo ze spodem) — magnesu nie widać (prośba autora).
@@ -10,7 +11,7 @@
 #    Bez oznaczeń na spodzie (decyzja autora) — biegun sprawdzić przed wklejeniem (kompas / inny magnes / czujnik).
 #  - siatki uproszczone do dokładności 0,015 mm (przy 5 cm i tak niewidoczne), sprawdzone jako szczelne bryły.
 #
-# Uruchom: python cad/totemy.py [kogut.3mf] [sowa.3mf] [folder]
+# Uruchom: python cad/totemy.py [kogut.3mf] [sowa.3mf] [folder]   (zapisuje też cad/stl/testy/test_stopa_totemu.stl)
 #   domyślnie: Documents/_MEGA/Bambu/68_Rebirth/gallo_tribal.3mf i sowa.3mf → totem_kogut.stl, totem_sowa.stl,
 #   totem_dekielek.stl (×2, ten sam do obu) w tym samym folderze
 # Wymaga: pip install manifold3d trimesh fonttools
@@ -18,7 +19,7 @@ import os, re, sys, zipfile
 import numpy as np, manifold3d as m3
 
 WYS = 50.0                  # wysokość całego totemu
-PODST_D, PODST_H = 44.0, 5.0
+PODST_D, PODST_H = 30.0, 5.0     # Ø30 (2026-12-03, było 44 — mniejsze łatwiej schować); pole na blacie Ø32 × 1
 WTOP = 0.4                  # figurka wtopiona w podstawę
 FAZ_DOL, FAZ_GORA = 0.5, 1.0
 MAG_D, MAG_H = 6.9, 2.2     # magnes jak w antenie
@@ -44,7 +45,9 @@ def wczytaj_3mf(plik):
 def figurka(m, wys):
     bb = m.bounding_box(); s = wys / (bb[5] - bb[2])
     m = m.translate([-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2]]).scale([s, s, s]).simplify(UPROSC)
-    return m
+    # środek stopy (przekrój 0,3 mm nad spodem) → na środek podstawy
+    st = m.slice(0.3).bounds()
+    return m.translate([-(st[0] + st[2]) / 2, -(st[1] + st[3]) / 2, 0])
 
 
 def podstawa():
@@ -75,13 +78,20 @@ if __name__ == '__main__':
     for (nazwa, _, biegun), plik in zip(TOTEMY, pliki):
         fig = figurka(wczytaj_3mf(plik), WYS - PODST_H + WTOP).translate([0, 0, PODST_H - WTOP])
         stopa = fig.slice(PODST_H + 0.3).bounds()
+        rmax = max(np.hypot(*np.asarray(k)[:, :2].T).max() for k in fig.slice(PODST_H + 0.3).to_polygons())
+        assert rmax < PODST_D / 2 - 1.0, ('stopa figurki wystaje poza podstawę', nazwa, rmax)
         t = podstawa() + fig
         bb = t.bounding_box()
         print(f'{nazwa:6s} {bb[3]-bb[0]:5.1f} × {bb[4]-bb[1]:5.1f} × {bb[5]-bb[2]:5.1f} mm  {t.volume()/1000:5.2f} cm³  trójkątów {t.num_tri()}  '
-              f'ok={t.status() == m3.Error.NoError}  stopa figurki x {stopa[0]:.1f}..{stopa[2]:.1f} y {stopa[1]:.1f}..{stopa[3]:.1f}  magnes {biegun} w dół')
+              f'ok={t.status() == m3.Error.NoError}  stopa figurki x {stopa[0]:.1f}..{stopa[2]:.1f} y {stopa[1]:.1f}..{stopa[3]:.1f}  magnes {biegun} w dół, stopa do r {rmax:.1f} mm')
         zapisz(t, os.path.join(out, f'totem_{nazwa}.stl'))
         if nazwa == 'kogut':   # kontrola złożenia: dekielek w wgłębieniu, magnes w gnieździe
             dk = dekielek(); mag = m3.Manifold.cylinder(MAG_H, MAG_D / 2, MAG_D / 2, 64).translate([0, 0, DEK_T])
             print('   kolizja dekielek/podstawa:', round((t ^ dk).volume(), 4), 'mm³, magnes/podstawa:', round((t ^ mag).volume(), 4),
                   'mm³, magnes/dekielek:', round((dk ^ mag).volume(), 4), 'mm³, luz nad magnesem:', round(GN_H - MAG_H, 2), 'mm')
     zapisz(dekielek(), os.path.join(out, 'totem_dekielek.stl')); print('dekielek Ø', DEK_D, '×', DEK_T, 'mm (2 szt.)')
+    # wydruk testowy (bez figurek, można go wrzucić do repo): podstawa + kawałek blatu z polem Ø(PODST_D+2) × 1
+    pole = m3.Manifold.cube([PODST_D + 10, PODST_D + 10, 4], True).translate([PODST_D + 10, 0, 2])
+    pole -= m3.Manifold.cylinder(1.11, PODST_D / 2 + 1, PODST_D / 2 + 1, 128).translate([PODST_D + 10, 0, 3])
+    test = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stl', 'testy', 'test_stopa_totemu.stl')
+    zapisz(podstawa() + pole + dekielek().translate([0, -PODST_D / 2 - 10, 0]), test); print('test podstawy:', test)

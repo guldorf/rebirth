@@ -1,6 +1,6 @@
 // REBIRTH — małe wydruki testowe, zanim pójdą duże części
 // openscad -o stl/testy/test_magnesy.stl   -D 'CO="magnesy"' testy.scad   — luz gniazd na magnesy
-// openscad -o stl/testy/test_stopa_totemu.stl -D 'CO="stopa"' testy.scad  — stopa Ø44 + pole z wgłębieniem Ø46
+// test_stopa_totemu.stl — od 2026-12-03 robi go cad/totemy.py (podstawa Ø30 + pole Ø32); moduł stopa() niżej to stara wersja Ø44
 // (wycofane razem z kołami zębatymi, STL usunięte 2026-12-02: CO="trzpien" — trzpień D Ø5, CO="para" — para kół)
 
 CO = "magnesy";
@@ -41,7 +41,7 @@ module para() {
   for (x = [0, 60]) translate([x, 0, 3]) linear_extrude(10) dshape(D_PIN, FLAT);
 }
 
-// 4) stopa totemu Ø44 z gniazdem 10×3 i pole na blacie z wgłębieniem Ø46 × 1
+// 4) STARE (Ø44, magnes 10×3) — aktualny test: cad/totemy.py → stl/testy/test_stopa_totemu.stl
 module stopa() {
   difference() { cylinder(d = 44, h = 7); translate([0, 0, -0.01]) cylinder(d = 10.3, h = 3.2); }
   translate([60, 0, 0]) difference() { translate([-30, -30, 0]) cube([60, 60, 4]); translate([0, 0, 3]) cylinder(d = 46, h = 1.1); }

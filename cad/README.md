@@ -83,7 +83,7 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 ## Totemy Kogut i Sowa (krok 12) — `totemy.py` (2026-12-03)
 - Figurki z modeli autora z MakerWorld (licencje tylko do własnego użytku): **siatki i STL nie są w repozytorium**. `python cad/totemy.py` czyta `_MEGA/Bambu/68_Rebirth/gallo_tribal.3mf` i `sowa.3mf`, zapisuje tam `totem_kogut.stl`, `totem_sowa.stl` i `totem_dekielek.stl` (×2) (inne pliki: `python cad/totemy.py kogut.3mf sowa.3mf folder`).
 - **Wysokość 50 mm razem z podstawą**, obie figurki w tej samej wysokości (45 mm, 0,4 mm wtopione w podstawę), siatki uproszczone do 0,015 mm.
-- **Podstawa Ø44 × 5 mm**, fazki 0,5 (dół) i 1 mm (góra). Pola na blacie (Słońce, Księżyc): płytkie wgłębienie **Ø 46 mm, 1 mm** — totem sam „wskakuje” na środek, nad czujnik.
+- **Podstawa Ø30 × 5 mm** (2026-12-03, było Ø44 — łatwiej schować), fazki 0,5 (dół) i 1 mm (góra); figurka wyśrodkowana na swojej stopie (ogon koguta wystaje ok. 1,5 mm). Pola na blacie (Słońce, Księżyc): płytkie wgłębienie **Ø 32 mm, 1 mm** — totem sam „wskakuje” na środek, nad czujnik.
 - **Gniazdo na magnes od spodu, na środku: Ø7,2 × 2,4 mm** — magnes jak w antenie **Ø6,9 × 2,2**. Pod gniazdem wgłębienie Ø12,2 × 0,8 na **dekielek Ø12 × 0,8** (`totem_dekielek.stl`, płasko, wcisnąć z kroplą kleju równo ze spodem) — magnesu nie widać, spód bez oznaczeń. Biegun **na dole**: **Kogut N, Sowa S** (czujnik Halla liniowy pod polem rozpoznaje totem po biegunie) — sprawdzić przed zamknięciem dekielkiem.
 - Druk: Kogut czerwony, Sowa biała; Kogut ma cienkie nogi (ok. 2 mm) — podpory drzewiaste, ostrożnie zdejmować.
 
@@ -112,4 +112,4 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 |---|---|
 | `stl/testy/test_zawiasu_60x40.stl` ×2 | luz i obrót zawiasu ścianek (oś: filament 1,75 albo pręt 2 mm) — **sprawdzony 2026-12-03: filament wchodzi z delikatnym luzem** |
 | `stl/testy/test_magnesy.stl` | gniazda na magnesy 4×2, 6×3, 10×3 z luzem +0,1 / +0,2 / +0,3 mm — który luz trzyma, a da się wcisnąć |
-| `stl/testy/test_stopa_totemu.stl` | stopa totemu Ø44 z gniazdem 10×3 + pole z wgłębieniem Ø46 — czy totem „wskakuje” na miejsce |
+| `stl/testy/test_stopa_totemu.stl` | podstawa totemu Ø30 × 5 z gniazdem na magnes Ø6,9 × 2,2 i wgłębieniem na dekielek + kawałek blatu z polem Ø32 × 1 — czy totem „wskakuje” na miejsce (2026-12-03, z `totemy.py`) |
