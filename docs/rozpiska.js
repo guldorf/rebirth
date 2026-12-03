@@ -25,7 +25,7 @@ const ROZPISKA = [
     { id: 'druk-bat2', co: 'Bateria v2 (na leżąco): wklęsła + dwukolorowa', plik: 'cad/stl/baterie/', info: 'na próbę 1–2 symbole i zakrętka' },
     { id: 'druk-bat1', co: 'Bateria v1 (pionowo, napisy z obu stron, + i −)', plik: 'cad/stl/baterie/v1/' },
     { id: 'druk-korba', co: 'Korba: ramię + rączka', plik: 'cad/stl/korba/' },
-    { id: 'druk-zamek', co: 'Zamek z glifami (korpus, 3 pierścienie, środek, zasuwka, zawleczka, pokrywa)', plik: 'cad/stl/zamek/' },
+    { id: 'druk-zamek', co: 'Zamek z glifami (korpus, 3 pierścienie, środek, zasuwka, zawleczka, pokrywa)', plik: 'cad/stl/zamek/', info: 'na test mechanizmu glifów; zawleczka jeszcze NIE jest połączona z osią szwu pudełka (do przeróbki)' },
     { id: 'druk-doom', co: 'Figurka Dr Dooma ze schowkiem od spodu', plik: 'cad/doom_schowek.py', info: 'z Twojego modelu (lokalnie, nie w repo)' },
     { id: 'druk-scianka', co: 'Ścianki pudełka 300 × 100 × 6 (×6 + ukośna schowka)', plik: 'cad/stl/pudelko/scianka_300x100.stl', czeka: 'test magnesów i zawiasu w ściance' },
     { id: 'druk-bat-komplet', co: 'Baterie — komplet 10 (RU … TM) w kolorach', czeka: 'wybór v1 / v2 po teście' },
