@@ -11,7 +11,7 @@ Pliki STL są w `stl/` w katalogach (2026-12-02):
 - Knykcie na obu długich krawędziach na przemian, więc dowolne dwie ścianki pasują do siebie.
 - Oś zawiasu w połowie grubości, knykieć Ø 6 mm = grubość → po rozłożeniu blat jest równy.
 - Oś: filament 1,75 mm (luźno) albo pręt mosiężny 2 mm (ciaśniej). Otwór `PIN = 2.2`.
-- Szósty szew (między ścianką 6 i 1) ma te same knykcie — jego oś może być zawleczką, którą się wyciąga.
+- Szósty szew (między ścianką 6 i 1, **u góry**, w górnym narożniku sześciokątów) ma te same knykcie — jego oś to **filament przyklejony do zawleczki zamka** (od 2026-12-03, opis w „Zamek z glifami”): wyciągnięta zawleczka wyciąga oś, szew się rozpina i pudełko się rozkłada.
 
 ### Pliki
 - `stl/testy/test_zawiasu_60x40.stl` — **wydrukuj najpierw 2 sztuki** i sprawdź luz osi i obrót. **Wydrukowany 2026-12-03: dobrze** — filament 1,75 wchodzi z delikatnym luzem, `PIN = 2.2` zostaje.
@@ -55,13 +55,16 @@ openscad -o podglad/kola_uklad.png -D NR=0 kola.scad
 - Piasta, ożebrowanie i gniazdo magnesu — do domodelowania. Zmiana otworu: `BORE`, `FLAT` na górze skryptu, potem `python cad/kola_krzywe.py`.
 
 ## Zamek z glifami (krok 1) — `zamek.py`
-Przedni sześciokąt (bok 100 mm, wierzchołek u góry) z 3 obrotowymi pierścieniami glifów z pliku autora
+Przedni sześciokąt (**bok 106 mm** — osie zawiasów pudełka leżą na sześciokącie o boku 100, a ścianki 6 mm i knykcie Ø6 sięgają 103,5; wierzchołek u góry) z 3 obrotowymi pierścieniami glifów z pliku autora
 (`glyphs.pdf` → `glify_z_pdf.py` → `glify.json`): **23 / 17 / 12 glifów**. Bez prądu.
 
 - **Działanie**: od spodu każdy pierścień ma rowek z jedną bramką pod właściwym glifem. Pod pierścieniami w kanale
   leży zasuwka z 3 bolcami; sprężyna Ø4 dociska ją do rowka w zawleczce (Ø4, przy górnym narożniku). Gdy 3 właściwe
   glify stoją pod czerwonym znacznikiem, pociągnięcie zawleczki (skos w rowku) wpycha zasuwkę do środka i zawleczka wychodzi.
   Każdy inny glif blokuje (sprawdza `zamek_test.py`: brak kolizji części + blokada dla wszystkich błędnych glifów).
+- **Zawleczka otwiera pudełko (przeróbka 2026-12-03)**: zawleczka **Ø5** leży **dokładnie na osi górnego (szóstego) szwu** pudełka — w górnym narożniku zamka, 100 mm od środka. Oś tego szwu to **jeden kawałek filamentu 1,75, ok. 31 cm** (300 mm przez wszystkie 10 knykci + 11 mm w zawleczce): od tyłu zawleczka ma otwór **Ø1,85 × 11 mm**, filament wkleić klejem CA. Właściwe glify → zasuwka puszcza → gracz ciągnie zawleczkę do siebie, a za nią **filament wysuwa się z knykci** (ok. 31 cm przed pudełkiem) → górny szew się rozpina → ścianki się rozkładają. Ta sama oś trzyma przedni sześciokąt w pionie.
+  - Filament na oś **wyprostować** (zawiesić z ciężarkiem i ogrzać suszarką) albo dać **pręt mosiężny Ø2** (gładszy; wtedy otwór w zawleczce powiększyć do 2,1 — `FIL_D` w `zamek.py`).
+  - Do sprawdzenia: przeciągnięcie filamentu przez 2 testowe zawiasy ustawione w linii (opór); czy ścianki same opadają (inaczej lekka gumka / magnesy).
 - **Zatrzask co glif**: 3 sprężyste języczki z wypustką w podłodze korpusu, dołki od spodu pierścieni.
 - Pierścienie trzymają się nawzajem stożkowymi zakładkami 45°, całość trzyma środek (2× M3 od tyłu).
 - **Rozwiązanie**: `SOL = [4, 9, 2]` na górze `zamek.py` (numery glifów od góry, zgodnie z zegarem, od 0).
@@ -74,11 +77,11 @@ Przedni sześciokąt (bok 100 mm, wierzchołek u góry) z 3 obrotowymi pierście
 | `zamek_srodek.stl` + `zamek_srodek_wpust.stl` | 1 | przodem do góry, wpust złotym |
 | `zamek_zasuwka.stl` | 1 | na płasko, bolcami do góry |
 | `zamek_pokrywa_tylna.stl` | 1 | na płasko |
-| `zamek_zawleczka.stl` | 1 | pionowo, z podporą pod uchwytem (albo pręt mosiężny Ø4 z wytoczonym rowkiem) |
+| `zamek_zawleczka.stl` | 1 | pionowo, tyłem (otwór na filament) do stołu, z podporą pod uchwytem; PETG mocniejszy (ścianka wokół filamentu ok. 1 mm w rowku) |
 
 Drobne: 7× wkładka M3 (5 w narożnikach korpusu od tyłu, 2 w środku), 5× M3×6 + 2× M3×10, sprężyna Ø4 × ok. 14 mm.
 Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `zamek_mechanizm.png`, `zamek_pierscien_spod.png`
-(`python cad/zamek_podglad.py`). Do dopracowania: połączenie sześciokąta z zawiasami pudełka i miejsce zawleczki w szwie.
+(`python cad/zamek_podglad.py`). Do dopracowania: zawias sześciokąta przy blacie (sam zamek jest już na osi szwu).
 
 ## Totemy Kogut i Sowa (krok 12) — `totemy.py` (2026-12-03)
 - Figurki z modeli autora z MakerWorld (licencje tylko do własnego użytku): **siatki i STL nie są w repozytorium**. `python cad/totemy.py` czyta `_MEGA/Bambu/68_Rebirth/gallo_tribal.3mf` i `sowa.3mf`, zapisuje tam `totem_kogut.stl`, `totem_sowa.stl` i `totem_dekielek.stl` (×2) (inne pliki: `python cad/totemy.py kogut.3mf sowa.3mf folder`).

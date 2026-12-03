@@ -9,6 +9,10 @@
 #  - Gdy 3 właściwe glify stoją pod znacznikiem u góry, bramki są nad bolcami: pociągnięcie zawleczki
 #    (skos w rowku) wpycha zasuwkę do środka i zawleczka wychodzi. W innym ustawieniu bolec opiera się o rowek.
 #  - Pierścienie trzymają się nawzajem stożkowymi zakładkami 45°, a całość trzyma nakrętka-środek (2× M3 od tyłu).
+#  - ZAWLECZKA = POCZĄTEK OSI SZÓSTEGO SZWU PUDEŁKA (przeróbka 2026-12-03): leży dokładnie na osi zawiasu górnego szwu
+#    (górny wierzchołek sześciokąta osi, y = 100), od tyłu ma otwór Ø1,85 × 11 mm na filament 1,75 (oś szwu, ok. 31 cm,
+#    przez wszystkie knykcie górnego szwu). Wyciągnięta zawleczka wyciąga za sobą filament → górny szew się rozpina
+#    → pudełko się rozkłada. Sześciokąt zamka ma bok 106 (oś szwów: 100), żeby zakryć knykcie Ø6 i ścianki 6 mm.
 #
 # Układ: z = 0 tył (wnętrze pudełka), z = 12 przód. Sześciokąt o boku 100 mm, wierzchołek u góry (+Y).
 # Uruchomienie:  python cad/zamek.py   → cad/stl/zamek/zamek_*.stl + cad/podglad/zamek_*.png
@@ -22,7 +26,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 DIR = os.path.dirname(os.path.abspath(__file__))
 # ---------------- parametry ----------------
 SOL = [4, 9, 2]          # numery właściwych glifów (zew., środ., wewn.), liczone od góry zgodnie z zegarem; 0 = pierwszy
-HEX = 100.0              # bok sześciokąta
+HEX = 106.0              # bok sześciokąta zamka (osie zawiasów pudełka leżą na sześciokącie o boku 100; ścianki i knykcie sięgają 103,5)
 B = [80.0, 61.77, 43.23, 25.02]   # granice: kieszeń / zew|środ / środ|wewn / wewn|środek (z pliku glifów)
 POCKET = 80.3            # promień kieszeni na pierścienie
 C = 0.2                  # luz promieniowy na stronę
@@ -31,7 +35,9 @@ Z0, ZA, ZT = 5.0, 8.0, 12.0          # spód pierścieni, początek stożka, prz
 RG = [71.0, 52.0, 33.0]  # promień rowka (bolce zasuwki)
 RD = [76.0, 56.0, 37.5]  # promień dołków zatrzasku
 TRAVEL = 3.5             # skok zasuwki
-PIN_Y, PIN_R = 88.0, 2.0 # zawleczka Ø4
+PIN_Y, PIN_R = 100.0, 2.5   # zawleczka Ø5 na osi górnego szwu pudełka (wierzchołek sześciokąta osi o boku 100)
+PIN_CORE = PIN_R - 0.6      # rdzeń w rowku (Ø3,8) — rowek 0,6 jak wcześniej
+FIL_D, FIL_GL = 1.85, 11.0  # otwór od tyłu na filament 1,75 (oś szwu), głębokość — klej CA
 GLYPH_DEPTH = 0.8        # głębokość wpustu glifów (drugi kolor)
 GLYPH_GROW = 0.15        # pogrubienie kresek glifu na stronę (min. ok. 0,7 mm)
 NSEG = 360
@@ -141,7 +147,7 @@ def finger(k):   # sprężysty języczek zatrzasku pod pierścieniem k (kotwica 
     return body, slot
 def body_part():
     hx = hexagon()
-    channel = box(-5.2, 14, 5.2, 92)
+    channel = box(-5.2, 14, 5.2, PIN_Y + 1.0)
     pin = circle(PIN_R + 0.15, 0, PIN_Y, 48)
     capholes = unary_union([circle(1.7, 10, 0, 24), circle(1.7, -10, 0, 24)])
     inserts = unary_union([circle(2.0, x, y, 32) for x, y in SCREWS])
@@ -166,7 +172,7 @@ def back_part():
     return slab(s, 0.0, 2.0)
 
 def slider_part():   # w pozycji zamkniętej (koniec w rowku zawleczki)
-    tip = PIN_Y - 1.4
+    tip = PIN_Y - PIN_CORE
     tris = slab(box(-5.0, 28.0, 5.0, tip - 0.5), 2.2, 4.8)
     tris += slab(box(-5.0, tip - 0.5, 5.0, tip), 2.7, 4.8)                     # skos od spodu na końcu
     tris += slab(box(-5.0, tip - 0.5, 5.0, tip - 0.25), 2.45, 2.7)
@@ -174,14 +180,17 @@ def slider_part():   # w pozycji zamkniętej (koniec w rowku zawleczki)
     tris += slab(circle(1.4, 0, 25.5, 24).union(box(-1.4, 23, 1.4, 28)), 2.6, 4.4)  # trzpień na sprężynę Ø4
     return tris
 
-def pin_part():      # zawleczka Ø4: rowek (rdzeń Ø2,8) na wysokości zasuwki, skos od spodu, uchwyt z przodu
+def pin_part():      # zawleczka Ø5: rowek (rdzeń Ø3,8) na wysokości zasuwki, skos od spodu, uchwyt z przodu; od tyłu otwór na filament osi szwu
     t = []
-    t += slab(circle(PIN_R, 0, PIN_Y, 48), -26.0, 1.2)
+    fil = circle(FIL_D / 2, 0, PIN_Y, 24)
+    def cz(r, z0, z1): return slab(circle(r, 0, PIN_Y, 48).difference(fil) if z0 < FIL_GL else circle(r, 0, PIN_Y, 48), z0, z1)
+    t += cz(PIN_R, 0.0, 1.2)                                     # tył równo z tyłem pokrywy: dalej już tylko filament w knykciach
     for i in range(4):
-        z0 = 1.2 + i * 0.25; t += slab(circle(PIN_R - (i + 1) * 0.15, 0, PIN_Y, 48), z0, z0 + 0.25)
-    t += slab(circle(1.4, 0, PIN_Y, 48), 2.2, 4.8)
-    t += slab(circle(PIN_R, 0, PIN_Y, 48), 4.8, ZT)
-    t += slab(box(-7, PIN_Y - 2.5, 7, PIN_Y + 2.5), ZT, ZT + 4)
+        z0 = 1.2 + i * 0.25; t += cz(PIN_R - (i + 1) * 0.15, z0, z0 + 0.25)
+    t += cz(PIN_CORE, 2.2, 4.8)
+    t += cz(PIN_R, 4.8, FIL_GL)
+    t += cz(PIN_R, FIL_GL, ZT)
+    t += slab(box(-4.5, PIN_Y - 7.0, 4.5, PIN_Y + 1.5), ZT, ZT + 4)   # uchwyt (w dół, żeby nie wystawał za narożnik)
     return t
 
 if __name__ == '__main__':
