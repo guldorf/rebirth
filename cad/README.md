@@ -2,7 +2,7 @@
 
 Pliki STL są w `stl/` w katalogach (2026-12-02):
 - `stl/zamek/` — zamek z glifami (14 plików), `stl/korba/` — korba zegara (ramię + rączka),
-- `stl/pudelko/` — ścianka pudełka, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu), `stl/testy/antena/` — segmenty anteny, klucz trójkątny, śruba.
+- `stl/pudelko/` — ścianka pudełka, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu), `stl/testy/antena/` — segmenty anteny, klucz trójkątny, śruba, `stl/baterie/` — baterie z pierwiastków.
 - Figurka Dr Dooma jest poza repo (model cudzy): `_MEGA/Bambu/39 figurki/` (tam też `Doom_i_korba_do_druku.3mf`).
 
 ## Ścianka z zawiasem — `scianka.scad`
@@ -98,6 +98,12 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - **Polaryzacja**: przed klejeniem przyłóż magnesy — w każdym segmencie oba magnesy tym samym biegunem w stronę czopa, wtedy każdy segment łączy się z każdym.
 - **Klucz**: końcówka z gniazdem na segment od dołu i **trójkątnym gniazdem** (bok 8 + 0,25 luzu, głęb. 7) — jak klucz trójkątny do szafek. **Śruba**: łeb Ø18 z **trójkątnym trzpieniem** (bok 8, wys. 6), zaokrąglony gwint Ø10,8 / skok 3 (koło skręcone — drukuje się bez podpór, stożek pod łbem), **nakrętka-klocek** 24 × 24 × 10 (luz gwintu 0,35).
 - Pliki `stl/testy/antena/`: `segment_polowka_A/B` (po 2 szt. = 2 segmenty), `klucz_polowka_A/B`, `sruba` (gwintem do stołu), `nakretka`, albo wszystko naraz: `antena_test_plyta.stl`. `python cad/antena_test.py` sprawdza też kolizje po złożeniu (wszystkie 0).
+
+## Bateria z pierwiastka — `bateria.py` (wydruk testowy 2026-12-03)
+- Wielkość AA (50,5 mm), przekrój zaokrąglony kwadrat 14,5 × 14,5 (r 3,5), ścianka 1,2. **Korpus** (`stl/baterie/bateria_<nazwa>.stl`, 10 sztuk z nazwami) z wypustką „+” i **zakrętka** „−” (`bateria_zakretka.stl`, wtyk 4 mm, luz 0,15).
+- Nazwa wklęsła 0,6 mm (Copperplate Gothic Bold), na przeciwnej ściance + i −. Przewody: otwory Ø2,6 na środku czół, w środku węzeł.
+- Komora 12,1 × 12,1 × ok. 37 mm: rezystor rozpoznawania + 1N4148 + biała LED 5 mm + 150 Ω (opis w ZAGADKI.md, „Schowek — pierwiastki”).
+- Druk: korpus otwartym końcem do stołu (bez podpór), zakrętka płytką do stołu; półprzezroczysty PETG/PLA w 10 kolorach.
 
 ## Wydruki testowe — `testy.scad` (najpierw te!)
 | Plik | Co sprawdza |
