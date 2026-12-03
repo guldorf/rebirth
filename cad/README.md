@@ -105,6 +105,7 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
   - `bateria_<sym>.stl` — napis wklęsły 0,6 mm, jeden kolor;
   - `bateria_<sym>_korpus.stl` + `bateria_<sym>_napis.stl` — **napis płaski w drugim kolorze**: w Bambu Studio wczytać oba naraz → „jeden obiekt z wieloma częściami” → części napisu drugi filament (wkładka 0,6 mm, równo z powierzchnią).
 - Symbole: RU, TE, PR, DY, YB, HF, BI, SM, GD, TM. Przewody: otwory Ø2,6 na środku czół, w środku węzeł. W środku rezystor + 1N4148 + biała LED 5 mm + 150 Ω.
+- **Wersja 1 (druk pionowy) zostaje** — `bateria_v1.py` → `stl/baterie/v1/`: kwadratowa komora ze skośnym dachem, korpus drukowany otwartym końcem do stołu, symbol (2 litery) wklęsły na bocznej ściance, + i − na przeciwnej; zakrętka z kwadratowym wtykiem (`v1/bateria_zakretka.stl` — pasuje tylko do v1).
 
 ## Wydruki testowe — `testy.scad` (najpierw te!)
 | Plik | Co sprawdza |
