@@ -1,21 +1,30 @@
-# REBIRTH — bateria z pierwiastka, WERSJA 3 (druk PIONOWY) = wersja 1 (cad/bateria_v1.py) + „LIANY” (pomysł autora 2026-12-03):
-# na dwóch bokach BEZ napisów (±y) po 5 wypukłych nitek jak ŻYŁY (poprawka autora 2026-12-03: bez wąsów, „idą bez końca”):
-# biegną przez całą wysokość — wychodzą spod dolnej krawędzi i znikają za górną — łagodnie się wiją i splatają. Reszta jak w v1: symbol (2 litery) i + / − na bokach ±x,
-# komora, otwory na przewody, ta sama zakrętka (v1).
-# Nitki DELIKATNIE wypukłe (prośba autora): łagodny garb 0,3 mm, szerokość ok. 1 mm — bez nawisu, druk pionowy bez problemu.
+# REBIRTH — bateria z pierwiastka, WERSJA 3 (druk PIONOWY) = wersja 1 (cad/bateria_v1.py) + „ŻYŁY” (pomysł autora 2026-12-03).
+# Zmiana autora 2026-12-04 (kolorowanie malowaniem w Bambu Studio nie wychodziło — napisy zostawały białe, żyły z przerwami):
+#  - na dwóch bokach BEZ napisów (±y) po 3 ŻYŁY (było 5) — GRUBSZE: szer. ok. 2,2 mm, garb 0,6 mm; biegną przez całą wysokość
+#    (wychodzą spod dolnej krawędzi i znikają za górną), łagodnie się wiją i splatają,
+#  - DRUGI KOLOR JAKO OSOBNE CZĘŚCI zamiast malowania: napis (symbol + „+” i „−”) i żyły to osobne bryły, korpus ma na nie
+#    dokładne wycięcia. Napis przechodzi PRZEZ CAŁĄ ŚCIANKĘ (1,2 mm, równo z obu stron) — w każdej warstwie pasek
+#    ok. 3 ścieżek zamiast cienkiego dna wklęsłej litery, więc drukarka go nie pomija. Żyły wchodzą w ściankę na ok. 1 mm.
+#    Z diodą w środku: napis z PRZEZROCZYSTEGO / jasnego filamentu świeci w kolorze filamentu.
+#  - wariant jednokolorowy dalej: napis wklęsły 0,6 mm, żyły wypukłe.
+# Reszta jak w v1: komora, otwory na przewody, ta sama zakrętka (v1).
 #
 # Uruchom: python cad/bateria_v3.py [folder] [--podglad SYM]   (domyślnie cad/stl/baterie/v3)
-#   → bateria_<sym>.stl (10 korpusów), bateria_zakretka.stl
+#   → bateria_<sym>.stl (jeden kolor), bateria_<sym>_korpus.stl + bateria_<sym>_napis.stl + bateria_<sym>_zyly.stl (kolory),
+#     bateria_zakretka.stl
+# W Bambu Studio: zaznacz 3 pliki jednej baterii i wczytaj NARAZ → „Wczytać jako jeden obiekt z wieloma częściami?” → Tak;
+#   potem w liście obiektów każdej części (korpus / napis / żyły) przypisz filament. Bez malowania.
 # Wymaga: pip install manifold3d trimesh fonttools
 import math, os, sys
 import numpy as np, manifold3d as m3
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bateria_v1 as B
 
-S, R, H = B.S, B.R, B.H
-NITKA_R, NITKA_GL = 0.6, 0.3   # delikatnie wypukłe (prośba autora): środek nitki 0,3 mm w ściance → garb 0,3 mm, szer. ok. 1 mm
-ILE = 5                     # nitek na boku
-Z0, Z_KONIEC = -1.5, H + 1.5   # przez całą wysokość (końce obcięte równo z czołami — nitki „nie mają końca”)
+S, R, H, W = B.S, B.R, B.H, B.W
+ZYLA_R, ZYLA_GL = 1.15, 0.55   # żyła: rurka r 1,15, środek 0,55 mm w ściance → garb 0,6 mm, szer. na powierzchni ok. 2 mm
+ILE = 3                        # żył na boku (2026-12-04: było 5)
+Z0, Z_KONIEC = -1.5, H + 1.5   # przez całą wysokość (końce obcięte równo z czołami — żyły „nie mają końca”)
+GL_ZYL_W_SCIANCE = 1.0         # część „żyły” sięga w ściankę na tyle (reszta ścianki 0,2 mm — korpus zostaje szczelny)
 
 
 def obwod_punkt(s, off):
@@ -40,53 +49,91 @@ def obwod_dl():
     return 4 * (S - 2 * R) + 2 * math.pi * R
 
 
-def rura(pts, r, seg=10):
+def rura(pts, r, seg=14):
     kule = [m3.Manifold.sphere(r, seg).translate(list(p)) for p in pts]
     return m3.Manifold.batch_boolean([m3.Manifold.batch_hull([kule[i], kule[i + 1]]) for i in range(len(kule) - 1)], m3.OpType.Add)
 
 
-def liana(u0, faza, lam, amp, strona):
-    # ścieżka (s, z) na boku: u0 = położenie, falowanie amp/lam — przez całą wysokość, bez wąsa na końcu
+def zyla(u0, faza, lam, amp, strona):
+    # ścieżka (s, z) na boku: u0 = położenie, falowanie amp/lam — przez całą wysokość, bez końca
     pts, n = [], 160
     for i in range(n + 1):
         p = i / n; z = Z0 + (Z_KONIEC - Z0) * p
-        u = u0 * (1 - 0.22 * math.sin(math.pi * p)) + amp * math.sin(2 * math.pi * (z - Z0) / lam + faza)
+        u = u0 * (1 - 0.25 * math.sin(math.pi * p)) + amp * math.sin(2 * math.pi * (z - Z0) / lam + faza)
         pts.append((u, z))
     s_mid = 0.0 if strona > 0 else obwod_dl() / 2
-    return [(*obwod_punkt(s_mid + u, -NITKA_GL), z) for u, z in pts]
+    return [(*obwod_punkt(s_mid + u, -ZYLA_GL), z) for u, z in pts]
 
 
-def liany():
-    # 5 nitek na boku +y i 5 na −y (lustrzanie przesunięte fazy, żeby boki nie były identyczne)
+def zyly_rury():
+    # 3 żyły na boku +y i 3 na −y (inne fazy, żeby boki nie były identyczne); szersze rozstawienie i większe fale niż przy 5
     wynik = []
     for strona in (1, -1):
         for i in range(ILE):
-            u0 = (i - (ILE - 1) / 2) * 1.75
-            faza = i * 1.9 + (0.8 if strona < 0 else 0.0)
-            lam = 19.0 + 3.0 * ((i * 7) % 5) / 4
-            amp = 1.15 + 0.25 * ((i * 3) % 3) / 2
-            wynik.append(rura(liana(u0, faza, lam, amp, strona), NITKA_R))
+            u0 = (i - (ILE - 1) / 2) * 2.6
+            faza = i * 2.3 + (1.1 if strona < 0 else 0.0)
+            lam = 22.0 + 4.0 * ((i * 2) % 3) / 2
+            amp = 1.7 + 0.3 * (i % 2)
+            wynik.append(rura(zyla(u0, faza, lam, amp, strona), ZYLA_R))
     return m3.Manifold.batch_boolean(wynik, m3.OpType.Add)
 
 
-_LIANY = None
-def korpus(sym):
-    global _LIANY
-    if _LIANY is None:
-        _LIANY = liany()
-    k = B.korpus(sym)
-    # żyły tylko na zewnątrz ścianki (nie wchodzą do komory), obcięte równo z dolną krawędzią i z górnym czołem (z jego fazką)
-    a = S - 2 * B.W
-    komora = B.kwadrat(a, R - B.W).extrude(H + 4).translate([0, 0, -2])
-    g = NITKA_R - NITKA_GL
-    obrys = B.pryzmat_fazka(S + 2 * g, R + g, H, B.FAZ + g, dol=False, gora=True)
-    return k + ((_LIANY - komora) ^ obrys)
+def korpus_gladki():
+    # B.korpus bez napisów: zaokrąglony kwadrat z fazką u góry, wypustka „+”, komora ze skośnym dachem, otwór na przewody
+    k = B.pryzmat_fazka(S, R, H, B.FAZ, dol=False, gora=True)
+    k += B.walec(B.WYP_D / 2, B.WYP_H + 0.01, seg=48).translate([0, 0, H - 0.01])
+    k -= komora()
+    k -= B.walec(B.OTW / 2, 10, seg=32).translate([0, 0, H - 8])
+    return k
 
 
-def zapisz(obj, plik):
+def komora():
+    a = S - 2 * W
+    z_skos = H - B.DACH - 5.0
+    kom = B.kwadrat(a, R - W).extrude(z_skos + 0.01).translate([0, 0, -0.01])
+    kom += m3.Manifold.hull(B.kwadrat(a, R - W).extrude(0.01).translate([0, 0, z_skos]) + m3.CrossSection.square([3, 3], True).extrude(0.01).translate([0, 0, H - B.DACH]))
+    return kom
+
+
+def napisy(sym, gl):
+    # symbol na środku, „+” przy wypustce, „−” przy zakrętce — na obu bokach ±x (jak v1), wcięte na głębokość gl
+    kreska = m3.CrossSection.square([6, 1.4], True)
+    t = []
+    for strona in (1, -1):
+        t.append(B.na_scianke(B.napis(sym, B.NAPIS_H, B.NAPIS_MAXL), gl, strona, H / 2))
+        t.append(B.na_scianke(kreska + kreska.rotate(90), gl, strona, H - 6))
+        t.append(B.na_scianke(kreska, gl, strona, 6))
+    return m3.Manifold.batch_boolean(t, m3.OpType.Add)
+
+
+_ZYLY = None
+def zyly_obszar():
+    # cała bryła żył: garb na zewnątrz + część w ściance (do GL_ZYL_W_SCIANCE), obcięta równo z dołem i z górnym czołem
+    global _ZYLY
+    if _ZYLY is None:
+        g = ZYLA_R - ZYLA_GL
+        obrys = B.pryzmat_fazka(S + 2 * g, R + g, H, B.FAZ + g, dol=False, gora=True)
+        a = S - 2 * (GL_ZYL_W_SCIANCE)
+        wnetrze = B.kwadrat(a, R - GL_ZYL_W_SCIANCE).extrude(H + 4).translate([0, 0, -2])
+        _ZYLY = (zyly_rury() - wnetrze) ^ obrys
+    return _ZYLY
+
+
+def czesci(sym):
+    gladki = korpus_gladki()
+    zy = zyly_obszar()
+    # napis przez całą ściankę: wycinek 0,1 mm w komorę, żeby nie zostawała żadna cienka błonka
+    nap = napisy(sym, W + 0.1) ^ gladki
+    zy = zy - nap
+    korp = gladki - nap - zy
+    jeden = (gladki - napisy(sym, B.NAPIS_GL)) + zy        # jeden kolor: napis wklęsły, żyły wypukłe
+    return jeden, korp, nap, zy
+
+
+def zapisz(obj, plik, z0=None):
     import trimesh
     me = obj.to_mesh(); v = np.asarray(me.vert_properties)[:, :3]; f = np.asarray(me.tri_verts)
-    trimesh.Trimesh(v - [0, 0, v[:, 2].min()], f, process=False).export(plik)
+    trimesh.Trimesh(v - [0, 0, v[:, 2].min() if z0 is None else z0], f, process=False).export(plik)
 
 
 if __name__ == '__main__':
@@ -95,6 +142,12 @@ if __name__ == '__main__':
     os.makedirs(out, exist_ok=True)
     lista = [sys.argv[sys.argv.index('--podglad') + 1]] if '--podglad' in sys.argv else B.PIERWIASTKI
     for n in lista:
-        k = korpus(n); B.raport(n, k); zapisz(k, os.path.join(out, 'bateria_' + n.lower() + '.stl'))
+        jeden, korp, nap, zy = czesci(n)
+        z0 = jeden.bounding_box()[2]          # wspólne zero dla części — po wczytaniu naraz leżą na swoich miejscach
+        B.raport(n, jeden); zapisz(jeden, os.path.join(out, f'bateria_{n.lower()}.stl'))
+        for nazwa, m in (('korpus', korp), ('napis', nap), ('zyly', zy)):
+            B.raport(f'  {n}_{nazwa}', m); zapisz(m, os.path.join(out, f'bateria_{n.lower()}_{nazwa}.stl'), z0)
+        print(f'  kolizje części: korpus×napis {(korp ^ nap).volume():.3f}, korpus×żyły {(korp ^ zy).volume():.3f}, napis×żyły {(nap ^ zy).volume():.3f} mm³;'
+              f'  suma części − jedna bryła (napis wypełniony): {(korp + nap + zy).volume() - (korpus_gladki() + zy).volume():.3f} mm³')
     if '--podglad' not in sys.argv:
         zk = B.zakretka(); B.raport('zakretka (jak v1)', zk); zapisz(zk, os.path.join(out, 'bateria_zakretka.stl'))

@@ -359,6 +359,7 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 - **Decyzje autora 2026-12-04**: antena — **wariant B** (magnesy Ø2,9 × 3,9; kieszeń +0,05 mm wyżej, bez otworów na kołki); **śruba wieży OK**; **gniazdo magnesu w Sowie i Kogucie OK**; mikroprzełącznik z rolką do 10 tabliczek (wyżej, „Pudełko”).
 - **Testy drugiej serii (2026-12-03)**: dekielek totemów (Ø30 × 1 z fazką) — **OK**; korbka — **OK**, tylko klocek-gniazdo w wieży o 0,1 mm luźniej (luz 0,3 na stronę, otwór 6,6); śruba wieży z trójkątnym trzpieniem — **OK**; segmenty anteny — autor sprawdzi po wklejeniu magnesów.
 - **Bateria**: wyszła dobrze — bez zmian. Nowa **wersja 3** do druku pionowego (`cad/bateria_v3.py`): jak v1 + na bokach bez napisów po 5 delikatnie wypukłych nitek jak żyły — przez całą wysokość, bez zakończeń, splatają się (pomysł autora).
+  - **2026-12-04**: kolorowanie malowaniem nie wyszło (litery białe, żyły z przerwami) → **3 grubsze żyły** i **napis + żyły jako osobne części** w drugim kolorze; napis przez całą ściankę (z diodą w środku może świecić, jeśli z przezroczystego filamentu).
 
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.

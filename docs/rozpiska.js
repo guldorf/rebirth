@@ -24,6 +24,7 @@ const ROZPISKA = [
     { id: 'druk-antena', co: 'Antena — test: 2 połówki segmentu, klucz, śruba, nakrętka, płyta', plik: 'cad/stl/testy/antena/', info: 'od 2026-12-04 tylko wariant B: magnesy Ø2,9 × 3,9 (po 2 w kieszeni), kieszeń +0,35 mm, bez kołków — połówki skleić' },
     { id: 'druk-bat2', co: 'Bateria v2 (na leżąco): wklęsła + dwukolorowa', plik: 'cad/stl/baterie/', info: 'na próbę 1–2 symbole i zakrętka' },
     { id: 'druk-bat1', co: 'Bateria v1 (pionowo, napisy z obu stron, + i −)', plik: 'cad/stl/baterie/v1/' },
+    { id: 'druk-bat3', co: 'Bateria v3 (pionowo, 3 żyły) — dwa kolory z części', plik: 'cad/stl/baterie/v3/', info: 'korpus + napis + żyły wczytać naraz jako jeden obiekt, częściom przypisać filament (bez malowania)' },
     { id: 'druk-korba', co: 'Korba: ramię + rączka', plik: 'cad/stl/korba/' },
     { id: 'druk-zamek', co: 'Zamek z glifami (korpus, 3 pierścienie, środek, zasuwka, zawleczka, pokrywa)', plik: 'cad/stl/zamek/', info: 'zawleczka Ø5 na osi górnego szwu: od tyłu wkleić filament 1,75 (ok. 31 cm) = oś szwu; wyciągnięta rozpina pudełko' },
     { id: 'druk-doom', co: 'Figurka Dr Dooma ze schowkiem od spodu', plik: 'cad/doom_schowek.py', info: 'z Twojego modelu (lokalnie, nie w repo)' },
