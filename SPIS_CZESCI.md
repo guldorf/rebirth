@@ -33,8 +33,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość) |
 | Rezystor 10 kΩ | 1 | stały rezystor dzielnika w schowku |
 | Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 0 | niepotrzebny: w schowku ESP32-S3 (10 wejść ADC1) |
-| Stare kostki elektryczne ze śrubkami (porcelanowe / bakelitowe albo listwa 12-torowa) **albo złączki Wago 221** | 16 torów (8 miejsc × + i −) | schowek: gracze wpinają przewody baterii (2026-12-03, zamiast styków pod płytkami); śrubokręt: ? — z Wago niepotrzebny |
-| Tulejki zaciskowe 0,5 mm² + przewód 0,5 mm² (czerwony / czarny) | 20 + 2 m | końce przewodów baterii (10 baterii × 2 × 10 cm) |
+| **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 10 baterii + 8 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
 | Diody LED 5 mm białe + rezystory 150 Ω + diody 1N4148 | po 10 (+ zapas) | w bateriach (propozycja: bateria świeci, gdy dobrze wpięta) |
 | Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
 
