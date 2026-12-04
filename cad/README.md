@@ -98,12 +98,13 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - Druk: **na płaskim boku** (ramię i uchwyt mają spłaszczenie 3,4 mm od osi) — czop i uchwyt leżą poziomo, bez podpór.
 
 ## Antena / klucz i śruba wieży — `antena_test.py` (wersja 2 po wydruku próbnym, 2026-12-03)
-- **Segmenty okrągłe** (delikatniejsze niż kwadrat 12 × 12), **łączenie kwadratowe** (czop w gnieździe przenosi obrót), **czop 3 mm / gniazdo 3,2 mm** (o 1 mm głębiej), luz czopa 0,2 na stronę. Kieszenie magnesów **+0,4 mm na średnicy** (było +0,3), +0,3 na wysokości, ścianka nad magnesem 0,8 mm — magnesów nie widać. Segment drukowany w **dwóch połówkach** (płaszczyzną podziału do stołu), kołki z filamentu 1,75 w otwory Ø2, skleić.
+- **Decyzja autora 2026-12-04: wariant B** (dwa magnesy Ø2,9 × 3,9, segment Ø9,5). Wariant A wyłączony. Kieszeń magnesów **+0,35 mm na wysokości** (luźniej wchodzą), **bez otworów na kołki** — połówki tylko się klei. **Śruba wieży — OK.**
+- **Segmenty okrągłe** (delikatniejsze niż kwadrat 12 × 12), **łączenie kwadratowe** (czop w gnieździe przenosi obrót), **czop 3 mm / gniazdo 3,2 mm** (o 1 mm głębiej), luz czopa 0,2 na stronę. Kieszenie magnesów **+0,4 mm na średnicy** (było +0,3), +0,3 na wysokości, ścianka nad magnesem 0,8 mm — magnesów nie widać. Segment drukowany w **dwóch połówkach** (płaszczyzną podziału do stołu), skleić (od 2026-12-04 bez kołków).
 - **Wariant A** — magnes **Ø6,9 × 2,2**: segment **Ø11**, czop 6 × 6. Magnes Ø6,9 nie mieści się w czopie, więc oba magnesy siedzą w korpusie (pod czopem i nad gniazdem) — po złożeniu ok. 4,6 mm od siebie, trzymają słabiej.
 - **Wariant B** — **dwa magnesy Ø2,9 × 3,9 jeden na drugim** (Ø2,9 × 7,8): segment **Ø9,5**, czop 5 × 5, magnesy w osi (w czopie i nad gniazdem), ok. 1,8 mm od siebie — **trzymają mocniej, polecany**.
 - **Klucz**: trójkątne gniazdo bez zmian (bok 8 + 0,25 luzu, głęb. 7 — pasowało), koniec klucza rozszerzony do **Ø12** (trójkąt nie mieści się w Ø9,5).
 - **Śruba wieży**: **bez łba i kołnierza** — gwint Ø10,8 / skok 3, krótka szyjka Ø9,8 i od razu **trójkątny trzpień** (bok 8, Ø opisany 9,2 — nie większy niż segment); **kierunek gwintu odwrócony** (śruba i nakrętka). Nakrętka-klocek 24 × 24 × 10 bez zmian.
-- Pliki `stl/testy/antena/`: `segment_A_polowka_1/2`, `klucz_A_polowka_1/2`, `antena_A_plyta` (2 segmenty + klucz), to samo dla **B**, oraz `sruba` (gwintem do stołu) i `nakretka`. `python cad/antena_test.py` sprawdza kolizje po złożeniu (wszystkie 0).
+- Pliki `stl/testy/antena/`: `segment_B_polowka_1/2`, `klucz_B_polowka_1/2`, `antena_B_plyta` (2 segmenty + klucz), oraz `sruba` (gwintem do stołu) i `nakretka`. `python cad/antena_test.py` sprawdza kolizje po złożeniu (wszystkie 0).
 - **Polaryzacja**: przed klejeniem przyłóż magnesy — w każdym segmencie oba magnesy tym samym biegunem w stronę czopa, wtedy każdy segment łączy się z każdym.
 
 ## Figurka Dr Dooma — zakrętka v2 (`doom_schowek.py`, 2026-12-03)

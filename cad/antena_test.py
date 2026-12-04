@@ -9,6 +9,9 @@
 #  - KLUCZ: trójkątne gniazdo bez zmian (pasuje), koniec klucza rozszerzony do Ø12 (trójkąt się w Ø9,5 nie mieści).
 #  - ŚRUBA: BEZ ŁBA I KOŁNIERZA — gwint i od razu trójkątny trzpień (Ø opisany 9,2 — nie większy niż segment);
 #    KIERUNEK GWINTU ODWRÓCONY (śruba i nakrętka).
+#  - ZMIANA 2026-12-04 (decyzja autora): WYBRANY WARIANT B (magnesy Ø2,9 × 3,9); wariant A wyłączony (zostaje w komentarzu).
+#    Kieszeń magnesów o 0,05 mm wyższa (+0,35 zamiast +0,3 — magnesy luźniej wchodzą). BEZ OTWORÓW NA KOŁKI
+#    (połówki tylko klejone — kołki niepotrzebne).
 # Długość segmentu robocza 20 mm (do próby pasowań).
 #
 # Uruchom: python cad/antena_test.py [folder]   (domyślnie cad/stl/testy/antena)
@@ -27,10 +30,11 @@ FAZ = 0.4
 KOLEK_D, KOLEK_GL = 2.0, 4.0
 WARIANTY = {
     #     Ø segmentu, czop, magnes Ø × wysokość (łącznie)
-    'A': dict(D=11.0, CZOP=6.0, MAG_D=6.9, MAG_H=2.2, KOLEK_X=3.4),
+    # 'A': dict(D=11.0, CZOP=6.0, MAG_D=6.9, MAG_H=2.2, KOLEK_X=3.4),   # odrzucony 2026-12-04
     'B': dict(D=9.5, CZOP=5.0, MAG_D=2.9, MAG_H=7.8, KOLEK_X=3.1),
 }
-MAG_LUZ_D, MAG_LUZ_H = 0.4, 0.3     # kieszeń: +0,4 na średnicy (było 0,3), +0,3 na wysokości
+MAG_LUZ_D, MAG_LUZ_H = 0.4, 0.35    # kieszeń: +0,4 na średnicy, +0,35 na wysokości (2026-12-04: było 0,3)
+KOLKI = False                       # otwory na kołki łączące połówki — usunięte 2026-12-04
 # --- klucz trójkątny i śruba ---
 TR, TR_R, TR_LUZ, TR_GL, TR_H = 8.0, 0.6, 0.25, 7.0, 6.0
 KLUCZ_D = 12.0
@@ -82,7 +86,7 @@ def kolki(x, z_lista):
 def korpus(w, dlugosc):
     # walec z fazkami 0,4 na obu końcach
     r = w['D'] / 2
-    return walec(r - FAZ, FAZ + 0.01, r) + walec(r, dlugosc - 2 * FAZ).translate([0, 0, FAZ]) + walec(r, FAZ, r - FAZ).translate([0, 0, dlugosc - FAZ])
+    return walec(r - FAZ, FAZ + 0.01, r) + walec(r, dlugosc - 2 * FAZ).translate([0, 0, FAZ]) + walec(r, FAZ + 0.01, r - FAZ).translate([0, 0, dlugosc - FAZ - 0.01])
 
 
 def segment(w):
@@ -92,7 +96,7 @@ def segment(w):
     gora_magn = L + CZOP_H - SKORA if w['MAG_D'] + MAG_LUZ_D + 2 * 0.8 <= w['CZOP'] else L - SKORA   # w czopie albo pod nim
     s -= kieszen(w, gora_magn - kh)
     s -= kieszen(w, GN_H + SKORA)
-    s -= kolki(w['KOLEK_X'], [L / 2])
+    if KOLKI: s -= kolki(w['KOLEK_X'], [L / 2])
     return s
 
 
@@ -100,13 +104,13 @@ def klucz(w):
     r, R = w['D'] / 2, KLUCZ_D / 2
     z1 = L - TR_GL - 2.5
     s = korpus(w, z1) + walec(r, 2.5, R).translate([0, 0, z1 - 0.01]) + walec(R, TR_GL - FAZ).translate([0, 0, z1 + 2.5 - 0.02])
-    s += walec(R, FAZ, R - FAZ).translate([0, 0, L - FAZ - 0.02])
+    s += walec(R, FAZ + 0.01, R - FAZ).translate([0, 0, L - FAZ - 0.03])
     s -= gniazdo(w['CZOP'], 0)
     s -= kieszen(w, GN_H + SKORA)
     t = trojkat(TR, TR_R, TR_LUZ)
     s -= t.extrude(TR_GL + 0.01).translate([0, 0, L - TR_GL])
     s -= t.offset(0.5, m3.JoinType.Round, circular_segments=24).extrude(0.5 + 0.01).translate([0, 0, L - 0.5])
-    s -= kolki(w['KOLEK_X'], [(GN_H + SKORA + w['MAG_H'] + MAG_LUZ_H + L - TR_GL) / 2])
+    if KOLKI: s -= kolki(w['KOLEK_X'], [(GN_H + SKORA + w['MAG_H'] + MAG_LUZ_H + L - TR_GL) / 2])
     return s
 
 

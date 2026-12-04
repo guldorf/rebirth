@@ -25,7 +25,8 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 |---|---|---|
 | Czujnik Halla cyfrowy (np. A3144 / SS441) | 17 | antena na szczycie wieży, 5 gniazd mostu (4 podróżników + latarnia), 4 gniazda fragmentów rdzenia (jeden na gniazdo, pod magnesem właściwego fragmentu), wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, 3 zapas |
 | Czujnik Halla liniowy (SS49E / DRV5053) | 2 | pola Słońce i Księżyc — rozpoznaje totem po biegunie |
-| Mikrowyłącznik / kontaktron | 10 | 10 tabliczek (która podniesiona) — alternatywnie Hall + magnes w tabliczce |
+| Mini mikroprzełącznik z dźwignią i rolką (ok. 12,8 × 5,8 × 6,5, jak autora) | 10 + 1 zapas | 10 tabliczek (która podniesiona): klin z tyłu tabliczki najeżdża na rolkę; COM–GND, NO na wejście (decyzja 2026-12-04) |
+| Ekspander I²C MCP23017 (moduł) | 1 | 16 wejść na 10 mikroprzełączników tabliczek — oszczędza piny ESP32-S3 wieży (propozycja) |
 | Magnes 6×3 mm w stopach pionków mostu i latarni | 5 | po jednym na środku stopy, wszystkie tym samym biegunem w dół |
 | Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
@@ -52,11 +53,12 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 ## Mechanika i drobne
 | Część | Ilość | Gdzie |
 |---|---|---|
-| Magnes Ø6,9 × 2,2 mm (jak w antenie) | 2 + zapas | totemy Kogut (N w dół) i Sowa (S w dół), gniazdo od spodu podstawy (2026-12-03, zamiast 10×3) |
+| Magnes Ø6,9 × 2,2 mm | 2 + zapas | totemy Kogut (N w dół) i Sowa (S w dół), gniazdo od spodu podstawy (2026-12-03, zamiast 10×3) |
 | Magnes neodymowy 6×3 mm | 32 | zatrzaski, czujniki, przytrzymanie wieży, fragmenty, korba na osi (1 w ramieniu + 1 w czole osi) |
 | Pręt mosiężny Ø 2 mm albo filament 1,75 | ok. 3 m | osie zawiasów |
 | Sprężynki, kulki stalowe Ø 3–4 mm | kilkanaście | zatrzaski (wieża, trzpienie), kryptex |
-| Magnesy neodymowe na końcówki wieży (np. 3×2 albo 4×2 mm) | 10 + 5 | po 2 w każdej z 5 złotych końcówek (łączenie w antenę, N–S w jednej kolejności) + 5 w narożnikach wieży |
+| Magnes neodymowy **Ø2,9 × 3,9 mm** (antena, wariant B — decyzja 2026-12-04) | 4 na segment + 2 na klucz (np. 4 segmenty + klucz = 18) + zapas | w każdej kieszeni 2 jeden na drugim; w segmencie oba stosy tym samym biegunem w stronę czopa |
+| Magnesy w narożnikach wieży (gniazda końcówek) | 5 | rozmiar do ustalenia przy modelu wieży |
 | Przewód silikonowy 0,25 mm², 2–3 żyły + taśma płaska | 5 m + 1 m | przez zawiasy do schowka i blatu |
 | Złącza JST-PH / XH, termokurczki, śrubki M2/M3, wkładki gwintowane M3 | zestaw | w tym zamek z glifami: 7 wkładek M3, 5× M3×6, 2× M3×10 |
 | Sprężyna Ø4 × ok. 14 mm | 1 | zasuwka zamka z glifami |
