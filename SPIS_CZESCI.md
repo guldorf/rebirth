@@ -26,7 +26,6 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Czujnik Halla cyfrowy (np. A3144 / SS441) | 17 | antena na szczycie wieży, 5 gniazd mostu (4 podróżników + latarnia), 4 gniazda fragmentów rdzenia (jeden na gniazdo, pod magnesem właściwego fragmentu), wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, 3 zapas |
 | Czujnik Halla liniowy (SS49E / DRV5053) | 2 | pola Słońce i Księżyc — rozpoznaje totem po biegunie |
 | Mini mikroprzełącznik z dźwignią i rolką (ok. 12,8 × 5,8 × 6,5, jak autora) | 10 + 1 zapas | 10 tabliczek (która podniesiona): klin z tyłu tabliczki najeżdża na rolkę; COM–GND, NO na wejście (decyzja 2026-12-04) |
-| Ekspander I²C MCP23017 (moduł) | 1 | 16 wejść na 10 mikroprzełączników tabliczek — oszczędza piny ESP32-S3 wieży (propozycja) |
 | Magnes 6×3 mm w stopach pionków mostu i latarni | 5 | po jednym na środku stopy, wszystkie tym samym biegunem w dół |
 | Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
