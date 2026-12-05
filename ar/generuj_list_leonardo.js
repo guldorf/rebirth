@@ -2,7 +2,7 @@
 // Część drukowana (lewa): odręczny rysunek wieży BEZ końcówek — kreskowanie, linie konstrukcyjne, wymiary, notatki pisane lustrzanie.
 // 2026-12-05 (decyzja autora): wieża DZIESIĘCIOKĄTNA (szerokość między ścianami Ø 123,2 = środkowy pierścień zamka, ściana 40 mm),
 // na każdej z 10 ścian jedna tabliczka. Rysunek się zmienił → list_A4.pdf wydrukować na nowo i skompilować list.mind.
-// Część spalona (prawa) — widać ją tylko w AR: szczyt wieży z 4 ZŁOTYMI końcówkami na co drugim narożniku i 5. (klucz) na środku dachu, złączone w jeden pręt
+// Część spalona (prawa) — widać ją tylko w AR: szczyt wieży z 5 ZŁOTYMI końcówkami na co drugiej ściance (klucz na przedniej), złączone w jeden pręt
 // i zachęta, żeby się jej przypatrzyć (bez labiryntu i bez zdania o antenie — decyzja 2026-12-01).
 // Wynik (docs/ar): list-pelny.png (całość, dla AR), list.png (do druku i znacznik AR, prawa część spalona), list.json
 // (obrys spalenia + prostokąt kw = pręt, który w AR pulsuje), rekwizyty/list_A4.pdf do druku.
@@ -147,9 +147,9 @@ function papier() {
 
 /* ---------- część spalona: szczyt z końcówkami, pręt, tekst ---------- */
 const PR = { x: 735, y: 395, n: 5, dl: 84 };   // pręt złożony z 5 końcówek
-// 2026-12-05 (pomysł autora): 4 jednakowe końcówki w narożnikach + 5. z kluczem (trochę szersza) na ŚRODKU dachu.
-// Narożniki z końcówkami: co drugi narożnik dziesięciokąta (5 miejsc), przedni zostaje pusty.
-const ROGI = [0, 2, 4, 6, 8], PUSTY = 0;   // narożniki na końcówki; pusty = przedni (wtedy klucz na środku dachu dobrze widać)
+// 2026-12-05 (autor): 5 końcówek na CO DRUGIEJ ŚCIANCE dziesięciokąta (na środku górnej krawędzi ścian 0, 2, 4, 6, 8),
+// klucz (szerszy) na przedniej ścianie 0; środek dachu pusty — tam potem wchodzi cała antena.
+const SCIANY = [0, 2, 4, 6, 8], KLUCZ = 0;
 function ukryte() {
   const po = seed; seed = 2059;
   let s = '';
@@ -157,12 +157,11 @@ function ukryte() {
   for (let k = 0; k < NB; k++) if (widoczna(k)) { const a = pk(k), b = pk(k + 1); s += kreska(...a, a[0], a[1] + 60, 1.6, 0.8) + kreska(...b, b[0], b[1] + 60, 1.6, 0.8); }
   s += lam([...Array(NB).keys()].map(pk), 2, 0.9);
   // kolejność rysowania od tyłu do przodu: narożniki z tyłu, środek, narożniki z przodu
-  const tyl = ROGI.filter(k => k !== PUSTY && Math.sin(kat(k)) < 0), przod = ROGI.filter(k => k !== PUSTY && Math.sin(kat(k)) >= 0);
-  tyl.forEach(k => { s += koncowka(...pk(k), 1.05, true); });
-  s += `<ellipse cx="${c[0]}" cy="${c[1]}" rx="11" ry="4" fill="none" stroke="${INK}" stroke-width="1.3" opacity=".8"/>` + koncowka(c[0], c[1], 1.45, true);   // klucz na środku dachu
-  przod.forEach(k => { s += koncowka(...pk(k), 1.05, true); });
-  const pu = pk(PUSTY); s += `<circle cx="${f(pu[0])}" cy="${f(pu[1])}" r="3.5" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".7"/>`;
-  s += `<text x="${c[0] + 150}" y="${c[1] - 70}" font-family="Ink Free" font-size="34" fill="${INK}">4 + 1</text>` + kreska(c[0] + 140, c[1] - 80, c[0] + 90, c[1] - 60, 1.2, 0.7, 1);
+  const sr = k => { const a = pk(k), b = pk(k + 1), m = 0.86; return [c[0] + ((a[0] + b[0]) / 2 - c[0]) * m, c[1] + ((a[1] + b[1]) / 2 - c[1]) * m]; };   // środek górnej krawędzi ściany k (trochę do środka dachu)
+  const sinS = k => Math.sin((kat(k) + kat(k + 1)) / 2);
+  s += `<ellipse cx="${c[0]}" cy="${c[1]}" rx="11" ry="4" fill="none" stroke="${INK}" stroke-width="1.3" opacity=".8"/>`;   // puste gniazdo anteny na środku dachu
+  SCIANY.filter(k => sinS(k) < 0).concat(SCIANY.filter(k => sinS(k) >= 0)).forEach(k => { s += koncowka(...sr(k), k === KLUCZ ? 1.45 : 1.05, true); });   // od tyłu do przodu
+  s += `<text x="${c[0] + 150}" y="${c[1] - 70}" font-family="Ink Free" font-size="34" fill="${INK}">5</text>` + kreska(c[0] + 140, c[1] - 80, c[0] + 90, c[1] - 60, 1.2, 0.7, 1);
   // strzałka w dół: zdjąć i połączyć
   s += kreska(950, 300, 950, 352, 1.6, 0.8) + kreska(940, 340, 950, 354, 1.6, 0.8, 1) + kreska(960, 340, 950, 354, 1.6, 0.8, 1);
   // pręt: 4 jednakowe końcówki + klucz na końcu (szerszy)
@@ -171,7 +170,7 @@ function ukryte() {
   s += `<text x="${PR.x + PR.n * PR.dl / 2 - 30}" y="${PR.y + 50}" font-family="Ink Free" font-size="30" fill="${INK}">5 → 1</text>`;
   const linie = ['Przypatrzcie się jej dobrze.'];
   linie.forEach((t, i) => { s += `<text x="${770 + R(-4, 4)}" y="${540 + i * 58 + R(-3, 3)}" font-family="Ink Free" font-size="33" fill="${INK}" opacity=".95">${t}</text>`; });
-  s += lustro(1150, 760, ['quattro punte e la chiave'], 17, 0.5);
+  s += lustro(1150, 760, ['cinque punte, una chiave'], 17, 0.5);
   seed = po;
   return s;
 }
@@ -207,11 +206,11 @@ for (const [nazwa, spalony] of [['list-pelny', false], ['list', true]]) {
   seed = 1452; nClip = 0;   // to samo losowanie w obu wersjach → identyczny rysunek
   const html = path.join(TMP, nazwa + '.html');
   fs.writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;overflow:hidden">${svg(spalony)}</body></html>`);
-  execFileSync(edgeExe, ['--headless=new', '--user-data-dir=' + path.join(TMP, 'edge-profil'), '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, '--screenshot=' + path.join(OUT, nazwa + '.png'), 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore' });
+  execFileSync(edgeExe, ['--headless', '--user-data-dir=' + path.join(TMP, 'edge-' + nazwa), '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, '--screenshot=' + path.join(OUT, nazwa + '.png'), 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore' });
 }
 // wersja do druku: A4 poziomo, wektorowo (ostrzejsza niż PNG), ta sama grafika co znacznik
 { seed = 1452; nClip = 0; const html = path.join(TMP, 'list-druk.html');
   fs.writeFileSync(html, '<!doctype html><html><head><meta charset="utf-8"><style>@page{size:A4 landscape;margin:0}body{margin:0}svg{width:297mm;height:auto;display:block}</style></head><body>' + svg(true) + '</body></html>');
-  execFileSync(edgeExe, ['--headless=new', '--user-data-dir=' + path.join(TMP, 'edge-profil'), '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=' + path.join(__dirname, '../rekwizyty/list_A4.pdf'), 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore' }); }
+  execFileSync(edgeExe, ['--headless', '--user-data-dir=' + path.join(TMP, 'edge-profil'), '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=' + path.join(__dirname, '../rekwizyty/list_A4.pdf'), 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore' }); }
 fs.writeFileSync(path.join(OUT, 'list.json'), JSON.stringify({ w: W, h: H, minX, kw: kw.map(Math.round), poly: poly.map(p => p.map(v => Math.round(v * 10) / 10)) }));
 console.log('OK: list.png, list-pelny.png, list.json, rekwizyty/list_A4.pdf; minX', minX, 'kw', kw.map(Math.round).join(','));

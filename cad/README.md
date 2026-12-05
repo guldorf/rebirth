@@ -106,7 +106,7 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - **Klucz**: trójkątne gniazdo bez zmian (bok 8 + 0,25 luzu, głęb. 7 — pasowało), koniec klucza rozszerzony do **Ø12** (trójkąt nie mieści się w Ø9,5).
 - **Śruba wieży**: **bez łba i kołnierza** — gwint Ø10,8 / skok 3, krótka szyjka Ø9,8 i od razu **trójkątny trzpień** (bok 8, Ø opisany 9,2 — nie większy niż segment); **kierunek gwintu odwrócony** (śruba i nakrętka). Nakrętka-klocek 24 × 24 × 10 bez zmian.
 - Pliki `stl/testy/antena/`: `segment_B_polowka_1/2`, `klucz_B_polowka_1/2`, `antena_B_plyta` (2 segmenty + klucz), oraz `sruba` (gwintem do stołu) i `nakretka`. `python cad/antena_test.py` sprawdza kolizje po złożeniu (wszystkie 0).
-- **Układ 4 + 1 (pomysł autora 2026-12-05)**: 4 jednakowe `segment_B` stoją w narożnikach wieży, `klucz_B` (koniec Ø12) — **na środku dachu**, w tym samym gnieździe, w które potem wchodzi cała antena. Kształty części bez zmian.
+- **Układ na wieży (decyzja autora 2026-12-05, wieża dziesięciokątna)**: 4 jednakowe `segment_B` i `klucz_B` (koniec Ø12) stoją **na co drugiej ściance** (środek górnej krawędzi), klucz na przedniej; **gniazdo na środku dachu jest puste** — wchodzi w nie cała antena. Kształty części bez zmian.
 - **Polaryzacja**: przed klejeniem przyłóż magnesy — w każdym segmencie oba magnesy tym samym biegunem w stronę czopa, wtedy każdy segment łączy się z każdym.
 
 ## Figurka Dr Dooma — zakrętka v2 (`doom_schowek.py`, 2026-12-03)
