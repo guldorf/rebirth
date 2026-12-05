@@ -5,7 +5,7 @@
 #  - PODSTAWA Ø30 × 5 mm (zmiana autora 2026-12-03, było Ø44 — łatwiej schować); pole na blacie: wgłębienie Ø32 × 1,
 #    totem sam „wskakuje” na środek. Figurka wyśrodkowana na swojej STOPIE (nie na obrysie z ogonem / dziobem),
 #    fazka 0,5 mm na dole (bez „słoniowej stopy”) i 1 mm na górze,
-#  - od spodu na środku GNIAZDO na magnes Ø6,9 × 2,2 → gniazdo Ø7,2 × 3,4 (2026-12-03: głębsze o 1 mm po wydruku próbnym).
+#  - od spodu na środku GNIAZDO na magnes Ø9,9 × 2,9 → gniazdo Ø10,33 × 4,48 (2026-12-05; wcześniej Ø6,9 × 2,2 → Ø7,2 × 3,4).
 #    DEKIELEK na CAŁY SPÓD (2026-12-03): krążek Ø30 × 1 mm z fazką 1 mm na dolnej krawędzi, przyklejany pod podstawę —
 #    zakrywa magnes i cały spód (podstawa ma teraz płaski spód bez fazki; totem z dekielkiem ma 51 mm).
 #    Biegun NA DOLE (czujnik Halla liniowy pod polem rozpoznaje totem po biegunie): KOGUT — N, SOWA — S.
@@ -23,8 +23,10 @@ WYS = 50.0                  # wysokość całego totemu
 PODST_D, PODST_H = 30.0, 5.0     # Ø30 (2026-12-03, było 44 — mniejsze łatwiej schować); pole na blacie Ø32 × 1
 WTOP = 0.4                  # figurka wtopiona w podstawę
 FAZ_DOL, FAZ_GORA = 0.5, 1.0
-MAG_D, MAG_H = 6.9, 2.2     # magnes Ø6,9 × 2,2 (dawny wariant A anteny); gniazdo sprawdzone w druku — OK (autor 2026-12-04)
-GN_D, GN_H = MAG_D + 0.3, MAG_H + 0.2 + 1.0    # 2026-12-03: kieszeń głębsza o 1 mm
+# 2026-12-05 (autor): magnes Ø9,9 × 2,9 zamiast Ø6,9 × 2,2. Luz w tej samej proporcji co przy sprawdzonym gnieździe
+# Ø7,2 × 3,4: średnica +0,3 × 9,9/6,9 = +0,43, wysokość +1,2 × 2,9/2,2 = +1,58 → gniazdo Ø10,33 × 4,48.
+MAG_D, MAG_H = 9.9, 2.9
+GN_D, GN_H = MAG_D + 0.3 * 9.9 / 6.9, MAG_H + 1.2 * 2.9 / 2.2
 DEK_D, DEK_T, DEK_FAZ = PODST_D, 1.0, 1.0   # dekielek na cały spód: Ø30 × 1 mm, fazka 1 mm
 UPROSC = 0.015
 BAZA = os.path.join(os.path.expanduser('~'), 'Documents', '_MEGA', 'Bambu', '68_Rebirth')

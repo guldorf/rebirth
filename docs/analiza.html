@@ -128,7 +128,7 @@ addEventListener('resize', () => { if (startowano) rozmiar(); });
 const rnd = (a, b) => a + Math.random() * (b - a);
 const hex = n => Math.floor(Math.random() * 16 ** n).toString(16).toUpperCase().padStart(n, '0');
 // piki widma: 7 właściwych pierwiastków wyrastają, zakłócenia gasną
-const PIKI = LANCUCH.map((e, i) => ({ x: 0.08 + [0.55, 0.12, 0.9, 0.33, 0.72, 0.02, 0.45][i] * 0.86, h: 0.55 + 0.4 * Math.random(), z: e[0].toUpperCase(), k: KOL[i], od: 0.2 + ODKR.indexOf(i) * 0.07 }));
+const PIKI = LANCUCH.map((e, i) => ({ x: 0.08 + [0.55, 0.12, 0.9, 0.33, 0.72, 0.02, 0.45][i] * 0.86, h: 0.55 + 0.4 * Math.random(), z: e[0], k: KOL[i], od: 0.2 + ODKR.indexOf(i) * 0.07 }));
 const SZUM = Array.from({ length: 22 }, () => ({ x: Math.random(), h: rnd(0.1, 0.5) }));
 function wykresy(p, t) {
   const w = W1.width, h = W1.height, g = G1; g.clearRect(0, 0, w, h);
@@ -207,7 +207,7 @@ function klatka(now) {
     if (p < 0.62) { const sym = SYMBOLE[Math.floor(rnd(0, 100))]; Math.random() < 0.3 ? log('kandydat ' + sym + ' — odrzucony', 'x') : log(LOGI[Math.floor(rnd(0, LOGI.length))]()); }
     else log(LOGI[Math.floor(rnd(0, LOGI.length))]()); }
   const znany = p < 0.62 ? -1 : Math.min(6, Math.floor((p - 0.62) / 0.03));
-  while (ostZnany < znany) { ostZnany++; const e = LANCUCH[ODKR[ostZnany]]; log('ZIDENTYFIKOWANO: ' + e[0].toUpperCase() + '  · sygnatura ' + hex(4), 'ok'); try { Snd.click(); } catch (er) {} }
+  while (ostZnany < znany) { ostZnany++; const e = LANCUCH[ODKR[ostZnany]]; log('ZIDENTYFIKOWANO: ' + e[0] + '  · sygnatura ' + hex(4), 'ok'); try { Snd.click(); } catch (er) {} }
   if (p >= 0.97 && p < 0.975) log('ostrzeżenie: brak ósmego składnika w próbce?', 'w');
   if (p < 1) { raf = requestAnimationFrame(klatka); return; }
   log('ANALIZA ZAKOŃCZONA — 100%', 'ok');
@@ -215,105 +215,97 @@ function klatka(now) {
   setTimeout(() => pokazWynik(false), 900);
 }
 
-// ---------- wynik: łańcuch molekularny ----------
-// Same symbole (bez nazw i liczb). Atomy dryfują wolno po całym ekranie; kolejność pokazują tylko skręcone nitki
-// (pierwszy z drugim, drugi z trzecim…) i światło, które płynie nimi od pierwszego do ostatniego.
-// Słabsza siatka cienkich nitek między sąsiadami jest tylko tłem.
+// ---------- wynik: pierwiastki z próbki ----------
+// Same symbole (zapis jak w tablicy Mendelejewa: Bi, Hf…), bez nazw, liczb i kolejności. Wielkość atomu rośnie z liczbą
+// atomową — to jedyna wskazówka kolejności. Atomy wędrują po całym ekranie, między losowymi parami przeskakują na chwilę
+// elektryczne wyładowania (nie na stałe). Każdy atom ma 4 orbity, które czasem gasną i wracają.
 function pokazWynik(odRazu) {
   startowano = true; cancelAnimationFrame(raf);
   $('start').classList.add('hidden'); $('lab').classList.add('hidden'); $('wynik').classList.remove('hidden');
   rozmiar();
-  $('wynikTxt').innerHTML = 'Próbka: 7 pierwiastków. Energia płynie nitkami — od pierwszego do ostatniego.'
-    + '<div id="wynikBtns"><button class="ghost" id="znowu">Analizuj ponownie</button><button class="ghost" id="wroc">← Gra</button></div>';
+  $('wynikTxt').innerHTML = '<div id="wynikBtns"><button class="ghost" id="znowu">Analizuj ponownie</button><button class="ghost" id="wroc">← Gra</button></div>';
   $('znowu').onclick = () => { location.href = location.pathname + location.search.replace(/[?&](wynik|start)=1/g, '') + (location.search.includes('?') ? '&' : '?') + 'start=1'; };
   $('wroc').onclick = $('back').onclick;
   try { if (!odRazu) Snd.chime(); } catch (e) {}
   const c = $('mol'), g = c.getContext('2d'), n = LANCUCH.length;
+  const ZMIN = Math.min(...LANCUCH.map(e => e[1])), ZMAX = Math.max(...LANCUCH.map(e => e[1]));
+  const skala = z => 1.2 * (0.62 + 0.76 * (z - ZMIN) / (ZMAX - ZMIN));   // +20 %, od najmniejszego do największego ok. 2,2 ×
   const czastki = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(0.002, 0.01), r: rnd(0.5, 2) }));
-  // atomy: pozycje 0..1 (x, y), losowy start, wolny dryf; nitka między kolejnymi jest luźna (ciągnie tylko, gdy za długa)
-  const A = LANCUCH.map(() => ({ x: rnd(0.15, 0.85), y: rnd(0.12, 0.72), vx: 0, vy: 0, f: rnd(0, 6.28), f2: rnd(0, 6.28) }));
-  const L0 = 0.3, ODP = 0.2;
-  let ost = performance.now(), t = odRazu ? 8 : 0;
+  // ruch: każdy atom płynie w swoim kierunku, który powoli skręca; od brzegów się odbija
+  const V = 0.06 * 1.3;                                                // prędkość (ekrany na sekundę) — o 30 % szybciej
+  const A = LANCUCH.map(() => ({ x: rnd(0.12, 0.88), y: rnd(0.1, 0.8), ang: rnd(0, 6.28), skr: rnd(-0.5, 0.5),
+    orb: Array.from({ length: 4 }, () => ({ tilt: rnd(0, 3.14), sp: rnd(0.4, 1.3) * (Math.random() < 0.5 ? -1 : 1), e: rnd(0.3, 0.75), fa: rnd(0, 6.28), fs: rnd(0.15, 0.45) })) }));
+  const luki = [];                                                     // wyładowania: { a, b, t0, dl }
+  let ost = performance.now(), t = 0, nastLuk = 0;
   const krok = dt => {
-    const w = c.width, h = c.height, asp = w / h;                    // odległości liczone w jednostkach krótszego boku
-    const d = (a, b) => { const dx = (b.x - a.x) * Math.max(1, asp), dy = (b.y - a.y) * Math.max(1, 1 / asp); return [dx, dy, Math.hypot(dx, dy) || 1e-6]; };
-    for (const a of A) { a.vx += Math.sin(t * 0.21 + a.f) * 0.004 * dt; a.vy += Math.cos(t * 0.17 + a.f2) * 0.004 * dt; }
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-      const [dx, dy, l] = d(A[i], A[j]); let F = 0;
-      if (j === i + 1 && l > L0) F = (l - L0) * 0.06;                  // nitka: ciągnie tylko, gdy napięta
-      if (l < ODP) F -= (ODP - l) * 0.12;                                // atomy się odpychają
-      if (!F) continue; const fx = dx / l * F * dt, fy = dy / l * F * dt;
-      A[i].vx += fx; A[i].vy += fy; A[j].vx -= fx; A[j].vy -= fy;
-    }
+    const asp = c.width / c.height;
     for (const a of A) {
-      if (a.x < 0.08) a.vx += 0.01 * dt; if (a.x > 0.92) a.vx -= 0.01 * dt; if (a.y < 0.1) a.vy += 0.01 * dt; if (a.y > 0.8) a.vy -= 0.01 * dt;
-      a.vx *= Math.pow(0.4, dt); a.vy *= Math.pow(0.4, dt);
-      const v = Math.hypot(a.vx, a.vy), mx = 0.035; if (v > mx) { a.vx *= mx / v; a.vy *= mx / v; }
-      a.x += a.vx * dt; a.y += a.vy * dt;
+      a.skr += rnd(-1, 1) * dt * 0.8; a.skr = Math.max(-0.9, Math.min(0.9, a.skr)); a.ang += a.skr * dt;
+      a.x += Math.cos(a.ang) * V * dt / Math.max(1, asp); a.y += Math.sin(a.ang) * V * dt / Math.max(1, 1 / asp);
+      if (a.x < 0.07 && Math.cos(a.ang) < 0) a.ang = Math.PI - a.ang; if (a.x > 0.93 && Math.cos(a.ang) > 0) a.ang = Math.PI - a.ang;
+      if (a.y < 0.07 && Math.sin(a.ang) < 0) a.ang = -a.ang; if (a.y > 0.84 && Math.sin(a.ang) > 0) a.ang = -a.ang;
     }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {      // lekkie odpychanie, żeby się nie nakładały
+      const dx = (A[j].x - A[i].x) * Math.max(1, asp), dy = (A[j].y - A[i].y) * Math.max(1, 1 / asp), l = Math.hypot(dx, dy) || 1e-6;
+      if (l < 0.16) { const f = (0.16 - l) * 2.5 * dt; A[i].x -= dx / l * f; A[i].y -= dy / l * f; A[j].x += dx / l * f; A[j].y += dy / l * f; }
+    }
+    if (t > nastLuk) {                                                 // nowe wyładowanie między losową parą
+      const a = Math.floor(rnd(0, n)); let b = Math.floor(rnd(0, n - 1)); if (b >= a) b++;
+      luki.push({ a, b, t0: t, dl: rnd(0.5, 2.2), seed: Math.random() * 1000 }); nastLuk = t + rnd(0.15, 0.7);
+    }
+    for (let k = luki.length - 1; k >= 0; k--) if (t - luki[k].t0 > luki[k].dl) luki.splice(k, 1);
   };
-  for (let i = 0; i < 400; i++) krok(0.05);                            // rozłożenie przed pokazaniem
-  // punkt na nitce: krzywa z lekkim zwisem; skręt = dwie żyłki owinięte wokół krzywej
-  const nitka = (P, Q, u, i) => {
-    const dx = Q.x - P.x, dy = Q.y - P.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
-    const zw = Math.sin(u * Math.PI) * (l * 0.12 + 6) * Math.sin(t * 0.4 + i * 1.7);
-    return [P.x + dx * u + nx * zw, P.y + dy * u + ny * zw, nx, ny];
+  const piorun = (P, Q, amp, seg) => {                               // łamana błyskawica z P do Q
+    const dx = Q.x - P.x, dy = Q.y - P.y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, pts = [[P.x, P.y]];
+    for (let k = 1; k < seg; k++) { const u = k / seg, o = (Math.random() * 2 - 1) * amp * Math.sin(u * Math.PI); pts.push([P.x + dx * u + nx * o, P.y + dy * u + ny * o]); }
+    pts.push([Q.x, Q.y]); return pts;
   };
   const rys = now => {
     const dt = Math.min(0.05, (now - ost) / 1000); ost = now; t += dt; krok(dt);
-    const w = c.width, h = c.height, s = Math.min(w, h), R = s * 0.055;
+    const w = c.width, h = c.height, s = Math.min(w, h), R0 = s * 0.055;
     g.clearRect(0, 0, w, h);
     for (const q of czastki) { q.y -= q.v * 0.2; if (q.y < 0) q.y = 1; g.fillStyle = 'rgba(95,242,216,.3)'; g.fillRect(q.x * w, q.y * h, q.r * 2, q.r * 2); }
     const P = A.map(a => ({ x: a.x * w, y: a.y * h }));
-    const wej = i => Math.min(1, Math.max(0, t * 1.2 - i * 0.25));   // atomy pojawiają się po kolei (przemieszane)
-    // siatka (tło): cienkie, słabe nitki między bliskimi atomami
-    g.lineWidth = 1; g.strokeStyle = 'rgba(120,220,210,.10)';
-    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
-      const l = Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y); if (l > s * 0.55) continue;
-      g.globalAlpha = Math.min(wej(ODKR.indexOf(i)), wej(ODKR.indexOf(j))) * (1 - l / (s * 0.55));
-      g.beginPath(); g.moveTo(P[i].x, P[i].y);
-      const mx = (P[i].x + P[j].x) / 2 + Math.sin(t * 0.3 + i + j) * 12, my = (P[i].y + P[j].y) / 2 + Math.cos(t * 0.25 + i * j) * 12;
-      g.quadraticCurveTo(mx, my, P[j].x, P[j].y); g.stroke();
-    }
-    g.globalAlpha = 1;
-    // łańcuch: skręcone nitki (dwie żyłki) między kolejnymi atomami
-    const M = 60;
-    for (let i = 0; i < n - 1; i++) {
-      const a = Math.min(wej(ODKR.indexOf(i)), wej(ODKR.indexOf(i + 1))); if (a <= 0) continue;
-      const amp = Math.max(1.5, R * 0.1), zw = 5 + Math.round(Math.hypot(P[i + 1].x - P[i].x, P[i + 1].y - P[i].y) / (R * 0.9));
-      for (const sg of [1, -1]) {
-        g.beginPath();
-        for (let k = 0; k <= M; k++) { const u = k / M, [x, y, nx, ny] = nitka(P[i], P[i + 1], u, i), o = sg * amp * Math.sin(u * zw * Math.PI + t * 1.5);
-          k ? g.lineTo(x + nx * o, y + ny * o) : g.moveTo(x + nx * o, y + ny * o); }
-        g.strokeStyle = 'rgba(150,245,230,' + (0.55 * a).toFixed(2) + ')'; g.lineWidth = Math.max(1, R * 0.035); g.stroke();
+    const wej = i => Math.min(1, Math.max(0, (odRazu ? 9 : t) * 1.2 - ODKR.indexOf(i) * 0.25));
+    // wyładowania elektryczne (migoczą, przy każdej klatce inny kształt)
+    for (const L of luki) {
+      const u = (t - L.t0) / L.dl, a = Math.min(1, u * 6, (1 - u) * 6) * (0.55 + 0.45 * Math.random()) * Math.min(wej(L.a), wej(L.b));
+      if (a <= 0.02) continue;
+      const Pa = P[L.a], Pb = P[L.b], dl = Math.hypot(Pb.x - Pa.x, Pb.y - Pa.y), seg = Math.max(6, Math.round(dl / (R0 * 0.5)));
+      for (const [lw, kol, blur] of [[R0 * 0.16, 'rgba(90,200,255,' + (0.25 * a) + ')', 18], [R0 * 0.05, 'rgba(225,245,255,' + (0.95 * a) + ')', 8]]) {
+        const pts = piorun(Pa, Pb, R0 * 0.55, seg);
+        g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y));
+        g.strokeStyle = kol; g.lineWidth = Math.max(1, lw); g.shadowColor = '#5ad2ff'; g.shadowBlur = blur; g.lineJoin = 'round'; g.stroke();
       }
-    }
-    // światło płynie nitkami od pierwszego atomu do ostatniego (kierunek = kolejność)
-    if (wej(n) >= 1) {
-      const CY = n - 1 + 1.2, poz = (t * 0.55) % CY;
-      for (let o = 0; o < 3; o++) {
-        const pp = poz - o * 0.07; if (pp < 0 || pp >= n - 1) continue;
-        const i = Math.floor(pp), [x, y] = nitka(P[i], P[i + 1], pp - i, i);
-        g.fillStyle = 'rgba(230,255,250,' + (0.9 - o * 0.3) + ')'; g.shadowColor = '#7ff8e4'; g.shadowBlur = 14;
-        g.beginPath(); g.arc(x, y, R * (0.12 - o * 0.03), 0, 6.283); g.fill(); g.shadowBlur = 0;
+      if (Math.random() < 0.35) {                                      // odgałęzienie
+        const pts = piorun(Pa, Pb, R0 * 0.55, seg), k = Math.floor(rnd(1, pts.length - 1)), [x0, y0] = pts[k], an = rnd(0, 6.28), dd = R0 * rnd(0.6, 1.4);
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(an) * dd * 0.5 + rnd(-4, 4), y0 + Math.sin(an) * dd * 0.5 + rnd(-4, 4)); g.lineTo(x0 + Math.cos(an) * dd, y0 + Math.sin(an) * dd);
+        g.strokeStyle = 'rgba(200,235,255,' + (0.6 * a) + ')'; g.lineWidth = 1; g.stroke();
       }
+      g.shadowBlur = 0;
     }
-    // atomy: tylko symbol
+    // atomy: symbol, wielkość wg liczby atomowej, 4 orbity (czasem gasną)
     LANCUCH.forEach((e, i) => {
-      const k = wej(ODKR.indexOf(i)); if (k <= 0) return;
-      const Pi = P[i], r = R * (0.9 + 0.08 * Math.sin(t * 0.9 + i)) * (k < 1 ? 0.4 + 0.6 * k : 1);
+      const k = wej(i); if (k <= 0) return;
+      const Pi = P[i], r = R0 * skala(e[1]) * (0.95 + 0.05 * Math.sin(t * 0.9 + i)) * (k < 1 ? 0.4 + 0.6 * k : 1);
       g.save(); g.translate(Pi.x, Pi.y);
-      for (let o = 0; o < 2; o++) { g.save(); g.rotate(t * (o ? -0.5 : 0.4) + i);
-        g.strokeStyle = 'rgba(159,232,224,.3)'; g.lineWidth = 1.1; g.beginPath(); g.ellipse(0, 0, r * 1.7, r * 0.58, 0, 0, 6.283); g.stroke();
-        const an = t * (1.6 + o) + i; g.fillStyle = '#e9fffb'; g.beginPath(); g.arc(Math.cos(an) * r * 1.7, Math.sin(an) * r * 0.58, r * 0.08, 0, 6.283); g.fill(); g.restore(); }
+      A[i].orb.forEach((o, m) => {
+        const wid = Math.max(0, Math.min(1, 0.5 + 1.4 * Math.sin(t * o.fs + o.fa)));   // orbita znika i wraca
+        if (wid <= 0.01) return;
+        g.save(); g.rotate(o.tilt + t * o.sp * 0.15);
+        const rx = r * (1.45 + m * 0.22), ry = rx * o.e;
+        g.strokeStyle = 'rgba(159,232,224,' + (0.32 * wid).toFixed(3) + ')'; g.lineWidth = 1.1; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.283); g.stroke();
+        const an = t * o.sp * 1.8 + m * 1.3; g.globalAlpha = wid; g.fillStyle = '#e9fffb'; g.beginPath(); g.arc(Math.cos(an) * rx, Math.sin(an) * ry, Math.max(1.5, r * 0.07), 0, 6.283); g.fill(); g.globalAlpha = 1;
+        g.restore();
+      });
       const gr = g.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
       gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, KOL[i]); gr.addColorStop(1, 'rgba(0,0,0,.85)');
       g.shadowColor = KOL[i]; g.shadowBlur = 18 * k; g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill(); g.shadowBlur = 0;
       g.fillStyle = '#031012'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = 'bold ' + Math.round(r * 0.8) + 'px Consolas, monospace'; g.fillText(e[0].toUpperCase(), 0, r * 0.03);
+      g.font = 'bold ' + Math.round(r * 0.78) + 'px Consolas, monospace'; g.fillText(e[0], 0, r * 0.03);
       g.restore();
     });
-    g.fillStyle = 'rgba(95,242,216,.8)'; g.font = Math.round(R * 0.4) + 'px Consolas, monospace'; g.textAlign = 'center';
+    g.fillStyle = 'rgba(95,242,216,.8)'; g.font = Math.round(R0 * 0.4) + 'px Consolas, monospace'; g.textAlign = 'center';
     g.fillText('WYNIK ANALIZY · 100%', w / 2, h * 0.05);
     requestAnimationFrame(rys);
   };

@@ -86,7 +86,7 @@ const ROZPISKA = [
     { id: 'tel-bat-led', co: 'Obwód baterii: rezystor + 1N4148 + LED + 150 Ω świeci tylko przy dobrym kierunku', info: 'jeden przewód wchodzi, jeden wychodzi' },
     { id: 'tel-adc', co: 'ESP32-S3: odczyt 10 rezystorów przez dzielnik 10 k (ADC1) — czy wartości się nie mylą', czeka: 'drugie ESP32-S3' },
     { id: 'tel-hall', co: 'A3144 + magnes 6×3: zadziałanie przez 2 mm PLA' },
-    { id: 'tel-hall-lin', co: 'SS49E: rozpoznaje N / S magnesu Ø6,9 × 2,2 (spód totemu) przez 1 mm blatu' },
+    { id: 'tel-hall-lin', co: 'SS49E: rozpoznaje N / S magnesu Ø9,9 × 2,9 (spód totemu) przez 1 mm blatu' },
     { id: 'tel-kaps', co: 'SS49E pod czytnikiem kapsuły: pręt z 2 magnesami Ø6,9 × 2,2 widać przy obu ułożeniach (wyliczone ok. 5 mT)', czeka: 'wydruk kapsuły' },
     { id: 'tel-cob', co: 'COB ciepły i zimny: jasność z PWM przez MOSFET z ESP32', info: 'płynne rozjaśnianie, bez migania' },
     { id: 'tel-df', co: 'DFPlayer: gong i głośność w zamkniętym pudełku', czeka: 'DFPlayer + głośnik' },
