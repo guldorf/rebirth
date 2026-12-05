@@ -372,7 +372,10 @@ const Snd = (() => {
 // ?mute=1: bez dźwięku i wibracji (panel testowy z kilkoma telefonami naraz)
 if ((new URLSearchParams(location.search)).get('mute') === '1') Object.keys(Snd).forEach(k => { Snd[k] = () => {}; });
 
-/* ---------- Sejf: rysunek mechanizmu (widzi go tylko Syn i panel) ---------- */
+/* ---------- Sejf: rysunek mechanizmu (widzi go tylko Logik i panel) ----------
+   Wygląd 2026-12-05 (prośba autora: bardziej finezyjny): koła różnej wielkości i typu (szprychy łukowe, gwiazda,
+   zapadkowe, wewnętrzny wieniec, nałożony zębnik), materiały: satynowy mosiądz, ciemny brąz, brudne srebro, miedź z patyną;
+   w tle ozdobne koła, sprężyna balansu, nity. Logika bez zmian (te same id: w0–5, lamp, dg, bar, shade, rygiel, idl, hd). */
 function gearPath(rOut, rIn, teeth) {
   const pt = (r, a) => (r * Math.sin(a)).toFixed(1) + ',' + (-r * Math.cos(a)).toFixed(1);
   let p = '';
@@ -382,58 +385,136 @@ function gearPath(rOut, rIn, teeth) {
   }
   return p + 'Z';
 }
-
+function ratchetPath(rOut, rIn, teeth) {      // zęby zapadkowe (piła)
+  const pt = (r, a) => (r * Math.sin(a)).toFixed(1) + ',' + (-r * Math.cos(a)).toFixed(1);
+  let p = '';
+  for (let i = 0; i < teeth; i++) { const a = k => (i + k) / teeth * 2 * Math.PI; p += (i ? 'L' : 'M') + pt(rIn, a(0)) + 'L' + pt(rOut, a(0.82)) + 'L' + pt(rIn, a(0.86)); }
+  return p + 'Z';
+}
+function ringTeeth(r, n, h) {                  // wewnętrzny wieniec: zęby skierowane do środka
+  const pt = (rr, a) => (rr * Math.sin(a)).toFixed(1) + ',' + (-rr * Math.cos(a)).toFixed(1);
+  let p = '';
+  for (let i = 0; i < n; i++) { const a = k => (i + k) / n * 2 * Math.PI; p += (i ? 'L' : 'M') + pt(r, a(0)) + 'L' + pt(r - h, a(0.2)) + 'L' + pt(r - h, a(0.45)) + 'L' + pt(r, a(0.65)); }
+  return p + 'Z';
+}
+const P = (r, a) => [(r * Math.sin(a)).toFixed(1), (-r * Math.cos(a)).toFixed(1)];
+function kolo(typ, m) {
+  // m = materiał: { f: wypełnienie, d: ciemny, l: jasny, pat: patyna? }
+  const ciemno = '#120e0a';
+  let h = '';
+  if (typ === 0) {        // klasyczne: 30 zębów, 5 okien, nity
+    h += '<path d="' + gearPath(48, 42, 30) + '" fill="' + m.f + '" stroke="' + m.d + '" stroke-width="1.1"/>';
+    h += '<circle r="37" fill="none" stroke="' + m.l + '" stroke-width="1" opacity=".6"/>';
+    for (let s = 0; s < 5; s++) { const [x, y] = P(23, (s * 72 + 36) * Math.PI / 180); h += '<circle cx="' + x + '" cy="' + y + '" r="8.5" fill="' + ciemno + '" stroke="' + m.d + '"/>'; }
+  } else if (typ === 1) { // drobne zęby, 6 łukowych szprych
+    h += '<path d="' + gearPath(47, 43, 40) + '" fill="' + m.f + '" stroke="' + m.d + '" stroke-width="1"/>';
+    for (let s = 0; s < 6; s++) {
+      const a0 = s * 60 * Math.PI / 180, a1 = a0 + 0.75, a2 = a0 + 0.35;
+      const [x0, y0] = P(36, a0), [x1, y1] = P(36, a1), [x2, y2] = P(13, a2 + 0.6), [x3, y3] = P(13, a2 + 0.15), [cx, cy] = P(24, a0 + 0.9);
+      h += '<path d="M' + x0 + ',' + y0 + ' A36,36 0 0 1 ' + x1 + ',' + y1 + ' Q' + cx + ',' + cy + ' ' + x2 + ',' + y2 + ' A13,13 0 0 0 ' + x3 + ',' + y3 + ' Q' + P(25, a0 + 0.3).join(',') + ' ' + x0 + ',' + y0 + 'Z" fill="' + ciemno + '" stroke="' + m.d + '" stroke-width=".8"/>';
+    }
+  } else if (typ === 2) { // gwiazda pięcioramienna wycięta w tarczy
+    h += '<path d="' + gearPath(46, 40, 24) + '" fill="' + m.f + '" stroke="' + m.d + '" stroke-width="1.1"/>';
+    let st = ''; for (let s = 0; s < 10; s++) { const [x, y] = P(s % 2 ? 13 : 31, s * 36 * Math.PI / 180); st += (s ? 'L' : 'M') + x + ',' + y; }
+    h += '<path d="' + st + 'Z" fill="' + ciemno + '" stroke="' + m.d + '"/>';
+    h += '<circle r="35" fill="none" stroke="' + m.d + '" stroke-width="1.4" stroke-dasharray="2 3"/>';
+  } else if (typ === 3) { // zapadkowe (piła) + nałożony mały zębnik
+    h += '<path d="' + ratchetPath(48, 40, 26) + '" fill="' + m.f + '" stroke="' + m.d + '" stroke-width="1.1"/>';
+    for (let s = 0; s < 8; s++) { const [x, y] = P(28, s * 45 * Math.PI / 180); h += '<circle cx="' + x + '" cy="' + y + '" r="4" fill="' + ciemno + '"/>'; }
+    h += '<path d="' + gearPath(19, 15, 12) + '" fill="url(#m-srebro)" stroke="#4a4840" stroke-width=".8"/>';
+  } else if (typ === 4) { // korona: pierścień małych otworów, kwiat w środku
+    h += '<path d="' + gearPath(47, 41, 34) + '" fill="' + m.f + '" stroke="' + m.d + '" stroke-width="1.1"/>';
+    for (let s = 0; s < 12; s++) { const [x, y] = P(32, s * 30 * Math.PI / 180); h += '<circle cx="' + x + '" cy="' + y + '" r="3.6" fill="' + ciemno + '"/>'; }
+    for (let s = 0; s < 6; s++) { const a = s * 60 * Math.PI / 180; const [x, y] = P(17, a); h += '<ellipse cx="' + x + '" cy="' + y + '" rx="4.5" ry="8" transform="rotate(' + (s * 60) + ' ' + x + ' ' + y + ')" fill="' + ciemno + '" stroke="' + m.d + '" stroke-width=".6"/>'; }
+  } else {                // wewnętrzny wieniec zębaty
+    h += '<path d="' + gearPath(48, 43, 28) + '" fill="' + m.f + '" stroke="' + m.d + '" stroke-width="1.1"/>';
+    h += '<circle r="33" fill="' + ciemno + '"/><path d="' + ringTeeth(33, 22, 4) + '" fill="' + m.f + '" stroke="' + m.d + '" stroke-width=".6"/>';
+    h += '<path d="' + gearPath(20, 16, 11) + '" fill="url(#m-braz)" stroke="#3a2c14" stroke-width=".8"/>';
+  }
+  if (m.pat) h += '<path d="' + gearPath(48, 42, 30) + '" fill="url(#patyna)" opacity=".85" style="mix-blend-mode:multiply" pointer-events="none"/>';
+  for (let s = 0; s < 12; s++) { const a = s * 30 * Math.PI / 180, [x1, y1] = P(37.5, a), [x2, y2] = P(40, a); h += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + m.d + '" stroke-width="1"/>'; }
+  h += '<rect x="-6" y="-51" width="12" height="17" rx="2" fill="#0b0806" stroke="' + m.d + '"/>';   // wycięcie (ustawienie)
+  return h;
+}
 function Mechanism(el) {
   const NS = 'http://www.w3.org/2000/svg';
   const X = [70, 180, 290];
   const ROWS = [{ cy: 150, barY: 70, label: 'OGNIWO I' }, { cy: 372, barY: 292, label: 'OGNIWO II' }];
-  const big = gearPath(48, 42, 30), small = gearPath(17, 13, 10);
+  const MAT = {
+    zloto: { f: 'url(#m-zloto)', d: '#4a3818', l: '#f2d98a' }, jasne: { f: 'url(#m-jasne)', d: '#5a4620', l: '#fff0b8' },
+    braz: { f: 'url(#m-braz)', d: '#2e2010', l: '#b08a4a' }, srebro: { f: 'url(#m-srebro)', d: '#3e3c36', l: '#eeece4' },
+    miedz: { f: 'url(#m-miedz)', d: '#4a2412', l: '#f0a070', pat: true },
+  };
+  const KOLA = [[0, 'zloto'], [1, 'miedz'], [2, 'srebro'], [3, 'braz'], [4, 'jasne'], [5, 'miedz']];
+  const POS = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]];
+  // małe koła pośrednie: różne wielkości i materiały (obracają się jak dotąd)
+  const IDL = [[17, 13, 10, 'braz'], [14, 10.5, 9, 'srebro'], [19, 15, 12, 'miedz'], [15, 11.5, 8, 'jasne']];
+  const grad = (id, kol) => '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' + kol.map(([o, c]) => '<stop offset="' + o + '" stop-color="' + c + '"/>').join('') + '</linearGradient>';
   let h = '<svg viewBox="0 0 360 500" class="mech" xmlns="' + NS + '">';
-  h += '<defs><pattern id="mx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#1b1611"/><line x1="0" y1="0" x2="0" y2="6" stroke="#241d15" stroke-width="2"/></pattern></defs>';
-  h += '<rect x="4" y="4" width="352" height="492" rx="14" fill="url(#mx)" stroke="#5a4626" stroke-width="2"/>';
-  h += '<line x1="338" y1="80" x2="338" y2="300" stroke="#6b5530" stroke-width="5"/>';
+  h += '<defs>'
+    + '<pattern id="mx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#18130e"/><line x1="0" y1="0" x2="0" y2="6" stroke="#211a12" stroke-width="2"/></pattern>'
+    + grad('m-zloto', [[0, '#e6c878'], [.35, '#b8913f'], [.6, '#d8b866'], [1, '#8a6a2c']])
+    + grad('m-jasne', [[0, '#fff1c0'], [.4, '#d9bc6e'], [.7, '#f0d890'], [1, '#a88a44']])
+    + grad('m-braz', [[0, '#a07a40'], [.5, '#6a4c22'], [1, '#4a3416']])
+    + grad('m-srebro', [[0, '#e2e0d6'], [.3, '#a9a69a'], [.55, '#cfccc0'], [.8, '#8a877c'], [1, '#b4b1a4']])
+    + grad('m-miedz', [[0, '#e09060'], [.45, '#b8653a'], [.75, '#d4865a'], [1, '#7a3a1c']])
+    + '<pattern id="patyna" width="40" height="40" patternUnits="userSpaceOnUse">'
+    + '<circle cx="8" cy="9" r="6" fill="#5c9c86" opacity=".55"/><circle cx="27" cy="22" r="8" fill="#4e8c78" opacity=".45"/><circle cx="14" cy="31" r="4" fill="#6fae96" opacity=".5"/><circle cx="34" cy="5" r="3" fill="#5c9c86" opacity=".5"/></pattern>'
+    + '<radialGradient id="poswiata" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd890" stop-opacity=".09"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient>'
+    + '</defs>';
+  h += '<rect x="4" y="4" width="352" height="492" rx="14" fill="url(#mx)" stroke="#6b5530" stroke-width="2"/>';
+  h += '<rect x="12" y="12" width="336" height="476" rx="10" fill="none" stroke="#3a2c18" stroke-width="1" stroke-dasharray="1 4"/>';
+  [[18, 18], [342, 18], [18, 482], [342, 482]].forEach(([x, y]) => { h += '<circle cx="' + x + '" cy="' + y + '" r="5" fill="url(#m-srebro)" stroke="#2a2822"/><line x1="' + (x - 3) + '" y1="' + y + '" x2="' + (x + 3) + '" y2="' + y + '" stroke="#3a3832" stroke-width="1.2" transform="rotate(35 ' + x + ' ' + y + ')"/>'; });
+  // ozdobne koła w tle (nie ruszają się) — duże, ciemne, półprzezroczyste
+  [[-10, 250, 62, 40], [372, 250, 58, 36], [180, 262, 40, 26]].forEach(([x, y, r, n]) => {
+    h += '<g transform="translate(' + x + ',' + y + ')" opacity=".22"><path d="' + gearPath(r, r - 6, n) + '" fill="url(#m-braz)"/><circle r="' + (r - 16) + '" fill="#18130e"/><circle r="' + (r - 22) + '" fill="url(#m-braz)"/><circle r="6" fill="#18130e"/></g>';
+  });
+  h += '<ellipse cx="180" cy="250" rx="175" ry="245" fill="url(#poswiata)"/>';
+  h += '<path d="M338 80 L338 300" stroke="url(#m-braz)" stroke-width="6" stroke-linecap="round"/>';
   ROWS.forEach((r, ri) => {
     h += '<g class="row" id="row' + ri + '">';
     h += '<text x="22" y="' + (r.barY - 46) + '" class="mlabel">' + r.label + '</text>';
+    h += '<path d="M150 ' + (r.barY - 50) + ' q20 -8 40 0 t40 0 t40 0" fill="none" stroke="#5a4626" stroke-width="1"/>';   // ornament
     for (let k = 0; k < 2; k++) {
-      const ix = 125 + k * 110, wi = ri * 3 + k;
+      const ix = 125 + k * 110, wi = ri * 3 + k, [ro, rin, n, mat] = IDL[ri * 2 + k];
       h += '<g transform="translate(' + ix + ',' + (r.cy + 52) + ')"><g class="idl" data-w="' + wi + '" style="transform-origin:0 0">'
-        + '<path d="' + small + '" fill="#7a5f2e" stroke="#3a2c14" stroke-width="1"/><circle r="4" fill="#2a2016"/></g></g>';
+        + '<path d="' + gearPath(ro, rin, n) + '" fill="' + MAT[mat].f + '" stroke="' + MAT[mat].d + '" stroke-width="1"/>'
+        + (k ? '<circle r="' + (rin - 4) + '" fill="none" stroke="' + MAT[mat].d + '" stroke-dasharray="2 2"/>' : '<circle r="' + (rin - 4) + '" fill="#120e0a"/><path d="M0,-' + (rin - 4) + 'L0,' + (rin - 4) + 'M-' + (rin - 4) + ',0L' + (rin - 4) + ',0" stroke="' + MAT[mat].f + '" stroke-width="3"/>')
+        + '<circle r="3.5" fill="#2a2016" stroke="#c9a24a" stroke-width=".8"/></g></g>';
     }
     X.forEach((x, k) => {
-      const wi = ri * 3 + k;
+      const wi = ri * 3 + k, [typ, mat] = KOLA[wi];
       h += '<g transform="translate(' + x + ',' + r.cy + ')">';
-      h += '<g class="whl" id="w' + wi + '" style="transform-origin:0 0">';
-      h += '<path d="' + big + '" fill="#b8913f" stroke="#4a3818" stroke-width="1.2"/>';
-      h += '<circle r="36" fill="#9a7633" stroke="#5a4420" stroke-width="1"/>';
-      for (let s = 0; s < 5; s++) { const a = (s * 72 + 36) * Math.PI / 180;
-        h += '<circle cx="' + (22 * Math.sin(a)).toFixed(1) + '" cy="' + (-22 * Math.cos(a)).toFixed(1) + '" r="8" fill="#1b1611" stroke="#5a4420"/>'; }
-      for (let s = 0; s < 12; s++) { const a = s * 30 * Math.PI / 180;
-        h += '<line x1="' + (31 * Math.sin(a)).toFixed(1) + '" y1="' + (-31 * Math.cos(a)).toFixed(1) + '" x2="' + (35 * Math.sin(a)).toFixed(1) + '" y2="' + (-35 * Math.cos(a)).toFixed(1) + '" stroke="#5a4420" stroke-width="1"/>'; }
-      h += '<rect x="-6" y="-50" width="12" height="16" fill="#120e0a" stroke="#3a2c14"/>';
-      h += '</g>';
-      h += '<circle r="12" fill="#2a2016" stroke="#c9a24a" stroke-width="1.5"/>';
+      h += '<g class="whl" id="w' + wi + '" style="transform-origin:0 0">' + kolo(typ, MAT[mat]) + '</g>';
+      h += '<circle r="12" fill="#1e1710" stroke="#d8b866" stroke-width="1.5"/><circle r="9" fill="none" stroke="#5a4420" stroke-width=".8"/>';
       const dr = SAFE.wheelDials[wi];
       dr.forEach((di, j) => { const dx = (j - (dr.length - 1) / 2) * 7;
         h += '<circle class="hd" data-dial="' + di + '" cx="' + dx + '" cy="0" r="3.2"/>'; });
       h += '</g>';
     });
     h += '<g class="bar" id="bar' + ri + '">';
-    h += '<rect x="26" y="' + r.barY + '" width="316" height="14" rx="3" fill="#8a6a2c" stroke="#3a2c14"/>';
-    X.forEach((x, k) => {
-      h += '<rect x="' + (x - 5) + '" y="' + (r.barY + 14) + '" width="10" height="' + (r.cy - 52 - r.barY - 14) + '" fill="#6b5226" stroke="#3a2c14"/>';
+    h += '<rect x="26" y="' + r.barY + '" width="316" height="14" rx="7" fill="url(#m-zloto)" stroke="#3a2c14"/>';
+    h += '<line x1="40" y1="' + (r.barY + 4) + '" x2="328" y2="' + (r.barY + 4) + '" stroke="#f2d98a" stroke-width=".8" opacity=".5"/>';
+    [34, 334].forEach(x => { h += '<circle cx="' + x + '" cy="' + (r.barY + 7) + '" r="3.2" fill="url(#m-srebro)" stroke="#2a2822"/>'; });
+    X.forEach(x => {
+      h += '<path d="M' + (x - 5) + ' ' + (r.barY + 14) + ' L' + (x - 4) + ' ' + (r.cy - 52) + ' L' + (x + 4) + ' ' + (r.cy - 52) + ' L' + (x + 5) + ' ' + (r.barY + 14) + 'Z" fill="url(#m-braz)" stroke="#3a2c14"/>';
     });
     h += '</g>';
     X.forEach((x, k) => {
-      h += '<rect class="lamp" id="lamp' + (ri * 3 + k) + '" x="' + (x - 12) + '" y="' + (r.barY - 32) + '" width="24" height="26" rx="3"/>'
+      h += '<rect class="lamp" id="lamp' + (ri * 3 + k) + '" x="' + (x - 12) + '" y="' + (r.barY - 32) + '" width="24" height="26" rx="5"/>'
         + '<text class="digit" id="dg' + (ri * 3 + k) + '" x="' + x + '" y="' + (r.barY - 12) + '" text-anchor="middle">0</text>';
     });
     h += '<rect class="lockshade" id="shade' + ri + '" x="10" y="' + (r.barY - 44) + '" width="340" height="' + (r.cy + 80 - r.barY + 44) + '" rx="10"/>';
     h += '</g>';
   });
-  h += '<g id="rygiel"><rect x="26" y="452" width="200" height="26" rx="4" fill="#9a7633" stroke="#3a2c14" stroke-width="1.5"/>'
-    + '<text x="126" y="470" text-anchor="middle" class="mlabel">RYGIEL</text></g>';
-  h += '<rect x="228" y="446" width="14" height="38" fill="#3a2c14"/>';
+  // balans ze sprężyną włosową (ozdoba, srebrny) przy ryglu
+  let spr = ''; for (let i = 0; i <= 120; i++) { const t = i / 120, a = t * 6 * Math.PI, rr = 2 + t * 13; spr += (i ? 'L' : 'M') + (300 + rr * Math.cos(a)).toFixed(1) + ',' + (465 + rr * Math.sin(a)).toFixed(1); }
+  h += '<circle cx="300" cy="465" r="20" fill="none" stroke="url(#m-srebro)" stroke-width="3"/><path d="' + spr + '" fill="none" stroke="#cfccc0" stroke-width=".9"/>';
+  h += '<g transform="translate(262,470)"><path d="' + gearPath(11, 8.5, 9) + '" fill="url(#m-miedz)" stroke="#4a2412"/><path d="' + gearPath(11, 8.5, 9) + '" fill="url(#patyna)" opacity=".8"/></g>';
+  h += '<g id="rygiel"><rect x="26" y="452" width="200" height="26" rx="13" fill="url(#m-jasne)" stroke="#3a2c14" stroke-width="1.5"/>'
+    + '<g stroke="#8a6a2c" stroke-width="1">' + Array.from({ length: 8 }, (_, i) => '<line x1="' + (34 + i * 3) + '" y1="456" x2="' + (34 + i * 3) + '" y2="474"/><line x1="' + (197 + i * 3) + '" y1="456" x2="' + (197 + i * 3) + '" y2="474"/>').join('') + '</g>'
+    + '<text x="126" y="470" text-anchor="middle" class="mlabel" style="fill:#3a2a10">RYGIEL</text></g>';
+  h += '<rect x="228" y="444" width="14" height="40" rx="3" fill="url(#m-braz)" stroke="#2a1e10"/>';
   h += '</svg>';
   el.innerHTML = h;
   const $ = id => el.querySelector('#' + id);
