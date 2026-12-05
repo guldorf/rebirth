@@ -305,23 +305,30 @@ $('go').onclick = async () => {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, H / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     mesh.position.z = 0.002; anchor.group.add(mesh);
     let visible = false;
+    // List z książkami (prośba autora 2026-12-05): po pierwszym złapaniu kartki sekwencja lasera NIE zrywa się —
+    // gdy aparat na chwilę zgubi list, skan leci dalej, a nakładka zostaje w ostatnim znanym położeniu
+    // (MindAR wtedy ją chowa i zeruje — przywracamy ją co klatkę); po ponownym złapaniu wskakuje na kartkę.
+    const TRZYMAJ = !!C.laser; let zlapany = false; const ostatni = new THREE.Matrix4();
+    anchor.onTargetUpdate = () => { if (anchor.visible) ostatni.copy(anchor.group.matrix); };
     anchor.onTargetFound = () => {
       if (!isTalent()) { // inny talent: kartka milczy
         visible = false; hint(C.silent);
         if (!triedLogged && KTO) { triedLogged = true; logEvent(pname(KTO, S.meta), C.tried); }
         return;
       }
-      visible = true; if (navigator.vibrate) navigator.vibrate(40);
+      visible = true; zlapany = true; mesh.material.opacity = 1; if (navigator.vibrate) navigator.vibrate(40);
       if (!POKAZ && !woke && !awakenedAt(KTO, S.meta, 'odtworca')) { awakenHere(); hint('✦ Twój talent się budzi: ' + TALENTS.odtworca.name); }
       else hint(done ? '' : C.work);
     };
-    anchor.onTargetLost = () => { visible = false; hint(C.seek); };
+    anchor.onTargetLost = () => { visible = false; hint(TRZYMAJ && zlapany && !done ? 'Trzymaj telefon nad listem…' : C.seek); };
     await mind.start();
     $('start').classList.add('hidden'); hint(C.seek);
     const clock = new THREE.Clock();
     renderer.setAnimationLoop(() => {
       const dt = Math.min(clock.getDelta(), 0.1);
-      if (visible) { step(dt); draw(clock.elapsedTime); }
+      const trzymany = TRZYMAJ && zlapany && !visible;
+      if (trzymany) { anchor.group.visible = true; anchor.group.matrix.copy(ostatni); mesh.material.opacity = 0.75; }
+      if (visible || trzymany) { step(dt); draw(clock.elapsedTime); }
       renderer.render(scene, camera);
     });
   } catch (e) {
