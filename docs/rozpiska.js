@@ -42,7 +42,7 @@ const ROZPISKA = [
     { id: 'druk-rdzen', co: 'Rdzeń + 4 fragmenty (Re, Ir, Nb, Os)', czeka: 'model; wielkie litery?' },
     { id: 'druk-most', co: 'Most: 4 pionki + latarnia', czeka: 'model' },
     { id: 'druk-tabliczki', co: '10 tabliczek 0–9', czeka: 'model wieży' },
-    { id: 'druk-labirynt', co: 'Labirynt + cylinder przed wieżą', czeka: 'wzór labiryntu i wymiary cylindra' },
+    { id: 'druk-labirynt', co: 'Labirynt (bez cylindra — anulowany 2026-12-05)', czeka: 'wzór labiryntu' },
   ] },
   { id: 'test', nazwa: 'Testy', opis: 'gra, AR i dopasowanie części', lista: [
     { id: 'test-ar-tkanina', co: 'AR tkaniny na próbie A4: każda karta zapala kryształ', plik: 'tkanina.html?pokaz=1&diag', info: 'telefon ok. 70 cm nad kartą (na próbie A4 ok. 27 cm); w rogu widać, co rozpoznał' },
