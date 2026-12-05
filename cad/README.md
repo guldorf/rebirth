@@ -2,7 +2,7 @@
 
 Pliki STL są w `stl/` w katalogach (2026-12-02):
 - `stl/zamek/` — zamek z glifami (14 plików), `stl/korba/` — korba zegara (jednoczęściowa) i klocek gniazda w wieży,
-- `stl/pudelko/` — ścianka pudełka, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu), `stl/testy/antena/` — segmenty anteny, klucz trójkątny, śruba, `stl/baterie/` — baterie z pierwiastków.
+- `stl/pudelko/` — ścianka pudełka, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu), `stl/testy/antena/` — segmenty anteny, klucz trójkątny, śruba, `stl/baterie/` — baterie z pierwiastków (walce, starsze), `stl/baterie_kostka/` — baterie-kostki.
 - Figurka Dr Dooma jest poza repo (model cudzy): `_MEGA/Bambu/39 figurki/` (tam też `Doom_i_korba_do_druku.3mf`).
 
 ## Ścianka z zawiasem — `scianka.scad`
@@ -112,6 +112,11 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 ## Figurka Dr Dooma — zakrętka v2 (`doom_schowek.py`, 2026-12-03)
 - Gwint wyszedł za ciasno; figurki nie drukujemy drugi raz, zmieniona tylko **zakrętka**: gwint cieńszy o dodatkowe 0,2 mm (luz 0,3 + 0,5), gwintowany pierścień **o połowę niższy (3,8 mm, ok. 2 zwoje)**, **rowek na monetę głębszy o 0,5 mm** (1,7 mm), dno kubeczka 2,4 mm. `python cad/doom_schowek.py figurka.3mf folder --tylko-zakretka` → `Doom_schowek_zakretka.stl` (poza repo, w `_MEGA/Bambu/39 figurki/`).
 - **Wersja 3 (2026-12-03)** — figurka pękła przy odkręcaniu poprzedniej zakrętki, więc **nowa figurka + zakrętka v2**: **gwint w drugą stronę** (w obu częściach), szczelina pod spodem zakrętki **11 × 1,2 mm** (o połowę krótsza i węższa) i **na wylot**. Sprawdzone: zakrętka wkręcona w figurkę bez kolizji. Do druku: `_MEGA/Bambu/39 figurki/Doom_i_korba_do_druku.3mf` (figurka, zakrętka, korba). Wskazówka: przy figurce więcej obwodów (4–5) i wypełnienia w cokole, żeby nie pękała przy wykręcaniu.
+
+## Bateria-kostka — `bateria_kostka.py` (2026-12-05, aktualna)
+- Sześcian 30 mm, dwie części, ścianki 1,2: `kostka_<sym>_obudowa.stl` (góra + 4 boki, ścieżki pionowe i pod 45°, symbol na górze; **drukować tak, jak jest w pliku — górą do stołu**, bez podpór) i `kostka_wklad.stl` (dno + 4 boki, półprzezroczysty filament w kolorze baterii; dnem do stołu). Wkład wsuwa się od spodu (luz 0,1), w dnie po przekątnej gniazdo złącza pogo z polami.
+- `kostka_gniazdo_test.stl` — płytka 40 × 40 × 9 z wnęką 30,6 i gniazdem złącza z pinami (ta sama przekątna), rowek na przewód pod spodem.
+- Wymiary złącza z polami założone (`ZL_*` na górze pliku) — poprawić po pomiarze i uruchomić ponownie. Ścieżki losowane z ziarnem — za każdym razem te same.
 
 ## Bateria z pierwiastka — `bateria.py` (wydruk testowy, wersja 2, 2026-12-03)
 - Wielkość AA (50,5 mm), przekrój zaokrąglony kwadrat 14,5 × 14,5 (r 3,5). **Komora okrągła Ø11,4** → korpus **drukuje się leżąc, napisem do góry** (pliki są już tak obrócone). Zakrętka „−” (`bateria_zakretka.stl`, okrągły wtyk 4 mm, luz 0,15) — płytką do stołu.
