@@ -38,6 +38,8 @@
   #wynik canvas { position: absolute; inset: 0; height: 100%; }
   #wynikTxt { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 13px; color: #8fe6d8; padding: 0 16px; }
   #wynikTxt b { color: #fff; letter-spacing: .1em; }
+  /* 2026-12-05: zawsze ekran pionowy — wszystko w #ekran (transform = elementy fixed liczą się względem niego) */
+  #ekran { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; box-shadow: 0 0 60px rgba(40,160,140,.18); }
   #wynikBtns { margin-top: 12px; display: flex; gap: 10px; justify-content: center; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -45,6 +47,7 @@
 <script src="common.js"></script>
 </head>
 <body>
+<div id="ekran">
 <div class="ov" id="start">
   <svg class="rad" viewBox="-50 -50 100 100"><circle r="48" fill="#f2c230"/><g fill="#111"><circle r="7"/>
     <path id="lp" d="M0 0 L-19.5 -33.8 A39 39 0 0 1 19.5 -33.8 Z" transform="scale(1)"/><use href="#lp" transform="rotate(120)"/><use href="#lp" transform="rotate(240)"/></g>
@@ -66,7 +69,24 @@
 <div id="wynik" class="hidden"><canvas id="mol"></canvas>
   <div id="wynikTxt"></div>
 </div>
+</div>
 <script>
+// Zawsze pionowo: telefon trzymany poziomo — obraz obrócony o 90° (jak zablokowany ekran pionowy);
+// komputer / duży ekran w poziomie — pionowa kolumna (proporcje 3:5) na środku.
+function pion() {
+  const e = document.getElementById('ekran'), vw = innerWidth, vh = innerHeight;
+  let w = vw, h = vh, tr = 'translate(0px,0px)';
+  if (vw > vh) {
+    if ((matchMedia('(pointer: coarse)').matches && vh < 700) || /[?&]obrot=1/.test(location.search)) {   // ?obrot=1 = test na komputerze
+      // góra obrazu tam, gdzie fizyczna góra telefonu: obrócony w lewo (landscape-primary, iOS 90) → -90°, w prawo → +90°
+      const typ = (screen.orientation && screen.orientation.type) || '', o = typeof window.orientation === 'number' ? window.orientation : null;
+      const wPrawo = typ ? typ === 'landscape-secondary' : o === -90;
+      w = vh; h = vw; tr = wPrawo ? 'translate(' + vw + 'px,0px) rotate(90deg)' : 'translate(0px,' + vh + 'px) rotate(-90deg)'; }
+    else { w = Math.min(vw, Math.round(vh * 0.6)); tr = 'translate(' + Math.round((vw - w) / 2) + 'px,0px)'; }
+  }
+  e.style.width = w + 'px'; e.style.height = h + 'px'; e.style.transform = tr;
+}
+pion(); addEventListener('resize', pion); addEventListener('orientationchange', () => setTimeout(pion, 200));
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null;
 const POKAZ = QS.has('pokaz'), $ = id => document.getElementById(id);
 // łańcuch do baterii (krok „Baterie z pierwiastków”): od największej liczby atomowej; Gadolin (64) celowo pominięty — finał
@@ -122,7 +142,8 @@ function start() {
 const W1 = $('wykresy'), G1 = W1.getContext('2d'), W2 = $('tablica'), G2 = W2.getContext('2d');
 function rozmiar() {
   const d = Math.min(2, devicePixelRatio || 1);
-  for (const c of [W1, W2, $('mol')]) { const r = c.getBoundingClientRect(); c.width = Math.max(10, r.width * d); c.height = Math.max(10, (c === W2 ? r.width * 0.46 : r.height) * d); if (c === W2) c.style.height = r.width * 0.46 + 'px'; }
+  for (const c of [W1, W2, $('mol')]) { const r = { width: c.offsetWidth, height: c.offsetHeight };   // offset*, bo getBoundingClientRect po obrocie zamienia szerokość z wysokością
+    c.width = Math.max(10, r.width * d); c.height = Math.max(10, (c === W2 ? r.width * 0.46 : r.height) * d); if (c === W2) c.style.height = r.width * 0.46 + 'px'; }
 }
 addEventListener('resize', () => { if (startowano) rozmiar(); });
 const rnd = (a, b) => a + Math.random() * (b - a);

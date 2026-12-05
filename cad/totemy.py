@@ -10,6 +10,7 @@
 #    zakrywa magnes i cały spód (podstawa ma teraz płaski spód bez fazki; totem z dekielkiem ma 51 mm).
 #    Biegun NA DOLE (czujnik Halla liniowy pod polem rozpoznaje totem po biegunie): KOGUT — N, SOWA — S.
 #    Bez oznaczeń na spodzie (decyzja autora) — biegun sprawdzić przed wklejeniem (kompas / inny magnes / czujnik).
+#  - KOGUT (2026-12-05): pogrubione nogi + filar między nogami (łamały się przy zrywaniu podpór) — patrz NOGI_* / FILAR_*,
 #  - siatki uproszczone do dokładności 0,015 mm (przy 5 cm i tak niewidoczne), sprawdzone jako szczelne bryły.
 #
 # Uruchom: python cad/totemy.py [kogut.3mf] [sowa.3mf] [folder]   (zapisuje też cad/stl/testy/test_stopa_totemu.stl)
@@ -29,8 +30,15 @@ MAG_D, MAG_H = 9.9, 2.9
 GN_D, GN_H = MAG_D + 0.3 * 9.9 / 6.9, MAG_H + 1.2 * 2.9 / 2.2
 DEK_D, DEK_T, DEK_FAZ = PODST_D, 1.0, 1.0   # dekielek na cały spód: Ø30 × 1 mm, fazka 1 mm
 UPROSC = 0.015
+# 2026-12-05 (autor: nogi Koguta za cienkie, łamią się przy zrywaniu podpór): od podstawy do brzucha (z 5 → 19 mm)
+# każdy cienki element (przekrój < 60 mm²) pogrubiony o NOGI_OFF z każdej strony (w warstwach co 0,2 mm, czyli jak druk;
+# ostatnie 4 mm pod brzuchem zwęża się do zera — bez progu), a między nogami FILAR (elipsa 5,7 × 6 mm, w górze 80 %),
+# który zrasta obie nogi i wchodzi w brzuch. Nogi miały ok. 2 mm², teraz ok. 6,5 mm² każda + filar.
+NOGI_Z1, NOGI_OFF, NOGI_MAXA, NOGI_KROK = 19.0, 0.55, 60.0, 0.2
+FILAR_D, FILAR_X, FILAR_GORA = 6.0, 5.0, 20.2
 BAZA = os.path.join(os.path.expanduser('~'), 'Documents', '_MEGA', 'Bambu', '68_Rebirth')
 TOTEMY = [('kogut', 'gallo_tribal.3mf', 'N'), ('sowa', 'sowa.3mf', 'S')]   # biegun magnesu na dole
+WZMOCNIJ = {'kogut'}   # figurki z cienkimi nogami (pogrubienie + filar)
 
 
 def wczytaj_3mf(plik):
@@ -51,6 +59,20 @@ def figurka(m, wys):
     # środek stopy (przekrój 0,3 mm nad spodem) → na środek podstawy
     st = m.slice(0.3).bounds()
     return m.translate([-(st[0] + st[2]) / 2, -(st[1] + st[3]) / 2, 0])
+
+
+def wzmocnij_nogi(fig):
+    ws, z = [], PODST_H
+    while z < NOGI_Z1:
+        cz = z + NOGI_KROK / 2
+        for c in fig.slice(cz).decompose():
+            if c.area() < NOGI_MAXA:
+                ws.append(m3.Manifold.extrude(c.offset(NOGI_OFF * min(1.0, (NOGI_Z1 - cz) / 4.0), m3.JoinType.Round), NOGI_KROK + 0.02)
+                          .translate([0, 0, z - 0.01]))
+        z += NOGI_KROK
+    h = FILAR_GORA - PODST_H + 0.3
+    filar = m3.Manifold.cylinder(h, FILAR_D / 2, FILAR_D / 2 * 0.8, 48).scale([0.95, 1, 1]).translate([FILAR_X, 0, PODST_H - 0.3])
+    return fig + m3.Manifold.batch_boolean(ws, m3.OpType.Add) + filar
 
 
 def podstawa():
@@ -78,6 +100,10 @@ if __name__ == '__main__':
     out = sys.argv[3] if len(sys.argv) > 3 else os.path.dirname(pliki[0])
     for (nazwa, _, biegun), plik in zip(TOTEMY, pliki):
         fig = figurka(wczytaj_3mf(plik), WYS - PODST_H + WTOP).translate([0, 0, PODST_H - WTOP])
+        if nazwa in WZMOCNIJ:
+            przed = [round(c.area(), 1) for c in fig.slice(10.2).decompose()]
+            fig = wzmocnij_nogi(fig)
+            print(f'   {nazwa}: nogi na wys. 10 mm - przekroje {przed} mm2 -> {[round(c.area(), 1) for c in fig.slice(10.2).decompose()]} mm2')
         stopa = fig.slice(PODST_H + 0.3).bounds()
         rmax = max(np.hypot(*np.asarray(k)[:, :2].T).max() for k in fig.slice(PODST_H + 0.3).to_polygons())
         assert rmax < PODST_D / 2 - 1.0, ('stopa figurki wystaje poza podstawę', nazwa, rmax)

@@ -289,8 +289,16 @@ $('go').onclick = async () => {
   try {
     // filterMinCF / filterBeta: mocniejsze wygładzanie drgań (kosztem lekkiego opóźnienia przy ruchu)
     const src = await targetSrc(); $('err').textContent = 'Uruchamiam aparat…';
+    // 2026-12-05: aparat w wyższej rozdzielczości — MindAR prosi tylko o domyślne ok. 640 × 480, obraz na telefonie był
+    // rozmyty, a kartka z dalszej odległości gubiła się. ?lekko=1 = jak dawniej (słabsze telefony).
+    if (!QS.has('lekko') && navigator.mediaDevices && !navigator.mediaDevices.__hd) {
+      const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = c => c && c.video && typeof c.video === 'object'
+        ? gum({ ...c, video: { ...c.video, width: { ideal: 1280 }, height: { ideal: 960 } } }) : gum(c);
+      navigator.mediaDevices.__hd = true;
+    }
     const mind = new MindARThree({ container: $('ar'), imageTargetSrc: src,
-      uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 8 });
+      uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: C.laser ? 20 : 8 });   // list: dłużej trzyma kartkę, gdy na chwilę zgubi
     const { renderer, scene, camera } = mind;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const anchor = mind.addAnchor(0);
