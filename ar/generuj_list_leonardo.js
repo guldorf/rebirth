@@ -1,6 +1,8 @@
 // REBIRTH — przypalony list (krok 4, AR Odtwórcy) jako szkic wieży w stylu Leonarda da Vinci.
 // Część drukowana (lewa): odręczny rysunek wieży BEZ końcówek — kreskowanie, linie konstrukcyjne, wymiary, notatki pisane lustrzanie.
-// Część spalona (prawa) — widać ją tylko w AR: szczyt wieży z 4 ZŁOTYMI końcówkami w narożnikach i 5. (klucz) na środku dachu, złączone w jeden pręt
+// 2026-12-05 (decyzja autora): wieża DZIESIĘCIOKĄTNA (szerokość między ścianami Ø 123,2 = środkowy pierścień zamka, ściana 40 mm),
+// na każdej z 10 ścian jedna tabliczka. Rysunek się zmienił → list_A4.pdf wydrukować na nowo i skompilować list.mind.
+// Część spalona (prawa) — widać ją tylko w AR: szczyt wieży z 4 ZŁOTYMI końcówkami na co drugim narożniku i 5. (klucz) na środku dachu, złączone w jeden pręt
 // i zachęta, żeby się jej przypatrzyć (bez labiryntu i bez zdania o antenie — decyzja 2026-12-01).
 // Wynik (docs/ar): list-pelny.png (całość, dla AR), list.png (do druku i znacznik AR, prawa część spalona), list.json
 // (obrys spalenia + prostokąt kw = pręt, który w AR pulsuje), rekwizyty/list_A4.pdf do druku.
@@ -34,10 +36,12 @@ function kresk(poly, gest = 7, op = 0.45, kat = 1) {
   return s + '</g>';
 }
 
-/* ---------- wieża pięciokątna w lekkiej perspektywie ---------- */
-const CX = 300, TOP = 150, BOT = 690, RX = 112, RY = 34;
-let OFF = 0;                                                        // obrót widoku (druga strona wieży: OFF = π/5)
-const kat = k => Math.PI / 2 + OFF + k * 2 * Math.PI / 5;                 // wierzchołek 0 z przodu (u dołu elipsy)
+/* ---------- wieża dziesięciokątna w lekkiej perspektywie ---------- */
+const NB = 10;                                                      // liczba ścian wieży
+const CX = 300, TOP = 150, BOT = 690, RX = 130, RY = 38;            // 255 mm wysokości : 123 mm szerokości
+const OFF0 = -Math.PI / NB;                                         // ściana 0 na wprost (z przodu)
+let OFF = OFF0;                                                     // obrót widoku (druga strona wieży: OFF0 + π)
+const kat = k => Math.PI / 2 + OFF + k * 2 * Math.PI / NB;
 const P = (k, y, s = 1) => [CX + RX * s * Math.cos(kat(k)), y + RY * s * Math.sin(kat(k))];
 const widoczna = k => Math.sin((kat(k) + kat(k + 1)) / 2) > -0.05;   // ściana k..k+1 zwrócona do patrzącego
 function wieza(zKoncowkami, tyl = false) {
@@ -47,14 +51,14 @@ function wieza(zKoncowkami, tyl = false) {
   s += lam([0, 1, 2, 3, 4, 5].map(hx), 1.4, 0.6);
   s += kresk([hx(0), hx(1), hx(2), [CX - 175, BOT + 40], [CX - 120, BOT + 18], [CX + 120, BOT + 18]], 9, 0.22, 1);
   // ściany
-  for (let k = 0; k < 5; k++) if (widoczna(k)) {
+  for (let k = 0; k < NB; k++) if (widoczna(k)) {
     const a = P(k, TOP), b = P(k + 1, TOP), c = P(k + 1, BOT), d = P(k, BOT), cien = Math.cos((kat(k) + kat(k + 1)) / 2);
     if (cien < 0.2) s += kresk([a, b, c, d], cien < -0.5 ? 5 : 8, cien < -0.5 ? 0.55 : 0.35);   // ściany po lewej w cieniu (światło z prawej)
     s += kreska(...a, ...d, 2.2, 0.9, 3) + kreska(...b, ...c, 2.2, 0.9, 3) + kreska(...d, ...c, 1.8, 0.85);
     // segmenty (poziome pasy) i tabliczki
     [250, 330, 470, 560].forEach(y => { s += kreska(...P(k, y), ...P(k + 1, y), 1, 0.6); });
-    for (let t = 0; t < 2; t++) {
-      const u0 = 0.18 + t * 0.4, u1 = u0 + 0.24, lerp = (u, y) => { const p = P(k, y), q = P(k + 1, y); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; };
+    for (let t = 0; t < 1; t++) {   // jedna tabliczka na ścianę (10 ścian = cyfry 0–9)
+      const u0 = 0.2, u1 = 0.8, lerp = (u, y) => { const p = P(k, y), q = P(k + 1, y); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; };
       s += lam([lerp(u0, 485), lerp(u1, 485), lerp(u1, 545), lerp(u0, 545)], 1, 0.7);
     }
   }
@@ -64,17 +68,17 @@ function wieza(zKoncowkami, tyl = false) {
     s += lam(kol(1), 1.6, 0.85) + lam(kol(0.82), 0.9, 0.6);
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, r1 = 0.7, r2 = 0.8; s += kreska(c[0] + vx[0] * r1 * Math.cos(a) * 0.62, c[1] + vx[1] * r1 * Math.cos(a) * 0.62 + 52 * r1 * Math.sin(a), c[0] + vx[0] * r2 * Math.cos(a) * 0.62, c[1] + vx[1] * r2 * Math.cos(a) * 0.62 + 52 * r2 * Math.sin(a), 0.9, 0.7, 1); }
     s += kreska(...c, c[0] - 14, c[1] - 28, 2, 0.9) + kreska(...c, c[0] + 22, c[1] - 6, 1.6, 0.9); }
-  if (!tyl) { const p = P(4, 420), q = P(0, 420), c = [(p[0] + q[0]) / 2 + 6, (p[1] + q[1]) / 2];
+  if (!tyl) { const p = P(NB - 1, 420), q = P(0, 420), c = [(p[0] + q[0]) / 2 + 6, (p[1] + q[1]) / 2];
     s += kreska(...c, c[0] + 58, c[1] - 6, 2.4, 0.9) + kreska(c[0] + 58, c[1] - 6, c[0] + 58, c[1] + 34, 2.2, 0.9) + `<ellipse cx="${f(c[0] + 58)}" cy="${f(c[1] + 40)}" rx="7" ry="10" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".8"/>`; }
   // segment z kryptexem (odsłania go serwo — bez śrub, decyzja 2026-12-02)
-  for (let k = 0; k < 5; k++) if (widoczna(k)) s += kreska(...P(k, TOP + 46), ...P(k + 1, TOP + 46), 1.4, 0.8);
-  // wieko: pełny pięciokąt
-  s += lam([0, 1, 2, 3, 4].map(k => P(k, TOP)), 2, 0.9);
+  for (let k = 0; k < NB; k++) if (widoczna(k)) s += kreska(...P(k, TOP + 46), ...P(k + 1, TOP + 46), 1.4, 0.8);
+  // wieko: pełny dziesięciokąt
+  s += lam([...Array(NB).keys()].map(k => P(k, TOP)), 2, 0.9);
   // otwór ze złotym kołnierzem: z przodu widać go z boku, na drugiej stronie wieży — na wprost
-  if (tyl) { const p = P(4, 600), q = P(0, 600), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;   // w kołnierzu łeb śruby z kwadratowym gniazdem
+  if (tyl) { const p = P(0, 600), q = P(1, 600), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;   // w kołnierzu łeb śruby z kwadratowym gniazdem
     s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="${ZL}" opacity=".95"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="none" stroke="${INK}" stroke-width="2.4"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="8" fill="${INK}" opacity=".85"/>`; s += `<rect x="${f(x - 4)}" y="${f(y - 4)}" width="8" height="8" fill="#e8d9b8" stroke="${INK}" stroke-width="1.4"/>`; }
-  else { const p = P(1, 610), q = P(2, 610), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="9" fill="none" stroke="${INK}" stroke-width="2.2" opacity=".85"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="3" ry="4" fill="${INK}" opacity=".7"/>`; }
-  if (zKoncowkami) for (let k = 0; k < 5; k++) s += koncowka(...P(k, TOP), 1, true);
+  else { const p = P(2, 610), q = P(3, 610), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="9" fill="none" stroke="${INK}" stroke-width="2.2" opacity=".85"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="3" ry="4" fill="${INK}" opacity=".7"/>`; }
+  if (zKoncowkami) for (let k = 0; k < NB; k += 2) s += koncowka(...P(k, TOP), 1, true);
   return s;
 }
 // złota końcówka (iglica z gałką i magnesem na obu końcach); x,y = podstawa
@@ -126,8 +130,8 @@ function konstrukcja() {
   s += `<text x="96" y="${(TOP + BOT) / 2}" font-family="Segoe Script" font-size="20" fill="${INK}" opacity=".75" transform="rotate(-90 96 ${(TOP + BOT) / 2})">255</text>`;
   s += `<circle cx="${CX}" cy="${TOP}" r="150" fill="none" stroke="${INK}" stroke-width=".6" opacity=".22"/>`;
   // widok z góry (bez końcówek); labirynt na razie usunięty (funkcja labirynt() zostaje na później)
-  const pc = [528, 668], pk = k => [pc[0] + 52 * Math.cos(-Math.PI / 2 + k * 2 * Math.PI / 5), pc[1] + 52 * Math.sin(-Math.PI / 2 + k * 2 * Math.PI / 5)];
-  s += lam([0, 1, 2, 3, 4].map(pk), 1.4, 0.8) + `<circle cx="${pc[0]}" cy="${pc[1]}" r="20" fill="none" stroke="${INK}" stroke-width="1.1" opacity=".7"/>` + kresk([0, 1, 2, 3, 4].map(pk), 6, 0.25, -1);
+  const pc = [528, 668], pk = k => [pc[0] + 52 * Math.cos(-Math.PI / 2 + Math.PI / NB + k * 2 * Math.PI / NB), pc[1] + 52 * Math.sin(-Math.PI / 2 + Math.PI / NB + k * 2 * Math.PI / NB)];
+  s += lam([...Array(NB).keys()].map(pk), 1.4, 0.8) + `<circle cx="${pc[0]}" cy="${pc[1]}" r="20" fill="none" stroke="${INK}" stroke-width="1.1" opacity=".7"/>` + kresk([...Array(NB).keys()].map(pk), 6, 0.25, -1);
   return s;
 }
 function lustro(x, y, linie, rozm = 19, op = 0.6) {   // pismo lustrzane jak w notatnikach Leonarda
@@ -144,17 +148,16 @@ function papier() {
 /* ---------- część spalona: szczyt z końcówkami, pręt, tekst ---------- */
 const PR = { x: 735, y: 395, n: 5, dl: 84 };   // pręt złożony z 5 końcówek
 // 2026-12-05 (pomysł autora): 4 jednakowe końcówki w narożnikach + 5. z kluczem (trochę szersza) na ŚRODKU dachu.
-// Nowy rysunek losuje z własnego ziarna, a stary (ukryteStare) liczy się tylko po to, żeby dalsza, DRUKOWANA część
-// (napisy lustrzane) wyszła identyczna jak wcześniej — wtedy list.png i list.mind zostają bez zmian.
-const PUSTY = 0;   // narożnik bez końcówki (przedni — wtedy klucz na środku dachu dobrze widać)
+// Narożniki z końcówkami: co drugi narożnik dziesięciokąta (5 miejsc), przedni zostaje pusty.
+const ROGI = [0, 2, 4, 6, 8], PUSTY = 0;   // narożniki na końcówki; pusty = przedni (wtedy klucz na środku dachu dobrze widać)
 function ukryte() {
-  ukryteStare(); const po = seed; seed = 2059;
+  const po = seed; seed = 2059;
   let s = '';
   const c = [950, 230], pk = k => [c[0] + 135 * Math.cos(kat(k)), c[1] + 42 * Math.sin(kat(k))];
-  for (let k = 0; k < 5; k++) if (widoczna(k)) { const a = pk(k), b = pk(k + 1); s += kreska(...a, a[0], a[1] + 60, 1.6, 0.8) + kreska(...b, b[0], b[1] + 60, 1.6, 0.8); }
-  s += lam([0, 1, 2, 3, 4].map(pk), 2, 0.9);
+  for (let k = 0; k < NB; k++) if (widoczna(k)) { const a = pk(k), b = pk(k + 1); s += kreska(...a, a[0], a[1] + 60, 1.6, 0.8) + kreska(...b, b[0], b[1] + 60, 1.6, 0.8); }
+  s += lam([...Array(NB).keys()].map(pk), 2, 0.9);
   // kolejność rysowania od tyłu do przodu: narożniki z tyłu, środek, narożniki z przodu
-  const tyl = [0, 1, 2, 3, 4].filter(k => k !== PUSTY && Math.sin(kat(k)) < 0), przod = [0, 1, 2, 3, 4].filter(k => k !== PUSTY && Math.sin(kat(k)) >= 0);
+  const tyl = ROGI.filter(k => k !== PUSTY && Math.sin(kat(k)) < 0), przod = ROGI.filter(k => k !== PUSTY && Math.sin(kat(k)) >= 0);
   tyl.forEach(k => { s += koncowka(...pk(k), 1.05, true); });
   s += `<ellipse cx="${c[0]}" cy="${c[1]}" rx="11" ry="4" fill="none" stroke="${INK}" stroke-width="1.3" opacity=".8"/>` + koncowka(c[0], c[1], 1.45, true);   // klucz na środku dachu
   przod.forEach(k => { s += koncowka(...pk(k), 1.05, true); });
@@ -172,28 +175,6 @@ function ukryte() {
   seed = po;
   return s;
 }
-// poprzednia wersja (5 końcówek w narożnikach) — nie rysuje się, tylko przesuwa losowanie jak dawniej
-function ukryteStare() {
-  let s = '';
-  // szczyt wieży z bliska (pięciokąt w perspektywie) z 5 złotymi końcówkami
-  const c = [950, 230], pk = k => [c[0] + 135 * Math.cos(kat(k)), c[1] + 42 * Math.sin(kat(k))];
-  for (let k = 0; k < 5; k++) if (widoczna(k)) { const a = pk(k), b = pk(k + 1); s += kreska(...a, a[0], a[1] + 60, 1.6, 0.8) + kreska(...b, b[0], b[1] + 60, 1.6, 0.8); }
-  s += lam([0, 1, 2, 3, 4].map(pk), 2, 0.9);
-  for (let k = 0; k < 5; k++) s += koncowka(...pk(k), 1.05, true);
-  s += `<text x="${c[0] + 150}" y="${c[1] - 70}" font-family="Ink Free" font-size="34" fill="${INK}">5</text>` + kreska(c[0] + 140, c[1] - 80, c[0] + 90, c[1] - 60, 1.2, 0.7, 1);
-  // strzałka w dół: zdjąć i połączyć
-  s += kreska(950, 300, 950, 352, 1.6, 0.8) + kreska(940, 340, 950, 354, 1.6, 0.8, 1) + kreska(960, 340, 950, 354, 1.6, 0.8, 1);
-  // pręt: 5 końcówek jedna za drugą (poziomo), złącza zaznaczone
-  for (let i = 0; i < PR.n; i++) s += koncowka(PR.x + i * PR.dl, PR.y, 1.3, true, Math.PI / 2);
-  for (let i = 1; i < PR.n; i++) s += `<circle cx="${PR.x + i * PR.dl}" cy="${PR.y}" r="6" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".9"/>`;
-  s += `<text x="${PR.x + PR.n * PR.dl / 2 - 30}" y="${PR.y + 50}" font-family="Ink Free" font-size="30" fill="${INK}">5 → 1</text>`;
-  // tekst (czytelny, ręcznie)
-  const linie = ['Przypatrzcie się jej dobrze.'];
-  linie.forEach((t, i) => { s += `<text x="${770 + R(-4, 4)}" y="${540 + i * 58 + R(-3, 3)}" font-family="Ink Free" font-size="33" fill="${INK}" opacity=".95">${t}</text>`; });
-  s += lustro(1150, 760, ['cinque punte, una verga'], 17, 0.5);
-  return s;
-}
-
 /* ---------- linia spalenia ---------- */
 const edge = [];
 for (let y = -20; y <= 860; y += 10) edge.push([700 - 0.08 * y + 22 * Math.sin(y / 61) + 9 * Math.sin(y / 17) + R(-9, 9), y]);
@@ -206,9 +187,9 @@ function svg(spalony) {
     + `<defs><filter id="plamy"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .15  0 0 0 -1.6 1.1"/></filter>`
     + `<filter id="drzenie" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="turbulence" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>`;
   s += papier();
-  s += `<g filter="url(#drzenie)">` + konstrukcja() + wieza(false) + '<g transform="translate(382 172) scale(.5)">' + (() => { OFF = Math.PI / 5; const t = wieza(false, true); OFF = 0; return t; })() + '</g>' + ukryte() + '</g>';
+  s += `<g filter="url(#drzenie)">` + konstrukcja() + wieza(false) + '<g transform="translate(382 172) scale(.5)">' + (() => { OFF = OFF0 + Math.PI; const t = wieza(false, true); OFF = OFF0; return t; })() + '</g>' + ukryte() + '</g>';
   s += `<text x="452" y="236" font-family="Ink Free" font-size="21" fill="${INK}" opacity=".8">z drugiej strony</text>`;
-  s += lustro(590, 70, ['torre del tempo', 'cinque lati, una sola anima'], 21, 0.6);
+  s += lustro(590, 70, ['torre del tempo', 'dieci lati, una sola anima'], 21, 0.6);
   s += lustro(420, 800, ['chi guarda bene, vede'], 19, 0.55);
   s += `<text x="40" y="58" font-family="Ink Free" font-size="30" fill="${INK}" opacity=".85">Wieża — szkic, 2059</text>`;
   if (spalony) {
@@ -226,11 +207,11 @@ for (const [nazwa, spalony] of [['list-pelny', false], ['list', true]]) {
   seed = 1452; nClip = 0;   // to samo losowanie w obu wersjach → identyczny rysunek
   const html = path.join(TMP, nazwa + '.html');
   fs.writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;overflow:hidden">${svg(spalony)}</body></html>`);
-  execFileSync(edgeExe, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, '--screenshot=' + path.join(OUT, nazwa + '.png'), 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore' });
+  execFileSync(edgeExe, ['--headless=new', '--user-data-dir=' + path.join(TMP, 'edge-profil'), '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', `--window-size=${W},${H}`, '--screenshot=' + path.join(OUT, nazwa + '.png'), 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore' });
 }
 // wersja do druku: A4 poziomo, wektorowo (ostrzejsza niż PNG), ta sama grafika co znacznik
 { seed = 1452; nClip = 0; const html = path.join(TMP, 'list-druk.html');
   fs.writeFileSync(html, '<!doctype html><html><head><meta charset="utf-8"><style>@page{size:A4 landscape;margin:0}body{margin:0}svg{width:297mm;height:auto;display:block}</style></head><body>' + svg(true) + '</body></html>');
-  execFileSync(edgeExe, ['--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=' + path.join(__dirname, '../rekwizyty/list_A4.pdf'), 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore' }); }
+  execFileSync(edgeExe, ['--headless=new', '--user-data-dir=' + path.join(TMP, 'edge-profil'), '--disable-gpu', '--no-pdf-header-footer', '--print-to-pdf=' + path.join(__dirname, '../rekwizyty/list_A4.pdf'), 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore' }); }
 fs.writeFileSync(path.join(OUT, 'list.json'), JSON.stringify({ w: W, h: H, minX, kw: kw.map(Math.round), poly: poly.map(p => p.map(v => Math.round(v * 10) / 10)) }));
 console.log('OK: list.png, list-pelny.png, list.json, rekwizyty/list_A4.pdf; minX', minX, 'kw', kw.map(Math.round).join(','));

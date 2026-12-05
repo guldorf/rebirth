@@ -58,7 +58,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Pręt mosiężny Ø 2 mm albo filament 1,75 | ok. 3 m | osie zawiasów |
 | Sprężynki, kulki stalowe Ø 3–4 mm | kilkanaście | zatrzaski (wieża, trzpienie), kryptex |
 | Magnes neodymowy **Ø2,9 × 3,9 mm** (antena, wariant B — decyzja 2026-12-04) | 4 na segment + 2 na klucz (np. 4 segmenty + klucz = 18) + zapas | w każdej kieszeni 2 jeden na drugim; w segmencie oba stosy tym samym biegunem w stronę czopa |
-| Magnesy w narożnikach wieży (gniazda końcówek) | 5 | rozmiar do ustalenia przy modelu wieży |
+| Magnesy w narożnikach wieży (gniazda końcówek: 4 narożniki dziesięciokąta + środek dachu) | 5 | rozmiar do ustalenia przy modelu wieży |
 | Przewód silikonowy 0,25 mm², 2–3 żyły + taśma płaska | 5 m + 1 m | przez zawiasy do schowka i blatu |
 | Złącza JST-PH / XH, termokurczki, śrubki M2/M3, wkładki gwintowane M3 | zestaw | w tym zamek z glifami: 7 wkładek M3, 5× M3×6, 2× M3×10 |
 | Sprężyna Ø4 × ok. 14 mm | 1 | zasuwka zamka z glifami |
@@ -71,7 +71,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 |---|---|
 | 6 ścianek pudełka (300×100×6) + ukośna ścianka schowka | ok. 570 g |
 | 2 sześciokąty (zamek, podstawa wieży) | ok. 140 g |
-| Wieża pięciokątna (segmenty, wnętrze, szufladki) | ok. 450 g |
+| Wieża dziesięciokątna 123,2 × 255 mm (segmenty, wnętrze, szufladki) | ok. 450 g |
 | Pierścienie zamka, planety, kryptex, zegar, korba, 10 tabliczek | ok. 150 g |
 | 10 płytek pierwiastków | ok. 40 g |
 | Totemy (Kogut, Sowa) | ok. 120 g |
