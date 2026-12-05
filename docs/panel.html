@@ -67,6 +67,11 @@
           <div class="muted" style="font-size:12px;line-height:1.4;margin:-4px 0 6px 22px">Jeden telefon: link wyżej. Cztery telefony naraz (wszyscy muszą widzieć): <a href="tkanina.html?g=piaskownica&r=g1" target="_blank">g1</a> · <a href="tkanina.html?g=piaskownica&r=g2" target="_blank">g2</a> · <a href="tkanina.html?g=piaskownica&r=g3" target="_blank">g3</a> · <a href="tkanina.html?g=piaskownica&r=g4" target="_blank">g4</a>. Za pierwszym razem telefon uczy się tkaniny i kart (ok. minuty).</div>
           <div>📜 <a href="ar.html?co=list&pokaz=1" target="_blank" style="color:var(--brass)">Spalony list (AR)</a> · <a href="ar.html?co=zdjecie&pokaz=1" target="_blank" style="color:var(--brass)">Wyblakłe zdjęcie (AR)</a> · <a href="ar.html?co=dyplom&pokaz=1" target="_blank" style="color:var(--brass)">Dyplom (AR)</a></div>
           <div>✦ <a href="atlas.html?pokaz=1" target="_blank" style="color:var(--brass)">Atlas nieba 2036</a></div>
+          <div>☢ <a href="analiza.html?pokaz=1" target="_blank" style="color:var(--brass)">Analizator materii (skan kapsuły)</a> · <a href="analiza.html?pokaz=1&wynik=1" target="_blank" style="color:var(--muted)">sam wynik</a></div>
+          <div class="muted" style="font-size:12px;line-height:1.4;margin:-4px 0 6px 22px">Telefon Fizyka po położeniu kapsuły na czytniku: „Czy rozpocząć analizę?” → animacja ok. 26 s → łańcuch 7 pierwiastków. Tu kapsuła jest „na czytniku” od razu.</div>
+          <div>📚 <a href="#" id="sb-ks" target="_blank" style="color:var(--brass)">Lista książek — laser (AR)</a> · <a href="ar/ksiazki_A4.pdf" target="_blank" style="color:var(--muted)">list do druku A4</a></div>
+          <div class="muted" style="font-size:12px;line-height:1.4;margin:-4px 0 6px 22px">Tytuły do testu (puste = te z PRZED STARTEM, a bez nich przykładowe):</div>
+          <div class="row" style="gap:4px;flex-wrap:wrap;margin:0 0 6px 22px"><input id="sb-ks1" maxlength="60" placeholder="tytuł 1" style="max-width:160px;font-size:12px"><input id="sb-ks2" maxlength="60" placeholder="tytuł 2" style="max-width:160px;font-size:12px"><input id="sb-ks3" maxlength="60" placeholder="tytuł 3" style="max-width:160px;font-size:12px"><input id="sb-ks4" maxlength="60" placeholder="tytuł 4" style="max-width:160px;font-size:12px"></div>
         </div></div>
       <div class="card"><h2>ADMINISTRACJA</h2>
         <p class="muted" style="font-size:13px;line-height:1.5;margin-top:0">Link dla graczy:<br><a id="plink" style="color:var(--brass)"></a><br>
@@ -180,6 +185,11 @@ $('kurier').onclick = () => {
 // piaskownica: skok do wybranej zagadki na osobnej grze testowej
 $('sb-k').innerHTML = STEPS.map((s, i) => '<option value="' + s.key + '">' + (i + 1) + '. ' + s.name + '</option>').join('');
 $('sb-go').onclick = () => window.open('test.html?g=piaskownica&skok=' + $('sb-k').value, '_blank');
+// piaskownica: laser na liście książek z tytułami z pól testowych (albo z PRZED STARTEM)
+$('sb-ks').onclick = () => {
+  const wl = [1, 2, 3, 4].map(i => $('sb-ks' + i).value.trim()).filter(Boolean), ks = wl.length ? wl : [1, 2, 3, 4].map(i => $('st-ks' + i).value.trim()).filter(Boolean);
+  $('sb-ks').href = 'ar.html?co=ksiazki&pokaz=1' + (ks.length ? '&ks=' + encodeURIComponent(ks.join('|')) : '');
+};
 // glify pierścieni dla kodu sejfu: 3 liczby dwucyfrowe → kształty z tkaniny (docs/glify.js)
 function glifyHTML(kod) {
   const n = String(kod || '').match(/../g) || [];

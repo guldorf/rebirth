@@ -154,8 +154,9 @@ const TOTAL = C.laser ? PASSES * PT + 0.4 : Math.max(...P.map(p => p.delay + p.d
 let s = 0, done = false;
 const ease = e => 1 - Math.pow(1 - e, 3);
 const norm = t => (t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-function ksiazki() {   // 4 tytuły z panelu (Fabuła); w trybie pokazowym bez panelu — przykładowe
-  const k = ((S.meta && S.meta.story && S.meta.story.ksiazki) || []).map(t => (t || '').trim()).filter(Boolean);
+function ksiazki() {   // 4 tytuły z panelu (Fabuła); w piaskownicy z linku (?ks=a|b|c|d); w trybie pokazowym bez tytułów — przykładowe
+  const z = POKAZ && QS.get('ks') ? QS.get('ks').split('|') : (S.meta && S.meta.story && S.meta.story.ksiazki) || [];
+  const k = z.map(t => (t || '').trim()).filter(Boolean).slice(0, 4);
   return k.length ? k : POKAZ ? ['Mały Książę', 'Hobbit, czyli tam i z powrotem', 'Atlas ptaków Polski', 'Lalka'] : [];
 }
 const trafiony = r => ksiazki().some(t => { const a = norm(t), b = norm(r.t); return a && (a === b || (a.length >= 5 && (b.includes(a) || a.includes(b)))); });

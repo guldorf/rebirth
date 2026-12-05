@@ -4,7 +4,7 @@
 # Uruchom: python rekwizyty/generuj_ksiazki.py
 #   → docs/ar/ksiazki.png   (list do znacznika AR, 990 × 1400)
 #     docs/ar/ksiazki.json  (położenie każdego tytułu na liście + 4 wolne linijki na dopisek z AR)
-#     rekwizyty/list_ksiazki_A4.pdf (do druku, A4 300 dpi)
+#     rekwizyty/list_ksiazki_A4.pdf (do druku, A4 300 dpi; kopia docs/ar/ksiazki_A4.pdf dla piaskownicy w panelu)
 # Po zmianie: podbić V w docs/ar.html (telefony uczą się znacznika od nowa).
 import json, math, os, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -111,6 +111,7 @@ d.text((cx, cy - 34), 'EX LIBRIS', font=DRUK(40), fill=(120, 40, 60, 150), ancho
 d.text((cx, cy + 14), '2059', font=DRUK(46), fill=(120, 40, 60, 150), anchor='ma')
 
 im.save(os.path.join(ROOT, 'rekwizyty', 'list_ksiazki_A4.pdf'), resolution=300)
+im.save(os.path.join(ROOT, 'docs', 'ar', 'ksiazki_A4.pdf'), resolution=300)   # ta sama kartka do druku z piaskownicy w panelu
 ar = im.resize((AW, AH), Image.LANCZOS)
 ar.save(os.path.join(ROOT, 'docs', 'ar', 'ksiazki.png'))
 json.dump({'w': AW, 'h': AH, 'rows': rows, 'slots': slots}, open(os.path.join(ROOT, 'docs', 'ar', 'ksiazki.json'), 'w', encoding='utf-8'), ensure_ascii=False)
