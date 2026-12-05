@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>REBIRTH — model 3D: wieża i plansza</title>
+<link rel="stylesheet" href="style.css">
+<!-- Model roboczy (2026-12-05): wieża dziesięciokątna z rozstrzeleniem na części, rozłożona plansza i rzeczy poza planszą.
+     Wymiary w mm. Rozmieszczenie elementów na blacie jest ROBOCZE — źródłem ustaleń jest ZAGADKI.md.
+     Nowy element: dodać budowę w buduj…() i wpis czesc(...) z opisem — legenda i podpowiedzi zrobią się same. -->
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  #scena { position: fixed; inset: 0; }
+  #scena canvas { display: block; }
+  #pan { position: fixed; left: 10px; top: 10px; bottom: 10px; width: 300px; overflow-y: auto; background: rgba(29,24,18,.93); border: 1px solid var(--line);
+         border-radius: 14px; padding: 12px 12px 16px; font-size: 13px; z-index: 5; }
+  #pan h1 { font-size: 17px; letter-spacing: .18em; text-align: left; }
+  #pan h3 { font-family: Georgia, serif; font-weight: 400; letter-spacing: .12em; color: var(--brass); font-size: 12.5px; margin: 14px 0 6px; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+  .bt { display: flex; flex-wrap: wrap; gap: 5px; }
+  .bt button { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+  .bt button.on { border-color: var(--glow); color: var(--glow); }
+  label.sl { display: block; margin: 8px 0 2px; color: var(--muted); font-size: 12px; }
+  input[type=range] { width: 100%; accent-color: #c9a24a; padding: 0; border: 0; background: none; }
+  .lg { display: flex; align-items: flex-start; gap: 6px; padding: 3px 4px; border-radius: 6px; cursor: pointer; line-height: 1.3; }
+  .lg:hover, .lg.sel { background: #2e2519; }
+  .lg input { margin: 2px 0 0; accent-color: #c9a24a; flex: none; width: auto; padding: 0; }
+  .lg .nr { flex: none; min-width: 18px; height: 18px; border-radius: 9px; background: var(--brass); color: #1a140c; font-size: 11px; font-weight: 700; text-align: center; line-height: 18px; }
+  .lg .nr.x { background: #4a3c28; color: var(--text); }
+  .lg .pr { color: #f0997b; font-size: 10.5px; }
+  #opis { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--brass-d); border-radius: 10px; background: #241c12; line-height: 1.45; display: none; }
+  #opis b { color: var(--glow); font-weight: 500; }
+  .todo { color: #f0997b; font-size: 12px; line-height: 1.45; padding-left: 16px; margin: 4px 0; }
+  #tip { position: fixed; pointer-events: none; z-index: 9; background: #0e0b08; border: 1px solid var(--brass-d); border-radius: 8px; padding: 5px 9px; font-size: 12px; max-width: 300px; display: none; line-height: 1.4; }
+  #tip b { color: var(--glow); font-weight: 500; }
+  .etk { font-size: 10.5px; color: #ecdfc4; background: rgba(18,15,11,.72); border: 1px solid #4a3c28; border-radius: 6px; padding: 1px 5px; white-space: nowrap; pointer-events: none; }
+  .etk.n { background: var(--brass); color: #1a140c; font-weight: 700; border: 0; border-radius: 9px; min-width: 16px; text-align: center; }
+  #zw { display: none; position: fixed; left: 10px; top: 10px; z-index: 6; padding: 8px 12px; }
+  @media (max-width: 760px) { #pan { width: auto; right: 10px; top: auto; height: 46%; } #pan.ukryj { display: none; } #zw { display: block; } }
+  body.osadzony #pan { top: 6px; bottom: 6px; left: 6px; width: 270px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="scena"></div>
+<button id="zw">☰ części</button>
+<div id="pan">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+    <h1>MODEL 3D</h1><a class="btn" id="powrot" href="make.html" style="padding:5px 10px;font-size:12px">← Make</a>
+  </div>
+  <div class="muted" style="font-size:11.5px;margin-top:2px">wieża i plansza — model roboczy, wymiary w mm; najedź na część, kliknij, by ją opisać</div>
+  <h3>WIDOK</h3>
+  <div class="bt" id="widoki">
+    <button data-w="calosc" class="on">całość</button><button data-w="wieza">wieża</button><button data-w="plansza">plansza z góry</button><button data-w="poza">poza planszą</button>
+  </div>
+  <label class="sl">rozstrzelenie wieży na części <span id="exv">0%</span></label>
+  <input type="range" id="ex" min="0" max="100" value="0">
+  <div class="bt" style="margin-top:6px" id="stany">
+    <button data-s="lezy">wieża leży (zamknięte)</button>
+    <button data-s="kod">kod 145872 — tabliczki w górę</button>
+    <button data-s="panel">panel kryptexu otwarty</button>
+    <button data-s="antena">antena złożona</button>
+    <button data-s="schowek">schowek otwarty</button>
+    <button data-s="podpisy" class="on">podpisy</button>
+  </div>
+  <div id="opis"></div>
+  <h3>WIEŻA</h3><div id="lg-wieza"></div>
+  <h3>NA PLANSZY</h3><div id="lg-plansza"></div>
+  <h3>POZA PLANSZĄ</h3><div id="lg-poza"></div>
+  <h3>JESZCZE BEZ MIEJSCA</h3>
+  <ul class="todo">
+    <li>szufladka z 2 bateriami (nagroda za most)</li>
+    <li>szufladka z 3 płytkami (nagroda za zegary)</li>
+    <li>płaska szuflada z 4 kartami talentów (ok. 200 × 200 × 15) — krawędź planszy</li>
+    <li>skąd gracze biorą Sowę i 2 płytki z anulowanego cylindra</li>
+    <li>labirynt z kulką — na razie usunięty</li>
+  </ul>
+</div>
+<div id="tip"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const QS = new URLSearchParams(location.search);
+if (QS.has('osadzony')) { document.body.classList.add('osadzony'); document.getElementById('powrot').style.display = 'none'; }
+const $ = id => document.getElementById(id);
+
+// ---------- scena ----------
+const el = $('scena');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+el.appendChild(renderer.domElement);
+const css = new CSS2DRenderer(); css.domElement.style.position = 'absolute'; css.domElement.style.top = '0'; css.domElement.style.pointerEvents = 'none';
+el.appendChild(css.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x120f0b);
+scene.fog = new THREE.Fog(0x120f0b, 2600, 5200);
+const camera = new THREE.PerspectiveCamera(38, 1, 5, 9000);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495;
+scene.add(new THREE.HemisphereLight(0xfff1d8, 0x2a2016, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(500, 900, 600); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -900, right: 1500, top: 900, bottom: -900, near: 10, far: 3000 });
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xc9d8ff, 0.45); fill.position.set(-600, 300, -400); scene.add(fill);
+const stol = new THREE.Mesh(new THREE.PlaneGeometry(4000, 3000), new THREE.MeshStandardMaterial({ color: 0x2a2118, roughness: 1 }));
+stol.rotation.x = -Math.PI / 2; stol.position.set(350, -6.2, 0); stol.receiveShadow = true; scene.add(stol);
+
+// ---------- pomocnicze ----------
+const D2R = Math.PI / 180;
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, metalness: 0.05, ...o });
+const ZLOTO = () => mat(0xd4a640, { metalness: 0.85, roughness: 0.28 });
+const MOSIADZ = () => mat(0xb08a48, { metalness: 0.7, roughness: 0.38 });
+const CIEMNY = () => mat(0x15110c, { roughness: 0.9 });
+function mesh(geo, m, cast = true) { const o = new THREE.Mesh(geo, m); o.castShadow = cast; o.receiveShadow = true; return o; }
+function box(w, h, d, m) { return mesh(new THREE.BoxGeometry(w, h, d), m); }
+function cyl(r, h, m, seg = 32, r2) { return mesh(new THREE.CylinderGeometry(r2 ?? r, r, h, seg), m); }
+function tekstura(rys, w = 256, h = 256) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); rys(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+// płaski kształt (XY) wyciągnięty w górę: punkty (x, z) na blacie → bryła od y = 0 do y = h
+function slup(pkt, h, m, dziury = []) {
+  const s = new THREE.Shape(pkt.map(([x, z]) => new THREE.Vector2(x, -z)));
+  for (const d of dziury) s.holes.push(new THREE.Path(d.map(([x, z]) => new THREE.Vector2(x, -z))));
+  const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 24 }); g.rotateX(-Math.PI / 2);
+  return mesh(g, m);
+}
+const wielokat = (n, R, a0 = 0, cx = 0, cz = 0) => Array.from({ length: n }, (_, i) => [cx + R * Math.sin(a0 + i * 2 * Math.PI / n), cz + R * Math.cos(a0 + i * 2 * Math.PI / n)]);
+const kolo = (r, n = 40, cx = 0, cz = 0) => wielokat(n, r, 0, cx, cz);
+function papier(w, h, rys, kolor = '#efe5cc') {
+  const t = rys ? tekstura((g, W, H) => { g.fillStyle = kolor; g.fillRect(0, 0, W, H); rys(g, W, H); }, 512, Math.round(512 * h / w)) : null;
+  const m = mat(t ? 0xffffff : kolor, { map: t, roughness: 0.95 });
+  const o = mesh(new THREE.BoxGeometry(w, 0.6, h), m); return o;
+}
+
+// ---------- rejestr części (legenda, podpowiedzi, podświetlanie) ----------
+const CZ = {}, KOLEJ = [];
+const mats = m => Array.isArray(m.material) ? m.material : [m.material];
+function czesc(id, grupa, nazwa, opis, nr, propozycja) { CZ[id] = { id, grupa, nazwa, opis, nr, propozycja, meshes: [], etykiety: [] }; KOLEJ.push(id); return id; }
+function dodaj(id, obj) {
+  obj.traverse(m => { if (!m.isMesh) return; m.userData.cz = id;
+    m.material = Array.isArray(m.material) ? m.material.map(x => x.clone()) : m.material.clone();
+    m.userData.em = mats(m).map(x => [x.emissive.clone(), x.emissiveIntensity]); CZ[id].meshes.push(m); });
+  return obj;
+}
+function etykieta(id, rodzic, pos, tekst) {
+  const d = document.createElement('div'); const c = CZ[id];
+  d.className = 'etk' + (c.nr ? ' n' : ''); d.textContent = tekst ?? (c.nr ? c.nr : c.nazwa);
+  const o = new CSS2DObject(d); o.position.copy(pos); rodzic.add(o); c.etykiety.push(o); return o;
+}
+const EX = [];   // { o, p0, d } — położenie = p0 + d · rozstrzelenie
+const rozstrzel = (o, dx, dy, dz) => (EX.push({ o, p0: o.position.clone(), d: new THREE.Vector3(dx, dy, dz) }), o);
+
+// =====================================================================
+// WIEŻA — dziesięciokąt: 123,2 mm między ścianami, ściana 40 mm, korpus 255 mm (ZAGADKI.md, „Pudełko”)
+// =====================================================================
+const N = 10, AP = 61.6, BOK = 2 * AP * Math.tan(Math.PI / N), RW = AP / Math.cos(Math.PI / N);
+const PODST = 14, KORP = 255, DACH = 4, GR = 3;            // podstawa, korpus, dach, grubość ściany
+const Y0 = PODST, YD = PODST + KORP;                         // dół i góra korpusu (lokalnie w wieży)
+const TAB = { w: 30, h: 40, v0: 112, skok: 30 };            // tabliczka i jej przesuw (v = wysokość od dołu korpusu)
+const SLOT = { u: 17, v0: 108, v1: 190 };
+const PANEL_V = 196;                                         // od tej wysokości ściany 9, 0, 1 to panel kryptexu
+const KOD = '145872';
+const SCIANA_KOGUT = 6, SCIANA_SRUBA = 5, SCIANA_KORBA = 8, SCIANA_USB = 4;
+const phi = i => i * 36 * D2R;                               // ściana 0 patrzy na planszę (+Z), dalej w prawo
+
+czesc('korpus', 'wieza', 'Korpus — 10 ścian', 'Dziesięciokąt: 123,2 mm między ścianami (= zewnętrzna średnica środkowego pierścienia zamka), ściana 40 mm, po przekątnej ok. 129,6 mm, korpus 255 mm. W zamkniętym pudełku leży płasko na ścianie.', null);
+czesc('srubokret', 'wieza', 'Otwór na śrubokręt', 'Otwór ze złotym kołnierzem nisko na tylnej ścianie (5) — gdy wieża leży, jest u góry. Gracze składają śrubokręt z 5 końcówek anteny i wykręcają śrubę, która trzyma leżącą wieżę (krok 5).', 1, true);
+czesc('kogut', 'wieza', 'Kogut we wnęce', 'Wnęka w ścianie z totemem Koguta (50 mm, magnes Ø9,9 × 2,9 w stopie). Kryjówkę wskazuje wyblakłe zdjęcie (krok 9); Kogut idzie na pole Słońca (krok 12).', 2, true);
+czesc('kryptex', 'wieza', 'Kryptex za panelem z serwem', 'Panel na 3 ścianach (9, 0, 1) nad tabliczkami — ściana 40 mm jest za wąska. Po zamontowaniu anteny serwo go otwiera (krok 6). Za nim kryptex (5 pierścieni 1–20), strona z dziennika i pudełko Atlas.', 3);
+czesc('led', 'wieza', 'Pasek LED', 'Pasek WS2812B w narożniku ściętym do ok. 12 mm (tu między ścianami 2 i 3), od podstawy do dachu — nie przechodzi przez panel kryptexu. Logowanie: ćwiartki na zielono, potem jeden piksel powoli góra–dół.', 4, true);
+czesc('antena', 'wieza', 'Czujnik na dachu + końcówki anteny', 'Środek dachu: gniazdo z magnesem, pod nim czujnik Halla. 5 złotych końcówek (przekrój kwadratowy) na środku górnej krawędzi co drugiej ściany (0, 2, 4, 6, 8); na przedniej końcówka z kluczem, trochę szersza. Złożone w antenę stają w gnieździe (krok 6).', 5);
+czesc('tabliczki', 'wieza', '10 tabliczek (segmenty góra–dół)', 'Po jednej na każdej ścianie, cyfry 0–9 (kolejność na ścianach do ustalenia; tu ściana = cyfra). Tabliczka ok. 30 × 40 mm przesuwana o ok. 30 mm w górę; za każdą mini mikroprzełącznik z rolką i klinem (w górze rolka stoi na płaskim). Kod z sejfu 145872 = 6 tabliczek w górze (krok 12).', 6);
+czesc('podstawa', 'wieza', 'Podstawa z zawiasem', 'Zawias od strony planszy: w zamkniętym pudełku wieża leży wzdłuż blatu (korpus + końcówki + podstawa ≤ ok. 295 mm, pudełko 300). Gracze podnoszą ją ręcznie; czujnik Halla „wieża podniesiona” — wtedy się rozświetla.', 7);
+czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole wieży: ESP32-S3, 2 × 18650 z ładowarką IP5328P (USB-C z tyłu), DFPlayer Mini + głośnik 3 W, ekspander MCP23017 na 10 mikroprzełączników. Jedno zasilanie na całe pudełko (schowek dostaje 5 V przewodem).', 8);
+czesc('korba', 'wieza', 'Gniazdo korby', 'Krok 10: czop D Ø6 korby (z figurki Dooma) wchodzi w gniazdo w boku wieży, enkoder liczy obroty → wskazówki zegara w AR. Ściana — propozycja.', null, true);
+
+const wieza = new THREE.Group();          // całość wieży, środek podstawy w (0,0,0)
+const zawias = new THREE.Group();         // oś zawiasu z przodu podstawy — obrót = kładzenie wieży
+const ZAW_Z = AP + 8.4;
+zawias.position.set(0, 0, -236.6 + ZAW_Z); wieza.position.set(0, 0, -ZAW_Z); zawias.add(wieza); scene.add(zawias);
+
+function dziesieciokat(R, h, m) { return slup(wielokat(N, R, Math.PI / N), h, m); }
+
+// --- ściany ---
+const sciany = [];
+for (let i = 0; i < N; i++) {
+  const g = new THREE.Group(); g.rotation.y = phi(i); wieza.add(g); sciany.push(g);
+  const vMax = [9, 0, 1].includes(i) ? PANEL_V - 0.5 : KORP;
+  const s = new THREE.Shape([[-BOK / 2, 0], [BOK / 2, 0], [BOK / 2, vMax], [-BOK / 2, vMax]].map(p => new THREE.Vector2(...p)));
+  const prost = (u0, v0, u1, v1) => new THREE.Path([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(p => new THREE.Vector2(...p)));
+  s.holes.push(prost(-SLOT.u, SLOT.v0, SLOT.u, SLOT.v1));
+  if (i === SCIANA_SRUBA) s.holes.push(prost(-4.6, 18, 4.6, 27.2));
+  if (i === SCIANA_KOGUT) s.holes.push(prost(-16, 30, 16, 92));
+  if (i === SCIANA_USB) s.holes.push(prost(-5, 6, 5, 9.5));
+  if (i === SCIANA_KORBA) { const p = new THREE.Path(); p.absarc(0, 70, 4.2, 0, Math.PI * 2); s.holes.push(p); }
+  const geo = new THREE.ExtrudeGeometry(s, { depth: GR, bevelEnabled: false, curveSegments: 20 });
+  const sc = mesh(geo, mat(0x5a4530, { roughness: 0.55, metalness: 0.25 })); sc.position.set(0, Y0, AP - GR);
+  const ramka = box(BOK, 4, GR + 1, MOSIADZ()); ramka.position.set(0, Y0 + 2, AP - GR / 2);   // mosiężny pas u dołu ściany
+  const sw = new THREE.Group(); sw.add(sc, ramka); g.add(sw);
+  dodaj('korpus', sw); rozstrzel(sw, 0, 0, 95);
+  // prowadnica tabliczki (ciemne tło szczeliny) + mikroprzełącznik
+  const tlo = box(2 * SLOT.u + 6, SLOT.v1 - SLOT.v0 + 6, 2, CIEMNY()); tlo.position.set(0, Y0 + (SLOT.v0 + SLOT.v1) / 2, AP - GR - 6);
+  const mp = new THREE.Group(); const mk = box(12.8, 6.5, 5.8, mat(0x1b1b1b)); const rol = cyl(1.6, 4, mat(0xcccccc), 12); rol.rotation.z = Math.PI / 2; rol.position.set(0, -3.5, 2.5); mp.add(mk, rol);
+  mp.position.set(0, Y0 + TAB.v0 + TAB.h + TAB.skok - 2, AP - GR - 9);
+  const tw = new THREE.Group(); tw.add(tlo, mp); g.add(tw); dodaj('tabliczki', tw); rozstrzel(tw, 0, 0, 45);
+  // tabliczka z cyfrą
+  const cyfra = String(i);
+  const tx = tekstura((c, W, H) => { c.fillStyle = '#c9a24a'; c.fillRect(0, 0, W, H); c.strokeStyle = '#6b4f1e'; c.lineWidth = 10; c.strokeRect(8, 8, W - 16, H - 16);
+    c.fillStyle = '#2a1d0e'; c.font = 'bold 190px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(cyfra, W / 2, H / 2 + 8); }, 192, 256);
+  const mm = [MOSIADZ(), MOSIADZ(), MOSIADZ(), MOSIADZ(), mat(0xffffff, { map: tx, metalness: 0.4, roughness: 0.4 }), MOSIADZ()];
+  const t = mesh(new THREE.BoxGeometry(TAB.w, TAB.h, 4), mm); t.position.set(0, Y0 + TAB.v0 + TAB.h / 2, AP - GR + 1.5);
+  t.userData.gora = KOD.includes(cyfra); t.userData.y0 = t.position.y;
+  const tg = new THREE.Group(); tg.add(t); g.add(tg); dodaj('tabliczki', tg); rozstrzel(tg, 0, 0, 150);
+  t.userData.tab = true;
+}
+etykieta('tabliczki', sciany[1], new THREE.Vector3(0, Y0 + TAB.v0 + 70, AP + 6));
+etykieta('korpus', sciany[9], new THREE.Vector3(0, Y0 + 40, AP + 4), 'korpus');
+
+// --- 1. otwór na śrubokręt (ściana 5, nisko) ---
+{ const g = new THREE.Group(); sciany[SCIANA_SRUBA].add(g);
+  const s = new THREE.Shape(); s.absarc(0, 0, 12, 0, Math.PI * 2); s.holes.push(new THREE.Path([[-4.6, -4.6], [4.6, -4.6], [4.6, 4.6], [-4.6, 4.6]].map(p => new THREE.Vector2(...p))));
+  const k = mesh(new THREE.ExtrudeGeometry(s, { depth: 2.5, bevelEnabled: true, bevelSize: 0.8, bevelThickness: 0.8, curveSegments: 32 }), ZLOTO());
+  k.position.set(0, Y0 + 22.6, AP); g.add(k);
+  const sr = cyl(4, 30, MOSIADZ(), 20); sr.rotation.x = Math.PI / 2; sr.position.set(0, Y0 + 22.6, AP - 18); g.add(sr);   // śruba blokująca
+  dodaj('srubokret', g); rozstrzel(g, 0, 0, 115); etykieta('srubokret', g, new THREE.Vector3(0, Y0 + 22.6, AP + 14)); }
+
+// --- 2. wnęka z Kogutem ---
+function figurkaKogut(skala = 1) {
+  const g = new THREE.Group(); const cz = mat(0xb8322a, { roughness: 0.5 }), zl = mat(0xe2b23a, { roughness: 0.5 });
+  const pod = cyl(15, 4, mat(0x5b1712), 32); pod.position.y = 2; g.add(pod);
+  const nogi = cyl(3, 10, zl, 10); nogi.position.y = 9; g.add(nogi);
+  const t = mesh(new THREE.SphereGeometry(11, 20, 14), cz); t.scale.set(1, 0.95, 1.3); t.position.set(0, 22, -1); g.add(t);
+  const ogon = mesh(new THREE.ConeGeometry(7, 20, 12), cz); ogon.position.set(0, 32, -11); ogon.rotation.x = -0.5; g.add(ogon);
+  const sz = cyl(4.5, 14, cz, 12); sz.position.set(0, 34, 7); sz.rotation.x = 0.25; g.add(sz);
+  const gl = mesh(new THREE.SphereGeometry(6, 16, 12), cz); gl.position.set(0, 43, 9); g.add(gl);
+  const grz = box(2.5, 7, 10, mat(0xe0281e)); grz.position.set(0, 49, 8); g.add(grz);
+  const dz = mesh(new THREE.ConeGeometry(2.2, 6, 8), zl); dz.rotation.x = Math.PI / 2; dz.position.set(0, 43, 16); g.add(dz);
+  g.scale.setScalar(skala); return g;
+}
+{ const g = new THREE.Group(); sciany[SCIANA_KOGUT].add(g);
+  const z0 = AP - GR, gl = 44, sc = CIEMNY(), v0 = Y0 + 30, v1 = Y0 + 92;
+  const tyl = box(32, 62, 2, sc); tyl.position.set(0, (v0 + v1) / 2, z0 - gl); g.add(tyl);
+  for (const s of [-1, 1]) { const b = box(2, 62, gl, sc); b.position.set(s * 16, (v0 + v1) / 2, z0 - gl / 2); g.add(b); }
+  for (const y of [v0, v1]) { const b = box(32, 2, gl, sc); b.position.set(0, y, z0 - gl / 2); g.add(b); }
+  const k = figurkaKogut(1); k.position.set(0, v0 + 1, z0 - 22); g.add(k);
+  dodaj('kogut', g); rozstrzel(g, 0, 0, 60); rozstrzel(k, 0, 0, 120);
+  etykieta('kogut', g, new THREE.Vector3(0, v1 + 6, AP + 4)); }
+
+// --- 3. panel kryptexu (ściany 9, 0, 1 nad PANEL_V), obrót wokół narożnika 8|9 ---
+const panelOs = new THREE.Group();
+{ const a = 8.5 * 36 * D2R, C = new THREE.Vector3(RW * Math.sin(a), 0, RW * Math.cos(a));
+  panelOs.position.copy(C); wieza.add(panelOs);
+  const pg = new THREE.Group(); pg.position.set(-C.x, 0, -C.z); panelOs.add(pg);
+  for (const i of [9, 0, 1]) {
+    const g = new THREE.Group(); g.rotation.y = phi(i); pg.add(g);
+    const p = box(BOK, KORP - PANEL_V, GR, mat(0x6a5236, { roughness: 0.5, metalness: 0.3 })); p.position.set(0, Y0 + (KORP + PANEL_V) / 2, AP - GR / 2); g.add(p);
+    const l = box(BOK - 8, 2, 1, ZLOTO()); l.position.set(0, Y0 + PANEL_V + 6, AP + 0.4); g.add(l);
+    const l2 = l.clone(); l2.position.y = Y0 + KORP - 6; g.add(l2);
+  }
+  dodaj('kryptex', panelOs); rozstrzel(panelOs, 0, 0, 120);
+  etykieta('kryptex', pg, new THREE.Vector3(0, Y0 + (KORP + PANEL_V) / 2, AP + 8)); }
+{ // sam kryptex + strona z dziennika + pudełko Atlas + serwo
+  const g = new THREE.Group(); wieza.add(g);
+  const yk = Y0 + PANEL_V + 4;
+  const nums = tekstura((c, W, H) => { c.fillStyle = '#a07a3a'; c.fillRect(0, 0, W, H); c.fillStyle = '#2a1d0e'; c.font = 'bold 30px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let k = 0; k < 20; k++) c.fillText(String(k + 1), (k + 0.5) * W / 20, H / 2); }, 1024, 64);
+  for (let k = 0; k < 5; k++) { const r = cyl(24, 9, mat(0xffffff, { map: nums, metalness: 0.5, roughness: 0.35 }), 40); r.position.set(0, yk + 6 + k * 10, 14); r.rotation.y = k * 0.9; g.add(r); }
+  for (const y of [yk, yk + 56]) { const z = cyl(26, 3, MOSIADZ(), 40); z.position.set(0, y, 14); g.add(z); }
+  const strona = papier(46, 64, (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = '30px Georgia'; for (let k = 0; k < 14; k++) c.fillRect(30, 50 + k * 48, W - 60 - (k % 3) * 40, 4); });
+  strona.rotation.set(0, 0.5, Math.PI / 2 - 0.1); strona.position.set(-36, yk + 30, 0); g.add(strona);
+  const atlas = box(28, 18, 36, mat(0x23364f, { roughness: 0.6 })); atlas.position.set(34, yk + 9, -4); g.add(atlas);
+  const serwo = box(12, 22, 23, mat(0x2b56a8)); serwo.position.set(-46, yk + 20, 22); g.add(serwo);
+  dodaj('kryptex', g); rozstrzel(g, 0, 20, 60); }
+
+// --- 4. pasek LED w narożniku 2|3 ---
+const LEDY = [];
+{ const a = 2.5 * 36 * D2R, g = new THREE.Group(); g.rotation.y = a; wieza.add(g);
+  const kan = box(12, KORP, 3, CIEMNY()); kan.position.set(0, Y0 + KORP / 2, RW - 4.5); g.add(kan);
+  for (let k = 0; k < 36; k++) { const l = box(5, 5, 1.5, mat(0x0b2a14, { emissive: new THREE.Color(0x2bff6a), emissiveIntensity: 0 })); l.position.set(0, Y0 + 4 + k * 7, RW - 2.5); g.add(l); LEDY.push(l); }
+  dodaj('led', g); rozstrzel(g, 0, 0, 115); etykieta('led', g, new THREE.Vector3(0, Y0 + KORP * 0.75, RW + 6)); }
+
+// --- 5. dach, gniazdo anteny z czujnikiem Halla, 5 końcówek ---
+{ const d = dziesieciokat(RW, DACH, mat(0x4a3826, { metalness: 0.3, roughness: 0.5 })); d.position.y = YD;
+  const g = new THREE.Group(); g.add(d); wieza.add(g); dodaj('korpus', g); rozstrzel(g, 0, 70, 0); }
+const KONC = [];
+{ const g = new THREE.Group(); wieza.add(g);
+  const gn = box(20, 7, 20, MOSIADZ()); gn.position.set(0, YD + DACH + 3.5, 0); g.add(gn);
+  const otw = box(12.6, 1, 12.6, CIEMNY()); otw.position.set(0, YD + DACH + 7.05, 0); g.add(otw);
+  const hall = box(4, 1.5, 3, mat(0x111111)); hall.position.set(0, YD - 2, 0); g.add(hall);
+  const mag = cyl(3.45, 2.2, mat(0x9aa3ad, { metalness: 0.8, roughness: 0.3 }), 16); mag.position.set(0, YD + DACH + 1.5, 0); g.add(mag);
+  dodaj('antena', g); rozstrzel(g, 0, 90, 0); etykieta('antena', g, new THREE.Vector3(0, YD + DACH + 22, 0));
+  [0, 2, 4, 6, 8].forEach((i, k) => {
+    const klucz = i === 0, s = klucz ? 12 : 8, h = 22;
+    const t = new THREE.Group(); const b = box(s, h, s, ZLOTO()); b.position.y = h / 2; t.add(b);
+    const czop = box(s * 0.7, 3, s * 0.7, ZLOTO()); czop.position.y = -1.5; t.add(czop);
+    if (klucz) { const tr = mesh(new THREE.CylinderGeometry(3.4, 3.4, 1, 3), CIEMNY()); tr.position.y = h + 0.1; t.add(tr); }
+    const r = AP * 0.86, a = phi(i);
+    t.userData.brzeg = new THREE.Vector3(r * Math.sin(a), YD + DACH + 3, r * Math.cos(a));
+    t.userData.maszt = new THREE.Vector3(0, YD + DACH + 7 + 3 + k * 22, 0);
+    t.position.copy(t.userData.brzeg); g.add(t); KONC.push(t);
+    dodaj('antena', t);
+  }); }
+
+// --- 7. podstawa z zawiasem od strony planszy ---
+{ const g = new THREE.Group(); wieza.add(g);
+  const p = dziesieciokat(RW + 6, PODST, mat(0x2e241a, { roughness: 0.6, metalness: 0.2 })); g.add(p);
+  const pas = dziesieciokat(RW + 6.5, 2, MOSIADZ()); pas.position.y = PODST - 2; g.add(pas);
+  for (let k = 0; k < 5; k++) { const kn = cyl(4.2, 9, MOSIADZ(), 20); kn.rotation.z = Math.PI / 2; kn.position.set(-22 + k * 11, 4.2, ZAW_Z); g.add(kn); }
+  const sk1 = box(54, 9, 1.6, MOSIADZ()); sk1.position.set(0, 9, ZAW_Z - 3.5); g.add(sk1);
+  const hall = box(5, 2, 4, mat(0x111111)); hall.position.set(0, 1, -40); g.add(hall);
+  dodaj('podstawa', g); rozstrzel(g, 0, -55, 0); etykieta('podstawa', g, new THREE.Vector3(0, 6, ZAW_Z + 10)); }
+
+// --- 8. elektronika na dole wieży ---
+{ const g = new THREE.Group(); wieza.add(g);
+  const yb = Y0 + 3;
+  const kosz = box(70, 3, 44, mat(0x1d1d1d)); kosz.position.set(0, yb + 1.5, -12); g.add(kosz);
+  for (const z of [-22, -2]) { const a = cyl(9.25, 65, mat(0x1f6fd1, { roughness: 0.35 }), 24); a.rotation.z = Math.PI / 2; a.position.set(0, yb + 12.5, z); g.add(a);
+    const plus = cyl(3, 2, mat(0xcccccc, { metalness: 0.8 }), 12); plus.rotation.z = Math.PI / 2; plus.position.set(33.5, yb + 12.5, z); g.add(plus); }
+  const ip = box(60, 1.6, 30, mat(0x1e6b3a)); ip.position.set(0, yb + 25, -14); g.add(ip);
+  const usb = box(9, 3.4, 7, mat(0xc8c8c8, { metalness: 0.9, roughness: 0.25 })); usb.position.set(0, yb + 27.5, -26); g.add(usb);
+  const esp = box(52, 1.6, 26, mat(0x14141a)); esp.position.set(0, yb + 38, 10); g.add(esp);
+  const ekr = box(18, 3, 16, mat(0xb0b4b8, { metalness: 0.85, roughness: 0.3 })); ekr.position.set(-12, yb + 40, 10); g.add(ekr);
+  const mcp = box(30, 1.6, 18, mat(0x153f8a)); mcp.position.set(0, yb + 48, -16); g.add(mcp);
+  const ic = box(18, 3, 7, mat(0x111111)); ic.position.set(0, yb + 50, -16); g.add(ic);
+  const dfp = box(21, 1.6, 21, mat(0x1d3c8a)); dfp.position.set(26, yb + 30, 28); g.add(dfp);
+  const gl = cyl(20, 6, mat(0x222222), 32); gl.position.set(-20, yb + 4, 30); g.add(gl);
+  const mem = cyl(14, 1, mat(0x555555), 32); mem.position.set(-20, yb + 7.2, 30); g.add(mem);
+  dodaj('elektronika', g); rozstrzel(g, 0, -25, 0); etykieta('elektronika', g, new THREE.Vector3(0, yb + 54, 0)); }
+
+// --- gniazdo korby ---
+{ const g = new THREE.Group(); sciany[SCIANA_KORBA].add(g);
+  const s = new THREE.Shape(); s.absarc(0, 0, 9, 0, Math.PI * 2); const h = new THREE.Path(); h.absarc(0, 0, 4.2, 0, Math.PI * 2); s.holes.push(h);
+  const tul = mesh(new THREE.ExtrudeGeometry(s, { depth: 2, bevelEnabled: false, curveSegments: 28 }), MOSIADZ()); tul.position.set(0, Y0 + 70, AP); g.add(tul);
+  const enk = cyl(8, 10, mat(0x222222), 20); enk.rotation.x = Math.PI / 2; enk.position.set(0, Y0 + 70, AP - 10); g.add(enk);
+  dodaj('korba', g); rozstrzel(g, 0, 0, 110); etykieta('korba', g, new THREE.Vector3(0, Y0 + 70, AP + 10), 'korba'); }
+
+// =====================================================================
+// PLANSZA — pudełko rozłożone: pas 4 ścianek 100 × 300 (blat), z lewej schowek (trójkąt z 2 ścianek),
+// z przodu sześciokąt z zamkiem (bok 106), z tyłu sześciokąt z wieżą (bok 100). Rozmieszczenie na blacie ROBOCZE.
+// =====================================================================
+czesc('blat', 'plansza', 'Blat — pas 4 ścianek', 'Cztery ścianki 100 × 300 × 6 na zawiasach; pod spodem czujniki (Halla) i rowki na przewody do wieży. Rozmieszczenie pól na tym modelu jest robocze.', null);
+czesc('zamek', 'plansza', 'Sześciokąt z zamkiem', 'Przedni sześciokąt (bok 106) z zamkiem szyfrowym: 3 pierścienie glifów (Ø160 / 123,2 / 86,2) i środek Ø49,7. Wydrukowany. Zawleczka rozpina górny szew i pudełko się rozkłada.', null);
+czesc('tyl', 'plansza', 'Sześciokąt z wieżą', 'Tylny sześciokąt (bok 100) na zawiasie przy blacie, na nim podstawa wieży; rowkiem pod spodem idzie przewód do schowka.', null);
+czesc('schowek', 'plansza', 'Schowek (trójkąt z 2 ścianek)', 'Z lewej. Otwiera się prawie cały: gniazda baterii z magnetycznymi złączami pogo 2-pin (8 miejsc), za stałą zasłoną ESP32-S3 (zasilany z wieży). Skośna ścianka niesie pierścień planet.', null);
+czesc('planety', 'plansza', 'Pierścień 5 planet', 'Na skośnej ściance schowka: 5 obrotowych pierścieni (Merkury, Wenus, Mars, Jowisz, Saturn), na obrzeżu 12 znaków zodiaku (krok 14, Astronom).', null);
+czesc('totemy-pola', 'plansza', 'Pola Słońce i Księżyc', 'Pola na totemy (magnes + czujnik Halla). Wokół pola pierścień światła z COB: Słońce biały ciepły, Księżyc biały zimny (krok 12).', null);
+czesc('most', 'plansza', 'Most w czasie', 'Brzeg „teraz”, most z 5 gniazdami w kształcie stóp (koło Ø30,6, kwadrat 28,6, trójkąt 36,6, sześciokąt bok 16,35, latarnia 50,6 × 14,6) i brzeg „2059”. Pod każdym gniazdem A3144 (krok 8).', null);
+czesc('pionki', 'plansza', 'Pionki: 4 podróżników + latarnia', '1, 2, 5 i 10 min — najwolniejszy największy, każdy z inną stopą i magnesem 6 × 3. Stoją na brzegu „teraz”.', null);
+czesc('rdzen', 'plansza', 'Rdzeń z fiolką + gniazda I–IV', 'Reaktor w środku blatu; wokół 4 gniazda na fragmenty (nieforemna podstawa, jeden czujnik Halla w każdym; kolejność Re, Ir, Nb, Os). Na koniec rdzeń otwiera się i jest w nim fiolka.', null, true);
+czesc('zegar', 'plansza', 'Tarcza zegara (AR) i drugi zegar', 'Tarcza bez wskazówek = znacznik AR (wskazówki w telefonie obraca korba); obok drugi zegar sterowany przez wieżę, zdradza przesunięcie x (krok 10).', null, true);
+czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Płytka 84 × 40 × 6 z wnęką na leżącą kapsułę i znakiem promieniowania; pod dnem SS49E przesunięty 7 mm od środka. Na telefonie Fizyka startuje analiza.', null, true);
+czesc('prawy', 'plansza', 'Drugi schowek, płaski (propozycja)', 'Pytanie z 2026-12-05: lustrzany trójkąt z prawej, płaska szuflada ok. 160 × 220 × 8 na zdjęcie, dyplom, list z książkami i tabelkę glifów. Może tu zmieści się też szuflada z kartami.', null, true);
+
+const plansza = new THREE.Group(); scene.add(plansza);
+const DREWNO = () => mat(0x3b2b1c, { roughness: 0.85 });
+// blat
+{ const g = new THREE.Group(); plansza.add(g);
+  for (let k = 0; k < 4; k++) { const s = box(99.4, 6, 300, mat([0x3d2d1e, 0x3a2a1b, 0x3d2d1e, 0x3a2a1b][k], { roughness: 0.85 })); s.position.set(-150 + k * 100, -3, 0); g.add(s); }
+  for (let k = 0; k < 3; k++) { const z = cyl(2.5, 300, MOSIADZ(), 12); z.rotation.x = Math.PI / 2; z.position.set(-100 + k * 100, -3, 0); g.add(z); }
+  dodaj('blat', g); etykieta('blat', g, new THREE.Vector3(185, 4, -140), 'blat'); }
+// sześciokąty
+{ const bok = 106, g = new THREE.Group(); g.position.set(0, -6, 150 + bok * Math.sqrt(3) / 2); plansza.add(g);
+  const h = slup(wielokat(6, bok, Math.PI / 2), 10, DREWNO()); g.add(h);
+  const pier = [[80, 61.6, 0x8c6a33], [61.6, 43.1, 0xa98244], [43.1, 24.85, 0x8c6a33]];
+  pier.forEach(([R, r, c], k) => {
+    const tx = tekstura((q, W, H) => { q.fillStyle = '#' + c.toString(16); q.fillRect(0, 0, W, H); q.fillStyle = '#2a1d0e'; const n = [23, 17, 12][k];
+      for (let j = 0; j < n; j++) { const x = (j + 0.5) * W / n; q.beginPath(); q.arc(x, H / 2, 7, 0, 7); q.fill(); q.fillRect(x - 1.5, H / 2 - 18, 3, 36); } }, 1024, 64);
+    const geo = new THREE.RingGeometry(r + 0.6, R, 64, 1); geo.rotateX(-Math.PI / 2);
+    const uv = geo.attributes.uv, pos = geo.attributes.position;
+    for (let v = 0; v < pos.count; v++) { const x = pos.getX(v), z = pos.getZ(v); uv.setXY(v, (Math.atan2(z, x) / (2 * Math.PI) + 1) % 1, (Math.hypot(x, z) - r) / (R - r)); }
+    const ring = mesh(geo, mat(0xffffff, { map: tx, metalness: 0.5, roughness: 0.4 }), false); ring.position.y = 10.2 + k * 0.4; g.add(ring);
+  });
+  const sr = cyl(24.85, 2, MOSIADZ(), 40); sr.position.y = 11; g.add(sr);
+  const tr = mesh(new THREE.CylinderGeometry(3, 3, 0.8, 3), mat(0xffcf6b)); tr.position.set(0, 12.4, -76); g.add(tr);
+  dodaj('zamek', g); etykieta('zamek', g, new THREE.Vector3(0, 16, 0)); }
+{ const bok = 100, g = new THREE.Group(); g.position.set(0, -6, -150 - bok * Math.sqrt(3) / 2); plansza.add(g);
+  g.add(slup(wielokat(6, bok, Math.PI / 2), 6, DREWNO()));
+  dodaj('tyl', g); etykieta('tyl', g, new THREE.Vector3(-80, 8, 0), 'sześciokąt wieży'); }
+// schowek z lewej: trójkąt (-200,0) (-373,2,0) (-286,6,50), długość 300
+const schowekPokrywa = new THREE.Group();
+{ const g = new THREE.Group(); plansza.add(g);
+  const sciana = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), s = box(L, 6, 300, DREWNO()); s.position.set((x0 + x1) / 2, (y0 + y1) / 2 - 3, 0); s.rotation.z = Math.atan2(y1 - y0, x1 - x0); return s; };
+  g.add(sciana(-200, 0, -286.6, 50));                                  // skośna ścianka (prawa) — z planetami
+  for (const z of [-151, 147]) { const s = new THREE.Shape([[-200, -6], [-373.2, -6], [-286.6, 50]].map(p => new THREE.Vector2(...p)));
+    const t = mesh(new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false }), DREWNO()); t.position.z = z; g.add(t); }
+  const dno = box(173, 2, 296, mat(0x2a1f15)); dno.position.set(-286.6, -5, 0); g.add(dno);
+  for (let k = 0; k < 8; k++) { const gn = box(26, 6, 30, mat(0x1c1610)); gn.position.set(-262, -1, -120 + k * 33); g.add(gn);
+    const pogo = box(6, 2, 10, ZLOTO()); pogo.position.set(-250, 2.5, -120 + k * 33); g.add(pogo); }
+  const zas = box(1.5, 36, 290, mat(0x1a1410)); zas.position.set(-325, 12, 0); g.add(zas);
+  const esp = box(26, 2, 52, mat(0x14141a)); esp.position.set(-345, -2, 40); g.add(esp);
+  schowekPokrywa.position.set(-373.2, 0, 0); g.add(schowekPokrywa);
+  const pk = box(100, 6, 300, DREWNO()); pk.rotation.z = Math.atan2(50, 86.6); pk.position.set(43.3, 22, 0); schowekPokrywa.add(pk);
+  const uch = box(30, 3, 8, MOSIADZ()); uch.rotation.z = pk.rotation.z; uch.position.set(60, 36, 0); schowekPokrywa.add(uch);
+  dodaj('schowek', g); etykieta('schowek', g, new THREE.Vector3(-300, 60, 120)); }
+// pierścień planet na skośnej ściance
+{ const g = new THREE.Group(); g.position.set(-243.3, 25, -20); g.rotation.z = -Math.PI / 6; plansza.add(g);   // normalna skośnej ścianki (0,5; 0,866)
+  const kol = [0x8f8f8f, 0xd9b35b, 0xb5462f, 0xc79a6b, 0xd8c27a];
+  const zod = tekstura((c, W, H) => { c.fillStyle = '#2a1f13'; c.fillRect(0, 0, W, H); c.fillStyle = '#d9b35b'; c.font = '34px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    '♈♉♊♋♌♍♎♏♐♑♒♓'.split('').forEach((s, k) => c.fillText(s, (k + 0.5) * W / 12, H / 2)); }, 1024, 64);
+  const rg = new THREE.RingGeometry(36, 44, 64); rg.rotateX(-Math.PI / 2);
+  { const uv = rg.attributes.uv, pos = rg.attributes.position; for (let v = 0; v < pos.count; v++) { const x = pos.getX(v), z = pos.getZ(v); uv.setXY(v, (Math.atan2(z, x) / (2 * Math.PI) + 1) % 1, (Math.hypot(x, z) - 36) / 8); } }
+  const zr = mesh(rg, mat(0xffffff, { map: zod }), false); zr.position.y = 3.2; g.add(zr);
+  kol.forEach((c, k) => { const R = 34 - k * 6.2, ring = cyl(R, 2.2 + k * 0.5, mat(c, { metalness: 0.35, roughness: 0.45 }), 48); ring.position.y = 1.6 + k * 0.25; g.add(ring);
+    const m = mesh(new THREE.SphereGeometry(2.2, 12, 8), mat(0xffffff)); m.position.set(R - 3, 3 + k * 0.5, 0); m.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), k * 1.3); g.add(m); });
+  dodaj('planety', g); etykieta('planety', g, new THREE.Vector3(0, 12, 0)); }
+// drugi schowek (propozycja) — półprzezroczysty
+{ const s = new THREE.Shape([[200, -6], [373.2, -6], [286.6, 50]].map(p => new THREE.Vector2(...p)));
+  const t = mesh(new THREE.ExtrudeGeometry(s, { depth: 300, bevelEnabled: false }), mat(0x8a6a2c, { transparent: true, opacity: 0.22, depthWrite: false }), false); t.position.z = -150;
+  const g = new THREE.Group(); g.add(t); plansza.add(g); dodaj('prawy', g); etykieta('prawy', g, new THREE.Vector3(286, 60, 100), 'drugi schowek (propozycja)'); }
+// pola Słońce i Księżyc z pierścieniami światła
+const PIERSCIENIE = [];
+{ const g = new THREE.Group(); plansza.add(g);
+  [[-150, 5, '☀', 0xffd9a0, '#f3c46a'], [-75, 5, '☾', 0xd8ecff, '#bcd7f2']].forEach(([x, z, sym, sw, kol]) => {
+    const tx = tekstura((c, W, H) => { c.fillStyle = '#2c2116'; c.fillRect(0, 0, W, H); c.fillStyle = kol; c.font = '150px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sym, W / 2, H / 2 + 6); });
+    const p = cyl(24, 1.2, mat(0xffffff, { map: tx }), 40); p.position.set(x, 0.6, z); g.add(p);
+    const rg = new THREE.RingGeometry(25.5, 29, 48); rg.rotateX(-Math.PI / 2);
+    const r = mesh(rg, mat(0x222222, { emissive: new THREE.Color(sw), emissiveIntensity: 0.9 }), false); r.position.set(x, 0.5, z); g.add(r); PIERSCIENIE.push(r);
+  });
+  dodaj('totemy-pola', g); etykieta('totemy-pola', g, new THREE.Vector3(-112, 10, -30), 'Słońce · Księżyc'); }
+// most w czasie
+{ const g = new THREE.Group(); plansza.add(g);
+  const brzeg = (x, napis) => { const tx = tekstura((c, W, H) => { c.fillStyle = '#4b3a26'; c.fillRect(0, 0, W, H); c.fillStyle = '#e8d6a8'; c.font = 'bold 54px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(napis, W / 2, H / 2); }, 256, 160);
+    const b = box(72, 1.5, 48, [MOSIADZ(), MOSIADZ(), mat(0xffffff, { map: tx }), MOSIADZ(), MOSIADZ(), MOSIADZ()].map(m => m)); b.position.set(x, 0.75, 118); g.add(b); };
+  brzeg(-160, 'teraz'); brzeg(160, '2059');
+  const m = box(236, 4, 40, mat(0x6b5133, { roughness: 0.6 })); m.position.set(0, 2, 118); g.add(m);
+  for (const x of [-118, 118]) { const l = box(2, 6, 40, MOSIADZ()); l.position.set(x, 3, 118); g.add(l); }
+  const gn = CIEMNY(), x0 = -88, dx = 44;
+  const ksz = [kolo(15.3, 32), [[-14.3, -14.3], [14.3, -14.3], [14.3, 14.3], [-14.3, 14.3]], wielokat(3, 36.6 / Math.sqrt(3), Math.PI), wielokat(6, 16.35, 0), [[-25.3, -7.3], [25.3, -7.3], [25.3, 7.3], [-25.3, 7.3]]];
+  ksz.forEach((p, k) => { const s = slup(p, 0.6, gn); s.position.set(x0 + k * dx, 4.05, 118); g.add(s); });
+  dodaj('most', g); etykieta('most', g, new THREE.Vector3(0, 10, 145), 'most w czasie'); }
+// pionki na brzegu „teraz”
+{ const g = new THREE.Group(); plansza.add(g);
+  const st = [[kolo(15, 32), 28, 0xc94f3d], [[[-14, -14], [14, -14], [14, 14], [-14, 14]], 34, 0x3d7fc9], [wielokat(3, 36 / Math.sqrt(3), Math.PI), 42, 0x4fae6a], [wielokat(6, 16, 0), 52, 0x9b5fc0]];
+  const poz = [[-184, 104], [-150, 104], [-178, 132], [-140, 134]];
+  st.forEach(([p, h, c], k) => { const s = slup(p, 4, mat(c)); s.scale.setScalar(0.62); s.position.set(poz[k][0], 1.5, poz[k][1]); g.add(s);
+    const c1 = cyl(5.5, h * 0.62, mat(c), 16, 3.5); c1.position.set(poz[k][0], 1.5 + h * 0.31 + 2.5, poz[k][1]); g.add(c1);
+    const gl = mesh(new THREE.SphereGeometry(5, 14, 10), mat(c)); gl.position.set(poz[k][0], 1.5 + h * 0.62 + 6, poz[k][1]); g.add(gl); });
+  const lat = box(31, 2.5, 9, mat(0x2a2218)); lat.position.set(-122, 2.8, 112); g.add(lat);
+  const lk = cyl(5, 18, mat(0xffd27a, { emissive: new THREE.Color(0xffb84a), emissiveIntensity: 0.8 }), 12); lk.position.set(-122, 13, 112); g.add(lk);
+  dodaj('pionki', g); etykieta('pionki', g, new THREE.Vector3(-165, 50, 118), 'pionki'); }
+// rdzeń + gniazda fragmentów
+{ const g = new THREE.Group(); g.position.set(40, 0, -10); plansza.add(g);
+  const pod = cyl(36, 6, MOSIADZ(), 48); pod.position.y = 3; g.add(pod);
+  const kop = mesh(new THREE.SphereGeometry(30, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x9fe8ff, { transparent: true, opacity: 0.35, roughness: 0.1, emissive: new THREE.Color(0x3fb8ff), emissiveIntensity: 0.25 }));
+  kop.position.y = 6; g.add(kop);
+  const fi = cyl(5, 30, mat(0x6fffb0, { emissive: new THREE.Color(0x2fdf7a), emissiveIntensity: 0.6, transparent: true, opacity: 0.85 }), 16); fi.position.y = 21; g.add(fi);
+  const kor = cyl(5.5, 6, MOSIADZ(), 16); kor.position.y = 38; g.add(kor);
+  ['I', 'II', 'III', 'IV'].forEach((r, k) => { const a = (k * 90 + 45) * D2R, x = 56 * Math.sin(a), z = 56 * Math.cos(a);
+    const tx = tekstura((c, W, H) => { c.fillStyle = '#1c1610'; c.fillRect(0, 0, W, H); c.fillStyle = '#c9a24a'; c.font = 'bold 90px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(r, W / 2, H / 2); }, 256, 256);
+    const s = slup([[-12, -10], [13, -12], [11, 12], [-9, 10]], 1.2, mat(0xffffff, { map: tx })); s.position.set(x, 0, z); s.rotation.y = -a; g.add(s); });
+  dodaj('rdzen', g); etykieta('rdzen', g, new THREE.Vector3(0, 46, 0), 'rdzeń + fiolka'); }
+// zegary
+{ const g = new THREE.Group(); plansza.add(g);
+  const tarcza = (wsk) => tekstura((c, W, H) => { c.fillStyle = '#efe5cc'; c.fillRect(0, 0, W, H); c.translate(W / 2, H / 2); c.strokeStyle = '#2a1d0e'; c.lineWidth = 8; c.beginPath(); c.arc(0, 0, W * 0.46, 0, 7); c.stroke();
+    c.fillStyle = '#2a1d0e'; c.font = 'bold 34px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let k = 1; k <= 12; k++) { const a = k * Math.PI / 6; c.fillText(['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][k - 1], Math.sin(a) * W * 0.36, -Math.cos(a) * W * 0.36); }
+    if (wsk) { c.lineCap = 'round'; c.lineWidth = 10; c.beginPath(); c.moveTo(0, 0); c.lineTo(W * 0.18, -W * 0.12); c.stroke(); c.lineWidth = 6; c.beginPath(); c.moveTo(0, 0); c.lineTo(-W * 0.05, -W * 0.32); c.stroke(); } });
+  const t1 = cyl(38, 1.2, mat(0xffffff, { map: tarcza(false) }), 48); t1.position.set(150, 0.6, -85); g.add(t1);
+  const t2 = cyl(28, 6, mat(0xffffff, { map: tarcza(true) }), 48); t2.position.set(155, 3, 40); g.add(t2);
+  const r2 = mesh(new THREE.TorusGeometry(28.5, 2, 10, 48), MOSIADZ()); r2.rotation.x = Math.PI / 2; r2.position.set(155, 6, 40); g.add(r2);
+  dodaj('zegar', g); etykieta('zegar', g, new THREE.Vector3(152, 14, -25), 'zegary'); }
+// czytnik kapsuły
+{ const g = new THREE.Group(); g.position.set(-150, 0, 62); plansza.add(g);
+  const tx = tekstura((c, W, H) => { c.fillStyle = '#e1b52c'; c.fillRect(0, 0, W, H); c.fillStyle = '#1a1a1a'; c.fillRect(W * 0.1, H * 0.3, W * 0.8, H * 0.4);
+    c.translate(W * 0.88, H * 0.5); c.fillStyle = '#1a1a1a'; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, H * 0.32, k * 2.094 - 0.5, k * 2.094 + 0.5); c.fill(); } }, 512, 244);
+  const p = box(84, 6, 40, [mat(0x333333), mat(0x333333), mat(0xffffff, { map: tx }), mat(0x333333), mat(0x333333), mat(0x333333)]); p.position.y = 3; g.add(p);
+  const s = box(4, 1.5, 3, mat(0x111111)); s.position.set(7, -1, 0); g.add(s);
+  dodaj('czytnik', g); etykieta('czytnik', g, new THREE.Vector3(0, 12, -22), 'czytnik kapsuły'); }
+
+// =====================================================================
+// POZA PLANSZĄ — rzeczy, które gracze dostają, znajdują albo przynoszą (z prawej strony stołu)
+// =====================================================================
+const POZA = new THREE.Group(); scene.add(POZA);
+const PX = 470;
+function poza(id, nazwa, opis, obj, x, z, wys = 6, prop) { czesc(id, 'poza', nazwa, opis, null, prop); obj.position.x += x; obj.position.z += z; POZA.add(obj); dodaj(id, obj); etykieta(id, obj, new THREE.Vector3(0, wys + 8, 0)); }
+const ladowany = new THREE.TextureLoader();
+function obrazek(src, w, h) { const t = ladowany.load(src); t.colorSpace = THREE.SRGBColorSpace; const g = new THREE.Group(); const p = mesh(new THREE.BoxGeometry(w, 0.6, h), [mat(0xefe5cc), mat(0xefe5cc), mat(0xffffff, { map: t, roughness: 0.95 }), mat(0xefe5cc), mat(0xefe5cc), mat(0xefe5cc)]); p.position.y = 0.3; g.add(p); return g; }
+function kartka(w, h, rys, kolor) { const g = new THREE.Group(); const p = papier(w, h, rys, kolor); p.position.y = 0.3; g.add(p); return g; }
+const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'italic ' + r + 'px Georgia'; c.textAlign = 'center'; c.fillText(t, W / 2, H * 0.14); for (let k = 0; k < 16; k++) c.fillRect(W * 0.12, H * 0.22 + k * H * 0.045, W * (0.76 - (k % 4) * 0.08), 3); };
+
+// rząd 1
+{ const g = new THREE.Group(); const t = box(200, 10, 200, mat(0x6d5a43, { roughness: 1 })); t.position.y = 5; g.add(t);
+  const tx = tekstura((c, W, H) => { c.fillStyle = '#6d5a43'; c.fillRect(0, 0, W, H); c.strokeStyle = '#e8d6a8'; c.setLineDash([14, 10]); c.lineWidth = 5; [[.25, .25], [.75, .25], [.25, .75], [.75, .75]].forEach(([x, y]) => c.strokeRect(W * x - 60, H * y - 80, 120, 160)); });
+  const w = box(200, 0.5, 200, mat(0xffffff, { map: tx })); w.position.y = 10.3; g.add(w);
+  poza('tkanina', 'Tkanina (płachta paczki)', 'Owinięcie paczki, ok. 100 × 100 cm; 4 ćwiartki = 4 znaczniki AR z polami: klepsydra, oko, atom, planeta. Finał (krok 17): gracze kładą na niej karty talentów.', g, PX + 60, -330, 12); }
+{ const g = new THREE.Group(); [1, 2, 3, 4].forEach((n, k) => { const o = obrazek('ar/karta-' + n + '.png', 63, 88); o.position.set(k * 70 - 105, k * 0.7, 0); g.add(o); });
+  poza('karty', '4 karty talentów', 'Klepsydra — Logik, oko — Odtwórca przeszłości, atom — Fizyk, planeta — Astronom. Wysuwa je płaska szuflada po awarii (miejsce szuflady do ustalenia).', g, PX + 330, -330); }
+{ const g = new THREE.Group(); [0x7a2f2a, 0x2f4f7a, 0x3d6b3a, 0x6b5a2a].forEach((c, k) => { const b = box(28 + k * 3, 190 - k * 10, 135, mat(c)); b.position.set(k * 38 - 57, (190 - k * 10) / 2, 0); g.add(b);
+    const s = box(29 + k * 3, 8, 136, ZLOTO()); s.position.set(k * 38 - 57, 30, 0); g.add(s); });
+  poza('ksiazki', '4 książki (w pokoju)', 'Cztery tytuły z listu z książkami (wpisuje je mistrz gry w panelu — nie w repozytorium); soczewka czasu pokazuje je na liście na zielono.', g, PX + 600, -330, 190); }
+// rząd 2 — kartki A4
+{ poza('list-leo', 'List Leonarda (rysunek wieży)', 'A4; znacznik AR — po zeskanowaniu spalona część pokazuje dziesięciokątną wieżę i „5” końcówek (krok 4). Do przedruku po zmianie na dziesięciokąt.', obrazek('ar/list.png', 210, 297), PX + 20, -20, 2);
+  poza('list-ksiazki', 'List z książkami', 'A4, 30 tytułów; soczewka czasu (laser) zamienia 4 z nich na zielono — przed finałem.', obrazek('ar/ksiazki.png', 210, 297), PX + 250, -20, 2);
+  poza('dyplom', 'Dyplom', 'A4; znacznik AR. Leży w segmencie wieży razem z fragmentem 3 (krok 12, tabliczki).', obrazek('ar/dyplom.png', 210, 297), PX + 480, -20, 2);
+  poza('zdjecie', 'Wyblakłe zdjęcie', 'Z kryptexu (krok 7); w AR pokazuje kryjówkę Koguta (krok 9).', obrazek('ar/zdjecie.png', 100, 150), PX + 680, -80, 2); }
+// rząd 3
+{ poza('tabelka', 'Tabelka glifów', 'Glify z pierścieni zamka i cyfry — z niej kod sejfu 145872 (stały).', kartka(148, 105, (c, W, H) => { c.strokeStyle = '#3a2a18'; c.lineWidth = 3; for (let k = 0; k <= 6; k++) { c.beginPath(); c.moveTo(W * k / 6, 0); c.lineTo(W * k / 6, H); c.stroke(); } c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke(); c.fillStyle = '#3a2a18'; c.font = 'bold 50px Georgia'; c.textAlign = 'center'; '145872'.split('').forEach((d, k) => c.fillText(d, W * (k + 0.5) / 6, H * 0.85)); }), PX + 20, 250, 2);
+  poza('wizytowka', 'Wizytówka', 'Na niej hasło do sieci Chronos_Ekspres (hotspot z telefonu mistrza gry).', kartka(85, 55, (c, W, H) => { c.fillStyle = '#2a1d0e'; c.font = 'bold 44px Georgia'; c.textAlign = 'center'; c.fillText('CHRONOS', W / 2, H * 0.4); c.font = '30px Georgia'; c.fillText('ekspres', W / 2, H * 0.65); }, '#f4ecd8'), PX + 160, 230, 2);
+  poza('strona', 'Strona z dziennika', 'Leży za panelem kryptexu w wieży; 5 słów-pułapek daje kod kryptexu 11 · 10 · 8 · 3 · 15 (krok 7).', kartka(148, 210, napis('Dziennik')), PX + 300, 260, 2);
+  { const g = new THREE.Group(); const k1 = cyl(11.5, 24, mat(0xe1b52c, { roughness: 0.35 }), 24); k1.rotation.z = Math.PI / 2; k1.position.set(-10, 11.5, 0); g.add(k1);
+    const k2 = cyl(11.5, 22, mat(0xd2a520, { roughness: 0.35 }), 24); k2.rotation.z = Math.PI / 2; k2.position.set(12, 11.5, 0); g.add(k2);
+    for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(11.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xe1b52c)); e.rotation.z = -s * Math.PI / 2; e.position.set(s * 22, 11.5, 0); g.add(e); }
+    poza('kapsula', 'Kapsuła z próbką', 'Pigułka Ø23 × 44 mm ze znakiem promieniowania; w środku próbka-kryształ z magnesami. Kładzie się ją na czytniku → analizator na telefonie Fizyka.', g, PX + 430, 250, 24, true); }
+  { const g = new THREE.Group(); const b = mat(0xf2efe6, { roughness: 0.5 }); const p = cyl(15, 4, mat(0xd8d2c2), 32); p.position.y = 2; g.add(p);
+    const t = mesh(new THREE.SphereGeometry(14, 20, 14), b); t.scale.set(1, 1.15, 0.95); t.position.y = 20; g.add(t);
+    const gl = mesh(new THREE.SphereGeometry(11, 20, 14), b); gl.position.y = 40; g.add(gl);
+    for (const s of [-1, 1]) { const o = mesh(new THREE.SphereGeometry(3.2, 12, 8), mat(0x1a1a1a)); o.position.set(s * 4.5, 41, 9.5); g.add(o); const u = mesh(new THREE.ConeGeometry(2.5, 6, 6), b); u.position.set(s * 6, 52, 0); g.add(u); }
+    poza('sowa', 'Totem Sowa', 'Biała, 50 mm, magnes Ø9,9 × 2,9 w stopie; na pole Księżyca (krok 12). Skąd gracze ją biorą — do ustalenia (cylinder anulowany).', g, PX + 520, 250, 56, true); }
+  { const g = new THREE.Group(); const z = mat(0x3f5a3a), m = mat(0x8c8f94, { metalness: 0.7, roughness: 0.35 });
+    const c = cyl(20, 20, mat(0x2a2a2a), 32); c.position.y = 10; g.add(c);
+    const t = cyl(13, 34, z, 20, 9); t.position.y = 40; g.add(t);
+    const gl = mesh(new THREE.SphereGeometry(15, 20, 14), m); gl.position.y = 70; g.add(gl);
+    const pl = mesh(new THREE.SphereGeometry(16, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), z); pl.position.y = 73; g.add(pl);
+    poza('doom', 'Figurka Dr Dooma z korbą', 'Chibi figurka 99 mm; w cokole (+14 mm) schowek z korbą w dwóch częściach: ramię 20 mm z czopem D Ø6 i rączka (krok 9 → 10).', g, PX + 600, 250, 88); }
+  { const g = new THREE.Group(); const r = box(28, 4.5, 8, MOSIADZ()); r.position.set(0, 2.25, 0); g.add(r);
+    const p = cyl(6, 3, MOSIADZ(), 20); p.position.set(-10, 6, 0); g.add(p); const rq = cyl(3.5, 22, mat(0x5a3a1f), 16); rq.position.set(10, 13, 0); g.add(rq);
+    poza('korba-r', 'Korba', 'Z figurki Dooma; czop D wchodzi w gniazdo w boku wieży, magnes 3 × 2 w czole.', g, PX + 680, 250, 24); } }
+// rząd 4 — baterie i fragmenty
+{ const g = new THREE.Group(); const kol = [0xd04a3a, 0xe58a2b, 0xe8c93a, 0x6fbf4a, 0x2fae9a, 0x3a7fd0, 0x6a52c8, 0xb04aa8, 0x9a9a9a, 0x6b4a2a];
+  kol.forEach((c, k) => { const b = cyl(11, 50, mat(c, { roughness: 0.4 }), 24); b.rotation.z = Math.PI / 2; b.position.set(k * 30 - 135, 11, (k % 2) * 34); g.add(b);
+    const n = cyl(5, 4, mat(0xcccccc, { metalness: 0.8 }), 12); n.rotation.z = Math.PI / 2; n.position.set(k * 30 - 135 + 27, 11, (k % 2) * 34); g.add(n); });
+  poza('baterie', '10 baterii z pierwiastków', 'Dawniej płytki. 7 właściwych + 3 zmyłki; trafiają do graczy z kryptexu (3), mostu (2), zegarów (3) i 2 — miejsce do ustalenia. Wpina się je w gniazda pogo w schowku wg analizy (krok 11).', g, PX + 160, 430, 24); }
+{ const g = new THREE.Group(); ['Re', 'Ir', 'Nb', 'Os'].forEach((s, k) => {
+    const tx = tekstura((c, W, H) => { c.fillStyle = '#8a6a2c'; c.fillRect(0, 0, W, H); c.fillStyle = '#1a140c'; c.font = 'bold 110px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, W / 2, H / 2); });
+    const f = slup([[-12, -10], [13, -12], [11, 12], [-9, 10]], 16, MOSIADZ()); f.position.set(k * 40 - 60, 0, 0); g.add(f);
+    const top = box(18, 0.5, 18, mat(0xffffff, { map: tx })); top.position.set(k * 40 - 60, 16.3, 0); g.add(top); });
+  poza('fragmenty', '4 fragmenty rdzenia', 'Re = 3, Ir = 4, Nb = 6, Os = 9; nieforemna podstawa, magnes w innym miejscu u każdego. Z kryptexu, schowka, tabliczek i planet; układ na gniazdach I–IV (krok 15).', g, PX + 520, 440, 20); }
+
+// ---------- legenda ----------
+let wybrany = null;
+for (const id of KOLEJ) {
+  const c = CZ[id], d = document.createElement('label'); d.className = 'lg'; d.dataset.id = id;
+  d.innerHTML = '<input type="checkbox" checked><span class="nr' + (c.nr ? '' : ' x') + '">' + (c.nr || '·') + '</span><span>' + c.nazwa + (c.propozycja ? ' <span class="pr">(miejsce robocze)</span>' : '') + '</span>';
+  const cb = d.querySelector('input');
+  cb.onchange = () => { for (const m of c.meshes) m.visible = cb.checked; for (const e of c.etykiety) e.visible = cb.checked && podpisy; };
+  d.addEventListener('mouseenter', () => podswietl(id)); d.addEventListener('mouseleave', () => podswietl(wybrany));
+  d.addEventListener('click', e => { if (e.target === cb) return; e.preventDefault(); wybierz(id); });
+  $('lg-' + c.grupa).appendChild(d);
+}
+let swiecace = null;
+function podswietl(id) {
+  if (swiecace === id) return;
+  if (swiecace) for (const m of CZ[swiecace].meshes) mats(m).forEach((x, k) => { x.emissive.copy(m.userData.em[k][0]); x.emissiveIntensity = m.userData.em[k][1]; });
+  swiecace = id;
+  if (id) for (const m of CZ[id].meshes) for (const x of mats(m)) { x.emissive.setHex(0xffb347); x.emissiveIntensity = 0.45; }
+}
+function wybierz(id) {
+  wybrany = id; const c = CZ[id];
+  document.querySelectorAll('.lg').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
+  $('opis').style.display = 'block';
+  $('opis').innerHTML = '<b>' + (c.nr ? c.nr + '. ' : '') + c.nazwa + '</b><br>' + c.opis + (c.propozycja ? '<br><span class="pr" style="color:#f0997b">Położenie na modelu robocze — do ustalenia.</span>' : '');
+  podswietl(id);
+  // kamera na część
+  const b = new THREE.Box3(); for (const m of c.meshes) if (m.visible) b.expandByObject(m);
+  if (!b.isEmpty()) { const s = b.getCenter(new THREE.Vector3()), r = Math.max(60, b.getSize(new THREE.Vector3()).length());
+    const kier = camera.position.clone().sub(controls.target).normalize(); lec(s, s.clone().add(kier.multiplyScalar(r * 1.9 + 120))); }
+}
+
+// ---------- widoki i stany ----------
+const TW = new THREE.Vector3(0, 150, -236.6);
+const WIDOKI = {
+  calosc: [new THREE.Vector3(330, 40, 40), new THREE.Vector3(330, 1050, 1350)],
+  wieza: [TW, new THREE.Vector3(420, 420, 300)],
+  plansza: [new THREE.Vector3(0, 0, 10), new THREE.Vector3(0, 1150, 120)],
+  poza: [new THREE.Vector3(PX + 330, 0, 60), new THREE.Vector3(PX + 330, 820, 760)],
+};
+let lot = null;
+function lec(t, p) { lot = { t0: controls.target.clone(), p0: camera.position.clone(), t, p, k: 0 }; }
+document.querySelectorAll('#widoki button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#widoki button').forEach(x => x.classList.toggle('on', x === b)); const [t, p] = WIDOKI[b.dataset.w]; lec(t, p); });
+const cel = { e: 0, lezy: 0, kod: 0, panel: 0, antena: 0, schowek: 0 }, st = { ...cel };
+let podpisy = true;
+$('ex').oninput = () => { cel.e = $('ex').value / 100; $('exv').textContent = $('ex').value + '%'; };
+document.querySelectorAll('#stany button').forEach(b => b.onclick = () => {
+  const s = b.dataset.s; b.classList.toggle('on');
+  if (s === 'podpisy') { podpisy = b.classList.contains('on'); for (const id of KOLEJ) { const cb = document.querySelector('.lg[data-id="' + id + '"] input'); for (const e of CZ[id].etykiety) e.visible = podpisy && cb.checked; } return; }
+  cel[s] = b.classList.contains('on') ? 1 : 0;
+  if (s === 'antena' && cel.antena && cel.lezy) { cel.lezy = 0; document.querySelector('[data-s=lezy]').classList.remove('on'); }
+});
+$('zw').onclick = () => $('pan').classList.toggle('ukryj');
+if (innerWidth <= 760) $('pan').classList.add('ukryj');
+
+// ---------- najechanie myszą: podpowiedź ----------
+const ray = new THREE.Raycaster(), mysz = new THREE.Vector2(); let najechany = null;
+renderer.domElement.addEventListener('pointermove', e => {
+  const r = renderer.domElement.getBoundingClientRect(); mysz.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mysz, camera);
+  const hit = ray.intersectObjects([wieza, plansza, POZA], true).find(h => h.object.visible && h.object.userData.cz && h.object.material.opacity !== 0);
+  najechany = hit ? hit.object.userData.cz : null;
+  const tip = $('tip');
+  if (najechany) { const c = CZ[najechany]; tip.innerHTML = '<b>' + (c.nr ? c.nr + '. ' : '') + c.nazwa + '</b><br><span class="muted">' + c.opis.slice(0, 150) + (c.opis.length > 150 ? '…' : '') + '</span>';
+    tip.style.display = 'block'; tip.style.left = Math.min(innerWidth - 310, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+  else tip.style.display = 'none';
+  podswietl(najechany || wybrany); renderer.domElement.style.cursor = najechany ? 'pointer' : '';
+});
+let dol = null;
+renderer.domElement.addEventListener('pointerdown', e => dol = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => { if (dol && Math.hypot(e.clientX - dol[0], e.clientY - dol[1]) < 5 && najechany) wybierz(najechany); dol = null; });
+renderer.domElement.addEventListener('pointerleave', () => { $('tip').style.display = 'none'; podswietl(wybrany); });
+
+// ---------- pętla ----------
+// środek obrazu przesunięty w prawo o szerokość panelu (na szerokim ekranie panel zasłania lewą część)
+function rozmiar() { const w = el.clientWidth || innerWidth, h = el.clientHeight || innerHeight; renderer.setSize(w, h); css.setSize(w, h); camera.aspect = w / h;
+  const p = w > 760 ? $("pan").offsetWidth + 10 : 0; if (p) camera.setViewOffset(w + p, h, 0, 0, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+addEventListener('resize', rozmiar); rozmiar();
+camera.position.copy(WIDOKI.calosc[1]); controls.target.copy(WIDOKI.calosc[0]);
+const zegar = new THREE.Clock();
+const ease = x => x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+function klatka() {
+  const dt = Math.min(0.05, zegar.getDelta()), T = zegar.elapsedTime;
+  for (const k in cel) st[k] += (cel[k] - st[k]) * Math.min(1, dt * 5);
+  for (const x of EX) x.o.position.copy(x.p0).addScaledVector(x.d, st.e);
+  zawias.rotation.x = st.lezy * Math.PI / 2;
+  panelOs.rotation.y = st.panel * 1.75;
+  schowekPokrywa.rotation.z = st.schowek * 2.6;
+  wieza.traverse(o => { if (o.userData.tab) o.position.y = o.userData.y0 + (o.userData.gora ? st.kod * TAB.skok : 0); });
+  KONC.forEach(t => { t.position.lerpVectors(t.userData.brzeg, t.userData.maszt, ease(st.antena)); t.position.y += st.e * 150; t.position.x *= 1 + st.e * 0.4 * (1 - st.antena); t.position.z *= 1 + st.e * 0.4 * (1 - st.antena); });
+  // pasek LED: jeden piksel powoli góra–dół („maszyna oddycha”)
+  const pos = (Math.sin(T * 0.6) * 0.5 + 0.5) * (LEDY.length - 1);
+  LEDY.forEach((l, k) => { if (swiecace !== 'led') l.material.emissiveIntensity = Math.max(0, 1 - Math.abs(k - pos) * 0.7) * 1.6; });
+  PIERSCIENIE.forEach((p, k) => { if (swiecace !== 'totemy-pola') p.material.emissiveIntensity = 0.55 + 0.35 * Math.sin(T * 1.4 + k * 1.6); });
+  if (lot) { lot.k = Math.min(1, lot.k + dt * 1.6); const e = ease(lot.k); controls.target.lerpVectors(lot.t0, lot.t, e); camera.position.lerpVectors(lot.p0, lot.p, e); if (lot.k >= 1) lot = null; }
+  controls.update(); renderer.render(scene, camera); css.render(scene, camera);
+  requestAnimationFrame(klatka);
+}
+klatka();
+</script>
+</body>
+</html>
