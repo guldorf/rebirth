@@ -74,4 +74,14 @@ const html = `<!doctype html>
 <div class="foot"><span>Formularz CE-36 · nie wyrzucać razem z opakowaniem</span><span>Doręczamy na czas. Każdy czas.</span></div>
 </body></html>`;
 fs.writeFileSync(path.join(__dirname, 'tabelka_glifow.html'), html);
+// dla panelu mistrza gry: numer → kształt glifu (ścieżka SVG w ramce 0..100) — docs/glify.js
+const mapa = {};
+G.forEach(g => { mapa[num.get(g)] = glyphSVG(g).match(/ d="([^"]+)"/)[1]; });
+const JS_GLIFY = [
+  '// REBIRTH — glify pierścieni zamka: numer z tabelki/tkaniny → ścieżka SVG (viewBox 0 0 100 100, glif jak pod znacznikiem).',
+  '// Wygenerowane przez rekwizyty/generuj_tabelke_glifow.js — nie edytować ręcznie.',
+  'const GLIFY = ' + JSON.stringify(mapa) + ';',
+  `const glifSVG = (n, rozm = 44) => GLIFY[n] ? '<svg viewBox="0 0 100 100" width="' + rozm + '" height="' + rozm + '"><path d="' + GLIFY[n] + '" fill="currentColor" fill-rule="evenodd"/></svg>' : '';`,
+];
+fs.writeFileSync(path.join(ROOT, 'docs', 'glify.js'), JS_GLIFY.join(String.fromCharCode(10)) + String.fromCharCode(10));
 console.log('KOD sejfu:', KOD, '| właściwe glify (zew., środ., wewn.):', solNums.join(' · '), '| SOL', JSON.stringify(SOL));

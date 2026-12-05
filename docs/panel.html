@@ -7,6 +7,12 @@
 <title>REBIRTH — panel</title>
 <link rel="stylesheet" href="style.css">
 <style>
+  .glify-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+  .glif { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; color: var(--glow); min-width: 64px; }
+  .glif b { font-family: Georgia, serif; letter-spacing: .1em; }
+  .glif span { font-size: 11px; color: var(--muted); }
+  @keyframes migaj { 0%, 100% { box-shadow: 0 0 6px 2px rgba(255,200,90,.35); background: #3a2a10; } 50% { box-shadow: 0 0 26px 10px rgba(255,205,90,.95); background: #8a6420; color: #fff6d8; } }
+  #zegar-start.migaj { animation: migaj 1s ease-in-out infinite; border-color: #ffd27a; }
   .pwrap { max-width: 1400px; }
   .playout { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
   @media (max-width: 900px) { .playout { grid-template-columns: 1fr; } }
@@ -90,6 +96,7 @@
           <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small" id="kurier" type="button">▶ Kurierka</button><button class="small" id="zegar-start" type="button" title="zegar gry na telefonach od tej chwili (np. gdy kurierka poszła przez WhatsApp)">⏱ Zegar od teraz</button><a class="small" href="audio/00_kurier.m4a" download="Chronos_Ekspres.m4a" style="font-size:12px;color:var(--brass)">nagranie do WhatsAppa</a><span class="muted" style="font-size:12px">Na start wyślij to nagranie przez WhatsApp do jednego z graczy: kurierka z Chronos Ekspres (numer 205 920 360 = hasło Wi-Fi). Przycisk ▶ puszcza je awaryjnie z tego urządzenia.</span></div>
           <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
           <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Kod z tabelki</button></div>
+          <div id="code-glify" class="glify-row"></div>
           <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
           <button id="setup-save">Zapisz</button> <span class="muted" id="setup-ok" style="font-size:13px"></span>
         </div>
@@ -102,6 +109,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="common.js"></script>
+<script src="glify.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -136,7 +144,7 @@ function fillStory(meta) {
 const showRows = () => ROLE_KEYS.forEach((k, i) => { $('row-' + k).style.display = i < +$('count').value ? '' : 'none'; });
 $('count').addEventListener('input', showRows);
 setupInputs.forEach(i => i.addEventListener('input', () => { $('setup-err').textContent = ''; $('setup-ok').textContent = ''; }));
-$('code-rnd').onclick = () => { $('code').value = SAFE.newCode(); $('setup-err').textContent = ''; };
+$('code-rnd').onclick = () => { $('code').value = SAFE.newCode(); $('setup-err').textContent = ''; pokazGlify(); };
 $('setup-save').onclick = () => {
   const code = $('code').value.trim();
   if (!/^[0-9]{6}$/.test(code)) { $('setup-err').textContent = 'Kod musi mieć dokładnie 6 cyfr.'; $('code').focus(); return; }
@@ -154,6 +162,7 @@ $('setup-save').onclick = () => {
   Store.set('safe/code', code);
   logEvent('Panel', 'Ustawienia (' + count + ' graczy): ' + act.map(k => names[k] || 'Gracz ' + ROLES[k].n).join(', ') + '; talenty: ' + TALENT_KEYS.map(t => TALENTS[t].name + ' = ' + (names[owner[t]] || 'Gracz ' + ROLES[owner[t]].n) + (main[owner[t]] === t ? '' : ' (losowo)')).join(', '));
   $('setup-err').textContent = ''; $('setup-ok').textContent = 'Zapisane.';
+  if (!(S.meta || {}).zegarOd) { $('zegar-start').classList.add('migaj'); $('setup-ok').textContent = 'Zapisane. Nie zapomnij włączyć zegara!'; }   // przypomnienie: zegar gry
 };
 // kurierka na start gry: nagranie z docs/audio/00_kurier.wav (odtwarza się na urządzeniu mistrza gry)
 let kurierAudio = null;
@@ -170,13 +179,21 @@ $('kurier').onclick = () => {
 // piaskownica: skok do wybranej zagadki na osobnej grze testowej
 $('sb-k').innerHTML = STEPS.map((s, i) => '<option value="' + s.key + '">' + (i + 1) + '. ' + s.name + '</option>').join('');
 $('sb-go').onclick = () => window.open('test.html?g=piaskownica&skok=' + $('sb-k').value, '_blank');
+// glify pierścieni dla kodu sejfu: 3 liczby dwucyfrowe → kształty z tkaniny (docs/glify.js)
+function glifyHTML(kod) {
+  const n = String(kod || '').match(/../g) || [];
+  if (n.length !== 3) return '';
+  return '<div class="glify-row">' + n.map((x, i) => '<div class="glif">' + (GLIFY[+x] ? glifSVG(+x, 46) : '<span>brak glifu</span>') + '<b>' + x + '</b><span>' + ['pierścień zewn.', 'środkowy', 'wewnętrzny'][i] + '</span></div>').join('') + '</div>';
+}
+const pokazGlify = () => { $('code-glify').innerHTML = glifyHTML($('code').value.trim()); };
+$('code').addEventListener('input', pokazGlify);
 function loadSetup() {
   ROLE_KEYS.forEach(k => { $('nm-' + k).value = ((S.meta && S.meta.names && S.meta.names[k]) || ''); });
   $('count').value = String(playerCount(S.meta)); showRows();
   fillStory(S.meta); const story = (S.meta && S.meta.story) || {}; $('st-nauk').value = story.naukowiec || ''; $('st-odkr').value = story.odkrywca || ''; $('st-dypl').value = story.dyplom || ''; $('st-powi').value = story.powiernik || ''; $('st-przyM').value = story.przyjacielM || '';
   const mainSaved = (S.meta && S.meta.talentMain) || {};
   activeRoles(S.meta).forEach(k => { $('tl-' + k).value = mainSaved[k] || talentOf(k, S.meta); });
-  $('code').value = (S.safe && S.safe.code) || '';
+  $('code').value = (S.safe && S.safe.code) || ''; pokazGlify();
   if (S.safe && S.safe.code && S.safe.code !== SAFE.KOD) $('setup-err').textContent = 'Zapisany kod sejfu (' + S.safe.code + ') nie pasuje do glifów na tkaninie. Naciśnij „Kod z tabelki” i zapisz.';
 }
 
@@ -218,7 +235,7 @@ function detail(p) {
   if (p.key === 'antena') row('rozwiązanie', 'antenę z 5 końcówek zamontować na szczycie wieży (gniazdo z magnesem); czujnik Halla w wieży zalicza krok (na razie zalicza mistrz gry) → serwo otwiera panel wieży: kryptex + strona z dziennika');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
   if (p.key === 'tabliczki') row('podnieść tabliczki', '<b style="color:var(--glow);letter-spacing:.2em">' + esc((S.safe && S.safe.code) || '—') + '</b>');
-  if (p.key === 'pierscienie') row('rozwiązanie', 'kod sejfu ' + SAFE.KOD + ' → <b style="color:var(--glow);letter-spacing:.15em">' + SAFE.KOD.match(/../g).join(' · ') + '</b> → glify z tkaniny (pierścień zewn., środk., wewn.)');
+  if (p.key === 'pierscienie') { const kod = (S.safe && S.safe.code) || SAFE.KOD; row('rozwiązanie', 'kod sejfu ' + kod + ' → <b style="color:var(--glow);letter-spacing:.15em">' + kod.match(/../g).join(' · ') + '</b> → glify z tkaniny (pierścień zewn., środk., wewn.)'); row('glify', glifyHTML(kod)); }
   if (p.key === 'planety') row('rozwiązanie', 'noc 2/3 listopada 2036: <b style="color:var(--glow)">Merkury Skorpion · Wenus Waga · Mars Waga · Jowisz Bliźnięta · Saturn Panna</b>');
   if (p.key === 'totemy') row('rozwiązanie', 'Kogut na Słońce przy żółtym; Sowa na Księżyc przy zimnym białym');
   if (p.key === 'final') { const st = m.story || {}; row('dyplom', esc(st.dyplom || '— (wpisz w PRZED STARTEM)')); row('naukowiec / odkrywca', esc(st.naukowiec ? N(st.naukowiec) : '—') + ' / ' + esc(st.odkrywca ? N(st.odkrywca) : '—')); }
@@ -310,7 +327,7 @@ function tick() {
 }
 $('zegar-start').onclick = () => {
   if ((S.meta || {}).zegarOd && !confirm('Zegar gry już idzie. Liczyć od nowa, od teraz?')) return;
-  Store.set('meta/zegarOd', Date.now()); logEvent('Panel', 'Zegar gry ruszył (ręcznie)');
+  Store.set('meta/zegarOd', Date.now()); logEvent('Panel', 'Zegar gry ruszył (ręcznie)'); $('zegar-start').classList.remove('migaj');
 };
 setInterval(tick, 1000);
 setInterval(render, 15000);
