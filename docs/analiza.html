@@ -193,17 +193,23 @@ const POZ = (() => { const P = []; const okr = [2, 8, 8, 18, 18, 32, 32]; let z 
   } return P; })();
 function tablica(p, t) {
   const w = W2.width, h = W2.height, g = G2; g.clearRect(0, 0, w, h);
-  const cw = w / 18, ch = h / 10.2, skan = (t * 0.9) % 1;
+  const cw = w / 18, ch = h / 10.7, skan = (t * 0.9) % 1;
   g.font = 'bold ' + Math.round(cw * 0.42) + 'px Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const e of POZ) {
     const x = e.c * cw, y = e.r * ch, dobry = DOBRE.has(e.z);
     const wylosowany = Math.abs(((e.c / 18 + e.r / 30) - skan)) < 0.03;
-    const odkryty = dobry && p > 0.62 + ODKR.indexOf(LANCUCH.findIndex(l => l[1] === e.z)) * 0.03;
-    const gasnie = !dobry && p > 0.62;
+    // 2026-12-05: pierwiastek z łańcucha nie wyróżnia się niczym, dopóki go nie „zeskanuje” — wtedy od razu kolor + błysk
+    // (ten sam moment co „ZIDENTYFIKOWANO” w logu); wcześniej po wygaszeniu reszty zostawały tylko one z napisami
+    const prog = dobry ? 0.62 + ODKR.indexOf(LANCUCH.findIndex(l => l[1] === e.z)) * 0.03 : 9;
+    const odkryty = p >= prog, blysk = odkryty ? Math.max(0, 1 - (t - prog * CZAS) / 0.7) : 0;
+    const gasnie = !odkryty && p > 0.62;
     let fill = 'rgba(30,110,100,' + (gasnie ? 0.12 * (1.4 - p) : 0.35) + ')';
     if (wylosowany && p < 0.9) fill = 'rgba(80,255,220,.55)';
     if (odkryty) fill = kolZ(e.z);
     g.fillStyle = fill; g.fillRect(x + 1, y + 1, cw - 2, ch - 2);
+    if (blysk > 0) { g.fillStyle = "rgba(255,255,255," + (blysk * 0.8).toFixed(2) + ")"; g.fillRect(x + 1, y + 1, cw - 2, ch - 2);
+      g.strokeStyle = "rgba(200,255,245," + blysk.toFixed(2) + ")"; g.lineWidth = Math.max(2, cw * 0.08); const o = (1 - blysk) * cw * 0.6;
+      g.strokeRect(x - o, y - o, cw + 2 * o, ch + 2 * o); }
     if (odkryty || (!gasnie && cw > 14)) { g.fillStyle = odkryty ? '#031012' : 'rgba(160,255,240,.5)'; g.fillText(SYMBOLE[e.z - 1], x + cw / 2, y + ch / 2 + 1); }
   }
 }

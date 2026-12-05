@@ -100,8 +100,8 @@
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">4 książki z pokoju (w nich karty do finału; laser na liście pokaże te tytuły)</label><input id="st-ks1" maxlength="60" placeholder="tytuł 1" style="max-width:200px"><input id="st-ks2" maxlength="60" placeholder="tytuł 2" style="max-width:200px"><input id="st-ks3" maxlength="60" placeholder="tytuł 3" style="max-width:200px"><input id="st-ks4" maxlength="60" placeholder="tytuł 4" style="max-width:200px"></div>
           <div class="row" style="margin-top:4px;flex-wrap:wrap;gap:6px"><label class="muted" style="font-size:12px">komu gracze oddadzą fiolkę — przyjaciel rodziny (celownik, do epilogu)</label><input id="st-powi" maxlength="40" placeholder="np. Annie" style="max-width:220px"><label class="muted" style="font-size:12px">kto nie może jej dostać (imię w mianowniku; jego nazwisko czytane wspak = Ikcelug)</label><input id="st-przyM" maxlength="40" placeholder="np. Jan" style="max-width:220px"></div>
           <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small" id="kurier" type="button">▶ Kurierka</button><button class="small" id="zegar-start" type="button" title="zegar gry na telefonach od tej chwili (np. gdy kurierka poszła przez WhatsApp)">⏱ Zegar od teraz</button><a class="small" href="audio/00_kurier.m4a" download="Chronos_Ekspres.m4a" style="font-size:12px;color:var(--brass)">nagranie do WhatsAppa</a><span class="muted" style="font-size:12px">Na start wyślij to nagranie przez WhatsApp do jednego z graczy: kurierka z Chronos Ekspres (numer 205 920 360 = hasło Wi-Fi). Przycisk ▶ puszcza je awaryjnie z tego urządzenia.</span></div>
-          <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu (6 cyfr, do wpisania w dalszej części gry):</label>
-          <div class="row"><input id="code" inputmode="numeric" maxlength="6" style="letter-spacing:.3em;font-family:Georgia,serif"><button class="small" id="code-rnd" type="button">Kod z tabelki</button></div>
+          <label class="muted" style="font-size:13px;display:block;margin-top:8px">Kod z kół sejfu — <b>stały</b> (wydrukowany w glifach zamka i na tkaninie, nie zmienia się):</label>
+          <div class="row"><input id="code" readonly tabindex="-1" style="letter-spacing:.3em;font-family:Georgia,serif;opacity:.85;cursor:default"></div>
           <div id="code-glify" class="glify-row"></div>
           <div id="setup-err" style="color:var(--danger);font-size:13px;min-height:18px;margin-top:6px"></div>
           <button id="setup-save">Zapisz</button> <span class="muted" id="setup-ok" style="font-size:13px"></span>
@@ -150,12 +150,8 @@ function fillStory(meta) {
 const showRows = () => ROLE_KEYS.forEach((k, i) => { $('row-' + k).style.display = i < +$('count').value ? '' : 'none'; });
 $('count').addEventListener('input', showRows);
 setupInputs.forEach(i => i.addEventListener('input', () => { $('setup-err').textContent = ''; $('setup-ok').textContent = ''; }));
-$('code-rnd').onclick = () => { $('code').value = SAFE.newCode(); $('setup-err').textContent = ''; pokazGlify(); };
 $('setup-save').onclick = () => {
-  const code = $('code').value.trim();
-  if (!/^[0-9]{6}$/.test(code)) { $('setup-err').textContent = 'Kod musi mieć dokładnie 6 cyfr.'; $('code').focus(); return; }
-  if (!SAFE.validCode(code)) { $('setup-err').textContent = 'Cyfry w kodzie nie mogą się powtarzać (na wieży jest jedna tabliczka na cyfrę).'; $('code').focus(); return; }
-  if (code !== SAFE.KOD && !confirm('Ten kod nie pasuje do glifów na tkaninie (' + SAFE.KOD + ') — pierścienie się nie otworzą. Zapisać mimo to?')) return;
+  const code = SAFE.KOD;   // 2026-12-05: kod stały (glify wydrukowane w zamku) — bez edycji
   const count = +$('count').value, act = ROLE_KEYS.slice(0, count);
   const main = {}; act.forEach(k => { main[k] = $('tl-' + k).value; });
   if (new Set(Object.values(main)).size !== count) { $('setup-err').textContent = 'Każdy gracz musi mieć inny talent.'; return; }
@@ -204,8 +200,8 @@ function loadSetup() {
   fillStory(S.meta); const story = (S.meta && S.meta.story) || {}; $('st-nauk').value = story.naukowiec || ''; $('st-odkr').value = story.odkrywca || ''; $('st-dypl').value = story.dyplom || ''; [1, 2, 3, 4].forEach(i => { $('st-ks' + i).value = (story.ksiazki || [])[i - 1] || ''; }); $('st-powi').value = story.powiernik || ''; $('st-przyM').value = story.przyjacielM || '';
   const mainSaved = (S.meta && S.meta.talentMain) || {};
   activeRoles(S.meta).forEach(k => { $('tl-' + k).value = mainSaved[k] || talentOf(k, S.meta); });
-  $('code').value = (S.safe && S.safe.code) || ''; pokazGlify();
-  if (S.safe && S.safe.code && S.safe.code !== SAFE.KOD) $('setup-err').textContent = 'Zapisany kod sejfu (' + S.safe.code + ') nie pasuje do glifów na tkaninie. Naciśnij „Kod z tabelki” i zapisz.';
+  $('code').value = SAFE.KOD; pokazGlify();
+  if (S.safe && S.safe.code && S.safe.code !== SAFE.KOD) $('setup-err').textContent = 'W tej grze zapisany jest inny kod sejfu (' + S.safe.code + ') — „Zapisz” ustawi stały ' + SAFE.KOD + '.';
 }
 
 /* ---------- karty kroków (tworzone raz; render tylko je zwija, rozwija i uzupełnia) ---------- */
@@ -367,7 +363,7 @@ $('r-lobby').onclick = () => { Store.remove('meta/allJoined'); logEvent('Panel',
 $('r-all').onclick = () => {
   if (!confirm('Skasować stan gry: obecność graczy, etapy, sejf, dziennik? (imiona i kod zostają)')) return;
   const m = S.meta || {};
-  Store.set('', { meta: { names: m.names || {}, count: playerCount(m), story: m.story || null, talentMain: m.talentMain || null, talentOwner: talentOwners(m), viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: (S.safe && SAFE.validCode(S.safe.code) && S.safe.code) || SAFE.newCode() } });
+  Store.set('', { meta: { names: m.names || {}, count: playerCount(m), story: m.story || null, talentMain: m.talentMain || null, talentOwner: talentOwners(m), viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: SAFE.KOD } });
 };
 $('logout').onclick = logout;
 
