@@ -42,7 +42,7 @@ const out = Object.entries(T).filter(([k, t]) => t.audio).map(([k, t]) => {
     // „…” w tekście = chwila zawahania
     // [szum] = sygnał się urywa (cisza, którą radio.js wypełnia szumem)
     if (t.mowa && t.mowa[i]) return t.mowa[i];         // linijka z własnym SSML (np. pośpieszne „Działajcie!”)
-    const body = ssmlLine(l, st).replace(/…/g, "<break time='260ms'/>").replace(/\[szum\]/g, "<break time='1500ms'/>");
+    const body = ssmlLine(l, st).replace(/…/g, "<break time='260ms'/>").replace(/\[szum\]/g, "<break time='1500ms'/>").replace(/\[pisk\]/g, "<break time='2200ms'/>");   // [pisk] = zagłuszenie (radio.js szuka pauz ≥ 1,8 s)
     return "<prosody rate='+" + rate + "%' pitch='+" + pitch + "%'>" + body + '</prosody>';
   });
   const ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'>"

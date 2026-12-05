@@ -83,6 +83,28 @@ function radio(key, seed) {
   whistle(0, 1.1, 2600, 700, 0.09);
   whistle(n - post, 0.8, 900, 2300, 0.07);
   for (let k = 0, m = 2 + Math.floor(rnd() * 3); k < m; k++) whistle(pre + Math.floor(rnd() * voice.length), 0.35 + rnd() * 0.6, 1000 + rnd() * 900, 1300 + rnd() * 1200, 0.025 + rnd() * 0.03);
+  // ZAGŁUSZENIE (transmisja z polem zaglusz): długie pauzy w głosie (≥ 1,8 s, z [pisk] w say) wypełnia głośny szum i pisk
+  if (T[key] && T[key].zaglusz) {
+    const okno = Math.round(rate * 0.03); let pk = 0; for (const s of voice) pk = Math.max(pk, Math.abs(s));
+    const cicho = []; let st = -1, acc = 0;
+    for (let i = 0; i < voice.length; i++) {
+      acc += Math.abs(voice[i]); if (i >= okno) acc -= Math.abs(voice[i - okno]);
+      const c = acc / okno < pk * 0.02;
+      if (c && st < 0) st = i;
+      if ((!c || i === voice.length - 1) && st >= 0) { if (i - st > rate * 1.8) cicho.push([st, i]); st = -1; }
+    }
+    for (const [a, b] of cicho) {
+      const s0 = pre + a + Math.round(rate * 0.05), len = b - a - Math.round(rate * 0.1);
+      let ph = 0;
+      for (let j = 0; j < len; j++) {
+        const u = j / len, env = Math.min(1, j / (rate * 0.04), (len - j) / (rate * 0.06));
+        const f = 2400 + 900 * Math.sin(2 * Math.PI * 3.1 * j / rate) + 500 * Math.sin(2 * Math.PI * 0.7 * j / rate + u * 6);
+        ph += 2 * Math.PI * f / rate;
+        out[s0 + j] += env * ((rnd() * 2 - 1) * 0.75 + 0.42 * Math.sin(ph) + (rnd() < 0.004 ? (rnd() * 2 - 1) * 0.9 : 0));
+      }
+    }
+    console.log('  zagłuszenia:', cicho.map(([a, b]) => ((b - a) / rate).toFixed(1) + ' s').join(', ') || 'brak');
+  }
   // normalizacja, potem 8 kHz (co drugą próbkę po filtrze 3,6 kHz)
   let mx = 0; for (const s of out) mx = Math.max(mx, Math.abs(s));
   const f = band(out.map(s => s * 0.9 / (mx || 1)), rate, 120, 3600);
