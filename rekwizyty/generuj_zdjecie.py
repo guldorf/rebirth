@@ -30,34 +30,70 @@ random.seed(2059)
 def odbitka(obraz, papier=(246, 241, 228)):
     o = Image.new('RGB', (W, H), papier); o.paste(obraz, (B, B)); return o
 
-# ---------- 1) bardzo wyblakłe ----------
+# ---------- 1) bardzo wyblakłe — czytelne TYLKO NAROŻNIKI (prośba autora 2026-12-05: zdjęcie było zbyt oczywiste) ----------
+# Środek prawie zupełnie wyprany, narożniki zostają jak dawniej. Żeby telefon dalej łapał znacznik, na odbitce są
+# MARKERY: albumowe narożniki z ornamentem, okrągła pieczątka fotografa i ząbkowany brzeg z numerem klatki.
 g = ImageOps.grayscale(kadr)
 g = ImageOps.autocontrast(g, cutoff=1)
-lo, hi = 118, 236                                # wąski zakres: wyprane, ale z kształtami (znacznik AR)
-g = g.point(lambda v: int(lo + (hi - lo) * (v / 255) ** 0.8))
-sep = ImageOps.colorize(g, black=(96, 78, 52), white=(250, 240, 214), mid=(196, 178, 140))
-sep = Image.blend(sep, kadr.point(lambda v: 150 + v * 0.4), 0.12)    # resztka kolorów
+def sepia(lo, hi):
+    gg = g.point(lambda v: int(lo + (hi - lo) * (v / 255) ** 0.8))
+    return ImageOps.colorize(gg, black=(96, 78, 52), white=(250, 240, 214), mid=(196, 178, 140))
+sep_rog = Image.blend(sepia(118, 236), kadr.point(lambda v: 150 + v * 0.4), 0.10)
+sep_mid = sepia(224, 249)                                                  # środek: prawie nic nie widać
+rogi = Image.new('L', (IW, IH), 0); d = ImageDraw.Draw(rogi)
+for x, y in [(0, 0), (IW, 0), (0, IH), (IW, IH)]:
+    d.ellipse((x - 250, y - 230, x + 250, y + 230), fill=255)
+rogi = rogi.filter(ImageFilter.GaussianBlur(70))
+sep = Image.composite(sep_rog, sep_mid, rogi)
 # plamy, przebarwienia, rysy, kurz
 plamy = Image.new('L', (IW, IH), 0); d = ImageDraw.Draw(plamy)
-for _ in range(14):
+for _ in range(16):
     x, y, r = random.randint(0, IW), random.randint(0, IH), random.randint(40, 180)
     d.ellipse((x - r, y - r, x + r, y + r), fill=random.randint(20, 55))
 plamy = plamy.filter(ImageFilter.GaussianBlur(45))
 sep = Image.composite(Image.new('RGB', (IW, IH), (236, 214, 160)), sep, plamy)
-win = Image.new('L', (IW, IH), 0); d = ImageDraw.Draw(win)          # wyblakłe brzegi
-for i in range(60):
-    d.rectangle((i * 3, i * 2, IW - i * 3, IH - i * 2), outline=int(150 - i * 2.5) if i < 60 else 0)
-win = win.filter(ImageFilter.GaussianBlur(30))
-sep = Image.composite(Image.new('RGB', (IW, IH), (250, 244, 226)), sep, win)
 d = ImageDraw.Draw(sep)
-for _ in range(9):                                # rysy
+for _ in range(11):                               # rysy
     x, y = random.randint(0, IW), random.randint(0, IH); a = random.uniform(-0.4, 0.4) + math.pi / 2; L = random.randint(80, 320)
     d.line((x, y, x + L * math.cos(a), y + L * math.sin(a)), fill=(252, 248, 236), width=1)
-for _ in range(500):                              # kurz
+for _ in range(700):                              # kurz
     x, y = random.randint(0, IW - 1), random.randint(0, IH - 1); c = random.choice([(255, 252, 240), (150, 130, 100)])
     d.point((x, y), fill=c)
 sep = sep.filter(ImageFilter.GaussianBlur(0.8))
 wyb = odbitka(sep, (243, 236, 220))
+# --- markery dla AR ---
+from PIL import ImageFont
+def font(n, rozm):
+    for f in (n, 'georgia.ttf', 'arial.ttf'):
+        try: return ImageFont.truetype(f, rozm)
+        except OSError: pass
+    return ImageFont.load_default()
+d = ImageDraw.Draw(wyb)
+for i in range(0, W, 14):                         # ząbkowany brzeg (jak stara odbitka)
+    d.polygon([(i, 0), (i + 7, 9), (i + 14, 0)], fill=(255, 255, 255)); d.polygon([(i, H), (i + 7, H - 9), (i + 14, H)], fill=(255, 255, 255))
+for j in range(0, H, 14):
+    d.polygon([(0, j), (9, j + 7), (0, j + 14)], fill=(255, 255, 255)); d.polygon([(W, j), (W - 9, j + 7), (W, j + 14)], fill=(255, 255, 255))
+NAR = 92
+for (x, y, sx, sy) in [(0, 0, 1, 1), (W, 0, -1, 1), (0, H, 1, -1), (W, H, -1, -1)]:    # albumowe narożniki
+    tri = [(x + sx * 10, y + sy * 10), (x + sx * (10 + NAR), y + sy * 10), (x + sx * 10, y + sy * (10 + NAR))]
+    d.polygon(tri, fill=(58, 40, 26))
+    for k in range(1, 5):                         # tłoczone linie i kropki — dużo cech dla AR
+        o = 10 + k * 15
+        d.line([(x + sx * (10 + 4), y + sy * o), (x + sx * o, y + sy * (10 + 4))], fill=(140, 110, 70), width=2)
+    for k in range(6):
+        d.ellipse((x + sx * (18 + k * 11) - 2, y + sy * 18 - 2, x + sx * (18 + k * 11) + 2, y + sy * 18 + 2), fill=(190, 160, 110))
+f1, f2 = font('georgiab.ttf', 22), font('georgia.ttf', 15)
+pc = (int(W * 0.20), int(H * 0.70))                # okrągła pieczątka fotografa (wyblakły fiolet), w dolnej części kadru
+pd = Image.new('RGBA', (W, H), (0, 0, 0, 0)); q = ImageDraw.Draw(pd)
+for rr, wdt in [(84, 4), (74, 2), (40, 2)]:
+    q.ellipse((pc[0] - rr, pc[1] - rr, pc[0] + rr, pc[1] + rr), outline=(92, 60, 130, 140), width=wdt)
+for t, yy, fnt in [('ATELIER', -62, f2), ('2059', -14, f1), ('CHRONOS', 46, f2)]:
+    tw = q.textlength(t, font=fnt); q.text((pc[0] - tw / 2, pc[1] + yy), t, font=fnt, fill=(92, 60, 130, 155))
+for k in range(12):                                # kropki na obwodzie
+    an = k * math.pi / 6; q.ellipse((pc[0] + 79 * math.cos(an) - 2, pc[1] + 79 * math.sin(an) - 2, pc[0] + 79 * math.cos(an) + 2, pc[1] + 79 * math.sin(an) + 2), fill=(92, 60, 130, 150))
+wyb = Image.alpha_composite(wyb.convert('RGBA'), pd.rotate(-12, center=pc)).convert('RGB')
+d = ImageDraw.Draw(wyb)
+d.text((W - 260, H - 26), 'No 0417 · klatka 23', font=f2, fill=(120, 104, 80))       # numer klatki na marginesie
 wyb.save(os.path.join(ROOT, 'docs', 'ar', 'zdjecie.png'))
 
 # ---------- 2) odtworzone w AR: przerysowane, jak rysunek tuszem i akwarelą ----------
