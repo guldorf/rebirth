@@ -150,7 +150,7 @@ if (!C.laser) for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x 
     curl: (Math.random() - .5) * 90, landed: false });
 }
 // ---- laser (list z książkami): PASSES przejść, na zmianę poziomo (z góry w dół) i pionowo (od lewej) ----
-const PASSES = 20, PT = 0.9;
+const PASSES = 20, PT = 0.75;   // 2026-12-05: o 20 % szybciej (było 0,9 s na przejście)
 const TOTAL = C.laser ? PASSES * PT + 0.4 : Math.max(...P.map(p => p.delay + p.dur)) + 0.1;
 let s = 0, done = false;
 const ease = e => 1 - Math.pow(1 - e, 3);
