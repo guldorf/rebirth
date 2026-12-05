@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>REBIRTH — analizator materii</title>
+<!--
+  Analizator materii (krok „Baterie z pierwiastków”, talent Fizyk).
+  Gracze kładą kapsułę-pigułkę z symbolem promieniowania na czytniku na stole (czujnik Halla wyczuwa magnes w pręcie
+  w środku kapsuły) → ESP zapisuje sensors/kapsula = { on: true, t }. Telefon Fizyka pyta „Czy rozpocząć analizę?”,
+  potem animacja (loader, widma, tablica pierwiastków, log), a przy 100% łańcuch 7 pierwiastków do baterii:
+  od największej liczby atomowej. Mistrz gry może udać czujnik przyciskiem w panelu.
+  ?pokaz=1 = test bez blokad i bez kapsuły; ?start=1 = od razu analiza (z ekranu gry po „Tak”); ?wynik=1 = sam wynik.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #040a0c; color: #9fe8e0; font-family: 'Consolas', 'Courier New', monospace; overflow: hidden; }
+  .ov { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; z-index: 10; background: radial-gradient(circle at 50% 40%, #0b2228, #040a0c 70%); }
+  .ov h1 { font-weight: normal; letter-spacing: .3em; color: #5ff2d8; margin: 0; font-size: 22px; }
+  .ov p { max-width: 340px; line-height: 1.5; margin: 0; color: #8cc9c2; font-family: Georgia, serif; }
+  .rad { width: 110px; height: 110px; }
+  button { font: inherit; font-size: 17px; padding: 12px 26px; border-radius: 10px; border: 1px solid #2fbfa8; background: #0b2a2a; color: #7ff8e4; letter-spacing: .08em; }
+  button.ghost { border-color: #2a4a4a; color: #6a9a94; background: transparent; font-size: 14px; padding: 8px 16px; }
+  .hidden { display: none !important; }
+  #lab { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 10px 12px 8px; box-sizing: border-box; gap: 8px; }
+  #top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: #4fd9c4; letter-spacing: .12em; }
+  #faza { font-size: 15px; color: #c9fff4; min-height: 20px; letter-spacing: .05em; }
+  #bar { height: 14px; border: 1px solid #1f6a62; border-radius: 7px; overflow: hidden; background: #061416; position: relative; }
+  #bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #13806f, #3ff0cf); box-shadow: 0 0 12px #3ff0cf; }
+  #bar b { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 10px, rgba(255,255,255,.08) 10px 20px); animation: pas 0.8s linear infinite; }
+  @keyframes pas { to { background-position: 40px 0; } }
+  #pct { font-size: 34px; color: #e9fffb; text-shadow: 0 0 14px #3ff0cf; }
+  canvas { display: block; width: 100%; }
+  #wykresy { flex: 0 0 34%; border: 1px solid #12403c; border-radius: 6px; background: #030c0e; }
+  #tablica { flex: 0 0 auto; }
+  #log { flex: 1 1 auto; overflow: hidden; font-size: 11px; line-height: 1.35; color: #3fae9e; border-top: 1px solid #12403c; padding-top: 4px; white-space: nowrap; }
+  #log .w { color: #f2c45a; } #log .ok { color: #7dffb0; } #log .x { color: #ff7a6a; }
+  #wynik { position: fixed; inset: 0; background: radial-gradient(circle at 50% 45%, #0c2a2e, #020708 75%); }
+  #wynik canvas { position: absolute; inset: 0; height: 100%; }
+  #wynikTxt { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 13px; color: #8fe6d8; padding: 0 16px; }
+  #wynikTxt b { color: #fff; letter-spacing: .1em; }
+  #wynikBtns { margin-top: 12px; display: flex; gap: 10px; justify-content: center; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<div class="ov" id="start">
+  <svg class="rad" viewBox="-50 -50 100 100"><circle r="48" fill="#f2c230"/><g fill="#111"><circle r="7"/>
+    <path id="lp" d="M0 0 L-19.5 -33.8 A39 39 0 0 1 19.5 -33.8 Z" transform="scale(1)"/><use href="#lp" transform="rotate(120)"/><use href="#lp" transform="rotate(240)"/></g>
+    <circle r="11" fill="#f2c230"/><circle r="7" fill="#111"/></svg>
+  <h1>ANALIZATOR MATERII</h1>
+  <p id="msg">Połóż kapsułę z próbką na czytniku.</p>
+  <button id="go" class="hidden">Rozpocznij analizę</button>
+  <p id="sub" style="font-size:13px;color:#5f8f8a"></p>
+  <button class="ghost" id="back">← Wróć do gry</button>
+</div>
+<div id="lab" class="hidden">
+  <div id="top"><span>ANALIZA PRÓBKI · K-36 · 2059</span><span id="zegar">00:00.0</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end"><div id="faza"></div><div id="pct">0%</div></div>
+  <div id="bar"><i id="barI"></i><b></b></div>
+  <canvas id="wykresy"></canvas>
+  <canvas id="tablica"></canvas>
+  <div id="log"></div>
+</div>
+<div id="wynik" class="hidden"><canvas id="mol"></canvas>
+  <div id="wynikTxt"></div>
+</div>
+<script>
+const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null;
+const POKAZ = QS.has('pokaz'), $ = id => document.getElementById(id);
+// łańcuch do baterii (krok „Baterie z pierwiastków”): od największej liczby atomowej; Gadolin (64) celowo pominięty — finał
+const LANCUCH = [['Bi', 83, 'Bizmut'], ['Hf', 72, 'Hafn'], ['Yb', 70, 'Iterb'], ['Dy', 66, 'Dysproz'], ['Pr', 59, 'Prazeodym'], ['Te', 52, 'Tellur'], ['Ru', 44, 'Ruten']];
+const KOLORY = ['#ff8f6b', '#ffd36b', '#9dff7a', '#5ff2d8', '#6bb8ff', '#b78bff', '#ff7ad1'];
+const SYMBOLE = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const DOBRE = new Set(LANCUCH.map(e => e[1]));
+let S = {}, startowano = false;
+$('back').onclick = () => { location.href = 'index.html' + (GAME_ID !== 'rebirth' ? '?g=' + GAME_ID : ''); };
+
+// ---------- ekran startowy: czeka na kapsułę ----------
+function kapsula() { const k = S.sensors && S.sensors.kapsula; return POKAZ || !!(k && k.on); }
+function bramka() {
+  if (POKAZ) return '';
+  if (!KTO) return 'Otwórz analizator z ekranu gry na swoim telefonie.';
+  if (stepStatus(S, 'kola') === 'locked') return 'Analizator jeszcze śpi. Wróć, gdy przyjdzie jego czas.';
+  if (!hasTalent(KTO, 'konstruktor', S.meta)) return 'Analizator nie reaguje na Twój dotyk. Wyniki odczyta tylko ktoś, kto rozumie materię.';
+  return '';
+}
+function odswiez() {
+  if (startowano) return;
+  const b = bramka();
+  if (b) { $('msg').textContent = b; $('go').classList.add('hidden'); $('sub').textContent = ''; return; }
+  const jest = kapsula();
+  $('msg').textContent = jest ? 'Wykryto próbkę. Czy rozpocząć analizę?' : 'Połóż kapsułę z próbką na czytniku (znak promieniowania na stole).';
+  $('go').classList.toggle('hidden', !jest);
+  $('sub').textContent = jest ? 'Nie zdejmuj kapsuły z czytnika do końca analizy.' : '';
+}
+Store.on('', v => {
+  S = v || {}; odswiez();
+  if (!startowano && (QS.has('start') || QS.has('wynik')) && !bramka() && (kapsula() || QS.has('wynik'))) { QS.has('wynik') ? pokazWynik(true) : start(); }
+});
+$('go').onclick = start;
+
+// ---------- analiza ----------
+const CZAS = 26;   // sekundy do 100%
+const FAZY = [[0, 'Kalibracja detektora'], [0.1, 'Spektrometria mas'], [0.28, 'Dyfrakcja rentgenowska'], [0.45, 'Rozpad izotopów'], [0.62, 'Identyfikacja pierwiastków'], [0.84, 'Synteza łańcucha'], [0.97, 'Weryfikacja']];
+let t0 = 0, raf = 0, logT = 0;
+function start() {
+  if (startowano) return; startowano = true;
+  try { Snd.unlock(); Snd.chime(); } catch (e) {}
+  if (!POKAZ && KTO) {
+    if (!awakenedAt(KTO, S.meta, 'konstruktor')) { Store.set('meta/awakened/' + KTO + '/konstruktor', Date.now()); logEvent(pname(KTO, S.meta), 'Talent się budzi: ' + TALENTS.konstruktor.name); }
+    logEvent(pname(KTO, S.meta), 'Analizator: start analizy kapsuły');
+  }
+  $('start').classList.add('hidden'); $('lab').classList.remove('hidden');
+  rozmiar(); t0 = performance.now(); raf = requestAnimationFrame(klatka);
+}
+const W1 = $('wykresy'), G1 = W1.getContext('2d'), W2 = $('tablica'), G2 = W2.getContext('2d');
+function rozmiar() {
+  const d = Math.min(2, devicePixelRatio || 1);
+  for (const c of [W1, W2, $('mol')]) { const r = c.getBoundingClientRect(); c.width = Math.max(10, r.width * d); c.height = Math.max(10, (c === W2 ? r.width * 0.46 : r.height) * d); if (c === W2) c.style.height = r.width * 0.46 + 'px'; }
+}
+addEventListener('resize', () => { if (startowano) rozmiar(); });
+const rnd = (a, b) => a + Math.random() * (b - a);
+const hex = n => Math.floor(Math.random() * 16 ** n).toString(16).toUpperCase().padStart(n, '0');
+// piki widma: 7 właściwych pierwiastków wyrastają, zakłócenia gasną
+const PIKI = LANCUCH.map((e, i) => ({ x: 0.08 + (e[1] - 40) / 48 * 0.86, h: 0.55 + 0.4 * Math.random(), z: e[1], k: KOLORY[i], od: 0.2 + i * 0.07 }));
+const SZUM = Array.from({ length: 22 }, () => ({ x: Math.random(), h: rnd(0.1, 0.5) }));
+function wykresy(p, t) {
+  const w = W1.width, h = W1.height, g = G1; g.clearRect(0, 0, w, h);
+  // siatka
+  g.strokeStyle = 'rgba(40,160,140,.15)'; g.lineWidth = 1;
+  for (let x = 0; x < w; x += w / 12) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = 0; y < h; y += h / 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  // 1) widmo (górne 60%)
+  const hh = h * 0.58, base = hh - 6;
+  g.beginPath(); g.moveTo(0, base);
+  for (let i = 0; i <= 240; i++) {
+    const x = i / 240; let v = 0.03 + 0.03 * Math.sin(i * 0.9 + t * 7) * Math.random();
+    for (const s of SZUM) v += s.h * Math.max(0, 1 - p * 1.6) * Math.exp(-((x - s.x) ** 2) / 0.00012) * (0.6 + 0.4 * Math.sin(t * 5 + s.x * 40));
+    for (const q of PIKI) v += q.h * Math.min(1, Math.max(0, (p - q.od) / 0.25)) * Math.exp(-((x - q.x) ** 2) / 0.00009);
+    g.lineTo(x * w, base - v * (hh - 14));
+  }
+  g.strokeStyle = '#3ff0cf'; g.lineWidth = 1.6 * (w / 400); g.shadowColor = '#3ff0cf'; g.shadowBlur = 8; g.stroke(); g.shadowBlur = 0;
+  g.font = Math.round(w / 34) + 'px Consolas, monospace'; g.textAlign = 'center';
+  for (const q of PIKI) { const a = Math.min(1, Math.max(0, (p - q.od - 0.15) / 0.15)); if (a <= 0) continue;
+    g.fillStyle = q.k; g.globalAlpha = a; g.fillText(q.z, q.x * w, base - q.h * (hh - 14) - 6); g.globalAlpha = 1; }
+  g.textAlign = 'left'; g.fillStyle = '#2f8f82'; g.fillText('m/z — widmo masowe', 6, Math.round(w / 34) + 2);
+  // 2) oscyloskop + słupki (dolne 40%)
+  const y0 = hh + 4, h2 = h - y0 - 4;
+  g.beginPath();
+  for (let i = 0; i <= 160; i++) { const x = i / 160 * w * 0.62, f = 3 + p * 9;
+    const v = Math.sin(i / 160 * f * 6.283 + t * 9) * (0.6 - 0.35 * p) + 0.25 * Math.sin(i * 0.7 + t * 31) * (1 - p) + rnd(-.05, .05);
+    i ? g.lineTo(x, y0 + h2 / 2 - v * h2 * 0.45) : g.moveTo(x, y0 + h2 / 2 - v * h2 * 0.45); }
+  g.strokeStyle = '#f2c45a'; g.lineWidth = 1.2 * (w / 400); g.stroke();
+  const n = 14, bw = w * 0.36 / n;
+  for (let i = 0; i < n; i++) { const v = 0.2 + 0.8 * Math.abs(Math.sin(i * 1.7 + t * (2 + i % 3))) * (0.4 + 0.6 * p);
+    g.fillStyle = i % 4 === 0 ? '#ff8f6b' : '#2bbfa6'; g.fillRect(w * 0.63 + i * bw, y0 + h2 * (1 - v), bw * 0.7, h2 * v); }
+}
+// tablica okresowa: skanowanie komórek, na końcu świecą tylko pierwiastki z łańcucha
+const POZ = (() => { const P = []; const okr = [2, 8, 8, 18, 18, 32, 32]; let z = 1;
+  for (let r = 0; r < 7; r++) for (let i = 0; i < okr[r]; i++, z++) {
+    let c;
+    if (okr[r] === 2) c = i === 0 ? 0 : 17; else if (okr[r] === 8) c = i < 2 ? i : i + 10;
+    else if (okr[r] === 18) c = i;
+    else { if (i < 2) c = i; else if (i < 17) { P.push({ z, r: 8.6 + (r - 5), c: 2 + (i - 2) }); continue; } else c = i - 14; }
+    P.push({ z, r, c });
+  } return P; })();
+function tablica(p, t) {
+  const w = W2.width, h = W2.height, g = G2; g.clearRect(0, 0, w, h);
+  const cw = w / 18, ch = h / 10.2, skan = (t * 0.9) % 1;
+  g.font = 'bold ' + Math.round(cw * 0.42) + 'px Consolas, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const e of POZ) {
+    const x = e.c * cw, y = e.r * ch, dobry = DOBRE.has(e.z);
+    const wylosowany = Math.abs(((e.c / 18 + e.r / 30) - skan)) < 0.03;
+    const odkryty = dobry && p > 0.62 + [...DOBRE].indexOf(e.z) * 0.03;
+    const gasnie = !dobry && p > 0.62;
+    let fill = 'rgba(30,110,100,' + (gasnie ? 0.12 * (1.4 - p) : 0.35) + ')';
+    if (wylosowany && p < 0.9) fill = 'rgba(80,255,220,.55)';
+    if (odkryty) fill = KOLORY[LANCUCH.findIndex(l => l[1] === e.z)];
+    g.fillStyle = fill; g.fillRect(x + 1, y + 1, cw - 2, ch - 2);
+    if (odkryty || (!gasnie && cw > 14)) { g.fillStyle = odkryty ? '#031012' : 'rgba(160,255,240,.5)'; g.fillText(SYMBOLE[e.z - 1], x + cw / 2, y + ch / 2 + 1); }
+  }
+}
+const LOGI = [
+  () => 'detektor ' + hex(4) + ' :: kanał ' + Math.floor(rnd(1, 64)) + ' :: ' + rnd(0, 9).toFixed(3) + ' keV',
+  () => 'widmo m/z ' + rnd(20, 240).toFixed(2) + '  I=' + rnd(0, 1).toFixed(4),
+  () => 'izotop ' + SYMBOLE[Math.floor(rnd(0, 92))] + '-' + Math.floor(rnd(1, 250)) + '  t½=' + rnd(0.1, 900).toFixed(1) + ' s',
+  () => 'struna czasu #' + Math.floor(rnd(1, 12)) + ' — rezonans ' + rnd(100, 999).toFixed(1) + ' Hz',
+  () => 'dyfrakcja: kąt 2θ=' + rnd(5, 90).toFixed(2) + '°  d=' + rnd(1, 4).toFixed(3) + ' Å',
+  () => '0x' + hex(8) + ' ' + hex(8) + ' ' + hex(8) + ' ' + hex(4),
+];
+function log(txt, kl) { const d = document.createElement('div'); d.textContent = '> ' + txt; if (kl) d.className = kl; const L = $('log'); L.prepend(d); while (L.children.length > 40) L.lastChild.remove(); }
+let ostZnany = -1;
+function klatka(now) {
+  const t = Math.max(0, (now - t0) / 1000), p = Math.min(1, t / CZAS);
+  const pe = p;
+  $('pct').textContent = Math.floor(pe * 100) + '%'; $('barI').style.width = (pe * 100).toFixed(1) + '%';
+  $('zegar').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + (t % 60).toFixed(1).padStart(4, '0');
+  $('faza').textContent = FAZY.filter(f => p >= f[0]).pop()[1] + '…';
+  wykresy(p, t); tablica(p, t);
+  if (t - logT > 0.07 + Math.random() * 0.12) { logT = t;
+    if (p < 0.62) { const sym = SYMBOLE[Math.floor(rnd(0, 100))]; Math.random() < 0.3 ? log('kandydat ' + sym + ' — odrzucony', 'x') : log(LOGI[Math.floor(rnd(0, LOGI.length))]()); }
+    else log(LOGI[Math.floor(rnd(0, LOGI.length))]()); }
+  const znany = p < 0.62 ? -1 : Math.min(6, Math.floor((p - 0.62) / 0.03));
+  while (ostZnany < znany) { ostZnany++; const e = LANCUCH[ostZnany]; log('ZIDENTYFIKOWANO: ' + e[2].toUpperCase() + ' (' + e[0] + ')  Z=' + e[1], 'ok'); try { Snd.click(); } catch (er) {} }
+  if (p >= 0.97 && p < 0.975) log('ostrzeżenie: brak ósmego składnika w próbce?', 'w');
+  if (p < 1) { raf = requestAnimationFrame(klatka); return; }
+  log('ANALIZA ZAKOŃCZONA — 100%', 'ok');
+  if (!POKAZ && KTO) { Store.set('analiza', { t: Date.now(), by: KTO }); logEvent(pname(KTO, S.meta), 'Analizator: wynik — ' + LANCUCH.map(e => e[0].toUpperCase() + ' ' + e[1]).join(' → ')); }
+  setTimeout(() => pokazWynik(false), 900);
+}
+
+// ---------- wynik: łańcuch molekularny ----------
+function pokazWynik(odRazu) {
+  startowano = true; cancelAnimationFrame(raf);
+  $('start').classList.add('hidden'); $('lab').classList.add('hidden'); $('wynik').classList.remove('hidden');
+  rozmiar();
+  $('wynikTxt').innerHTML = 'Łańcuch zasilania · od największej liczby atomowej<br><b>' + LANCUCH.map(e => e[0].toUpperCase() + ' ' + e[1]).join(' → ') + '</b>'
+    + '<div id="wynikBtns"><button class="ghost" id="znowu">Analizuj ponownie</button><button class="ghost" id="wroc">← Gra</button></div>';
+  $('znowu').onclick = () => { location.href = location.pathname + location.search.replace(/[?&](wynik|start)=1/g, '') + (location.search.includes('?') ? '&' : '?') + 'start=1'; };
+  $('wroc').onclick = $('back').onclick;
+  try { if (!odRazu) Snd.chime(); } catch (e) {}
+  const c = $('mol'), g = c.getContext('2d'), tw = performance.now() - (odRazu ? 8000 : 0);
+  const czastki = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(0.002, 0.01), r: rnd(0.5, 2) }));
+  const rys = now => {
+    const t = (now - tw) / 1000, w = c.width, h = c.height, s = Math.min(w, h * 0.8);
+    g.clearRect(0, 0, w, h);
+    for (const q of czastki) { q.y -= q.v * 0.2; if (q.y < 0) q.y = 1; g.fillStyle = 'rgba(95,242,216,.35)'; g.fillRect(q.x * w, q.y * h, q.r * 2, q.r * 2); }
+    // atomy w zygzaku (pionowo na telefonie), lekko „oddychają” w 3D
+    const pion = h > w, n = LANCUCH.length;
+    const pts = LANCUCH.map((e, i) => {
+      const u = (i - (n - 1) / 2) / (n - 1), zz = Math.sin(t * 0.8 + i * 0.9);
+      const a = (i % 2 ? 1 : -1) * 0.16 * s + zz * 0.02 * s;
+      return pion ? { x: w / 2 + a, y: h * 0.43 + u * h * 0.68, z: zz } : { x: w / 2 + u * w * 0.8, y: h * 0.42 + a, z: zz };
+    });
+    const R = s * 0.068;
+    // wiązania (podwójna kreska), rysują się kolejno
+    for (let i = 0; i < n - 1; i++) {
+      const k = Math.min(1, Math.max(0, t * 1.6 - i * 0.55 - 0.3)); if (k <= 0) continue;
+      const A = pts[i], B = pts[i + 1], dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy), nx = -dy / L * R * 0.18, ny = dx / L * R * 0.18;
+      g.strokeStyle = 'rgba(160,255,240,.75)'; g.lineWidth = R * 0.12; g.shadowColor = '#3ff0cf'; g.shadowBlur = 10;
+      for (const sgn of [-1, 1]) { g.beginPath(); g.moveTo(A.x + nx * sgn, A.y + ny * sgn); g.lineTo(A.x + nx * sgn + dx * k, A.y + ny * sgn + dy * k); g.stroke(); }
+      g.shadowBlur = 0;
+    }
+    // atomy z powłokami elektronowymi
+    LANCUCH.forEach((e, i) => {
+      const k = Math.min(1, Math.max(0, t * 1.6 - i * 0.55)); if (k <= 0) return;
+      const P = pts[i], r = R * (0.85 + 0.12 * P.z) * (k < 1 ? 0.4 + 0.6 * k : 1);
+      g.save(); g.translate(P.x, P.y);
+      for (let o = 0; o < 2; o++) { g.save(); g.rotate(t * (o ? -0.9 : 0.7) + i);
+        g.strokeStyle = 'rgba(159,232,224,.35)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(0, 0, r * 1.75, r * 0.6, 0, 0, 6.283); g.stroke();
+        const a = t * (2.2 + o) + i; g.fillStyle = '#e9fffb'; g.beginPath(); g.arc(Math.cos(a) * r * 1.75, Math.sin(a) * r * 0.6, r * 0.09, 0, 6.283); g.fill(); g.restore(); }
+      const gr = g.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, KOLORY[i]); gr.addColorStop(1, 'rgba(0,0,0,.85)');
+      g.shadowColor = KOLORY[i]; g.shadowBlur = 18 * k; g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill(); g.shadowBlur = 0;
+      g.fillStyle = '#031012'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = 'bold ' + Math.round(r * 0.72) + 'px Consolas, monospace'; g.fillText(e[0].toUpperCase(), 0, -r * 0.08);
+      g.font = Math.round(r * 0.36) + 'px Consolas, monospace'; g.fillText(e[1], 0, r * 0.5);
+      g.restore();
+      // podpis z boku
+      g.fillStyle = 'rgba(200,255,245,' + (0.85 * k).toFixed(2) + ')'; g.font = Math.round(R * 0.5) + 'px Georgia, serif';
+      const lewo = pion ? (i % 2 === 0) : false; g.textAlign = pion ? (lewo ? 'right' : 'left') : 'center';
+      g.fillText(e[2], pion ? P.x + (lewo ? -1 : 1) * R * 2.1 : P.x, pion ? P.y : P.y + R * 2.1);
+    });
+    g.fillStyle = 'rgba(95,242,216,.8)'; g.font = Math.round(R * 0.42) + 'px Consolas, monospace'; g.textAlign = 'center';
+    g.fillText('WYNIK ANALIZY · 100%', w / 2, h * 0.05);
+    requestAnimationFrame(rys);
+  };
+  requestAnimationFrame(rys);
+}
+</script>
+</body>
+</html>

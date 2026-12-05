@@ -416,7 +416,7 @@ const STEP_TEXT = {
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na tkaninie, w którą zawinięto paczkę, każda liczba ma swój znak. Rozłóżcie ją na podłodze.',
   antena: () => 'SŁABY ZASIĘG. Transmisja z 2059 nie może się przebić — maszyna łapie tylko strzępy sygnału. Wymyślcie, jak jej pomóc.',
   labirynt: () => 'Wieża w pudełku jest zablokowana. Przypatrzcie się jej: rysunek z listu pokazuje ją inaczej niż ta, która leży przed Wami.',
-  kola: () => 'Serce maszyny jest martwe. W schowku czeka rząd starych kostek elektrycznych. Zasilą je tylko baterie z właściwych pierwiastków, wpięte od największej liczby atomowej do najmniejszej. Ktoś z Was rozumie materię: tylko on odczyta, które to pierwiastki i jakie mają liczby.',
+  kola: () => 'Serce maszyny jest martwe. W schowku czeka rząd starych kostek elektrycznych. Zasilą je tylko baterie z właściwych pierwiastków, wpięte od największej liczby atomowej do najmniejszej. Ktoś z Was rozumie materię: połóżcie kapsułę z próbką na czytniku ze znakiem promieniowania, a analizator powie mu, które to pierwiastki i jakie mają liczby.' + (hasTalent(ROLE, 'konstruktor', S.meta) ? '<div style="margin-top:10px"><a class="btn" href="analiza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Analizator materii</a></div>' : ''),
 };
 
 /* ---------- Zegary, które kłamią (wersja z korbką) ---------- */
@@ -559,6 +559,25 @@ function renderGame() {
   if (safeOn && $('safe-area').dataset.key !== key) { $('safe-area').dataset.key = key; buildSafe(); prev = null; }
   if (safeOn) renderSafe();
   renderHint();
+  kapsulaPytanie();
+}
+// kapsuła z próbką na czytniku (sensors/kapsula = { on, t } z ESP albo z panelu): telefon Fizyka pyta, czy zacząć analizę
+const LS_KAPS = 'rebirth-kaps-' + GAME_ID + SFX;
+function kapsulaPytanie() {
+  const k = S.sensors && S.sensors.kapsula, el = $('kaps');
+  const tak = k && k.on && k.t > (+MEM.getItem(LS_KAPS) || 0) && hasTalent(ROLE, 'konstruktor', S.meta) && stepStatus(S, 'kola') === 'active';
+  if (!tak) { if (el) el.remove(); return; }
+  if (el) return;
+  const d = document.createElement('div'); d.id = 'kaps';
+  d.style.cssText = 'position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(2,8,10,.86);padding:24px';
+  d.innerHTML = '<div style="max-width:330px;text-align:center;border:1px solid #2fbfa8;border-radius:14px;padding:22px;background:#071a1c;color:#bff5ec;font-family:Consolas,monospace">'
+    + '<div style="font-size:42px">☢</div><div style="letter-spacing:.2em;color:#5ff2d8;margin:6px 0 12px">ANALIZATOR MATERII</div>'
+    + '<div style="font-family:Georgia,serif;font-size:17px;margin-bottom:16px">Wykryto próbkę na czytniku.<br>Czy rozpocząć analizę?</div>'
+    + '<button id="kaps-tak" class="btn" style="margin:4px">Tak, analizuj</button> <button id="kaps-nie" class="btn" style="margin:4px;opacity:.7">Później</button></div>';
+  document.body.appendChild(d);
+  try { Snd.chime(); } catch (e) {}
+  $('kaps-tak').onclick = () => { MEM.setItem(LS_KAPS, k.t); location.href = 'analiza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '&start=1'; };
+  $('kaps-nie').onclick = () => { MEM.setItem(LS_KAPS, k.t); d.remove(); };
 }
 function renderSafe() {
   const safe = S.safe || {};

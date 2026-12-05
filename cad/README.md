@@ -121,6 +121,12 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - **Wersja 3 (druk pionowy, „liany”, 2026-12-03)** — `bateria_v3.py` → `stl/baterie/v3/`: jak wersja 1, a na dwóch bokach **bez napisów** po **5 delikatnie wypukłych nitek** (garb 0,3 mm, szer. ok. 1 mm), które jak **żyły** biegną przez całą wysokość (wychodzą spod dolnej krawędzi i znikają za górną, bez zakończeń — poprawka autora), łagodnie się wiją i splatają. Druk pionowy bez podpór. Zakrętka taka sama jak w v1 (`v3/bateria_zakretka.stl`). Podgląd: `podglad/bateria_v3.png`.
   - **Zmiana 2026-12-04** (malowanie kolorów w Bambu Studio nie wychodziło: wklęsłe litery zostawały białe, cienkie żyły z przerwami): **3 żyły zamiast 5, grubsze** (szer. ok. 2 mm, garb 0,6 mm) i **drugi kolor jako osobne części, bez malowania**: `bateria_<sym>_korpus.stl` + `_napis.stl` + `_zyly.stl`. **Napis (symbol, + i −) przechodzi przez całą ściankę 1,2 mm** (równo z obu stron) — w każdej warstwie to pasek na ok. 3 ścieżki, więc drukarka go nie pomija; żyły sięgają w ściankę na 1 mm. W Bambu Studio: zaznaczyć 3 pliki jednej baterii, wczytać **naraz** → „jeden obiekt z wieloma częściami” → Tak, potem każdej części przypisać filament. Z diodą w środku napis z **przezroczystego / jasnego** filamentu świeci w jego kolorze. Wersja jednokolorowa dalej jako `bateria_<sym>.stl` (napis wklęsły 0,6, żyły wypukłe).
 
+## Kapsuła z próbką i czytnik — `kapsula.py` (analizator Fizyka, 2026-12-05)
+- `python cad/kapsula.py` → `cad/stl/kapsula/`, podgląd `cad/podglad/kapsula.jpg`. Wszystko w pozycji do druku.
+- **Pigułka** Ø23,2 × 43,7 mm: `kapsula_korpus` (otwartym końcem na stole, kopuła u góry; wnętrze kończy stożek 45° — bez podpór) + `kapsula_korpus_znak` (2 wkładki znaku promieniowania — **wczytać razem z korpusem**, część „znak” czarny filament), `kapsula_zakretka` (24 karby na chwyt). Gwint 2 mm jak w zakrętce Dooma, luz 0,35 + 0,35 (`LUZ`).
+- **Próbka**: `probka_dol` (gniazdo na 2 magnesy Ø6,9 × 2,2 + otwór na czop) i `probka_gora` (czop Ø8 na wcisk, luz 0,15 — `LUZ_CZ`). Kryształ 12,7 × 13,0 × 19,0 mm, środek magnesów w połowie długości.
+- **Czytnik**: `czytnik` 84 × 40 × 6 mm, wnęka 3 mm na leżącą kapsułę, od spodu gniazdo SS49E (TO-92S) 7 mm od środka wnęki + kanał na przewody; `czytnik_znak` — wkładka znaku (wczytać razem z czytnikiem).
+
 ## Wydruki testowe — `testy.scad` (najpierw te!)
 | Plik | Co sprawdza |
 |---|---|
