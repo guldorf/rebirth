@@ -69,6 +69,12 @@ CFG.dyplom = { step: 'final', name: 'dyplom', full: 'dyplom-pelny', solve: false
   intro: ['Ktoś oderwał róg dyplomu. Maszyna pamięta, komu go wręczono.', 'Połóż dyplom na stole, włącz aparat i skieruj go na kartkę.'],
   seek: 'Szukam dyplomu…', work: 'Maszyna przywraca oderwany róg…', silent: 'Dyplom milczy. Ta chwila nie należy do Ciebie.',
   locked: 'Na ten dyplom jeszcze nie czas.', doneLog: 'Dyplom odczytany — pełne nazwisko laureatki', tried: 'próbował(a) odczytać dyplom — bez skutku' };
+// List z książkami (przed finałem): zielony laser skanuje kartkę 20 razy (poziomo, pionowo…) i powoli pokazuje w P.S.
+// 4 tytuły wpisane w panelu (Fabuła → książki). W tych książkach w pokoju leżą karty talentów do finału.
+CFG.ksiazki = { step: 'reaktor', name: 'ksiazki', solve: false, laser: true,
+  intro: ['Zegarmistrz dopisał coś atramentem, którego nie widać. Maszyna pamięta każdą literę.', 'Połóż list na stole, włącz aparat i skieruj go na kartkę.'],
+  seek: 'Szukam listu…', work: 'Laser czasu skanuje list…', silent: 'List milczy. Przeszłość jest dla Ciebie zamazana.',
+  locked: 'Ten list jeszcze nic nie znaczy. Wróć, gdy przyjdzie jego czas.', doneLog: 'List z książkami odczytany — 4 tytuły', tried: 'próbował(a) odczytać list z książkami — bez skutku' };
 const C = CFG[new URLSearchParams(location.search).get('co')] || CFG.list;
 $('intro1').textContent = C.intro[0]; $('intro2').textContent = C.intro[1]; $('hintTxt').textContent = C.seek;
 $('printLink').href = 'ar/' + C.name + '.png'; $('demoImg').src = 'ar/' + C.name + '.png';
@@ -92,8 +98,10 @@ function onRebuilt() {
 }
 
 const info = await fetch('ar/' + C.name + '.json?v=' + V).then(r => r.json());
-const full = new Image(); full.src = 'ar/' + (C.full || C.name + (C.name === 'list' ? '-pelny' : '-pelne')) + '.png?v=' + V; await full.decode();
+const full = new Image();
+if (!C.laser) { full.src = 'ar/' + (C.full || C.name + (C.name === 'list' ? '-pelny' : '-pelne')) + '.png?v=' + V; await full.decode(); }
 const W = info.w, H = info.h, SPOT = info.spot;
+{ const box = $('demoImg').parentElement; box.style.aspectRatio = W + '/' + H; box.style.width = 'min(94vw,' + (94 * W / H).toFixed(1) + 'vh)'; }
 let KW = info.kw;
 // Dyplom: pełne imię i nazwisko nie leży w plikach (repo publiczne) — dopisujemy je z panelu (Fabuła → na dyplomie).
 let FULL = full, fullName = null;
@@ -132,7 +140,7 @@ const inArea = (x, y) => AREAS.some(p => ctx.isPointInPath(p, x, y));
 function clipped(fn) { for (const p of AREAS) { ctx.save(); ctx.clip(p); fn(); ctx.restore(); } }
 const MINX = info.minX || 0;
 const P = [];
-for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP) {
+if (!C.laser) for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP) {
   const tx = x + (Math.random() - .5) * STEP, ty = y + (Math.random() - .5) * STEP;
   if (!inArea(tx, ty)) continue;
   const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 280;
@@ -140,11 +148,71 @@ for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP
     delay: 0.15 + ((tx - MINX) / (W - MINX)) * 1.3 + Math.random() * 0.55, dur: 0.8 + Math.random() * 0.5,
     curl: (Math.random() - .5) * 90, landed: false });
 }
-const TOTAL = Math.max(...P.map(p => p.delay + p.dur)) + 0.1;
+// ---- laser (list z książkami): PASSES przejść, na zmianę poziomo (z góry w dół) i pionowo (od lewej) ----
+const PASSES = 20, PT = 0.9;
+const TOTAL = C.laser ? PASSES * PT + 0.4 : Math.max(...P.map(p => p.delay + p.dur)) + 0.1;
 let s = 0, done = false;
 const ease = e => 1 - Math.pow(1 - e, 3);
+const norm = t => (t || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function ksiazki() {   // 4 tytuły z panelu (Fabuła); w trybie pokazowym bez panelu — przykładowe
+  const k = ((S.meta && S.meta.story && S.meta.story.ksiazki) || []).map(t => (t || '').trim()).filter(Boolean);
+  return k.length ? k : POKAZ ? ['Mały Książę', 'Hobbit, czyli tam i z powrotem', 'Atlas ptaków Polski', 'Lalka'] : [];
+}
+const trafiony = r => ksiazki().some(t => { const a = norm(t), b = norm(r.t); return a && (a === b || (a.length >= 5 && (b.includes(a) || a.includes(b)))); });
+const lv = j => Math.pow(Math.min(1, Math.max(0, j) / PASSES), 1.6);   // jak mocno widać tytuły po j przejściach
+const hsh = (a, b, c) => { const v = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return v - Math.floor(v); };
+const GLITCH = '▓▒░█#%&@*';
+function tytuly(level, k, t) {   // dopisek w P.S.: litery wyłaniają się kolejnymi przejściami lasera
+  if (level <= 0) return;
+  ctx.save(); ctx.textBaseline = 'middle';
+  ksiazki().forEach((tt, i) => {
+    const sl = info.slots[i]; if (!sl) return;
+    let fs = 30; ctx.font = 'italic ' + fs + 'px Georgia, serif';
+    while (ctx.measureText(tt).width > sl[2] - 16 && fs > 16) { fs -= 1; ctx.font = 'italic ' + fs + 'px Georgia, serif'; }
+    const txt = [...tt].map((ch, c) => ch === ' ' || hsh(i, c, 1) < level ? ch : (level > 0.15 && hsh(i, c, k) < level * 1.6 ? GLITCH[Math.floor(hsh(c, i, k) * GLITCH.length)] : ' ')).join('');
+    ctx.globalAlpha = Math.min(1, 0.25 + level);
+    ctx.shadowColor = 'rgba(40,255,120,.9)'; ctx.shadowBlur = done ? 10 + 6 * Math.sin(t * 3) : 8;
+    ctx.fillStyle = level >= 1 ? 'rgb(20,150,70)' : 'rgb(30,190,90)';
+    ctx.fillText(txt, sl[0] + 8 + (level < 1 ? (hsh(i, k, 3) - .5) * 6 * (1 - level) : 0), sl[1] + sl[3] / 2);
+  });
+  ctx.restore();
+}
+function zaznaczone(level, t) {   // tytuły z listy, które pasują do wpisanych w panelu — zielona ramka
+  if (level <= 0.3) return;
+  ctx.save(); ctx.lineWidth = 3;
+  for (const r of info.rows) if (trafiony(r)) {
+    const a = Math.min(1, (level - 0.3) / 0.7) * (done ? 0.6 + 0.3 * Math.sin(t * 3) : 0.8), [x, y, w, h] = r.b;
+    ctx.fillStyle = 'rgba(40,255,120,' + (a * 0.18).toFixed(3) + ')'; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(20,200,90,' + a.toFixed(3) + ')'; ctx.strokeRect(x, y, w, h);
+  }
+  ctx.restore();
+}
+function drawLaser(t) {
+  ctx.clearRect(0, 0, W, H);
+  if (done) { zaznaczone(1, t); tytuly(1, PASSES, t); return; }
+  const k = Math.min(PASSES - 1, Math.floor(s / PT)), u = Math.min(1, (s - k * PT) / PT), poziomo = k % 2 === 0;
+  const pos = poziomo ? u * H : u * W;
+  ctx.fillStyle = 'rgba(40,255,120,' + (0.03 + 0.05 * lv(k)).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);   // zielona poświata skanowania
+  // przeskanowana już część tego przejścia pokazuje poziom k+1, reszta k
+  const sw = new Path2D(), rest = new Path2D();
+  if (poziomo) { sw.rect(0, 0, W, pos); rest.rect(0, pos, W, H - pos); } else { sw.rect(0, 0, pos, H); rest.rect(pos, 0, W - pos, H); }
+  for (const [p, j] of [[rest, k], [sw, k + 1]]) { ctx.save(); ctx.clip(p); zaznaczone(lv(j), t); tytuly(lv(j), j, t); ctx.restore(); }
+  // smuga za laserem i sam promień
+  const tr = 70, g = poziomo ? ctx.createLinearGradient(0, pos - tr, 0, pos) : ctx.createLinearGradient(pos - tr, 0, pos, 0);
+  g.addColorStop(0, 'rgba(40,255,120,0)'); g.addColorStop(1, 'rgba(40,255,120,.28)');
+  ctx.fillStyle = g; poziomo ? ctx.fillRect(0, pos - tr, W, tr) : ctx.fillRect(pos - tr, 0, tr, H);
+  ctx.save(); ctx.shadowColor = 'rgb(40,255,120)'; ctx.shadowBlur = 24;
+  ctx.strokeStyle = 'rgba(60,255,140,.75)'; ctx.lineWidth = 7; ctx.beginPath();
+  poziomo ? (ctx.moveTo(0, pos), ctx.lineTo(W, pos)) : (ctx.moveTo(pos, 0), ctx.lineTo(pos, H)); ctx.stroke();
+  ctx.strokeStyle = 'rgba(225,255,235,.95)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  ctx.fillStyle = 'rgba(200,255,220,.9)';   // iskry na promieniu
+  for (let i = 0; i < 14; i++) { const q = Math.random() * (poziomo ? W : H), r = 1 + Math.random() * 2.5; poziomo ? ctx.fillRect(q, pos - r, 2 * r, 2 * r) : ctx.fillRect(pos - r, q, 2 * r, 2 * r); }
+  ctx.font = '16px monospace'; ctx.fillStyle = 'rgba(30,200,100,.85)'; ctx.textBaseline = 'top';
+  ctx.fillText('SKAN ' + String(k + 1).padStart(2, '0') + '/' + PASSES + '  ' + (poziomo ? '↓' : '→') + '  ' + Math.round(lv(k + u) * 100) + '%', 16, H - 30);
+}
 
 function draw(t) {
+  if (C.laser) { drawLaser(t); tex.needsUpdate = true; return; }
   refreshFull();
   ctx.clearRect(0, 0, W, H);
   if (!done) {

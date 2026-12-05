@@ -228,11 +228,13 @@
   "lines": [
    "Słyszycie? Reaktor znowu buczy!",
    "Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.",
-   "Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.",
+   "Cztery karty już na was czekają. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.",
    "Nie spuszczajcie oczu z maty. Ani na chwilę.",
-   "I nie wszystko naraz — jedno po drugim. Most musi poznać każde z was osobno."
+   "I nie wszystko naraz — jedno po drugim. Most musi poznać każde z was osobno.",
+   "Wiem, że bardzo lubicie czytać książki. Ja też… W moim czasie została mi jedna półka i te same strony, czytane w kółko.",
+   "Dlatego karty schowałem tam, gdzie zawsze zaglądacie: między kartki. Których książek? Zostawiłem wam list. Kto czyta przeszłość, ten zobaczy."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+7%'>Słyszycie? Reaktor znowu buczy!</prosody><break time='308ms'/><prosody rate='+24%' pitch='+8%'>Ale most w cza<break time='110ms'/>czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.</prosody><break time='308ms'/><prosody rate='+11%' pitch='+2%'>Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.</prosody><break time='308ms'/><prosody rate='+17%' pitch='+5%'>Nie spuszczajcie oczu z maty. Ani na chwilę.</prosody><break time='308ms'/><prosody rate='+14%' pitch='+9%'>I nie wszystko naraz — jedno po drugim. Most musi poznać każde z was osobno.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+7%'>Słyszycie? Reaktor znowu buczy!</prosody><break time='475ms'/><prosody rate='+24%' pitch='+8%'>Ale most w cza<break time='110ms'/>czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.</prosody><break time='475ms'/><prosody rate='+11%' pitch='+2%'>Cztery karty już na was czekają. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.</prosody><break time='475ms'/><prosody rate='+17%' pitch='+5%'>Nie spuszczajcie oczu z maty. Ani na chwilę.</prosody><break time='475ms'/><prosody rate='+14%' pitch='+9%'>I nie wszystko naraz — jedno po drugim. Most musi poznać każde z was osobno.</prosody><break time='475ms'/><prosody rate='+12%' pitch='+6%'>Wiem, że bardzo lubicie czytać książki. Ja też<break time='260ms'/> W moim czasie została mi jedna półka i te same strony, czytane w kółko.</prosody><break time='475ms'/><prosody rate='+11%' pitch='+3%'>Dlatego karty schowałem tam, gdzie zawsze zaglądacie: między kartki. Których książek? Zostawiłem wam list. Kto czyta przeszłość, ten zobaczy.</prosody></speak>"
  },
  {
   "key": "epilog",
@@ -243,6 +245,6 @@
    "Mam tylko nadzieję, że [szum] …nigdy jej nie dostanie.",
    "W końcu Ikcelug to jego nazwisko czytane wspak."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+17%' pitch='+3%'><break time='260ms'/>sygnał słabnie<break time='260ms'/> jeszcze jedno<break time='260ms'/></prosody><break time='389ms'/><prosody rate='+22%' pitch='+7%'>Gratuluję wam jeszcze raz. Naprawdę. Pierwszy raz od lat wi<break time='110ms'/>wiem, że jutro będzie inne.</prosody><break time='389ms'/><prosody rate='+23%' pitch='+7%'>Cieszę się, że oddaliście fiolkę<break time='260ms'/> <break time='1500ms'/> Lepszego przyjaciela rodziny nie mogliście wybrać.</prosody><break time='389ms'/><prosody rate='+12%' pitch='+6%'>Mam tylko nadzieję, że <break time='1500ms'/> <break time='260ms'/>nigdy jej nie dostanie.</prosody><break time='389ms'/><prosody rate='+14%' pitch='+6%'>W końcu Ikcelug to jego nazwisko czytane wspak.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+18%' pitch='+6%'><break time='260ms'/>sygnał słabnie<break time='260ms'/> jeszcze jedno<break time='260ms'/></prosody><break time='291ms'/><prosody rate='+23%' pitch='+7%'>Gratuluję wam jeszcze raz. Naprawdę. Pierwszy raz od lat wiem, że jutro będzie inne.</prosody><break time='291ms'/><prosody rate='+16%' pitch='+4%'>Cieszę się, że oddaliście fiolkę<break time='260ms'/> <break time='1500ms'/> Le<break time='110ms'/>Lepszego przyjaciela rodziny nie mogliście wybrać.</prosody><break time='291ms'/><prosody rate='+20%' pitch='+9%'>Mam tylko nadzieję, że <break time='1500ms'/> <break time='260ms'/>nigdy jej nie dostanie.</prosody><break time='291ms'/><prosody rate='+18%' pitch='+9%'>W końcu Ikcelug to jego nazwisko czytane wspak.</prosody></speak>"
  }
 ]

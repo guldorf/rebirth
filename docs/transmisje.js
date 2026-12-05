@@ -195,9 +195,11 @@ const TRANSMISJE = {
   awaria: { video: null, audio: 'audio/19_most.wav', lines: [
     'Słyszycie? Reaktor znowu buczy!',
     'Ale most w czasie wciąż jest zamknięty. Sam go nie otworzę. Potrzebuję was wszystkich naraz.',
-    'Maszyna oddała wam ostatnią skrytkę. Są w niej cztery karty. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.',
+    'Cztery karty już na was czekają. Każda jest jednym z was: kto liczy, kto pamięta, kto rozumie materię i kto czyta niebo.',
     'Nie spuszczajcie oczu z maty. Ani na chwilę.',
-    'I nie wszystko naraz — jedno po drugim. Most musi poznać każde z was osobno.' ] },
+    'I nie wszystko naraz — jedno po drugim. Most musi poznać każde z was osobno.',
+    'Wiem, że bardzo lubicie czytać książki. Ja też… W moim czasie została mi jedna półka i te same strony, czytane w kółko.',
+    'Dlatego karty schowałem tam, gdzie zawsze zaglądacie: między kartki. Których książek? Zostawiłem wam list. Kto czyta przeszłość, ten zobaczy.' ] },
   reaktor: { video: null, audio: null, final: true, lines: [
     'Widzę was! Most stoi. Przeszedłem. Udało się!',
     'Struny czasu drgają równo. Rdzeń mnie wypuścił. Pierwszy raz od lat jutro będzie inne niż dziś.',

@@ -406,7 +406,8 @@ const STEP_TEXT = {
   zegary: () => zegaryHTML(),
   awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie jego baterię i wepnijcie ją na właściwe miejsce w szeregu. Szybko!',
   reaktor: () => { const moje = TALENT_KEYS.filter(t => hasTalent(ROLE, t, S.meta)).map(t => '<b>' + TALENT_ZNAK[t] + '</b> (' + TALENTS[t].name + ')');
-    return 'Reaktor buczy, ale most w czasie jest zamknięty. Maszyna oddała Wam cztery karty: każda to jedno z Was. Rozłóżcie płachtę z paczki na podłodze, połóżcie karty na polach z tymi samymi znakami i spójrzcie przez soczewki czasu — <b>wszyscy naraz</b>.'
+    return 'Reaktor buczy, ale most w czasie jest zamknięty. Cztery karty czekają w czterech książkach: każda karta to jedno z Was. W których? Ktoś, kto czyta przeszłość, odczyta to z listu Zegarmistrza (przycisk niżej). Potem rozłóżcie płachtę z paczki na podłodze, połóżcie karty na polach z tymi samymi znakami i spójrzcie przez soczewki czasu — <b>wszyscy naraz</b>.'
+      + lensBtn('ksiazki').replace('Soczewka czasu (aparat)', 'Soczewka czasu: list z książkami')
       + (moje.length ? '<div style="margin-top:8px">Twoja karta: ' + moje.join(', ') + '.</div>' : '')
       + '<div style="margin-top:10px"><a class="btn" href="tkanina.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu: tkanina</a></div>'; },
   final: () => 'Rdzeń się otworzył, a Zegarmistrz jest wolny. Spróbujcie jeszcze raz odczytać dyplom: ktoś, kto widzi przeszłość, zobaczy teraz, komu go wręczono.' + lensBtn('dyplom'),
