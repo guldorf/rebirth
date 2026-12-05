@@ -23,9 +23,10 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 ## Czujniki
 | Część | Ilość | Gdzie |
 |---|---|---|
-| Czujnik Halla cyfrowy (np. A3144 / SS441) | 17 | antena na szczycie wieży, 5 gniazd mostu (4 podróżników + latarnia), 4 gniazda fragmentów rdzenia (jeden na gniazdo, pod magnesem właściwego fragmentu), wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, 3 zapas |
+| Czujnik Halla cyfrowy (np. A3144 / SS441) | 18 | **wnęka Koguta w boku wieży** (wyjęcie = pianie, 2026-12-05), antena na szczycie wieży, 5 gniazd mostu (4 podróżników + latarnia), 4 gniazda fragmentów rdzenia (jeden na gniazdo, pod magnesem właściwego fragmentu), wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, 3 zapas |
 | Czujnik Halla liniowy (SS49E / DRV5053) | 3 | pola Słońce i Księżyc — rozpoznaje totem po biegunie; **czytnik kapsuły z próbką** (analizator, 2026-12-05) |
 | Magnes Ø6,9 × 2,2 mm | 2 | próbka w kapsule (oba w gnieździe pręta, jeden na drugim) |
+| Plik dźwiękowy „pianie koguta” na kartę DFPlayera | 1 | własne nagranie albo CC0 — gra, gdy Kogut zniknie z wnęki w wieży |
 | Mini mikroprzełącznik z dźwignią i rolką (ok. 12,8 × 5,8 × 6,5, jak autora) | 10 + 1 zapas | 10 tabliczek (która podniesiona): klin z tyłu tabliczki najeżdża na rolkę; COM–GND, NO na wejście (decyzja 2026-12-04) |
 | Magnes 6×3 mm w stopach pionków mostu i latarni | 5 | po jednym na środku stopy, wszystkie tym samym biegunem w dół |
 | Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |

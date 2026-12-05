@@ -69,7 +69,7 @@ const ROZPISKA = [
     { id: 'el-mikrostyk', co: 'Mikrostyk z rolką × 2 (korba)' },
     { id: 'el-serwa', co: 'Mikroserwa SG90 / MG90S × 8' },
     { id: 'el-dfplayer', co: 'DFPlayer Mini + microSD + głośnik 3 W' },
-    { id: 'el-hall', co: 'Czujniki Halla cyfrowe A3144 / SS441 × 17' },
+    { id: 'el-hall', co: 'Czujniki Halla cyfrowe A3144 / SS441 × 18 (+1: wnęka Koguta w wieży)' },
     { id: 'el-hall-lin', co: 'Czujniki Halla liniowe SS49E × 3 (Słońce, Księżyc, czytnik kapsuły)' },
     { id: 'el-kontaktron', co: 'Mini mikroprzełączniki z rolką × 10 (+1) — tabliczki', info: 'ten jak na Twoim zdjęciu (12,8 × 5,8 mm)' },
     { id: 'el-ws-tasma', co: 'Taśma WS2812B 60 LED/m, 5 V — 2 m' },

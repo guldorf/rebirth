@@ -12,6 +12,7 @@ N    = 10;    // liczba segmentów zawiasu na długości (parzysta)
 GAP  = 0.4;   // luz między segmentami wzdłuż osi
 CLR  = 0.4;   // luz między knykciem a krawędzią sąsiedniej ścianki
 PIN  = 2.2;   // otwór na oś (2,2: filament luźno, pręt 2 mm ciasno -> sprawdź na teście)
+ZASL = 5;     // zaślepka: ostatnie ZASL mm otworu w ostatnim knykciu (koniec y = L) bez otworu -> filament blokuje się z jednej strony (2026-12-05); 0 = na wylot
 $fn  = 48;
 
 R   = T / 2;
@@ -35,7 +36,12 @@ module scianka() {
       knuckle_row(0, 0, +1);
       knuckle_row(W, 1, -1);
     }
-    for (x = [0, W]) translate([x, -1, R]) rotate([-90, 0, 0]) cylinder(d = PIN, h = L + 2);
+    // otwór osi: lewa krawędź na wylot; prawa (z ostatnim knykciem na końcu y = L) kończy się ZASL mm przed końcem.
+    // Zaślepiony koniec = TYŁ pudełka (strona bez zamka) — oś szóstego szwu zawleczka wyciąga z przodu (y = 0).
+    translate([0, -1, R]) rotate([-90, 0, 0]) cylinder(d = PIN, h = L + 2);
+    translate([W, -1, R]) rotate([-90, 0, 0]) cylinder(d = PIN, h = L + 1 - ZASL);
+    // znaczek „tył”: płytkie nacięcie 0,4 mm na czole ścianki przy zaślepionym końcu (środek szerokości)
+    translate([W / 2 - 4, L - 0.4, T / 2 - 0.5]) cube([8, 1, 1]);
   }
 }
 

@@ -11,6 +11,7 @@ Pliki STL są w `stl/` w katalogach (2026-12-02):
 - Knykcie na obu długich krawędziach na przemian, więc dowolne dwie ścianki pasują do siebie.
 - Oś zawiasu w połowie grubości, knykieć Ø 6 mm = grubość → po rozłożeniu blat jest równy.
 - Oś: filament 1,75 mm (luźno) albo pręt mosiężny 2 mm (ciaśniej). Otwór `PIN = 2.2`.
+- **Zaślepka (2026-12-05, pomysł autora)**: ostatnie **5 mm** otworu w ostatnim knykciu (koniec y = 300, prawa krawędź) jest pełne (`ZASL = 5`, 0 = na wylot) — filament wsuwa się od przodu i opiera o zaślepkę, z tyłu nie wypadnie. **Zaślepiony koniec = tył pudełka** (strona bez zamka); na czole ścianki przy tym końcu jest płytkie nacięcie 8 × 1 mm. Oś szóstego szwu jest przez to krótsza: **ok. 30,6 cm** (295 mm w knykciach + 11 mm w zawleczce).
 - Szósty szew (między ścianką 6 i 1, **u góry**, w górnym narożniku sześciokątów) ma te same knykcie — jego oś to **filament przyklejony do zawleczki zamka** (od 2026-12-03, opis w „Zamek z glifami”): wyciągnięta zawleczka wyciąga oś, szew się rozpina i pudełko się rozkłada.
 
 ### Pliki
@@ -105,6 +106,7 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - **Klucz**: trójkątne gniazdo bez zmian (bok 8 + 0,25 luzu, głęb. 7 — pasowało), koniec klucza rozszerzony do **Ø12** (trójkąt nie mieści się w Ø9,5).
 - **Śruba wieży**: **bez łba i kołnierza** — gwint Ø10,8 / skok 3, krótka szyjka Ø9,8 i od razu **trójkątny trzpień** (bok 8, Ø opisany 9,2 — nie większy niż segment); **kierunek gwintu odwrócony** (śruba i nakrętka). Nakrętka-klocek 24 × 24 × 10 bez zmian.
 - Pliki `stl/testy/antena/`: `segment_B_polowka_1/2`, `klucz_B_polowka_1/2`, `antena_B_plyta` (2 segmenty + klucz), oraz `sruba` (gwintem do stołu) i `nakretka`. `python cad/antena_test.py` sprawdza kolizje po złożeniu (wszystkie 0).
+- **Układ 4 + 1 (pomysł autora 2026-12-05)**: 4 jednakowe `segment_B` stoją w narożnikach wieży, `klucz_B` (koniec Ø12) — **na środku dachu**, w tym samym gnieździe, w które potem wchodzi cała antena. Kształty części bez zmian.
 - **Polaryzacja**: przed klejeniem przyłóż magnesy — w każdym segmencie oba magnesy tym samym biegunem w stronę czopa, wtedy każdy segment łączy się z każdym.
 
 ## Figurka Dr Dooma — zakrętka v2 (`doom_schowek.py`, 2026-12-03)

@@ -1,6 +1,6 @@
 // REBIRTH — przypalony list (krok 4, AR Odtwórcy) jako szkic wieży w stylu Leonarda da Vinci.
 // Część drukowana (lewa): odręczny rysunek wieży BEZ końcówek — kreskowanie, linie konstrukcyjne, wymiary, notatki pisane lustrzanie.
-// Część spalona (prawa) — widać ją tylko w AR: szczyt wieży z 5 ZŁOTYMI końcówkami, te same końcówki złączone w jeden pręt
+// Część spalona (prawa) — widać ją tylko w AR: szczyt wieży z 4 ZŁOTYMI końcówkami w narożnikach i 5. (klucz) na środku dachu, złączone w jeden pręt
 // i zachęta, żeby się jej przypatrzyć (bez labiryntu i bez zdania o antenie — decyzja 2026-12-01).
 // Wynik (docs/ar): list-pelny.png (całość, dla AR), list.png (do druku i znacznik AR, prawa część spalona), list.json
 // (obrys spalenia + prostokąt kw = pręt, który w AR pulsuje), rekwizyty/list_A4.pdf do druku.
@@ -143,7 +143,37 @@ function papier() {
 
 /* ---------- część spalona: szczyt z końcówkami, pręt, tekst ---------- */
 const PR = { x: 735, y: 395, n: 5, dl: 84 };   // pręt złożony z 5 końcówek
+// 2026-12-05 (pomysł autora): 4 jednakowe końcówki w narożnikach + 5. z kluczem (trochę szersza) na ŚRODKU dachu.
+// Nowy rysunek losuje z własnego ziarna, a stary (ukryteStare) liczy się tylko po to, żeby dalsza, DRUKOWANA część
+// (napisy lustrzane) wyszła identyczna jak wcześniej — wtedy list.png i list.mind zostają bez zmian.
+const PUSTY = 0;   // narożnik bez końcówki (przedni — wtedy klucz na środku dachu dobrze widać)
 function ukryte() {
+  ukryteStare(); const po = seed; seed = 2059;
+  let s = '';
+  const c = [950, 230], pk = k => [c[0] + 135 * Math.cos(kat(k)), c[1] + 42 * Math.sin(kat(k))];
+  for (let k = 0; k < 5; k++) if (widoczna(k)) { const a = pk(k), b = pk(k + 1); s += kreska(...a, a[0], a[1] + 60, 1.6, 0.8) + kreska(...b, b[0], b[1] + 60, 1.6, 0.8); }
+  s += lam([0, 1, 2, 3, 4].map(pk), 2, 0.9);
+  // kolejność rysowania od tyłu do przodu: narożniki z tyłu, środek, narożniki z przodu
+  const tyl = [0, 1, 2, 3, 4].filter(k => k !== PUSTY && Math.sin(kat(k)) < 0), przod = [0, 1, 2, 3, 4].filter(k => k !== PUSTY && Math.sin(kat(k)) >= 0);
+  tyl.forEach(k => { s += koncowka(...pk(k), 1.05, true); });
+  s += `<ellipse cx="${c[0]}" cy="${c[1]}" rx="11" ry="4" fill="none" stroke="${INK}" stroke-width="1.3" opacity=".8"/>` + koncowka(c[0], c[1], 1.45, true);   // klucz na środku dachu
+  przod.forEach(k => { s += koncowka(...pk(k), 1.05, true); });
+  const pu = pk(PUSTY); s += `<circle cx="${f(pu[0])}" cy="${f(pu[1])}" r="3.5" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".7"/>`;
+  s += `<text x="${c[0] + 150}" y="${c[1] - 70}" font-family="Ink Free" font-size="34" fill="${INK}">4 + 1</text>` + kreska(c[0] + 140, c[1] - 80, c[0] + 90, c[1] - 60, 1.2, 0.7, 1);
+  // strzałka w dół: zdjąć i połączyć
+  s += kreska(950, 300, 950, 352, 1.6, 0.8) + kreska(940, 340, 950, 354, 1.6, 0.8, 1) + kreska(960, 340, 950, 354, 1.6, 0.8, 1);
+  // pręt: 4 jednakowe końcówki + klucz na końcu (szerszy)
+  for (let i = 0; i < PR.n; i++) s += koncowka(PR.x + i * PR.dl, PR.y, i === PR.n - 1 ? 1.45 : 1.3, true, Math.PI / 2);
+  for (let i = 1; i < PR.n; i++) s += `<circle cx="${PR.x + i * PR.dl}" cy="${PR.y}" r="6" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".9"/>`;
+  s += `<text x="${PR.x + PR.n * PR.dl / 2 - 30}" y="${PR.y + 50}" font-family="Ink Free" font-size="30" fill="${INK}">5 → 1</text>`;
+  const linie = ['Przypatrzcie się jej dobrze.'];
+  linie.forEach((t, i) => { s += `<text x="${770 + R(-4, 4)}" y="${540 + i * 58 + R(-3, 3)}" font-family="Ink Free" font-size="33" fill="${INK}" opacity=".95">${t}</text>`; });
+  s += lustro(1150, 760, ['quattro punte e la chiave'], 17, 0.5);
+  seed = po;
+  return s;
+}
+// poprzednia wersja (5 końcówek w narożnikach) — nie rysuje się, tylko przesuwa losowanie jak dawniej
+function ukryteStare() {
   let s = '';
   // szczyt wieży z bliska (pięciokąt w perspektywie) z 5 złotymi końcówkami
   const c = [950, 230], pk = k => [c[0] + 135 * Math.cos(kat(k)), c[1] + 42 * Math.sin(kat(k))];
