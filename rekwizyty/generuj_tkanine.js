@@ -63,6 +63,7 @@ const W = 1000, BAND = 46, INK = '#1d150c', BG = '#efe5cf', FAINT = '#cdbb94';
 const POLA = [[-255, -255], [255, -255], [255, 255], [-255, 255]].map(([dx, dy]) => [500 + dx, 500 + dy]);
 const KARTA = 180;                       // karta 18 × 18 cm (telefon z wysokości oczu: ok. 100 px w obrazie)
 const LOGO_R = 72;
+const ROG = 130;                         // ścięty róg tkaniny (lewy górny) = góra tkaniny, jak na kartach: trójkąt 13 × 13 cm
 // symbole pól (każde pole inne; ten sam symbol na karcie): klepsydra, oko, atom, planeta — robocze, do ustalenia
 const SYMBOLE = ['klepsydra', 'oko', 'atom', 'planeta'];
 function symbol(i, ink, sw) {   // w ramce 0..100
@@ -118,9 +119,13 @@ const pas = ['CHRONOS EKSPRES · ZNAKI SORTOWNICZE · PRZESYŁKI MIĘDZYCZASOWE 
   'CHRONOS EKSPRES · DORĘCZAMY NA CZAS · KAŻDY CZAS · ODDZIAŁ 2059',
   'PRZESYŁKA MIĘDZYCZASOWA · NIE ROZCINAĆ · NIE ZGINAĆ CZASU'];
 [[500, 30, 0], [970, 500, 90], [500, 970, 180], [30, 500, 270]].forEach(([x, y, a], i) => {
-  tlo += '<text transform="translate(' + x + ' ' + y + ') rotate(' + a + ')" y="0" text-anchor="middle" textLength="820" lengthAdjust="spacing" font-family="Georgia, serif" font-size="16" fill="' + BG + '">' + pas[i] + '</text>';
+  tlo += '<text transform="translate(' + x + ' ' + y + ') rotate(' + a + ')" y="0" text-anchor="middle" textLength="760" lengthAdjust="spacing" font-family="Georgia, serif" font-size="16" fill="' + BG + '">' + pas[i] + '</text>';
 });
-for (const [x, y] of [[BAND / 2, BAND / 2], [W - BAND / 2, BAND / 2], [W - BAND / 2, W - BAND / 2], [BAND / 2, W - BAND / 2]]) tlo += '<circle cx="' + x + '" cy="' + y + '" r="' + (BAND / 2 + 4) + '" fill="' + BG + '"/>' + logoSVG(x, y, BAND / 2 + 1, INK, BG);
+for (const [x, y] of [[W - BAND / 2, BAND / 2], [W - BAND / 2, W - BAND / 2], [BAND / 2, W - BAND / 2]]) tlo += '<circle cx="' + x + '" cy="' + y + '" r="' + (BAND / 2 + 4) + '" fill="' + BG + '"/>' + logoSVG(x, y, BAND / 2 + 1, INK, BG);
+// ścięty róg: czarny trójkąt (jak na karcie AR) + przerywana linia cięcia na przeciwprostokątnej; logo z tego rogu zdjęte
+tlo += '<path d="M0 0 L' + ROG + ' 0 L0 ' + ROG + ' Z" fill="' + INK + '"/>';
+tlo += '<line x1="' + (ROG - 6) + '" y1="3" x2="3" y2="' + (ROG - 6) + '" stroke="' + BG + '" stroke-width="1.6" stroke-dasharray="7 5"/>';
+tlo += '<text transform="translate(' + (ROG / 2 - 12) + ' ' + (ROG / 2 - 12) + ') rotate(-45)" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="2" fill="' + BG + '">✂ CIĄĆ · GÓRA</text>';
 tlo += logoSVG(500, 500, LOGO_R, INK, BG);
 // (nazwa firmy jest w ramce; w środku tylko logo i CE-36)
 tlo += '<text x="500" y="' + (500 - LOGO_R - 18) + '" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="4" fill="' + INK + '">CE-36</text>';

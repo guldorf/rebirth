@@ -83,7 +83,7 @@ const $ = id => document.getElementById(id);
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
 const SIM = POKAZ || GAME_ID === 'piaskownica' || GAME_ID === 'test';
 const IMGS = ['ar/tkanina-q1.png', 'ar/tkanina-q2.png', 'ar/tkanina-q3.png', 'ar/tkanina-q4.png', 'ar/karta-1.png', 'ar/karta-2.png', 'ar/karta-3.png', 'ar/karta-4.png', 'ar/tkanina-cala.png'];
-const MIND = 'ar/tkanina.mind?v=2', CACHE = 'tkanina-mind-v2';
+const MIND = 'ar/tkanina.mind?v=3', CACHE = 'tkanina-mind-v3';
 const QC = [[-25, 25], [25, 25], [25, -25], [-25, -25]];            // środki ćwiartek (cm od środka tkaniny, Y w górę)
 const POLA = [[-25.5, 25.5], [25.5, 25.5], [25.5, -25.5], [-25.5, -25.5]];   // pole karty I–IV (z generatora)
 const TOL = 12, ZLE = 22, SWIEZE = 5000;                          // cm; pola są 51 cm od siebie, więc 12 cm nie pomyli pól
