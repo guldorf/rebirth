@@ -117,10 +117,11 @@
    "Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.",
    "I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.",
    "A potem wszystko od nowa.",
-   "Serce maszyny jest martwe. Zasilą je baterie, które zbieracie.",
-   "Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Ktoś z was rozumie materię."
+   "Czas już dostroiliście. Wysłałem wam sowę — teraz macie oboje strażników.",
+   "Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.",
+   "Wiersz wam podpowie — jeśli posłuchacie światła."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+17%' pitch='+4%'>Ten dzień zawsze zaczyna się o tej samej godzinie.</prosody><break time='358ms'/><prosody rate='+19%' pitch='+7%'>Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem se<break time='110ms'/>se<break time='90ms'/>setki.</prosody><break time='358ms'/><prosody rate='+23%' pitch='+9%'>I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.</prosody><break time='358ms'/><prosody rate='+21%' pitch='+7%'>A potem wszystko od nowa.</prosody><break time='358ms'/><prosody rate='+15%' pitch='+3%'>Serce maszyny jest martwe. Zasilą je baterie, które zbieracie.</prosody><break time='358ms'/><prosody rate='+12%' pitch='+5%'>Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Ktoś z was rozumie materię.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+17%' pitch='+4%'>Ten dzień zawsze zaczyna się o tej samej godzinie.</prosody><break time='463ms'/><prosody rate='+19%' pitch='+7%'>Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem se<break time='110ms'/>se<break time='90ms'/>setki.</prosody><break time='463ms'/><prosody rate='+23%' pitch='+9%'>I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.</prosody><break time='463ms'/><prosody rate='+21%' pitch='+7%'>A potem wszystko od nowa.</prosody><break time='463ms'/><prosody rate='+15%' pitch='+3%'>Czas już dostroiliście. Wysłałem wam sowę — teraz macie oboje strażników.</prosody><break time='463ms'/><prosody rate='+12%' pitch='+5%'>Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.</prosody><break time='463ms'/><prosody rate='+15%' pitch='+8%'>Wiersz wam podpowie — jeśli posłuchacie światła.</prosody></speak>"
  },
  {
   "key": "zdjecie",
@@ -138,12 +139,12 @@
   "lines": [
    "Serce maszyny bije. Słyszycie?",
    "Tak samo biło, kiedy uruchomiłem ją pierwszy raz.",
-   "Czas już dostroiliście. Zostały dzień i noc, i niebo.",
+   "Czas, dzień i noc już dostroiliście. Zostało niebo.",
    "Jeden fałszywy ton i paczka znów zbłądzi.",
    "Na wieży są znaki, których nikt z was nie zna.",
    "Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+13%' pitch='+2%'>Serce maszyny bije. Słyszycie?</prosody><break time='292ms'/><prosody rate='+10%' pitch='+5%'>Tak samo bi<break time='110ms'/>biło, kiedy uruchomiłem ją pierwszy raz.</prosody><break time='292ms'/><prosody rate='+13%' pitch='+7%'>Czas już dostroiliście. Zostały dzień i noc, i niebo.</prosody><break time='292ms'/><prosody rate='+19%' pitch='+7%'>Jeden fałszywy ton i paczka znów zbłądzi.</prosody><break time='292ms'/><prosody rate='+21%' pitch='+6%'>Na wieży są znaki, których nikt z was nie zna.</prosody><break time='292ms'/><prosody rate='+14%' pitch='+7%'>Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+2%'>Serce maszyny bije. Słyszycie?</prosody><break time='338ms'/><prosody rate='+15%' pitch='+6%'>Tak samo bi<break time='110ms'/>biło, kiedy uruchomiłem ją pierwszy raz.</prosody><break time='338ms'/><prosody rate='+19%' pitch='+7%'>Czas, dzień i noc już dostroiliście. Zostało niebo.</prosody><break time='338ms'/><prosody rate='+21%' pitch='+6%'>Jeden fałszywy ton i paczka znów zbłądzi.</prosody><break time='338ms'/><prosody rate='+14%' pitch='+7%'>Na wieży są znaki, których nikt z was nie zna.</prosody><break time='338ms'/><prosody rate='+11%' pitch='+5%'>Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.</prosody></speak>"
  },
  {
   "key": "radio_2036",
@@ -169,20 +170,21 @@
    "Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.",
    "Dziewięciu na dziesięciu.",
    "Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.",
-   "Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.",
-   "Wiersz wam podpowie — jeśli posłuchacie światła."
+   "Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.",
+   "Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+16%' pitch='+4%'>W tamtych latach nikt nie patrzył w gwiazdy.</prosody><break time='333ms'/><prosody rate='+16%' pitch='+2%'>Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.</prosody><break time='333ms'/><prosody rate='+16%' pitch='+6%'>Dziewięciu na dziesięciu.</prosody><break time='333ms'/><prosody rate='+21%' pitch='+5%'>Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.</prosody><break time='333ms'/><prosody rate='+11%' pitch='+10%'>Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże wła<break time='110ms'/>wła<break time='90ms'/>właściwą chwilę.</prosody><break time='333ms'/><prosody rate='+18%' pitch='+8%'>Wiersz wam podpowie — jeśli posłuchacie światła.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+16%' pitch='+6%'>W tamtych latach nikt nie patrzył w gwiazdy.</prosody><break time='441ms'/><prosody rate='+16%' pitch='+6%'>Wszyscy patrzyli w liczby. Za<break time='110ms'/>Zakażeni. Zmarli. Zakażeni. Zmarli.</prosody><break time='441ms'/><prosody rate='+21%' pitch='+5%'>Dziewięciu na dziesięciu.</prosody><break time='441ms'/><prosody rate='+10%' pitch='+3%'>Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.</prosody><break time='441ms'/><prosody rate='+23%' pitch='+9%'>Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.</prosody><break time='441ms'/><prosody rate='+10%' pitch='+7%'>Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć.</prosody></speak>"
  },
  {
   "key": "totemy",
   "lines": [
    "Dzień i noc są dla mostu jak dwa brzegi rzeki.",
    "Musieliście stanąć na obu naraz. Udało się.",
-   "Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.",
-   "Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć."
+   "Ale serce maszyny wciąż jest martwe. Zasilą je baterie — część już macie, resztę maszyna odda sama.",
+   "Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu.",
+   "Nie wszystkie są potrzebne. Ktoś z was rozumie materię — niech zbada próbkę."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+17%' pitch='+9%'>Dzień i noc są dla mostu jak dwa brzegi rzeki.</prosody><break time='330ms'/><prosody rate='+18%' pitch='+3%'>Musieliście stanąć na obu naraz. Udało się.</prosody><break time='330ms'/><prosody rate='+14%' pitch='+10%'>Zostało niebo. Pięć planet mu<break time='110ms'/>mu<break time='90ms'/>musi stanąć tak jak tamtej nocy.</prosody><break time='330ms'/><prosody rate='+16%' pitch='+10%'>Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+13%' pitch='+6%'>Dzień i noc są dla mostu jak dwa brzegi rzeki.</prosody><break time='456ms'/><prosody rate='+17%' pitch='+6%'>Musieliście stanąć na obu naraz. Udało się.</prosody><break time='456ms'/><prosody rate='+15%' pitch='+4%'>Ale serce maszyny wciąż jest martwe. Zasilą je baterie — część już macie, resztę maszyna odda sa<break time='110ms'/>sama.</prosody><break time='456ms'/><prosody rate='+16%' pitch='+6%'>Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu.</prosody><break time='456ms'/><prosody rate='+23%' pitch='+4%'>Nie wszystkie są potrzebne. Ktoś z was rozumie materię — niech zbada próbkę.</prosody></speak>"
  },
  {
   "key": "radio_2058",

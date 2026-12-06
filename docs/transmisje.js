@@ -102,13 +102,14 @@ const TRANSMISJE = {
     'Asystent odszedł, gdy zobaczył, co dzieje się z myszami w zamkniętej części laboratorium.',
     'Sam doktor Ikcelug od lat nie udziela wywiadów i nie pokazuje się publicznie.',
     'Sprawą ma się teraz zająć prokuratura. To wszystko w tym serwisie.' ] },
-  zegary: { video: null, audio: 'audio/11_zegary.wav', lines: [
+  zegary: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/11_zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
     'A potem wszystko od nowa.',
-    'Serce maszyny jest martwe. Zasilą je baterie, które zbieracie.',
-    'Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Ktoś z was rozumie materię.' ] },
+    'Czas już dostroiliście. Wysłałem wam sowę — teraz macie oboje strażników.',
+    'Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.',
+    'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
   gazeta_2036: { kind: 'gazeta', after: 'zegary', paper: 'KRONIKA DNIA', date: 'sobota, 14 czerwca 2036', title: 'Tajemnicza choroba w trzech miastach', lines: [
     'Wczoraj, w piątek trzynastego, do szpitali w trzech miastach trafiło ponad dwustu chorych z tymi samymi objawami.',
     'Wysoka gorączka, kaszel i dezorientacja pojawiają się już kilka godzin po zakażeniu.',
@@ -129,7 +130,7 @@ const TRANSMISJE = {
   kola: { video: null, audio: 'audio/12_kola.wav', lines: [
     'Serce maszyny bije. Słyszycie?',
     'Tak samo biło, kiedy uruchomiłem ją pierwszy raz.',
-    'Czas już dostroiliście. Zostały dzień i noc, i niebo.',
+    'Czas, dzień i noc już dostroiliście. Zostało niebo.',
     'Jeden fałszywy ton i paczka znów zbłądzi.',
     'Na wieży są znaki, których nikt z was nie zna.',
     'Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.' ] },
@@ -144,13 +145,13 @@ const TRANSMISJE = {
     'Lek otrzymał nazwę ANT-36.',
     'Do produkcji jeszcze daleko, a wirus każdego dnia zabiera tysiące ludzi.',
     'Badaczka nie chciała rozmawiać z dziennikarzami. Powiedziała tylko: „Za późno. Ale nie na zawsze”.' ] },
-  tabliczki: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/14_tabliczki.wav', lines: [
+  tabliczki: { video: null, img: 'img/trans/niebo.svg', audio: 'audio/14_tabliczki.wav', lines: [
     'W tamtych latach nikt nie patrzył w gwiazdy.',
     'Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.',
     'Dziewięciu na dziesięciu.',
     'Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.',
-    'Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.',
-    'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
+    'Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.',
+    'Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć.' ] },
   gazeta_2041: { kind: 'gazeta', after: 'tabliczki', torn: true, paper: 'KRONIKA DNIA', date: 'sobota, 15 czerwca 2041', title: 'Złoty Medal Ocalenia dla twórczyni ANT-36', lines: [
     'W piątą rocznicę wybuchu zarazy Rada Ocalenia Ludzkości wręczyła w Genewie pierwszy w historii Złoty Medal Ocalenia.',
     'Nagrodę przyznano za odkrycie ANT-36 — leku, który zatrzymał wirusa CH-36.',
@@ -162,11 +163,12 @@ const TRANSMISJE = {
     'Interpol nie wyklucza, że ukrywa się pod zmienionym nazwiskiem, gdzieś wśród zwykłych ludzi.',
     'Uroczystość odbyła się w tej samej sali, w której pięć lat temu ogłoszono stan zagrożenia.',
     'Złoty medal z rąk przewodniczącego Rady odebrała dr hab. O' ] },
-  totemy: { video: null, img: 'img/trans/niebo.svg', audio: 'audio/15_totemy.wav', lines: [
+  totemy: { video: null, audio: 'audio/15_totemy.wav', lines: [
     'Dzień i noc są dla mostu jak dwa brzegi rzeki.',
     'Musieliście stanąć na obu naraz. Udało się.',
-    'Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.',
-    'Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć.' ] },
+    'Ale serce maszyny wciąż jest martwe. Zasilą je baterie — część już macie, resztę maszyna odda sama.',
+    'Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu.',
+    'Nie wszystkie są potrzebne. Ktoś z was rozumie materię — niech zbada próbkę.' ] },
   radio_2058: { kind: 'radio', after: 'planety', paper: 'RADIO KRONIKA', date: '9 października 2058', title: 'Zegarmistrz i struny czasu', audio: 'audio/16_radio_2058.wav', lines: [
     'Radio Kronika, wiadomości ze świata nauki.',
     'W laboratorium chronofizyki na obrzeżach miasta trwają ostatnie testy urządzenia, które jego twórca nazywa Regulatorem Strun Czasu.',
