@@ -472,7 +472,7 @@ function zegaryCheckAll() {   // wszyscy trzej wpisali dobrze → krok zaliczony
   if (clocks.length && clocks.every(r => ok[r]) && stepStatus(S, 'zegary') !== 'solved') {
     Store.set('puzzles/zegary', { status: 'solved', t: Date.now() });
     Store.set('cmd/zegary', Date.now());
-    logEvent(N(ROLE), 'Zegary: wszyscy trzej wpisali prawdziwą godzinę ' + clockFmt(z.t) + ' — szufladka z pierwiastkami');
+    logEvent(N(ROLE), 'Zegary: wszyscy trzej wpisali prawdziwą godzinę ' + clockFmt(z.t) + ' — teleport: Sowa');
   }
 }
 function zegaryBind() {

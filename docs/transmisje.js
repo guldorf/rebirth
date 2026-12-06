@@ -167,7 +167,7 @@ const TRANSMISJE = {
     'Musieliście stanąć na obu naraz. Udało się.',
     'Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.',
     'Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć.' ] },
-  radio_2058: { kind: 'radio', after: 'totemy', paper: 'RADIO KRONIKA', date: '9 października 2058', title: 'Zegarmistrz i struny czasu', audio: 'audio/16_radio_2058.wav', lines: [
+  radio_2058: { kind: 'radio', after: 'planety', paper: 'RADIO KRONIKA', date: '9 października 2058', title: 'Zegarmistrz i struny czasu', audio: 'audio/16_radio_2058.wav', lines: [
     'Radio Kronika, wiadomości ze świata nauki.',
     'W laboratorium chronofizyki na obrzeżach miasta trwają ostatnie testy urządzenia, które jego twórca nazywa Regulatorem Strun Czasu.',
     'Konstruktor, młody fizyk nazywany przez kolegów Zegarmistrzem, pracuje nad nim od piętnastu lat.',
