@@ -8,7 +8,7 @@ const ROZPISKA = [
     { id: 'rek-tkanina', co: 'Tkanina 100 × 100 cm (druk na tkaninie, blackback)', plik: 'rekwizyty/tkanina_100x100.pdf', info: 'najpierw próba A4 i test AR' },
     { id: 'rek-karty', co: 'Karty talentów 18 × 18 cm × 4 (PCV 2–3 mm albo laminat, mat)', plik: 'rekwizyty/karty_AR.pdf', info: 'matowe — połysk oślepia aparat' },
     { id: 'rek-wizytowka', co: 'Wizytówka kurierki z QR', plik: 'rekwizyty/wizytowka.pdf' },
-    { id: 'rek-list2', co: 'Przypalony list A4 — wieża dziesięciokątna (wersja 2026-12-05)', plik: 'rekwizyty/list_A4.pdf', info: 'znacznik AR (nowy list.mind) — stary wydruk z pięciokątem już nie zadziała; przypalać tylko brzegi poza rysunkiem' },
+    { id: 'rek-list2', co: 'Przypalony list A4 — wieża dziesięciokątna, 9 segmentów + pasek LED (wersja 2026-12-06)', plik: 'rekwizyty/list_A4.pdf', info: 'znacznik AR (nowy list.mind) — wydruki z 2026-12-05 i starsze już nie zadziałają; przypalać tylko brzegi poza rysunkiem' },
     { id: 'rek-zdjecie', co: 'Wyblakłe zdjęcie 15 × 10,5 cm', plik: 'rekwizyty/zdjecie_do_druku.pdf' },
     { id: 'rek-dyplom', co: 'Dyplom A5 (urwany za „dr hab. O”)', plik: 'rekwizyty/dyplom_caly_A5_do_druku.pdf' },
     { id: 'rek-ksiazki', co: 'List z 30 książkami A4 (nowa wersja 2026-12-05: bez P.S., na dole szkic mechanizmu)', plik: 'rekwizyty/list_ksiazki_A4.pdf', info: 'znacznik AR (ksiazki.mind) — starej wersji soczewka nie rozpozna; matowy papier' },
@@ -42,7 +42,7 @@ const ROZPISKA = [
     { id: 'druk-planety', co: 'Pierścień 5 planet + zodiak', czeka: 'model' },
     { id: 'druk-rdzen', co: 'Rdzeń + 4 fragmenty (Re, Ir, Nb, Os)', czeka: 'model; wielkie litery?' },
     { id: 'druk-most', co: 'Most: 4 pionki + latarnia', czeka: 'model' },
-    { id: 'druk-tabliczki', co: '9 segmentów wieży 0–8', czeka: 'model wieży' },
+    { id: 'druk-tabliczki', co: '9 segmentów wieży 1–9', czeka: 'model wieży' },
     { id: 'druk-labirynt', co: 'Labirynt (bez cylindra — anulowany 2026-12-05)', czeka: 'wzór labiryntu' },
   ] },
   { id: 'test', nazwa: 'Testy', opis: 'gra, AR i dopasowanie części', lista: [

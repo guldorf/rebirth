@@ -172,8 +172,8 @@ const TOR = { u: 19, v0: 111, v1: 183 };                     // płytki tor (zag
 const PANEL_V = 196;                                         // od tej wysokości ściany 8, 9, 0 to panel kryptexu
 const PANEL = [8, 9, 0];
 const KOD = '145872';
-// 2026-12-06: 9 segmentów (cyfry 0–8; kod sejfu nie ma 9), na ścianie 1 — zamiast segmentu — pasek LED na całą wysokość
-const SCIANA_LED = 1, CYFRA = { 0: '0', 2: '1', 3: '2', 4: '3', 5: '4', 6: '5', 7: '6', 8: '7', 9: '8' };
+// 2026-12-06: 9 segmentów (cyfry 1–9; kod sejfu nie ma 0 ani 9), na ścianie 1 — zamiast segmentu — pasek LED na całą wysokość
+const SCIANA_LED = 1, CYFRA = { 2: '1', 3: '2', 4: '3', 5: '4', 6: '5', 7: '6', 8: '7', 9: '8', 0: '9' };
 // ściana 0 leży na stole, gdy wieża leży (zawias z przodu podstawy) — na niej tylko zagłębienia: wnęka Koguta, płaskie segmenty, panel
 const SCIANA_KOGUT = 0, SCIANA_SRUBA = 5, SCIANA_KORBA = 8, SCIANA_USB = 4;
 const phi = i => i * 36 * D2R;                               // ściana 0 patrzy na planszę (+Z), dalej w prawo
@@ -184,7 +184,7 @@ czesc('kogut', 'wieza', 'Kogut we wnęce', 'Wnęka nisko na ścianie 0 — tej, 
 czesc('kryptex', 'wieza', 'Kryptex za panelem z serwem', 'Panel na 3 ścianach (8, 9, 0) nad segmentami — ściana 40 mm jest za wąska. Po zamontowaniu anteny serwo obraca go na zawiasie przy narożniku 7|8 (krok 6). Za nim kryptex (5 pierścieni 1–20, kod 11 · 10 · 8 · 3 · 15), strona z dziennika i pudełko Atlas. Przycisk „▶ otwieranie panelu” pokazuje całą scenę.', 3);
 czesc('led', 'wieza', 'Pasek LED', 'Na ścianie 1 (zamiast segmentu) pasek WS2812B na całą wysokość, od podstawy do dachu, za mlecznym paskiem równo ze ścianą. Logowanie: ćwiartki na zielono, potem jeden piksel powoli góra–dół.', 4);
 czesc('antena', 'wieza', 'Czujnik na dachu + końcówki anteny', 'Środek dachu: gniazdo z magnesem, pod nim czujnik Halla. 5 złotych końcówek (przekrój kwadratowy) na środku górnej krawędzi co drugiej ściany (0, 2, 4, 6, 8); na przedniej końcówka z kluczem, trochę szersza. Złożone w antenę stają w gnieździe (krok 6).', 5);
-czesc('tabliczki', 'wieza', '9 segmentów (góra–dół)', 'Segment = kawałek ściany (37 × 40 mm, równo ze ścianą, bez okienek), przesuwany o 30 mm w górę w płytkim torze. 9 segmentów na ścianach 0 i 2–9, cyfry 0–8 (kod sejfu 145872 nie ma 9; kolejność na ścianach do ustalenia). Za każdym mini mikroprzełącznik z rolką i klinem. Kod = 6 segmentów w górze (krok 12).', 6);
+czesc('tabliczki', 'wieza', '9 segmentów (góra–dół)', 'Segment = kawałek ściany (37 × 40 mm, równo ze ścianą, bez okienek), przesuwany o 30 mm w górę w płytkim torze. 9 segmentów na ścianach 0 i 2–9, cyfry 1–9 (kod sejfu 145872 nie ma 0; kolejność na ścianach do ustalenia). Za każdym mini mikroprzełącznik z rolką i klinem. Kod = 6 segmentów w górze (krok 12).', 6);
 czesc('podstawa', 'wieza', 'Podstawa z zawiasem', 'Podstawa tej samej wielkości co korpus. Zawias schowany w narożniku podstawy od strony planszy (oś w narożniku, nic nie wystaje): w zamkniętym pudełku wieża leży płasko na ścianie 0 wzdłuż blatu (korpus + końcówki + podstawa ≤ ok. 295 mm, pudełko 300). Gracze podnoszą ją ręcznie; czujnik Halla „wieża podniesiona”.', 7);
 czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole wieży: ESP32-S3, 2 × 18650 z ładowarką IP5328P (USB-C z tyłu), DFPlayer Mini + głośnik 3 W, ekspander MCP23017 na 9 mikroprzełączników. Jedno zasilanie na całe pudełko (schowek dostaje 5 V przewodem).', 8);
 czesc('korba', 'wieza', 'Gniazdo korby', 'Krok 10: czop D Ø6 korby (z figurki Dooma) wchodzi w gniazdo w boku wieży, enkoder liczy obroty → wskazówki zegara w AR. Ściana — propozycja.', null, true);

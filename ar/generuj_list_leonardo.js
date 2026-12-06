@@ -2,6 +2,9 @@
 // Część drukowana (lewa): odręczny rysunek wieży BEZ końcówek — kreskowanie, linie konstrukcyjne, wymiary, notatki pisane lustrzanie.
 // 2026-12-05 (decyzja autora): wieża DZIESIĘCIOKĄTNA (szerokość między ścianami Ø 123,2 = środkowy pierścień zamka, ściana 40 mm),
 // na każdej z 10 ścian jedna tabliczka. Rysunek się zmienił → list_A4.pdf wydrukować na nowo i skompilować list.mind.
+// 2026-12-06 (autor, jak w docs/model.html): 9 SEGMENTÓW (kawałki ściany na całą szerokość, bez okienek) + PASEK LED na całą wysokość
+// na ścianie z prawej od przedniej (w modelu ściana 1 — rysunek jest odbiciem: ściana d na rysunku = ściana (10 − d) % 10 w modelu),
+// korba po lewej (model: ściana 8), otwór ze złotym kołnierzem tuż pod dachem na tylnej ścianie (z przodu go nie widać).
 // Część spalona (prawa) — widać ją tylko w AR: szczyt wieży z 5 ZŁOTYMI końcówkami na co drugiej ściance (klucz na przedniej), złączone w jeden pręt
 // i zachęta, żeby się jej przypatrzyć (bez labiryntu i bez zdania o antenie — decyzja 2026-12-01).
 // Wynik (docs/ar): list-pelny.png (całość, dla AR), list.png (do druku i znacznik AR, prawa część spalona), list.json
@@ -44,6 +47,8 @@ let OFF = OFF0;                                                     // obrót wi
 const kat = k => Math.PI / 2 + OFF + k * 2 * Math.PI / NB;
 const P = (k, y, s = 1) => [CX + RX * s * Math.cos(kat(k)), y + RY * s * Math.sin(kat(k))];
 const widoczna = k => Math.sin((kat(k) + kat(k + 1)) / 2) > -0.05;   // ściana k..k+1 zwrócona do patrzącego
+const LED = NB - 1;                                                  // ściana z paskiem LED (w modelu 1)
+const KORBA = 2;                                                     // ściana z gniazdem korby (w modelu 8)
 function wieza(zKoncowkami, tyl = false) {
   let s = '';
   // podstawa: sześciokąt (płyta pudełka)
@@ -57,9 +62,15 @@ function wieza(zKoncowkami, tyl = false) {
     s += kreska(...a, ...d, 2.2, 0.9, 3) + kreska(...b, ...c, 2.2, 0.9, 3) + kreska(...d, ...c, 1.8, 0.85);
     // segmenty (poziome pasy) i tabliczki
     [250, 330, 470, 560].forEach(y => { s += kreska(...P(k, y), ...P(k + 1, y), 1, 0.6); });
-    for (let t = 0; t < 1; t++) {   // jedna tabliczka na ścianę (10 ścian = cyfry 0–9)
-      const u0 = 0.2, u1 = 0.8, lerp = (u, y) => { const p = P(k, y), q = P(k + 1, y); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; };
-      s += lam([lerp(u0, 485), lerp(u1, 485), lerp(u1, 545), lerp(u0, 545)], 1, 0.7);
+    const lerp = (u, y) => { const p = P(k, y), q = P(k + 1, y); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; };
+    if (k === LED) {   // pasek LED na całą wysokość ściany: wąski pas z kropkami diod
+      const u0 = 0.36, u1 = 0.64;
+      s += kreska(...lerp(u0, TOP + 10), ...lerp(u0, BOT - 10), 1.2, 0.8) + kreska(...lerp(u1, TOP + 10), ...lerp(u1, BOT - 10), 1.2, 0.8);
+      for (let y = TOP + 22; y < BOT - 14; y += 17) { const [x, yy] = lerp(0.5, y); s += `<circle cx="${f(x)}" cy="${f(yy)}" r="2.6" fill="${INK}" opacity=".75"/>`; }
+    } else {           // segment = kawałek ściany na całą szerokość (bez okienka), przesuwany w górę
+      const u0 = 0.07, u1 = 0.93;
+      s += lam([lerp(u0, 485), lerp(u1, 485), lerp(u1, 545), lerp(u0, 545)], 1.3, 0.8);
+      s += kreska(...lerp(0.42, 478), ...lerp(0.42, 458), 0.9, 0.55, 1) + kreska(...lerp(0.58, 478), ...lerp(0.58, 458), 0.9, 0.55, 1);   // strzałki „w górę”
     }
   }
   // zegar na przedniej ścianie (szeroki bok), korba z boku — tylko w widoku z przodu
@@ -68,16 +79,15 @@ function wieza(zKoncowkami, tyl = false) {
     s += lam(kol(1), 1.6, 0.85) + lam(kol(0.82), 0.9, 0.6);
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, r1 = 0.7, r2 = 0.8; s += kreska(c[0] + vx[0] * r1 * Math.cos(a) * 0.62, c[1] + vx[1] * r1 * Math.cos(a) * 0.62 + 52 * r1 * Math.sin(a), c[0] + vx[0] * r2 * Math.cos(a) * 0.62, c[1] + vx[1] * r2 * Math.cos(a) * 0.62 + 52 * r2 * Math.sin(a), 0.9, 0.7, 1); }
     s += kreska(...c, c[0] - 14, c[1] - 28, 2, 0.9) + kreska(...c, c[0] + 22, c[1] - 6, 1.6, 0.9); }
-  if (!tyl) { const p = P(NB - 1, 420), q = P(0, 420), c = [(p[0] + q[0]) / 2 + 6, (p[1] + q[1]) / 2];
-    s += kreska(...c, c[0] + 58, c[1] - 6, 2.4, 0.9) + kreska(c[0] + 58, c[1] - 6, c[0] + 58, c[1] + 34, 2.2, 0.9) + `<ellipse cx="${f(c[0] + 58)}" cy="${f(c[1] + 40)}" rx="7" ry="10" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".8"/>`; }
+  if (!tyl) { const p = P(KORBA, 560), q = P(KORBA + 1, 560), c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];   // korba po lewej
+    s += kreska(...c, c[0] - 58, c[1] - 6, 2.4, 0.9) + kreska(c[0] - 58, c[1] - 6, c[0] - 58, c[1] + 34, 2.2, 0.9) + `<ellipse cx="${f(c[0] - 58)}" cy="${f(c[1] + 40)}" rx="7" ry="10" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".8"/>`; }
   // segment z kryptexem (odsłania go serwo — bez śrub, decyzja 2026-12-02)
   for (let k = 0; k < NB; k++) if (widoczna(k)) s += kreska(...P(k, TOP + 46), ...P(k + 1, TOP + 46), 1.4, 0.8);
   // wieko: pełny dziesięciokąt
   s += lam([...Array(NB).keys()].map(k => P(k, TOP)), 2, 0.9);
-  // otwór ze złotym kołnierzem: z przodu widać go z boku, na drugiej stronie wieży — na wprost
-  if (tyl) { const p = P(0, 600), q = P(1, 600), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;   // w kołnierzu łeb śruby z kwadratowym gniazdem
+  // otwór ze złotym kołnierzem: tuż pod dachem na tylnej ścianie — widać go tylko w widoku z drugiej strony
+  if (tyl) { const p = P(5, TOP + 32), q = P(6, TOP + 32), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;   // w kołnierzu łeb śruby z kwadratowym gniazdem
     s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="${ZL}" opacity=".95"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="none" stroke="${INK}" stroke-width="2.4"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="8" fill="${INK}" opacity=".85"/>`; s += `<rect x="${f(x - 4)}" y="${f(y - 4)}" width="8" height="8" fill="#e8d9b8" stroke="${INK}" stroke-width="1.4"/>`; }
-  else { const p = P(2, 610), q = P(3, 610), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="9" fill="none" stroke="${INK}" stroke-width="2.2" opacity=".85"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="3" ry="4" fill="${INK}" opacity=".7"/>`; }
   if (zKoncowkami) for (let k = 0; k < NB; k += 2) s += koncowka(...P(k, TOP), 1, true);
   return s;
 }
