@@ -10,7 +10,7 @@ const ROZPISKA = [
     { id: 'rek-wizytowka', co: 'Wizytówka kurierki z QR', plik: 'rekwizyty/wizytowka.pdf' },
     { id: 'rek-list2', co: 'Przypalony list A4 — wieża dziesięciokątna, 9 segmentów + pasek LED (wersja 2026-12-06)', plik: 'rekwizyty/list_A4.pdf', info: 'znacznik AR (nowy list.mind) — wydruki z 2026-12-05 i starsze już nie zadziałają; przypalać tylko brzegi poza rysunkiem' },
     { id: 'rek-zdjecie', co: 'Wyblakłe zdjęcie 15 × 10,5 cm', plik: 'rekwizyty/zdjecie_do_druku.pdf' },
-    { id: 'rek-dyplom', co: 'Dyplom A5 (urwany za „dr hab. O”)', plik: 'rekwizyty/dyplom_caly_A5_do_druku.pdf' },
+    { id: 'rek-dyplom', co: 'Dyplom A5 (urwany za „dr hab.”, bez inicjału)', plik: 'rekwizyty/dyplom_caly_A5_do_druku.pdf' },
     { id: 'rek-ksiazki', co: 'List z 30 książkami A4 (nowa wersja 2026-12-05: bez P.S., na dole szkic mechanizmu)', plik: 'rekwizyty/list_ksiazki_A4.pdf', info: 'znacznik AR (ksiazki.mind) — starej wersji soczewka nie rozpozna; matowy papier' },
     { id: 'rek-glify', co: 'Tabelka glifów (kod 14 · 58 · 72)', plik: 'rekwizyty/tabelka_glifow.pdf' },
     { id: 'rek-fiolka', co: 'Fiolka szklana z korkiem (antidotum)', info: 'zakup' },

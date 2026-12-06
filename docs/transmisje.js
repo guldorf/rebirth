@@ -162,7 +162,7 @@ const TRANSMISJE = {
     'Twórca wirusa, doktor Ikcelug, wciąż pozostaje nieuchwytny.',
     'Interpol nie wyklucza, że ukrywa się pod zmienionym nazwiskiem, gdzieś wśród zwykłych ludzi.',
     'Uroczystość odbyła się w tej samej sali, w której pięć lat temu ogłoszono stan zagrożenia.',
-    'Złoty medal z rąk przewodniczącego Rady odebrała dr hab. O' ] },
+    'Złoty medal z rąk przewodniczącego Rady odebrała dr hab.' ] },
   totemy: { video: null, audio: 'audio/15_totemy.wav', lines: [
     'Dzień i noc są dla mostu jak dwa brzegi rzeki.',
     'Musieliście stanąć na obu naraz. Udało się.',

@@ -1,14 +1,14 @@
 ﻿# REBIRTH - dyplom "Zloty Medal Ocalenia" z urwanym nazwiskiem (rekwizyt do druku, A5 poziomo)
-# Fikcyjna instytucja (Rada Ocalenia Ludzkosci). Widac tylko "dr hab. O", reszta nazwiska urwana.
+# Fikcyjna instytucja (Rada Ocalenia Ludzkosci). Widac tylko "dr hab.", imie i nazwisko urwane (bez inicjalu - uniwersalnie, decyzja 2026-12-06).
 # Ukryta wskazowka do daty: "13 czerwca 2041 - w piata rocznice wybuchu Wielkiej Zarazy".
 # Uruchom:  powershell -ExecutionPolicy Bypass -File rekwizyty\generuj_dyplom.ps1
 # Do druku (caly, bez rozdarcia, 2x rozdzielczosc, bez podpisow - podpisy recznie, rog przypala sie samemu):
 #   powershell -ExecutionPolicy Bypass -File rekwizyty\generuj_dyplom.ps1 -DoDruku -OutDir rekwizyty   -> rekwizyty\dyplom-druk.png
 
-# Wynik w docs/ar: dyplom.png (do druku i znacznik AR, urwany zaraz za 'dr hab. O'),
+# Wynik w docs/ar: dyplom.png (do druku i znacznik AR, urwany zaraz za 'dr hab.'),
 # dyplom-pelny.png (bez rozdarcia, do odbudowy w AR) i dyplom.json (rozdarcie + miejsce na resztę nazwiska).
 # Pelne imie i nazwisko NIE sa w plikach (repo publiczne) - AR dopisuje je z panelu (Fabula -> na dyplomie).
-param([string]$OutDir = (Join-Path $PSScriptRoot '../docs/ar'), [string]$Imie = 'O', [string]$Nazwisko = '', [int]$RokZarazy = 2036, [switch]$DoDruku)
+param([string]$OutDir = (Join-Path $PSScriptRoot '../docs/ar'), [string]$Imie = '', [string]$Nazwisko = '', [int]$RokZarazy = 2036, [switch]$DoDruku)
 # RokZarazy = rok gry + 10 (fabula: paczka trafila 10 lat przed zaraza). Dyplom: 5. rocznica, antidotum ANT-rr.
 $RokDyplomu = $RokZarazy + 5; $Ant = 'ANT-' + ('{0:D2}' -f ($RokZarazy % 100))
 Add-Type -AssemblyName System.Drawing
@@ -93,7 +93,7 @@ $g.DrawString('R·O·L', (New-Font 'Georgia' 22 'Bold'), (New-Brush 230 245 200 
 if ($DoDruku) { $bmp.Save((Join-Path $OutDir 'dyplom-druk.png'), [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $bmp.Dispose(); "OK: dyplom-druk.png -> $OutDir"; return }
 $full = $bmp.Clone(); $full.Save((Join-Path $OutDir 'dyplom-pelny.png'), [System.Drawing.Imaging.ImageFormat]::Png); $full.Dispose()
 
-# urwany prawy dolny rog - tuz za pierwsza litera imienia
+# urwany prawy dolny rog - tuz za 'dr hab.' (albo za inicjalem, gdy podany -Imie)
 $edge = New-Object System.Collections.Generic.List[System.Drawing.PointF]
 $ctrl = @(@(($PW + 5), 470), @(1180, 500), @(980, 518), @(($tearX + 6), 535), @($tearX, 590), @(($tearX + 70), 660), @(930, 760), @(1010, 880), @(1060, ($PH + 5)))
 for ($j = 0; $j -lt $ctrl.Count - 1; $j++) {

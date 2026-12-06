@@ -51,7 +51,7 @@
 import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
 
-const V = '11';   // 11: wieża z 9 segmentami i paskiem LED na liście (2026-12-06, nowy list.mind); 10: wieża dziesięciokątna na przypalonym liście (2026-12-05, nowy list.mind); 9: nowy list z książkami
+const V = '12';   // 12: dyplom bez inicjału „O” (2026-12-06, nowy dyplom.mind); 11: wieża z 9 segmentami i paskiem LED na liście (2026-12-06, nowy list.mind); 10: wieża dziesięciokątna na przypalonym liście (2026-12-05, nowy list.mind); 9: nowy list z książkami
 // wcześniej 8: nowe wyblakłe zdjęcie (2026-12-05) — telefony uczą się znacznika od nowa
 const $ = id => document.getElementById(id);
 const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
@@ -112,9 +112,9 @@ function refreshFull() {
   const nm = dyplomName(); if (nm === fullName) return; fullName = nm;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   x.drawImage(full, 0, 0); x.font = 'italic ' + info.font + 'px Georgia, serif'; x.fillStyle = 'rgb(40,28,15)'; x.textBaseline = 'top';
-  // dopisek zaczyna się zaraz za wydrukowanym inicjałem (Windows przy druku dodaje ok. 1/6 wysokości czcionki marginesu)
+  // dopisek zaczyna się zaraz za wydrukowanym „dr hab. ” (i inicjałem, jeśli dyplom go ma; Windows przy druku dodaje ok. 1/6 wysokości czcionki marginesu)
   const x0 = info.nameX + info.font / 6 + x.measureText('dr hab. ' + (info.initial || '')).width;
-  const cont = nm.slice(1), w = x.measureText(cont).width;
+  const cont = info.initial ? nm.slice(info.initial.length) : nm, w = x.measureText(cont).width;   // od 2026-12-06 dyplom bez inicjału: całe imię i nazwisko
   x.fillText(cont, x0, info.nameY + 4);
   KW = [x0, info.nameY + 2, Math.max(20, w), info.font + 8];
   FULL = c;
@@ -134,7 +134,7 @@ const sprite = document.createElement('canvas'); sprite.width = sprite.height = 
   gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.8)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 2 * R, 2 * R); }
 const BURN = new Path2D(); if (info.poly) { info.poly.forEach(([x, y], i) => i ? BURN.lineTo(x, y) : BURN.moveTo(x, y)); BURN.closePath(); } else BURN.rect(0, 0, W, H);
-// dyplom: odbudowa obejmuje też pasek papieru między wydrukowanym „O” a rozdarciem (tam zaczyna się dopisek)
+// dyplom: odbudowa obejmuje też pasek papieru między wydrukowanym „dr hab.” a rozdarciem (tam zaczyna się dopisek)
 const EXTRA = new Path2D(); if (C.name === 'dyplom' && KW) EXTRA.rect(KW[0] - 6, info.nameY - 4, 360, info.font + 18);
 const AREAS = C.name === 'dyplom' ? [BURN, EXTRA] : [BURN];
 const inArea = (x, y) => AREAS.some(p => ctx.isPointInPath(p, x, y));
