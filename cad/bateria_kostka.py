@@ -160,8 +160,7 @@ def gniazdo_test():
     ucho = stadion(ZL_UCHO_L + 2 * ZL_LUZ, ZL_UCHO_W + 2 * ZL_LUZ + 0.4).extrude(ZL_UCHO_Z + ZL_UCHO_T + 0.01).translate([0, 0, 6 - ZL_UCHO_Z - ZL_UCHO_T])
     przelot = stadion(ZL_L - 2, 2.4).extrude(3).translate([0, 0, -0.5])     # nóżki pinów i przewody w dół
     kolki = sum((m3.Manifold.cylinder(1.4, ZL_OTW_R, ZL_OTW_R * 0.8, 20).translate([s * ZL_OTW / 2, 0, 6 - ZL_UCHO_Z - ZL_UCHO_T]) for s in (-1, 1)), m3.Manifold())
-    rowek = pudlo(30, 3, 1.6, cx=-20, z0=-0.01).rotate([0, 0, 45])         # rowek na przewód pod spodem
-    return p - (kor + ucho + przelot - kolki).rotate([0, 0, 45]) - rowek
+    return p - (kor + ucho + przelot - kolki).rotate([0, 0, 45])   # bez rowka pod spodem (2026-12-06) — przewody wychodzą przelotem w dół
 
 
 # ---------- podgląd ----------
