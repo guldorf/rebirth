@@ -36,7 +36,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Rezystor 10 kΩ | 1 | stały rezystor dzielnika w schowku |
 | Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 0 | niepotrzebny: w schowku ESP32-S3 (10 wejść ADC1) |
 | **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 10 baterii + 8 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
-| Diody LED 5 mm białe + rezystory 150 Ω + diody 1N4148 | po 10 (+ zapas) | w bateriach (propozycja: bateria świeci, gdy dobrze wpięta) |
+| Diody LED RGB 5 mm (zwykłe, 4 nóżki) + rezystory (czerwony 120–150 Ω, zielony/niebieski 22–33 Ω) + diody 1N4148 | po 10 (+ zapas) | w bateriach — jeden kolor na baterię, mruga jak płomień (od 2026-12-06; wcześniej białe + 150 Ω) |
 | Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
 
 ## Światło
