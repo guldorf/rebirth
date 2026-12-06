@@ -247,7 +247,7 @@ const SAFE = {
   wheelDials: [[0, 1], [1, 2, 2], [2], [3, 5], [4, 3], [5]],
   // Cyfry na kołach: w okienku nad kołem widać cyfrę z pozycji, która jest na górze.
   // Gdy koło stoi dobrze (wycięcie pod sztyftem), w okienku jest cyfra kodu -> po otwarciu 6-cyfrowy kod.
-  // Kod = 6 RÓŻNYCH cyfr: na wieży jest jedna tabliczka na cyfrę 0–9, gracze podnoszą 6 z 10.
+  // Kod = 6 RÓŻNYCH cyfr: na wieży jest jeden segment na cyfrę 0–8 (od 2026-12-06: 9 segmentów + pasek LED), gracze podnoszą 6 z 9.
   // Kod jest STAŁY: 3 liczby dwucyfrowe = numery właściwych glifów na tkaninie z paczki
   // (rekwizyty/generuj_tkanine.js = te same numery co generuj_tabelke_glifow.js, rozwiązanie zamka SOL w cad/zamek.py). Zmiana tabelki = zmiana kodu tutaj.
   KOD: '145872',

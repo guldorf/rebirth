@@ -42,7 +42,7 @@ const ROZPISKA = [
     { id: 'druk-planety', co: 'Pierścień 5 planet + zodiak', czeka: 'model' },
     { id: 'druk-rdzen', co: 'Rdzeń + 4 fragmenty (Re, Ir, Nb, Os)', czeka: 'model; wielkie litery?' },
     { id: 'druk-most', co: 'Most: 4 pionki + latarnia', czeka: 'model' },
-    { id: 'druk-tabliczki', co: '10 tabliczek 0–9', czeka: 'model wieży' },
+    { id: 'druk-tabliczki', co: '9 segmentów wieży 0–8', czeka: 'model wieży' },
     { id: 'druk-labirynt', co: 'Labirynt (bez cylindra — anulowany 2026-12-05)', czeka: 'wzór labiryntu' },
   ] },
   { id: 'test', nazwa: 'Testy', opis: 'gra, AR i dopasowanie części', lista: [
@@ -76,7 +76,7 @@ const ROZPISKA = [
     { id: 'el-dfplayer', co: 'DFPlayer Mini + microSD + głośnik 3 W' },
     { id: 'el-hall', co: 'Czujniki Halla cyfrowe A3144 / SS441 × 18 (+1: wnęka Koguta w wieży)' },
     { id: 'el-hall-lin', co: 'Czujniki Halla liniowe SS49E × 3 (Słońce, Księżyc, czytnik kapsuły)' },
-    { id: 'el-kontaktron', co: 'Mini mikroprzełączniki z rolką × 10 (+1) — tabliczki', info: 'ten jak na Twoim zdjęciu (12,8 × 5,8 mm)' },
+    { id: 'el-kontaktron', co: 'Mini mikroprzełączniki z rolką × 9 (+1) — segmenty wieży', info: 'ten jak na Twoim zdjęciu (12,8 × 5,8 mm)' },
     { id: 'el-ws-tasma', co: 'Taśma WS2812B 60 LED/m, 5 V — 2 m' },
     { id: 'el-ws-ring', co: 'Pierścień WS2812B 16 LED (rdzeń)' },
     { id: 'el-cob', co: 'LED COB: biały ciepły + biały zimny (pierścienie wokół pól totemów, w blacie)', domyslnie: true, info: 'masz; sprawdź napięcie taśmy (5 / 12 V)' },
