@@ -400,7 +400,7 @@ czesc('most', 'plansza', 'Most w czasie', 'Brzeg „teraz”, most z 5 gniazdami
 czesc('pionki', 'plansza', 'Pionki: 4 podróżników + latarnia', '1, 2, 5 i 10 min — najwolniejszy największy, każdy z inną stopą i magnesem 6 × 3. Stoją na brzegu „teraz”.', null);
 czesc('rdzen', 'plansza', 'Rdzeń z fiolką + gniazda I–IV', 'Reaktor w środku blatu; wokół 4 gniazda na fragmenty (nieforemna podstawa, jeden czujnik Halla w każdym; kolejność Re, Ir, Nb, Os). Na koniec rdzeń otwiera się i jest w nim fiolka.', null, true);
 czesc('zegar', 'plansza', 'Tarcza zegara (AR) i drugi zegar', 'Tarcza bez wskazówek = znacznik AR (wskazówki w telefonie obraca korba); obok drugi zegar sterowany przez wieżę, zdradza przesunięcie x (krok 10).', null, true);
-czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Klocek 64 × 40 × 18,6 z gniazdem w kształcie próbki (wchodzi tylko w jednym ułożeniu) i znakiem promieniowania; pod gniazdem SS49E. Na telefonie Fizyka startuje analiza.', null, true);
+czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Klocek 64 × 40 × 12,5 z gniazdem w obrysie podstawy próbki (staje tylko w jednym ułożeniu) i znakiem promieniowania; pod gniazdem SS49E. Na telefonie Fizyka startuje analiza.', null, true);
 czesc('prawy', 'plansza', 'Drugi schowek, płaski (propozycja)', 'Pytanie z 2026-12-05: lustrzany trójkąt z prawej, płaska szuflada ok. 160 × 220 × 8 na zdjęcie, dyplom, list z książkami i tabelkę glifów. Może tu zmieści się też szuflada z kartami.', null, true);
 
 const plansza = new THREE.Group(); scene.add(plansza);
@@ -532,7 +532,7 @@ const PIERSCIENIE = [];
 { const g = new THREE.Group(); g.position.set(-158, 0, 45); g.rotation.y = Math.PI / 2; plansza.add(g);
   const tx = tekstura((c, W, H) => { c.fillStyle = '#e1b52c'; c.fillRect(0, 0, W, H); c.fillStyle = '#1a1a1a'; c.beginPath(); c.ellipse(W * 0.31, H * 0.5, W * 0.11, H * 0.19, 0.3, 0, 6.283); c.fill();
     c.translate(W * 0.75, H * 0.5); c.fillStyle = '#1a1a1a'; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, H * 0.32, k * 2.094 - 0.5, k * 2.094 + 0.5); c.fill(); } }, 512, 244);
-  const p = box(64, 18.6, 40, [mat(0x333333), mat(0x333333), mat(0xffffff, { map: tx }), mat(0x333333), mat(0x333333), mat(0x333333)]); p.position.y = 9.3; g.add(p);
+  const p = box(64, 12.5, 40, [mat(0x333333), mat(0x333333), mat(0xffffff, { map: tx }), mat(0x333333), mat(0x333333), mat(0x333333)]); p.position.y = 6.25; g.add(p);
   dodaj('czytnik', g); etykieta('czytnik', g, new THREE.Vector3(0, 12, -22), 'czytnik kapsuły'); }
 
 // =====================================================================

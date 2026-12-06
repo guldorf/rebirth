@@ -4,10 +4,10 @@
 # w drugim kolorze). W środku **luźna komora**: próbka swobodnie się w niej przesuwa i stuka o ścianki — gracz słyszy,
 # że coś jest w środku.
 # Próbka: **krzywy, nieregularny stożek** (wypukła bryła: nierówny przekrój, przesunięty czubek, płaska ścianka-klucz),
-# rozbierana na 2 części (czop na wcisk), w środku gniazdo na **magnes Ø9,9 × 2,9 — ten sam co w Kogucie i Sowie**.
-# Czytnik na stole: klocek z **gniazdem dokładnie w kształcie próbki** — próbkę wkłada się pionowo, czubkiem w dół,
-# i da się ją włożyć **tylko w jednym ułożeniu** (obrócona albo odwrócona nie wejdzie). Magnes leży wtedy płasko nad
-# czujnikiem Halla SS49E (gniazdo od spodu, dokładnie pod osią magnesu), więc czujnik zawsze widzi ten sam biegun.
+# jedna część; **w płaskiej podstawie gniazdo na magnes Ø9,9 × 2,9 — ten sam co w Kogucie i Sowie** (wklejany od spodu).
+# Czytnik na stole (2026-12-06, wg autora): klocek z płytkim **gniazdem w kształcie podstawy próbki** — próbkę wstawia się
+# **podstawą w dół** i da się ją wstawić **tylko w jednym ułożeniu** (nieregularny obrys + ścianka-klucz). Magnes leży
+# wtedy tuż nad czujnikiem Halla SS49E (gniazdo od spodu, dokładnie pod osią magnesu): silny sygnał, zawsze ten sam biegun.
 # Uruchom: python cad/kapsula.py  → cad/stl/kapsula/*.stl (każda część w pozycji do druku, spód w z = 0)
 # Wymaga: pip install trimesh manifold3d
 import numpy as np, manifold3d as m3, math, os, random, trimesh
@@ -30,7 +30,6 @@ MAG_GN_D = 10.33
 L_PR = 24.0                      # wysokość próbki-stożka
 LUZ_PR = 0.4                     # luz gniazda czytnika na próbkę (na stronę)
 R_KOM = 11.9                     # promień luźnej komory w korpusie (ścianka do gwintu ok. 1,85 mm)
-CZOP_D, CZOP_H, LUZ_CZ = 10.9, 2.0, 0.15  # czop łączący części próbki (na wcisk; otwór na czop przepuszcza magnes)
 
 def walec(r, h, r2=None): return m3.Manifold.cylinder(h, r, r if r2 is None else r2, SEG)
 def kula(r): return m3.Manifold.sphere(r, SEG)
@@ -75,22 +74,16 @@ def punkty_probki(luz=0.0, dz_gora=0.0):
     return np.array(pts)
 klucz = lambda x: m3.Manifold.cube([60, 60, 120]).translate([x - 60, -30, -40])     # półprzestrzeń x ≤ x
 pret = m3.Manifold.hull_points(punkty_probki()) ^ klucz(X_KLUCZ)
-# podział: górna płytka 3 mm z czopem, w dolnej części otwór na czop i pod nim gniazdo magnesu (magnes przechodzi przez otwór)
-H_MAG = MAG_H + 0.3
-ZP = L_PR - 3.0                                                                              # płaszczyzna podziału
-gora, dol = pret.split_by_plane([0, 0, 1], ZP)
-if gora.bounding_box()[2] < dol.bounding_box()[2]: gora, dol = dol, gora
-CM = srodek(ZP - CZOP_H - H_MAG / 2)                                                         # oś magnesu i czopu = środek przekroju
-gniazdo = walec(CZOP_D / 2 + LUZ_CZ, CZOP_H + 0.2).translate([CM[0], CM[1], ZP - CZOP_H - 0.2]) + walec(MAG_GN_D / 2, H_MAG + 0.01).translate([CM[0], CM[1], ZP - CZOP_H - 0.2 - H_MAG])
-dol -= gniazdo
-gora += walec(CZOP_D / 2 - 0.3, CZOP_H + 0.01, CZOP_D / 2).translate([CM[0], CM[1], ZP - CZOP_H])   # czop (zwężony na końcu)
-srodek_mag = ZP - CZOP_H - 0.2 - H_MAG / 2                                                    # w układzie próbki (czubek z = 0)
+# próbka stoi na podstawie (z = 0), czubek u góry; w podstawie gniazdo magnesu (otwarte od spodu, magnes 0,1 mm w głębi)
+pret = pret.rotate([180, 0, 0]).translate([0, 0, L_PR])
+H_GN = MAG_H + 0.1
+pret -= walec(MAG_GN_D / 2, H_GN + 0.01).translate([0, 0, -0.01])
+srodek_mag = 0.1 + MAG_H / 2                                                                  # środek magnesu nad podstawą
+baza2d = m3.CrossSection([[tuple(v) for v in q] for q in (m3.Manifold.hull_points(punkty_probki()) ^ klucz(X_KLUCZ)).rotate([180, 0, 0]).translate([0, 0, L_PR]).slice(0.02).to_polygons()])   # obrys podstawy
 # najcieńsza ścianka wokół gniazda magnesu
-def scianka(z, r_otw):
-    q = max(dol.slice(z).to_polygons(), key=lambda q: abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(q, list(q[1:]) + [q[0]]))))
-    q = [tuple(v) for v in q]
-    return min(abs((x1 - CM[0]) * (y2 - CM[1]) - (x2 - CM[0]) * (y1 - CM[1])) / math.hypot(x2 - x1, y2 - y1) for (x1, y1), (x2, y2) in zip(q, q[1:] + q[:1])) - r_otw
-naj = min(scianka(ZP - CZOP_H - H_MAG + 0.3, MAG_GN_D / 2), scianka(ZP - 0.3, CZOP_D / 2 + LUZ_CZ))
+q = max(baza2d.to_polygons(), key=lambda q: abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(q, list(q[1:]) + [q[0]]))))
+q = [tuple(v) for v in q]
+naj = min(abs(x1 * y2 - x2 * y1) / math.hypot(x2 - x1, y2 - y1) for (x1, y1), (x2, y2) in zip(q, q[1:] + q[:1])) - MAG_GN_D / 2
 
 # ---------- korpus (oś Z; kopuła na dole, kołnierz z gwintem na górze) — z luźną komorą na próbkę ----------
 Z1 = RO; Z2 = Z1 + LB; Z3 = Z2 + LC
@@ -139,42 +132,50 @@ pr_w = pr_w.translate([0, 0, -pr_w.bounding_box()[2]])
 for dz in np.arange(ZA - R_KOM, Z3, 0.25):
     if (pr_w.translate([0, 0, dz]) ^ korpus).volume() < 0.01: pr_w = pr_w.translate([0, 0, dz]); print("próbka w komorze (podgląd): z = %.1f" % dz); break
 
-# ---------- czytnik na stole: klocek z gniazdem w kształcie próbki (wkładana pionowo, czubkiem w dół) ----------
+# ---------- czytnik na stole: klocek z płytkim gniazdem w kształcie podstawy próbki (wstawiana podstawą w dół) ----------
 CZ_L, CZ_W = 64.0, 40.0
-ZT = 3.6                                                                                     # czubek próbki nad spodem klocka (dno gniazda 3,2)
-GLEB = 15.0                                                                                  # ile próbki chowa się w gnieździe (reszta wystaje do chwytania)
+D_CZ = 5.5                                                                                   # od spodu magnesu do środka SS49E (ok. 70 mT — SS49E jeszcze nie nasycony)
+Z_CZ = 1.1                                                                                   # środek elementu SS49E nad spodem klocka
+ZT = Z_CZ + D_CZ - 0.1                                                                       # dno gniazda = podstawa próbki
+GLEB = 6.0                                                                                   # głębokość gniazda (reszta próbki wystaje do chwytania)
 CZ_H = ZT + GLEB
 XS = -12.0                                                                                   # gniazdo po lewej, znak po prawej
 plyta = m3.Manifold.cube([CZ_L, CZ_W, CZ_H]).translate([-CZ_L / 2, -CZ_W / 2, 0])
-gn = lambda luz: (m3.Manifold.hull_points(punkty_probki(luz, 40.0)) ^ klucz(X_KLUCZ + luz)).translate([XS, 0, ZT])
-plyta -= gn(LUZ_PR)
-plyta -= gn(LUZ_PR + 0.8) ^ m3.Manifold.cube([CZ_L, CZ_W, 2]).translate([-CZ_L / 2, -CZ_W / 2, CZ_H - 0.8])   # fazka na wejściu
+gn = lambda luz, h: baza2d.offset(luz, m3.JoinType.Round).extrude(h).translate([XS, 0, ZT])
+plyta -= gn(LUZ_PR, GLEB + 1)
+plyta -= gn(LUZ_PR + 0.8, 2) ^ m3.Manifold.cube([CZ_L, CZ_W, 2]).translate([-CZ_L / 2, -CZ_W / 2, CZ_H - 0.8])   # fazka na wejściu
 # znak promieniowania obok gniazda (wklęsły) + wkładka
 XZN = 16.0
 zn_cz = trojlistek(11.0).extrude(ZNAK_G + 0.01).translate([XZN, 0, CZ_H - ZNAK_G])
 zn_cz_w = zn_cz ^ plyta; plyta -= zn_cz
 plyta -= walec(12.6, 0.6).translate([XZN, 0, CZ_H - 0.6]) - walec(12.0, 0.7).translate([XZN, 0, CZ_H - 0.65])   # obwódka
 # czujnik: od spodu, dokładnie pod osią magnesu
-X_CZ, Y_CZ = XS + CM[0], CM[1]
-Z_CZ = 1.1                                                                                   # środek elementu SS49E nad spodem klocka
+X_CZ, Y_CZ = XS, 0.0
 plyta -= m3.Manifold.cube([4.6, 3.4, 2.2]).translate([X_CZ - 2.3, Y_CZ - 1.7, -0.01])      # gniazdo SS49E (TO-92S 4 × 3 × 1,5)
 plyta -= m3.Manifold.cube([X_CZ - 2.3 + CZ_L / 2 + 1, 3.0, 1.4]).translate([-CZ_L / 2 - 1, Y_CZ - 1.5, -0.01])   # kanał na przewody do krawędzi
-# kontrola: próbka w gnieździe — właściwie (0), obrócona, odwrócona (> 0 = nie wejdzie)
+# kontrola: próbka w gnieździe — właściwie (0), obrócona (> 0 = nie wejdzie)
 pr_cz = lambda m, dz=0.0: m.translate([XS, 0, ZT + dz])
 kol_ok = (pr_cz(pret) ^ plyta).volume()
-kol_obr = {k: round((pr_cz(pret.rotate([0, 0, k])) ^ plyta).volume(), 1) for k in (20, 45, 90, 180)}
-kol_odwr = round((pr_cz(pret.rotate([180, 0, 0]), L_PR) ^ plyta).volume(), 1)
-dno = ZT - LUZ_PR - 2.2                                                                      # materiał nad gniazdem czujnika
+def unies(k):                                                                                # o ile mm źle obrócona próbka zostaje nad dnem gniazda
+    m = pret.rotate([0, 0, k])
+    for dz in np.arange(0, GLEB + 0.5, 0.25):
+        if (pr_cz(m, dz) ^ plyta).volume() < 0.01: return float(dz)
+    return GLEB
+kol_obr = {k: unies(k) for k in (10, 20, 45, 90, 180)}
+dno = ZT - 2.2                                                                               # materiał nad gniazdem czujnika
 
-# siła sygnału: dipol na osi (magnes N35 ≈ Br 1,2 T), czujnik pod środkiem magnesu
-m_dip = 1.2 * MAG_N * math.pi * (MAG_D / 2e3) ** 2 * (MAG_H / 1e3) / (4e-7 * math.pi)
-d = ZT + srodek_mag - Z_CZ
-Bz = 2e-7 * m_dip / (d / 1e3) ** 3
+# siła sygnału: walec magnesu na osi (N35 ≈ Br 1,2 T); odwrócona próbka (czubkiem w dół) — dipol z daleka
+R_M = MAG_D / 2
+def b_os(z): return 1.2 / 2 * ((z + MAG_H) / math.hypot(R_M, z + MAG_H) - z / math.hypot(R_M, z))   # z = od ściany magnesu, T
+Bz = b_os(D_CZ)
+m_dip = 1.2 * math.pi * (R_M / 1e3) ** 2 * (MAG_H / 1e3) / (4e-7 * math.pi)
+d_odw = ZT + L_PR - srodek_mag - Z_CZ
+B_odw = 2e-7 * m_dip / (d_odw / 1e3) ** 3
 print('pigułka Ø%.1f × %.1f mm, gwint %.0f mm, luz %.2f + %.2f; %d pola ze znakiem Ø%.1f' % (2 * RO, LK, LC, LUZ, LUZ, N_ZN, 2 * ZNAK_R))
-bb = pret.bounding_box(); print('próbka-stożek: %.1f × %.1f × %.1f mm; najcieńsza ścianka przy magnesie/czopie %.2f mm' % (bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2], naj))
+bb = pret.bounding_box(); print('próbka-stożek: %.1f × %.1f × %.1f mm, jedna część; ścianka wokół gniazda magnesu min. %.2f mm' % (bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2], naj))
 print('komora: Ø%.1f, dł. %.1f mm (+ zakrętka); rzut próbki mieści się w kole Ø%.1f → luz w otworze %.1f mm na stronę' % (2 * R_KOM, Z3 - (ZA - R_KOM), 2 * R_PRZEKR, R_KOM - R_PRZEKR))
-print('czytnik %.0f × %.0f × %.1f mm, gniazdo gł. %.0f mm (próbka wystaje %.0f mm); kolizja we właściwym ułożeniu %.2f mm³; obrócona o 20/45/90/180°: %s; odwrócona: %s mm³ (> 0 = nie wejdzie)' % (CZ_L, CZ_W, CZ_H, GLEB, L_PR - GLEB, kol_ok, kol_obr, kol_odwr))
-print('magnes: %d × Ø%.1f × %.1f (gniazdo Ø%.2f), środek %.1f mm nad czubkiem; SS49E pod osią magnesu, odl. %.1f mm, dno nad czujnikiem %.1f mm → ok. %.1f mT (%.0f mV na SS49E)' % (MAG_N, MAG_D, MAG_H, MAG_GN_D, srodek_mag, d, dno, Bz * 1e3, Bz * 1e4 * 1.4))
+print('czytnik %.0f × %.0f × %.1f mm, gniazdo gł. %.0f mm (próbka wystaje %.0f mm); kolizja we właściwym ułożeniu %.2f mm³; obrócona o 10/20/45/90/180° zostaje nad dnem [mm]: %s' % (CZ_L, CZ_W, CZ_H, GLEB, L_PR - GLEB, kol_ok, kol_obr))
+print('magnes Ø%.1f × %.1f w podstawie (gniazdo Ø%.2f × %.1f); SS49E %.1f mm pod magnesem, dno nad czujnikiem %.1f mm → ok. %.0f mT (%.0f mV na SS49E); próbka czubkiem w dół: ok. %.1f mT' % (MAG_D, MAG_H, MAG_GN_D, H_GN, D_CZ, dno, Bz * 1e3, Bz * 1e4 * 1.4, B_odw * 1e3))
 
 def zapisz(nazwa, obj, obrot=None, zero=True):
     if obrot: obj = obj.rotate(obrot)
@@ -191,8 +192,7 @@ mm = znaki_w.translate([0, 0, -Z3]).rotate([180, 0, 0]).translate([0, 0, -kz]).t
 trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts, process=False).export(os.path.join(OUT, 'kapsula_korpus_znak.stl'))
 print('  kapsula_korpus_znak (%d wkładki, ten sam układ co korpus — wczytać razem)' % N_ZN)
 zapisz('kapsula_zakretka', zakr)
-zapisz('probka_dol', dol, [180, 0, 0])                 # płaskim przekrojem do stołu (czubek do góry)
-zapisz('probka_gora', gora, [180, 0, 0])
+zapisz('probka', pret)                                  # podstawą do stołu (gniazdo magnesu od spodu), czubek do góry
 zapisz('czytnik', plyta)
 zapisz('czytnik_znak', zn_cz_w, zero=False)              # wczytać razem z czytnikiem (druga dysza)
 
@@ -221,10 +221,10 @@ def podglad(plik):
     tn = m3.Manifold.cube([80, 40, 60]).translate([-40, Y_CZ, -5])                       # przekrój czytnika przez oś magnesu
     mesz(ax, plyta ^ tn, '#e0b020'); mesz(ax, zn_cz_w, '#1a1a1a')
     mesz(ax, pr_cz(pret) ^ tn, '#6fd3ff')
-    mesz(ax, walec(MAG_D / 2, MAG_H).translate([XS + CM[0], CM[1], ZT + srodek_mag - MAG_H / 2]) ^ tn, '#b0b0b8')
+    mesz(ax, walec(MAG_D / 2, MAG_H).translate([XS, 0, ZT + 0.1]) ^ tn, '#b0b0b8')
     mesz(ax, m3.Manifold.cube([4, 3, 1.5]).translate([X_CZ - 2, Y_CZ - 1.5, 0.35]) ^ tn, '#30d060')
     ax.set_xlim(-34, 34); ax.set_ylim(-34, 34); ax.set_zlim(-5, 45); ax.set_box_aspect((1, 1, 0.74)); ax.view_init(18, -62)
-    ax.set_title('czytnik: próbka wchodzi tylko w 1 ułożeniu, pod nią SS49E', color='#c9a24a', fontsize=11)
+    ax.set_title('czytnik: próbka podstawą w dół, 1 ułożenie, pod magnesem SS49E', color='#c9a24a', fontsize=11)
     plt.tight_layout(); fig.savefig(plik, dpi=90, facecolor=fig.get_facecolor()); plt.close(fig)
 podglad(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'podglad', 'kapsula.jpg'))
 print('podgląd: cad/podglad/kapsula.jpg')
