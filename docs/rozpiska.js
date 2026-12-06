@@ -24,7 +24,7 @@ const ROZPISKA = [
     { id: 'druk-magnesy', co: 'Test gniazd na magnesy (4×2, 6×3, 10×3; luz +0,1/+0,2/+0,3)', plik: 'cad/stl/testy/test_magnesy.stl' },
     { id: 'druk-stopa', co: 'Test podstawy totemu Ø30 + pole Ø32 (z dekielkiem)', plik: 'cad/stl/testy/test_stopa_totemu.stl', domyslnie: true, info: 'gniazdo magnesu w Sowie i Kogucie OK (2026-12-04)' },
     { id: 'druk-antena', co: 'Antena — test: 2 połówki segmentu, klucz, śruba, nakrętka, płyta', plik: 'cad/stl/testy/antena/', info: 'od 2026-12-04 tylko wariant B: magnesy Ø2,9 × 3,9 (po 2 w kieszeni), kieszeń +0,35 mm, bez kołków — połówki skleić' },
-    { id: 'druk-bat-kostka', co: 'Bateria-kostka 30 mm: obudowa (np. Gd) + wkład (zamknięty od góry) + dekielek ze złączem + test gniazda', plik: 'cad/stl/baterie_kostka/', info: 'obudowa i wkład górą do stołu (pliki już obrócone), dekielek płytą do stołu, wkład z półprzezroczystego, ścianki 1,2 — bez podpór' },
+    { id: 'druk-bat-kostka', co: 'Bateria-kostka 30 mm: obudowa (np. Gd) + wkład (zamknięty od góry) + dekielek ze złączem i klipsem na diodę 5 mm + test gniazda', plik: 'cad/stl/baterie_kostka/', info: 'obudowa i wkład górą do stołu (pliki już obrócone), dekielek płytą do stołu, wkład z półprzezroczystego, ścianki 1,2 — bez podpór' },
     { id: 'druk-bat2', co: 'Bateria v2 (na leżąco): wklęsła + dwukolorowa', plik: 'cad/stl/baterie/', info: 'na próbę 1–2 symbole i zakrętka' },
     { id: 'druk-bat1', co: 'Bateria v1 (pionowo, napisy z obu stron, + i −)', plik: 'cad/stl/baterie/v1/' },
     { id: 'druk-bat3', co: 'Bateria v3 (pionowo, 3 żyły) — dwa kolory z części', plik: 'cad/stl/baterie/v3/', info: 'korpus + napis + żyły wczytać naraz jako jeden obiekt, częściom przypisać filament (bez malowania)' },
