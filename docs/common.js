@@ -86,6 +86,11 @@ const WIFI = { ssid: 'Chronos_Ekspres', haslo: '205920360', wStronie: false };
 // Korba jest fizyczna (gracze składają ją z 2 części z figurki Dooma i nakładają na oś w boku wieży): wieża liczy jej obroty i zapisuje zegary/korbka (minuty 0–719, 1 obrót = 1 h).
 // Wskazówki widzi w AR czwarty gracz (przy 3 graczach gracz A). logo = godzina z logo Chronos Ekspres (minuty 0–719).
 // Finał: ósmy, zapomniany pierwiastek (z trzech „zmyłek” — dopiero teraz okazuje się potrzebny)
+// Teleport w wieży (kolejność wersja 4, 2026-12-06): dostawę uruchamia gra sama po kroku „po”. Wieża: „Międzyczasowa paczka.
+// Przygotuj się na odbiór.” → szum przesyłu, pasek LED napełnia się na zielono → „Paczka dotarła.” → bęben (serwo 270°) obraca się, lampka.
+// Dźwięki: lektor/teleport_tts.ps1 + lektor/teleport.js → docs/audio/teleport_1_odbior / _2_przesyl / _3_dotarla.wav, całość teleport.wav.
+const TELEPORT = { audio: 'audio/teleport.wav', dostawy: [{ po: 'antena', co: 'Kogut' }, { po: 'most', co: '2 baterie' }, { po: 'zegary', co: 'Sowa' }, { po: 'totemy', co: '2 baterie' }] };
+const teleportPo = key => { const i = TELEPORT.dostawy.findIndex(d => d.po === key); return i < 0 ? null : { n: i + 1, co: TELEPORT.dostawy[i].co }; };
 const OSTATNI = { z: 64, nazwa: 'Gadolin', sym: 'GD', miejsce: 5 };   // miejsce w szeregu kostek (malejąca liczba atomowa: BI HF YB DY GD PR TE RU); symbole WIELKIMI literami (zmyłka: wyglądają jak litery do słowa)
 const ZEGARY = { logo: 3 * 60 + 35, mnoz: [2, 5, 4], xy: [10, 15, 20] };
 const zegaryRole = meta => { const a = activeRoles(meta); return { clocks: a.slice(0, 3), crank: a[3] || a[0] }; };

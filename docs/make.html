@@ -34,6 +34,8 @@
   .chart .bar:hover rect.m { fill: #ffd98a; }
   .chart .tip { position: absolute; pointer-events: none; background: #0e0b08; border: 1px solid var(--brass-d); border-radius: 8px; padding: 5px 9px; font-size: 12px; color: var(--text); display: none; white-space: nowrap; }
   .pill.med { color: #9fe8d8; border-color: #2f5f58; }
+  button.pill.med { background: transparent; cursor: pointer; font: inherit; font-size: 11px; }
+  button.pill.med:hover, button.pill.med.gra { background: #16302c; color: #c8fff2; }
   table.media { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   table.media td { border-top: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
   table.media td.n { color: var(--brass); font-family: Georgia, serif; white-space: nowrap; }
@@ -69,7 +71,7 @@
   <div class="card" style="margin:0 0 18px"><h2>ROZPISKA — CO MOŻNA ROBIĆ</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Zaznaczenia zapisują się w tej przeglądarce (każde urządzenie osobno). „Można teraz” = pliki i decyzje są gotowe.</p><div id="rozpiska"></div></div>
   <p class="muted" id="src" style="font-size:12px;margin:0 0 6px"></p>
   <div class="grid" id="grid"></div>
-  <div class="card" style="margin-top:18px"><h2>DŹWIĘKI I WYCINKI PO KOLEI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Co i kiedy pojawia się na telefonach. 🔊 transmisja z 2059 (lektor) · 📻 nagranie z archiwum radia (spikerka) · 📰 wycinek z gazety (bez dźwięku) · 📞 kurierka (wysyła mistrz gry). Każde trafia na jeden telefon, po kolei.</p><table class="media" id="media"></table></div>
+  <div class="card" style="margin-top:18px"><h2>DŹWIĘKI I WYCINKI PO KOLEI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Co i kiedy pojawia się na telefonach. 🔊 transmisja z 2059 (lektor) · 📻 nagranie z archiwum radia (spikerka) · 📰 wycinek z gazety (bez dźwięku) · 📞 kurierka (wysyła mistrz gry) · 🌀 teleport w wieży (głośnik wieży, nie telefon). Transmisje i wycinki trafiają na jeden telefon, po kolei. Na kartach kroków kliknij 🔊 / 📻 / 🌀, żeby odsłuchać.</p><table class="media" id="media"></table></div>
   <div class="card" style="margin-top:18px"><h2>DO DOGRANIA</h2><ul class="open-list" id="open"><li class="muted">Wczytuję ZAGADKI.md…</li></ul></div>
 </div>
 <script src="common.js"></script>
@@ -137,17 +139,22 @@ function parseDoc(txt) {
   return { rows, open };
 }
 // dźwięki i wycinki po kolei: kurierka na start, potem po każdym kroku transmisja / artykuł z archiwum, na końcu epilog
-const ICON = { kurier: '📞', trans: '🔊', radio: '📻', gazeta: '📰' };
+const ICON = { kurier: '📞', trans: '🔊', radio: '📻', gazeta: '📰', teleport: '🌀' };
 function mediaList() {
   const L = [{ icon: ICON.kurier, when: 'START', title: 'Kurierka z Chronos Ekspres', file: 'audio/00_kurier.m4a', sub: 'nagranie przez WhatsApp (mistrz gry)' }];
   let n = 0;
-  STEPS.forEach((s, i) => Object.keys(TRANSMISJE).forEach(k => {
+  STEPS.forEach((s, i) => {
+    const tp = teleportPo(s.key);   // teleport w wieży: zaraz po kroku, przed transmisją na telefonie
+    if (tp) L.push({ step: s.key, icon: ICON.teleport, when: 'po kroku ' + (i + 1) + '. ' + s.name, file: TELEPORT.audio, title: 'Teleport — dostawa ' + tp.n + ': ' + tp.co,
+      sub: 'głośnik wieży: „Międzyczasowa paczka. Przygotuj się na odbiór.” → szum przesyłu, zielony pasek ładowania na LED → „Paczka dotarła.” → bęben się obraca' });
+    Object.keys(TRANSMISJE).forEach(k => {
     const t = TRANSMISJE[k]; if ((t.after || k) !== s.key || t.epilog) return;
     const kind = t.kind || 'trans'; if (kind === 'trans') n++;
     L.push({ k, step: s.key, icon: ICON[kind], when: 'po kroku ' + (i + 1) + '. ' + s.name, file: t.audio,
       title: kind === 'trans' ? (t.final ? 'Ostatnia transmisja (z imionami, bez lektora)' : 'Transmisja ' + n) : (kind === 'radio' ? 'Radio' : 'Gazeta') + ' · ' + t.date + ' — ' + t.title,
       sub: t.lines[0] });
-  }));
+    });
+  });
   Object.keys(TRANSMISJE).filter(k => TRANSMISJE[k].epilog).forEach(k => L.push({ icon: ICON.trans, when: '3 min po zamknięciu ostatniej transmisji (tylko Gracz 1)', title: 'Epilog — żart z Ikcelugiem', file: TRANSMISJE[k].audio, sub: 'imię przyjaciela tylko na ekranie, w nagraniu szum' }));
   return L;
 }
@@ -172,11 +179,17 @@ function renderMedia() {
     + (m.file ? '<span class="q">' + esc(m.file.split('/').pop()) + ' <span data-d="' + esc(m.file) + '"></span></span><br><button data-f="' + esc(m.file) + '">▶</button>' : '<button data-g="' + esc(m.k) + '">📰 otwórz</button>') + '</td></tr>').join('');
   $('media').querySelectorAll('[data-d]').forEach(sp => { const a = new Audio(); a.preload = 'metadata'; a.src = sp.dataset.d; a.onloadedmetadata = () => { sp.textContent = '· ' + Math.round(a.duration) + ' s'; }; });
   $('media').querySelectorAll('[data-g]').forEach(b => { b.onclick = () => showClip(b.dataset.g); });
-  $('media').querySelectorAll('[data-f]').forEach(b => { b.onclick = () => {
-    const was = player && player.src.endsWith(b.dataset.f) && !player.paused;
-    if (player) { player.pause(); document.querySelectorAll('[data-f]').forEach(x => { x.textContent = '▶'; }); }
+  bindPlay($('media'));
+}
+// przyciski z data-f: klik = odtwórz (jeden dźwięk naraz), drugi klik = stop; data-t = napis przycisku (pigułki na kartach)
+const etykieta = (b, gra) => { b.textContent = (gra ? '■ ' : '▶ ') + (b.dataset.t || ''); if (!b.dataset.t) b.textContent = gra ? '■' : '▶'; };
+function bindPlay(root) {
+  root.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => {
+    const was = player && player.src.endsWith(b.dataset.f) && !player.paused && b.classList.contains('gra');
+    if (player) { player.pause(); document.querySelectorAll('[data-f]').forEach(x => { x.classList.remove('gra'); etykieta(x, false); }); }
     if (was) return;
-    player = new Audio(b.dataset.f); player.play().catch(() => {}); b.textContent = '■'; player.onended = () => { b.textContent = '▶'; };
+    player = new Audio(b.dataset.f); player.play().catch(() => {}); b.classList.add('gra'); etykieta(b, true);
+    player.onended = () => { b.classList.remove('gra'); etykieta(b, false); };
   }; });
 }
 function render(doc) {
@@ -195,10 +208,11 @@ function render(doc) {
     if (s.act !== act) { act = s.act; h += '<div class="act">AKT ' + ['I', 'II', 'III', 'IV'][act] + ' — ' + ACTS[act].toUpperCase() + '</div>'; }
     const r = doc && doc.rows[i + 1];
     const who = r ? r.who : (s.who ? TALENTS[s.who].name + (s.awake ? ' budzi się' : '') : 'wszyscy');
-    const med = mediaList().filter(m => m.step === s.key).map(m => '<span class="pill med">' + m.icon + ' ' + esc(m.title.split(' — ')[0]) + '</span>').join('');
+    const med = mediaList().filter(m => m.step === s.key).map(m => m.file ? '<button type="button" class="pill med" data-f="' + esc(m.file) + '" data-t="' + esc(m.icon + ' ' + (m.icon === ICON.teleport ? m.title : m.title.split(' — ')[0])) + '">▶ ' + m.icon + ' ' + esc(m.icon === ICON.teleport ? m.title : m.title.split(' — ')[0]) + '</button>' : '<span class="pill med">' + m.icon + ' ' + esc(m.title.split(' — ')[0]) + '</span>').join('');
     h += card(s.key, i + 1, s.name, r ? r.what : s.how, who, r ? r.gives : '').replace(/<\/div>$/, med + '</div>');
   });
   $('grid').innerHTML = h;
+  bindPlay($('grid'));
   const nOpen = open.length, nSteps = STEPS.length, withTodo = ['start'].concat(STEPS.map(s => s.key)).filter(k => todoFor(k).length).length;
   $('stats').innerHTML = '<div class="stat"><div class="v">' + nSteps + '</div><div class="l">kroków gry</div></div>'
     + '<div class="stat"><div class="v">' + (nSteps + 1 - withTodo) + '</div><div class="l">kroków bez otwartych spraw</div></div>'
