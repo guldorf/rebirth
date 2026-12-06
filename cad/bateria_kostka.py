@@ -1,15 +1,18 @@
 # REBIRTH — bateria z pierwiastka jako ŚWIECĄCA KOSTKA (decyzja autora 2026-12-05, zamiast walca AA).
 # Wzór: sześcian z wyciętymi „ścieżkami” jak na płytce drukowanej, światło z środka prześwituje przez szczeliny.
-# Dwie części (szybki druk, bez podpór, ścianki 1,2 mm):
+# Trzy części (szybki druk, bez podpór, ścianki 1,2 mm):
 #   1. OBUDOWA  kostka_<sym>_obudowa.stl — góra + 4 boki, otwarta od spodu. Na bokach szczeliny-ścieżki, na górze symbol
 #      pierwiastka (Bi, Hf… — bez ścieżek). Drukowana GÓRĄ DO STOŁU (plik już obrócony): ścieżki są tylko pionowe
 #      i ze skokami pod 45°, więc żadna szczelina nie ma poziomej krawędzi — bez podpór. Wysepki liter (B, D, R, P, b, d)
 #      trzymają cienkie mostki jak w szablonie (inaczej by wypadły).
-#   2. WKŁAD    kostka_wklad.stl — dno + 4 boki, otwarty od góry, z półprzezroczystego filamentu (kolor baterii). Wsuwany
-#      od spodu w obudowę (luz 0,1 na stronę, ewentualnie kropla kleju), dno RÓWNO ze spodem obudowy. W dnie, PO PRZEKĄTNEJ,
-#      gniazdo na połówkę magnetycznego złącza pogo 2-pin (pola stykowe równo ze spodem). Ten sam wkład do wszystkich baterii.
-#      Drukowany dnem do stołu — bez podpór.
-#   3. Test gniazda w planszy: kostka_gniazdo_test.stl — płytka z kwadratową wnęką 30,6 i drugą połówką złącza (z pinami)
+#   2. WKŁAD    kostka_wklad.stl — góra + 4 boki, OTWARTY OD SPODU (od 2026-12-06; wcześniej otwarty od góry), z półprzezroczystego
+#      filamentu (kolor baterii). Zamknięta góra zasłania od środka wycięty symbol (światło prześwituje przez wkład). Wsuwany
+#      od spodu w obudowę (luz 0,1 na stronę, ewentualnie kropla kleju). Drukowany górą do stołu (plik już obrócony) — bez podpór.
+#   3. DEKIELEK kostka_dekielek.stl — dolna pokrywa zamykająca kostkę, RÓWNO ze spodem obudowy (wchodzi między jej ścianki).
+#      Kołnierz od góry wchodzi we wkład (trzyma na wcisk, da się zdjąć — dostęp do LED). W dekielku, PO PRZEKĄTNEJ, gniazdo
+#      na połówkę magnetycznego złącza pogo 2-pin (pola stykowe równo ze spodem). Ten sam wkład i dekielek do wszystkich baterii.
+#      Drukowany płytą do stołu — bez podpór.
+#   4. Test gniazda w planszy: kostka_gniazdo_test.stl — płytka z kwadratową wnęką 30,6 i drugą połówką złącza (z pinami)
 #      po tej samej przekątnej. Złącze ma magnesy N i S, więc kostka odwrócona o 180° się odpycha, a o 90° nie trafia
 #      w styki — wchodzi tylko w jednym ustawieniu.
 # Wymiary złącza z rysunku sprzedawcy (część z pinami): korpus 12,5 × 4,0 × 4,0, płytka uszu 18,3 długości 2 mm od góry,
@@ -35,7 +38,7 @@ ODST = 3.1                   # minimalna odległość osi dwóch ścieżek
 FONT = r'C:\Windows\Fonts\arialbd.ttf'
 NAPIS_H, NAPIS_MAXL, MOSTEK = 12.0, 22.0, 1.0
 SYMBOLE = ['Ru', 'Te', 'Pr', 'Dy', 'Yb', 'Hf', 'Bi', 'Sm', 'Gd', 'Tm']
-# złącze w dnie wkładu (połówka z polami) — DO ZMIERZENIA
+# złącze w dekielku (połówka z polami) — DO ZMIERZENIA
 ZL_L, ZL_W, ZL_H = 12.5, 4.0, 4.0        # korpus (zaokrąglone końce)
 ZL_UCHO_L, ZL_UCHO_W, ZL_UCHO_T = 18.3, 4.0, 0.8   # płytka uszu: długość, szerokość (zał.), grubość (zał.)
 ZL_UCHO_Z = 2.0              # płytka uszu: jej wierzch 2 mm od czoła złącza
@@ -141,16 +144,27 @@ def obudowa(sym, ziarna=(11, 23, 37, 51)):
     return o
 
 
+KOL_H = 3.0                  # kołnierz dekielka wchodzący we wkład
+
+
 def wklad():
-    a = A - 2 * SC - 2 * LUZ; h = A - SC                 # wierzch wkładu dotyka sufitu obudowy, dno równo ze spodem
-    w = pudlo(a, a, h) - pudlo(a - 2 * SC, a - 2 * SC, h, z0=SC)
+    # góra zamknięta, spód otwarty; stoi na dekielku (z = SC), wierzch dotyka sufitu obudowy
+    a = A - 2 * SC - 2 * LUZ; h = A - 2 * SC
+    return pudlo(a, a, h, z0=SC) - pudlo(a - 2 * SC, a - 2 * SC, h - SC + 0.01, z0=SC - 0.01)
+
+
+def dekielek():
+    a = A - 2 * SC - 2 * LUZ
+    d = pudlo(a, a, SC)                                                   # płyta równo ze spodem obudowy
+    ki = a - 2 * SC - 2 * LUZ                                             # kołnierz we wkład (luz 0,1 na stronę)
+    d += pudlo(ki, ki, KOL_H, z0=SC - 0.01) - pudlo(ki - 2 * SC, ki - 2 * SC, KOL_H + 0.1, z0=SC - 0.05)
     # gniazdo złącza po przekątnej: podest, przelot na korpus, półka na uszy, 2 kołki w otwory uszu
     pod = stadion(ZL_UCHO_L + 4, ZL_W + 5).extrude(ZL_H)
     kor = stadion(ZL_L + 2 * ZL_LUZ, ZL_W + 2 * ZL_LUZ).extrude(ZL_H + 1).translate([0, 0, -0.5])
     ucho = stadion(ZL_UCHO_L + 2 * ZL_LUZ, ZL_UCHO_W + 2 * ZL_LUZ + 0.4).extrude(ZL_H).translate([0, 0, ZL_UCHO_Z])
     kolki = sum((m3.Manifold.cylinder(1.4, ZL_OTW_R, ZL_OTW_R * 0.8, 20).translate([s * ZL_OTW / 2, 0, ZL_UCHO_Z]) for s in (-1, 1)), m3.Manifold())
     g = (pod - kor - ucho + kolki).rotate([0, 0, 45])
-    return w + g - kor.rotate([0, 0, 45])
+    return d + g - kor.rotate([0, 0, 45])
 
 
 def gniazdo_test():
@@ -176,10 +190,10 @@ def podglad(plik, wsz):
         c = np.array(matplotlib.colors.to_rgb(kol)); pc = Poly3DCollection(tri, facecolors=np.c_[c * sw[:, None], np.full(len(sw), alfa)], linewidths=0)
         ax.add_collection3d(pc)
     ax = fig.add_subplot(1, 2, 1, projection='3d', facecolor='#120f0b'); ax.set_axis_off()
-    ob, wk, gn = wsz
-    mesz(ax, gn, -40, '#5a4530'); mesz(ax, wk, -4, '#ffb347', 0.9); mesz(ax, ob, 36, '#d8d4cc')
-    ax.set_xlim(-25, 25); ax.set_ylim(-25, 25); ax.set_zlim(-40, 70); ax.set_box_aspect((1, 1, 2.2)); ax.view_init(18, -58)
-    ax.set_title('rozstrzelenie: obudowa · wkład (kolor baterii) · test gniazda', color='#c9a24a', fontsize=12)
+    ob, wk, dk, gn = wsz
+    mesz(ax, gn, -52, '#5a4530'); mesz(ax, dk, -24, '#8a7a66'); mesz(ax, wk, 6, '#ffb347', 0.9); mesz(ax, ob, 44, '#d8d4cc')
+    ax.set_xlim(-25, 25); ax.set_ylim(-25, 25); ax.set_zlim(-52, 76); ax.set_box_aspect((1, 1, 2.6)); ax.view_init(18, -58)
+    ax.set_title('rozstrzelenie: obudowa · wkład (kolor baterii) · dekielek ze złączem · test gniazda', color='#c9a24a', fontsize=12)
     # siatka obudowy: 4 boki + góra, ścieżki „świecą”
     ax2 = fig.add_subplot(1, 2, 2, facecolor='#120f0b'); ax2.set_aspect('equal'); ax2.set_axis_off()
     from matplotlib.path import Path
@@ -209,13 +223,16 @@ if __name__ == '__main__':
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
         if f.startswith('kostka_') and f.endswith('.stl'): os.remove(os.path.join(out, f))
-    wk = wklad(); raport('wklad', wk); zapisz(wk, os.path.join(out, 'kostka_wklad.stl'))
+    wk = wklad(); raport('wklad', wk); zapisz(wk.rotate([180, 0, 0]), os.path.join(out, 'kostka_wklad.stl'))     # góra do stołu
+    dk = dekielek(); raport('dekielek', dk); zapisz(dk, os.path.join(out, 'kostka_dekielek.stl'))
     gn = gniazdo_test(); raport('gniazdo_test', gn); zapisz(gn, os.path.join(out, 'kostka_gniazdo_test.stl'))
     for s in SYMBOLE:
         o = obudowa(s); raport(s + ' obudowa', o)
         zapisz(o.rotate([180, 0, 0]), os.path.join(out, f'kostka_{s.lower()}_obudowa.stl'))     # góra do stołu
     o = obudowa('Gd')
-    print('kolizja wkład/obudowa:', round((o ^ wk).volume(), 4), 'mm³ | dno wkładu z:', round(wk.bounding_box()[2], 3),
-          '| spód obudowy z:', round(o.bounding_box()[2], 3), '| wnętrze wkładu:', round(A - 4 * SC - 2 * LUZ, 1), 'mm')
-    podglad(os.path.join(tu, 'podglad', 'bateria_kostka.png'), (o, wk, gn))
+    print('kolizje mm³ — wkład/obudowa:', round((o ^ wk).volume(), 4), '| dekielek/obudowa:', round((o ^ dk).volume(), 4),
+          '| dekielek/wkład:', round((wk ^ dk).volume(), 4), '| spód dekielka z:', round(dk.bounding_box()[2], 3),
+          '| spód obudowy z:', round(o.bounding_box()[2], 3), '| wierzch wkładu z:', round(wk.bounding_box()[5], 3),
+          '| sufit obudowy od środka z:', A - SC, '| części kostki:', (o + wk + dk).decompose().__len__())
+    podglad(os.path.join(tu, 'podglad', 'bateria_kostka.png'), (o, wk, dk, gn))
     print('ok')
