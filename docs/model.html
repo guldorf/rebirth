@@ -61,10 +61,11 @@
   <label class="sl">rozstrzelenie wieży na części <span id="exv">0%</span></label>
   <input type="range" id="ex" min="0" max="100" value="0">
   <div class="bt" style="margin-top:6px" id="stany">
-    <button data-s="lezy">wieża leży (zamknięte)</button>
+    <button data-s="lezy">zamknięte — wieża leży z sześciokątem</button>
     <button data-s="kod">kod 145872 — tabliczki w górę</button>
     <button data-s="panel">panel kryptexu otwarty</button>
     <button data-s="antena">antena złożona</button>
+    <button data-s="sowa">bęben: Sowa w oknie (później)</button>
     <button data-s="schowek">schowek otwarty</button>
     <button data-s="przod">przód zamknięty (zamek na zewnątrz)</button>
     <button id="pokazPanel" style="border-color:var(--glow);color:var(--glow)">▶ otwieranie panelu z kryptexem</button>
@@ -174,26 +175,28 @@ const PANEL = [8, 9, 0];
 const KOD = '145872';
 // 2026-12-06: 9 segmentów (cyfry 1–9; kod sejfu nie ma 0 ani 9), na ścianie 1 — zamiast segmentu — pasek LED na całą wysokość
 const SCIANA_LED = 1, CYFRA = { 2: '1', 3: '2', 4: '3', 5: '4', 6: '5', 7: '6', 8: '7', 9: '8', 0: '9' };
-// ściana 0 leży na stole, gdy wieża leży (zawias z przodu podstawy) — na niej tylko zagłębienia: wnęka Koguta, płaskie segmenty, panel
+// ściana 0 leży na blacie, gdy pudełko jest zamknięte (wieża złożona razem z tylnym sześciokątem) — na niej tylko zagłębienia: okno bębna, płaskie segmenty, panel
 const SCIANA_KOGUT = 0, SCIANA_SRUBA = 5, SCIANA_KORBA = 8, SCIANA_USB = 4;
 const phi = i => i * 36 * D2R;                               // ściana 0 patrzy na planszę (+Z), dalej w prawo
 
 czesc('korpus', 'wieza', 'Korpus — 10 ścian', 'Dziesięciokąt: 123,2 mm między ścianami (= zewnętrzna średnica środkowego pierścienia zamka), ściana 40 mm, po przekątnej ok. 129,6 mm, korpus 255 mm. W zamkniętym pudełku leży na ścianie 0 — na niej nic nie wystaje (tylko zagłębienia).', null);
-czesc('srubokret', 'wieza', 'Otwór na śrubokręt', 'Otwór ze złotym kołnierzem na tylnej ścianie (5) tuż pod dachem — gdy wieża leży, jest na wierzchu. Gracze składają śrubokręt z 5 końcówek anteny i wykręcają śrubę, która trzyma leżącą wieżę (krok 5).', 1);
-czesc('kogut', 'wieza', 'Kogut we wnęce', 'Wnęka nisko na ścianie 0 — tej, na której wieża leży, więc w zamkniętym i świeżo otwartym pudełku jej nie widać. Totem Koguta (50 mm, magnes Ø9,9 × 2,9). Kryjówkę wskazuje wyblakłe zdjęcie (krok 9); Kogut idzie na pole Słońca (krok 12).', 2);
+czesc('srubokret', 'wieza', 'Śrubokręt przez całą wieżę', 'Od 2026-12-06: złoty kołnierz w dachu (przy narożniku 5|6). Złożony śrubokręt z 5 segmentów anteny wchodzi rurą-prowadnicą przez CAŁĄ wieżę do śruby w podstawie: 4 segmenty (po 65,2 mm) chowają się w wieży, piąty — rączka Ø16 — zostaje nad dachem; nią się obraca. 4 obroty i śruba puszcza (krok 5). Pliki: cad/antena.py.', 1);
+czesc('kogut', 'wieza', 'Bęben: Kogut i Sowa', 'Od 2026-12-06: za oknem w ścianie 0 bęben Ø70 z dwiema kieszeniami, obracany serwem SG90. Na początku do okna zwrócony pełny bok. Po zamontowaniu anteny bęben obraca się i w oknie staje Kogut, oświetlony lampką LED z góry (krok 6). Później w tym samym oknie pojawi się Sowa. Pod kieszenią w oknie czujnik Halla SS49E: rozróżnia Koguta (N) i Sowę (S) i wie, kiedy figurkę wyjęto (wieża pieje). Pliki: cad/beben.py.', 2);
 czesc('kryptex', 'wieza', 'Kryptex za panelem z serwem', 'Panel na 3 ścianach (8, 9, 0) nad segmentami — ściana 40 mm jest za wąska. Po zamontowaniu anteny serwo obraca go na zawiasie przy narożniku 7|8 (krok 6). Za nim kryptex (5 pierścieni 1–20, kod 11 · 10 · 8 · 3 · 15), strona z dziennika i pudełko Atlas. Przycisk „▶ otwieranie panelu” pokazuje całą scenę.', 3);
 czesc('led', 'wieza', 'Pasek LED', 'Na ścianie 1 (zamiast segmentu) pasek WS2812B na całą wysokość, od podstawy do dachu, za mlecznym paskiem równo ze ścianą. Logowanie: ćwiartki na zielono, potem jeden piksel powoli góra–dół.', 4);
-czesc('antena', 'wieza', 'Czujnik na dachu + końcówki anteny', 'Środek dachu: gniazdo z magnesem, pod nim czujnik Halla. 5 złotych końcówek (przekrój kwadratowy) na środku górnej krawędzi co drugiej ściany (0, 2, 4, 6, 8); na przedniej końcówka z kluczem, trochę szersza. Złożone w antenę stają w gnieździe (krok 6).', 5);
+czesc('antena', 'wieza', 'Antena = śrubokręt (5 segmentów)', 'Od 2026-12-06: 5 złotych segmentów Ø9,5 łączonych magnesami (kwadratowy czop): klucz z trójkątnym gniazdem (koniec Ø12), 3 segmenty po 65,2 mm i rączka Ø16 × 45 z magnesami w spodzie. Propozycja: w zamkniętym pudełku leżą w płytkich rowkach na dachu. Na środku dachu gniazdo z czujnikiem Halla: antena stoi rączką w dół (krok 6).', 5);
 czesc('tabliczki', 'wieza', '9 segmentów (góra–dół)', 'Segment = kawałek ściany (37 × 40 mm, równo ze ścianą, bez okienek), przesuwany o 30 mm w górę w płytkim torze. 9 segmentów na ścianach 0 i 2–9, cyfry 1–9 (kod sejfu 145872 nie ma 0; kolejność na ścianach do ustalenia). Za każdym mini mikroprzełącznik z rolką i klinem. Kod = 6 segmentów w górze (krok 12).', 6);
-czesc('podstawa', 'wieza', 'Podstawa z zawiasem', 'Podstawa tej samej wielkości co korpus. Zawias schowany w narożniku podstawy od strony planszy (oś w narożniku, nic nie wystaje): w zamkniętym pudełku wieża leży płasko na ścianie 0 wzdłuż blatu (korpus + końcówki + podstawa ≤ ok. 295 mm, pudełko 300). Gracze podnoszą ją ręcznie; czujnik Halla „wieża podniesiona”.', 7);
-czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole wieży: ESP32-S3, 2 × 18650 z ładowarką IP5328P (USB-C z tyłu), DFPlayer Mini + głośnik 3 W, ekspander MCP23017 na 9 mikroprzełączników. Jedno zasilanie na całe pudełko (schowek dostaje 5 V przewodem).', 8);
+czesc('podstawa', 'wieza', 'Podstawa', 'Podstawa tej samej wielkości co korpus, przykręcona do tylnego sześciokąta przy jego krawędzi (od 2026-12-06: wieża nie ma własnego zawiasu — staje razem z sześciokątem). W podstawie nakrętka śruby blokującej. Czujnik Halla „pudełko otwarte”.', 7);
+czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole za bębnem: 2 × 18650 (jeden na drugim) i głośnik; nad bębnem na półce: ESP32-S3, ładowarka IP5328P (USB-C z tyłu), DFPlayer Mini, ekspander MCP23017 na 9 mikroprzełączników. Przewody do planszy idą przez gruby zawias sześciokąta. Położenie robocze.', 8);
 czesc('korba', 'wieza', 'Gniazdo korby', 'Krok 10: czop D Ø6 korby (z figurki Dooma) wchodzi w gniazdo w boku wieży, enkoder liczy obroty → wskazówki zegara w AR. Ściana — propozycja.', null, true);
 
 const HX = -50;                           // sześciokąty i wieża na jednym segmencie blatu (x −100…0)
 const wieza = new THREE.Group();          // całość wieży, środek podstawy w (0,0,0)
-const zawias = new THREE.Group();         // oś zawiasu w narożniku podstawy (spód × ściana 0) — obrót = kładzenie wieży
-const ZAW_R = 4.2, ZAW_Z = AP - ZAW_R;
-zawias.position.set(HX, ZAW_R, -236.6 + ZAW_Z); wieza.position.set(0, -ZAW_R, -ZAW_Z); zawias.add(wieza); scene.add(zawias);
+// 2026-12-06: wieża przykręcona do tylnego sześciokąta przy jego krawędzi i otwiera się RAZEM z nim (staje, gdy sześciokąt
+// się rozkłada). Oś grubego zawiasu = krawędź blatu (z = −150) na wysokości wierzchu blatu; ściana 0 wieży równo z nią.
+const zawias = new THREE.Group();         // tylny sześciokąt + wieża; obrót = składanie do pudełka
+const ZAW_Z = -150;
+zawias.position.set(HX, 0, ZAW_Z); wieza.position.set(0, 0, -AP); zawias.add(wieza); scene.add(zawias);
 
 function dziesieciokat(R, h, m) { return slup(wielokat(N, R, Math.PI / N), h, m); }
 
@@ -206,8 +209,7 @@ for (let i = 0; i < N; i++) {
   const s = new THREE.Shape([[-BOK / 2, 0], [BOK / 2, 0], [BOK / 2, vMax], [-BOK / 2, vMax]].map(p => new THREE.Vector2(...p)));
   const prost = (u0, v0, u1, v1) => new THREE.Path([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(p => new THREE.Vector2(...p)));
   if (i !== SCIANA_LED) s.holes.push(prost(-TOR.u, TOR.v0, TOR.u, TOR.v1)); else s.holes.push(prost(-7, 6, 7, KORP - 6));
-  if (i === SCIANA_SRUBA) s.holes.push(prost(-4.6, KORP - 19.6, 4.6, KORP - 10.4));
-  if (i === SCIANA_KOGUT) s.holes.push(prost(-16, 22, 16, 84));
+  if (i === SCIANA_KOGUT) s.holes.push(prost(-17.5, 6, 17.5, 60));      // okno bębna (Kogut / Sowa)
   if (i === SCIANA_USB) s.holes.push(prost(-5, 6, 5, 9.5));
   if (i === SCIANA_KORBA) { const p = new THREE.Path(); p.absarc(0, 70, 4.2, 0, Math.PI * 2); s.holes.push(p); }
   const geo = new THREE.ExtrudeGeometry(s, { depth: GR, bevelEnabled: false, curveSegments: 20 });
@@ -237,13 +239,16 @@ for (let i = 0; i < N; i++) {
 etykieta('tabliczki', sciany[2], new THREE.Vector3(0, Y0 + TAB.v0 + 58, AP + 6));
 etykieta('korpus', sciany[3], new THREE.Vector3(0, Y0 + 40, AP + 4), 'korpus');
 
-// --- 1. otwór na śrubokręt (ściana 5, tuż pod dachem) ---
-{ const g = new THREE.Group(); sciany[SCIANA_SRUBA].add(g); const ys = Y0 + KORP - 15;
-  const s = new THREE.Shape(); s.absarc(0, 0, 10, 0, Math.PI * 2); s.holes.push(new THREE.Path([[-4.6, -4.6], [4.6, -4.6], [4.6, 4.6], [-4.6, 4.6]].map(p => new THREE.Vector2(...p))));
-  const k = mesh(new THREE.ExtrudeGeometry(s, { depth: 2, bevelEnabled: true, bevelSize: 0.8, bevelThickness: 0.8, curveSegments: 32 }), ZLOTO());
-  k.position.set(0, ys, AP); g.add(k);
-  const sr = cyl(4, 30, MOSIADZ(), 20); sr.rotation.x = Math.PI / 2; sr.position.set(0, ys, AP - 18); g.add(sr);   // śruba blokująca
-  dodaj('srubokret', g); rozstrzel(g, 0, 0, 115); etykieta('srubokret', g, new THREE.Vector3(0, ys, AP + 14)); }
+// --- 1. śrubokręt przez całą wieżę: kołnierz w dachu (narożnik 5|6), rura-prowadnica, lejek, śruba w podstawie (cad/antena.py) ---
+const KAN = new THREE.Vector3(47 * Math.sin(198 * D2R), 0, 47 * Math.cos(198 * D2R));
+{ const g = new THREE.Group(); wieza.add(g);
+  const kol = cyl(11, 1.5, ZLOTO(), 32, 10.2); kol.position.set(KAN.x, YD + DACH + 0.75, KAN.z); g.add(kol);
+  const otw = cyl(6.5, 0.3, CIEMNY(), 24); otw.position.set(KAN.x, YD + DACH + 1.6, KAN.z); g.add(otw);
+  const rura = cyl(8, KORP - 24, mat(0x8a7a62, { transparent: true, opacity: 0.4, roughness: 0.4 }), 24); rura.position.set(KAN.x, Y0 + 24 + (KORP - 24) / 2, KAN.z); g.add(rura);
+  const lej = cyl(10.4, 30, mat(0x6b5a40), 24); lej.position.set(KAN.x, Y0 + 15, KAN.z); g.add(lej);
+  const sr = cyl(5.4, 29.5, MOSIADZ(), 20); sr.position.set(KAN.x, Y0 + 7.5 - 14.75, KAN.z); g.add(sr);     // gwint v −22…0, trójkątny trzpień do v 7,5
+  const nk = cyl(13, 10, mat(0x555555), 24); nk.position.set(KAN.x, Y0 - 7, KAN.z); g.add(nk);              // nakrętka w podstawie
+  dodaj('srubokret', g); rozstrzel(g, KAN.x * 1.6, 0, KAN.z * 1.6); etykieta('srubokret', g, new THREE.Vector3(KAN.x, YD + DACH + 10, KAN.z)); }
 
 // --- 2. wnęka z Kogutem (ściana 0 — spód leżącej wieży) ---
 function figurkaKogut(skala = 1) {
@@ -258,14 +263,37 @@ function figurkaKogut(skala = 1) {
   const dz = mesh(new THREE.ConeGeometry(2.2, 6, 8), zl); dz.rotation.x = Math.PI / 2; dz.position.set(0, 43, 16); g.add(dz);
   g.scale.setScalar(skala); return g;
 }
-{ const g = new THREE.Group(); sciany[SCIANA_KOGUT].add(g);
-  const z0 = AP - GR, gl = 44, sc = CIEMNY(), v0 = Y0 + 22, v1 = Y0 + 84;
-  const tyl = box(32, 62, 2, sc); tyl.position.set(0, (v0 + v1) / 2, z0 - gl); g.add(tyl);
-  for (const s of [-1, 1]) { const b = box(2, 62, gl, sc); b.position.set(s * 16, (v0 + v1) / 2, z0 - gl / 2); g.add(b); }
-  for (const y of [v0, v1]) { const b = box(32, 2, gl, sc); b.position.set(0, y, z0 - gl / 2); g.add(b); }
-  const k = figurkaKogut(1); k.position.set(0, v0 + 1, z0 - 24); g.add(k);
-  dodaj('kogut', g); rozstrzel(g, 0, 0, 60); rozstrzel(k, 0, 0, 120);
-  etykieta('kogut', g, new THREE.Vector3(0, v1 + 6, AP + 4)); }
+function figurkaSowa(skala = 1) {
+  const g = new THREE.Group(); const b = mat(0xeee8dc, { roughness: 0.55 }), c = mat(0x8a7f70, { roughness: 0.6 });
+  const pod = cyl(15, 4, mat(0xcfc8ba), 32); pod.position.y = 2; g.add(pod);
+  const t = mesh(new THREE.SphereGeometry(12, 20, 14), b); t.scale.set(1, 1.35, 0.95); t.position.y = 20; g.add(t);
+  const gl = mesh(new THREE.SphereGeometry(10, 20, 14), b); gl.position.y = 38; g.add(gl);
+  for (const s of [-1, 1]) { const o = mesh(new THREE.SphereGeometry(3, 12, 8), c); o.position.set(s * 4, 39, 8.5); g.add(o);
+    const u = mesh(new THREE.ConeGeometry(2.5, 6, 8), b); u.position.set(s * 6, 48, 0); g.add(u); }
+  g.scale.setScalar(skala); return g;
+}
+// bęben: oś 22,1 mm od osi wieży w stronę ściany 0, kieszenie otwarte od góry; serwo SG90 na górnej płycie (cad/beben.py)
+const BEBEN = new THREE.Group(); let LAMPA;
+{ const g = new THREE.Group(); g.position.set(0, Y0, AP - GR - 1.5 - 35); wieza.add(g);
+  const R = 35, H = 58, X0 = 4.5, YW = 19, xa = Math.sqrt(R * R - YW * YW), a = Math.atan2(YW, xa);
+  const sh = new THREE.Shape(); sh.moveTo(X0, YW); sh.lineTo(xa, YW); sh.absarc(0, 0, R, a, Math.PI - a, false); sh.lineTo(-X0, YW); sh.lineTo(-X0, -YW);
+  sh.lineTo(-xa, -YW); sh.absarc(0, 0, R, Math.PI + a, 2 * Math.PI - a, false); sh.lineTo(X0, -YW); sh.lineTo(X0, YW);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: H, bevelEnabled: false, curveSegments: 40 }); geo.rotateX(-Math.PI / 2);
+  const mb = mat(0x7a5c3a, { roughness: 0.5, metalness: 0.2 });
+  const bb = mesh(geo, mb); bb.position.y = 4; BEBEN.add(bb);
+  const dno = cyl(R, 2, mb, 48); dno.position.y = 5; BEBEN.add(dno);
+  const k = figurkaKogut(1); k.rotation.y = Math.PI / 2; k.position.set(21, 6, 0); BEBEN.add(k);       // kieszeń A (+x)
+  const sw = figurkaSowa(1); sw.rotation.y = -Math.PI / 2; sw.position.set(-20, 6, 0); BEBEN.add(sw);  // kieszeń B (−x)
+  BEBEN.rotation.y = 0; g.add(BEBEN);
+  const pl = mat(0x4a3a2a, { roughness: 0.7 });
+  const dol = cyl(38, 3, pl, 48); dol.position.y = 1.5; g.add(dol);
+  const gora = box(64, 3, 46, pl); gora.position.set(0, 67.8, -6); g.add(gora);
+  for (const x of [-29, 29]) { const sl = cyl(4.5, 63, pl, 16); sl.position.set(x, 34.5, -29); g.add(sl); }
+  const serwo = box(11.8, 22.7, 22.5, mat(0x2b56a8)); serwo.position.set(0, 69.3 + 11.4 - 4.3, -5.35); g.add(serwo);
+  LAMPA = cyl(2.6, 6, mat(0xfff2c8, { emissive: new THREE.Color(0xffc860), emissiveIntensity: 0 }), 16); LAMPA.position.set(0, 64, 19.5); g.add(LAMPA);
+  const hall = box(4, 1.5, 3, mat(0x111111)); hall.position.set(0, 2.6, 19.5); g.add(hall);
+  dodaj('kogut', g); rozstrzel(g, 0, 0, 70);
+  etykieta('kogut', sciany[SCIANA_KOGUT], new THREE.Vector3(0, Y0 + 66, AP + 4)); }
 
 // --- 3. panel kryptexu (ściany 8, 9, 0 nad PANEL_V), zawias przy narożniku 7|8, otwiera się na zewnątrz ---
 const panelOs = new THREE.Group();
@@ -311,48 +339,48 @@ const LEDY = [];
   const g = new THREE.Group(); g.add(d); wieza.add(g); dodaj('korpus', g); rozstrzel(g, 0, 70, 0); }
 const KONC = [];
 { const g = new THREE.Group(); wieza.add(g);
-  const gn = box(20, 7, 20, MOSIADZ()); gn.position.set(0, YD + DACH + 3.5, 0); g.add(gn);
-  const otw = box(12.6, 1, 12.6, CIEMNY()); otw.position.set(0, YD + DACH + 7.05, 0); g.add(otw);
+  const gn = cyl(10, 1, MOSIADZ(), 32); gn.position.set(0, YD + DACH + 0.5, 0); g.add(gn);          // gniazdo anteny równo z dachem
+  const otw = cyl(8.3, 0.2, CIEMNY(), 32); otw.position.set(0, YD + DACH + 1.05, 0); g.add(otw);
   const hall = box(4, 1.5, 3, mat(0x111111)); hall.position.set(0, YD - 2, 0); g.add(hall);
-  const mag = cyl(3.45, 2.2, mat(0x9aa3ad, { metalness: 0.8, roughness: 0.3 }), 16); mag.position.set(0, YD + DACH + 1.5, 0); g.add(mag);
   dodaj('antena', g); rozstrzel(g, 0, 90, 0); etykieta('antena', g, new THREE.Vector3(0, YD + DACH + 22, 0));
-  [0, 2, 4, 6, 8].forEach((i, k) => {
-    const klucz = i === 0, s = klucz ? 12 : 8, h = 22;
-    const t = new THREE.Group(); const b = box(s, h, s, ZLOTO()); b.position.y = h / 2; t.add(b);
-    const czop = box(s * 0.7, 3, s * 0.7, ZLOTO()); czop.position.y = -1.5; t.add(czop);
-    if (klucz) { const tr = mesh(new THREE.CylinderGeometry(3.4, 3.4, 1, 3), CIEMNY()); tr.position.y = h + 0.1; t.add(tr); }
-    const r = AP * 0.86, a = phi(i);
-    t.userData.brzeg = new THREE.Vector3(r * Math.sin(a), YD + DACH + 3, r * Math.cos(a));
-    t.userData.maszt = new THREE.Vector3(0, YD + DACH + 7 + 3 + k * 22, 0);
-    t.position.copy(t.userData.brzeg); g.add(t); KONC.push(t);
+  // od dołu masztu: rączka Ø16 × 45, 3 segmenty Ø9,5 × 65,2, klucz (koniec Ø12, trójkątne gniazdo na górze)
+  const SL = 65.2, RL = 45, mb = YD + DACH + 1;
+  const cz = [{ r: 8, L: RL, x: 0, z: 36 }, { r: 4.75, L: SL, x: -16, z: 0 }, { r: 4.75, L: SL, x: 16, z: 0 }, { r: 4.75, L: SL, x: -34, z: 0 }, { r: 4.75, L: SL, x: 34, z: 0, klucz: true }];
+  let y = mb;
+  cz.forEach((c, k) => {
+    const t = new THREE.Group();
+    if (c.klucz) { const a = cyl(4.75, c.L - 9, ZLOTO(), 20); a.position.y = -4.5; t.add(a); const b = cyl(6, 9, ZLOTO(), 24); b.position.y = c.L / 2 - 4.5; t.add(b);
+      const tr = mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.6, 3), CIEMNY()); tr.position.y = c.L / 2 + 0.05; t.add(tr); }
+    else { const a = cyl(c.r, c.L, k === 0 ? mat(0xb8862a, { metalness: 0.8, roughness: 0.35 }) : ZLOTO(), k === 0 ? 8 : 20); t.add(a); }
+    t.userData.brzeg = new THREE.Vector3(c.x, YD + DACH + c.r - 2, c.z);       // leży w płytkim rowku na dachu (propozycja)
+    t.userData.maszt = new THREE.Vector3(0, y + c.L / 2, 0); y += c.L;
+    t.position.copy(t.userData.brzeg); t.rotation.x = Math.PI / 2; g.add(t); KONC.push(t);
     dodaj('antena', t);
   }); }
 
-// --- 7. podstawa z zawiasem od strony planszy ---
+// --- 7. podstawa (przykręcona do tylnego sześciokąta; zawias jest w sześciokącie) ---
 { const g = new THREE.Group(); wieza.add(g);
   const p = dziesieciokat(RW, PODST, mat(0x2e241a, { roughness: 0.6, metalness: 0.2 })); g.add(p);
   const pas = dziesieciokat(RW + 0.05, 2, MOSIADZ()); pas.position.y = PODST - 2; g.add(pas);
-  // zawias: oś w narożniku (spód × ściana 0), rolki styczne do spodu i do ściany — nic nie wystaje poza obrys
-  for (let k = 0; k < 4; k++) { const kn = cyl(ZAW_R - 0.05, 8.4, MOSIADZ(), 20); kn.rotation.z = Math.PI / 2; kn.position.set(-13.5 + k * 9, ZAW_R, ZAW_Z); g.add(kn); }
   const hall = box(5, 2, 4, mat(0x111111)); hall.position.set(0, 1, -40); g.add(hall);
   dodaj('podstawa', g); rozstrzel(g, 0, -55, 0); etykieta('podstawa', g, new THREE.Vector3(0, 6, AP + 8)); }
 
 // --- 8. elektronika na dole wieży ---
 { const g = new THREE.Group(); wieza.add(g);
-  const yb = Y0 + 3;
-  const kosz = box(70, 3, 44, mat(0x1d1d1d)); kosz.position.set(0, yb + 1.5, -12); g.add(kosz);
-  for (const z of [-22, -2]) { const a = cyl(9.25, 65, mat(0x1f6fd1, { roughness: 0.35 }), 24); a.rotation.z = Math.PI / 2; a.position.set(0, yb + 12.5, z); g.add(a);
-    const plus = cyl(3, 2, mat(0xcccccc, { metalness: 0.8 }), 12); plus.rotation.z = Math.PI / 2; plus.position.set(33.5, yb + 12.5, z); g.add(plus); }
-  const ip = box(60, 1.6, 30, mat(0x1e6b3a)); ip.position.set(0, yb + 25, -14); g.add(ip);
-  const usb = box(9, 3.4, 7, mat(0xc8c8c8, { metalness: 0.9, roughness: 0.25 })); usb.position.set(0, yb + 27.5, -26); g.add(usb);
-  const esp = box(52, 1.6, 26, mat(0x14141a)); esp.position.set(0, yb + 38, 10); g.add(esp);
-  const ekr = box(18, 3, 16, mat(0xb0b4b8, { metalness: 0.85, roughness: 0.3 })); ekr.position.set(-12, yb + 40, 10); g.add(ekr);
-  const mcp = box(30, 1.6, 18, mat(0x153f8a)); mcp.position.set(0, yb + 48, -16); g.add(mcp);
-  const ic = box(18, 3, 7, mat(0x111111)); ic.position.set(0, yb + 50, -16); g.add(ic);
-  const dfp = box(21, 1.6, 21, mat(0x1d3c8a)); dfp.position.set(26, yb + 30, 28); g.add(dfp);
-  const gl = cyl(20, 6, mat(0x222222), 32); gl.position.set(-20, yb + 4, 30); g.add(gl);
-  const mem = cyl(14, 1, mat(0x555555), 32); mem.position.set(-20, yb + 7.2, 30); g.add(mem);
-  dodaj('elektronika', g); rozstrzel(g, 0, -25, 0); etykieta('elektronika', g, new THREE.Vector3(0, yb + 54, 0)); }
+  const yb = Y0 + 1;
+  const kosz = box(70, 2, 22, mat(0x1d1d1d)); kosz.position.set(0, yb + 1, -26); g.add(kosz);
+  for (const y of [yb + 11.25, yb + 30]) { const a = cyl(9.25, 65, mat(0x1f6fd1, { roughness: 0.35 }), 24); a.rotation.z = Math.PI / 2; a.position.set(0, y, -26); g.add(a);
+    const plus = cyl(3, 2, mat(0xcccccc, { metalness: 0.8 }), 12); plus.rotation.z = Math.PI / 2; plus.position.set(33.5, y, -26); g.add(plus); }
+  const gl = cyl(18, 6, mat(0x222222), 32); gl.position.set(22, Y0 + 48, -28); g.add(gl);
+  const mem = cyl(13, 1, mat(0x555555), 32); mem.position.set(22, Y0 + 51.2, -28); g.add(mem);
+  const usb = box(9, 3.4, 7, mat(0xc8c8c8, { metalness: 0.9, roughness: 0.25 })); usb.rotation.y = phi(SCIANA_USB); usb.position.set(54 * Math.sin(phi(SCIANA_USB)), Y0 + 7.75, 54 * Math.cos(phi(SCIANA_USB))); g.add(usb);
+  const ip = box(60, 1.6, 30, mat(0x1e6b3a)); ip.position.set(14, Y0 + 98, -22); g.add(ip);
+  const esp = box(52, 1.6, 26, mat(0x14141a)); esp.position.set(0, Y0 + 92, 8); g.add(esp);
+  const ekr = box(18, 3, 16, mat(0xb0b4b8, { metalness: 0.85, roughness: 0.3 })); ekr.position.set(-12, Y0 + 94.3, 8); g.add(ekr);
+  const mcp = box(30, 1.6, 18, mat(0x153f8a)); mcp.position.set(-8, Y0 + 104, 22); g.add(mcp);
+  const ic = box(18, 3, 7, mat(0x111111)); ic.position.set(-8, Y0 + 106.3, 22); g.add(ic);
+  const dfp = box(21, 1.6, 21, mat(0x1d3c8a)); dfp.position.set(30, Y0 + 96, 18); g.add(dfp);
+  dodaj('elektronika', g); rozstrzel(g, 0, -25, 0); etykieta('elektronika', g, new THREE.Vector3(0, Y0 + 112, 0)); }
 
 // --- gniazdo korby ---
 { const g = new THREE.Group(); sciany[SCIANA_KORBA].add(g);
@@ -405,14 +433,20 @@ const przod = new THREE.Group(); przod.position.set(HX, 0, 150); plansza.add(prz
   const sr = cyl(24.85, 2, MOSIADZ(), 40); sr.position.y = 5; zam.add(sr);
   const tr = mesh(new THREE.CylinderGeometry(3, 3, 0.8, 3), mat(0xffcf6b)); tr.position.set(0, 6.4, -76); zam.add(tr);
   dodaj('zamek', g); etykieta('zamek', g, new THREE.Vector3(0, 10, 0), 'sześciokąt z zamkiem (zamek pod spodem)'); }
-{ const bok = 100, g = new THREE.Group(); g.position.set(HX, -6, -150 - bok * Math.sqrt(3) / 2); plansza.add(g);
+{ const bok = 100, g = new THREE.Group(); g.position.set(0, -6, -bok * Math.sqrt(3) / 2); zawias.add(g);     // obraca się razem z wieżą
   g.add(slup(wielokat(6, bok, Math.PI / 2), 6, DREWNO()));
   dodaj('tyl', g); etykieta('tyl', g, new THREE.Vector3(-80, 8, 0), 'sześciokąt wieży'); }
+czesc('zawias-tyl', 'plansza', 'Gruby zawias z przewodami', 'Od 2026-12-06: wieża stoi przy krawędzi tylnego sześciokąta i otwiera się razem z nim — przy otwieraniu pudełka sześciokąt się rozkłada, a wieża staje. Zawias grubszy (rurka Ø14 z otworem Ø8): przez jego oś idą przewody z wieży do reszty gry (blat, schowek). Kolanka po bokach wieży (x ±30…50 od jej osi), bo przy samej ścianie 0 leżąca wieża dotyka blatu.', null);
+{ const g = new THREE.Group(); g.position.set(HX, 0, ZAW_Z); plansza.add(g);
+  for (const s of [-1, 1]) for (const k of [0, 1]) { const b = cyl(7, 9.6, MOSIADZ(), 24); b.rotation.z = Math.PI / 2; b.position.set(s * (35 + k * 10), 0, 0); g.add(b);
+    const o = cyl(4, 9.8, CIEMNY(), 16); o.rotation.z = Math.PI / 2; o.position.set(s * (35 + k * 10), 0, 0); g.add(o); }
+  const prz = cyl(2.6, 100, mat(0x111111, { roughness: 0.8 }), 12); prz.rotation.z = Math.PI / 2; g.add(prz);          // wiązka przewodów w osi
+  dodaj('zawias-tyl', g); etykieta('zawias-tyl', g, new THREE.Vector3(58, 6, 0), 'gruby zawias (przewody)'); }
 // ślad leżącej wieży: tu na blacie tylko zagłębienia / elementy równo z blatem
-czesc('slad', 'plansza', 'Miejsce leżącej wieży', 'W zamkniętym pudełku wieża leży tu na ścianie 0 (pas ok. 130 mm szerokości, od tylnej krawędzi do ok. 115 mm przed nią). Na tym polu blatu nic nie może wystawać — tylko zagłębienia i elementy równo z blatem (most, gniazda).', null);
+czesc('slad', 'plansza', 'Miejsce leżącej wieży', 'W zamkniętym pudełku wieża (złożona razem z tylnym sześciokątem) leży tu na ścianie 0 (pas ok. 130 mm szerokości, od tylnej krawędzi na 273 mm). Na tym polu blatu nic nie może wystawać — tylko zagłębienia i elementy równo z blatem (most, gniazda).', null);
 { const tx = tekstura((c, W, H) => { c.clearRect(0, 0, W, H); c.strokeStyle = '#ffcf6b'; c.lineWidth = 6; c.setLineDash([22, 16]); c.strokeRect(4, 4, W - 8, H - 8); }, 256, 512);
-  const sl = mesh(new THREE.PlaneGeometry(132, 266), mat(0xffffff, { map: tx, transparent: true, depthWrite: false, emissive: new THREE.Color(0x3a2a10) }), false);
-  sl.rotation.x = -Math.PI / 2; sl.position.set(HX, 0.25, -150 + 133); const g = new THREE.Group(); g.add(sl); plansza.add(g); dodaj('slad', g); etykieta('slad', g, new THREE.Vector3(HX, 6, -20), 'tu leży wieża — tylko zagłębienia'); }
+  const sl = mesh(new THREE.PlaneGeometry(132, 276), mat(0xffffff, { map: tx, transparent: true, depthWrite: false, emissive: new THREE.Color(0x3a2a10) }), false);
+  sl.rotation.x = -Math.PI / 2; sl.position.set(HX, 0.25, -150 + 138); const g = new THREE.Group(); g.add(sl); plansza.add(g); dodaj('slad', g); etykieta('slad', g, new THREE.Vector3(HX, 6, -20), 'tu leży wieża — tylko zagłębienia'); }
 // schowek z lewej: trójkąt (-200,0) (-373,2,0) (-286,6,50), długość 300
 const schowekPokrywa = new THREE.Group();
 { const g = new THREE.Group(); plansza.add(g);
@@ -422,9 +456,9 @@ const schowekPokrywa = new THREE.Group();
     const t = mesh(new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false }), DREWNO()); t.position.z = z; g.add(t); }
   const dno = box(173, 2, 296, mat(0x2a1f15)); dno.position.set(-286.6, -5, 0); g.add(dno);
   for (let k = 0; k < 8; k++) {   // kwadratowe wnęki 30,6 na baterie-kostki, złącze pogo po przekątnej
-    const gn = box(40, 6, 40, mat(0x2a2018)); gn.position.set(-262, -2, -119 + k * 34); g.add(gn);
-    const wn = box(30.6, 0.6, 30.6, mat(0x0e0b08)); wn.position.set(-262, 1.1, -119 + k * 34); g.add(wn);
-    const pogo = box(18.3, 0.8, 4, ZLOTO()); pogo.rotation.y = Math.PI / 4; pogo.position.set(-262, 1.4, -119 + k * 34); g.add(pogo); }
+    const gn = box(40, 6, 40, mat(0x2a2018)); gn.position.set(-286.6, -2, -119 + k * 34); g.add(gn);
+    const wn = box(30.6, 0.6, 30.6, mat(0x0e0b08)); wn.position.set(-286.6, 1.1, -119 + k * 34); g.add(wn);
+    const pogo = box(18.3, 0.8, 4, ZLOTO()); pogo.rotation.y = Math.PI / 4; pogo.position.set(-286.6, 1.4, -119 + k * 34); g.add(pogo); }
   const zas = box(1.5, 36, 290, mat(0x1a1410)); zas.position.set(-325, 12, 0); g.add(zas);
   const esp = box(26, 2, 52, mat(0x14141a)); esp.position.set(-345, -2, 40); g.add(esp);
   schowekPokrywa.position.set(-373.2, 0, 0); g.add(schowekPokrywa);
@@ -606,7 +640,7 @@ function wybierz(id) {
 }
 
 // ---------- widoki i stany ----------
-const TW = new THREE.Vector3(HX, 150, -236.6);
+const TW = new THREE.Vector3(HX, 150, -150 - AP);
 const WIDOKI = {
   calosc: [new THREE.Vector3(330, 40, 40), new THREE.Vector3(330, 1050, 1350)],
   wieza: [TW, new THREE.Vector3(HX + 420, 420, 300)],
@@ -617,7 +651,7 @@ let lot = null;
 function lec(t, p) { lot = { t0: controls.target.clone(), p0: camera.position.clone(), t, p, k: 0 }; }
 document.querySelectorAll('#widoki button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#widoki button').forEach(x => x.classList.toggle('on', x === b)); const [t, p] = WIDOKI[b.dataset.w]; lec(t, p); });
-const cel = { e: 0, lezy: 0, kod: 0, panel: 0, antena: 0, schowek: 0, przod: 0, krypt: 0 }, st = { ...cel };
+const cel = { e: 0, lezy: 0, kod: 0, panel: 0, antena: 0, schowek: 0, przod: 0, krypt: 0, sowa: 0, beben: 1 }, st = { ...cel };
 let podpisy = true;
 $('ex').oninput = () => { cel.e = $('ex').value / 100; $('exv').textContent = $('ex').value + '%'; };
 document.querySelectorAll('#stany button').forEach(b => b.onclick = () => {
@@ -632,7 +666,7 @@ function ustaw(k, v) { cel[k] = v; const b = document.querySelector('[data-s=' +
 let pokaz = null;
 $('pokazPanel').onclick = () => {
   ustaw('lezy', 0); ustaw('antena', 0); ustaw('panel', 0); cel.krypt = 0; cel.e = 0; $('ex').value = 0; $('exv').textContent = '0%';
-  const d = new THREE.Vector3(Math.sin(phi(9)), 0, Math.cos(phi(9))), t = new THREE.Vector3(HX, 250, -236.6).addScaledVector(d, 25);
+  const d = new THREE.Vector3(Math.sin(phi(9)), 0, Math.cos(phi(9))), t = new THREE.Vector3(HX, 250, -150 - AP).addScaledVector(d, 25);
   lec(t, t.clone().addScaledVector(d, 400).add(new THREE.Vector3(80, 120, 60))); pokaz = { t: 0 };
 };
 $('zw').onclick = () => $('pan').classList.toggle('ukryj');
@@ -674,12 +708,16 @@ function klatka() {
     if (t > 4.6) cel.krypt = 1;
     if (t > 8) pokaz = null; }
   zawias.rotation.x = st.lezy * Math.PI / 2;
+  // bęben: 1 = pełny bok w oknie (start), 0 = Kogut (po antenie), 2 = Sowa (później)
+  cel.beben = cel.antena ? (cel.sowa ? 2 : 0) : 1;
+  BEBEN.rotation.y = (st.beben - 1) * Math.PI / 2;
+  LAMPA.material.emissiveIntensity = Math.min(1, Math.abs(st.beben - 1)) * 2.2;
   panelOs.rotation.y = -st.panel * 1.75;            // na zewnątrz, wokół narożnika 7|8
   przod.rotation.x = -st.przod * Math.PI / 2;
   PIERSCIENIE_KX.forEach((r, k) => { const s2 = Math.min(1, Math.max(0, st.krypt * 1.6 - k * 0.15)); r.rotation.y = r.userData.los + (r.userData.kod - r.userData.los) * ease(s2); });
   schowekPokrywa.rotation.z = st.schowek * 2.6;
   wieza.traverse(o => { if (o.userData.tab) o.position.y = o.userData.y0 + (o.userData.gora ? st.kod * TAB.skok : 0); });
-  KONC.forEach(t => { t.position.lerpVectors(t.userData.brzeg, t.userData.maszt, ease(st.antena)); t.position.y += st.e * 150; t.position.x *= 1 + st.e * 0.4 * (1 - st.antena); t.position.z *= 1 + st.e * 0.4 * (1 - st.antena); });
+  KONC.forEach(t => { t.position.lerpVectors(t.userData.brzeg, t.userData.maszt, ease(st.antena)); t.rotation.x = (1 - ease(st.antena)) * Math.PI / 2; t.position.y += st.e * 150; t.position.x *= 1 + st.e * 0.4 * (1 - st.antena); t.position.z *= 1 + st.e * 0.4 * (1 - st.antena); });
   // pasek LED: jeden piksel powoli góra–dół („maszyna oddycha”)
   const pos = (Math.sin(T * 0.6) * 0.5 + 0.5) * (LEDY.length - 1);
   LEDY.forEach((l, k) => { if (swiecace !== 'led') l.material.emissiveIntensity = Math.max(0, 1 - Math.abs(k - pos) * 0.7) * 1.6; });

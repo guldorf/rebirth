@@ -109,6 +109,16 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - **Układ na wieży (decyzja autora 2026-12-05, wieża dziesięciokątna)**: 4 jednakowe `segment_B` i `klucz_B` (koniec Ø12) stoją **na co drugiej ściance** (środek górnej krawędzi), klucz na przedniej; **gniazdo na środku dachu jest puste** — wchodzi w nie cała antena. Kształty części bez zmian.
 - **Polaryzacja**: przed klejeniem przyłóż magnesy — w każdym segmencie oba magnesy tym samym biegunem w stronę czopa, wtedy każdy segment łączy się z każdym.
 
+## Antena = śrubokręt przez całą wieżę — `antena.py` (2026-12-06)
+- 5 segmentów jak w `antena_test.py` (wariant B, Ø9,5, magnesy Ø2,9 × 3,9 po 2, połówki klejone): `klucz` (koniec Ø12, trójkątne gniazdo), `segment` × 3 i `raczka` (Ø16 × 45, żłobki, magnesy w spodzie dla czujnika anteny). Długość segmentu **liczona z wieży**: od trzpienia śruby (v 7,5 nad dnem) do rączki 2 mm nad kołnierzem dachu → 4 × 65,2 mm.
+- `sruba` (gwint 22 mm, trójkątny trzpień w górę), `nakretka` (w podstawie, v −12…−2), `lejek` (na dnie wieży, prowadzi klucz na trzpień; trzpień odkręcony o 4 obroty mieści się w środku), `kolnierz` (złoty, w dachu przy narożniku 5|6), `rura_1/2` (prowadnica Ø16/13, 2 × 118,5 z zakładką — albo kupna rurka 16 × 1,5, 225 mm).
+- Skrypt sprawdza złożenie (klucz na trzpieniu, segmenty w rurze, lejku i kołnierzu — kolizje 0) i odkręcenie. Podgląd `podglad/antena.png`.
+
+## Bęben Kogut / Sowa — `beben.py` (2026-12-06)
+- `beben` Ø70 × 58: 2 kieszenie 38 × 30,5 otwarte od góry (figurki 50 mm, podstawa Ø30, ogon Koguta w bok), piasta z gniazdem orczyka SG90 od góry i osi od spodu; oś bębna 22,1 mm od osi wieży w stronę ściany 0.
+- `beben_dol`: płyta na dnie wieży z osią Ø6, gniazdem SS49E pod kieszenią w oknie i 2 słupkami Ø9 (M3 od góry); `beben_gora`: okno na korpus SG90 (wisi na uszach, wałkiem w dół), otwór na LED 5 mm nad kieszenią w oknie.
+- Pozycje serwa: 90° pełny bok (start), 0° Kogut, 180° Sowa. Kolizje (bęben, płyty, ściana 0, figurki, obrót) = 0. Podgląd `podglad/beben.png`.
+
 ## Figurka Dr Dooma — zakrętka v2 (`doom_schowek.py`, 2026-12-03)
 - Gwint wyszedł za ciasno; figurki nie drukujemy drugi raz, zmieniona tylko **zakrętka**: gwint cieńszy o dodatkowe 0,2 mm (luz 0,3 + 0,5), gwintowany pierścień **o połowę niższy (3,8 mm, ok. 2 zwoje)**, **rowek na monetę głębszy o 0,5 mm** (1,7 mm), dno kubeczka 2,4 mm. `python cad/doom_schowek.py figurka.3mf folder --tylko-zakretka` → `Doom_schowek_zakretka.stl` (poza repo, w `_MEGA/Bambu/39 figurki/`).
 - **Wersja 3 (2026-12-03)** — figurka pękła przy odkręcaniu poprzedniej zakrętki, więc **nowa figurka + zakrętka v2**: **gwint w drugą stronę** (w obu częściach), szczelina pod spodem zakrętki **11 × 1,2 mm** (o połowę krótsza i węższa) i **na wylot**. Sprawdzone: zakrętka wkręcona w figurkę bez kolizji. Do druku: `_MEGA/Bambu/39 figurki/Doom_i_korba_do_druku.3mf` (figurka, zakrętka, korba). Wskazówka: przy figurce więcej obwodów (4–5) i wypełnienia w cokole, żeby nie pękała przy wykręcaniu.
