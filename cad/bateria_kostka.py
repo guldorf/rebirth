@@ -150,9 +150,12 @@ def obudowa(sym, ziarna=(11, 23, 37, 51)):
 KOL_H = 3.0                  # kołnierz dekielka wchodzący we wkład
 # dioda LED 5 mm (4 nóżki, przezroczysta — zdjęcie autora 2026-12-06)
 LED_D, LED_KOL_D, LED_KOL_H, LED_L = 5.0, 5.8, 1.0, 8.6   # bańka, kołnierz, wysokość kołnierza, długość bez nóżek
-LED_Z = 14.0                 # spód mostka = wierzch kołnierza diody (bańka sięga ok. 21,6; sufit wnętrza wkładu 27,6)
-MOST_T, MOST_W, MOST_U = 2.4, 8.0, 10.0   # grubość mostka nad diodą, szerokość, połowa rozstawu nóżek mostka (zewn.)
-KLIPS = 4.8                  # wejście klipsa (bańka 5,0 wskakuje z lekkim oporem)
+# 2026-12-06 (autor, po wydruku testowym): mostek o 4 mm niżej, dioda STOI NA nim (bez klipsa), tylko szczelina na druciki,
+# szerokość o połowę mniejsza (8 → 4 mm), kształt łuku zamiast ramki — delikatny, mniej zasłania światło.
+LED_Z = 12.4                 # wierzch łuku = spód kołnierza diody (dawniej wierzch mostka 16,4; bańka sięga ok. 21,0; sufit wnętrza wkładu 27,6)
+MOST_W, MOST_U = 4.0, 10.0   # szerokość łuku, połowa rozstawu stóp łuku (zewn.)
+LUK_B, LUK_GR, LUK_KORONA = 13.0, 1.8, 1.9   # półoś pionowa zewn. elipsy (ścięta płasko na LED_Z), grubość nóg u dołu, grubość korony
+SZCZ_DR, SZCZ_DR_L = 1.5, 6.0  # szczelina na druciki diody w koronie łuku: szerokość, długość (wzdłuż łuku)
 
 
 def wklad():
@@ -176,23 +179,24 @@ def dekielek():
 
 
 def most_led():
-    # mostek na przekątnej -45° (prostopadle do złącza): 2 nóżki + belka, spód belki pod 45° do płaskiego pola przy diodzie
-    zt, u0, ui = LED_Z + MOST_T, MOST_U, MOST_U - 3
-    pr = [(-u0, 0.5), (-ui, 0.5), (-ui, LED_Z - 3), (-ui + 3, LED_Z), (ui - 3, LED_Z), (ui, LED_Z - 3), (ui, 0.5),
-          (u0, 0.5), (u0, zt), (-u0, zt)]
+    # łuk na przekątnej -45° (prostopadle do złącza): półelipsa zewn. ścięta płasko na LED_Z (półka pod kołnierz diody),
+    # w środku półelipsa wewn.; w koronie szczelina na druciki (dioda stoi na łuku, nóżki idą w dół do złącza)
+    z0, n = 0.5, 48
+    ai, bi = MOST_U - LUK_GR, LED_Z - z0 - LUK_KORONA
+    zew = [(MOST_U * math.cos(math.pi * i / n), z0 + LUK_B * math.sin(math.pi * i / n)) for i in range(n + 1)]   # od +u do −u (przeciwnie do zegara)
+    zew = [(u, min(z, LED_Z)) for u, z in zew]
+    wew = [(ai * math.cos(math.pi * i / n), z0 + bi * math.sin(math.pi * i / n)) for i in range(n, -1, -1)]      # od −u do +u
+    pr = zew + wew
     m = m3.CrossSection([pr]).extrude(MOST_W).translate([0, 0, -MOST_W / 2]).rotate([90, 0, 0])
-    r = LED_D / 2 + 0.05
-    otw = m3.Manifold.cylinder(MOST_T + 1, r, r, 40).translate([0, 0, LED_Z - 0.5])
-    otw += pudlo(KLIPS, MOST_W, MOST_T + 1, cy=MOST_W / 2, z0=LED_Z - 0.5)          # wejście klipsa z boku (+y)
-    faz = m3.CrossSection([[(-KLIPS / 2, MOST_W / 2 - 1.0), (KLIPS / 2, MOST_W / 2 - 1.0), (KLIPS / 2 + 1.0, MOST_W / 2 + 0.01), (-KLIPS / 2 - 1.0, MOST_W / 2 + 0.01)]]).extrude(MOST_T + 1).translate([0, 0, LED_Z - 0.5])   # fazka wejścia (wielokąt przeciwnie do zegara!)
-    return (m - otw - faz).rotate([0, 0, -45])
+    szcz = pudlo(SZCZ_DR_L, SZCZ_DR, LUK_KORONA + 2, z0=LED_Z - LUK_KORONA - 1)   # szczelina przez koronę, wzdłuż łuku
+    return (m - szcz).rotate([0, 0, -45])
 
 
 def dioda():
-    # dioda do podglądu i kontroli kolizji (bez nóżek)
-    k = m3.Manifold.cylinder(LED_KOL_H, LED_KOL_D / 2, LED_KOL_D / 2, 40).translate([0, 0, LED_Z - LED_KOL_H])
-    b = m3.Manifold.cylinder(LED_L - LED_KOL_H - LED_D / 2, LED_D / 2, LED_D / 2, 40).translate([0, 0, LED_Z])
-    return k + b + m3.Manifold.sphere(LED_D / 2, 40).translate([0, 0, LED_Z - LED_KOL_H + LED_L - LED_D / 2])
+    # dioda do podglądu i kontroli kolizji (bez nóżek); stoi kołnierzem na łuku (spód kołnierza = LED_Z)
+    k = m3.Manifold.cylinder(LED_KOL_H, LED_KOL_D / 2, LED_KOL_D / 2, 40).translate([0, 0, LED_Z + 0.01])
+    b = m3.Manifold.cylinder(LED_L - LED_KOL_H - LED_D / 2, LED_D / 2, LED_D / 2, 40).translate([0, 0, LED_Z + LED_KOL_H])
+    return k + b + m3.Manifold.sphere(LED_D / 2, 40).translate([0, 0, LED_Z + LED_L - LED_D / 2])
 
 
 def gniazdo_test():

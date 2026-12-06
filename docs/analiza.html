@@ -6,8 +6,8 @@
 <title>REBIRTH — analizator materii</title>
 <!--
   Analizator materii (krok „Baterie z pierwiastków”, talent Fizyk).
-  Gracze kładą kapsułę-pigułkę z symbolem promieniowania na czytniku na stole (czujnik Halla wyczuwa magnes w pręcie
-  w środku kapsuły) → ESP zapisuje sensors/kapsula = { on: true, t }. Telefon Fizyka pyta „Czy rozpocząć analizę?”,
+  Gracze wyjmują z kapsuły-pigułki próbkę (krzywy stożek) i wkładają ją do gniazda czytnika ze znakiem promieniowania
+  (wchodzi tylko w jednym ułożeniu; czujnik Halla pod gniazdem wyczuwa magnes w próbce) → ESP zapisuje sensors/kapsula = { on: true, t }. Telefon Fizyka pyta „Czy rozpocząć analizę?”,
   potem animacja (loader, widma, tablica pierwiastków, log), a przy 100% łańcuch 7 pierwiastków do baterii:
   od największej liczby atomowej. Mistrz gry może udać czujnik przyciskiem w panelu.
   ?pokaz=1 = test bez blokad i bez kapsuły; ?start=1 = od razu analiza (z ekranu gry po „Tak”); ?wynik=1 = sam wynik.
@@ -53,7 +53,7 @@
     <path id="lp" d="M0 0 L-19.5 -33.8 A39 39 0 0 1 19.5 -33.8 Z" transform="scale(1)"/><use href="#lp" transform="rotate(120)"/><use href="#lp" transform="rotate(240)"/></g>
     <circle r="11" fill="#f2c230"/><circle r="7" fill="#111"/></svg>
   <h1>ANALIZATOR MATERII</h1>
-  <p id="msg">Połóż kapsułę z próbką na czytniku.</p>
+  <p id="msg">Włóż próbkę do czytnika.</p>
   <button id="go" class="hidden">Rozpocznij analizę</button>
   <p id="sub" style="font-size:13px;color:#5f8f8a"></p>
   <button class="ghost" id="back">← Wróć do gry</button>
@@ -115,9 +115,9 @@ function odswiez() {
   const b = bramka();
   if (b) { $('msg').textContent = b; $('go').classList.add('hidden'); $('sub').textContent = ''; return; }
   const jest = kapsula();
-  $('msg').textContent = jest ? 'Wykryto próbkę. Czy rozpocząć analizę?' : 'Połóż kapsułę z próbką na czytniku (znak promieniowania na stole).';
+  $('msg').textContent = jest ? 'Wykryto próbkę. Czy rozpocząć analizę?' : 'Wyjmij próbkę z kapsuły i włóż ją do czytnika (znak promieniowania na stole).';
   $('go').classList.toggle('hidden', !jest);
-  $('sub').textContent = jest ? 'Nie zdejmuj kapsuły z czytnika do końca analizy.' : '';
+  $('sub').textContent = jest ? 'Nie wyjmuj próbki z czytnika do końca analizy.' : '';
 }
 Store.on('', v => {
   S = v || {}; odswiez();
@@ -243,8 +243,8 @@ function klatka(now) {
 }
 
 // ---------- wynik: pierwiastki z próbki ----------
-// Same symbole (zapis jak w tablicy Mendelejewa: Bi, Hf…), bez nazw, liczb i kolejności. Wielkość atomu rośnie z liczbą
-// atomową — to jedyna wskazówka kolejności. Atomy wędrują po całym ekranie, między losowymi parami przeskakują na chwilę
+// Same symbole (zapis jak w tablicy Mendelejewa: Bi, Hf…), bez nazw, liczb i kolejności. 2026-12-06: wszystkie atomy tej samej
+// wielkości (wielkość nie zdradza już liczby atomowej), za to każdy co chwilę losowo rośnie albo maleje. Atomy wędrują po całym ekranie, między losowymi parami przeskakują na chwilę
 // elektryczne wyładowania (nie na stałe). Każdy atom ma 4 orbity, które czasem gasną i wracają.
 function pokazWynik(odRazu) {
   startowano = true; cancelAnimationFrame(raf);
@@ -255,12 +255,12 @@ function pokazWynik(odRazu) {
   $('wroc').onclick = $('back').onclick;
   try { if (!odRazu) Snd.chime(); } catch (e) {}
   const c = $('mol'), g = c.getContext('2d'), n = LANCUCH.length;
-  const ZMIN = Math.min(...LANCUCH.map(e => e[1])), ZMAX = Math.max(...LANCUCH.map(e => e[1]));
-  const skala = z => 1.2 * (0.62 + 0.76 * (z - ZMIN) / (ZMAX - ZMIN));   // +20 %, od najmniejszego do największego ok. 2,2 ×
+  const SKALA = 1.2;                                                   // ta sama wielkość dla wszystkich
   const czastki = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(0.002, 0.01), r: rnd(0.5, 2) }));
   // ruch: każdy atom płynie w swoim kierunku, który powoli skręca; od brzegów się odbija
   const V = 0.06 * 1.3;                                                // prędkość (ekrany na sekundę) — o 30 % szybciej
   const A = LANCUCH.map(() => ({ x: rnd(0.12, 0.88), y: rnd(0.1, 0.8), ang: rnd(0, 6.28), skr: rnd(-0.5, 0.5),
+    s: rnd(0.8, 1.2), sCel: 1, sV: 1, sNast: rnd(0, 1.5),                // pulsowanie: bieżąca skala, cel, szybkość, kiedy nowy cel
     orb: Array.from({ length: 4 }, () => ({ tilt: rnd(0, 3.14), sp: rnd(0.4, 1.3) * (Math.random() < 0.5 ? -1 : 1), e: rnd(0.3, 0.75), fa: rnd(0, 6.28), fs: rnd(0.15, 0.45) })) }));
   const luki = [];                                                     // wyładowania: { a, b, t0, dl }
   let ost = performance.now(), t = 0, nastLuk = 0;
@@ -271,6 +271,9 @@ function pokazWynik(odRazu) {
       a.x += Math.cos(a.ang) * V * dt / Math.max(1, asp); a.y += Math.sin(a.ang) * V * dt / Math.max(1, 1 / asp);
       if (a.x < 0.07 && Math.cos(a.ang) < 0) a.ang = Math.PI - a.ang; if (a.x > 0.93 && Math.cos(a.ang) > 0) a.ang = Math.PI - a.ang;
       if (a.y < 0.07 && Math.sin(a.ang) < 0) a.ang = -a.ang; if (a.y > 0.84 && Math.sin(a.ang) > 0) a.ang = -a.ang;
+      if (t > a.sNast) {                                               // losowo: urośnij albo zmalej, raz wolno, raz szybko
+        a.sCel = Math.random() < 0.15 ? rnd(1.4, 1.6) : rnd(0.65, 1.35); a.sV = rnd(0.7, 4); a.sNast = t + rnd(0.4, 2.8); }
+      a.s += (a.sCel - a.s) * Math.min(1, dt * a.sV);
     }
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {      // lekkie odpychanie, żeby się nie nakładały
       const dx = (A[j].x - A[i].x) * Math.max(1, asp), dy = (A[j].y - A[i].y) * Math.max(1, 1 / asp), l = Math.hypot(dx, dy) || 1e-6;
@@ -311,10 +314,10 @@ function pokazWynik(odRazu) {
       }
       g.shadowBlur = 0;
     }
-    // atomy: symbol, wielkość wg liczby atomowej, 4 orbity (czasem gasną)
+    // atomy: symbol, ta sama wielkość z losowym pulsowaniem, 4 orbity (czasem gasną)
     LANCUCH.forEach((e, i) => {
       const k = wej(i); if (k <= 0) return;
-      const Pi = P[i], r = R0 * skala(e[1]) * (0.95 + 0.05 * Math.sin(t * 0.9 + i)) * (k < 1 ? 0.4 + 0.6 * k : 1);
+      const Pi = P[i], r = R0 * SKALA * A[i].s * (k < 1 ? 0.4 + 0.6 * k : 1);
       g.save(); g.translate(Pi.x, Pi.y);
       A[i].orb.forEach((o, m) => {
         const wid = Math.max(0, Math.min(1, 0.5 + 1.4 * Math.sin(t * o.fs + o.fa)));   // orbita znika i wraca
