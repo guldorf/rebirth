@@ -40,7 +40,7 @@ ODST = 3.1                   # minimalna odległość osi dwóch ścieżek
 # symbol na górze
 FONT = r'C:\Windows\Fonts\arialbd.ttf'
 NAPIS_H, NAPIS_MAXL, MOSTEK = 12.0, 22.0, 1.0
-SYMBOLE = ['Ru', 'Te', 'Pr', 'Dy', 'Yb', 'Hf', 'Bi', 'Sm', 'Gd', 'Tm']
+SYMBOLE = ['Ru', 'Pr', 'Dy', 'Hf', 'Bi', 'Sm', 'Gd']   # od 2026-12-07: 7 baterii (5 w łańcuchu, Gd na awarię, Sm zmyłka); Te, Yb, Tm odpadły
 # złącze w dekielku (połówka z polami) — DO ZMIERZENIA
 ZL_L, ZL_W, ZL_H = 12.5, 4.0, 4.0        # korpus (zaokrąglone końce)
 ZL_UCHO_L, ZL_UCHO_W, ZL_UCHO_T = 18.3, 4.0, 0.8   # płytka uszu: długość, szerokość (zał.), grubość (zał.)

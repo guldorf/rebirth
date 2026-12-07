@@ -393,11 +393,11 @@ const KONC = [];
 czesc('blat', 'plansza', 'Blat — pas 4 ścianek', 'Cztery ścianki 100 × 300 × 6 na zawiasach; pod spodem czujniki (Halla) i rowki na przewody do wieży. Rozmieszczenie pól na tym modelu jest robocze.', null);
 czesc('zamek', 'plansza', 'Sześciokąt z zamkiem', 'Na tym samym segmencie blatu co wieża. Zamek jest na zewnętrznej stronie — po rozłożeniu pudełka sześciokąt leży zamkiem do stołu, niewidoczny (przycisk „przód zamknięty” podnosi go). Przedni sześciokąt (bok 106) z zamkiem szyfrowym: 3 pierścienie glifów (Ø160 / 123,2 / 86,2) i środek Ø49,7. Wydrukowany. Zawleczka rozpina górny szew i pudełko się rozkłada.', null);
 czesc('tyl', 'plansza', 'Sześciokąt z wieżą', 'Tylny sześciokąt (bok 100) na zawiasie przy blacie, na nim podstawa wieży; rowkiem pod spodem idzie przewód do schowka.', null);
-czesc('schowek', 'plansza', 'Schowek (trójkąt z 2 ścianek)', 'Z lewej. Otwiera się prawie cały: 8 kwadratowych wnęk na baterie-kostki, w każdej złącze pogo 2-pin po przekątnej, za stałą zasłoną ESP32-S3 (zasilany z wieży). Skośna ścianka niesie pierścień planet.', null);
+czesc('schowek', 'plansza', 'Schowek (trójkąt z 2 ścianek)', 'Z lewej. Otwiera się prawie cały: 7 kwadratowych wnęk na baterie-kostki (gra używa najwyżej 6 — siódma dla niepoznaki), w każdej złącze pogo 2-pin po przekątnej, za stałą zasłoną ESP32-S3 (zasilany z wieży). Skośna ścianka niesie pierścień planet.', null);
 czesc('planety', 'plansza', 'Pierścień 5 planet', 'Na skośnej ściance schowka: 5 obrotowych pierścieni (Merkury, Wenus, Mars, Jowisz, Saturn), na obrzeżu 12 znaków zodiaku (krok 14, Astronom).', null);
 czesc('totemy-pola', 'plansza', 'Pola Słońce i Księżyc', 'Pola na totemy (magnes + czujnik Halla). Wokół pola pierścień światła z COB: Słońce biały ciepły, Księżyc biały zimny (krok 12).', null);
-czesc('most', 'plansza', 'Most w czasie', 'Brzeg „teraz”, most z 5 gniazdami w kształcie stóp (koło Ø30,6, kwadrat 28,6, trójkąt 36,6, sześciokąt bok 16,35, latarnia 50,6 × 14,6) i brzeg „2059”. Pod każdym gniazdem A3144 (krok 8).', null);
-czesc('pionki', 'plansza', 'Pionki: 4 podróżników + latarnia', '1, 2, 5 i 10 min — najwolniejszy największy, każdy z inną stopą i magnesem 6 × 3. Stoją na brzegu „teraz”.', null);
+czesc('most', 'plansza', 'Most w czasie', 'Brzeg „teraz”, most i brzeg „2059” — od 2026-12-07 bez gniazd i czujników (sam rekwizyt). Gdy gracze znają odpowiedź: przycisk na ekranie telefonu Logika → gra 3D (krok 8).', null);
+czesc('pionki', 'plansza', 'Pionki: 4 podróżników + latarnia', '1, 2, 5 i 10 min — najwolniejszy największy; bez kształtnych stóp i magnesów, imiona z alfabetu greckiego i różne kolory (od autora). Stoją na brzegu „teraz”.', null);
 czesc('rdzen', 'plansza', 'Rdzeń z fiolką + gniazda I–IV', 'Reaktor w środku blatu; wokół 4 gniazda na fragmenty (nieforemna podstawa, jeden czujnik Halla w każdym; kolejność Re, Ir, Nb, Os). Na koniec rdzeń otwiera się i jest w nim fiolka.', null, true);
 czesc('zegar', 'plansza', 'Tarcza zegara (AR) i drugi zegar', 'Tarcza bez wskazówek = znacznik AR (wskazówki w telefonie obraca korba); obok drugi zegar sterowany przez wieżę, zdradza przesunięcie x (krok 10).', null, true);
 czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Klocek 64 × 40 × 12,5 z gniazdem w obrysie podstawy próbki (staje tylko w jednym ułożeniu) i znakiem promieniowania; pod gniazdem SS49E. Na telefonie Fizyka startuje analiza.', null, true);
@@ -452,10 +452,10 @@ const schowekPokrywa = new THREE.Group();
   for (const z of [-151, 147]) { const s = new THREE.Shape([[-200, -6], [-373.2, -6], [-286.6, 50]].map(p => new THREE.Vector2(...p)));
     const t = mesh(new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false }), DREWNO()); t.position.z = z; g.add(t); }
   const dno = box(173, 2, 296, mat(0x2a1f15)); dno.position.set(-286.6, -5, 0); g.add(dno);
-  for (let k = 0; k < 8; k++) {   // kwadratowe wnęki 30,6 na baterie-kostki, złącze pogo po przekątnej
-    const gn = box(40, 6, 40, mat(0x2a2018)); gn.position.set(-286.6, -2, -119 + k * 34); g.add(gn);
-    const wn = box(30.6, 0.6, 30.6, mat(0x0e0b08)); wn.position.set(-286.6, 1.1, -119 + k * 34); g.add(wn);
-    const pogo = box(18.3, 0.8, 4, ZLOTO()); pogo.rotation.y = Math.PI / 4; pogo.position.set(-286.6, 1.4, -119 + k * 34); g.add(pogo); }
+  for (let k = 0; k < 7; k++) {   // 7 kwadratowych wnęk 30,6 na baterie-kostki (2026-12-07), złącze pogo po przekątnej
+    const gn = box(40, 6, 40, mat(0x2a2018)); gn.position.set(-286.6, -2, -102 + k * 34); g.add(gn);
+    const wn = box(30.6, 0.6, 30.6, mat(0x0e0b08)); wn.position.set(-286.6, 1.1, -102 + k * 34); g.add(wn);
+    const pogo = box(18.3, 0.8, 4, ZLOTO()); pogo.rotation.y = Math.PI / 4; pogo.position.set(-286.6, 1.4, -102 + k * 34); g.add(pogo); }
   const zas = box(1.5, 36, 290, mat(0x1a1410)); zas.position.set(-325, 12, 0); g.add(zas);
   const esp = box(26, 2, 52, mat(0x14141a)); esp.position.set(-345, -2, 40); g.add(esp);
   schowekPokrywa.position.set(-373.2, 0, 0); g.add(schowekPokrywa);
@@ -584,8 +584,8 @@ const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'i
     const p = cyl(6, 3, MOSIADZ(), 20); p.position.set(-10, 6, 0); g.add(p); const rq = cyl(3.5, 22, mat(0x5a3a1f), 16); rq.position.set(10, 13, 0); g.add(rq);
     poza('korba-r', 'Korba', 'Z figurki Dooma; czop D wchodzi w gniazdo w boku wieży, magnes 3 × 2 w czole.', g, PX + 680, 250, 24); } }
 // rząd 4 — baterie i fragmenty
-{ const g = new THREE.Group(); const kol = [0xd04a3a, 0xe58a2b, 0xe8c93a, 0x6fbf4a, 0x2fae9a, 0x3a7fd0, 0x6a52c8, 0xb04aa8, 0x9a9a9a, 0xd7c49a];
-  const sym = ['Ru', 'Te', 'Pr', 'Dy', 'Yb', 'Hf', 'Bi', 'Sm', 'Gd', 'Tm'];
+{ const g = new THREE.Group(); const kol = [0xd04a3a, 0xe8c93a, 0x6fbf4a, 0x3a7fd0, 0x6a52c8, 0xb04aa8, 0x9a9a9a];   // od 2026-12-07: 7 baterii
+  const sym = ['Ru', 'Pr', 'Dy', 'Hf', 'Bi', 'Sm', 'Gd'];
   const los = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(2059);
   // ścieżki: pionowe odcinki i skoki pod 45° (jak w cad/bateria_kostka.py); jedna lista linii → kolor (map) i świecenie (emissiveMap)
   const linie = () => { const L = []; for (let t = 0; t < 8; t++) { let x = 34 + t * 27, y = 230 - los() * 40; const p = [[x, y]], y1 = 26 + los() * 60;
@@ -598,7 +598,7 @@ const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'i
     const mb = () => mat(0xffffff, { map: tb, emissive: new THREE.Color(c), emissiveMap: te, emissiveIntensity: 0.9 });
     const kost = box(30, 30, 30, [mb(), mb(), mat(0xffffff, { map: gora }), mat(0x8a8a8a), mb(), mb()]);
     kost.position.set((k % 5) * 44 - 88, 15, Math.floor(k / 5) * 44); g.add(kost); });
-  poza('baterie', '10 baterii z pierwiastków (kostki 30 mm)', 'Od 2026-12-05 sześciany 30 mm: obudowa ze ścieżkami jak na płytce drukowanej + półprzezroczysty wkład w kolorze baterii; symbol na górze, na spodzie złącze pogo po przekątnej (cad/bateria_kostka.py). 7 właściwych + 3 zmyłki; z kryptexu (3), mostu (2), zegarów (3) i 2 — miejsce do ustalenia. Wpina się je w schowku wg analizy (krok 11).', g, PX + 130, 400, 74); }
+  poza('baterie', '7 baterii z pierwiastków (kostki 30 mm)', 'Od 2026-12-05 sześciany 30 mm: obudowa ze ścieżkami jak na płytce drukowanej + półprzezroczysty wkład w kolorze baterii; symbol na górze, na spodzie złącze pogo po przekątnej (cad/bateria_kostka.py). 5 do analizy + Gd (awaria) + Sm (zmyłka); 4 z teleportu (2 po moście, 2 po totemach) + 3 w schowku. Wpina się je w schowku wg analizy (krok 11).', g, PX + 130, 400, 74); }
 { const g = new THREE.Group(); ['Re', 'Ir', 'Nb', 'Os'].forEach((s, k) => {
     const tx = tekstura((c, W, H) => { c.fillStyle = '#8a6a2c'; c.fillRect(0, 0, W, H); c.fillStyle = '#1a140c'; c.font = 'bold 110px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, W / 2, H / 2); });
     const f = slup([[-12, -10], [13, -12], [11, 12], [-9, 10]], 16, MOSIADZ()); f.position.set(k * 40 - 60, 0, 0); g.add(f);

@@ -259,7 +259,17 @@ const Trans = (() => {
       + '#trans .tx{animation:trflick 3s infinite;font-size:17px;line-height:1.6;white-space:pre-wrap;min-height:40vh}'
       + '#trans video{width:100%;max-height:60vh;background:#000;border-radius:8px}'
       + '#trans .big{font-size:26px;letter-spacing:.12em;color:#9fe8d8;animation:trpulse 1.6s infinite;margin-bottom:10px}'
-      + '#trans .bt{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}</style>'
+      + '#trans .bt{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}'
+      // 2026-12-07 (prośba autora): zniekształcone litery — co ok. 16. litera ma swój krótki „błąd sygnału” (gaśnie, rozjeżdża się
+      // w kolorach, podskakuje, rozmywa), przez większość czasu czytelna; całe słowa ukryte celowo (▓▒░) zostają ukryte
+      + '#trans .art{position:relative}'
+      + '#trans .a0{animation:tra0 3.7s steps(1) infinite}#trans .a1{animation:tra1 4.3s steps(1) infinite}#trans .a2{animation:tra2 5.1s steps(1) infinite}#trans .a3{animation:tra3 3.1s steps(1) infinite}'
+      + '@keyframes tra0{0%{opacity:1}6%{opacity:.15}9%{opacity:.7}12%{opacity:1}}'
+      + '@keyframes tra1{0%{text-shadow:none;left:0}5%{text-shadow:-3px 0 rgba(255,60,90,.8),3px 0 rgba(60,210,255,.8);left:1px}11%{text-shadow:none;left:0}}'
+      + '@keyframes tra2{0%{top:0;filter:none}4%{top:-4px;filter:blur(1.2px)}8%{top:2px;filter:none}12%{top:0}}'
+      + '@keyframes tra3{0%{opacity:1;color:inherit}7%{opacity:.4;color:#7fffe0;left:-2px}10%{opacity:1;color:inherit;left:0}}'
+      + '#trans .scan::after{content:"";position:absolute;left:0;right:0;height:3px;background:rgba(160,255,235,.07);box-shadow:0 0 8px rgba(160,255,235,.12);animation:trband 7s linear infinite}'
+      + '@keyframes trband{0%{top:-5%}100%{top:105%}}</style>'
       + '<div class="scan"></div><div id="tr-body"></div>';
     document.body.appendChild(el);
   }
@@ -341,9 +351,22 @@ const Trans = (() => {
     let i = 0, delay = 40, startAt = 0;
     const fit = () => { if (snd && isFinite(snd.duration) && snd.duration > 3) { delay = Math.max(20, (snd.duration * 1000 - 2600) / (full.length / 2)); startAt = 1200; } };
     if (snd) { fit(); snd.addEventListener('loadedmetadata', fit); }
+    // dopisywanie po kawałku (bez przepisywania całości — animacje liter się nie restartują); wybrane litery w <span class="art aN">
+    tx.textContent = ''; const kur = document.createElement('span'); kur.textContent = '▌'; tx.appendChild(kur);
+    const los = n => { const x = Math.sin(n * 12.9898 + full.length * 78.233) * 43758.5453; return x - Math.floor(x); };
+    let pisane = 0;
+    const dopisz = doI => {
+      for (; pisane < doI && pisane < full.length; pisane++) {
+        const c = full[pisane], r = los(pisane);
+        if (r < 0.06 && !/[\s▓▒░█…—.,;:!?-]/.test(c)) {
+          const sp = document.createElement('span'); sp.className = 'art a' + Math.floor(r / 0.06 * 4); sp.textContent = c;
+          sp.style.animationDelay = (-los(pisane + 7) * 5).toFixed(2) + 's'; tx.insertBefore(sp, kur);
+        } else { const p = kur.previousSibling; if (p && p.nodeType === 3) p.data += c; else tx.insertBefore(document.createTextNode(c), kur); }
+      }
+    };
     const tickFn = () => {
-      i += 2; tx.textContent = full.slice(0, i) + (i < full.length ? '▌' : '');
-      if (i >= full.length) { end(); return; }
+      i += 2; dopisz(i);
+      if (i >= full.length) { kur.remove(); end(); return; }
       timer = setTimeout(tickFn, delay);
     };
     clearTimeout(timer); timer = setTimeout(tickFn, startAt || (snd ? 1200 : 0));

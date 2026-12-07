@@ -116,3 +116,21 @@ textarea { min-height: 70px; resize: vertical; }
 .small { font-size: 12px; padding: 6px 10px; }
 .clock { font-family: Georgia, serif; font-size: 26px; color: var(--glow); letter-spacing: .1em; }
 .banner { background: #2a1f10; border: 1px solid var(--brass-d); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 14px; }
+/* 2026-12-07: słowo „masy” w podpowiedzi do baterii — NIECZYTELNE (prośba autora: muszą się domyślić): 4 znaki szumu ▓▒░▓, które migoczą i skaczą */
+.zakl { position: relative; display: inline-block; padding: 0 2px; color: #e9fffb; letter-spacing: .04em;
+  text-shadow: -2px 0 rgba(255,50,90,.75), 2px 0 rgba(50,210,255,.75); animation: zakl 2.9s steps(1) infinite; }
+.zakl i { font-style: normal; display: inline-block; }
+.zakl i:nth-child(1) { animation: lit3 2.1s steps(1) infinite; }
+.zakl i:nth-child(2) { animation: lit1 1.3s steps(1) infinite; }
+.zakl i:nth-child(3) { animation: lit2 1.7s steps(1) infinite; }
+.zakl i:nth-child(4) { animation: lit3 2.6s steps(1) infinite reverse; }
+.zakl::before, .zakl::after { position: absolute; top: -1px; pointer-events: none; color: #bffff4; text-shadow: 0 0 4px #5ff2d8; }
+.zakl::before { content: '▒'; left: 26%; animation: szum1 1.9s steps(1) infinite; }
+.zakl::after { content: '░▓'; left: 46%; animation: szum2 2.3s steps(1) infinite; }
+@keyframes zakl { 0% { transform: none; filter: none; } 9% { transform: translateX(2px) skewX(-12deg); filter: blur(.8px); } 15% { transform: none; filter: none; }
+  47% { opacity: .5; transform: translateY(-2px); } 52% { opacity: 1; transform: none; } 78% { transform: translateX(-2px) skewX(10deg); filter: blur(1.1px); } 85% { transform: none; filter: none; } }
+@keyframes lit1 { 0% { opacity: .12; } 35% { opacity: 1; } 60% { opacity: .3; transform: translateY(3px); } 80% { opacity: 1; transform: none; } }
+@keyframes lit2 { 0% { opacity: 1; } 20% { opacity: .1; transform: scaleY(.35); } 45% { opacity: 1; transform: none; } 70% { opacity: .4; transform: translateX(3px); } }
+@keyframes lit3 { 0% { opacity: 1; } 50% { opacity: .3; transform: skewX(-25deg); } 65% { opacity: 1; transform: none; } }
+@keyframes szum1 { 0% { opacity: 1; left: 22%; } 30% { opacity: 0; } 55% { opacity: .9; left: 58%; } 80% { opacity: 0; } }
+@keyframes szum2 { 0% { opacity: 0; } 25% { opacity: 1; left: 8%; } 45% { opacity: 0; } 70% { opacity: .85; left: 46%; } 90% { opacity: 0; } }

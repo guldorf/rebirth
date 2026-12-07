@@ -8,8 +8,9 @@
   Analizator materii (krok „Baterie z pierwiastków”, talent Fizyk).
   Gracze wyjmują z kapsuły-pigułki próbkę (krzywy stożek) i wkładają ją do gniazda czytnika ze znakiem promieniowania
   (wchodzi tylko w jednym ułożeniu; czujnik Halla pod gniazdem wyczuwa magnes w próbce) → ESP zapisuje sensors/kapsula = { on: true, t }. Telefon Fizyka pyta „Czy rozpocząć analizę?”,
-  potem animacja (loader, widma, tablica pierwiastków, log), a przy 100% łańcuch 7 pierwiastków do baterii:
-  od największej liczby atomowej. Mistrz gry może udać czujnik przyciskiem w panelu.
+  potem animacja (loader, widma, tablica pierwiastków, log), a przy 100% łańcuch 5 pierwiastków do baterii
+  (Bi Hf Dy Pr Ru; od 2026-12-07 wskazówka: od największej MASY atomowej — tu ta sama kolejność co wg liczby atomowej).
+  Po wyniku przycisk „Tablica Mendelejewa”: szczegółowa tablica (liczba atomowa + masa), dotknięcie = karta pierwiastka. Mistrz gry może udać czujnik przyciskiem w panelu.
   ?pokaz=1 = test bez blokad i bez kapsuły; ?start=1 = od razu analiza (z ekranu gry po „Tak”); ?wynik=1 = sam wynik.
 -->
 <style>
@@ -40,7 +41,25 @@
   #wynikTxt b { color: #fff; letter-spacing: .1em; }
   /* 2026-12-05: zawsze ekran pionowy — wszystko w #ekran (transform = elementy fixed liczą się względem niego) */
   #ekran { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; box-shadow: 0 0 60px rgba(40,160,140,.18); }
-  #wynikBtns { margin-top: 12px; display: flex; gap: 10px; justify-content: center; }
+  .wBtns { margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #mendBtn { font-size: 15px; padding: 10px 20px; }
+  /* tablica Mendelejewa (2026-12-07) — po analizie, na tym samym telefonie */
+  #mend { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #030a0c; }
+  #mendTop { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px 6px; font-size: 13px; letter-spacing: .18em; color: #5ff2d8; }
+  #mendTop button { font-size: 13px; padding: 6px 12px; }
+  #mendSkr { flex: 1 1 auto; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; border-top: 1px solid #12403c; border-bottom: 1px solid #12403c; }
+  #mendSiat { position: relative; margin: 8px; }
+  .pk { position: absolute; box-sizing: border-box; border: 1px solid rgba(95,242,216,.18); border-radius: 3px; color: #cfeee9; text-align: center; overflow: hidden; }
+  .pk i { position: absolute; left: 3px; top: 1px; font-style: normal; font-size: 9px; color: #8fc9c1; }
+  .pk b { display: block; margin-top: 11px; font-size: 17px; color: #fff; letter-spacing: 0; }
+  .pk u { display: block; text-decoration: none; font-size: 8.5px; color: #9fd8d0; margin-top: 1px; }
+  .pk.wyb { outline: 2px solid #fff; z-index: 2; }
+  .pk.znany { border-width: 2px; box-shadow: 0 0 10px var(--k); }
+  .mendOpis { position: absolute; font-size: 10px; color: #4f8f88; letter-spacing: .1em; white-space: nowrap; }
+  #mendInfo { flex: 0 0 auto; min-height: 92px; padding: 10px 14px 14px; display: flex; gap: 14px; align-items: center; color: #9fe8e0; font-size: 13px; line-height: 1.5; }
+  #mendInfo .duzy { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 6px; border: 1px solid #2fbfa8; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #mendInfo .duzy b { font-size: 30px; color: #fff; line-height: 1; } #mendInfo .duzy i { font-style: normal; font-size: 11px; color: #8fc9c1; }
+  #mendInfo .n { font-size: 17px; color: #fff; letter-spacing: .06em; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -69,6 +88,11 @@
 <div id="wynik" class="hidden"><canvas id="mol"></canvas>
   <div id="wynikTxt"></div>
 </div>
+<div id="mend" class="hidden">
+  <div id="mendTop"><span>TABLICA PIERWIASTKÓW</span><button class="ghost" id="mendZamk">✕ Zamknij</button></div>
+  <div id="mendSkr"><div id="mendSiat"></div></div>
+  <div id="mendInfo"></div>
+</div>
 </div>
 <script>
 // Zawsze pionowo: telefon trzymany poziomo — obraz obrócony o 90° (jak zablokowany ekran pionowy);
@@ -89,14 +113,16 @@ function pion() {
 pion(); addEventListener('resize', pion); addEventListener('orientationchange', () => setTimeout(pion, 200));
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null;
 const POKAZ = QS.has('pokaz'), $ = id => document.getElementById(id);
-// łańcuch do baterii (krok „Baterie z pierwiastków”): od największej liczby atomowej; Gadolin (64) celowo pominięty — finał
-const LANCUCH = [['Bi', 83, 'Bizmut'], ['Hf', 72, 'Hafn'], ['Yb', 70, 'Iterb'], ['Dy', 66, 'Dysproz'], ['Pr', 59, 'Prazeodym'], ['Te', 52, 'Tellur'], ['Ru', 44, 'Ruten']];
+// łańcuch do baterii (krok „Baterie z pierwiastków”): od największej masy atomowej (= od największej liczby atomowej);
+// 2026-12-07: 5 pierwiastków (było 7 — bez Yb i Te); Gadolin (64) celowo pominięty — finał, Samar (62) = zmyłka
+const LANCUCH = [['Bi', 83, 'Bizmut'], ['Hf', 72, 'Hafn'], ['Dy', 66, 'Dysproz'], ['Pr', 59, 'Prazeodym'], ['Ru', 44, 'Ruten']];
 const KOLORY = ['#ff8f6b', '#ffd36b', '#9dff7a', '#5ff2d8', '#6bb8ff', '#b78bff', '#ff7ad1'];
 const SYMBOLE = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
 const DOBRE = new Set(LANCUCH.map(e => e[1]));
 // kolejności NIE zdradzamy w trakcie analizy: kolory, piki widma i identyfikacja w przemieszanym porządku
-const KOL = [3, 0, 5, 1, 6, 2, 4].map(i => KOLORY[i]);              // kolor pierwiastka i (nie tęcza po kolei)
-const ODKR = [4, 1, 6, 0, 3, 5, 2];                                 // kolejność identyfikacji (indeksy w LANCUCH)
+const KOL = [3, 0, 5, 1, 6].map(i => KOLORY[i]);              // kolor pierwiastka i (nie tęcza po kolei)
+const ODKR = [3, 1, 4, 0, 2];                                 // kolejność identyfikacji (indeksy w LANCUCH)
+const KROK_ID = 0.045;                                              // odstęp identyfikacji kolejnych pierwiastków (część postępu)
 const kolZ = z => KOL[LANCUCH.findIndex(l => l[1] === z)];
 let S = {}, startowano = false;
 $('back').onclick = () => { location.href = 'index.html' + (GAME_ID !== 'rebirth' ? '?g=' + GAME_ID : ''); };
@@ -148,8 +174,8 @@ function rozmiar() {
 addEventListener('resize', () => { if (startowano) rozmiar(); });
 const rnd = (a, b) => a + Math.random() * (b - a);
 const hex = n => Math.floor(Math.random() * 16 ** n).toString(16).toUpperCase().padStart(n, '0');
-// piki widma: 7 właściwych pierwiastków wyrastają, zakłócenia gasną
-const PIKI = LANCUCH.map((e, i) => ({ x: 0.08 + [0.55, 0.12, 0.9, 0.33, 0.72, 0.02, 0.45][i] * 0.86, h: 0.55 + 0.4 * Math.random(), z: e[0], k: KOL[i], od: 0.2 + ODKR.indexOf(i) * 0.07 }));
+// piki widma: 5 właściwych pierwiastków wyrastają, zakłócenia gasną
+const PIKI = LANCUCH.map((e, i) => ({ x: 0.08 + [0.55, 0.12, 0.9, 0.33, 0.72][i] * 0.86, h: 0.55 + 0.4 * Math.random(), z: e[0], k: KOL[i], od: 0.2 + ODKR.indexOf(i) * 0.07 }));
 const SZUM = Array.from({ length: 22 }, () => ({ x: Math.random(), h: rnd(0.1, 0.5) }));
 function wykresy(p, t) {
   const w = W1.width, h = W1.height, g = G1; g.clearRect(0, 0, w, h);
@@ -200,7 +226,7 @@ function tablica(p, t) {
     const wylosowany = Math.abs(((e.c / 18 + e.r / 30) - skan)) < 0.03;
     // 2026-12-05: pierwiastek z łańcucha nie wyróżnia się niczym, dopóki go nie „zeskanuje” — wtedy od razu kolor + błysk
     // (ten sam moment co „ZIDENTYFIKOWANO” w logu); wcześniej po wygaszeniu reszty zostawały tylko one z napisami
-    const prog = dobry ? 0.62 + ODKR.indexOf(LANCUCH.findIndex(l => l[1] === e.z)) * 0.03 : 9;
+    const prog = dobry ? 0.62 + ODKR.indexOf(LANCUCH.findIndex(l => l[1] === e.z)) * KROK_ID : 9;
     const odkryty = p >= prog, blysk = odkryty ? Math.max(0, 1 - (t - prog * CZAS) / 0.7) : 0;
     const gasnie = !odkryty && p > 0.62;
     let fill = 'rgba(30,110,100,' + (gasnie ? 0.12 * (1.4 - p) : 0.35) + ')';
@@ -233,9 +259,9 @@ function klatka(now) {
   if (t - logT > 0.07 + Math.random() * 0.12) { logT = t;
     if (p < 0.62) { const sym = SYMBOLE[Math.floor(rnd(0, 100))]; Math.random() < 0.3 ? log('kandydat ' + sym + ' — odrzucony', 'x') : log(LOGI[Math.floor(rnd(0, LOGI.length))]()); }
     else log(LOGI[Math.floor(rnd(0, LOGI.length))]()); }
-  const znany = p < 0.62 ? -1 : Math.min(6, Math.floor((p - 0.62) / 0.03));
+  const znany = p < 0.62 ? -1 : Math.min(LANCUCH.length - 1, Math.floor((p - 0.62) / KROK_ID));
   while (ostZnany < znany) { ostZnany++; const e = LANCUCH[ODKR[ostZnany]]; log('ZIDENTYFIKOWANO: ' + e[0] + '  · sygnatura ' + hex(4), 'ok'); try { Snd.click(); } catch (er) {} }
-  if (p >= 0.97 && p < 0.975) log('ostrzeżenie: brak ósmego składnika w próbce?', 'w');
+  if (p >= 0.97 && p < 0.975) log('ostrzeżenie: brak szóstego składnika w próbce?', 'w');
   if (p < 1) { raf = requestAnimationFrame(klatka); return; }
   log('ANALIZA ZAKOŃCZONA — 100%', 'ok');
   if (!POKAZ && KTO) { Store.set('analiza', { t: Date.now(), by: KTO }); logEvent(pname(KTO, S.meta), 'Analizator: wynik — ' + LANCUCH.map(e => e[0].toUpperCase() + ' ' + e[1]).join(' → ')); }
@@ -250,7 +276,8 @@ function pokazWynik(odRazu) {
   startowano = true; cancelAnimationFrame(raf);
   $('start').classList.add('hidden'); $('lab').classList.add('hidden'); $('wynik').classList.remove('hidden');
   rozmiar();
-  $('wynikTxt').innerHTML = '<div id="wynikBtns"><button class="ghost" id="znowu">Analizuj ponownie</button><button class="ghost" id="wroc">← Gra</button></div>';
+  $('wynikTxt').innerHTML = '<div class="wBtns"><button id="mendBtn">Tablica Mendelejewa</button></div><div class="wBtns"><button class="ghost" id="znowu">Analizuj ponownie</button><button class="ghost" id="wroc">← Gra</button></div>';
+  $('mendBtn').onclick = mendelejew;
   $('znowu').onclick = () => { location.href = location.pathname + location.search.replace(/[?&](wynik|start)=1/g, '') + (location.search.includes('?') ? '&' : '?') + 'start=1'; };
   $('wroc').onclick = $('back').onclick;
   try { if (!odRazu) Snd.chime(); } catch (e) {}
@@ -341,6 +368,56 @@ function pokazWynik(odRazu) {
   };
   requestAnimationFrame(rys);
 }
+
+// ---------- tablica Mendelejewa (2026-12-07): liczba atomowa + masa atomowa; dotknięcie = karta pierwiastka ----------
+// Masy: standardowe masy atomowe (IUPAC, zaokrąglone); w nawiasie [ ] liczba masowa najtrwalszego izotopu (pierwiastki
+// promieniotwórcze). Pierwiastki z analizy obwiedzione swoim kolorem — reszta (także Sm i Gd) bez wyróżnienia.
+const NAZWY = 'Wodór Hel Lit Beryl Bor Węgiel Azot Tlen Fluor Neon Sód Magnez Glin Krzem Fosfor Siarka Chlor Argon Potas Wapń Skand Tytan Wanad Chrom Mangan Żelazo Kobalt Nikiel Miedź Cynk Gal German Arsen Selen Brom Krypton Rubid Stront Itr Cyrkon Niob Molibden Technet Ruten Rod Pallad Srebro Kadm Ind Cyna Antymon Tellur Jod Ksenon Cez Bar Lantan Cer Prazeodym Neodym Promet Samar Europ Gadolin Terb Dysproz Holm Erb Tul Iterb Lutet Hafn Tantal Wolfram Ren Osm Iryd Platyna Złoto Rtęć Tal Ołów Bizmut Polon Astat Radon Frans Rad Aktyn Tor Protaktyn Uran Neptun Pluton Ameryk Kiur Berkel Kaliforn Einstein Ferm Mendelew Nobel Lorens Rutherford Dubn Seaborg Bohr Has Meitner Darmsztadt Roentgen Kopernik Nihon Flerow Moskow Liwermor Tenes Oganeson'.split(' ');
+const MASY = ('1,008 4,0026 6,94 9,0122 10,81 12,011 14,007 15,999 18,998 20,180 22,990 24,305 26,982 28,085 30,974 32,06 35,45 39,95 39,098 40,078 ' +
+  '44,956 47,867 50,942 51,996 54,938 55,845 58,933 58,693 63,546 65,38 69,723 72,630 74,922 78,971 79,904 83,798 85,468 87,62 88,906 91,224 ' +
+  '92,906 95,95 [98] 101,07 102,91 106,42 107,87 112,41 114,82 118,71 121,76 127,60 126,90 131,29 132,91 137,33 138,91 140,12 140,91 144,24 ' +
+  '[145] 150,36 151,96 157,25 158,93 162,50 164,93 167,26 168,93 173,05 174,97 178,49 180,95 183,84 186,21 190,23 192,22 195,08 196,97 200,59 ' +
+  '204,38 207,2 208,98 [209] [210] [222] [223] [226] [227] 232,04 231,04 238,03 [237] [244] [243] [247] [247] [251] [252] [257] ' +
+  '[258] [259] [266] [267] [268] [269] [270] [269] [278] [281] [282] [285] [286] [289] [290] [293] [294] [294]').split(' ');
+const GRUPY = [['metal alkaliczny', '#7a3a2a', [3, 11, 19, 37, 55, 87]], ['metal ziem alkalicznych', '#7a5a22', [4, 12, 20, 38, 56, 88]],
+  ['gaz szlachetny', '#4a3a7a', [2, 10, 18, 36, 54, 86, 118]], ['halogen', '#2a5a7a', [9, 17, 35, 53, 85, 117]],
+  ['niemetal', '#2a6a4a', [1, 6, 7, 8, 15, 16, 34]], ['półmetal', '#4a6a3a', [5, 14, 32, 33, 51, 52]],
+  ['metal', '#3a4a5a', [13, 31, 49, 50, 81, 82, 83, 84, 113, 114, 115, 116]]];
+function grupa(z) {
+  for (const [n, k, l] of GRUPY) if (l.includes(z)) return [n, k];
+  if (z >= 57 && z <= 71) return ['lantanowiec', '#5a2a5a']; if (z >= 89 && z <= 103) return ['aktynowiec', '#6a2a3a'];
+  return ['metal przejściowy', '#24484a'];
+}
+let mendGotowa = false;
+function mendelejew() {
+  $('mend').classList.remove('hidden');
+  if (!mendGotowa) {
+    mendGotowa = true;
+    const CW = 50, CH = 54, siat = $('mendSiat');
+    siat.style.width = 18 * CW + 'px'; siat.style.height = Math.ceil(10.6 * CH) + 'px';
+    let html = '';
+    for (const e of POZ) {
+      const [, kol] = grupa(e.z), zn = DOBRE.has(e.z) ? kolZ(e.z) : '';
+      html += '<div class="pk' + (zn ? ' znany' : '') + '" data-z="' + e.z + '" style="left:' + e.c * CW + 'px;top:' + e.r * CH + 'px;width:' + (CW - 2) + 'px;height:' + (CH - 2) +
+        'px;background:' + kol + (zn ? ';border-color:' + zn + ';--k:' + zn : '') + '"><i>' + e.z + '</i><b>' + SYMBOLE[e.z - 1] + '</b><u>' + MASY[e.z - 1] + '</u></div>';
+    }
+    html += '<div class="mendOpis" style="left:' + 3 * CW + 'px;top:' + Math.round(7.75 * CH) + 'px">LANTANOWCE (57–71) I AKTYNOWCE (89–103)</div>';
+    siat.innerHTML = html;
+    siat.onclick = ev => { const d = ev.target.closest('.pk'); if (d) karta(+d.dataset.z); };
+  }
+  karta(0);
+  try { Snd.click(); } catch (e) {}
+}
+function karta(z) {
+  document.querySelectorAll('.pk.wyb').forEach(d => d.classList.remove('wyb'));
+  if (!z) { $('mendInfo').innerHTML = '<div style="color:#5f8f8a">Dotknij pierwiastka, żeby zobaczyć szczegóły. Tablicę można przesuwać palcem.<br>W rogu kafelka liczba atomowa, pod symbolem masa atomowa [u].</div>'; return; }
+  const d = document.querySelector('.pk[data-z="' + z + '"]'); if (d) d.classList.add('wyb');
+  const m = MASY[z - 1], prom = m[0] === '[';
+  $('mendInfo').innerHTML = '<div class="duzy" style="background:' + grupa(z)[1] + '"><i>' + z + '</i><b>' + SYMBOLE[z - 1] + '</b></div><div><div class="n">' + NAZWY[z - 1] + '</div>' +
+    'liczba atomowa: <b style="color:#fff">' + z + '</b><br>masa atomowa: <b style="color:#fff">' + (prom ? m.slice(1, -1) : m) + ' u</b>' + (prom ? ' <span style="color:#5f8f8a">(najtrwalszy izotop)</span>' : '') +
+    '<br><span style="color:#5f8f8a">' + grupa(z)[0] + '</span></div>';
+}
+$('mendZamk').onclick = () => $('mend').classList.add('hidden');
 </script>
 </body>
 </html>

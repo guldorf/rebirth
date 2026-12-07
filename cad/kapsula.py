@@ -4,7 +4,9 @@
 # w drugim kolorze). W środku **luźna komora**: próbka swobodnie się w niej przesuwa i stuka o ścianki — gracz słyszy,
 # że coś jest w środku.
 # Próbka: **krzywy, nieregularny stożek** (wypukła bryła: nierówny przekrój, przesunięty czubek, płaska ścianka-klucz),
-# jedna część; **w płaskiej podstawie gniazdo na magnes Ø9,9 × 2,9 — ten sam co w Kogucie i Sowie** (wklejany od spodu).
+# **w podstawie gniazdo na magnes Ø9,9 × 2,9 — ten sam co w Kogucie i Sowie**; od 2026-12-07 magnes zakrywa **DEKIELEK**
+# (jak w Kogucie i Sowie): spodnie 1 mm próbki to osobna płytka o tym samym obrysie, przyklejana pod spód — magnesu nie widać,
+# a obrys próbki (i gniazdo czytnika) bez zmian. Czytnik obniżony o 1 mm, żeby magnes był tak samo daleko od SS49E.
 # Czytnik na stole (2026-12-06, wg autora): klocek z płytkim **gniazdem w kształcie podstawy próbki** — próbkę wstawia się
 # **podstawą w dół** i da się ją wstawić **tylko w jednym ułożeniu** (nieregularny obrys + ścianka-klucz). Magnes leży
 # wtedy tuż nad czujnikiem Halla SS49E (gniazdo od spodu, dokładnie pod osią magnesu): silny sygnał, zawsze ten sam biegun.
@@ -27,6 +29,7 @@ PLASKI = 2.2                     # spłaszczenie pod znak (płaskie pole ok. 16 
 ZNAK_R, ZNAK_G = 6.8, 0.6        # znak promieniowania: promień (v1: 4,9), głębokość
 MAG_D, MAG_H, MAG_N = 9.9, 2.9, 1        # magnes jak w Kogucie i Sowie (gniazdo Ø10,33 jak w totemach)
 MAG_GN_D = 10.33
+DEK_T = 1.0                      # dekielek próbki (zakrywa magnes) — jak w totemach 1 mm
 L_PR = 24.0                      # wysokość próbki-stożka
 LUZ_PR = 0.4                     # luz gniazda czytnika na próbkę (na stronę)
 R_KOM = 11.9                     # promień luźnej komory w korpusie (ścianka do gwintu ok. 1,85 mm)
@@ -74,11 +77,11 @@ def punkty_probki(luz=0.0, dz_gora=0.0):
     return np.array(pts)
 klucz = lambda x: m3.Manifold.cube([60, 60, 120]).translate([x - 60, -30, -40])     # półprzestrzeń x ≤ x
 pret = m3.Manifold.hull_points(punkty_probki()) ^ klucz(X_KLUCZ)
-# próbka stoi na podstawie (z = 0), czubek u góry; w podstawie gniazdo magnesu (otwarte od spodu, magnes 0,1 mm w głębi)
+# próbka stoi na podstawie (z = 0), czubek u góry; gniazdo magnesu nad dekielkiem (z = DEK_T … DEK_T + 3,0)
 pret = pret.rotate([180, 0, 0]).translate([0, 0, L_PR])
 H_GN = MAG_H + 0.1
-pret -= walec(MAG_GN_D / 2, H_GN + 0.01).translate([0, 0, -0.01])
-srodek_mag = 0.1 + MAG_H / 2                                                                  # środek magnesu nad podstawą
+pret -= walec(MAG_GN_D / 2, H_GN).translate([0, 0, DEK_T])
+srodek_mag = DEK_T + MAG_H / 2                                                                  # środek magnesu nad podstawą
 baza2d = m3.CrossSection([[tuple(v) for v in q] for q in (m3.Manifold.hull_points(punkty_probki()) ^ klucz(X_KLUCZ)).rotate([180, 0, 0]).translate([0, 0, L_PR]).slice(0.02).to_polygons()])   # obrys podstawy
 # najcieńsza ścianka wokół gniazda magnesu
 q = max(baza2d.to_polygons(), key=lambda q: abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(q, list(q[1:]) + [q[0]]))))
@@ -136,7 +139,7 @@ for dz in np.arange(ZA - R_KOM, Z3, 0.25):
 CZ_L, CZ_W = 64.0, 40.0
 D_CZ = 5.5                                                                                   # od spodu magnesu do środka SS49E (ok. 70 mT — SS49E jeszcze nie nasycony)
 Z_CZ = 1.1                                                                                   # środek elementu SS49E nad spodem klocka
-ZT = Z_CZ + D_CZ - 0.1                                                                       # dno gniazda = podstawa próbki
+ZT = Z_CZ + D_CZ - DEK_T                                                                       # dno gniazda = podstawa próbki
 GLEB = 6.0                                                                                   # głębokość gniazda (reszta próbki wystaje do chwytania)
 CZ_H = ZT + GLEB
 XS = -12.0                                                                                   # gniazdo po lewej, znak po prawej
@@ -192,7 +195,10 @@ mm = znaki_w.translate([0, 0, -Z3]).rotate([180, 0, 0]).translate([0, 0, -kz]).t
 trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts, process=False).export(os.path.join(OUT, 'kapsula_korpus_znak.stl'))
 print('  kapsula_korpus_znak (%d wkładki, ten sam układ co korpus — wczytać razem)' % N_ZN)
 zapisz('kapsula_zakretka', zakr)
-zapisz('probka', pret)                                  # podstawą do stołu (gniazdo magnesu od spodu), czubek do góry
+plaster = m3.Manifold.cube([60, 60, DEK_T + 1]).translate([-30, -30, -1])
+zapisz('probka', pret - plaster)                        # podstawą do stołu (gniazdo magnesu otwarte od spodu), czubek do góry
+zapisz('probka_dekielek', pret ^ plaster)               # 1 mm, ten sam obrys co podstawa — przykleić pod spód (zakrywa magnes)
+print('  dekielek próbki: %.1f mm, kolizja z próbką %.3f mm³' % (DEK_T, ((pret - plaster) ^ (pret ^ plaster)).volume()))
 zapisz('czytnik', plyta)
 zapisz('czytnik_znak', zn_cz_w, zero=False)              # wczytać razem z czytnikiem (druga dysza)
 
@@ -221,10 +227,11 @@ def podglad(plik):
     tn = m3.Manifold.cube([80, 40, 60]).translate([-40, Y_CZ, -5])                       # przekrój czytnika przez oś magnesu
     mesz(ax, plyta ^ tn, '#e0b020'); mesz(ax, zn_cz_w, '#1a1a1a')
     mesz(ax, pr_cz(pret) ^ tn, '#6fd3ff')
-    mesz(ax, walec(MAG_D / 2, MAG_H).translate([XS, 0, ZT + 0.1]) ^ tn, '#b0b0b8')
+    mesz(ax, walec(MAG_D / 2, MAG_H).translate([XS, 0, ZT + DEK_T]) ^ tn, '#b0b0b8')
     mesz(ax, m3.Manifold.cube([4, 3, 1.5]).translate([X_CZ - 2, Y_CZ - 1.5, 0.35]) ^ tn, '#30d060')
     ax.set_xlim(-34, 34); ax.set_ylim(-34, 34); ax.set_zlim(-5, 45); ax.set_box_aspect((1, 1, 0.74)); ax.view_init(18, -62)
     ax.set_title('czytnik: próbka podstawą w dół, 1 ułożenie, pod magnesem SS49E', color='#c9a24a', fontsize=11)
     plt.tight_layout(); fig.savefig(plik, dpi=90, facecolor=fig.get_facecolor()); plt.close(fig)
-podglad(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'podglad', 'kapsula.jpg'))
-print('podgląd: cad/podglad/kapsula.jpg')
+try:
+    podglad(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'podglad', 'kapsula.jpg')); print('podgląd: cad/podglad/kapsula.jpg')
+except ImportError: print('(brak matplotlib — podgląd pominięty)')

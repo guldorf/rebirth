@@ -24,6 +24,7 @@
       <div class="row" style="margin-top:10px"><button id="wifi-ok" style="flex:1">Połącz</button><button class="small" id="wifi-cancel">Anuluj</button></div>
       <div id="wifi-msg" style="min-height:20px;margin-top:8px;font-size:14px"></div>
     </div>
+    <div class="powrot" style="margin-top:16px;text-align:center"></div>
   </section>
 
   <!-- 1. Wybór osoby -->
@@ -34,6 +35,7 @@
       <p>Maszyna wyczuła sygnał. Żeby ruszyła, każdy z Was musi się w niej zapisać.<br>Kim jesteś?</p>
     </div>
     <div class="roles" id="roles"></div>
+    <div class="powrot" style="margin-top:16px;text-align:center"></div>
   </section>
 
   <!-- 1b. Układanka logowania: połączyć sygnał maszyny ze swoim kołem (ok. 4 ruchy) -->
@@ -158,6 +160,39 @@ $('change-role').onclick = () => {
   Store.set('players/' + ROLE + '/online', false);
   ROLE = null; MEM.removeItem(LS_ROLE); clearInterval(heartbeat); render();
 };
+
+/* ---------- powrót gracza (2026-12-07) ---------- */
+// Telefon zgubił osobę (inna przeglądarka, tryb prywatny, wyczyszczone dane, nowy telefon): mistrz gry w panelu klika
+// „przywróć” przy graczu → meta/powrot/<osoba> = { kod (4 cyfry), t } — ważny 15 min, jednorazowy. Gracz na ekranie
+// startowym: „Wracasz do gry? Kod od mistrza gry” → wpisuje kod → telefon od razu jest tą osobą, w bieżącym stanie gry
+// (bez Wi-Fi i układanki logowania). Albo link z panelu: index.html?powrot=KOD.
+const POWROT_MIN = 15;
+async function powrot(kod, msg) {
+  kod = String(kod || '').replace(/\D/g, '');
+  const pw = (await Store.once('meta/powrot')) || {};
+  const k = Object.keys(pw).find(r => ROLES[r] && pw[r] && String(pw[r].kod) === kod && Date.now() - (pw[r].t || 0) < POWROT_MIN * 60000);
+  if (!kod || !k) { Snd.deny(); if (msg) { msg.style.color = 'var(--danger)'; msg.textContent = 'Kod nie pasuje albo wygasł. Poproś mistrza gry o nowy.'; } return false; }
+  Store.set('meta/powrot/' + k, null);
+  MEM.setItem(LS_WIFI, Date.now());
+  ROLE = k; if (!ROLES[AS]) MEM.setItem(LS_ROLE, k);
+  Snd.clank(true); presence(); logEvent(N(k), 'wrócił(a) do maszyny (kod od mistrza gry)'); render();
+  return true;
+}
+document.querySelectorAll('.powrot').forEach(el => {
+  el.innerHTML = '<button class="small" type="button">Wracasz do gry? Kod od mistrza gry</button>'
+    + '<div style="display:none;margin-top:10px"><div class="row"><input inputmode="numeric" autocomplete="off" maxlength="6" placeholder="kod" style="font-size:20px;letter-spacing:.3em;flex:1">'
+    + '<button type="button">Wróć</button></div><div class="pmsg" style="min-height:18px;margin-top:6px;font-size:13px"></div></div>';
+  const [b, f] = el.children, inp = f.querySelector('input'), ok = f.querySelector('button'), msg = f.querySelector('.pmsg');
+  b.onclick = () => { Snd.unlock(); Snd.click(); f.style.display = ''; inp.focus(); };
+  ok.onclick = () => powrot(inp.value, msg);
+  inp.oninput = () => { msg.textContent = ''; };
+  inp.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+});
+if (QS.get('powrot')) {
+  const kod = QS.get('powrot');
+  history.replaceState(null, '', location.pathname + location.search.replace(/[?&]powrot=[^&]*/, '').replace(/^&/, '?') + location.hash);
+  powrot(kod).then(ok => { if (!ok) alert('Kod powrotu nie pasuje albo wygasł. Poproś mistrza gry o nowy.'); });
+}
 
 /* ---------- układanka logowania ---------- */
 // Siatka 3×3 mosiężnych płytek. Tor biegnie od sygnału maszyny (nad górnym rzędem) do koła gracza (pod dolnym).
@@ -401,7 +436,7 @@ const STEP_TEXT = {
       : 'Na planszy leży przypalony list. Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
     + lensBtn('list'),
   zdjecie: () => 'Na wyblakłym zdjęciu z 2059 prawie nic już nie widać. Ktoś, kto potrafi odczytać przeszłość, przywróci mu życie, a zdjęcie pokaże, gdzie czeka coś, czym da się poruszyć czas.' + lensBtn('zdjecie'),
-  most: () => 'Czworo podróżników musi przejść przez most na brzeg 2059, zanim portal się zamknie: ma tylko 17 minut. Jeden idzie minutę, drugi 2, trzeci 5, czwarty aż 10. Przez most idą najwyżej dwie osoby naraz, w tempie wolniejszej, i zawsze z jedyną latarnią, więc ktoś musi ją odnieść. Kładźcie podróżników i latarnię na moście, potem zdejmujcie ich na drugi brzeg. Maszyna liczy minuty.',
+  most: () => 'Czworo podróżników musi przejść przez most na brzeg 2059, zanim portal się zamknie: ma tylko 17 minut. Jeden idzie minutę, drugi 2, trzeci 5, czwarty aż 10. Przez most idą najwyżej dwie osoby naraz, w tempie wolniejszej, i zawsze z jedyną latarnią, więc ktoś musi ją odnieść. Przećwiczcie przejście pionkami na moście. Gdy będziecie pewni rozwiązania, przejście otworzy się na telefonie Logika — tam podróżnicy pójdą naprawdę.',
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze. Jego cyfry otworzą więcej niż sejf.',
   zegary: () => zegaryHTML(),
   awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie jego baterię i wepnijcie ją na właściwe miejsce w szeregu. Szybko!',
@@ -416,7 +451,7 @@ const STEP_TEXT = {
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na tkaninie, w którą zawinięto paczkę, każda liczba ma swój znak. Rozłóżcie ją na podłodze.',
   antena: () => 'SŁABY ZASIĘG. Transmisja z 2059 nie może się przebić — maszyna łapie tylko strzępy sygnału. Wymyślcie, jak jej pomóc.',
   labirynt: () => 'Wieża w pudełku jest zablokowana. Przypatrzcie się jej: rysunek z listu pokazuje ją inaczej niż ta, która leży przed Wami.',
-  kola: () => 'Serce maszyny jest martwe. W schowku czeka rząd starych kostek elektrycznych. Zasilą je tylko baterie z właściwych pierwiastków, wpięte od największej liczby atomowej do najmniejszej. Ktoś z Was rozumie materię: wyjmijcie próbkę z kapsuły i włóżcie ją do czytnika ze znakiem promieniowania, a analizator powie mu, które to pierwiastki i jakie mają liczby.' + (hasTalent(ROLE, 'konstruktor', S.meta) ? '<div style="margin-top:10px"><a class="btn" href="analiza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Analizator materii</a></div>' : ''),
+  kola: () => 'Serce maszyny jest martwe. W schowku czeka rząd starych kostek elektrycznych. Zasilą je tylko baterie z właściwych pierwiastków, wpięte od największej <span class="zakl"><i>▓</i><i>▒</i><i>░</i><i>▓</i></span> atomowej do najmniejszej. Ktoś z Was rozumie materię: wyjmijcie próbkę z kapsuły i włóżcie ją do czytnika ze znakiem promieniowania, a analizator powie mu, które to pierwiastki i jakie mają liczby.' + (hasTalent(ROLE, 'konstruktor', S.meta) ? '<div style="margin-top:10px"><a class="btn" href="analiza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Analizator materii</a></div>' : ''),
 };
 
 /* ---------- Zegary, które kłamią (wersja z korbką) ---------- */

@@ -6,7 +6,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie / po co |
 |---|---|---|
 | ESP32-S3 DevKit | 1 | główny sterownik, dół wieży (masz) |
-| ESP32-S3 DevKit (drugi) | 1 | **schowek** (decyzja 2026-12-03): rozpoznawanie baterii z pierwiastków (8 miejsc), diody w bateriach (2 nóżki na miejsce, 10 wejść ADC1 — bez multipleksera), zatrzask; schowany w schowku za zasłoną |
+| ESP32-S3 DevKit (drugi) | 1 | **schowek** (decyzja 2026-12-03): rozpoznawanie baterii z pierwiastków (7 miejsc), diody w bateriach (2 nóżki na miejsce, 10 wejść ADC1 — bez multipleksera), zatrzask; schowany w schowku za zasłoną |
 | ESP32-C3 DevKit | 0 (zapas) | dawniej schowek — zastąpiony przez ESP32-S3 (masz) |
 | Ogniwo 18650 (np. MJ1 3500 mAh) | 2 | równolegle (1S2P), dół wieży — **na 2 h gry wystarczą z zapasem ok. ×2** (zużycie ok. 0,9 A przy 5 V, ok. 11 Wh; wyliczenie w ZAGADKI.md, „Elektronika”) |
 | Koszyk 2× 18650 równolegle | 1 | |
@@ -28,15 +28,14 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Magnes Ø6,9 × 2,2 mm | 2 | próbka w kapsule (oba w gnieździe pręta, jeden na drugim) |
 | Plik dźwiękowy „pianie koguta” na kartę DFPlayera | 1 | własne nagranie albo CC0 — gra, gdy Kogut zniknie z wnęki w wieży |
 | Mini mikroprzełącznik z dźwignią i rolką (ok. 12,8 × 5,8 × 6,5, jak autora) | 9 + 1 zapas | 9 segmentów wieży (od 2026-12-06; wcześniej 10 tabliczek) (która podniesiona): klin z tyłu tabliczki najeżdża na rolkę; COM–GND, NO na wejście (decyzja 2026-12-04) |
-| Przycisk (guzik) mostu, np. metalowy 16 mm z podświetleniem albo zwykły chwilowy | 1 | most w czasie: gracze naciskają, gdy znają odpowiedź → gra 3D na telefonach (2026-12-07; zamiast 5 czujników Halla i magnesów w stopach) |
 | Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
 | Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
-| Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość) |
+| Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość; od 2026-12-07 7 baterii — 7 wartości, reszta zapas) |
 | Rezystor 10 kΩ | 1 | stały rezystor dzielnika w schowku |
 | Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 0 | niepotrzebny: w schowku ESP32-S3 (10 wejść ADC1) |
-| **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 10 baterii + 8 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
-| Diody LED RGB 5 mm (zwykłe, 4 nóżki) + rezystory (czerwony 120–150 Ω, zielony/niebieski 22–33 Ω) + diody 1N4148 | po 10 (+ zapas) | w bateriach — jeden kolor na baterię, mruga jak płomień (od 2026-12-06; wcześniej białe + 150 Ω) |
+| **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 7 baterii + 7 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
+| Diody LED RGB 5 mm (zwykłe, 4 nóżki) + rezystory (czerwony 120–150 Ω, zielony/niebieski 22–33 Ω) + diody 1N4148 | po 7 (+ zapas) | w bateriach — jeden kolor na baterię, mruga jak płomień (od 2026-12-06; wcześniej białe + 150 Ω) |
 | Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
 
 ## Światło
