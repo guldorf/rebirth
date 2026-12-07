@@ -46,6 +46,9 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | LED COB biały ciepły + biały zimny (autor ma) | po ok. 25–30 cm | **pierścienie światła wokół pól Słońce (ciepły) i Księżyc (zimny)** w blacie (2026-12-03, zamiast pierścieni WS2812B); pod pierścieniem z półprzezroczystego filamentu |
 | Moduł MOSFET logiczny (AO3400 / IRLZ44N) | 2 | PWM z ESP32 do taśm COB; przy taśmach 12 V dodać przetwornicę MT3608 5→12 V |
 | Pojedyncze diody WS2812B (moduły) | 6 | oczy / okienka / akcenty |
+| Diody WS2812B przy slotach baterii (5 mm „F5” 4 nóżki albo okrągły moduł) | 7 (+2 zapas) | **schowek** (2026-12-07): przy każdym gnieździe baterii, zapala się po przyłożeniu baterii, mruga przy działającym reaktorze; wszystkie 7 w jednym łańcuchu na jednej nóżce ESP32-S3 |
+| Kondensator 470–1000 µF / 10 V + rezystor 330 Ω | po 1 na łańcuch WS2812B | kondensator przy pierwszej diodzie, rezystor w linii danych przy ESP (schowek i wieża) |
+| Konwerter poziomów 74AHCT125 (opcjonalnie) | 1–2 | tylko gdy pierwsza dioda WS2812B nie łapie sygnału 3,3 V z ESP |
 
 > Uwaga: 150 diod na pełnej bieli to ponad 7 A — w programie ograniczymy jasność (zasilacz 5 V 2–3 A wystarczy przy ~20–30 %).
 
