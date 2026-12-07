@@ -54,7 +54,6 @@
   .pk b { display: block; margin-top: 11px; font-size: 17px; color: #fff; letter-spacing: 0; }
   .pk u { display: block; text-decoration: none; font-size: 8.5px; color: #9fd8d0; margin-top: 1px; }
   .pk.wyb { outline: 2px solid #fff; z-index: 2; }
-  .pk.znany { border-width: 2px; box-shadow: 0 0 10px var(--k); }
   .mendOpis { position: absolute; font-size: 10px; color: #4f8f88; letter-spacing: .1em; white-space: nowrap; }
   #mendInfo { flex: 0 0 auto; min-height: 92px; padding: 10px 14px 14px; display: flex; gap: 14px; align-items: center; color: #9fe8e0; font-size: 13px; line-height: 1.5; }
   #mendInfo .duzy { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 6px; border: 1px solid #2fbfa8; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -261,7 +260,6 @@ function klatka(now) {
     else log(LOGI[Math.floor(rnd(0, LOGI.length))]()); }
   const znany = p < 0.62 ? -1 : Math.min(LANCUCH.length - 1, Math.floor((p - 0.62) / KROK_ID));
   while (ostZnany < znany) { ostZnany++; const e = LANCUCH[ODKR[ostZnany]]; log('ZIDENTYFIKOWANO: ' + e[0] + '  · sygnatura ' + hex(4), 'ok'); try { Snd.click(); } catch (er) {} }
-  if (p >= 0.97 && p < 0.975) log('ostrzeżenie: brak szóstego składnika w próbce?', 'w');
   if (p < 1) { raf = requestAnimationFrame(klatka); return; }
   log('ANALIZA ZAKOŃCZONA — 100%', 'ok');
   if (!POKAZ && KTO) { Store.set('analiza', { t: Date.now(), by: KTO }); logEvent(pname(KTO, S.meta), 'Analizator: wynik — ' + LANCUCH.map(e => e[0].toUpperCase() + ' ' + e[1]).join(' → ')); }
@@ -371,7 +369,7 @@ function pokazWynik(odRazu) {
 
 // ---------- tablica Mendelejewa (2026-12-07): liczba atomowa + masa atomowa; dotknięcie = karta pierwiastka ----------
 // Masy: standardowe masy atomowe (IUPAC, zaokrąglone); w nawiasie [ ] liczba masowa najtrwalszego izotopu (pierwiastki
-// promieniotwórcze). Pierwiastki z analizy obwiedzione swoim kolorem — reszta (także Sm i Gd) bez wyróżnienia.
+// promieniotwórcze). Bez wyróżniania pierwiastków z analizy (prośba autora 2026-12-07: niech ich szukają).
 const NAZWY = 'Wodór Hel Lit Beryl Bor Węgiel Azot Tlen Fluor Neon Sód Magnez Glin Krzem Fosfor Siarka Chlor Argon Potas Wapń Skand Tytan Wanad Chrom Mangan Żelazo Kobalt Nikiel Miedź Cynk Gal German Arsen Selen Brom Krypton Rubid Stront Itr Cyrkon Niob Molibden Technet Ruten Rod Pallad Srebro Kadm Ind Cyna Antymon Tellur Jod Ksenon Cez Bar Lantan Cer Prazeodym Neodym Promet Samar Europ Gadolin Terb Dysproz Holm Erb Tul Iterb Lutet Hafn Tantal Wolfram Ren Osm Iryd Platyna Złoto Rtęć Tal Ołów Bizmut Polon Astat Radon Frans Rad Aktyn Tor Protaktyn Uran Neptun Pluton Ameryk Kiur Berkel Kaliforn Einstein Ferm Mendelew Nobel Lorens Rutherford Dubn Seaborg Bohr Has Meitner Darmsztadt Roentgen Kopernik Nihon Flerow Moskow Liwermor Tenes Oganeson'.split(' ');
 const MASY = ('1,008 4,0026 6,94 9,0122 10,81 12,011 14,007 15,999 18,998 20,180 22,990 24,305 26,982 28,085 30,974 32,06 35,45 39,95 39,098 40,078 ' +
   '44,956 47,867 50,942 51,996 54,938 55,845 58,933 58,693 63,546 65,38 69,723 72,630 74,922 78,971 79,904 83,798 85,468 87,62 88,906 91,224 ' +
@@ -397,9 +395,9 @@ function mendelejew() {
     siat.style.width = 18 * CW + 'px'; siat.style.height = Math.ceil(10.6 * CH) + 'px';
     let html = '';
     for (const e of POZ) {
-      const [, kol] = grupa(e.z), zn = DOBRE.has(e.z) ? kolZ(e.z) : '';
-      html += '<div class="pk' + (zn ? ' znany' : '') + '" data-z="' + e.z + '" style="left:' + e.c * CW + 'px;top:' + e.r * CH + 'px;width:' + (CW - 2) + 'px;height:' + (CH - 2) +
-        'px;background:' + kol + (zn ? ';border-color:' + zn + ';--k:' + zn : '') + '"><i>' + e.z + '</i><b>' + SYMBOLE[e.z - 1] + '</b><u>' + MASY[e.z - 1] + '</u></div>';
+      const [, kol] = grupa(e.z);
+      html += '<div class="pk" data-z="' + e.z + '" style="left:' + e.c * CW + 'px;top:' + e.r * CH + 'px;width:' + (CW - 2) + 'px;height:' + (CH - 2) +
+        'px;background:' + kol + '"><i>' + e.z + '</i><b>' + SYMBOLE[e.z - 1] + '</b><u>' + MASY[e.z - 1] + '</u></div>';
     }
     html += '<div class="mendOpis" style="left:' + 3 * CW + 'px;top:' + Math.round(7.75 * CH) + 'px">LANTANOWCE (57–71) I AKTYNOWCE (89–103)</div>';
     siat.innerHTML = html;
