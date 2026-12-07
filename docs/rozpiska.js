@@ -70,7 +70,7 @@ const ROZPISKA = [
     { id: 'el-18650', co: 'Ogniwa 18650 × 2 (np. MJ1) + koszyk równoległy' },
     { id: 'el-ip5328', co: 'Moduł powerbank 5 V min. 3 A z USB-C (IP5328P)' },
     { id: 'el-usbc', co: 'Gniazdo USB-C panelowe + ukryty włącznik' },
-    { id: 'el-mcp', co: 'Ekspander MCP23017 × 2' },
+    { id: 'el-mcp', co: 'Ekspander MCP23017 × 1 (+1 zapas) — wieża', info: 'segmenty, korba, część czujników Halla; schowek bez ekspandera' },
     { id: 'el-as5600', co: 'Enkoder AS5600 × 2 (wskazówki zegara)' },
     { id: 'el-mikrostyk', co: 'Mikrostyk z rolką × 2 (korba)' },
     { id: 'el-serwa', co: 'Mikroserwa SG90 / MG90S × 8' },
@@ -100,7 +100,7 @@ const ROZPISKA = [
     { id: 'tel-serwo', co: 'Serwo otwiera panel wieży (siła, ruch)', czeka: 'panel wieży' },
     { id: 'tel-as5600', co: 'AS5600: odczyt wskazówek godz. i min.', czeka: 'AS5600 + mechanizm zegara' },
     { id: 'tel-korba', co: 'Mikrostyk korby: 12 kliknięć na obrót', czeka: 'krzywka w wieży' },
-    { id: 'tel-i2c', co: 'MCP23017 × 2 + AS5600 na magistralach I²C razem', czeka: 'części' },
+    { id: 'tel-i2c', co: 'MCP23017 + AS5600 na magistralach I²C razem', czeka: 'części' },
     { id: 'tel-zasilanie', co: 'Zasilanie: 5 V pod obciążeniem 2–3 A (LED + serwa) i 2 h pracy na 18650', czeka: 'IP5328P + ogniwa' },
   ] },
 ];

@@ -13,7 +13,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Moduł „powerbank” z USB-C, 5 V **min. 3 A** (np. IP5328P; IP5306 ma tylko 2,1 A) | 1 | ładowanie + 5 V dla całości (szczyty LED + serwa 2–3 A) |
 | Gniazdo USB-C panelowe (przedłużka) | 1 | ładowanie z tyłu wieży |
 | Włącznik ukryty (kołyskowy / suwak) | 1 | |
-| Ekspander I/O MCP23017 (I²C) | 2 | 10 tabliczek + obwód pierwiastków (7 slotów × 10 zacisków) + reszta sygnałów |
+| Ekspander I/O MCP23017 (I²C) | 1 (+1 zapas) | **wieża** (2026-12-07): 9 segmentów + korba + część czujników Halla — 16 wejść na tych samych 2 przewodach I²C co AS5600 (wieża potrzebuje ok. 40 nóżek, ESP32-S3 DevKit ma wolnych ok. 30–33). Schowek ekspandera nie potrzebuje: 7 miejsc baterii = 14 nóżek ESP32-S3 (7 ADC1 + 7 PWM) |
 | Mikrostyk (mikroprzełącznik z dźwignią i rolką) | 1 (+1 zapas) | korba w boku wieży: krzywka z 12 garbami → 1 klik = 5 min, 1 obrót = 1 h na zegarze AR; zapadka na osi (druk 3D) — kręci się tylko do przodu |
 | Enkoder magnetyczny AS5600 (I²C) | 2 | wskazówki zegara wieży (godz., min.) — każdy na osobnej magistrali I²C |
 | Mikroserwo SG90 / MG90S | 8 | zatrzaski: **panel wieży po antenie** (serwo się obraca i otwiera panel → kryptex + strona z dziennika; decyzja 2026-12-02), segment po sejfie, segment po tabliczkach, szufladka „most”, szufladka „zegary”, szufladka „totemy”, skrytka w schowku, **płaska szuflada z kartami talentów (po awarii)** |
