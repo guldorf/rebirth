@@ -89,7 +89,7 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 | | 5 | **Śrubokręt z anteny** (`cad/antena.py`): 5 segmentów z dachu (rączka, 3 segmenty, klucz) na magnesach → śrubokręt → przez rurę w całej wieży → odkręcić śrubę w podstawie | wszyscy | wieża staje razem z tylnym sześciokątem; transmisja się rwie (SŁABY ZASIĘG) |
 | | 6 | **Zasięg**: antena na środku dachu, czujnik Halla | wszyscy | sygnał wraca; serwo otwiera panel z kryptexem; **teleport — dostawa 1: Kogut** |
 | | 7 | **Kryptex** (5 pierścieni 1–20, kod z błędów w dzienniku) | wszyscy | fragment 1 + **zwinięte wyblakłe zdjęcie** (krótszy bok do ok. 45 mm) + strona z dziennika; pudełko Atlas. **Bez baterii** (kostki 30 mm się nie mieszczą) |
-| II Echo przeszłości | 8 | **Most w czasie** (4 pionki + latarnia) | wszyscy | **teleport — dostawa 2: 2 baterie** (zamiast szufladki) |
+| II Echo przeszłości | 8 | **Most w czasie** (4 pionki + latarnia, guzik → gra 3D na telefonach) | wszyscy | **teleport — dostawa 2: 2 baterie** (zamiast szufladki) |
 | | 9 | **Wyblakłe zdjęcie** (AR): pokój, w którym gracie, zakreślona **figurka Dr Dooma** | Odtwórca | w figurce **korba w 2 częściach** (ramię + rączka) |
 | | 10 | **Zegary, które kłamią**: korba w gnieździe w boku wieży obraca wskazówki w AR; godzina z logo, drugi zegar zdradza przesunięcie x | wszyscy | **teleport — dostawa 3: Sowa** |
 | III Serce maszyny | 11 | **Totemy** (wiersz, pasek LED): Kogut na Słońce, Sowa na Księżyc — **przeniesione przed baterie**, bo gracze mają już obie figurki | wszyscy | dzień i noc dostrojone; **teleport — dostawa 4: 2 baterie** |
@@ -194,7 +194,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 
 ## Zagadki logiczne (wspólne)
 - **Zegary, które kłamią** — **wersja z korbką (decyzja 2026-12-01)**, opis niżej w „Zegary, które kłamią — wersja z korbką”. (Wcześniej: 3 zegary spieszące się o x, 2x i x+y z podpowiedziami rozdzielonymi między graczy.)
-- **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia. **Decyzja 2026-11-30: fizycznie, pionkami** (szczegóły niżej, „Most w czasie — wersja fizyczna”).
+- **Most w czasie** — 4 osoby (1, 2, 5, 10 min), portal 17 min, najwyżej dwoje naraz, jedna latarnia. **Decyzja 2026-11-30: fizycznie, pionkami** (szczegóły niżej, „Most w czasie — wersja fizyczna”). **Uproszczenie 2026-12-07: bez czujników — pionki zostają, gracze naciskają guzik, a przejście rozgrywa się w grze 3D na telefonach** (niżej).
 - **Totemy** (zamiast klepsydr): totem **Kogut** (czerwony) i **Sowa** (biała), pola na blacie **Słońce** i **Księżyc** (magnesy + czujniki Halla).
   - Pasek LED na wieży (od 2026-12-05 dziesięciokąt — propozycja: **w jednym narożniku**, ścięty na ok. 12 mm pod pasek 10 mm, bo na ścianach są tabliczki; wcześniej szeroki bok między 9 i 0), **na całą wysokość wieży** (2026-12-01; bok z paskiem nie jest odkręcany), cykl ok. 30 s:
     czerwony (świt) → pomarańczowy (ranek) → **żółty, najjaśniej = Kogut na Słońce** → ciemność → **zimny biały = Sowa na Księżyc** → ciemność.
@@ -233,6 +233,8 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Wyblakłe zdjęcie przeniesione do aktu III (2026-11-30)**: w akcie II zostaje jedno AR (spalony list); zdjęcie (krok 9) otwiera akt III i prowadzi do kryjówki Koguta.
 
 ## Most w czasie — wersja fizyczna (decyzja 2026-11-30)
+- **UPROSZCZENIE (decyzja autora 2026-12-07) — obowiązuje zamiast czujników opisanych niżej.** Fabuła bez zmian. **Czujniki Halla pod mostem znikają** (i magnesy w stopach). **Pionki i latarnia zostają** jako rekwizyt do kombinowania na planszy (brzeg „teraz”, most, brzeg „2059”) — maszyna nie śledzi ich ruchów. Na planszy **jeden guzik**: gdy gracze znają odpowiedź, naciskają go → na telefonach otwiera się **ta sama gra w wersji cyfrowej, dopracowanej: 3D, z efektami dźwiękowymi** (podróżnicy, most, latarnia, portal 17 min, te same zasady). Gracze przeprowadzają w niej podróżników; **gdy się uda (≤ 17 min), krok jest zaliczony** → teleport w wieży, dostawa 2 (2 baterie). Nieudana próba → portal się zamyka, można zacząć od nowa (w grze, bez wracania do guzika). Technicznie: guzik → wejście ESP wieży → wpis w bazie (np. `sensors/most`) → telefony pokazują przycisk / od razu grę. **Gry jeszcze nie robimy — później** (decyzja autora). Do ustalenia przy grze: czy gra jest na każdym telefonie osobno, czy wspólna (jeden steruje, reszta widzi), i czy pionki dalej potrzebują kształtnych stóp.
+- *Poniżej pierwotna wersja z czujnikami (2026-11-30) — nieaktualna, zostawiona dla historii.*
 - **Plansza** (na blacie): brzeg **„teraz”**, **most** i brzeg **„2059”**. Brzegi to zwykłe pola bez czujników. Na moście **5 gniazd** (4 podróżników + latarnia), każde w kształcie stopy jednego podróżnika.
 - **4 pionki podróżników** różnej wielkości (najwolniejszy największy), każdy z **inną stopą**, która pasuje tylko do swojego gniazda:
 
@@ -250,7 +252,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Jak liczy maszyna** (program wieży): przejście = pionki położone na moście (z latarnią) i zdjęte z niego. Gdy most się opróżni, maszyna dolicza czas najwolniejszego z nich i zmienia stronę latarni (kierunek przejść na zmianę: tam, z powrotem, tam…). Pamięta, kto jest po której stronie.
   - Więcej niż 2 podróżników na moście naraz, przejście bez latarni, pionek albo latarnia wzięte nie z tego brzegu albo przekroczone 17 min → **portal się zamyka**: wieża mruga na czerwono, wszyscy wracają na brzeg „teraz”, czas od zera.
   - Czas na bieżąco: na telefonach („minęło 12 z 17 minut”) i/lub paskiem na wieży.
-  - Wszyscy na brzegu „2059” w ≤ 17 min → serwo otwiera **szufladkę z kołem 3**.
+  - Wszyscy na brzegu „2059” w ≤ 17 min → ~~serwo otwiera szufladkę z kołem 3~~ (od wersji 4: **teleport, dostawa 2 — 2 baterie**).
 - **Gong (decyzja 2026-11-30)**: gdy pionek albo latarnia dotknie gniazda, wieża od razu daje krótki gong — gracze wiedzą, że ruch jest zarejestrowany. Zdjęcie z mostu (zaliczone przejście) = drugi, niższy dźwięk + nowy czas. Błąd = osobny dźwięk „portal się zamyka”.
 - Rozwiązanie: 1+2 tam (2), 1 wraca (1), 5+10 tam (10), 2 wraca (2), 1+2 tam (2) = 17 — za każdym razem z latarnią.
 - Kształty i modelowanie pionków: do osobnego omówienia z autorem.
