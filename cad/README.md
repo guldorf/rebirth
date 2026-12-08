@@ -119,11 +119,12 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - `beben_dol`: płyta na dnie wieży z osią Ø6, gniazdem SS49E pod kieszenią w oknie i 2 słupkami Ø9 (M3 od góry); `beben_gora`: okno na korpus SG90 (wisi na uszach, wałkiem w dół), otwór na LED 5 mm nad kieszenią w oknie.
 - Pozycje serwa: 90° pełny bok (start), 0° Kogut, 180° Sowa. Kolizje (bęben, płyty, ściana 0, figurki, obrót) = 0. Podgląd `podglad/beben.png`.
 
-## Kaseta kapsuły z klapką na SG90 — `klapka_kapsuly.py` (2026-12-08)
-- Do schowka z trybami: kapsuła (Ø34 × 56,5) leży osią w poprzek, dno opada 5° ku klapce. Klapka to zwodzony most: oś na dole (2 kawałki filamentu Ø1,75, po ok. 10 mm w każdy koniec klapki, przez otwory w bocznych ściankach), zaczep na górze.
-- **Zasuwa = zwykły orczyk jednoramienny SG90** (bez drukowania): w pozycji zamkniętej ramię stoi pionowo w szczelinie zaczepu; po `cmd/zegary` serwo obraca je o 90° w bok (+x), klapka opada, jej wewnętrzna strona staje równo z dnem (z 2,6) — kapsuła wytacza się bez progu.
-- `kaseta` 115,7 (z uszami M3) × 49,4 × 44,3 mm, wnęka serwa otwarta od góry (serwo wkłada się od góry, wisi uszami na przegrodzie, wałkiem do klapki); druk na tylnej ściance. `klapka` 4,2 mm z zaczepem; druk na zewnętrznej stronie.
-- Kolizje = 0 (kapsuła, klapka, serwo, orczyk w obu położeniach, obrót klapki 5…95°); zasuwa trzyma (klapka uchylona o 2° wchodzi na ramię). Do sprawdzenia na wydruku: czy ramię orczyka trafia w szczelinę (wymiary SG90 jak w `beben.py`; zaczep przesuwa się `ZAC_*`, `Y_LICO`). Wysokość 44,3 mm — sprawdzić z przekrojem schowka (pod pleksą ok. 46 mm). Podgląd `podglad/klapka_kapsuly.png`.
+## Kaseta kapsuły z klapką na SG90 — `klapka_kapsuly.py` (2026-12-08, wersja 2)
+- Do schowka z trybami: kapsuła (Ø34 × 56,5) leży osią w poprzek, dno opada 4° ku klapce. Klapka to zwodzony most z osią na dole; **serwo SG90 siedzi na osi klapki** i samo ją otwiera i zamyka.
+- Oś: z lewej kawałek filamentu Ø1,75 (ok. 10 mm w klapkę) przez lewą ściankę; z prawej **wał „D”** Ø6 (wydrukowany z klapką) przez prawą ściankę komory, na nim `dzwignia` z zagłębieniem na zwykły orczyk jednoramienny (2 wkręty M2 przez orczyk).
+- Ruch: 0° zamknięta → **95° otwarta** (wewnętrzna strona klapki równo z dnem, koniec 3,6 mm niżej — rampa), kapsuła się wytacza, po ok. 4 s powoli z powrotem do 0°. Zamkniętą trzyma serwo.
+- `kaseta` 113,2 × 58,9 × 49,6 mm (z uszami M3 z lewej i 2 otworami M3 w podstawie serwa), serwo wkłada się od góry, wisi uszami na przegrodzie; druk na tylnej ściance. `klapka` druk na zewnętrznej stronie (spłaszczenie wału na stole), `dzwignia` płasko.
+- Kolizje = 0 (kapsuła, klapka, dźwignia, serwo; obrót 5…95° bez zahaczeń). Do sprawdzenia na wydruku: pasowanie wału D w dźwigni, orczyk w zagłębieniu (wymiary SG90 jak w `beben.py`). Wysokość 49,6 — sprawdzić z przekrojem schowka. Podgląd `podglad/klapka_kapsuly.png`.
 
 ## Figurka Dr Dooma — zakrętka v2 (`doom_schowek.py`, 2026-12-03)
 - Gwint wyszedł za ciasno; figurki nie drukujemy drugi raz, zmieniona tylko **zakrętka**: gwint cieńszy o dodatkowe 0,2 mm (luz 0,3 + 0,5), gwintowany pierścień **o połowę niższy (3,8 mm, ok. 2 zwoje)**, **rowek na monetę głębszy o 0,5 mm** (1,7 mm), dno kubeczka 2,4 mm. `python cad/doom_schowek.py figurka.3mf folder --tylko-zakretka` → `Doom_schowek_zakretka.stl` (poza repo, w `_MEGA/Bambu/39 figurki/`).
