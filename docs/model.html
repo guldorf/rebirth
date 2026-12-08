@@ -401,7 +401,7 @@ czesc('pionki', 'plansza', 'Pionki: 4 podróżników + latarnia', '1, 2, 5 i 10 
 czesc('rdzen', 'plansza', 'Rdzeń z fiolką + gniazda I–IV', 'Reaktor w środku blatu; wokół 4 gniazda na fragmenty (nieforemna podstawa, jeden czujnik Halla w każdym; kolejność Re, Ir, Nb, Os). Na koniec rdzeń otwiera się i jest w nim fiolka.', null, true);
 czesc('zegar', 'plansza', 'Tarcza zegara (AR) i drugi zegar', 'Tarcza bez wskazówek = znacznik AR (wskazówki w telefonie obraca korba); obok drugi zegar sterowany przez wieżę, zdradza przesunięcie x (krok 10).', null, true);
 czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Klocek 64 × 40 × 12,5 z gniazdem w obrysie podstawy próbki (staje tylko w jednym ułożeniu) i znakiem promieniowania; pod gniazdem SS49E. Na telefonie Fizyka startuje analiza.', null, true);
-czesc('prawy', 'plansza', 'Drugi schowek, płaski (propozycja)', 'Pytanie z 2026-12-05: lustrzany trójkąt z prawej, płaska szuflada ok. 160 × 220 × 8 na zdjęcie, dyplom, list z książkami i tabelkę glifów. Może tu zmieści się też szuflada z kartami.', null, true);
+czesc('prawy', 'plansza', 'Drugi schowek, płaski (propozycja)', 'Pytanie z 2026-12-05: lustrzany trójkąt z prawej, płaska szuflada ok. 160 × 220 × 8 na zdjęcie, dyplom i list z książkami. Może tu zmieści się też szuflada z kartami.', null, true);
 
 const plansza = new THREE.Group(); scene.add(plansza);
 const DREWNO = () => mat(0x3b2b1c, { roughness: 0.85 });
@@ -562,7 +562,7 @@ const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'i
   poza('dyplom', 'Dyplom', 'A4; znacznik AR. Leży w segmencie wieży razem z fragmentem 3 (krok 12, tabliczki).', obrazek('ar/dyplom.png', 210, 297), PX + 480, -20, 2);
   poza('zdjecie', 'Wyblakłe zdjęcie', 'Z kryptexu (krok 7); w AR pokazuje kryjówkę Koguta (krok 9).', obrazek('ar/zdjecie.png', 100, 150), PX + 680, -80, 2); }
 // rząd 3
-{ poza('tabelka', 'Tabelka glifów', 'Glify z pierścieni zamka i cyfry — z niej kod sejfu 145872 (stały).', kartka(148, 105, (c, W, H) => { c.strokeStyle = '#3a2a18'; c.lineWidth = 3; for (let k = 0; k <= 6; k++) { c.beginPath(); c.moveTo(W * k / 6, 0); c.lineTo(W * k / 6, H); c.stroke(); } c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke(); c.fillStyle = '#3a2a18'; c.font = 'bold 50px Georgia'; c.textAlign = 'center'; '145872'.split('').forEach((d, k) => c.fillText(d, W * (k + 0.5) / 6, H * 0.85)); }), PX + 20, 250, 2);
+{
   poza('wizytowka', 'Wizytówka', 'Na niej hasło do sieci Chronos_Ekspres (hotspot z telefonu mistrza gry).', kartka(85, 55, (c, W, H) => { c.fillStyle = '#2a1d0e'; c.font = 'bold 44px Georgia'; c.textAlign = 'center'; c.fillText('CHRONOS', W / 2, H * 0.4); c.font = '30px Georgia'; c.fillText('ekspres', W / 2, H * 0.65); }, '#f4ecd8'), PX + 160, 230, 2);
   poza('strona', 'Strona z dziennika', 'Leży za panelem kryptexu w wieży; 5 słów-pułapek daje kod kryptexu 11 · 10 · 8 · 3 · 15 (krok 7).', kartka(148, 210, napis('Dziennik')), PX + 300, 260, 2);
   { const g = new THREE.Group(); const k1 = cyl(11.5, 24, mat(0xe1b52c, { roughness: 0.35 }), 24); k1.rotation.z = Math.PI / 2; k1.position.set(-10, 11.5, 0); g.add(k1);
