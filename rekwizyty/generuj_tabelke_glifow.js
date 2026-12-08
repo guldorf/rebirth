@@ -1,6 +1,6 @@
 // REBIRTH — tabelka glifów do kroku 3 (papier do pakowania z paczki Chronos Ekspres).
 // Każdy z 52 glifów pierścieni zamka dostaje liczbę dwucyfrową. Liczby 3 właściwych glifów (SOL w cad/zamek.py)
-// dają 6 RÓŻNYCH cyfr = stały kod sejfu (SAFE.KOD w docs/common.js; te same cyfry służą tabliczkom na wieży).
+// dają 6 RÓŻNYCH cyfr = stały kod sejfu (SAFE.KOD w docs/common.js; od 2026-12-08 segmenty wieży mają własny kod SAFE.WIEZA).
 // Uruchom: node rekwizyty/generuj_tabelke_glifow.js  → rekwizyty/tabelka_glifow.html (+ PDF przez Edge)
 // Zmiana rozwiązania zamka albo SEED = nowa tabelka i nowy kod (wpisać w SAFE.KOD).
 const fs = require('fs'), path = require('path');

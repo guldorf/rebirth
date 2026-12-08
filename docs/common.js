@@ -108,7 +108,7 @@ const STEPS = [
   { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary A–C spieszą się o 2x, 5x, 4x; korba z figurki (ramię + rączka) nałożona na oś w boku wieży obraca wskazówki widoczne w AR (telefon 4. gracza) → godzina z logo, drugi zegar zdradza x; trzej wpisują prawdziwą godzinę → teleport w wieży (dostawa 3): Sowa' },
   { key: 'totemy',      act: 2, name: 'Totemy',               how: 'Kogut (teleport po antenie) i Sowa (teleport po zegarach), wiersz, pasek LED → dzień i noc dostrojone → teleport w wieży (dostawa 4): 2 baterie' },
   { key: 'kola',        act: 2, name: 'Baterie z pierwiastków', how: '5 z 7 baterii (od 2026-12-07; GD potrzebny dopiero przy awarii, SM to zmyłka; które 5 — z analizatora: próbka z kapsuły w czytniku ze znakiem promieniowania → telefon Fizyka: analiza.html, po niej tablica Mendelejewa z liczbą i masą atomową; po analizie otwiera się schowek z 3 bateriami, 4 są już z teleportu): baterie-kostki wpiąć na magnetyczne złącza w schowku (7 miejsc), od największej MASY atomowej (słowo „masy” w podpowiedzi zamazane szumem — trzeba się domyślić): BI 208,98 → HF 178,49 → DY 162,50 → PR 140,91 → RU 101,07 → serce maszyny bije, skrytka: fragment 2', who: 'konstruktor', awake: true },
-  { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'kod z sejfu → segment: fragment 3 + dyplom', who: 'astronom', awake: true },
+  { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'cyfry Fibonacciego 1 · 2 · 3 · 5 · 8 (skąd zagadka — do dogrania) → segment: fragment 3 + dyplom', who: 'astronom', awake: true },
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'skan pudełka Atlas (tylko Astronom) → Atlas nieba → planety jak na niebie → fragment 4', who: 'astronom' },
   { key: 'fragmenty',   act: 3, name: 'Ułożenie fragmentów',  how: 'zagadka matematyczna z pierwiastkami (Os 9, Re 3, Nb 6, Ir 4) → fragmenty Re Ir Nb Os w gniazdach I–IV, fragmenty świecą… i nagle awaria', who: 'logik' },
   { key: 'awaria',      act: 3, name: 'Awaria reaktora',      how: 'wszystko mruga i gaśnie; transmisja: ostatni pierwiastek ma liczbę atomową 64 (Gadolin) → bateria GD (masa 157,25) wpięta na swoje miejsce w szeregu (między DY a PR: PR i RU przesunąć o jedno miejsce; siódme miejsce dalej puste) → reaktor znów buczy, otwiera się szuflada z 4 kartami talentów', who: 'konstruktor' },
@@ -252,10 +252,12 @@ const SAFE = {
   wheelDials: [[0, 1], [1, 2, 2], [2], [3, 5], [4, 3], [5]],
   // Cyfry na kołach: w okienku nad kołem widać cyfrę z pozycji, która jest na górze.
   // Gdy koło stoi dobrze (wycięcie pod sztyftem), w okienku jest cyfra kodu -> po otwarciu 6-cyfrowy kod.
-  // Kod = 6 RÓŻNYCH cyfr: na wieży jest jeden segment na cyfrę 1–9 (od 2026-12-06: 9 segmentów + pasek LED), gracze podnoszą 6 z 9.
+  // Kod = 6 RÓŻNYCH cyfr (od 2026-12-08 kod sejfu służy już tylko glifom; segmenty wieży mają własny kod WIEZA).
   // Kod jest STAŁY: 3 liczby dwucyfrowe = numery właściwych glifów na tkaninie z paczki
   // (rekwizyty/generuj_tkanine.js = te same numery co generuj_tabelke_glifow.js, rozwiązanie zamka SOL w cad/zamek.py). Zmiana tabelki = zmiana kodu tutaj.
   KOD: '145872',
+  // 9 segmentów wieży (cyfry 1–9): hasło = cyfry Fibonacciego 1, 1, 2, 3, 5, 8 → segmenty 1 · 2 · 3 · 5 · 8 w tej kolejności (decyzja autora 2026-12-08)
+  WIEZA: '12358',
   newCode() { return SAFE.KOD; },
   validCode(c) { return /^[1-9]{6}$/.test(String(c || '')) && new Set(String(c)).size === 6; },
   digit(code, wheel, raw) {
