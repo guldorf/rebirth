@@ -99,6 +99,7 @@ const ROZPISKA = [
     { id: 'tel-ws', co: 'WS2812B z limitem prądu (np. 1,5 A) — kolory paska dzień / noc' },
     { id: 'tel-ws-slot', co: 'Diody slotów: przyłożona bateria zapala swoją diodę, reaktor = wszystkie mrugają', info: 'sekwencje i kolory do dogrania; sprawdzić sygnał 3,3 V na pierwszej diodzie' },
     { id: 'tel-serwo', co: 'Serwo otwiera panel wieży (siła, ruch)', czeka: 'panel wieży' },
+    { id: 'tel-kaps-klapka', co: 'Klapka schowka z trybami: po zegarach (cmd/zegary) zapadka puszcza i kapsuła Ø34 × 56,5 wypada do graczy', czeka: 'projekt klapki i korytka w schowku z trybami' },
     { id: 'tel-as5600', co: 'AS5600: odczyt wskazówek godz. i min.', czeka: 'AS5600 + mechanizm zegara' },
     { id: 'tel-korba', co: 'Mikrostyk korby: 12 kliknięć na obrót', czeka: 'krzywka w wieży' },
     { id: 'tel-i2c', co: 'MCP23017 + AS5600 na magistralach I²C razem', czeka: 'części' },
