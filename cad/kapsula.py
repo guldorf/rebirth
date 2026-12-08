@@ -1,7 +1,7 @@
 # REBIRTH — kapsuła z próbką do analizatora materii (krok „Baterie z pierwiastków”, talent Fizyk).
-# Wersja 3 (2026-12-08, prośba autora: v2 za duża) — z powrotem rozmiar v1: Ø23,2 × 43,7 mm. Żeby próbka przeszła przez
-# otwór gwintu (szyjka Ø14,3), magnes w podstawie to Ø6,9 × 2,2 (jak w v1), czytnik bliżej czujnika (ok. 55 mT).
-# Komora pod szyjką szersza (Ø16) — próbka dalej luźno grzechocze. Reszta opisu (wersja 2) niżej.
+# Wersja 3 (2026-12-08, prośba autora: v2 za duża, ale PRÓBKA ZOSTAJE Z v2 — już wydrukowana): próbka, magnes Ø9,9 × 2,9
+# i czytnik bez zmian (jak w v2), a kapsuła możliwie najmniejsza, w której ta próbka się mieści: szyjka w gwincie tylko
+# trochę szersza niż rzut próbki, cieńsze ścianki niż w v2. Reszta opisu (wersja 2) niżej.
 # Wersja 2 (2026-12-06, po wydruku testowym autora): pigułka większa (Ø34), zakręcana (gwint 2 mm jak w zakrętce Dooma,
 # luz 0,35 + 0,35), na korpusie **3 płaskie pola co 120°** z WIĘKSZYM znakiem promieniowania (wklęsłe 0,6 mm + wkładka
 # w drugim kolorze). W środku **luźna komora**: próbka swobodnie się w niej przesuwa i stuka o ścianki — gracz słyszy,
@@ -22,21 +22,21 @@ os.makedirs(OUT, exist_ok=True)
 SEG = 128
 P, GL = 2.0, 1.1                 # gwint: skok, głębokość (jak zakrętka Dooma)
 LUZ = 0.35                       # luz promieniowy na każdej części (razem 0,7 — Doom v2 z 0,8 chodził dobrze)
-RO = 11.6                        # promień zewnętrzny pigułki (v3 = v1; v2: 17)
-RB = 7.2                         # wnętrze zakrętki (płytka wnęka nad próbką)
-RG = 9.8                         # nominalny promień zewnętrzny gwintu
-LB = 14.0                        # prosta część korpusu (pod gwintem)
+RO = 15.9                        # promień zewnętrzny pigułki (v2: 17, v1: 11,6)
+RB = 11.0                        # wnętrze zakrętki (płytka wnęka nad próbką)
+RG = 14.1                        # nominalny promień zewnętrzny gwintu (v2: 15,2)
+LB = 16.5                        # prosta część korpusu (pod gwintem); stojąca próbka ma ok. 2,5 mm do zakrętki
 LC = 6.0                         # wysokość kołnierza z gwintem (3 zwoje)
 N_ZN = 3                         # pola ze znakiem: 3, co 120°
-PLASKI = 1.6                     # spłaszczenie pod znak (płaskie pole ok. 11,8 mm szerokości)
-ZNAK_R, ZNAK_G = 4.9, 0.6        # znak promieniowania: promień, głębokość
-MAG_D, MAG_H, MAG_N = 6.9, 2.2, 1        # magnes Ø6,9 × 2,2 (v3; w v2 Ø9,9 × 2,9 — nie mieści się w małej kapsule)
-MAG_GN_D = 7.25
+PLASKI = 2.0                     # spłaszczenie pod znak (płaskie pole ok. 15 mm szerokości)
+ZNAK_R, ZNAK_G = 6.4, 0.6        # znak promieniowania: promień (v2: 6,8), głębokość
+MAG_D, MAG_H, MAG_N = 9.9, 2.9, 1        # magnes jak w Kogucie i Sowie (gniazdo Ø10,33 jak w totemach) — próbka z v2
+MAG_GN_D = 10.33
 DEK_T = 1.0                      # dekielek próbki (zakrywa magnes) — jak w totemach 1 mm
-L_PR = 16.0                      # wysokość próbki-stożka (v2: 24)
+L_PR = 24.0                      # wysokość próbki-stożka (próbka z v2)
 LUZ_PR = 0.4                     # luz gniazda czytnika na próbkę (na stronę)
-R_KOM = 8.0                      # promień luźnej komory pod szyjką (ścianka pod polem ze znakiem ok. 1,4 mm)
-R_SZYJ = RG - LUZ - GL - 1.2      # szyjka w kołnierzu z gwintem (ścianka 1,2 do dna gwintu) → Ø14,3
+R_KOM = 11.6                     # promień luźnej komory pod szyjką (ścianka pod polem ze znakiem ok. 1,7 mm)
+R_SZYJ = RG - LUZ - GL - 1.2      # szyjka w kołnierzu z gwintem (ścianka 1,2 do dna gwintu) → Ø22,9
 
 def walec(r, h, r2=None): return m3.Manifold.cylinder(h, r, r if r2 is None else r2, SEG)
 def kula(r): return m3.Manifold.sphere(r, SEG)
@@ -64,14 +64,14 @@ def trojlistek(r):              # znak promieniowania (2D): kropka w środku + 3
 # przekrój na wysokości z: 8 wierzchołków o nierównych promieniach, skala rośnie od czubka do podstawy,
 # środek przekroju przesuwa się (krzywy stożek); płaska ścianka-klucz od strony +x — wkłada się tylko w jednym ułożeniu
 random.seed(36)
-R_I = [random.uniform(5.5, 6.4) for _ in range(8)]
+R_I = [random.uniform(9.0, 10.5) for _ in range(8)]
 A_I = [2 * math.pi * i / 8 + math.radians(random.uniform(-9, 9)) for i in range(8)]
-X_KLUCZ = 5.0                                                    # płaska ścianka: x ≤ 5,0 (przy podstawie; ścianka do magnesu ≥ 1,3)
+X_KLUCZ = 7.6                                                    # płaska ścianka: x ≤ 7,6 (przy podstawie)
 def skala(z): return 0.28 + 0.72 * z / L_PR
-def srodek(z): return (1.8 * (1 - z / L_PR), -0.7 * (1 - z / L_PR))
+def srodek(z): return (3.0 * (1 - z / L_PR), -1.2 * (1 - z / L_PR))
 def punkty_probki(luz=0.0, dz_gora=0.0):
     pts = []
-    for z in (0.0, 0.125 * L_PR, 0.333 * L_PR, 0.583 * L_PR, 0.792 * L_PR, L_PR):
+    for z in (0.0, 3.0, 8.0, 14.0, 19.0, L_PR):
         cx, cy = srodek(z); s = skala(z)
         for i, (r, a) in enumerate(zip(R_I, A_I)):
             rr = r * s * (1 + 0.04 * math.sin(3 * i + z)) + luz
@@ -140,10 +140,15 @@ pr_w = pret.translate([-c[0], -c[1], 0]).rotate([0, 6, 0])
 pr_w = pr_w.translate([0, 0, -pr_w.bounding_box()[2]])
 for dz in np.arange(ZA - R_KOM, Z3, 0.25):
     if (pr_w.translate([0, 0, dz]) ^ korpus).volume() < 0.01: pr_w = pr_w.translate([0, 0, dz]); print("próbka w komorze (podgląd): z = %.1f" % dz); break
+# najgorszy przypadek: próbka stoi prosto podstawą w dół na stożku dna — ile miejsca zostaje do zakrętki (wnęka zakrętki zaczyna się na Z3)
+pr_p = pret.translate([-c[0], -c[1], 0])
+for dz in np.arange(ZA - R_KOM, Z3, 0.1):
+    if (pr_p.translate([0, 0, dz]) ^ korpus).volume() < 0.01: break
+ZAPAS = Z3 + 0.5 - (dz + L_PR)
 
 # ---------- czytnik na stole: klocek z płytkim gniazdem w kształcie podstawy próbki (wstawiana podstawą w dół) ----------
 CZ_L, CZ_W = 64.0, 40.0
-D_CZ = 4.5                                                                                   # od spodu magnesu do środka SS49E (magnes Ø6,9 × 2,2 → ok. 55 mT)
+D_CZ = 5.5                                                                                   # od spodu magnesu do środka SS49E (ok. 70 mT — SS49E jeszcze nie nasycony)
 Z_CZ = 1.1                                                                                   # środek elementu SS49E nad spodem klocka
 ZT = Z_CZ + D_CZ - DEK_T                                                                       # dno gniazda = podstawa próbki
 GLEB = 6.0                                                                                   # głębokość gniazda (reszta próbki wystaje do chwytania)
@@ -182,7 +187,7 @@ d_odw = ZT + L_PR - srodek_mag - Z_CZ
 B_odw = 2e-7 * m_dip / (d_odw / 1e3) ** 3
 print('pigułka Ø%.1f × %.1f mm, gwint %.0f mm, luz %.2f + %.2f; %d pola ze znakiem Ø%.1f' % (2 * RO, LK, LC, LUZ, LUZ, N_ZN, 2 * ZNAK_R))
 bb = pret.bounding_box(); print('próbka-stożek: %.1f × %.1f × %.1f mm, jedna część; ścianka wokół gniazda magnesu min. %.2f mm' % (bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2], naj))
-print('komora: Ø%.1f, szyjka Ø%.1f, dł. %.1f mm (+ zakrętka); rzut próbki mieści się w kole Ø%.1f → przez szyjkę luz %.1f, w komorze %.1f mm na stronę' % (2 * R_KOM, 2 * R_SZYJ, Z3 - (ZA - R_KOM), 2 * R_PRZEKR, R_SZYJ - R_PRZEKR, R_KOM - R_PRZEKR))
+print('komora: Ø%.1f, szyjka Ø%.1f, dł. %.1f mm (+ zakrętka); rzut próbki mieści się w kole Ø%.1f → przez szyjkę luz %.2f, w komorze %.2f mm na stronę; próbka stojąca podstawą w dół: do zakrętki zostaje %.1f mm' % (2 * R_KOM, 2 * R_SZYJ, Z3 - (ZA - R_KOM), 2 * R_PRZEKR, R_SZYJ - R_PRZEKR, R_KOM - R_PRZEKR, ZAPAS))
 print('czytnik %.0f × %.0f × %.1f mm, gniazdo gł. %.0f mm (próbka wystaje %.0f mm); kolizja we właściwym ułożeniu %.2f mm³; obrócona o 10/20/45/90/180° zostaje nad dnem [mm]: %s' % (CZ_L, CZ_W, CZ_H, GLEB, L_PR - GLEB, kol_ok, kol_obr))
 print('magnes Ø%.1f × %.1f w podstawie (gniazdo Ø%.2f × %.1f); SS49E %.1f mm pod magnesem, dno nad czujnikiem %.1f mm → ok. %.0f mT (%.0f mV na SS49E); próbka czubkiem w dół: ok. %.1f mT' % (MAG_D, MAG_H, MAG_GN_D, H_GN, D_CZ, dno, Bz * 1e3, Bz * 1e4 * 1.4, B_odw * 1e3))
 
