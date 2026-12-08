@@ -440,7 +440,7 @@ const STEP_TEXT = {
   most: () => fuzjaHTML(),
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze. Jego cyfry otworzą więcej niż sejf.',
   zegary: () => zegaryHTML(),
-  awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie jego baterię i wepnijcie ją na właściwe miejsce w szeregu. Szybko!',
+  awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie jego baterię i dołączcie ją do szeregu. Szybko!',
   reaktor: () => { const moje = TALENT_KEYS.filter(t => hasTalent(ROLE, t, S.meta)).map(t => '<b>' + TALENT_ZNAK[t] + '</b> (' + TALENTS[t].name + ')');
     return 'Reaktor buczy, ale most w czasie jest zamknięty. Cztery karty czekają w czterech książkach: każda karta to jedno z Was. W których? Ktoś, kto czyta przeszłość, odczyta to z listu Zegarmistrza (przycisk niżej). Potem rozłóżcie płachtę z paczki na podłodze, połóżcie karty na polach z tymi samymi znakami i spójrzcie przez soczewki czasu — <b>wszyscy naraz</b>.'
       + lensBtn('ksiazki').replace('Soczewka czasu (aparat)', 'Soczewka czasu: list z książkami')

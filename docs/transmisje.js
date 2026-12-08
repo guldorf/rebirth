@@ -111,7 +111,8 @@ const TRANSMISJE = {
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
     'A potem wszystko od nowa.',
     'Czas już dostroiliście. Wysłałem wam sowę — teraz macie oboje strażników.',
-    'Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. To, co grzechocze w środku, przyda się, gdy trzeba będzie obudzić serce maszyny.',
+    'Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.',
+    'Jego skład podpowie wam, z czego zbudować nowe serce.',
     'Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.',
     'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
   gazeta_2036: { kind: 'gazeta', after: 'zegary', paper: 'KRONIKA DNIA', date: 'sobota, 14 czerwca 2036', title: 'Tajemnicza choroba w trzech miastach', lines: [

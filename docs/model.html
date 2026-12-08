@@ -77,7 +77,7 @@
   <h3>POZA PLANSZĄ</h3><div id="lg-poza"></div>
   <h3>JESZCZE BEZ MIEJSCA</h3>
   <ul class="todo">
-    <li>płaska szuflada z 4 kartami talentów (ok. 200 × 200 × 15) — krawędź planszy</li>
+    <li>4 karty talentów — w 4 książkach w pokoju (bez szuflady, decyzja 2026-12-08)</li>
     <li>labirynt z kulką — na razie usunięty</li>
   </ul>
 </div>
@@ -552,7 +552,7 @@ const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'i
   const w = box(200, 0.5, 200, mat(0xffffff, { map: tx })); w.position.y = 10.3; g.add(w);
   poza('tkanina', 'Tkanina (płachta paczki)', 'Owinięcie paczki, ok. 100 × 100 cm; 4 ćwiartki = 4 znaczniki AR z polami: klepsydra, oko, atom, planeta. Finał (krok 17): gracze kładą na niej karty talentów.', g, PX + 60, -330, 12); }
 { const g = new THREE.Group(); [1, 2, 3, 4].forEach((n, k) => { const o = obrazek('ar/karta-' + n + '.png', 63, 88); o.position.set(k * 70 - 105, k * 0.7, 0); g.add(o); });
-  poza('karty', '4 karty talentów', 'Klepsydra — Logik, oko — Odtwórca przeszłości, atom — Fizyk, planeta — Astronom. Wysuwa je płaska szuflada po awarii (miejsce szuflady do ustalenia).', g, PX + 330, -330); }
+  poza('karty', '4 karty talentów', 'Klepsydra — Logik, oko — Odtwórca przeszłości, atom — Fizyk, planeta — Astronom. Leżą w 4 książkach w pokoju (tytuły w panelu); szuflady nie ma.', g, PX + 330, -330); }
 { const g = new THREE.Group(); [0x7a2f2a, 0x2f4f7a, 0x3d6b3a, 0x6b5a2a].forEach((c, k) => { const b = box(28 + k * 3, 190 - k * 10, 135, mat(c)); b.position.set(k * 38 - 57, (190 - k * 10) / 2, 0); g.add(b);
     const s = box(29 + k * 3, 8, 136, ZLOTO()); s.position.set(k * 38 - 57, 30, 0); g.add(s); });
   poza('ksiazki', '4 książki (w pokoju)', 'Cztery tytuły z listu z książkami (wpisuje je mistrz gry w panelu — nie w repozytorium); soczewka czasu pokazuje je na liście na zielono.', g, PX + 600, -330, 190); }
