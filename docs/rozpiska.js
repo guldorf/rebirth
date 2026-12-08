@@ -43,7 +43,7 @@ const ROZPISKA = [
     { id: 'druk-planety', co: 'Pierścień 5 planet + zodiak', czeka: 'model' },
     { id: 'druk-rdzen', co: 'Rdzeń + 4 fragmenty (Re, Ir, Nb, Os)', czeka: 'model; wielkie litery?' },
     { id: 'druk-most', co: 'Most: 4 pionki + latarnia', czeka: 'model', info: 'od 2026-12-07 bez magnesów, czujników i kształtnych stóp — tylko rekwizyt; imiona z alfabetu greckiego i kolory od autora; bez fizycznego guzika (przycisk na telefonie Logika)' },
-    { id: 'druk-tabliczki', co: '9 segmentów wieży 1–9 (gwiazdozbiory; w AR Astronoma znaki planet od Słońca)', czeka: 'model wieży' },
+    { id: 'druk-tabliczki', co: '9 segmentów wieży 1–9 (gwiazdozbiory; w AR Astronoma znaki planet od Słońca)', plik: 'docs/ar/gwiazdozbiory/', info: 'segment-1…9.svg = 37 × 40 mm (naklejka albo druk); arkusz.svg dla mistrza gry', czeka: 'model wieży' },
     { id: 'druk-labirynt', co: 'Labirynt (bez cylindra — anulowany 2026-12-05)', czeka: 'wzór labiryntu' },
   ] },
   { id: 'test', nazwa: 'Testy', opis: 'gra, AR i dopasowanie części', lista: [
