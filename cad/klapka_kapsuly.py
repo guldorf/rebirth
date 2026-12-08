@@ -1,6 +1,6 @@
 # REBIRTH — kaseta kapsuły w schowku z trybami: klapka na serwie SG90 (decyzja autora 2026-12-08).
 # Wersja 2 (2026-12-08, prośba autora: „pigułka się wyturla i schowek zamknie się znowu”): serwo siedzi NA OSI klapki
-# i samo ją otwiera i zamyka. Kapsuła (Ø34 × 56,5, cad/kapsula.py) leży w korytku osią w poprzek, dno opada 4° ku
+# i samo ją otwiera i zamyka. Kapsuła (Ø23,2 × 43,7 — wersja 3 kapsuły, cad/kapsula.py) leży w korytku osią w poprzek, dno opada 4° ku
 # klapce, więc kapsuła stale opiera się o zamkniętą klapkę. Klapka działa jak zwodzony most: oś na dole.
 #   lewy koniec osi  — kawałek filamentu Ø1,75 przez lewą ściankę (ok. 10 mm w klapkę),
 #   prawy koniec     — wał w kształcie „D” (Ø6, spłaszczony) przez prawą ściankę komory, na nim DŹWIGNIA (osobny wydruk,
@@ -11,7 +11,7 @@
 # Zamkniętą klapkę trzyma serwo (gdy ma zasilanie). Reset: mistrz gry wkłada kapsułę przy otwartej klapce
 # (ESP: „otwórz klapkę”) albo przy wyłączonym zasilaniu odchyla klapkę ręką.
 #
-# Układ (mm): x — szerokość (komora 0…62, za prawą ścianką dźwignia i serwo), y — w głąb (0 = wewnętrzna strona klapki),
+# Układ (mm): x — szerokość (komora 0…49,2, za prawą ścianką dźwignia i serwo), y — w głąb (0 = wewnętrzna strona klapki),
 # z — w górę (spód kasety −2,4).
 #
 # Części (cad/stl/klapka/):
@@ -28,10 +28,10 @@ from bateria import zapisz, raport
 SEG = 64
 T = 2.4                          # ścianki
 # --- kapsuła ---
-KAP_R, KAP_L = 17.0, 56.5
+KAP_R, KAP_L = 11.6, 43.7          # kapsuła v3 (= v1; v2 była Ø34 × 56,5)
 # --- komora ---
-KOM_W = 62.0                     # wnętrze komory (kapsuła 56,5 + luz)
-GLEB = 42.0                      # wnętrze w głąb
+KOM_W = 49.2                     # wnętrze komory (kapsuła 43,7 + luz)
+GLEB = 30.0                      # wnętrze w głąb (na kapsułę Ø23 + miejsce na dźwignię serwa)
 SPAD = 4.0                       # spadek dna ku klapce [°]
 # --- oś klapki ---
 D_OS = 2.1                       # oś → wewnętrzna strona klapki (= promień zaokrąglenia dołu klapki)
