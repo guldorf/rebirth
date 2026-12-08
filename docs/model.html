@@ -704,8 +704,8 @@ function klatka() {
     if (t > 4.6) cel.krypt = 1;
     if (t > 8) pokaz = null; }
   zawias.rotation.x = st.lezy * Math.PI / 2;
-  // bęben: 1 = pełny bok w oknie (start), 0 = Kogut (po antenie), 2 = Sowa (później)
-  cel.beben = cel.antena ? (cel.sowa ? 2 : 0) : 1;
+  // bęben: 1 = pełny bok w oknie (start), 0 = Kogut (po fuzji, krok 8), 2 = Sowa (później)
+  cel.beben = cel.sowa ? 2 : (cel.fuzja ? 0 : 1);
   BEBEN.rotation.y = (st.beben - 1) * Math.PI / 2;
   LAMPA.material.emissiveIntensity = Math.min(1, Math.abs(st.beben - 1)) * 2.2;
   panelOs.rotation.y = -st.panel * 1.75;            // na zewnątrz, wokół narożnika 7|8

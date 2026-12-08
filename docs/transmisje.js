@@ -122,8 +122,9 @@ const TRANSMISJE = {
     'Naukowcy z całego świata już pracują nad lekiem, ale ostrzegają, że to potrwa.',
     'Przed nami trudne dni — piszą lekarze w otwartym liście, który publikujemy na stronie trzeciej.' ] },
   zdjecie: { video: null, audio: 'audio/10_zdjecie.wav', lines: [
-    'Pracownia. Jesień. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
+    'Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
+    'Zanim wysłałem wieżę, przesłałem wam na próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.',
     'Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.',
     'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
     'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
@@ -185,6 +186,7 @@ const TRANSMISJE = {
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
     'Ale nie musi być za późno.',
     'Reaktor łukowy się budzi. Został już tylko rdzeń. Cztery fragmenty. Tak jak was.',
+    'Rdzeń zamknąłem hasłem: jedynym słowem, którego Ikcelug nigdy by nie wpisał.',
     'Ułóżcie je tak, jak każe logika, nie serce. Każdy fragment ma swoje miejsce i tylko jedno.' ] },
   fragmenty: { video: null, audio: 'audio/18_awaria.wav', title: 'TRANSMISJA AWARYJNA', lines: [
     '…sygnał… nie, nie, nie! Reaktor gaśnie!',
