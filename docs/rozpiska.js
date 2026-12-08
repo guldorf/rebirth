@@ -43,10 +43,11 @@ const ROZPISKA = [
     { id: 'druk-planety', co: 'Pierścień 5 planet + zodiak', czeka: 'model' },
     { id: 'druk-rdzen', co: 'Rdzeń + 4 fragmenty (Re, Ir, Nb, Os)', czeka: 'model; wielkie litery?' },
     { id: 'druk-most', co: 'Most: 4 pionki + latarnia', czeka: 'model', info: 'od 2026-12-07 bez magnesów, czujników i kształtnych stóp — tylko rekwizyt; imiona z alfabetu greckiego i kolory od autora; bez fizycznego guzika (przycisk na telefonie Logika)' },
-    { id: 'druk-tabliczki', co: '9 segmentów wieży 1–9 (gwiazdozbiory; w AR Astronoma znaki planet od Słońca)', plik: 'docs/ar/gwiazdozbiory/', info: 'segment-1…9.svg = 37 × 40 mm (naklejka albo druk); arkusz.svg dla mistrza gry', czeka: 'model wieży' },
+    { id: 'druk-tabliczki', co: '9 segmentów wieży 1–9 (gwiazdozbiory; w AR Astronoma znaki planet od Słońca)', plik: 'docs/ar/gwiazdozbiory/', info: 'segment-1…9.svg = 37 × 40 mm (naklejka albo druk); arkusz.svg dla mistrza gry; AR: wieza.html', czeka: 'model wieży' },
     { id: 'druk-labirynt', co: 'Labirynt (bez cylindra — anulowany 2026-12-05)', czeka: 'wzór labiryntu' },
   ] },
   { id: 'test', nazwa: 'Testy', opis: 'gra, AR i dopasowanie części', lista: [
+    { id: 'test-ar-wieza', co: 'AR Astronoma: wydrukować segment 37 × 40 mm i sprawdzić wieza.html?pokaz=1 na telefonie (z jakiej odległości łapie, czy znak trzyma się segmentu)', czeka: 'wydruk segmentów' },
     { id: 'test-ar-tkanina', co: 'AR tkaniny na próbie A4: każda karta zapala kryształ', plik: 'tkanina.html?pokaz=1&diag', info: 'telefon ok. 70 cm nad kartą (na próbie A4 ok. 27 cm); w rogu widać, co rozpoznał' },
     { id: 'test-ar-list', co: 'AR listu, zdjęcia, dyplomu i listu z książkami na wydrukach', plik: 'ar.html', info: 'z monitora rozpoznaje słabo — sprawdzać na papierze' },
     { id: 'test-analiza', co: 'Analizator materii na telefonie Fizyka (pionowo, wynik z atomami)', plik: 'analiza.html?pokaz=1' },

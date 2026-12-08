@@ -447,6 +447,10 @@ const STEP_TEXT = {
       + (moje.length ? '<div style="margin-top:8px">Twoja karta: ' + moje.join(', ') + '.</div>' : '')
       + '<div style="margin-top:10px"><a class="btn" href="tkanina.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu: tkanina</a></div>'; },
   final: () => 'Rdzeń się otworzył, a Zegarmistrz jest wolny. Spróbujcie jeszcze raz odczytać dyplom: ktoś, kto widzi przeszłość, zobaczy teraz, komu go wręczono.' + lensBtn('dyplom'),
+  tabliczki: () => (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom')
+      ? 'Na segmentach wieży świecą dla Ciebie znaki planet. Ty wiesz, która jest która i w jakiej kolejności krążą wokół Słońca.'
+      : 'Na dziewięciu segmentach wieży są gwiazdozbiory. Ktoś z Was potrafi czytać niebo i przez aparat zobaczy, co naprawdę na nich świeci. Każdy może spróbować. Segmenty podnoście w dobrej kolejności, bo wieża nie lubi pomyłek.')
+    + '<div style="margin-top:10px"><a class="btn" href="wieza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Niebo nad wieżą (aparat)</a></div>',
   planety: () => 'Na skośnej ściance schowka pięć planet musi stanąć tak, jak stały na niebie tamtej nocy. Karteczkę Atlas z wieży może przyłożyć do telefonu każdy (od spodu, jak kartę do płatności), ale tylko jedno z Was odczyta z niej mapę nieba. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' : 'Ktoś z Was umie czytać niebo.'),
   kryptex: () => 'Maszyna odsłoniła w wieży pięć pierścieni z liczbami. Zegarmistrz pisał w pośpiechu i nie wszystko na stronie z jego dziennika jest takie, jakie powinno być. Każde zdanie kryje jedną liczbę.',
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na tkaninie, w którą zawinięto paczkę, każda liczba ma swój znak. Rozłóżcie ją na podłodze.',

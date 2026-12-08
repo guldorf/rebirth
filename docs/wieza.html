@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>REBIRTH — niebo nad wieżą (AR)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0a07; color: #e8dcc0; font-family: Georgia, serif; overflow: hidden; }
+  #ar { position: fixed; inset: 0; }
+  .ov { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; background: #0d0a07; z-index: 10; }
+  .ov h1 { font-weight: normal; letter-spacing: .25em; color: #d9b45a; margin: 0; font-size: 26px; }
+  .ov p { max-width: 340px; line-height: 1.5; margin: 0; color: #c9b892; }
+  button { font: inherit; font-size: 18px; padding: 12px 28px; border-radius: 10px; border: 1px solid #b08d3a; background: #2a1f12; color: #f0d58a; }
+  a { color: #c9a24c; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 28px; text-align: center; z-index: 5; pointer-events: none; }
+  #hint span { display: inline-block; padding: 8px 16px; border-radius: 20px; background: rgba(13,10,7,.75); color: #f0d58a; font-size: 15px; max-width: 88vw; }
+  #demoBox { position: fixed; inset: 0; overflow: auto; background: #3a3026; padding: 56px 12px 90px; box-sizing: border-box; }
+  #demoGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 520px; margin: 0 auto; }
+  #demoGrid div { position: relative; aspect-ratio: 37 / 40; cursor: pointer; }
+  #demoGrid img, #demoGrid canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hidden { display: none !important; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<div class="ov" id="start">
+  <h1>REBIRTH</h1>
+  <p>Na segmentach wieży Zegarmistrz zostawił gwiazdozbiory. Kto czyta niebo, zobaczy, co naprawdę na nich świeci.</p>
+  <p>Włącz aparat i skieruj go z bliska (ok. 15–25 cm) na jeden segment wieży.</p>
+  <button id="go">Włącz aparat</button>
+  <p id="err" style="color:#e07a5a"></p>
+  <p style="font-size:13px" id="tools"><a href="ar/gwiazdozbiory/arkusz.svg" target="_blank">Arkusz segmentów</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
+</div>
+<div id="demoBox" class="hidden"><div id="demoGrid"></div></div>
+<div id="hint" class="hidden"><span id="hintTxt"></span></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { MindARThree } from 'mindar-image-three';
+
+// Tabliczki na wieży (krok „tabliczki”, decyzja autora 2026-12-08): na 9 segmentach wieży gwiazdozbiory (docs/ar/gwiazdozbiory/segment-<n>.svg).
+// Tylko Astronom widzi przez aparat nad każdym segmentem ZNAK PLANETY (docs/ar/planety/<planeta>.svg); cyfra = miejsce planety od Słońca,
+// ale cyfry na ekranie nie ma — kolejność planet zna ten, kto czyta niebo. Inni gracze: gwiazdozbiór milczy.
+// Kto patrzy: ?r=g1..g4 (link z ekranu gry). ?pokaz=1 = bez blokad i bez zapisu (podgląd w piaskownicy).
+// Znaczniki: ar/wieza.mind, a jeśli go nie ma — telefon raz uczy się 9 segmentów z plików SVG (wynik w IndexedDB, ok. pół minuty).
+const V = '1';
+const SEG = [
+  { n: 1, g: 'Wielki Wóz', p: 'merkury' }, { n: 2, g: 'Kasjopeja', p: 'wenus' }, { n: 3, g: 'Orion', p: 'ziemia' },
+  { n: 4, g: 'Łabędź', p: 'mars' }, { n: 5, g: 'Lew', p: 'jowisz' }, { n: 6, g: 'Skorpion', p: 'saturn' },
+  { n: 7, g: 'Pegaz', p: 'uran' }, { n: 8, g: 'Bliźnięta', p: 'neptun' }, { n: 9, g: 'Lutnia', p: 'pluton' },
+];
+const $ = id => document.getElementById(id);
+const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
+const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
+if (!POKAZ) $('tools').style.display = 'none';
+let S = {}; if (!POKAZ) Store.on('', v => { S = v || {}; });
+const isTalent = () => POKAZ || (KTO && hasTalent(KTO, 'astronom', S.meta));
+const lockedMsg = () => POKAZ ? '' : !KTO ? 'Otwórz aparat z ekranu gry na swoim telefonie.'
+  : stepStatus(S, 'tabliczki') === 'locked' ? 'Gwiazdy na wieży jeszcze śpią. Wróć, gdy przyjdzie ich czas.' : '';
+
+// talent budzi się przy pierwszym segmencie, który Astronom zobaczy; do dziennika raz: kto patrzył bez skutku / ile znaków odczytano
+let woke = false, triedLogged = false; const seen = new Set();
+function onSeen(s) {
+  if (POKAZ || !KTO) return;
+  if (!isTalent()) { if (!triedLogged) { triedLogged = true; logEvent(pname(KTO, S.meta), 'próbował(a) odczytać segmenty wieży — bez skutku'); } return; }
+  if (!woke && !awakenedAt(KTO, S.meta, 'astronom')) { woke = true; Store.set('meta/awakened/' + KTO + '/astronom', Date.now()); logEvent(pname(KTO, S.meta), 'Talent się budzi: ' + TALENTS.astronom.name); }
+  if (!seen.has(s.n)) { seen.add(s.n); if (seen.size === SEG.length) logEvent(pname(KTO, S.meta), 'Astronom odczytał znaki planet na wszystkich segmentach wieży'); }
+}
+
+/* ---------- obrazy: segmenty (znaczniki) i znaki planet ---------- */
+const svgImg = async url => { const t = await fetch(url + '?v=' + V).then(r => r.text()); const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t); await im.decode(); return im; };
+const ZNAK = {};
+await Promise.all(SEG.map(async s => { ZNAK[s.p] = await svgImg('ar/planety/' + s.p + '.svg'); }));
+
+/* ---------- nakładka na segment: znak planety rozpala się w złotej poświacie ---------- */
+const CW = 370, CH = 400;                              // płótno 10 px/mm (segment 37 × 40 mm)
+function makeLayer(s) {
+  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
+  const L = { s, cv, ctx: cv.getContext('2d'), t0: 0, on: false, tex: null,
+    sp: Array.from({ length: 26 }, () => ({ a: Math.random() * 7, r: 60 + Math.random() * 120, v: .2 + Math.random() * .6, z: Math.random() * 7 })) };
+  return L;
+}
+function drawLayer(L, t) {
+  const g = L.ctx, k = Math.min(1, (t - L.t0) / 1.2), e = 1 - Math.pow(1 - k, 3), cx = CW / 2, cy = CH / 2;
+  g.clearRect(0, 0, CW, CH);
+  if (!L.on) return;
+  // przyciemnienie segmentu — gwiazdozbiór blednie, znak wychodzi na wierzch
+  g.fillStyle = 'rgba(6,10,20,' + (0.55 * e).toFixed(3) + ')'; g.beginPath(); g.roundRect(0, 0, CW, CH, 15); g.fill();
+  const puls = 0.85 + 0.15 * Math.sin(t * 2.4);
+  const gl = g.createRadialGradient(cx, cy, 10, cx, cy, 175);
+  gl.addColorStop(0, 'rgba(255,214,120,' + (0.42 * e * puls).toFixed(3) + ')'); gl.addColorStop(.55, 'rgba(201,162,74,' + (0.16 * e).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(201,162,74,0)');
+  g.fillStyle = gl; g.fillRect(0, 0, CW, CH);
+  g.lineWidth = 3; g.strokeStyle = 'rgba(242,207,115,' + (0.7 * e).toFixed(3) + ')';
+  g.beginPath(); g.arc(cx, cy, 150, -Math.PI / 2, -Math.PI / 2 + e * 2 * Math.PI); g.stroke();
+  for (const p of L.sp) {                              // iskry krążące wokół znaku
+    const a = p.a + t * p.v, x = cx + Math.cos(a) * p.r, y = cy + Math.sin(a) * p.r * 0.92, b = 0.5 + 0.5 * Math.sin(t * 3 + p.z);
+    g.fillStyle = 'rgba(255,236,180,' + (0.8 * e * b).toFixed(3) + ')'; g.beginPath(); g.arc(x, y, 1.5 + 1.5 * b, 0, 7); g.fill();
+  }
+  const sz = 230 * (0.6 + 0.4 * e);
+  g.save(); g.globalAlpha = e; g.shadowColor = 'rgba(255,200,90,.95)'; g.shadowBlur = 26 * puls;
+  g.drawImage(ZNAK[L.s.p], cx - sz / 2, cy - sz / 2, sz, sz); g.restore();
+}
+const LAYERS = SEG.map(makeLayer);
+
+/* ---------- znaczniki: gotowy ar/wieza.mind albo nauka 9 segmentów w telefonie ---------- */
+const idb = (mode, fn) => new Promise((res, rej) => {
+  const o = indexedDB.open('rebirth-ar', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('kv');
+  o.onsuccess = () => { const tx = o.result.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); };
+  o.onerror = () => rej(o.error);
+});
+async function segRaster(s) {                          // SVG segmentu → obraz 555 × 600 px (15 px/mm) do nauki
+  const im = await svgImg('ar/gwiazdozbiory/segment-' + s.n + '.svg');
+  const c = document.createElement('canvas'); c.width = 555; c.height = 600; c.getContext('2d').drawImage(im, 0, 0, 555, 600);
+  const out = new Image(); out.src = c.toDataURL('image/png'); await out.decode(); return out;
+}
+async function learn(msg) {                           // 9 segmentów → dane znaczników (raz; potem z IndexedDB)
+  const KLUCZ = 'mind-wieza-' + V;
+  let buf = await idb('readonly', st => st.get(KLUCZ)).catch(() => null);
+  if (!buf) {
+    const { Compiler } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
+    const ims = []; for (const s of SEG) ims.push(await segRaster(s));
+    const comp = new Compiler();
+    await comp.compileImageTargets(ims, p => msg('Uczę się segmentów wieży… ' + Math.round(p) + '% (tylko za pierwszym razem)'));
+    buf = await comp.exportData();
+    await idb('readwrite', st => st.put(buf, KLUCZ)).catch(() => {});
+  }
+  return buf;
+}
+async function targetSrc() {
+  const plik = 'ar/wieza.mind?v=' + V, r = await fetch(plik, { method: 'HEAD' }).catch(() => null);
+  if (r && r.ok) return plik;
+  return URL.createObjectURL(new Blob([await learn(t => { $('err').textContent = t; })]));
+}
+
+let tracked = 0;
+const seekMsg = () => tracked ? '' : 'Szukam gwiazdozbioru… (podejdź bliżej segmentu)';
+$('go').onclick = async () => {
+  const lm = lockedMsg(); if (lm) { $('err').textContent = lm; return; }
+  $('go').disabled = true; $('err').textContent = 'Przygotowuję…';
+  try {
+    const src = await targetSrc(); $('err').textContent = 'Uruchamiam aparat…';
+    // segmenty są małe (37 × 40 mm) — aparat w wyższej rozdzielczości niż domyślne 640 × 480; ?lekko=1 = domyślna
+    if (!QS.has('lekko') && navigator.mediaDevices && !navigator.mediaDevices.__hd) {
+      const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = c => c && c.video && typeof c.video === 'object'
+        ? gum({ ...c, video: { ...c.video, width: { ideal: 1280 }, height: { ideal: 960 } } }) : gum(c);
+      navigator.mediaDevices.__hd = true;
+    }
+    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: src, maxTrack: 2, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 6 });
+    const { renderer, scene, camera } = mind;
+    LAYERS.forEach((L, i) => {
+      L.tex = new THREE.CanvasTexture(L.cv); L.tex.colorSpace = THREE.SRGBColorSpace;
+      const anchor = mind.addAnchor(i);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, CH / CW), new THREE.MeshBasicMaterial({ map: L.tex, transparent: true, depthWrite: false }));
+      mesh.position.z = 0.003; anchor.group.add(mesh);
+      anchor.onTargetFound = () => {
+        tracked++; onSeen(L.s);
+        if (isTalent()) { L.on = true; L.t0 = clk.getElapsedTime(); if (navigator.vibrate) navigator.vibrate(30); hint(''); }
+        else hint('Gwiazdozbiór ' + L.s.g + ' milczy. Niebo czyta ktoś inny.');
+      };
+      anchor.onTargetLost = () => { tracked = Math.max(0, tracked - 1); L.on = false; L.tex.needsUpdate = true; drawLayer(L, 0); if (!tracked) hint(seekMsg()); };
+    });
+    const clk = new THREE.Clock();
+    await mind.start();
+    $('start').classList.add('hidden'); hint(seekMsg());
+    let lastF = 0;
+    renderer.setAnimationLoop(() => {
+      const t = clk.getElapsedTime();
+      if (t - lastF > 1 / 30) { lastF = t; for (const L of LAYERS) if (L.on) { drawLayer(L, t); L.tex.needsUpdate = true; } }
+      renderer.render(scene, camera);
+    });
+  } catch (e) {
+    $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e);
+  }
+};
+
+// bez aparatu: 9 segmentów z plików, kliknięcie = „aparat zobaczył segment” (do sprawdzenia na komputerze)
+$('demo').onclick = e => {
+  e.preventDefault();
+  $('start').classList.add('hidden'); $('demoBox').classList.remove('hidden');
+  for (const L of LAYERS) {
+    const d = document.createElement('div'), im = document.createElement('img');
+    im.src = 'ar/gwiazdozbiory/segment-' + L.s.n + '.svg?v=' + V; d.append(im, L.cv); d.title = L.s.g;
+    d.onclick = () => { L.on = !L.on; L.t0 = performance.now() / 1000; drawLayer(L, L.t0); };
+    $('demoGrid').appendChild(d);
+  }
+  // gotowy plik znaczników do wgrania w docs/ar/ (wtedy telefony nie muszą się uczyć): ok. 2 MB, nauka ok. 1–2 min
+  const a = document.createElement('a'); a.textContent = 'Przygotuj plik wieza.mind'; a.href = '#'; a.style.cssText = 'display:block;text-align:center;margin-top:16px';
+  a.onclick = async ev => {
+    if (a.download) return; ev.preventDefault();
+    const buf = await learn(t => { a.textContent = t; });
+    a.download = 'wieza.mind'; a.href = URL.createObjectURL(new Blob([buf])); a.textContent = 'Zapisz wieza.mind (' + (buf.byteLength / 1e6).toFixed(1) + ' MB) → docs/ar/';
+  };
+  $('demoBox').appendChild(a);
+  hint('Dotknij segmentu — tak zobaczy go Astronom przez aparat.');
+  const loop = now => { for (const L of LAYERS) if (L.on) drawLayer(L, now / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+};
+if (QS.has('wszystkie')) { $('demo').click(); document.querySelectorAll('#demoGrid div').forEach(d => d.click()); }
+</script>
+</body>
+</html>
