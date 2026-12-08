@@ -1,6 +1,6 @@
 # REBIRTH — kaseta kapsuły w schowku z trybami: klapka na serwie SG90 (decyzja autora 2026-12-08).
 # Wersja 2 (2026-12-08, prośba autora: „pigułka się wyturla i schowek zamknie się znowu”): serwo siedzi NA OSI klapki
-# i samo ją otwiera i zamyka. Kapsuła (Ø31,8 × 54,8 — wersja 3 kapsuły, cad/kapsula.py) leży w korytku osią w poprzek, dno opada 4° ku
+# i samo ją otwiera i zamyka. Kapsuła (Ø25,2 × 48,2 — wersja 3 kapsuły, cad/kapsula.py) leży w korytku osią w poprzek, dno opada 4° ku
 # klapce, więc kapsuła stale opiera się o zamkniętą klapkę. Klapka działa jak zwodzony most: oś na dole.
 #   lewy koniec osi  — kawałek filamentu Ø1,75 przez lewą ściankę (ok. 10 mm w klapkę),
 #   prawy koniec     — wał w kształcie „D” (Ø6, spłaszczony) przez prawą ściankę komory, na nim DŹWIGNIA (osobny wydruk,
@@ -11,7 +11,7 @@
 # Zamkniętą klapkę trzyma serwo (gdy ma zasilanie). Reset: mistrz gry wkłada kapsułę przy otwartej klapce
 # (ESP: „otwórz klapkę”) albo przy wyłączonym zasilaniu odchyla klapkę ręką.
 #
-# Układ (mm): x — szerokość (komora 0…60,3, za prawą ścianką dźwignia i serwo), y — w głąb (0 = wewnętrzna strona klapki),
+# Układ (mm): x — szerokość (komora 0…53,7, za prawą ścianką dźwignia i serwo), y — w głąb (0 = wewnętrzna strona klapki),
 # z — w górę (spód kasety −2,4).
 #
 # Części (cad/stl/klapka/):
@@ -28,10 +28,10 @@ from bateria import zapisz, raport
 SEG = 64
 T = 2.4                          # ścianki
 # --- kapsuła ---
-KAP_R, KAP_L = 15.9, 54.8          # kapsuła v3 (v2 była Ø34 × 56,5)
+KAP_R, KAP_L = 12.6, 48.2          # kapsuła v3 (v2 była Ø34 × 56,5)
 # --- komora ---
-KOM_W = 60.3                     # wnętrze komory (kapsuła 54,8 + luz)
-GLEB = 39.0                      # wnętrze w głąb (kapsuła Ø31,8 + zapas)
+KOM_W = 53.7                     # wnętrze komory (kapsuła 48,2 + luz)
+GLEB = 32.0                      # wnętrze w głąb (kapsuła Ø25,2 + zapas)
 SPAD = 4.0                       # spadek dna ku klapce [°]
 # --- oś klapki ---
 D_OS = 2.1                       # oś → wewnętrzna strona klapki (= promień zaokrąglenia dołu klapki)

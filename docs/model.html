@@ -568,7 +568,7 @@ const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'i
   { const g = new THREE.Group(); const k1 = cyl(11.5, 24, mat(0xe1b52c, { roughness: 0.35 }), 24); k1.rotation.z = Math.PI / 2; k1.position.set(-10, 11.5, 0); g.add(k1);
     const k2 = cyl(11.5, 22, mat(0xd2a520, { roughness: 0.35 }), 24); k2.rotation.z = Math.PI / 2; k2.position.set(12, 11.5, 0); g.add(k2);
     for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(11.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xe1b52c)); e.rotation.z = -s * Math.PI / 2; e.position.set(s * 22, 11.5, 0); g.add(e); }
-    poza('kapsula', 'Kapsuła z próbką', 'Pigułka Ø32 × 55 mm ze znakiem promieniowania na 3 polach; w środku luźno grzechocze próbka (krzywy stożek z magnesem). Próbkę wkłada się do czytnika → analizator na telefonie Fizyka.', g, PX + 430, 250, 24, true); }
+    poza('kapsula', 'Kapsuła z próbką', 'Pigułka Ø25 × 48 mm ze znakiem promieniowania na 3 polach; w środku luźno grzechocze próbka (krzywy stożek z magnesem). Próbkę wkłada się do czytnika → analizator na telefonie Fizyka.', g, PX + 430, 250, 24, true); }
   { const g = new THREE.Group(); const b = mat(0xf2efe6, { roughness: 0.5 }); const p = cyl(15, 4, mat(0xd8d2c2), 32); p.position.y = 2; g.add(p);
     const t = mesh(new THREE.SphereGeometry(14, 20, 14), b); t.scale.set(1, 1.15, 0.95); t.position.y = 20; g.add(t);
     const gl = mesh(new THREE.SphereGeometry(11, 20, 14), b); gl.position.y = 40; g.add(gl);
