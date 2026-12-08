@@ -47,9 +47,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="common.js"></script>
 <script>
-// Kto patrzy: ?r=g1..g4 (link z ekranu gry). Atlas otwiera się tylko Astronomowi, gdy jego talent się obudzi.
-// ?pokaz=1 = bez blokad (do testów).
-const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
+// Kto patrzy: ?r=g1..g4 (link z ekranu gry). Atlas otwiera się tylko Astronomowi, gdy jego talent się obudzi,
+// i dopiero po przyłożeniu karteczki Atlas z naklejką NFC (zapisany adres: atlas.html?nfc=1 — bez gry i gracza,
+// więc biorą się z pamięci telefonu, w której zapisał je ekran gry). ?pokaz=1 = bez blokad (do testów).
+const QS = new URLSearchParams(location.search), POKAZ = QS.has('pokaz'), NFC = QS.has('nfc');
+if (NFC && !QS.get('g')) { const ost = localStorage.getItem('rebirth-ostatnia-gra'); if (ost && ost !== GAME_ID) location.replace('atlas.html?nfc=1&g=' + encodeURIComponent(ost)); }
+const ZAP = NFC ? localStorage.getItem('rebirth-role-' + GAME_ID) : null, KTO = ROLES[QS.get('r')] ? QS.get('r') : (ROLES[ZAP] ? ZAP : null);
 const $ = id => document.getElementById(id);
 const VS = '︎';   // znak tekstowy zamiast emoji
 const ZOD = [['Baran', '♈'], ['Byk', '♉'], ['Bliźnięta', '♊'], ['Rak', '♋'], ['Lew', '♌'], ['Panna', '♍'],
@@ -145,10 +148,13 @@ $('planets').innerHTML = PL.map(p => '<div style="margin:6px 0;font-size:14px;li
 /* ---------- dostęp ---------- */
 let S = {};
 function render() {
-  const ok = POKAZ || (KTO && hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'));
+  const astro = KTO && hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'), karta = NFC || !!(S.atlas && S.atlas.nfc);
+  if (astro && NFC && !(S.atlas && S.atlas.nfc) && S.meta) { Store.set('atlas/nfc', { t: Date.now(), by: KTO }); logEvent(pname(KTO, S.meta), 'Atlas nieba: karteczka przyłożona do telefonu (NFC)'); }
+  const ok = POKAZ || (astro && karta);
   $('atlas').style.display = ok ? '' : 'none';
   $('locked').style.display = ok ? 'none' : '';
-  if (!ok) $('locked').innerHTML = !KTO ? 'Otwórz atlas z ekranu gry na swoim telefonie.'
+  if (!ok) $('locked').innerHTML = !KTO ? (NFC ? 'Karteczka coś mówi, ale ten telefon nie jest w grze. Zaloguj się najpierw do gry na tym telefonie.' : 'Otwórz atlas z ekranu gry na swoim telefonie.')
+    : astro ? '<span class="serif" style="color:var(--brass)">Atlas śpi.</span><br><span class="muted">Obudzi go karteczka z wieży — przyłóż ją do telefonu.</span>'
     : '<span class="serif" style="color:var(--brass)">Mapy nieba są zaszyfrowane.</span><br><span class="muted">Odczyta je tylko ktoś, kto umie czytać niebo — gdy jego dar się obudzi.</span>';
 }
 show(); render();

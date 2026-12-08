@@ -88,6 +88,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 // ?slot=N: osobny "telefon" w panelu testowym (pamięć wyboru osobna dla każdego okienka).
 const QS = new URLSearchParams(location.search), AS = QS.get('as'), SLOT = QS.get('slot');
 const MEM = SLOT ? sessionStorage : localStorage, SFX = SLOT ? '-slot' + SLOT : '';
+if (!SLOT) try { localStorage.setItem('rebirth-ostatnia-gra', GAME_ID); } catch (e) {}   // dla naklejki NFC (atlas.html?nfc=1 bez g)
 const LS_ROLE = 'rebirth-role-' + GAME_ID + SFX, LS_HINT = 'rebirth-hint-seen-' + GAME_ID + SFX;
 let ROLE = ROLES[AS] ? AS : MEM.getItem(LS_ROLE);
 let S = {};
@@ -446,7 +447,7 @@ const STEP_TEXT = {
       + (moje.length ? '<div style="margin-top:8px">Twoja karta: ' + moje.join(', ') + '.</div>' : '')
       + '<div style="margin-top:10px"><a class="btn" href="tkanina.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu: tkanina</a></div>'; },
   final: () => 'Rdzeń się otworzył, a Zegarmistrz jest wolny. Spróbujcie jeszcze raz odczytać dyplom: ktoś, kto widzi przeszłość, zobaczy teraz, komu go wręczono.' + lensBtn('dyplom'),
-  planety: () => 'Na skośnej ściance schowka pięć planet musi stanąć tak, jak stały na niebie tamtej nocy. Wzory na pudełku Atlas z wieży może zeskanować każdy, ale tylko jedno z Was odczyta z nich mapę. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' : 'Ktoś z Was umie czytać niebo.'),
+  planety: () => 'Na skośnej ściance schowka pięć planet musi stanąć tak, jak stały na niebie tamtej nocy. Karteczkę Atlas z wieży może przyłożyć do telefonu każdy (od spodu, jak kartę do płatności), ale tylko jedno z Was odczyta z niej mapę nieba. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' : 'Ktoś z Was umie czytać niebo.'),
   kryptex: () => 'Maszyna odsłoniła w wieży pięć pierścieni z liczbami. Zegarmistrz pisał w pośpiechu i nie wszystko na stronie z jego dziennika jest takie, jakie powinno być. Każde zdanie kryje jedną liczbę.',
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na tkaninie, w którą zawinięto paczkę, każda liczba ma swój znak. Rozłóżcie ją na podłodze.',
   antena: () => 'SŁABY ZASIĘG. Transmisja z 2059 nie może się przebić — maszyna łapie tylko strzępy sygnału. Wymyślcie, jak jej pomóc.',
@@ -533,17 +534,20 @@ function zegaryBind() {
 const fuzjaJadro = z => (FUZJA.SYM[z] || '?') + ' ' + z;
 function fuzjaHTML() {
   const f = S.fuzja || {}, seq = f.seq || '', st = fuzjaStan(seq), own = fuzjaRole(S.meta);
+  const fiz = hasTalent(ROLE, 'konstruktor', S.meta), Zn = z => fiz ? ' (' + z + ')' : '';   // liczby atomowe widzi tylko Fizyk
   let h = 'Deflektor cząsteczek jest pusty, a bez niego Zegarmistrz nie prześle Wam nic większego niż drobiazgi z próby. Karmi się <b>tym, z czego zbudowane jest życie</b> — trzeba to stworzyć w komorze fuzyjnej. '
     + 'Każde z Was ma jeden emiter i <b>każdy strzela tylko raz</b>; kolejność ustalacie razem. Jeśli jądro się rozpadnie, komora wraca do początku. Pionki Alfa, Beta, Gamma i Delta i latarnia-komora na planszy pomogą Wam ułożyć plan.';
   h += '<div style="text-align:center;margin:14px 0 6px"><svg viewBox="0 0 200 120" style="width:240px;max-width:80%">'
     + '<rect x="4" y="4" width="192" height="112" rx="14" fill="#0d1414" stroke="#2fbfa8" stroke-width="2"/>'
     + '<circle cx="100" cy="58" r="36" fill="#13302c" stroke="' + (seq ? FUZJA.E[seq[seq.length - 1]].kol : '#3ff0cf') + '" stroke-width="4"/>'
     + '<text x="100" y="56" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#e9fffb">' + (FUZJA.SYM[st.z] || '?') + '</text>'
-    + '<text x="100" y="80" text-anchor="middle" font-family="Consolas,monospace" font-size="13" fill="#7ff8e4">' + st.z + '</text>'
-    + '<text x="100" y="112" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#4fd9c4">KOMORA · zapas Delty: Li 3</text></svg></div>';
-  h += '<div style="text-align:center;font-size:14px">W komorze: <b>' + FUZJA.NAZWA[st.z] + ' (' + st.z + ')</b>' + (seq ? ' · strzały: ' + seq.split('').map(e => '<b style="color:' + FUZJA.E[e].kol + '">' + FUZJA.E[e].zn + '</b>').join(' → ') : '') + '</div>';
+    + (fiz ? '<text x="100" y="80" text-anchor="middle" font-family="Consolas,monospace" font-size="13" fill="#7ff8e4">' + st.z + '</text>' : '')
+    + '<text x="100" y="112" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#4fd9c4">KOMORA · zapas Delty: Li' + (fiz ? ' 3' : '') + '</text></svg></div>';
+  h += fiz ? '<div class="card" style="margin:6px 0 0;background:#13221f"><div class="serif" style="color:var(--glow);font-size:17px;margin:0 0 4px">✦ Twój talent się budzi: ' + TALENTS.konstruktor.name + '</div>Rozumiesz materię. Widzisz liczby atomowe: w komorze hel 2, w zapasie Delty lit 3. A życie zbudowane jest z <b>węgla — liczba atomowa 6</b>. Pozostali widzą tylko symbole; prowadź ich.</div>'
+    : '<div class="muted" style="font-size:13px;margin-top:4px">Ktoś z Was rozumie materię — zna liczby atomowe.</div>';
+  h += '<div style="text-align:center;font-size:14px">W komorze: <b>' + FUZJA.NAZWA[st.z] + Zn(st.z) + '</b>' + (seq ? ' · strzały: ' + seq.split('').map(e => '<b style="color:' + FUZJA.E[e].kol + '">' + FUZJA.E[e].zn + '</b>').join(' → ') : '') + '</div>';
   if (f.ost && !seq) h += '<div class="card" style="margin:8px 0 0;background:#2a1010;color:#ffb0a0">Ostatnia próba: ' + f.ost.seq.split('').map(e => FUZJA.E[e].zn).join(' → ')
-    + (f.ost.rozpad ? ' — <b>jądro się rozpadło</b>.' : ' — powstał ' + (FUZJA.NAZWA[f.ost.z] || '?') + ' (' + f.ost.z + '). Deflektor go nie przyjął.') + ' Komora wróciła do helu.</div>';
+    + (f.ost.rozpad ? ' — <b>jądro się rozpadło</b>.' : ' — powstał ' + (FUZJA.NAZWA[f.ost.z] || '?') + Zn(f.ost.z) + '. Deflektor go nie przyjął.') + ' Komora wróciła do helu.</div>';
   FUZJA.kolej.forEach((e, i) => {
     if (own[i] !== ROLE) return;
     const E = FUZJA.E[e], uzyty = seq.includes(e);
@@ -554,6 +558,7 @@ function fuzjaHTML() {
   return h;
 }
 function fuzjaBind() {
+  awaken('konstruktor');   // Fizyk budzi się przy fuzji (raz na grę)
   document.querySelectorAll('.fz-btn').forEach(b => b.onclick = () => {
     const e = b.dataset.e, f = S.fuzja || {}, seq = f.seq || '';
     if (seq.includes(e) || stepStatus(S, 'most') === 'solved') return;
@@ -579,7 +584,8 @@ function renderStep() {
   const cur = currentStep(S), i = cur ? stepIndex(cur.key) : STEPS.length;
   const kt = knownTalents(S, ROLE);
   const mine = kt.length ? '<div class="muted" style="font-size:13px;margin-top:8px">✦ ' + (kt.length > 1 ? 'Twoje talenty: ' : 'Twój talent: ') + kt.map(t => TALENTS[t].name).join(' i ') + '</div>' : '';
-  const atlas = kt.includes('astronom') ? '<div style="margin-top:10px"><a class="btn" href="atlas.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Atlas nieba 2036</a></div>' : '';
+  // Atlas nieba: dopiero po przyłożeniu karteczki z naklejką NFC (atlas.html?nfc=1 zapisuje atlas/nfc)
+  const atlas = kt.includes('astronom') && S.atlas && S.atlas.nfc ? '<div style="margin-top:10px"><a class="btn" href="atlas.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Atlas nieba 2036</a></div>' : '';
   if (!cur) { $('step-area').dataset.sig = ''; $('step-area').innerHTML = '<div class="card"><div class="serif" style="color:var(--glow);font-size:20px">Pętla zamknięta</div>' + mine + '</div>'; return; }
   let body = STEP_TEXT[cur.key] ? STEP_TEXT[cur.key]() : 'Rozwiążcie zagadkę przy maszynie. Maszyna sama zauważy, gdy się uda.';
   if (cur.who && !cur.awake) {

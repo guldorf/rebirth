@@ -28,11 +28,11 @@ const TRANSMISJE = {
     'Słuchajcie go uważnie — on wie, co robi.' ] },
   // zaglusz: w nagraniu w miejscu [pisk] głośny szum i pisk (lektor/radio.js), na ekranie zakłócenia zamiast słów (prośba autora — za oczywiste)
   sejf: { video: null, audio: 'audio/02_sejf.wav', zaglusz: true,
-    say: ['Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.', 'Zapiszcie te cyfry. Wrócą do was jeszcze nie raz.',
+    say: ['Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.', 'Zapiszcie te cyfry. Otworzą wam drogę do maszyny.',
       'Same liczby nic nie znaczą. Spójrzcie na… [pisk] — każda… [pisk] swój znak.', 'Trzy znaki, trzy pierścienie. Maszyna otworzy się tylko przed nimi.'],
     lines: [
     'Sejf był jej pomysłem. Mówiła, że najcenniejsze rzeczy chowa się za cierpliwością, nie za zamkiem.',
-    'Zapiszcie te cyfry. Wrócą do was jeszcze nie raz.',
+    'Zapiszcie te cyfry. Otworzą wam drogę do maszyny.',
     'Same liczby nic nie znaczą. Spójrzcie na ▓▒░▒▓█▒░, ░▒ ▓█▒░▓ ▒▓░█▒▓▒░ ▓▒░█▒▓ — każda ▒▓█░▒▓ ▓░ ▒█▓ swój znak.',
     'Trzy znaki, trzy pierścienie. Maszyna otworzy się tylko przed nimi.' ] },
   pierscienie: { video: null, audio: 'audio/03_pierscienie.wav', lines: [
@@ -137,7 +137,8 @@ const TRANSMISJE = {
     'Czas, dzień i noc już dostroiliście. Zostało niebo.',
     'Jeden fałszywy ton i paczka znów zbłądzi.',
     'Na wieży są znaki, których nikt z was nie zna.',
-    'Ktoś jednak umie czytać niebo — a cyfry z sejfu wciąż macie przy sobie.' ] },
+    'Ktoś jednak umie czytać niebo. A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich — jak w muszli ślimaka albo w środku słonecznika.',
+    'Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.' ] },
   radio_2036: { kind: 'radio', after: 'kola', paper: 'RADIO KRONIKA', date: '3 listopada 2036', title: 'Pierwsza próbka zadziałała', audio: 'audio/13_radio_2036.wav', lines: [
     'Mówi Radio Kronika. Mamy dla państwa wiadomość, na którą czekał cały świat.',
     'W nocy z drugiego na trzeciego listopada w małym laboratorium zadziałała pierwsza próbka leku na wirusa CH-36.',
@@ -155,7 +156,7 @@ const TRANSMISJE = {
     'Dziewięciu na dziesięciu.',
     'Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.',
     'Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.',
-    'Ktoś z was wie, jak wtedy wyglądało niebo. Pudełko z wieży pomoże mu sobie przypomnieć.' ] },
+    'Ktoś z was wie, jak wtedy wyglądało niebo. Karteczka z wieży pomoże mu sobie przypomnieć — wystarczy, że przyłoży ją do telefonu.' ] },
   gazeta_2041: { kind: 'gazeta', after: 'tabliczki', torn: true, paper: 'KRONIKA DNIA', date: 'sobota, 15 czerwca 2041', title: 'Złoty Medal Ocalenia dla twórczyni ANT-36', lines: [
     'W piątą rocznicę wybuchu zarazy Rada Ocalenia Ludzkości wręczyła w Genewie pierwszy w historii Złoty Medal Ocalenia.',
     'Nagrodę przyznano za odkrycie ANT-36 — leku, który zatrzymał wirusa CH-36.',

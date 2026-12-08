@@ -15,7 +15,7 @@ const ROZPISKA = [
     { id: 'rek-fiolka', co: 'Fiolka szklana z korkiem (antidotum)', info: 'zakup' },
     { id: 'rek-dziennik', co: 'Strona z dziennika Zegarmistrza (kryptex)', czeka: 'plik do przygotowania (błędne słowa → kod 11 10 8 …)' },
     { id: 'rek-matma', co: 'Kartka z zagadką matematyczną (Os, Re, Nb, Ir)', czeka: 'plik do przygotowania' },
-    { id: 'rek-atlas', co: 'Pudełko Atlas (wzorki = znacznik AR)', czeka: 'grafika + znacznik AR do zrobienia' },
+    { id: 'rek-atlas', co: 'Karteczka Atlas z ukrytą naklejką NFC (NTAG213/215), zapisany adres https://guldorf.github.io/rebirth/atlas.html?nfc=1', czeka: 'naklejka NFC + grafika karteczki; adres zapisać np. aplikacją NFC Tools' },
     { id: 'rek-wiersz', co: 'Wiersz totemów (dzień i noc)', czeka: 'miejsce i forma (kartka, grawer na wieży?)' },
   ] },
   { id: 'druk', nazwa: 'Wydruki 3D', opis: 'najpierw testy, potem komplety', lista: [
