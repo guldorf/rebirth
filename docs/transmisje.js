@@ -55,9 +55,11 @@ const TRANSMISJE = {
     '— SŁABY ZASIĘG. TRANSMISJA PRZERWANA —' ] },
   labirynt: { video: null, after: 'antena', img: 'img/trans/dziennik.svg', audio: 'audio/06_labirynt.wav', lines: [
     'Teraz was słyszę! Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
+    'Słyszeliście wieżę? Przesłałem wam coś na próbę. Bez deflektora przejdą tylko drobiazgi — ale przeszły.',
+    'Nie pytajcie jeszcze, do czego służą. Schowajcie je dobrze.',
     'Posłuchajcie mnie teraz uważnie, bo sygnał długo nie wytrzyma.',
     'Ta maszyna to nie jedno urządzenie. To dziesiątki zamków, a każdy pilnuje innej chwili.',
-    'Będziecie musieli przejść tam, gdzie nie ma drogi, i zdążyć, zanim przejście się zamknie.',
+    'Będziecie rozbijać i łączyć atomy, aż powstanie to, czego potrzebuje mój deflektor.',
     'Będziecie słuchać zegarów, które kłamią, i szukać prawdy pomiędzy nimi.',
     'Stare zdjęcie pokaże wam więcej, niż widać gołym okiem.',
     'Serce maszyny jest martwe. Ożyje dopiero, gdy podacie mu właściwą materię, we właściwej kolejności.',
@@ -68,12 +70,13 @@ const TRANSMISJE = {
     'Każde z was ma w sobie coś, czego reszta nie ma. Ja to wiem. Wy jeszcze nie.',
     'Ale najpierw dziennik. Wieża właśnie otworzyła przed wami swój panel. Za nim czeka strona z mojego dziennika i pięć pierścieni.',
     'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
-  kryptex: { video: null, img: 'img/trans/most.svg', audio: 'audio/07_kryptex.wav', lines: [
+  kryptex: { video: null, audio: 'audio/07_kryptex.wav', lines: [
     'Pisałem dziennik w pośpiechu, ale błędy zostawiłem celowo.',
     'Obcy przeczytałby tylko zdania. Wy przeczytaliście liczby.',
     'Zdjęcie schowajcie. Przyjdzie na nie czas.',
-    'Zanim pójdziecie dalej, musicie przejść na drugą stronę.',
-    'Czworo podróżników, jedna latarnia i portal, który nie będzie czekał.' ] },
+    'Zanim prześlę wam coś większego, deflektor cząsteczek musi dostać rdzeń. Karmi się tym, z czego zbudowane jest życie.',
+    'Zróbcie go sami. Cztery emitery — Alfa, Beta, Gamma i Delta — i jedna komora.',
+    'Każde z was zna tylko swój promień. Rozmawiajcie, zanim strzelicie.' ] },
   gazeta_2029: { kind: 'gazeta', after: 'kryptex', paper: 'KRONIKA DNIA', date: 'poniedziałek, 12 marca 2029', title: 'Genialny wirusolog odchodzi z Aurelis Biomedica', lines: [
     'Doktor Ikcelug, jeden z najzdolniejszych wirusologów swojego pokolenia, odchodzi z Aurelis Biomedica w Bazylei.',
     'Przez dziewięć lat kierował tam zespołem, który pracował nad szczepionkami nowej generacji.',
@@ -86,9 +89,9 @@ const TRANSMISJE = {
     'Koledzy z branży twierdzą, że od miesięcy był coraz bardziej zamknięty w sobie i nieufny.',
     'Dokąd się teraz uda i co zrobi ze swoimi notatkami, tego na razie nie wie nikt.' ] },
   most: { video: null, img: 'img/trans/zegary.svg', audio: 'audio/08_most.wav', lines: [
-    'Most między czasami nie jest drogą. To struna.',
-    'Można ją nastroić — albo zerwać.',
-    'Właśnie postawiliście na niej pierwszy krok.',
+    'Węgiel. Z niego jesteśmy zbudowani — i z niego zbudowałem deflektor.',
+    'Słyszycie wieżę? Teraz mogę przesyłać naprawdę.',
+    'Pierwszy przyjechał kogut. Pilnujcie go — bez niego nie będzie świtu.',
     'Wróćcie do zdjęcia z kryptexu.',
     'Czas wyssał z niego kolory, ale nie pamięć.' ] },
   radio_2033: { kind: 'radio', after: 'most', paper: 'RADIO KRONIKA', date: '27 września 2033', title: 'Laboratorium nad doliną', audio: 'audio/09_radio_2033.wav', lines: [

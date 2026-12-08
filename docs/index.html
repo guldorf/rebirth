@@ -436,7 +436,7 @@ const STEP_TEXT = {
       : 'Na planszy leży przypalony list. Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
     + lensBtn('list'),
   zdjecie: () => 'Na wyblakłym zdjęciu z 2059 prawie nic już nie widać. Ktoś, kto potrafi odczytać przeszłość, przywróci mu życie, a zdjęcie pokaże, gdzie czeka coś, czym da się poruszyć czas.' + lensBtn('zdjecie'),
-  most: () => 'Czworo podróżników musi przejść przez most na brzeg 2059, zanim portal się zamknie: ma tylko 17 minut. Jeden idzie minutę, drugi 2, trzeci 5, czwarty aż 10. Przez most idą najwyżej dwie osoby naraz, w tempie wolniejszej, i zawsze z jedyną latarnią, więc ktoś musi ją odnieść. Przećwiczcie przejście pionkami na moście. Gdy będziecie pewni rozwiązania, przejście otworzy się na telefonie Logika — tam podróżnicy pójdą naprawdę.',
+  most: () => fuzjaHTML(),
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze. Jego cyfry otworzą więcej niż sejf.',
   zegary: () => zegaryHTML(),
   awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie jego baterię i wepnijcie ją na właściwe miejsce w szeregu. Szybko!',
@@ -529,6 +529,52 @@ function zegaryBind() {
   };
 }
 
+/* ---------- Fuzja pierwiastków (krok 8, klucz 'most') ---------- */
+const fuzjaJadro = z => (FUZJA.SYM[z] || '?') + ' ' + z;
+function fuzjaHTML() {
+  const f = S.fuzja || {}, seq = f.seq || '', st = fuzjaStan(seq), own = fuzjaRole(S.meta);
+  let h = 'Deflektor cząsteczek jest pusty, a bez niego Zegarmistrz nie prześle Wam nic większego niż drobiazgi z próby. Karmi się <b>tym, z czego zbudowane jest życie</b> — trzeba to stworzyć w komorze fuzyjnej. '
+    + 'Każde z Was ma jeden emiter i <b>każdy strzela tylko raz</b>; kolejność ustalacie razem. Jeśli jądro się rozpadnie, komora wraca do początku. Pionki Alfa, Beta, Gamma i Delta i latarnia-komora na planszy pomogą Wam ułożyć plan.';
+  h += '<div style="text-align:center;margin:14px 0 6px"><svg viewBox="0 0 200 120" style="width:240px;max-width:80%">'
+    + '<rect x="4" y="4" width="192" height="112" rx="14" fill="#0d1414" stroke="#2fbfa8" stroke-width="2"/>'
+    + '<circle cx="100" cy="58" r="36" fill="#13302c" stroke="' + (seq ? FUZJA.E[seq[seq.length - 1]].kol : '#3ff0cf') + '" stroke-width="4"/>'
+    + '<text x="100" y="56" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#e9fffb">' + (FUZJA.SYM[st.z] || '?') + '</text>'
+    + '<text x="100" y="80" text-anchor="middle" font-family="Consolas,monospace" font-size="13" fill="#7ff8e4">' + st.z + '</text>'
+    + '<text x="100" y="112" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#4fd9c4">KOMORA · zapas Delty: Li 3</text></svg></div>';
+  h += '<div style="text-align:center;font-size:14px">W komorze: <b>' + FUZJA.NAZWA[st.z] + ' (' + st.z + ')</b>' + (seq ? ' · strzały: ' + seq.split('').map(e => '<b style="color:' + FUZJA.E[e].kol + '">' + FUZJA.E[e].zn + '</b>').join(' → ') : '') + '</div>';
+  if (f.ost && !seq) h += '<div class="card" style="margin:8px 0 0;background:#2a1010;color:#ffb0a0">Ostatnia próba: ' + f.ost.seq.split('').map(e => FUZJA.E[e].zn).join(' → ')
+    + (f.ost.rozpad ? ' — <b>jądro się rozpadło</b>.' : ' — powstał ' + (FUZJA.NAZWA[f.ost.z] || '?') + ' (' + f.ost.z + '). Deflektor go nie przyjął.') + ' Komora wróciła do helu.</div>';
+  FUZJA.kolej.forEach((e, i) => {
+    if (own[i] !== ROLE) return;
+    const E = FUZJA.E[e], uzyty = seq.includes(e);
+    h += '<div class="card" style="margin:10px 0 0;background:#1b1611;border-left:4px solid ' + E.kol + '"><b style="color:' + E.kol + ';font-size:18px">' + E.zn + ' ' + E.n + '</b> — Twój emiter: ' + E.opis
+      + '<div style="margin-top:8px">' + (uzyty ? '<span class="muted">Wystrzelony. Czekamy na pozostałych.</span>' : '<button class="fz-btn" data-e="' + e + '" style="width:100%">Strzał: ' + E.zn + ' ' + E.n + '</button>') + '</div></div>';
+  });
+  h += '<div class="muted" style="font-size:13px;margin-top:10px">Emitery: ' + FUZJA.kolej.map((e, i) => FUZJA.E[e].zn + ' ' + (own[i] ? esc(N(own[i])) : '—') + (seq.includes(e) ? ' ✓' : '')).join(' · ') + '</div>';
+  return h;
+}
+function fuzjaBind() {
+  document.querySelectorAll('.fz-btn').forEach(b => b.onclick = () => {
+    const e = b.dataset.e, f = S.fuzja || {}, seq = f.seq || '';
+    if (seq.includes(e) || stepStatus(S, 'most') === 'solved') return;
+    const nowa = seq + e, st = fuzjaStan(nowa), droga = nowa.split('').map(x => FUZJA.E[x].zn).join(' → ');
+    Snd.unlock(); Snd.click();
+    if (st.rozpad || (nowa.length === 4 && st.z !== FUZJA.cel)) {
+      Snd.deny();
+      S.fuzja = { seq: '', ost: { seq: nowa, t: Date.now(), z: st.z, rozpad: st.rozpad } }; Store.set('fuzja', S.fuzja);
+      logEvent(N(ROLE), 'Fuzja: ' + droga + (st.rozpad ? ' — rozpad' : ' — powstał ' + fuzjaJadro(st.z) + ', nie węgiel') + ', komora od nowa');
+      renderStep(); return;
+    }
+    S.fuzja = Object.assign({}, f, { seq: nowa }); Store.set('fuzja/seq', nowa);
+    logEvent(N(ROLE), 'Fuzja: strzał ' + FUZJA.E[e].zn + ' ' + FUZJA.E[e].n + ' → ' + fuzjaJadro(st.z));
+    if (nowa.length === 4) {
+      Store.set('puzzles/most', { status: 'solved', t: Date.now() }); Store.set('cmd/most', Date.now());
+      logEvent(N(ROLE), 'Fuzja: węgiel 6! Deflektor cząsteczek działa — teleport: Kogut');
+    }
+    renderStep();
+  });
+}
+
 function renderStep() {
   const cur = currentStep(S), i = cur ? stepIndex(cur.key) : STEPS.length;
   const kt = knownTalents(S, ROLE);
@@ -546,6 +592,7 @@ function renderStep() {
   $('step-area').innerHTML = '<div class="card"><div class="muted serif" style="font-size:12px">AKT ' + ['I', 'II', 'III', 'IV'][cur.act] + ' · ' + ACTS[cur.act].toUpperCase() + ' · KROK ' + (i + 1) + ' Z ' + STEPS.length + '</div>'
     + '<h2 style="margin:6px 0 6px">' + esc(cur.name) + '</h2><div style="line-height:1.5">' + body + '</div>' + mine + atlas + '</div>';
   if (cur.key === 'zegary') { zegaryBind(); zegaryCheckAll(); }
+  if (cur.key === 'most') fuzjaBind();
 }
 
 // po każdym zaliczonym kroku: uderzenie zegara na wszystkich telefonach (sejf ma własny dźwięk, który kończy się tym samym uderzeniem)

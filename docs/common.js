@@ -89,10 +89,29 @@ const WIFI = { ssid: 'Chronos_Ekspres', haslo: '205920360', wStronie: false };
 // Teleport w wieży (kolejność wersja 4, 2026-12-06): dostawę uruchamia gra sama po kroku „po”. Wieża: „Międzyczasowa paczka.
 // Przygotuj się na odbiór.” → szum przesyłu, pasek LED napełnia się na zielono → „Paczka dotarła.” → bęben (serwo 270°) obraca się, lampka.
 // Dźwięki: lektor/teleport_tts.ps1 + lektor/teleport.js → docs/audio/teleport_1_odbior / _2_przesyl / _3_dotarla.wav, całość teleport.wav.
-const TELEPORT = { audio: 'audio/teleport.wav', dostawy: [{ po: 'most', co: 'Kogut' }, { po: 'zdjecie', co: '2 baterie' }, { po: 'zegary', co: 'Sowa' }, { po: 'totemy', co: '2 baterie' }] };
+const TELEPORT = { audio: 'audio/teleport.wav', dostawy: [{ po: 'antena', co: '2 baterie (próba teleportu)' }, { po: 'most', co: 'Kogut' }, { po: 'zegary', co: 'Sowa' }, { po: 'totemy', co: '2 baterie' }] };
 const teleportPo = key => { const i = TELEPORT.dostawy.findIndex(d => d.po === key); return i < 0 ? null : { n: i + 1, co: TELEPORT.dostawy[i].co }; };
 const OSTATNI = { z: 64, nazwa: 'Gadolin', sym: 'GD', miejsce: 4 };   // miejsce w szeregu (od 2026-12-07: 7 baterii, 7 miejsc; malejąca masa atomowa: BI HF DY GD PR RU, siódme miejsce zostaje puste); symbole WIELKIMI literami (zmyłka: wyglądają jak litery do słowa)
 const ZEGARY = { logo: 3 * 60 + 35, mnoz: [2, 5, 4], xy: [10, 15, 20] };
+// Fuzja pierwiastków (krok 8, klucz 'most'; decyzja autora 2026-12-08): w komorze jądro helu (2), każdy gracz ma emiter
+// (Alfa, Beta, Gamma, Delta — przy 3 graczach pierwszy ma dwa), każdy strzela raz, kolejność wybierają gracze.
+// Cel: węgiel 6 („to, z czego zbudowane jest życie”). Jedyne rozwiązanie: α → γ → β → δ (2 → 4 → 2 → 3 → 6).
+// fuzja/{seq: 'ag…', ost: {seq, t, z, rozpad}} — rozpad albo zły wynik po 4 strzałach = komora wraca do helu.
+const FUZJA = { start: 2, zapas: 3, cel: 6, kolej: ['a', 'b', 'g', 'd'],
+  E: { a: { n: 'Alfa', zn: 'α', kol: '#ff8f6b', opis: 'wstrzeliwuje do jądra dwa protony: liczba atomowa rośnie o 2.' },
+       b: { n: 'Beta', zn: 'β', kol: '#6bb8ff', opis: 'zamienia w jądrze jeden neutron w proton: liczba atomowa rośnie o 1. Ale trafia tylko w jądro parzyste — nieparzyste jej nie przyjmie i się rozpadnie.' },
+       g: { n: 'Gamma', zn: 'γ', kol: '#b78bff', opis: 'rozbija jądro na dwie równe połowy, w komorze zostaje jedna z nich. Jądra nieparzystego nie da się przepołowić — rozpadnie się.' },
+       d: { n: 'Delta', zn: 'δ', kol: '#ffd36b', opis: 'wstrzykuje do komory zapasowe jądro litu (3) i stapia je z tym, które już tam jest: liczby atomowe się dodają. To jest fuzja.' } },
+  SYM: ['', 'H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'],
+  NAZWA: ['', 'wodór', 'hel', 'lit', 'beryl', 'bor', 'węgiel', 'azot', 'tlen', 'fluor', 'neon', 'sód', 'magnez', 'glin', 'krzem', 'fosfor', 'siarka', 'chlor', 'argon'] };
+const fuzjaStan = seq => { let z = FUZJA.start;
+  for (const o of seq) {
+    if (o === 'a') z += 2;
+    else if (o === 'b') { if (z % 2) return { z, rozpad: true }; z += 1; }
+    else if (o === 'g') { if (z % 2) return { z, rozpad: true }; z /= 2; }
+    else if (o === 'd') z += FUZJA.zapas;
+  } return { z, rozpad: false }; };
+const fuzjaRole = meta => { const a = activeRoles(meta); return FUZJA.kolej.map((e, i) => a.length ? a[i % a.length] : null); };   // właściciel emitera
 const zegaryRole = meta => { const a = activeRoles(meta); return { clocks: a.slice(0, 3), crank: a[3] || a[0] }; };
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
@@ -101,9 +120,9 @@ const STEPS = [
   { key: 'pierscienie', act: 0, name: 'Pierścienie',          how: 'liczby z sejfu → 3 glify z tkaniny (rozsypane numery) → pierścienie z konstelacjami → pudełko się otwiera i rozkłada' },
   { key: 'list',        act: 0, name: 'Przypalony list',      how: 'widoczny po rozłożeniu; AR: cząsteczki odbudowują spaloną część → rysunek techniczny wieży bez końcówek: wieża sama jest anteną, przypatrzcie się jej', who: 'odtworca', awake: true },
   { key: 'labirynt',    act: 0, name: 'Śrubokręt z anteny',               how: '5 złotych końcówek z co drugiej ścianki wieży (dziesięciokąt; jedna z kluczem, trochę szersza) (kwadratowy przekrój, magnesy) składają się w śrubokręt; w otwór ze złotym kołnierzem → wykręcić śrubę → wieża staje (klucz labirynt z wcześniejszej wersji)' },
-  { key: 'antena',      act: 0, name: 'Zasięg',               how: 'po postawieniu wieży transmisja się rwie: SŁABY ZASIĘG; antenę z 5 końcówek trzeba zamontować na szczycie wieży (puste gniazdo na środku dachu) → czujnik Halla ją wykrywa, sygnał wraca, serwo się obraca i otwiera panel wieży → za nim kryptex i strona z dziennika (teleport jeszcze nie działa — rusza po fuzji)' },
+  { key: 'antena',      act: 0, name: 'Zasięg',               how: 'po postawieniu wieży transmisja się rwie: SŁABY ZASIĘG; antenę z 5 końcówek trzeba zamontować na szczycie wieży (puste gniazdo na środku dachu) → czujnik Halla ją wykrywa, sygnał wraca, serwo się obraca i otwiera panel wieży → za nim kryptex i strona z dziennika; teleport w wieży — próba bez deflektora (dostawa 1): 2 baterie, gracze jeszcze nie wiedzą po co' },
   { key: 'kryptex',     act: 0, name: 'Kryptex',              how: 'za panelem wieży otwartym przez serwo (po antenie): kryptex (5 pierścieni 1–20) + strona z dziennika + pudełko Atlas; kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → fragment 1 + wyblakłe zdjęcie' },
-  { key: 'most',        act: 1, name: 'Fuzja pierwiastków',   how: 'DECYZJA 2026-12-08: zamiast mostu — rozkład i łączenie atomów, fuzja wymaga odpowiedniego napromieniowania elementów (mechanika do zaprojektowania); fuzja zasila deflektor cząsteczek → teleport, dostawa 1: Kogut. DOTĄD (do podmiany): 4 pionki podróżników (imiona z alfabetu greckiego, różne kolory, bez kształtnych stóp) + latarnia na planszy (bez czujników, decyzja 2026-12-07); gdy znają odpowiedź — przycisk na ekranie telefonu Logika (bez fizycznego guzika) → u Logika gra 3D „Most w czasie” (te same zasady, portal 17 min; gra do zrobienia); udane przejście zalicza krok → teleport w wieży (dostawa 2): 2 baterie z pierwiastków' },
+  { key: 'most',        act: 1, name: 'Fuzja pierwiastków',   how: 'decyzja 2026-12-08 (zamiast mostu): w komorze fuzyjnej jądro helu (2); każdy gracz ma na telefonie jeden emiter (α +2, β +1 tylko na parzyste, γ połowa tylko z parzystego, δ fuzja z litem 3) i widzi tylko jego zasadę; każdy strzela raz, kolejność ustalają razem (pomagają pionki Alfa, Beta, Gamma, Delta i latarnia-komora na planszy); cel: węgiel 6 („to, z czego zbudowane jest życie”); rozwiązanie α → γ → β → δ; rozpad = od nowa → fuzja zasila deflektor cząsteczek → teleport w wieży (dostawa 2): Kogut' },
   { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: zdjęcie pokoju jak rysunek, zakreślona figurka Dr Dooma na półce → w schowku od spodu (zakrętka) korba w 2 częściach: ramię + rączka', who: 'odtworca' },
   { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary A–C spieszą się o 2x, 5x, 4x; korba z figurki (ramię + rączka) nałożona na oś w boku wieży obraca wskazówki widoczne w AR (telefon 4. gracza) → godzina z logo, drugi zegar zdradza x; trzej wpisują prawdziwą godzinę → teleport w wieży (dostawa 3): Sowa' },
   { key: 'totemy',      act: 2, name: 'Totemy',               how: 'Kogut (teleport po fuzji) i Sowa (teleport po zegarach), wiersz, pasek LED → dzień i noc dostrojone → teleport w wieży (dostawa 4): 2 baterie' },
