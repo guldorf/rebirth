@@ -13,9 +13,9 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Moduł „powerbank” z USB-C, 5 V **min. 3 A** (np. IP5328P; IP5306 ma tylko 2,1 A) | 1 | ładowanie + 5 V dla całości (szczyty LED + serwa 2–3 A) |
 | Gniazdo USB-C panelowe (przedłużka) | 1 | ładowanie z tyłu wieży |
 | Włącznik ukryty (kołyskowy / suwak) | 1 | |
-| Ekspander I/O MCP23017 (I²C) | 1 (+1 zapas) | **wieża** (2026-12-07): 9 segmentów + korba + część czujników Halla — 16 wejść na tych samych 2 przewodach I²C co AS5600 (wieża potrzebuje ok. 40 nóżek, ESP32-S3 DevKit ma wolnych ok. 30–33). Schowek ekspandera nie potrzebuje: 7 miejsc baterii = 14 nóżek ESP32-S3 (7 ADC1 + 7 PWM) |
-| Mikrostyk (mikroprzełącznik z dźwignią i rolką) | 1 (+1 zapas) | korba w boku wieży: krzywka z 12 garbami → 1 klik = 5 min, 1 obrót = 1 h na zegarze AR; zapadka na osi (druk 3D) — kręci się tylko do przodu |
-| Enkoder magnetyczny AS5600 (I²C) | 2 | wskazówki zegara wieży (godz., min.) — każdy na osobnej magistrali I²C |
+| Ekspander I/O MCP23017 (I²C) | 1 (+1 zapas) | **wieża** (2026-12-07): 9 segmentów i inne wejścia cyfrowe (od 2026-12-09 bez czujników Halla — SS49E są analogowe, idą przez CD74HC4067; korba na AS5600) — 16 wejść na tych samych 2 przewodach I²C co AS5600 (wieża potrzebuje ok. 40 nóżek, ESP32-S3 DevKit ma wolnych ok. 30–33). Schowek ekspandera nie potrzebuje: 7 miejsc baterii = 14 nóżek ESP32-S3 (7 ADC1 + 7 PWM) |
+| ~~Mikrostyk (mikroprzełącznik z dźwignią i rolką)~~ | 0 | ~~korba: krzywka z 12 garbami + zapadka~~ — **wycofany (2026-12-08)**: korbę czyta AS5600 (w obie strony, tryby w schowku idą za korbą) |
+| Enkoder magnetyczny AS5600 (I²C) + magnes średnicowy 6×2,5 | 1 (+1 zapas) | **oś korby w wieży** (od 2026-12-08): kąt i kierunek obrotu → `zegary/korbka` i tryby w schowku (ESP-NOW); kliki z zapadki na kulce. Dawniej 2 szt. na wskazówki zegara wieży — zegar jest teraz w AR na pleksie |
 | Mikroserwo SG90 / MG90S | 8 | zatrzaski: **panel wieży po antenie** (serwo się obraca i otwiera panel → kryptex + strona z dziennika; decyzja 2026-12-02), segment po sejfie, segment po tabliczkach, szufladka „most”, szufladka „zegary”, szufladka „totemy”, skrytka w schowku, **płaska szuflada z kartami talentów (po awarii)** |
 | Karty talentów 18 × 18 cm, sztywne, matowe (spienione PCV 2–3 mm albo laminowany karton) | 4 | finał „Brama czasu”: klepsydra, oko, atom, planeta (`rekwizyty/karty_AR.pdf`) |
 | Moduł MP3 DFPlayer Mini + karta microSD + głośnik 3 W, 28–40 mm | 1 + 1 | **obowiązkowo** (decyzja 2026-11-30): gong potwierdzający każdy zarejestrowany ruch (pionek / latarnia / totem / fragment w gnieździe), błąd, otwarcie skrytek; plus tykanie i reaktor |
@@ -23,17 +23,16 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 ## Czujniki
 | Część | Ilość | Gdzie |
 |---|---|---|
-| Czujnik Halla cyfrowy (np. A3144 / SS441) | 13 | **wnęka Koguta w boku wieży** (wyjęcie = pianie, 2026-12-05), antena na szczycie wieży, 4 gniazda fragmentów rdzenia (jeden na gniazdo, pod magnesem właściwego fragmentu), wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, 3 zapas |
-| Czujnik Halla liniowy (SS49E / DRV5053) | 3 | pola Słońce i Księżyc — rozpoznaje totem po biegunie; **czytnik kapsuły z próbką** (analizator, 2026-12-05) |
+| **Czujnik Halla liniowy SS49E** (TO-92, 2,7–6,5 V) — **jeden rodzaj wszędzie (decyzja autora 2026-12-09)** | 13 (+7 zapas, kupić ok. 20) | bęben Kogut / Sowa (N albo S), antena na szczycie wieży, 4 gniazda fragmentów rdzenia, wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, pola Słońce i Księżyc (totem po biegunie), czytnik kapsuły z próbką. Zasilanie 3,3 V z ESP32, wyjście na wejście analogowe (bez magnesu ok. 1,65 V, biegun S w górę, N w dół — „jest magnes” = wyraźnie inne niż 1,65 V, każdy biegun działa). Nóżki od strony napisu: +, GND, wyjście. A3144 (masz 10) — tylko do prób |
 | Magnes Ø6,9 × 2,2 mm | 2 | próbka w kapsule (oba w gnieździe pręta, jeden na drugim) |
 | Plik dźwiękowy „pianie koguta” na kartę DFPlayera | 1 | własne nagranie albo CC0 — gra, gdy Kogut zniknie z wnęki w wieży |
 | Mini mikroprzełącznik z dźwignią i rolką (ok. 12,8 × 5,8 × 6,5, jak autora) | 9 + 1 zapas | 9 segmentów wieży (od 2026-12-06; wcześniej 10 tabliczek) (która podniesiona): klin z tyłu tabliczki najeżdża na rolkę; COM–GND, NO na wejście (decyzja 2026-12-04) |
-| Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny dla A3144 — wszystkie tym samym biegunem w dół) |
+| Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny — SS49E widzi każdy) |
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
 | Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
 | Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość; od 2026-12-07 7 baterii — 7 wartości, reszta zapas) |
 | Rezystor 10 kΩ | 1 | stały rezystor dzielnika w schowku |
-| Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 0 | niepotrzebny: w schowku ESP32-S3 (10 wejść ADC1) |
+| Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 1 (+1 zapas) | **wieża** (od 2026-12-09): czujniki SS49E — ok. 12 w wieży i na blacie, a ESP32-S3 ma 10 wejść ADC1 (część zajęta); 1 wejście analogowe + 4 nóżki adresu. Schowek bez multipleksera (10 wejść ADC1 na 7 baterii) |
 | **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 7 baterii + 7 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
 | Diody LED RGB 5 mm (zwykłe, 4 nóżki) + rezystory (czerwony 120–150 Ω, zielony/niebieski 22–33 Ω) + diody 1N4148 | po 7 (+ zapas) | w bateriach — jeden kolor na baterię, mruga jak płomień (od 2026-12-06; wcześniej białe + 150 Ω) |
 | Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |

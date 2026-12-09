@@ -68,7 +68,7 @@ import { MindARThree } from 'mindar-image-three';
 // Korba jest FIZYCZNA (bok wieży): wieża liczy obroty i zapisuje zegary/korbka, a ta strona tylko przesuwa za nią wskazówki w AR.
 // Korbka na ekranie = symulacja korby z wieży: ?pokaz=1 (piaskownica w panelu: bez blokad, bez zapisu do bazy, drugi zegar x = 15),
 // gry „piaskownica” / „test” i ?sym=1 (wtedy korbka na ekranie zapisuje zegary/korbka zamiast wieży).
-// Korba w wieży: krzywka 12 garbów + mikrostyk (1 klik = 5 min), zapadka — tylko do przodu; stuk z głośnika wieży.
+// Korba w wieży: AS5600 + magnes na osi (od 2026-12-08; wcześniej krzywka + mikrostyk); stuk z głośnika wieży.
 // Znacznik AR: ar/zegar.mind, a jeśli go nie ma — telefon sam uczy się obrazu ar/zegar-test.png (kilka–kilkanaście sekund, wynik zapamiętuje).
 const $ = id => document.getElementById(id);
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
