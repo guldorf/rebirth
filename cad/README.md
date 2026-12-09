@@ -119,6 +119,15 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - `beben_dol`: płyta na dnie wieży z osią Ø6, gniazdem SS49E pod kieszenią w oknie i 2 słupkami Ø9 (M3 od góry); `beben_gora`: okno na korpus SG90 (wisi na uszach, wałkiem w dół), otwór na LED 5 mm nad kieszenią w oknie.
 - Pozycje serwa: 90° pełny bok (start), 0° Kogut, 180° Sowa. Kolizje (bęben, płyty, ściana 0, figurki, obrót) = 0. Podgląd `podglad/beben.png`.
 
+## Tryby pod pleksą schowka — `tryby.py` (2026-12-09)
+Układ z `tryby_uklad.json` (robi go `rekwizyty/generuj_tryby.js`, rysunek `docs/szkic-tryby.svg`), podgląd `podglad/tryby.png` i `podglad/tryby_kola_3d.png`.
+- **12 kół** `stl/tryby/kolo_NN_zZZ.stl`: moduł 1,5, zęby ewolwentowe 20°, Ø 33–66 mm, grubość 4 mm + piasta Ø9 z tyłu (razem 8,6 mm). Każde z innym wzorem: okna, łukowe/proste szprychy, korona z kwiatem — na wylot; gwiazda i wewnętrzny wieniec — wgłębienie 1,2 mm; obręcze i nity — rowki 0,5 mm. **Drukować przodem (wzorem) na stół, piastą do góry**, bez podpór; PLA/PETG miedziany (kilka mosiądz/brąz jak na rysunku).
+- Otwór koła Ø4,4 na **oś Ø4 wydrukowaną w płycie**. Koło silnika `kolo_00_z38_silnik.stl` ma gniazdo na wałek 28BYJ-48 (Ø5, ścięte na 3,2) — wcisnąć na wałek.
+- **Płyta** `plyta_lewa.stl` + `plyta_prawa.stl` (każda 147 × 103 × 3 mm + osie 8,5 mm, osiami do góry) łączone na styk **łącznikiem** `plyta_lacznik.stl` od tyłu (4 × M3). Płyta 11–14 mm pod pleksą; przez ażur kół ją widać — **drukować na czarno**. 6 otworów M3 do przykręcenia w pudle (mocowanie w pudle jeszcze do zrobienia).
+- **Silnik** za płytą: wypust wałka w otworze Ø9,6, uszy na 2 × M3 (łeb od przodu, nakrętka z tyłu; łeb mieści się pod kołem silnika). Korpus Ø28 × 19 akurat się mieści (33,2 mm głębokości przy potrzebnych 33).
+- Skrypt sprawdza: każde koło jedna bryła, zazębienia bez kolizji (koło obrócone, ząb we wrębie), koła niezazębione min. 1,7 mm od siebie, osie w płycie, korpus silnika pod pleksą.
+- Luz: 0,15 mm na rozstawie osi + ząb pocieniony 0,05 na stronę (`LUZ_ZEBA`); gdy koła chodzą ciężko — zwiększ `LUZ_ZEBA` albo `OTW_D` i wyeksportuj ponownie: `python cad/tryby.py`.
+
 ## Kaseta kapsuły z klapką na SG90 — `klapka_kapsuly.py` (2026-12-08, wersja 2; od 2026-12-08 pod kapsułę v3 Ø25,2)
 - Do schowka z trybami: kapsuła (Ø25,2 × 48,2) leży osią w poprzek, dno opada 4° ku klapce. Klapka to zwodzony most z osią na dole; **serwo SG90 siedzi na osi klapki** i samo ją otwiera i zamyka.
 - Oś: z lewej kawałek filamentu Ø1,75 (ok. 10 mm w klapkę) przez lewą ściankę; z prawej **wał „D”** Ø6 (wydrukowany z klapką) przez prawą ściankę komory, na nim `dzwignia` z zagłębieniem na zwykły orczyk jednoramienny (2 wkręty M2 przez orczyk).

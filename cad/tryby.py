@@ -1,0 +1,220 @@
+# REBIRTH — tryby pod pleksą schowka (2026-12-09, decyzje autora: 12 dużych kół, każde inne, przeważnie miedziane,
+# rozsiane po pleksie, zegar AR na pleksie zasłania jak najmniej kół). Układ (środki, liczby zębów, wzór ażuru) czyta
+# z cad/tryby_uklad.json — robi go rekwizyty/generuj_tryby.js (rysunek docs/szkic-tryby.svg).
+# Części:
+#  - 12 kół: moduł 1,5, zęby ewolwentowe 20°, grubość 4 mm (2–6 mm pod pleksą), z tyłu piasta Ø9 do 10,6 mm (odstęp od płyty);
+#    ażur jak na rysunku: okna, łukowe/proste szprychy, korona z kwiatem — na wylot; gwiazda i wewnętrzny wieniec — wgłębienie
+#    1,2 mm (na wylot rozcięłyby koło); obręcze i nity — płytkie rowki/dołki. Przód (strona pleksy) = spód wydruku.
+#  - płyta 294 × 102 × 3 mm (11–14 mm pod pleksą) z wydrukowanymi osiami Ø4 (koła się na nich kręcą, otwór koła Ø4,4),
+#    za płytą silnik 28BYJ-48 (otwór na wałek, 2 otwory M3 na uszy), w 2 częściach (łączenie na zakładkę, 2 × M3)
+#    — każda mieści się na stole 256 mm. Przez ażur kół widać płytę: drukować na czarno albo ciemny brąz.
+#  - koło silnika (nr 0) zamiast otworu na oś ma gniazdo na wałek 28BYJ-48 (Ø5 ze ściętymi bokami na 3 mm).
+# Sprawdza: każde koło w jednym kawałku, zazębienia bez kolizji (koła obrócone tak, by ząb wchodził we wrąb),
+# koła niezazębione z odstępem. Podgląd: cad/podglad/tryby.png.
+# Uruchom: python cad/tryby.py → cad/stl/tryby/*.stl (każda część w pozycji do druku, spód w z = 0)
+# Wymaga: pip install trimesh manifold3d matplotlib
+import json, math, os
+import numpy as np, manifold3d as m3, trimesh
+
+TU = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(TU, 'stl', 'tryby'); os.makedirs(OUT, exist_ok=True)
+UKL = json.load(open(os.path.join(TU, 'tryby_uklad.json'), encoding='utf-8'))
+M = UKL['modul']; KOLA = UKL['kola']
+ALFA = math.radians(20)
+GR, PIASTA_D, PIASTA_DO = 4.0, 9.0, 10.6      # koło 2…6 mm pod pleksą, piasta do 10,6 (płyta od 11)
+OS_D, OTW_D = 4.0, 4.4                          # oś wydrukowana w płycie, otwór w kole
+OS_DO = 2.5                                     # koniec osi 2,5 mm pod pleksą (koło nie spadnie, pleksa 2 mm nad kołem)
+PL_OD, PL_DO = 11.0, 14.0                       # płyta
+WGL, ROWEK = 1.2, 0.5                           # wgłębienie wzoru, głębokość rowków i dołków
+LUZ_ZEBA = 0.05                                 # pocienienie zęba na stronę (luz międzyzębny razem z 0,15 na osi)
+SEG = 96
+
+def glebokosc(t): return max(0.0, min((t - 12) / 2.01, (78.7 - 0.461 * t) / 0.887))
+def inv(a): return math.tan(a) - a
+
+def zeby(z):
+    """Obrys koła z zębami ewolwentowymi (2D, mm, środek 0,0)."""
+    r = M * z / 2; rb = r * math.cos(ALFA); ra = r + M; rf = r - 1.25 * M
+    psi = (math.pi * M / 2 - 2 * LUZ_ZEBA) / (2 * r)          # pół grubości zęba na kole podziałowym (kąt)
+    pts = []
+    rr = np.linspace(max(rb, rf), ra, 10)
+    for i in range(z):
+        c = 2 * math.pi * i / z
+        pol = [psi + inv(ALFA) - inv(math.acos(min(1, rb / q))) for q in rr]  # pół kąta zęba na promieniu q
+        lewa = [(q, c - h) for q, h in zip(rr, pol)]
+        prawa = [(q, c + h) for q, h in zip(rr[::-1], pol[::-1])]
+        if rf < rb: lewa = [(rf, c - pol[0])] + lewa; prawa = prawa + [(rf, c + pol[0])]
+        for q, a in lewa + prawa: pts.append((q * math.sin(a), -q * math.cos(a)))
+        # dno wrębu: łuk na rf do następnego zęba
+        a0, a1 = c + pol[0], c + 2 * math.pi / z - pol[0]
+        for k in range(1, 4): a = a0 + (a1 - a0) * k / 4; pts.append((rf * math.sin(a), -rf * math.cos(a)))
+    return m3.CrossSection([pts])
+
+def P(r, a): return (r * math.sin(a), -r * math.cos(a))          # jak w rysunku SVG (y w dół)
+def kolo2d(r, n=48): return m3.CrossSection.circle(r, n)
+def pierscien(r, w): return kolo2d(r + w / 2) - kolo2d(r - w / 2)
+def wielokat(pts): return m3.CrossSection([pts])
+def luk(r, a0, a1, n=16): return [P(r, a0 + (a1 - a0) * k / n) for k in range(n + 1)]
+def bez(p0, c, p1, n=12): return [((1 - s) ** 2 * p0[0] + 2 * (1 - s) * s * c[0] + s * s * p1[0], (1 - s) ** 2 * p0[1] + 2 * (1 - s) * s * c[1] + s * s * p1[1]) for s in np.linspace(0, 1, n + 1)]
+def elipsa(cx, cy, rx, ry, obrot, n=32):
+    co, si = math.cos(obrot), math.sin(obrot)
+    return [(cx + rx * math.cos(2 * math.pi * k / n) * co - ry * math.sin(2 * math.pi * k / n) * si,
+             cy + rx * math.cos(2 * math.pi * k / n) * si + ry * math.sin(2 * math.pi * k / n) * co) for k in range(n)]
+
+def wzor(typ, war, r):
+    """Zwraca (na_wylot, wglebienie, rowki) — 2D. Te same wzory co w rekwizyty/generuj_tryby.js."""
+    R1 = (r - 1.25 * M) * 0.84; Rh = max(5.0, r * 0.22)
+    pusto = m3.CrossSection(); wylot, wgl, row = pusto, pusto, pusto
+    if typ == 0:                                     # okrągłe okna + obręcz
+        n = 5 + war; row += pierscien(R1, 0.6); rc = (R1 + Rh) / 2
+        ro = min((R1 - Rh) * 0.4, rc * math.sin(math.pi / n) - 1.2)      # okna nie mogą się stykać (min. 2,4 mm szprychy)
+        for s in range(n): x, y = P(rc, (s + 0.5) * 2 * math.pi / n); wylot += kolo2d(ro).translate([x, y])
+    elif typ == 1:                                   # łukowe szprychy
+        n = 5 + war
+        for s in range(n):
+            a0 = s * 2 * math.pi / n; a1 = a0 + 2 * math.pi / n * 0.62
+            pts = luk(R1, a0, a1) + bez(P(R1, a1), P((R1 + Rh) / 2, a1 + 0.1), P(Rh * 1.15, a1 + 0.5))[1:]
+            pts += luk(Rh * 1.15, a1 + 0.5, a0 + 0.5, 8)[1:] + bez(P(Rh * 1.15, a0 + 0.5), P((R1 + Rh) / 2, a0 + 0.1), P(R1, a0))[1:-1]
+            wylot += wielokat(pts)
+    elif typ == 2:                                   # gwiazda (wgłębienie) + obręcz
+        n = 5 + war
+        wgl += wielokat([P(R1 * 0.42 if s % 2 else R1 * 0.95, s * math.pi / n) for s in range(2 * n)]) - kolo2d(Rh)
+        row += pierscien(R1 * 1.02, 0.7)
+    elif typ == 3:                                   # korona otworów + kwiat
+        n = 10 + 2 * war
+        for s in range(n): x, y = P(R1 * 0.86, s * 2 * math.pi / n); wylot += kolo2d(R1 * 0.09, 24).translate([x, y])
+        for s in range(6):
+            a = s * math.pi / 3; x, y = P(R1 * 0.48, a)
+            wylot += wielokat(elipsa(x, y, R1 * 0.11, R1 * 0.22, a))
+    elif typ == 4:                                   # wewnętrzny wieniec zębaty (wgłębienie) + rowek przy piaście
+        ri = R1 * 0.86; n = 18 + 4 * war; pts = []
+        for i in range(n):
+            a = lambda k: (i + k) / n * 2 * math.pi
+            pts += [P(ri + 0.4, a(0)), P(ri - 3.5, a(0.2)), P(ri - 3.5, a(0.45)), P(ri + 0.4, a(0.65))]   # +0,4: bez szczelin-drzazg na obwodzie
+        wgl += kolo2d(ri, 96) - wielokat(pts); row += pierscien(ri * 0.45, 0.6)
+    else:                                            # proste szprychy
+        n = 3 + war; w = 2 * math.pi / n
+        for s in range(n):
+            a0, a1 = s * w + 0.16, (s + 1) * w - 0.16
+            wylot += wielokat(luk(R1, a0, a1) + luk(Rh * 1.3, a1 - 0.1, a0 + 0.1, 8))
+    for s in range(8): x, y = P(Rh * 0.72, s * math.pi / 4); row += kolo2d(0.8, 16).translate([x, y])   # nity
+    return wylot, wgl, row
+
+def dziura_walka():                                   # 28BYJ-48: Ø5, ścięte boki na 3 mm (+ luz)
+    return kolo2d(2.6, 48) ^ m3.CrossSection.square([3.2, 6], True)
+
+def stl(man, nazwa):
+    mesh = man.to_mesh()
+    trimesh.Trimesh(vertices=mesh.vert_properties[:, :3], faces=mesh.tri_verts).export(os.path.join(OUT, nazwa))
+
+# ---------- koła ----------
+profile = {}
+for k in KOLA:
+    z = k['z1']; r = M * z / 2
+    obrys = zeby(z)
+    wylot, wgl, row = wzor(k['wzor'], k['wariant'], r)
+    plaski = obrys - wylot
+    assert len(plaski.decompose()) == 1, f'koło {k["nr"]} rozpada się na części'
+    otw = dziura_walka() if k['ojciec'] == -1 else kolo2d(OTW_D / 2, 48)
+    # przód (pleksa) w z = 0 — spód wydruku; piasta do góry
+    cialo = (plaski - otw).extrude(GR)
+    if not wgl.is_empty(): cialo -= wgl.extrude(WGL)
+    if not row.is_empty(): cialo -= row.extrude(ROWEK)
+    cialo += (kolo2d(PIASTA_D / 2, 64) - otw).extrude(PIASTA_DO - 6.0).translate([0, 0, GR])
+    profile[k['nr']] = plaski
+    nazwa = f"kolo_{k['nr']:02d}_z{z}" + ('_silnik' if k['ojciec'] == -1 else '') + '.stl'
+    stl(cialo, nazwa)
+    print(f"{nazwa:24s} Ø{2 * (r + M):5.1f} mm  wzór {k['wzor']}/{k['wariant']}  objętość {cialo.volume() / 1000:5.1f} cm³")
+
+# ---------- sprawdzenie zazębień: obrót koła-dziecka tak, by jego ząb wszedł we wrąb ojca ----------
+faza = {KOLA[0]['nr']: 0.0}
+def ustaw(nr):
+    k = KOLA[nr]; a = math.degrees(faza[nr])
+    return profile[nr].rotate(a).translate([k['u'], k['t']])
+for k in KOLA[1:]:
+    o = KOLA[k['ojciec']]; rodzic = ustaw(o['nr'])
+    best = None
+    for s in range(40):
+        f = s / 40 * 2 * math.pi / k['z1']; faza[k['nr']] = f
+        pole = (rodzic ^ ustaw(k['nr'])).area()
+        if best is None or pole < best[0]: best = (pole, f)
+    faza[k['nr']] = best[1]
+    d = math.hypot(k['u'] - o['u'], k['t'] - o['t']); dn = M * (k['z1'] + o['z1']) / 2
+    print(f"zazębienie {o['nr']:2d}–{k['nr']:2d}: osie {d:6.2f} mm (nominalnie {dn:6.2f}), kolizja {best[0]:.3f} mm²")
+    assert best[0] < 0.01, 'zęby się zderzają'
+odst = min(math.hypot(a['u'] - b['u'], a['t'] - b['t']) - M * (a['z1'] + b['z1']) / 2 - 2 * M
+           for i, a in enumerate(KOLA) for b in KOLA[i + 1:] if a['ojciec'] != b['nr'] and b['ojciec'] != a['nr'])
+print(f'najmniejszy odstęp kół niezazębionych: {odst:.2f} mm')
+
+# ---------- płyta ----------
+U0, U1, T0, T1 = 3.0, 297.0, 40.5, 143.5                   # 11–14 mm pod pleksą mieści się dla t 40…144
+assert glebokosc(T0) >= PL_DO and glebokosc(T1) >= PL_DO
+sil = UKL['silnik']; su, st = sil['u'], sil['t']
+# korpus silnika Ø28 × 19 za płytą (14–33 mm): środek 8 mm od wałka, tak żeby cały korpus miał ≥ 33 mm głębokości
+kier = None
+for s in range(360):
+    a = math.radians(s); cu, ct = su + 8 * math.cos(a), st + 8 * math.sin(a)
+    if glebokosc(ct - 14) >= 33.2 and glebokosc(ct + 14) >= 33.2 and math.cos(a) < 0:
+        if kier is None or abs(math.sin(a)) < abs(math.sin(kier)): kier = a
+assert kier is not None, 'korpus silnika się nie mieści'
+cu, ct = su + 8 * math.cos(kier), st + 8 * math.sin(kier)
+uszy = [(cu + 17.5 * -math.sin(kier) * z, ct + 17.5 * math.cos(kier) * z) for z in (-1, 1)]
+print(f'silnik: wałek ({su:.0f}, {st:.0f}), korpus ({cu:.1f}, {ct:.1f}), uszy {[(round(a, 1), round(b, 1)) for a, b in uszy]}, '
+      f'głębokość pod korpusem {min(glebokosc(ct - 14), glebokosc(ct + 14)):.1f} mm (potrzeba 33)')
+def XY(u, t): return [u, -t]                                # płyta drukowana przodem do góry: x = u, y = −t
+TH = PL_DO - PL_OD
+plyta = m3.Manifold.cube([U1 - U0, T1 - T0, TH]).translate([U0, -T1, 0])
+otwory = m3.CrossSection.circle(4.8, 48).translate(XY(su, st))           # wypust Ø9 wokół wałka
+for u, t in uszy: otwory += kolo2d(1.7, 32).translate(XY(u, t))
+MOC = [(9, 47), (9, 137), (291, 47), (291, 137), (75, 47), (225, 137)]  # mocowanie płyty do pudła (M3)
+for u, t in MOC: otwory += kolo2d(1.7, 32).translate(XY(u, t))
+PODZIAL = 150.0                                                           # płyta w 2 częściach na styk
+SRUBY_LACZ = [(PODZIAL + dx, t) for dx in (-8, 8) for t in (62, 122)]   # łącznik z tyłu, 4 × M3
+for u, t in SRUBY_LACZ: otwory += kolo2d(1.7, 32).translate(XY(u, t))
+plyta -= otwory.extrude(TH + 2).translate([0, 0, -1])
+for k in KOLA:
+    if k['ojciec'] == -1: continue
+    assert U0 + 3.5 < k['u'] < U1 - 3.5 and T0 + 3.5 < k['t'] < T1 - 3.5 and abs(k['u'] - PODZIAL) > 18
+    h = PL_OD - OS_DO
+    plyta += m3.Manifold.cylinder(h, OS_D / 2, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])
+    plyta += m3.Manifold.cylinder(0.8, OS_D / 2 + 0.8, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])   # wzmocnienie u nasady
+# podział na 2 części na styk w u = 150; z tyłu (od strony silnika) łącznik 30 × 76 × 2,5 na 4 śruby M3 —
+# tam, gdzie pod płytą jest ≥ 17 mm głębokości (t 57…127), więc łącznik mieści się w pudle
+duzo = 400
+lewa = plyta ^ m3.Manifold.cube([PODZIAL - U0 + 1, duzo, 50]).translate([U0 - 1, -duzo + 10, -10])
+prawa = plyta ^ m3.Manifold.cube([U1 - PODZIAL + 1, duzo, 50]).translate([PODZIAL, -duzo + 10, -10])
+assert abs(lewa.volume() + prawa.volume() - plyta.volume()) < 1, 'podział płyty niepełny'
+prawa = prawa.translate([-PODZIAL, 0, 0])
+L_T0, L_T1, L_GR = 54.0, 130.0, 2.5
+assert glebokosc(L_T0) >= PL_DO + L_GR + 0.5 and glebokosc(L_T1) >= PL_DO + L_GR + 0.5
+lacznik = m3.Manifold.cube([30, L_T1 - L_T0, L_GR])
+for u, t in SRUBY_LACZ: lacznik -= m3.Manifold.cylinder(L_GR + 2, 1.7, 1.7, 32).translate([u - PODZIAL + 15, L_T1 - t, -1])
+stl(lacznik, 'plyta_lacznik.stl')
+stl(lewa, 'plyta_lewa.stl'); stl(prawa, 'plyta_prawa.stl')
+for nazwa, cz in (('lewa', lewa), ('prawa', prawa)):
+    b = cz.bounding_box(); print(f'płyta {nazwa}: {b[3] - b[0]:.0f} × {b[4] - b[1]:.0f} × {b[5] - b[2]:.1f} mm, {cz.volume() / 1000:.0f} cm³')
+
+# ---------- podgląd ----------
+import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon, Rectangle, Circle
+fig, ax = plt.subplots(figsize=(12, 7.6))
+ax.add_patch(Rectangle((0, 0), 300, 177, fc='#1b1611', ec='#2f8fd8', lw=3))
+ax.add_patch(Rectangle((U0, T0), U1 - U0, T1 - T0, fc='#2a2520', ec='#555', lw=0.8, ls='--'))
+KOL = ['#b8693a', '#a55a2e', '#c9a24a', '#b8693a', '#8c6a3a', '#a55a2e', '#b8693a', '#c9a24a', '#a55a2e', '#b8693a', '#8c6a3a', '#b8693a']
+for k in KOLA:
+    r = M * k['z1'] / 2
+    wylot, wgl, row = wzor(k['wzor'], k['wariant'], r)
+    gotowe = (ustaw(k['nr']))
+    for poly in gotowe.to_polygons():                    # kontury zgodne z ruchem wskazówek = otwory (ciemne)
+        pole = 0.5 * np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
+        ax.add_patch(Polygon(poly, closed=True, fc=KOL[k['nr'] % 12] if pole > 0 else '#1b1611', ec='#3a1a0a', lw=0.5, zorder=2 if pole > 0 else 3))
+    for poly in wgl.rotate(math.degrees(faza[k['nr']])).translate([k['u'], k['t']]).to_polygons():
+        ax.add_patch(Polygon(poly, closed=True, fc='#6b3a1e', ec='none', alpha=0.85, zorder=3))
+    ax.add_patch(Circle((k['u'], k['t']), OTW_D / 2, fc='#111', zorder=4))
+    ax.text(k['u'], k['t'] + 2.5 + OTW_D, str(k['nr']), color='w', fontsize=7, ha='center', va='top', zorder=5)
+ax.add_patch(Circle((cu, ct), 14, fill=False, ec='#ddd', ls='--', zorder=4)); [ax.add_patch(Circle(p, 1.7, fill=False, ec='#ddd', zorder=4)) for p in uszy]
+zg = UKL['zegar']; ax.add_patch(Circle((zg['u'], zg['t']), zg['r'], fc='#efe3c4', ec='#4a3818', lw=2, alpha=0.55, zorder=6))
+ax.set_xlim(-5, 305); ax.set_ylim(182, -5); ax.set_aspect('equal'); ax.axis('off')
+ax.set_title('Tryby pod pleksą — koła w zazębieniu (widok przez pleksę), przerywane: płyta i silnik, półprzezroczysty: zegar', fontsize=10)
+plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'tryby.png'), dpi=110)
+print('zapisano', OUT, 'i podglad/tryby.png')

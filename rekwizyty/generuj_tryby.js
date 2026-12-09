@@ -122,8 +122,9 @@ function wzor(typ, wariant, r, m) {                     // ażur (r w mm); typy 
   const R1 = S * (r - 1.25 * M) * 0.84, Rh = S * Math.max(5, r * 0.22);
   let h = '';
   if (typ === 0) {                                      // okrągłe okna + obręcz
-    const n = 5 + wariant; h += `<circle r="${R1.toFixed(1)}" fill="none" stroke="${m.l}" stroke-width="1" opacity=".6"/>`;
-    for (let s = 0; s < n; s++) { const [x, y] = P((R1 + Rh) / 2, (s + 0.5) * 2 * Math.PI / n); h += `<circle cx="${x}" cy="${y}" r="${((R1 - Rh) * 0.4).toFixed(1)}" fill="${CIEMNO}" stroke="${m.d}"/>`; }
+    const n = 5 + wariant, rc = (R1 + Rh) / 2, ro = Math.min((R1 - Rh) * 0.4, rc * Math.sin(Math.PI / n) - S * 1.2);   // okna się nie stykają (jak w cad/tryby.py)
+    h += `<circle r="${R1.toFixed(1)}" fill="none" stroke="${m.l}" stroke-width="1" opacity=".6"/>`;
+    for (let s = 0; s < n; s++) { const [x, y] = P(rc, (s + 0.5) * 2 * Math.PI / n); h += `<circle cx="${x}" cy="${y}" r="${ro.toFixed(1)}" fill="${CIEMNO}" stroke="${m.d}"/>`; }
   } else if (typ === 1) {                               // łukowe szprychy
     const n = 5 + wariant;
     for (let s = 0; s < n; s++) {
