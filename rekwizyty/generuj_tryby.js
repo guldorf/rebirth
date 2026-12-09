@@ -1,152 +1,177 @@
-// REBIRTH — układ trybów pod pleksą schowka z trybami (decyzja autora 2026-12-09: tryby na całej powierzchni pod pleksą,
-// zegar AR naklejony na pleksę zasłania część kół).
+// REBIRTH — układ trybów pod pleksą schowka z trybami.
+// Decyzje autora 2026-12-09: tryby na całej powierzchni pod pleksą, zegar AR naklejony na pleksę;
+// wersja 2 (ten sam dzień): **12 kół, duże, każde trochę inne (jak mechanizm sejfu w pierwszej zagadce), przeważnie
+// miedziane, rozsiane po całej powierzchni, zegar ma zasłaniać jak najmniej kół**.
 // Widok z przodu, przez pleksę: u = wzdłuż zawiasu (0…300 mm), t = w dół skosu pleksy (0 = górna krawędź przy ściance 6,
-// 177 = dolna przy blacie 1). Przekrój (ZAGADKI, „Ścianki 5 i 6”): ścianki 100 × 6, ścianka 6 pod 55°, pleksa ok. 28°;
-// głębokość pod pleksą rośnie od 0 przy górnej krawędzi do ok. 41 mm nad zawiasem 5|6 (t ≈ 95) i maleje do 0 przy dolnej.
-// Koła: moduł 1,5, poziom 1 tuż pod pleksą (2–6 mm), poziom 2 głębiej (6,5–10,5 mm), płyta z osiami 11–14 mm,
-// silnik 28BYJ-48 za płytą w najgłębszym miejscu (t ≈ 81–109). Koła podwójne = poziom 1 + poziom 2 na jednej osi.
-// Każde nowe koło zazębia się z dokładnie jednym już ustawionym (drzewo — nic się nie blokuje), z innymi ma odstęp.
-// Wynik: docs/szkic-tryby.svg (rysunek) + cad/tryby_uklad.json (środki, liczby zębów — do modelu kół).
+// 177 = dolna przy blacie 1). Przekrój (ZAGADKI, „Ścianki 5 i 6”): głębokość pod pleksą rośnie od 0 przy górnej krawędzi
+// do ok. 41 mm nad zawiasem 5|6 (t ≈ 95) i maleje do 0 przy dolnej — przy krawędziach pasy za płytkie na koła (ramka).
+// Koła: moduł 1,5; poziom 1 tuż pod pleksą (2–6 mm), poziom 2 głębiej (6,5–10,5 mm), płyta z osiami 11–14 mm,
+// silnik 28BYJ-48 za płytą w najgłębszym miejscu. Wszystkie 12 kół na poziomie 1 — każde widoczne w całości i każde z inną liczbą zębów.
+// Każde nowe koło zazębia się z dokładnie jednym już ustawionym (drzewo — nic się nie blokuje).
+// Generator próbuje wielu ułożeń (ziarno, miejsce silnika, miejsce zegara) i wybiera to, w którym koła najlepiej pokrywają
+// pleksę, są w każdej części pleksy, a zegar zasłania najmniej kół (zegar może zachodzić na pas ramki — tam i tak nie ma kół).
+// Wynik: docs/szkic-tryby.svg (rysunek) + cad/tryby_uklad.json (środki, liczby zębów, wzór — do modelu kół).
 // Uruchom: node rekwizyty/generuj_tryby.js
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
-const W = 300, H = 177, M = 1.5, LUZ = 0.15;          // pleksa, moduł, luz międzyzębny (na odległość osi)
-const BOK = 3;                                         // ścianka pudła z boku
-// głębokość pod pleksą w punkcie t (mm): ogranicza ją ścianka 6 (góra) i dno pudła na ściance 5 (dół)
+const W = 300, H = 177, M = 1.5, LUZ = 0.15, BOK = 3, N_KOL = 12;
+const ZEGAR_R = 48;                                     // tarcza zegara AR: naklejka Ø96
 const glebokosc = t => Math.max(0, Math.min((t - 12) / 2.01, (78.7 - 0.461 * t) / 0.887));
-const DNO = { 1: 7.0, 2: 11.5 };                       // potrzebna głębokość: spód koła + 1 mm
-function tZakres(lv) {                                  // gdzie koło danego poziomu ma dość głębokości
-  let a = 0, b = H; while (glebokosc(a) < DNO[lv]) a += 0.5; while (glebokosc(b) < DNO[lv]) b -= 0.5; return [a, b];
-}
+const DNO = { 1: 7.0, 2: 11.5 };
+function tZakres(lv) { let a = 0, b = H; while (glebokosc(a) < DNO[lv]) a += 0.5; while (glebokosc(b) < DNO[lv]) b -= 0.5; return [a, b]; }
 const TZ = { 1: tZakres(1), 2: tZakres(2) };
-const ZEGAR = { u: 200, t: 98, r: 48 };                 // tarcza zegara AR (naklejka Ø96 na pleksie)
-const SILNIK = { u: 150, t: 95 };                       // oś silnika = oś koła napędowego
+const R = z => M * z / 2, RO = z => R(z) + M;
+const DUZE = [42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22, 20];   // koła Ø 33–66 mm, każde inna liczba zębów
+const MALE = [14, 16, 18, 20];                          // zębniki kół podwójnych
 
-let ziarno = 20261209; const los = () => ((ziarno = (ziarno * 1664525 + 1013904223) >>> 0) / 4294967296);
-const R = z => M * z / 2, RO = z => R(z) + M;           // promień podziałowy, zewnętrzny
-const DUZE = [64, 56, 48, 40, 36, 30, 24], MALE = [12, 14, 16, 18, 20];
-
-// koło: { u, t, z1 (poziom 1) | null, z2 (poziom 2) | null, ojciec, poziom zazębienia, obr (prędkość względem silnika), gl (ile zazębień od silnika) }
-const K = [{ u: SILNIK.u, t: SILNIK.t, z1: 40, z2: 16, ojciec: -1, obr: 1, gl: 0 }];
-const zP = (k, lv) => lv === 1 ? k.z1 : k.z2;
-
-function pasuje(n, ojc, lvZ) {
-  for (const lv of [1, 2]) {
-    const z = zP(n, lv); if (!z) continue;
-    const ro = RO(z);
-    if (n.u - ro < BOK || n.u + ro > W - BOK || n.t - ro < TZ[lv][0] || n.t + ro > TZ[lv][1]) return false;
-    for (let i = 0; i < K.length; i++) {
-      const k = K[i], d = Math.hypot(n.u - k.u, n.t - k.t), zk = zP(k, lv);
-      if (zk) {
-        if (i === ojc && lv === lvZ) continue;                       // zazębienie z ojcem
-        if (d < ro + RO(zk) + 1.2) return false;                     // inne koło tego poziomu za blisko
-      }
-      // oś koła tylko z poziomu 1 przechodzi przez poziom 2 — nie może trafić w cudze koło poziomu 2 (i odwrotnie)
-      if (lv === 2 && !k.z2 && d < ro + 3) return false;
-    }
-  }
-  if (!n.z2) for (const k of K) if (k.z2 && Math.hypot(n.u - k.u, n.t - k.t) < RO(k.z2) + 3) return false;
-  // oś nie pod silnikiem (korpus Ø28 + uszy 42 × 7 za płytą — osie kończą się na płycie, ale płyta tam zajęta mocowaniem)
-  if (Math.abs(n.u - SILNIK.u) < 22 && Math.abs(n.t - SILNIK.t) < 16 && n.ojciec !== -1) return false;
-  return true;
-}
-
-// rozrost: z każdego koła po kolei próbujemy dołożyć sąsiadów (najpierw duże koła, potem małe)
-// kilka przejść po wszystkich kołach, dopóki coś się jeszcze mieści
-function rosnij() {
-for (let przejscie = 0, ile = -1; przejscie < 6 && ile !== K.length; przejscie++) { ile = K.length;
-const kolejka = K.map((_, i) => i);
-while (kolejka.length && K.length < 80) {
-  const i = kolejka.shift(), k = K[i];
-  for (const lv of [1, 2]) {
-    const zk = zP(k, lv); if (!zk) continue;
-    const a0 = los() * 2 * Math.PI;
-    for (let s = 0; s < 36; s++) {
-      const a = a0 + s * Math.PI / 18;
-      const lista = (lv === 2 ? DUZE.slice(2) : DUZE).concat(MALE);
-      for (const z of lista) {
-        const d = R(zk) + R(z) + LUZ, obr = k.obr * zk / z;
-        if (obr > 1.2 || obr < 0.25) continue;                       // nie za szybko (siła silnika) i nie za wolno
-        const n = { u: k.u + d * Math.cos(a), t: k.t + d * Math.sin(a), z1: null, z2: null, ojciec: i, lvZ: lv, obr, gl: k.gl + 1 };
-        if (lv === 1) n.z1 = z; else n.z2 = z;
-        // co trzecie koło podwójne: druga część na drugim poziomie
-        // koło podwójne: od koła poziomu 2 zawsze próbujemy dołożyć widoczne koło poziomu 1 na tej samej osi,
-        // od koła poziomu 1 — co drugi raz małe koło poziomu 2 (z niego rosną następne)
-        const druga = lv === 2 ? [48, 40, 36, 30, 24, 20, 18, 16, 14, 12] : (los() < 0.5 ? [16, 14, 12] : []);
-        let ok = false;
-        for (const zz of druga) { if (lv === 1) n.z2 = zz; else n.z1 = zz; if (pasuje(n, i, lv)) { ok = true; break; } }
-        if (!ok) { if (lv === 1) n.z2 = null; else n.z1 = null; ok = pasuje(n, i, lv); }
-        if (ok) { K.push(n); kolejka.push(K.length - 1); break; }
+function uloz(ziarno, silU, silT) {
+  let s = ziarno >>> 0; const los = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const K = [{ u: silU, t: silT, z1: DUZE[Math.floor(los() * 4)], z2: null, ojciec: -1, lvZ: 1, obr: 1, gl: 0 }];
+  const zP = (k, lv) => lv === 1 ? k.z1 : k.z2;
+  function pasuje(n, ojc, lvZ) {
+    for (const lv of [1, 2]) {
+      const z = zP(n, lv); if (!z) continue;
+      const ro = RO(z);
+      if (n.u - ro < BOK || n.u + ro > W - BOK || n.t - ro < TZ[lv][0] || n.t + ro > TZ[lv][1]) return false;
+      for (let i = 0; i < K.length; i++) {
+        const k = K[i], d = Math.hypot(n.u - k.u, n.t - k.t), zk = zP(k, lv);
+        if (zk && !(i === ojc && lv === lvZ) && d < ro + RO(zk) + 1.5) return false;
+        if (lv === 2 && !k.z2 && d < ro + 3) return false;           // oś koła z poziomu 1 przechodzi przez poziom 2
       }
     }
+    if (!n.z2) for (const k of K) if (k.z2 && Math.hypot(n.u - k.u, n.t - k.t) < RO(k.z2) + 3) return false;
+    return true;
   }
-}
-}
-}
-// koła podwójne: do pojedynczych kół poziomu 1 dokładamy na tej samej osi małe koło poziomu 2 (gdy się mieści),
-// potem od tych małych kół rosną następne koła poziomu 2
-function dopodwajaj() {
-  for (let i = 1; i < K.length; i++) {
-    const k = K[i]; if (!k.z1 || k.z2 || los() > 0.7) continue;
-    const [x] = K.splice(i, 1);
-    // sprawdzamy tylko nową część (poziom 2) — poziom 1 tego koła już stoi i zazębia się z ojcem i dziećmi
-    for (const z of [20, 18, 16, 14, 12]) { if (pasuje({ u: x.u, t: x.t, z1: null, z2: z, ojciec: x.ojciec }, -2, 0)) { x.z2 = z; break; } }
-    K.splice(i, 0, x);
+  // ciasne pakowanie: każde nowe koło (losowe z 3 największych wolnych) stawiamy tam, gdzie najściślej przylega
+  // do innych kół i brzegów (sprawdzamy każde koło-ojca i 72 kąty), z odrobiną losowości dla różnych ułożeń
+  const luzOd = n => { let m = Math.min(n.u - RO(n.z1) - BOK, W - BOK - n.u - RO(n.z1), n.t - RO(n.z1) - TZ[1][0], TZ[1][1] - n.t - RO(n.z1));
+    for (let j = 0; j < K.length; j++) if (j !== n.ojciec) m = Math.min(m, Math.hypot(n.u - K[j].u, n.t - K[j].t) - RO(n.z1) - RO(K[j].z1));
+    return m; };
+  while (K.length < N_KOL) {
+    const wolne = DUZE.filter(x => !K.some(q => q.z1 === x));
+    let postaw = null;
+    for (const z of wolne.slice(0, 3).sort(() => los() - 0.5).concat(wolne.slice(3))) {
+      let best = null;
+      K.forEach((k, i) => {
+        const obr = k.obr * k.z1 / z; if (obr > 2 || obr < 0.25) return;
+        const d = R(k.z1) + R(z) + LUZ;
+        for (let s = 0; s < 72; s++) { const a = s * Math.PI / 36;
+          const n = { u: k.u + d * Math.cos(a), t: k.t + d * Math.sin(a), z1: z, z2: null, ojciec: i, lvZ: 1, obr, gl: k.gl + 1 };
+          if (!pasuje(n, i, 1)) continue;
+          const ocena = luzOd(n) + 6 * los();
+          if (!best || ocena < best.ocena) best = { n, ocena };
+        }
+      });
+      if (best) { postaw = best.n; break; }
+    }
+    if (!postaw) break;
+    K.push(postaw);
   }
+  return K;
 }
-rosnij(); dopodwajaj(); rosnij();
 
-// siła: każde koło ok. 0,3 mN·m tarcia na własnej osi (drukowane zęby, osie stalowe), sprawność zazębienia 0,9
-const opor = K.reduce((s, k) => s + 0.3 * k.obr / Math.pow(0.9, k.gl), 0);
+// ocena: pokrycie pleksy (pas, w którym mogą być koła, poza zegarem), ile kół zasłania zegar, czy koła są w każdej części
+const PROBKI = []; for (let u = 2; u < W; u += 5) for (let t = TZ[1][0] + 2; t < TZ[1][1]; t += 5) PROBKI.push([u, t]);
+const duze = k => RO(Math.max(k.z1 || 0, k.z2 || 0));
+let naj = null;
+for (let ziarno = 1; ziarno <= 500; ziarno++) {
+  const silU = 40 + (ziarno * 37) % 220, silT = 86 + (ziarno * 13) % 18;
+  const K = uloz(ziarno * 7919, silU, silT);
+  if (K.length < N_KOL) continue;
+  const kola = K.map(k => ({ u: k.u, t: k.t, r: duze(k) }));
+  const kolumny = new Set(kola.map(c => Math.min(5, Math.floor(c.u / 50)))).size;
+  if (kolumny < 6) continue;
+  const pokryte = PROBKI.map(([u, t]) => kola.some(c => Math.hypot(u - c.u, t - c.t) < c.r));
+  for (let zu = ZEGAR_R; zu <= W - ZEGAR_R; zu += 6) for (let zt = ZEGAR_R; zt <= H - ZEGAR_R; zt += 6) {
+    let pokr = 0, wolne = 0;
+    PROBKI.forEach(([u, t], j) => { if (Math.hypot(u - zu, t - zt) >= ZEGAR_R) { wolne++; if (pokryte[j]) pokr++; } });
+    // zasłonięte: koło, które chowa się pod zegarem na więcej niż 30% promienia
+    const zasl = kola.filter(c => Math.hypot(c.u - zu, c.t - zt) < ZEGAR_R + 0.7 * c.r).length;
+    const dotk = kola.filter(c => Math.hypot(c.u - zu, c.t - zt) < ZEGAR_R + c.r).length;
+    const wynik = pokr / wolne - 0.15 * zasl - 0.02 * dotk;
+    if (!naj || wynik > naj.wynik) naj = { wynik, K, ZEGAR: { u: zu, t: zt, r: ZEGAR_R }, pokr: pokr / wolne, zasl, dotk, ziarno };
+  }
+}
+const { K, ZEGAR } = naj;
+const SILNIK = { u: K[0].u, t: K[0].t };
 const podw = K.filter(k => k.z1 && k.z2).length, maxObr = Math.max(...K.map(k => k.obr)), maxGl = Math.max(...K.map(k => k.gl));
-const zakryte = K.filter(k => Math.hypot(k.u - ZEGAR.u, k.t - ZEGAR.t) < ZEGAR.r).length;
-console.log(`kół: ${K.length} (podwójnych ${podw}), najdłuższa droga od silnika: ${maxGl} zazębień, najszybsze koło ${maxObr.toFixed(2)}× obrotów silnika`);
-console.log(`szacowany opór na silniku ok. ${opor.toFixed(1)} mN·m (28BYJ-48 przy 5 V, wolno: ok. 30 mN·m); oś pod zegarem: ${zakryte} kół`);
-console.log(`poziom 1 możliwy dla t ${TZ[1][0]}…${TZ[1][1]}, poziom 2 dla t ${TZ[2][0]}…${TZ[2][1]} (reszta: za płytko — ramka na pleksie)`);
+const opor = K.reduce((s, k) => s + 0.3 * k.obr / Math.pow(0.9, k.gl), 0);
+const fi = K.map(k => 2 * duze(k));
+console.log(`kół: ${K.length} (podwójnych ${podw}), pokrycie pleksy poza zegarem ${(100 * naj.pokr).toFixed(0)}%, zegar zasłania ${naj.zasl} kół, dotyka ${naj.dotk} (ziarno ${naj.ziarno})`);
+console.log(`koła Ø ${fi.map(x => x.toFixed(0)).join(', ')} mm; najszybsze ${maxObr.toFixed(2)}× silnik, do ${maxGl} zazębień, opór ok. ${opor.toFixed(1)} mN·m`);
+console.log(`silnik u ${SILNIK.u.toFixed(0)} t ${SILNIK.t.toFixed(0)}; zegar u ${ZEGAR.u} t ${ZEGAR.t}`);
 
-/* ---------- rysunek ---------- */
-const S = 2, X0 = 40, Y0 = 70;                          // 2 px / mm
-const X = u => (X0 + S * u).toFixed(1), Y = t => (Y0 + S * t).toFixed(1);
-function kolo(k, z, lv, nr) {
-  const r = R(z), ro = r + M, rr = r - 1.25 * M, cx = X0 + S * k.u, cy = Y0 + S * k.t;
-  let d = '';
-  for (let i = 0; i < z; i++) {
-    const a = 2 * Math.PI * i / z, p = Math.PI / z;
-    const pts = [[rr, a - p * 0.62], [ro, a - p * 0.32], [ro, a + p * 0.32], [rr, a + p * 0.62]];
-    pts.forEach(([rad, b], j) => { d += (i === 0 && j === 0 ? 'M' : 'L') + (cx + S * rad * Math.cos(b)).toFixed(1) + ' ' + (cy + S * rad * Math.sin(b)).toFixed(1) + ' '; });
-  }
-  d += 'Z';
-  const kol = lv === 1 ? ['#d9b24c', '#7a5a16'] : ['#c9ccd0', '#5d6166'];
-  let s = `<path d="${d}" fill="${kol[0]}" stroke="${kol[1]}" stroke-width="0.8"/>`;
-  // ażur: każde koło inny wzór (szprychy albo otwory), tylko gdy koło duże
-  const rw = rr * 0.78;
-  if (z >= 30) {
-    const wz = nr % 3, n = 4 + (nr % 4);
-    if (wz === 0) for (let i = 0; i < n; i++) { const a = 2 * Math.PI * (i + 0.5) / n, rc = (rw + r * 0.32) / 2;
-      s += `<circle cx="${(cx + S * rc * Math.cos(a)).toFixed(1)}" cy="${(cy + S * rc * Math.sin(a)).toFixed(1)}" r="${(S * (rw - r * 0.32) * 0.42).toFixed(1)}" fill="#1b1611" stroke="${kol[1]}" stroke-width="0.6"/>`; }
-    else { const w = wz === 1 ? 0.55 : 0.3;
-      for (let i = 0; i < n; i++) { const a0 = 2 * Math.PI * i / n + w / 2, a1 = 2 * Math.PI * (i + 1) / n - w / 2, r0 = r * 0.34;
-        s += `<path d="M${(cx + S * r0 * Math.cos(a0)).toFixed(1)} ${(cy + S * r0 * Math.sin(a0)).toFixed(1)} L${(cx + S * rw * Math.cos(a0)).toFixed(1)} ${(cy + S * rw * Math.sin(a0)).toFixed(1)} A${(S * rw).toFixed(1)} ${(S * rw).toFixed(1)} 0 0 1 ${(cx + S * rw * Math.cos(a1)).toFixed(1)} ${(cy + S * rw * Math.sin(a1)).toFixed(1)} L${(cx + S * r0 * Math.cos(a1)).toFixed(1)} ${(cy + S * r0 * Math.sin(a1)).toFixed(1)} A${(S * r0).toFixed(1)} ${(S * r0).toFixed(1)} 0 0 0 ${(cx + S * r0 * Math.cos(a0)).toFixed(1)} ${(cy + S * r0 * Math.sin(a0)).toFixed(1)} Z" fill="#1b1611" stroke="${kol[1]}" stroke-width="0.6"/>`; } }
-  }
-  return s;
+/* ---------- rysunek: każde koło inny wzór (typy jak w sejfie), przeważnie miedź ---------- */
+const S = 2, X0 = 40, Y0 = 70;
+const MAT = {
+  miedz: { f: '#b8693a', d: '#4a2412', l: '#e8a070' }, miedz2: { f: '#a55a2e', d: '#3e1d0d', l: '#d98a5a' },
+  mosiadz: { f: '#c9a24a', d: '#4a3818', l: '#f2d98a' }, braz: { f: '#8c6a3a', d: '#3a2c14', l: '#c9a46a' },
+  srebro: { f: '#c9ccd0', d: '#4a4c50', l: '#f2f4f6' },
+};
+const KOL_MAT = ['miedz', 'miedz2', 'mosiadz', 'miedz', 'braz', 'miedz2', 'miedz', 'mosiadz', 'miedz2', 'miedz', 'braz', 'miedz'];
+const CIEMNO = '#16110c';
+const P = (r, a) => [(r * Math.sin(a)).toFixed(1), (-r * Math.cos(a)).toFixed(1)];
+function zeby(z, r) {
+  const ro = S * (r + M), rr = S * (r - 1.25 * M); let p = '';
+  for (let i = 0; i < z; i++) { const a = k => (i + k) / z * 2 * Math.PI;
+    p += (i ? 'L' : 'M') + P(rr, a(0)) + 'L' + P(ro, a(0.18)) + 'L' + P(ro, a(0.42)) + 'L' + P(rr, a(0.6)); }
+  return p + 'Z';
 }
-const SW = 2 * X0 + S * W, SH = Y0 + S * H + 110;
+function wzor(typ, wariant, r, m) {                     // ażur (r w mm); typy jak w sejfie, wariant zmienia liczbę okien/szprych
+  const R1 = S * (r - 1.25 * M) * 0.84, Rh = S * Math.max(5, r * 0.22);
+  let h = '';
+  if (typ === 0) {                                      // okrągłe okna + obręcz
+    const n = 5 + wariant; h += `<circle r="${R1.toFixed(1)}" fill="none" stroke="${m.l}" stroke-width="1" opacity=".6"/>`;
+    for (let s = 0; s < n; s++) { const [x, y] = P((R1 + Rh) / 2, (s + 0.5) * 2 * Math.PI / n); h += `<circle cx="${x}" cy="${y}" r="${((R1 - Rh) * 0.4).toFixed(1)}" fill="${CIEMNO}" stroke="${m.d}"/>`; }
+  } else if (typ === 1) {                               // łukowe szprychy
+    const n = 5 + wariant;
+    for (let s = 0; s < n; s++) {
+      const a0 = s * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n * 0.62;
+      const [x0, y0] = P(R1, a0), [x1, y1] = P(R1, a1), [x2, y2] = P(Rh * 1.15, a1 + 0.5), [x3, y3] = P(Rh * 1.15, a0 + 0.5);
+      h += `<path d="M${x0},${y0} A${R1.toFixed(1)},${R1.toFixed(1)} 0 0 1 ${x1},${y1} Q${P((R1 + Rh) / 2, a1 + 0.1).join(',')} ${x2},${y2} A${(Rh * 1.15).toFixed(1)},${(Rh * 1.15).toFixed(1)} 0 0 0 ${x3},${y3} Q${P((R1 + Rh) / 2, a0 + 0.1).join(',')} ${x0},${y0}Z" fill="${CIEMNO}" stroke="${m.d}" stroke-width=".8"/>`;
+    }
+  } else if (typ === 2) {                               // gwiazda wycięta w tarczy
+    const n = 5 + wariant; let st = '';
+    for (let s = 0; s < 2 * n; s++) { const [x, y] = P(s % 2 ? R1 * 0.42 : R1 * 0.95, s * Math.PI / n); st += (s ? 'L' : 'M') + x + ',' + y; }
+    h += `<path d="${st}Z" fill="${CIEMNO}" stroke="${m.d}"/><circle r="${(R1 * 1.02).toFixed(1)}" fill="none" stroke="${m.d}" stroke-width="1.4" stroke-dasharray="2 3"/>`;
+  } else if (typ === 3) {                               // korona: pierścień otworów + kwiat
+    const n = 10 + 2 * wariant;
+    for (let s = 0; s < n; s++) { const [x, y] = P(R1 * 0.86, s * 2 * Math.PI / n); h += `<circle cx="${x}" cy="${y}" r="${(R1 * 0.09).toFixed(1)}" fill="${CIEMNO}"/>`; }
+    for (let s = 0; s < 6; s++) { const a = s * Math.PI / 3, [x, y] = P(R1 * 0.48, a); h += `<ellipse cx="${x}" cy="${y}" rx="${(R1 * 0.11).toFixed(1)}" ry="${(R1 * 0.22).toFixed(1)}" transform="rotate(${s * 60} ${x} ${y})" fill="${CIEMNO}" stroke="${m.d}" stroke-width=".6"/>`; }
+  } else if (typ === 4) {                               // wewnętrzny wieniec zębaty (ozdobny)
+    const ri = R1 * 0.86, n = 18 + 4 * wariant; let p = '';
+    for (let i = 0; i < n; i++) { const a = k => (i + k) / n * 2 * Math.PI; p += (i ? 'L' : 'M') + P(ri, a(0)) + 'L' + P(ri - 7, a(0.2)) + 'L' + P(ri - 7, a(0.45)) + 'L' + P(ri, a(0.65)); }
+    h += `<circle r="${ri.toFixed(1)}" fill="${CIEMNO}"/><path d="${p}Z" fill="${m.f}" stroke="${m.d}" stroke-width=".6"/><circle r="${(ri * 0.45).toFixed(1)}" fill="${m.f}" stroke="${m.d}"/>`;
+  } else {                                              // proste szprychy
+    const n = 3 + wariant, w = 2 * Math.PI / n;
+    for (let s = 0; s < n; s++) { const a0 = s * w + 0.16, a1 = (s + 1) * w - 0.16, [x0, y0] = P(R1, a0), [x1, y1] = P(R1, a1), [x2, y2] = P(Rh * 1.3, a1 - 0.1), [x3, y3] = P(Rh * 1.3, a0 + 0.1);
+      h += `<path d="M${x0},${y0} A${R1.toFixed(1)},${R1.toFixed(1)} 0 0 1 ${x1},${y1} L${x2},${y2} A${(Rh * 1.3).toFixed(1)},${(Rh * 1.3).toFixed(1)} 0 0 0 ${x3},${y3}Z" fill="${CIEMNO}" stroke="${m.d}" stroke-width=".8"/>`; }
+  }
+  for (let s = 0; s < 8; s++) { const [x, y] = P(Rh * 0.72, s * Math.PI / 4); h += `<circle cx="${x}" cy="${y}" r="1.6" fill="${m.d}"/>`; }   // nity na piaście
+  return h + `<circle r="${(Rh * 0.32).toFixed(1)}" fill="#2a2a2a" stroke="#888" stroke-width=".6"/>`;
+}
+const SW = 2 * X0 + S * W, SH = Y0 + S * H + 96;
+const X = u => (X0 + S * u).toFixed(1), Y = t => (Y0 + S * t).toFixed(1);
+const zaslTxt = naj.zasl === 0 ? 'tylko brzegi kół' : naj.zasl + ' ' + (naj.zasl === 1 ? 'koło' : 'koła');
 let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW} ${SH}" width="${SW}" height="${SH}" font-family="Segoe UI, Arial, sans-serif">
+<defs><pattern id="kr" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#6b5a44" stroke-width="2"/></pattern></defs>
 <rect width="${SW}" height="${SH}" fill="#fff"/>
 <text x="${SW / 2}" y="28" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">Schowek z trybami — widok przez pleksę (${W} × ${H} mm)</text>
-<text x="${SW / 2}" y="50" font-size="13" text-anchor="middle" fill="#666">${K.length} kół (${podw} podwójnych) · zegar AR naklejony na pleksę zasłania część z nich</text>
+<text x="${SW / 2}" y="50" font-size="13" text-anchor="middle" fill="#666">${K.length} kół, każde z innym wzorem · zegar AR naklejony na pleksę zasłania ${zaslTxt}</text>
 <rect x="${X(0)}" y="${Y(0)}" width="${S * W}" height="${S * H}" fill="#1b1611"/>\n`;
-K.forEach((k, i) => { if (k.z2) svg += kolo(k, k.z2, 2, i) + '\n'; });
-K.forEach((k, i) => { if (k.z1) svg += kolo(k, k.z1, 1, i) + '\n'; });
-K.forEach(k => { svg += `<circle cx="${X(k.u)}" cy="${Y(k.t)}" r="${(k.z1 && k.z1 < 24) || (!k.z1) ? 2.2 : 3.2}" fill="#2a2a2a" stroke="#888" stroke-width="0.5"/>`; });
-// pasy za płytko na koła (ramka na pleksie)
+const typy = [0, 1, 2, 3, 4, 5, 1, 0, 3, 2, 5, 4], warianty = [0, 1, 0, 1, 0, 1, 2, 2, 2, 2, 2, 2];
+const rysuj = (k, i, z, zebnik) => {
+  const m = zebnik ? MAT.srebro : MAT[KOL_MAT[i % KOL_MAT.length]];
+  let h = `<g transform="translate(${X(k.u)} ${Y(k.t)})"><path d="${zeby(z, R(z))}" fill="${m.f}" stroke="${m.d}" stroke-width="1"/>`;
+  h += zebnik ? `<circle r="${(S * R(z) * 0.45).toFixed(1)}" fill="none" stroke="${m.d}" stroke-width=".8"/><circle r="3" fill="#2a2a2a"/>` : wzor(typy[i % 12], warianty[i % 12], R(z), m);
+  return h + '</g>\n';
+};
+K.forEach((k, i) => { if (k.z2) svg += rysuj(k, i, k.z2, !!k.z1 && k.z2 < k.z1); });
+K.forEach((k, i) => { if (k.z1) svg += rysuj(k, i, k.z1, !!k.z2 && k.z1 < k.z2); });
 const pas = (t0, t1) => `<rect x="${X(0)}" y="${Y(t0)}" width="${S * W}" height="${S * (t1 - t0)}" fill="#3a3026"/><rect x="${X(0)}" y="${Y(t0)}" width="${S * W}" height="${S * (t1 - t0)}" fill="url(#kr)"/>`;
-svg = svg.replace('<rect width=', `<defs><pattern id="kr" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#6b5a44" stroke-width="2"/></pattern></defs><rect width=`);
 svg += pas(0, TZ[1][0]) + pas(TZ[1][1], H) + '\n';
-// silnik za płytą (obrys)
 svg += `<rect x="${X(SILNIK.u - 21)}" y="${Y(SILNIK.t - 3.5)}" width="${S * 42}" height="${S * 7}" fill="none" stroke="#e8e8e8" stroke-width="1.2" stroke-dasharray="5 4"/><circle cx="${X(SILNIK.u)}" cy="${Y(SILNIK.t)}" r="${S * 14}" fill="none" stroke="#e8e8e8" stroke-width="1.2" stroke-dasharray="5 4"/>\n`;
-// zegar AR: matowa naklejka na pleksie (tarcza bez wskazówek)
 { const cx = X0 + S * ZEGAR.u, cy = Y0 + S * ZEGAR.t, r = S * ZEGAR.r;
   svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#efe3c4" stroke="#4a3818" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${r - 8}" fill="none" stroke="#b8913f" stroke-width="1.5"/>`;
   const RZ = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
@@ -155,16 +180,13 @@ svg += `<rect x="${X(SILNIK.u - 21)}" y="${Y(SILNIK.t - 3.5)}" width="${S * 42}"
     svg += `<text x="${(cx + (r - 32) * Math.sin(a)).toFixed(1)}" y="${(cy - (r - 32) * Math.cos(a)).toFixed(1)}" font-family="Georgia, serif" font-size="12" text-anchor="middle" dominant-baseline="central" fill="#3a2c14">${RZ[i]}</text>`; }
   svg += `<circle cx="${cx}" cy="${cy}" r="5" fill="#4a3818"/>\n`; }
 svg += `<rect x="${X(0)}" y="${Y(0)}" width="${S * W}" height="${S * H}" fill="none" stroke="#2f8fd8" stroke-width="4"/>\n`;
-// opisy
 const yL = Y0 + S * H + 26;
 svg += `<text x="${X(0)}" y="${Y0 - 8}" font-size="12" fill="#555">góra pleksy — ścianka 6</text><text x="${X(W)}" y="${Y0 + S * H + 14}" font-size="12" text-anchor="end" fill="#555">dół pleksy — blat 1</text>
-<rect x="${X0}" y="${yL}" width="16" height="12" fill="#d9b24c" stroke="#7a5a16"/><text x="${X0 + 22}" y="${yL + 10}" font-size="12" fill="#333">poziom 1 (2–6 mm pod pleksą)</text>
-<rect x="${X0 + 210}" y="${yL}" width="16" height="12" fill="#c9ccd0" stroke="#5d6166"/><text x="${X0 + 232}" y="${yL + 10}" font-size="12" fill="#333">poziom 2 (6,5–10,5 mm)</text>
-<rect x="${X0 + 390}" y="${yL}" width="16" height="12" fill="url(#kr)" stroke="#6b5a44"/><text x="${X0 + 412}" y="${yL + 10}" font-size="12" fill="#333">za płytko na koła — ramka na pleksie</text>
-<rect x="${X0}" y="${yL + 22}" width="16" height="12" fill="none" stroke="#999" stroke-dasharray="4 3"/><text x="${X0 + 22}" y="${yL + 32}" font-size="12" fill="#333">silnik 28BYJ-48 za płytą (napęd koła w środku)</text>
-<text x="${X0}" y="${yL + 56}" font-size="12" fill="#333">moduł 1,5 · najszybsze koło ${maxObr.toFixed(1)}× silnik · do ${maxGl} zazębień od silnika · opór ok. ${opor.toFixed(0)} mN·m (silnik ok. 30)</text>
+<rect x="${X0}" y="${yL}" width="16" height="12" fill="${MAT.miedz.f}" stroke="${MAT.miedz.d}"/><text x="${X0 + 22}" y="${yL + 10}" font-size="12" fill="#333">duże koła (miedź, mosiądz, brąz)</text>
+<rect x="${X0 + 260}" y="${yL}" width="16" height="12" fill="url(#kr)" stroke="#6b5a44"/><text x="${X0 + 282}" y="${yL + 10}" font-size="12" fill="#333">ramka (za płytko)</text>
+<text x="${X0}" y="${yL + 34}" font-size="12" fill="#333">moduł 1,5 · koła Ø ${Math.min(...fi).toFixed(0)}–${Math.max(...fi).toFixed(0)} mm · najszybsze ${maxObr.toFixed(1)}× silnik · opór ok. ${opor.toFixed(0)} mN·m (silnik ok. 30) · przerywane = silnik za płytą</text>
 </svg>\n`;
 fs.writeFileSync(path.join(ROOT, 'docs', 'szkic-tryby.svg'), svg);
 fs.writeFileSync(path.join(ROOT, 'cad', 'tryby_uklad.json'), JSON.stringify({ modul: M, pleksa: [W, H], zegar: ZEGAR, silnik: SILNIK,
-  kola: K.map((k, i) => ({ nr: i, u: +k.u.toFixed(2), t: +k.t.toFixed(2), z1: k.z1, z2: k.z2, ojciec: k.ojciec, obroty: +k.obr.toFixed(3) })) }, null, 1) + '\n');
+  kola: K.map((k, i) => ({ nr: i, u: +k.u.toFixed(2), t: +k.t.toFixed(2), z1: k.z1, z2: k.z2, ojciec: k.ojciec, obroty: +k.obr.toFixed(3), wzor: typy[i % 12], wariant: warianty[i % 12] })) }, null, 1) + '\n');
 console.log('zapisano docs/szkic-tryby.svg i cad/tryby_uklad.json');
