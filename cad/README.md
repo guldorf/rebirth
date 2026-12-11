@@ -36,6 +36,9 @@ Wygląd zewnętrznej obudowy jak bateria-kostka: **ścieżki jak na płytce druk
 - Filamenty: **ścianka PLA Silk Dual złoto-srebrny**, **ścieżki na zewnątrz Silk Dual zielono-czarny**, **ścieżki od środka (blat maty) biały silk**.
 - Pliki `stl/pudelko_wzor/scianka_<n>_baza.stl`, `…_sciezki_zewn.stl`, `…_sciezki_wewn.stl` (n = 1…6, każda ścianka inne ścieżki, na zewnątrz i w środku też inne). **W Bambu Studio wczytać 3 pliki jednej ścianki naraz → „jeden obiekt z wieloma częściami” → przypisać filamenty częściom** (AMS). Druk jak dotąd na płasko: spód (na stole) = zewnątrz pudełka, wierzch = blat.
 - Zmiana koloru tylko w pierwszych i ostatnich 3 warstwach (ok. 12 zmian na ściankę). Ścieżka 2 mm, tory co 4,6 mm, 4 mm od zawiasów i 6 mm od końców. Parametry na górze skryptu; podgląd `podglad/scianka_wzor.png`.
+- **Sześciokąty** — `szesciokaty_wzor.py` (podgląd `podglad/szesciokaty_wzor.png`), pliki `stl/pudelko_wzor/szesciokat_*.stl`:
+  - **przód (zamek)**: `szesciokat_przod_korpus_baza.stl` + `…_sciezki_zewn.stl` + `…_znacznik.stl` **zamiast** `zamek_korpus.stl` (ścieżki wzdłuż 6 boków w pasie wokół pierścieni, omijają zawleczkę i znacznik); `szesciokat_przod_pokrywa_baza.stl` + `…_sciezki_wewn.stl` **zamiast** `zamek_pokrywa_tylna.stl` (białe od środka pudełka, omijają otwory). Pozostałe części zamka bez zmian. Po zmianie `zamek.py` uruchomić najpierw `zamek.py`, potem `szesciokaty_wzor.py` (korpus odtworzony w skrypcie, objętość sprawdzana z `zamek_korpus.stl`).
+  - **tył**: `szesciokat_tyl_plyta_*.stl` — **płyta robocza** bok 106 × 6 mm (zewnątrz zielono-czarne na spodzie, od środka białe na wierzchu), dopóki nie ma właściwego modelu tylnego sześciokąta (zawias przy blacie, wieża).
 
 ## Złożenie — `zlozenie.scad`
 `MODE = "zamkniete" | "mata" | "kolizja"`. Tryb `kolizja` liczy część wspólną dwóch sąsiednich ścianek

@@ -85,40 +85,41 @@ def zapisz(man, nazwa):
     t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
     t.export(os.path.join(OUT, nazwa)); return t
 
-baza = wczytaj(BAZA_STL)
-assert abs(baza.bounding_box()[5] - T) < 0.01
-wyniki = {}
-for n, (zz, zw) in ZIARNA.items():
-    lz, lw = sciezki(zz), sciezki(zw)
-    # zewnątrz = spód (z 0…WGL); ścieżki widziane od spodu są lustrzane — rysujemy je w układzie ścianki, wygląd ten sam styl
-    sz = sciezki_2d(lz).extrude(WGL + 0.01).translate([0, 0, -0.01]) ^ baza
-    sw = sciezki_2d(lw).extrude(WGL + 0.01).translate([0, 0, T - WGL]) ^ baza
-    b = baza - sz - sw
-    for cz in (b, sz, sw): assert cz.status() == m3.Error.NoError
-    tb = zapisz(b, f'scianka_{n}_baza.stl'); tz = zapisz(sz, f'scianka_{n}_sciezki_zewn.stl'); tw = zapisz(sw, f'scianka_{n}_sciezki_wewn.stl')
-    wyniki[n] = (lz, lw)
-    print(f'ścianka {n}: ścieżek zewn. {len(lz)}, wewn. {len(lw)}; objętość baza {b.volume() / 1000:.1f} cm³, '
-          f'ścieżki zewn. {sz.volume() / 1000:.1f} cm³, wewn. {sw.volume() / 1000:.1f} cm³; szczelne {tb.is_watertight}/{tz.is_watertight}/{tw.is_watertight}')
+if __name__ == '__main__':
+    baza = wczytaj(BAZA_STL)
+    assert abs(baza.bounding_box()[5] - T) < 0.01
+    wyniki = {}
+    for n, (zz, zw) in ZIARNA.items():
+        lz, lw = sciezki(zz), sciezki(zw)
+        # zewnątrz = spód (z 0…WGL); ścieżki widziane od spodu są lustrzane — rysujemy je w układzie ścianki, wygląd ten sam styl
+        sz = sciezki_2d(lz).extrude(WGL + 0.01).translate([0, 0, -0.01]) ^ baza
+        sw = sciezki_2d(lw).extrude(WGL + 0.01).translate([0, 0, T - WGL]) ^ baza
+        b = baza - sz - sw
+        for cz in (b, sz, sw): assert cz.status() == m3.Error.NoError
+        tb = zapisz(b, f'scianka_{n}_baza.stl'); tz = zapisz(sz, f'scianka_{n}_sciezki_zewn.stl'); tw = zapisz(sw, f'scianka_{n}_sciezki_wewn.stl')
+        wyniki[n] = (lz, lw)
+        print(f'ścianka {n}: ścieżek zewn. {len(lz)}, wewn. {len(lw)}; objętość baza {b.volume() / 1000:.1f} cm³, '
+              f'ścieżki zewn. {sz.volume() / 1000:.1f} cm³, wewn. {sw.volume() / 1000:.1f} cm³; szczelne {tb.is_watertight}/{tz.is_watertight}/{tw.is_watertight}')
 
-# ---------- podgląd: mata (6 ścianek obok siebie) od zewnątrz i od środka ----------
-import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle, Polygon
-ZLOTO, ZIELEN, BIALY = '#c9a24a', '#1f6b3a', '#f2f2ec'
-fig, axs = plt.subplots(1, 2, figsize=(16, 5.6))
-for ax, strona in zip(axs, ('zewn', 'wewn')):
-    for n in range(1, 7):
-        x0 = (n - 1) * W
-        ax.add_patch(Rectangle((x0, 0), W, L, fc=ZLOTO, ec='#6b5420', lw=0.8))
-        linie = wyniki[n][0] if strona == 'zewn' else wyniki[n][1]
-        cs = sciezki_2d(linie).translate([x0 if strona == 'wewn' else x0 + W, 0])
-        if strona == 'zewn': cs = sciezki_2d(linie).scale([-1, 1]).translate([x0 + W, 0])   # od spodu: lustro
-        for poly in cs.to_polygons():
-            poly = np.asarray(poly); pole = 0.5 * np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
-            ax.add_patch(Polygon(poly, closed=True, fc=(ZIELEN if strona == 'zewn' else BIALY) if pole > 0 else ZLOTO, ec='none'))
-        ax.text(x0 + W / 2, -10, f'ścianka {n}', ha='center', va='top', fontsize=9)
-    ax.set_xlim(-5, 6 * W + 5); ax.set_ylim(-25, L + 5); ax.set_aspect('equal'); ax.axis('off')
-    ax.set_title('od zewnątrz (spód wydruku): złoto-srebrny + zielono-czarny' if strona == 'zewn'
-                 else 'od środka (blat maty): złoto-srebrny + biały silk', fontsize=11)
-plt.suptitle('REBIRTH — ścianki pudełka we wzorze baterii-kostki (ścieżki pionowe i pod 45°)', fontsize=13)
-plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'scianka_wzor.png'), dpi=90)
-print('zapisano', OUT, 'i podglad/scianka_wzor.png')
+    # ---------- podgląd: mata (6 ścianek obok siebie) od zewnątrz i od środka ----------
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle, Polygon
+    ZLOTO, ZIELEN, BIALY = '#c9a24a', '#1f6b3a', '#f2f2ec'
+    fig, axs = plt.subplots(1, 2, figsize=(16, 5.6))
+    for ax, strona in zip(axs, ('zewn', 'wewn')):
+        for n in range(1, 7):
+            x0 = (n - 1) * W
+            ax.add_patch(Rectangle((x0, 0), W, L, fc=ZLOTO, ec='#6b5420', lw=0.8))
+            linie = wyniki[n][0] if strona == 'zewn' else wyniki[n][1]
+            cs = sciezki_2d(linie).translate([x0 if strona == 'wewn' else x0 + W, 0])
+            if strona == 'zewn': cs = sciezki_2d(linie).scale([-1, 1]).translate([x0 + W, 0])   # od spodu: lustro
+            for poly in cs.to_polygons():
+                poly = np.asarray(poly); pole = 0.5 * np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
+                ax.add_patch(Polygon(poly, closed=True, fc=(ZIELEN if strona == 'zewn' else BIALY) if pole > 0 else ZLOTO, ec='none'))
+            ax.text(x0 + W / 2, -10, f'ścianka {n}', ha='center', va='top', fontsize=9)
+        ax.set_xlim(-5, 6 * W + 5); ax.set_ylim(-25, L + 5); ax.set_aspect('equal'); ax.axis('off')
+        ax.set_title('od zewnątrz (spód wydruku): złoto-srebrny + zielono-czarny' if strona == 'zewn'
+                     else 'od środka (blat maty): złoto-srebrny + biały silk', fontsize=11)
+    plt.suptitle('REBIRTH — ścianki pudełka we wzorze baterii-kostki (ścieżki pionowe i pod 45°)', fontsize=13)
+    plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'scianka_wzor.png'), dpi=90)
+    print('zapisano', OUT, 'i podglad/scianka_wzor.png')
