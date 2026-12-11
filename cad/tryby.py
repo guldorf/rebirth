@@ -30,6 +30,7 @@ PL_OD, PL_DO = 11.0, 14.0                       # płyta
 ZAOKR = 1.0                                     # promień zaokrąglenia krawędzi otworów (2D)
 MIN_MOST = 2.4                                  # najcieńsza ścianka między otworami
 LUZ_ZEBA = 0.05                                 # pocienienie zęba na stronę (luz międzyzębny razem z 0,15 na osi)
+FAZA_ZEBY, FAZA_OTW = 1.0, 2.0                  # fazy 45° na przodzie koła (decyzja autora 2026-12-11): obrys z zębami 1 mm, otwory 2 mm
 SEG = 96
 
 def glebokosc(t): return max(0.0, min((t - 12) / 2.01, (78.7 - 0.461 * t) / 0.887))
@@ -144,6 +145,34 @@ def stl(man, nazwa):
     mesh = man.to_mesh()
     trimesh.Trimesh(vertices=mesh.vert_properties[:, :3], faces=mesh.tri_verts).export(os.path.join(OUT, nazwa))
 
+def siatka_czysta(man):
+    """Siatka do STL: scalone wierzchołki, bez trójkątów zerowej powierzchni i powtórzonych."""
+    mesh = man.to_mesh()
+    t = trimesh.Trimesh(vertices=mesh.vert_properties[:, :3], faces=mesh.tri_verts, process=False)
+    t.merge_vertices(digits_vertex=6); t.update_faces(t.nondegenerate_faces(height=1e-9)); t.update_faces(t.unique_faces())
+    t.remove_unreferenced_vertices()
+    return t
+
+def fazuj(cialo, wylot, obrys, r):
+    """Fazy 45° na przodzie (z = 0): obrys z zębami FAZA_ZEBY, otwory FAZA_OTW (suma Minkowskiego ze stożkiem).
+    Na styku fazy ze ścianą boolean zostawia czasem trójkąty-drzazgi, przez które STL nie jest szczelny — dlatego
+    wycięcie kończy się 0,1 mm w głębi (otwór pomniejszony, stożek wyższy), obrysy otworów są uproszczone o 0,01 mm
+    (punkty prawie w tym samym miejscu dawały drzazgi) i próbujemy kilku liczb segmentów stożka, aż siatka po
+    oczyszczeniu będzie szczelna i ma tę samą objętość."""
+    eps = 0.1
+    poza = m3.CrossSection.square([4 * r + 20, 4 * r + 20], True) - obrys
+    for seg in (17, 19, 13, 23, 29, 11, 31, 37, 15, 21):
+        for obr in (0.0, 7.0, 3.0):
+            stozek = lambda a: m3.Manifold.cylinder(a + eps, a + eps, 0.0, seg).rotate([0, 0, obr])
+            ciecie_otw = wylot.offset(-eps, m3.JoinType.Round).simplify(0.01).extrude(0.6).translate([0, 0, -0.6]).minkowski_sum(stozek(FAZA_OTW))
+            ciecie_zeb = poza.offset(-eps, m3.JoinType.Round).extrude(0.6).translate([0, 0, -0.6]).minkowski_sum(stozek(FAZA_ZEBY))
+            wynik = cialo - ciecie_otw - ciecie_zeb
+            if len(wynik.decompose()) != 1: continue
+            t = siatka_czysta(wynik)
+            if t.is_watertight and t.is_winding_consistent and abs(t.volume - wynik.volume()) < 1e-3 * wynik.volume():
+                return wynik, t, seg
+    raise RuntimeError('nie udało się zrobić szczelnej fazy')
+
 import sys
 if '--2d' in sys.argv:
     for k in KOLA:
@@ -158,17 +187,17 @@ profile = {}
 for k in KOLA:
     z = k['z1']; r = M * z / 2
     obrys = zeby(z)
-    wylot = wzor(k['wzor'], k['wariant'], r)
+    wylot = wzor(k['wzor'], k['wariant'], r).simplify(0.01)      # uproszczone o 0,01 mm — czysta siatka po fazowaniu
     plaski = obrys - wylot
     assert len(plaski.decompose()) == 1, f'koło {k["nr"]} rozpada się na części'
     otw = dziura_walka() if k['ojciec'] == -1 else kolo2d(OTW_D / 2, 48)
-    # przód (pleksa) w z = 0 — spód wydruku; piasta do góry
-    cialo = (plaski - otw).extrude(GR)
-    cialo += (kolo2d(PIASTA_D / 2, 64) - otw).extrude(PIASTA_DO - 6.0).translate([0, 0, GR])
+    # przód (pleksa) w z = 0 — spód wydruku; piasta do góry; fazy 45° na przodzie (fazuj)
+    cialo = (plaski - otw).extrude(GR) + (kolo2d(PIASTA_D / 2, 64) - otw).extrude(PIASTA_DO - 6.0).translate([0, 0, GR])
+    cialo, siatka, seg = fazuj(cialo, wylot, obrys, r)
     profile[k['nr']] = plaski
     nazwa = f"kolo_{k['nr']:02d}_z{z}" + ('_silnik' if k['ojciec'] == -1 else '') + '.stl'
-    stl(cialo, nazwa)
-    print(f"{nazwa:24s} Ø{2 * (r + M):5.1f} mm  wzór {k['wzor']}/{k['wariant']}  objętość {cialo.volume() / 1000:5.1f} cm³")
+    siatka.export(os.path.join(OUT, nazwa))
+    print(f"{nazwa:24s} Ø{2 * (r + M):5.1f} mm  wzór {k['wzor']}/{k['wariant']}  objętość {cialo.volume() / 1000:5.1f} cm³  szczelne (stożek {seg})")
 
 # ---------- sprawdzenie zazębień: obrót koła-dziecka tak, by jego ząb wszedł we wrąb ojca ----------
 faza = {KOLA[0]['nr']: 0.0}
