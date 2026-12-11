@@ -309,7 +309,9 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
 (function () {
   const url = 'https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/test_baterie/test_baterie.ino';
   const kod = document.getElementById('tbKod'), info = document.getElementById('tbInfo');
-  fetch(url + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
+  const api = 'https://api.github.com/repos/guldorf/rebirth/contents/esp32/test_baterie/test_baterie.ino';
+  const wez = u => fetch(u, u === api ? { headers: { Accept: 'application/vnd.github.raw' } } : {}).then(r => r.ok ? r.text() : Promise.reject(r.status));
+  wez(url + '?t=' + Date.now()).catch(() => wez(api)).then(t => {   // raw bywa kilka minut w tyle — wtedy API
     kod.textContent = t;
     document.getElementById('tbPobierz').href = URL.createObjectURL(new Blob([t], { type: 'text/plain' }));
   }).catch(e => { kod.textContent = 'Nie udało się wczytać programu (' + e + '). Plik w repo: esp32/test_baterie/test_baterie.ino'; });
