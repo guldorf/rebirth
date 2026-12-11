@@ -1,17 +1,23 @@
-# REBIRTH — antena = śrubokręt przez całą wieżę (decyzja autora 2026-12-06).
-# 5 segmentów łączonych magnesami (kwadratowy czop przenosi obrót — jak w antena_test.py, wariant B: Ø9,5, magnesy
-# Ø2,9 × 3,9 po 2 w kieszeni, połówki klejone). Złożony śrubokręt wchodzi OTWOREM W DACHU (złoty kołnierz) i przechodzi
-# przez CAŁĄ WIEŻĘ (rura-prowadnica) do śruby w podstawie: 4 segmenty chowają się w wieży, piąty — RĄCZKA (Ø16, żłobki)
-# zostaje nad dachem, za nią się chwyta i obraca. Kilka obrotów — śruba wychodzi z blokady, wieżę można odkręcić od podstawy.
-# Potem z tych samych 5 segmentów antena na środku dachu (rączka na dole: w jej spodzie magnesy dla czujnika Halla).
+# REBIRTH — antena = śrubokręt W POPRZEK wieży (decyzja autora 2026-12-11; wcześniej 2026-12-06: przez całą wysokość).
+# Wieża leży na ścianie 0 na blacie. Śrubokręt wchodzi od góry przez ścianę 5 (złoty kołnierz), przechodzi przez wnętrze
+# i trafia w trójkątny trzpień śruby. Śruba siedzi w nakrętce przyklejonej od środka do ściany 0, a jej koniec wchodzi
+# przez otwór w ścianie 0 w otwór w blacie (głęb. 5 mm) — to jest blokada. 4 obroty: śruba podnosi się o 12 mm, wychodzi
+# z blatu i wieżę można podnieść (wstaje razem z tylnym sześciokątem). Śruba zostaje w wieży (nie zgubi się).
+# Otwór najwyżej, jak się da (autor 2026-12-11: „w najwyższe wolne miejsce”): oś 92 mm od dołu korpusu — nad oknem bębna,
+# pod torami segmentów (111–183) na ścianach 0 i 5; wyżej na ścianie 0 jest panel kryptexu (od 196).
+# 5 segmentów łączonych magnesami (kwadratowy czop przenosi obrót, wariant B: Ø9,5, magnesy Ø2,9 × 3,9 po 2 w kieszeni,
+# połówki klejone). Długość tak dobrana, że POTRZEBNE SĄ WSZYSTKIE: klucz + 3 segmenty sięgają od trzpienia do kołnierza,
+# rączka (Ø16, żłobki) zostaje nad ścianą 5. Potem z tych samych 5 segmentów antena na środku dachu (rączka na dole:
+# w jej spodzie magnesy dla czujnika Halla).
 #
 # Części (cad/stl/antena/):
 #   segment_polowka_1/2   × 3 (segmenty 2–4)    klucz_polowka_1/2 (segment 1: koniec Ø12 z trójkątnym gniazdem)
-#   raczka_polowka_1/2    (segment 5)           sruba (gwint Ø10,8 skok 3, 22 mm + trójkątny trzpień)
-#   nakretka (w podstawie wieży)                lejek (na dnie wieży: prowadzi klucz na trzpień, gniazdo na rurę)
-#   kolnierz (złoty, w otworze dachu, gniazdo na rurę)     rura_1/2 (prowadnica Ø16/13 w dwóch częściach — albo kupna
-#   rurka aluminiowa / PVC 16 × 1,5, długość jak RURA_L)
-# Drukowanie: połówki płasko (przecięciem do stołu), śruba gwintem do stołu, lejek / kołnierz / rury pionowo — bez podpór.
+#   raczka_polowka_1/2    (segment 5)           sruba (gwint Ø10,8 skok 3, 18 mm + trójkątny trzpień)
+#   nakretka (z lejkiem: przyklejona kołnierzem od środka do ściany 0, prowadzi klucz na trzpień, gniazdo na rurę)
+#   kolnierz (złoty, w otworze ściany 5, gniazdo na rurę)   rura (prowadnica Ø16/13 — albo kupna rurka 16 × 1,5)
+# W blacie: otwór Ø11,6 na 5 mm (blat 6 mm) pod osią śruby, gdy wieża leży.
+# Drukowanie: połówki płasko (przecięciem do stołu), śruba gwintem do stołu, nakrętka kołnierzem do stołu, kołnierz
+# i rura pionowo — bez podpór.
 #
 # Uruchom: python cad/antena.py [folder]   (domyślnie cad/stl/antena) + podgląd cad/podglad/antena.png
 import os, sys, math
@@ -20,23 +26,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import antena_test as at
 
 W = at.WARIANTY['B']                          # Ø9,5, czop 5 × 5, magnesy Ø2,9 × 7,8 (2 szt.)
-# --- wieża (jak docs/model.html) ---
-KORP, DACH, PODST, GR = 255.0, 4.0, 14.0, 3.0  # dno wnętrza wieży = v 0, wierzch dachu = v KORP + DACH
-KOLN_H = 1.5                                  # złoty kołnierz wystaje nad dach
+# --- oś śrubokręta (prostopadle do ścian 0 i 5, gdy wieża leży): v = 0 na blacie (zewnętrzna strona ściany 0) ---
+SZER, GR = 123.2, 3.0                         # między ścianami 0 i 5, grubość ściany
+WYS_OTW = 92.0                                # oś otworu nad dołem korpusu (dla docs/model.html i opisu)
+KOLN_H = 1.5                                  # złoty kołnierz wystaje nad ścianę 5
 ODST_RACZKI = 2.0                             # rączka wisi nad kołnierzem, gdy klucz siedzi na trzpieniu (zablokowana)
-# --- śruba w podstawie (trójkątny trzpień w górę) ---
-GW_L = 22.0                                   # gwint (w antena_test 14 — dłuższy, żeby wejść w blokadę pod podstawą)
+# --- śruba: nakrętka od środka na ścianie 0, koniec gwintu w otworze w blacie ---
+BLAT_GL, OTW_D = 5.0, 11.6                    # otwór w blacie (głęb.) i otwory w ścianie 0 / blacie
+GW_L = 18.0                                   # gwint: zablokowana v −5 … 13, odkręcona v 7 … 25 (6 mm w nakrętce)
 OBROTY = 4                                    # tyle obrotów odkręca (skok 3 → 12 mm w górę)
-NAKR_H, NAKR_Z = 10.0, -12.0                  # nakrętka w podstawie: v -12 … -2
+NAKR_Z, NAKR_H = GR, 10.0                     # nakrętka: v 3 … 13
+NAKR_D, NAKR_KOL_D, NAKR_KOL_H = 26.0, 32.0, 2.0
 TR_ZAZ = 5.8                                  # klucz nasunięty na trzpień
-# zablokowana: szyjka zaczyna się na dnie wnętrza (v 0), trzpień v 1,5 … 7,5, gwint v -22 … 0 (8 mm pod podstawą)
-TRZP_GORA = at.SZYJKA + at.TR_H               # 7,5
+GW_DOL = -BLAT_GL                             # dół gwintu (zablokowana)
+TRZP_GORA = GW_DOL + GW_L + at.SZYJKA + at.TR_H   # 20,5
 KLUCZ_DOL = TRZP_GORA - TR_ZAZ                # v koniec klucza
-RAMIE = KORP + DACH + KOLN_H + ODST_RACZKI    # v ramię rączki
+RAMIE = SZER + KOLN_H + ODST_RACZKI           # v ramię rączki
 L = round((RAMIE - KLUCZ_DOL) / 4, 1)         # 4 segmenty (klucz + 3) = od trzpienia do rączki
 RACZKA_L, RACZKA_D, ZLOB_N = 45.0, 16.0, 8
 RURA_D, RURA_DW = 16.0, 13.0                  # prowadnica: Ø zewn. / wewn. (klucz Ø12 przechodzi)
-LEJEK_H = 24.0                                # lejek: rura wewn. 13 do v LEJEK_H (trzpień odkręcony sięga v 19,5)
+LEJEK_H = TRZP_GORA + 3.0 * OBROTY + 2.5      # kanał Ø13 nad nakrętką do v LEJEK_H (trzpień odkręcony sięga v 32,5)
 KOLN_D = 22.0
 
 
@@ -87,46 +96,34 @@ def sruba():
 
 
 def nakretka():
-    # walec Ø26 × 10 z kołnierzem do wklejenia w podstawę; fazki na wejściach gwintu
-    n = at.walec(13, NAKR_H) + at.walec(17, 2).translate([0, 0, NAKR_H - 2])
+    # od v NAKR_Z: kołnierz Ø32 × 2 (klej do ściany 0 od środka), walec Ø26 z gwintem do v 13, nad nim lejek: kanał Ø13
+    # do v LEJEK_H (odkręcony trzpień mieści się w środku), rozszerzenie i gniazdo rury Ø16,3 (rura wchodzi 6 mm)
+    h = LEJEK_H + 6 - NAKR_Z
+    n = at.walec(NAKR_KOL_D / 2, NAKR_KOL_H) + at.walec(NAKR_D / 2, NAKR_H) + at.walec(RURA_D / 2 + 2.4, h)
     n -= at.gwint(at.GW_R + at.GW_LUZ, NAKR_H + 2).translate([0, 0, -1])
     r = at.GW_R + at.GW_E + at.GW_LUZ
-    n -= at.walec(r + 0.8, 0.8 + 0.01, r).translate([0, 0, -0.01]) + at.walec(r, 0.8 + 0.01, r + 0.8).translate([0, 0, NAKR_H - 0.8])
+    n -= at.walec(r + 0.8, 0.8 + 0.01, r).translate([0, 0, -0.01])
+    n -= at.walec(RURA_DW / 2, h - NAKR_H + 1).translate([0, 0, NAKR_H - 0.5])
+    n -= at.walec(r, 0.8 + 0.01, RURA_DW / 2).translate([0, 0, NAKR_H - 0.8])            # wyjście gwintu w kanał
+    n -= at.walec(RURA_DW / 2, 3.0, RURA_D / 2 + 0.15).translate([0, 0, LEJEK_H - NAKR_Z - 3])
+    n -= at.walec(RURA_D / 2 + 0.15, 6.01).translate([0, 0, LEJEK_H - NAKR_Z])
     return n
 
 
-def lejek():
-    # na dnie wieży nad śrubą: stopa Ø34 × 2, rura wewn. 13 (trzpień odkręcony mieści się w środku), u góry lejek
-    # rozszerzający się do gniazda rury Ø16,3 (rura wchodzi 6 mm). Wewnątrz tylko ściany pionowe i rozszerzenie w górę.
-    h = LEJEK_H + 6
-    l = at.walec(17, 2) + at.walec(RURA_D / 2 + 2.4, h)
-    l -= at.walec(RURA_DW / 2, h + 2).translate([0, 0, -1])
-    l -= at.walec(RURA_DW / 2, 3.0, RURA_D / 2 + 0.15).translate([0, 0, LEJEK_H - 3])
-    l -= at.walec(RURA_D / 2 + 0.15, 6.01).translate([0, 0, LEJEK_H])
-    l -= at.walec(5.6, 2.2).translate([0, 0, -0.01])        # szyjka śruby pod stopą
-    return l
-
-
 def kolnierz():
-    # złoty kołnierz w dachu: pierścień Ø22 × 1,5 nad dachem (fazka do środka), tuleja przez dach (4) i gniazdo rury od spodu
-    k = at.walec(KOLN_D / 2, KOLN_H, KOLN_D / 2 - 0.8).translate([0, 0, DACH]) + at.walec(RURA_D / 2 + 2.0, DACH + 0.01) + at.walec(RURA_D / 2 + 2.0, 6).translate([0, 0, -6])
-    k -= at.walec(RURA_DW / 2, DACH + KOLN_H + 2).translate([0, 0, -1])
-    k -= at.walec(RURA_DW / 2, 1.2, RURA_DW / 2 + 1.2).translate([0, 0, DACH + KOLN_H - 1.2 + 0.01])
+    # złoty kołnierz w ścianie 5: pierścień Ø22 × 1,5 na zewnątrz (fazka do środka), tuleja przez ścianę (3) i gniazdo rury od środka
+    k = at.walec(KOLN_D / 2, KOLN_H, KOLN_D / 2 - 0.8).translate([0, 0, GR]) + at.walec(RURA_D / 2 + 2.0, GR + 0.01) + at.walec(RURA_D / 2 + 2.0, 6).translate([0, 0, -6])
+    k -= at.walec(RURA_DW / 2, GR + KOLN_H + 2).translate([0, 0, -1])
+    k -= at.walec(RURA_DW / 2, 1.2, RURA_DW / 2 + 1.2).translate([0, 0, GR + KOLN_H - 1.2 + 0.01])
     k -= at.walec(RURA_D / 2 + 0.15, 6.01).translate([0, 0, -6.01])
     return k
 
 
-RURA_L = round(KORP - LEJEK_H - 6 + 0.0, 1)     # od gniazda lejka (v LEJEK_H) do spodu dachu (v KORP), z wejściami po 6 mm
+RURA_L = round(SZER - GR - LEJEK_H, 1)          # od gniazda lejka (v LEJEK_H) do wewnętrznej strony ściany 5, z wejściami po 6 mm
 
 
-def rury():
-    # dwie połowy z łącznikiem na wcisk (zakładka 6 mm); razem RURA_L + zakładki w gniazdach
-    h = RURA_L / 2 + 6
-    a = at.walec(RURA_D / 2, h) - at.walec(RURA_DW / 2, h + 2).translate([0, 0, -1])
-    a -= (at.walec(RURA_D / 2 + 1, 6.01) - at.walec(RURA_D / 2 - 0.75 - 0.1, 6.01)).translate([0, 0, h - 6])   # czop (cieńsza ścianka)
-    b = at.walec(RURA_D / 2, h) - at.walec(RURA_DW / 2, h + 2).translate([0, 0, -1])
-    b -= at.walec(RURA_D / 2 - 0.75 + 0.1, 6.01).translate([0, 0, h - 6])                                         # gniazdo czopa
-    return a, b
+def rura():
+    return at.walec(RURA_D / 2, RURA_L) - at.walec(RURA_DW / 2, RURA_L + 2).translate([0, 0, -1])
 
 
 def polowki(m):
@@ -147,8 +144,8 @@ def podglad(plik, cz):
         sw = np.clip(0.35 + 0.65 * (n @ np.array([0.4, -0.5, 0.75])), 0.15, 1); c = np.array(matplotlib.colors.to_rgb(kol))
         ax.add_collection3d(Poly3DCollection(tri, facecolors=c * sw[:, None], linewidths=0))
     for m, kol in cz: mesz(m, kol)
-    ax.set_xlim(-40, 40); ax.set_ylim(-40, 40); ax.set_zlim(-30, 300); ax.set_box_aspect((1, 1, 4.1)); ax.view_init(8, -60)
-    ax.set_title(f'śrubokręt w wieży: klucz na trzpieniu śruby, 4 segmenty po {L} mm w rurze, rączka nad dachem', color='#c9a24a', fontsize=11)
+    ax.set_xlim(-40, 40); ax.set_ylim(-40, 40); ax.set_zlim(-10, 175); ax.set_box_aspect((1, 1, 2.3)); ax.view_init(8, -60)
+    ax.set_title(f'śrubokręt w poprzek wieży: klucz na trzpieniu śruby, 4 segmenty po {L} mm w rurze, rączka nad ścianą 5', color='#c9a24a', fontsize=11)
     plt.tight_layout(); fig.savefig(plik, dpi=90, facecolor=fig.get_facecolor()); plt.close(fig)
 
 
@@ -160,29 +157,32 @@ if __name__ == '__main__':
     for nazwa, m in [('segment', seg), ('klucz', klu), ('raczka', rac)]:
         for i, p in enumerate(polowki(m), 1):
             p = at.na_stol(p); at.raport(f'{nazwa}_polowka_{i}', p); at.zapisz(p, os.path.join(out, f'{nazwa}_polowka_{i}.stl'))
-    sr, nk, lj, kl = sruba(), nakretka(), lejek(), kolnierz()
-    ra, rb = rury()
-    for n, m in [('sruba', sr), ('nakretka', nk), ('lejek', lj), ('kolnierz', kl), ('rura_1', ra), ('rura_2', rb)]:
+    sr, nk, kl, ru = sruba(), nakretka(), kolnierz(), rura()
+    for n, m in [('sruba', sr), ('nakretka', nk), ('kolnierz', kl), ('rura', ru)]:
         m = at.na_stol(m); at.raport(n, m); at.zapisz(m, os.path.join(out, n + '.stl'))
-    # --- kontrola złożenia (oś pionowa v, dno wnętrza wieży v = 0) ---
-    sr_z = sr.translate([0, 0, -GW_L])                                      # zablokowana: gwint v -22 … 0
+    for stary in ('lejek.stl', 'rura_1.stl', 'rura_2.stl'):             # z wersji 2026-12-06
+        if os.path.exists(os.path.join(out, stary)): os.remove(os.path.join(out, stary))
+    # --- kontrola złożenia (oś v prostopadle do ścian 0 i 5, v = 0 na blacie) ---
+    sr_z = sr.rotate([0, 0, 240]).translate([0, 0, GW_DOL])               # zablokowana: gwint v −5 … 13 (obrót = faza gwintu jak po wkręceniu)
     nk_z = nk.translate([0, 0, NAKR_Z])
-    lj_z = lj
-    kl_z = kl.translate([0, 0, KORP])
-    ru_z = ra.translate([0, 0, LEJEK_H]) + rb.rotate([180, 0, 0]).translate([0, 0, KORP])
+    kl_z = kl.translate([0, 0, SZER - GR])
+    ru_z = ru.translate([0, 0, LEJEK_H])
+    sciana0 = at.walec(30, GR) - at.walec(OTW_D / 2, GR + 2).translate([0, 0, -1])
+    blat = (at.walec(30, 6) - at.walec(OTW_D / 2, BLAT_GL + 1).translate([0, 0, 6 - BLAT_GL])).translate([0, 0, -6])
     kl_dol = klu.rotate([180, 0, 0]).rotate([0, 0, 60]).translate([0, 0, KLUCZ_DOL + L])       # trójkąt w dół, koniec na v KLUCZ_DOL
     segi = [seg.rotate([180, 0, 0]).translate([0, 0, KLUCZ_DOL + L * (k + 2)]) for k in range(3)]
     rac_z = rac.rotate([180, 0, 0]).translate([0, 0, RAMIE + RACZKA_L])
     sd = kl_dol + segi[0] + segi[1] + segi[2]
-    print(f'L segmentu {L} mm | klucz od v {KLUCZ_DOL:.1f}, ramię rączki v {RAMIE:.1f} | rura {RURA_L} mm (2 × {RURA_L / 2 + 6:.1f} z zakładką)')
+    print(f'L segmentu {L} mm | klucz od v {KLUCZ_DOL:.1f}, ramię rączki v {RAMIE:.1f} | rura {RURA_L} mm | antena na dachu {4 * L + RACZKA_L:.1f} mm')
     print('kolizje mm³ — klucz/śruba:', round((kl_dol ^ sr_z).volume(), 3), '| segmenty/rura:', round((sd ^ ru_z).volume(), 3),
-          '| segmenty/lejek:', round((sd ^ lj_z).volume(), 3), '| segmenty/kołnierz:', round((sd ^ kl_z).volume(), 3),
-          '| śruba/nakrętka:', round((sr_z ^ nk_z).volume(), 3), '| śruba/lejek:', round((sr_z ^ lj_z).volume(), 3),
-          '| rączka/kołnierz:', round((rac_z ^ kl_z).volume(), 3))
+          '| segmenty/nakrętka:', round((sd ^ nk_z).volume(), 3), '| segmenty/kołnierz:', round((sd ^ kl_z).volume(), 3),
+          '| śruba/nakrętka:', round((sr_z ^ nk_z).volume(), 3), '| śruba/ściana 0:', round((sr_z ^ sciana0).volume(), 3),
+          '| śruba/blat:', round((sr_z ^ blat).volume(), 3), '| rączka/kołnierz:', round((rac_z ^ kl_z).volume(), 3))
     sr_o = sr_z.translate([0, 0, 3.0 * OBROTY])
-    print('odkręcona: gwint v', round(sr_o.bounding_box()[2], 1), '…', round(-GW_L + 3.0 * OBROTY + GW_L, 1), '| w nakrętce', round(min(NAKR_Z + NAKR_H, 3.0 * OBROTY) - max(NAKR_Z, -GW_L + 3.0 * OBROTY), 1), 'mm',
-          '| trzpień do v', round(TRZP_GORA + 3.0 * OBROTY, 1), '(lejek do', LEJEK_H, ')')
-    podglad(os.path.join(tu, 'podglad', 'antena.png'), [(sr_z, '#9a9a9a'), (nk_z, '#555'), (lj_z, '#6b5a40'), (ru_z, '#7a6a55'), (kl_z, '#d4a537'),
+    print('odkręcona: gwint v', round(GW_DOL + 3.0 * OBROTY, 1), '…', round(GW_DOL + GW_L + 3.0 * OBROTY, 1),
+          '| w nakrętce', round(NAKR_Z + NAKR_H - (GW_DOL + 3.0 * OBROTY), 1), 'mm | trzpień do v', round(TRZP_GORA + 3.0 * OBROTY, 1),
+          f'(kanał do {LEJEK_H:.1f}) | kolizja z nakrętką', round((sr_o ^ nk_z).volume(), 3), '| z blatem', round((sr_o ^ blat).volume(), 3))
+    podglad(os.path.join(tu, 'podglad', 'antena.png'), [(blat, '#3a2e22'), (sciana0, '#6b5a40'), (sr_z, '#9a9a9a'), (nk_z, '#555'), (ru_z, '#7a6a55'), (kl_z, '#d4a537'),
                                                        (kl_dol.translate([45, 0, 0]), '#e0b040'), (segi[0].translate([45, 0, 0]), '#c9962e'),
                                                        (segi[1].translate([45, 0, 0]), '#e0b040'), (segi[2].translate([45, 0, 0]), '#c9962e'), (rac_z.translate([45, 0, 0]), '#b8862a')])
     print('ok')

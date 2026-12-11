@@ -3,8 +3,10 @@
 # z cad/tryby_uklad.json — robi go rekwizyty/generuj_tryby.js (rysunek docs/szkic-tryby.svg).
 # Części:
 #  - 12 kół: moduł 1,5, zęby ewolwentowe 20°, grubość 4 mm (2–6 mm pod pleksą), z tyłu piasta Ø9 do 10,6 mm (odstęp od płyty);
-#    ażur jak na rysunku: okna, łukowe/proste szprychy, korona z kwiatem — na wylot; gwiazda i wewnętrzny wieniec — wgłębienie
-#    1,2 mm (na wylot rozcięłyby koło); obręcze i nity — płytkie rowki/dołki. Przód (strona pleksy) = spód wydruku.
+#    ażur — OD 2026-12-11 (autor): BEZ WNĘK (trudno się drukują), wszystkie wzory na przelot, krawędzie otworów zaokrąglone
+#    (r 1 mm): okna, łukowe/proste szprychy, korona z kwiatem, gwiazda (promienie-otwory), wieniec (szczeliny wokół piasty);
+#    dawne obręcze i nity (rowki/dołki) usunięte. Przód (strona pleksy) = spód wydruku.
+#    Podgląd 2D wszystkich kół: python cad/tryby.py --2d → docs/tryby-2d.svg (bez zapisu STL).
 #  - płyta 294 × 102 × 3 mm (11–14 mm pod pleksą) z wydrukowanymi osiami Ø4 (koła się na nich kręcą, otwór koła Ø4,4),
 #    za płytą silnik 28BYJ-48 (otwór na wałek, 2 otwory M3 na uszy), w 2 częściach (łączenie na zakładkę, 2 × M3)
 #    — każda mieści się na stole 256 mm. Przez ażur kół widać płytę: drukować na czarno albo ciemny brąz.
@@ -25,7 +27,8 @@ GR, PIASTA_D, PIASTA_DO = 4.0, 9.0, 10.6      # koło 2…6 mm pod pleksą, pias
 OS_D, OTW_D = 4.0, 4.4                          # oś wydrukowana w płycie, otwór w kole
 OS_DO = 2.5                                     # koniec osi 2,5 mm pod pleksą (koło nie spadnie, pleksa 2 mm nad kołem)
 PL_OD, PL_DO = 11.0, 14.0                       # płyta
-WGL, ROWEK = 1.2, 0.5                           # wgłębienie wzoru, głębokość rowków i dołków
+ZAOKR = 1.0                                     # promień zaokrąglenia krawędzi otworów (2D)
+MIN_MOST = 2.4                                  # najcieńsza ścianka między otworami
 LUZ_ZEBA = 0.05                                 # pocienienie zęba na stronę (luz międzyzębny razem z 0,15 na osi)
 SEG = 96
 
@@ -61,12 +64,17 @@ def elipsa(cx, cy, rx, ry, obrot, n=32):
     return [(cx + rx * math.cos(2 * math.pi * k / n) * co - ry * math.sin(2 * math.pi * k / n) * si,
              cy + rx * math.cos(2 * math.pi * k / n) * si + ry * math.sin(2 * math.pi * k / n) * co) for k in range(n)]
 
+def zaokr(cs, r=ZAOKR):
+    """Zaokrągla wszystkie narożniki (wypukłe i wklęsłe) obrysu otworów."""
+    j = m3.JoinType.Round
+    return cs.offset(-r, j, circular_segments=24).offset(r, j, circular_segments=24).offset(r, j, circular_segments=24).offset(-r, j, circular_segments=24)
+
 def wzor(typ, war, r):
-    """Zwraca (na_wylot, wglebienie, rowki) — 2D. Te same wzory co w rekwizyty/generuj_tryby.js."""
+    """Zwraca otwory na przelot (2D, zaokrąglone). Od 2026-12-11 bez wgłębień, rowków i nitów."""
     R1 = (r - 1.25 * M) * 0.84; Rh = max(5.0, r * 0.22)
-    pusto = m3.CrossSection(); wylot, wgl, row = pusto, pusto, pusto
-    if typ == 0:                                     # okrągłe okna + obręcz
-        n = 5 + war; row += pierscien(R1, 0.6); rc = (R1 + Rh) / 2
+    wylot = m3.CrossSection()
+    if typ == 0:                                     # okrągłe okna
+        n = 5 + war; rc = (R1 + Rh) / 2
         ro = min((R1 - Rh) * 0.4, rc * math.sin(math.pi / n) - 1.2)      # okna nie mogą się stykać (min. 2,4 mm szprychy)
         for s in range(n): x, y = P(rc, (s + 0.5) * 2 * math.pi / n); wylot += kolo2d(ro).translate([x, y])
     elif typ == 1:                                   # łukowe szprychy
@@ -76,29 +84,58 @@ def wzor(typ, war, r):
             pts = luk(R1, a0, a1) + bez(P(R1, a1), P((R1 + Rh) / 2, a1 + 0.1), P(Rh * 1.15, a1 + 0.5))[1:]
             pts += luk(Rh * 1.15, a1 + 0.5, a0 + 0.5, 8)[1:] + bez(P(Rh * 1.15, a0 + 0.5), P((R1 + Rh) / 2, a0 + 0.1), P(R1, a0))[1:-1]
             wylot += wielokat(pts)
-    elif typ == 2:                                   # gwiazda (wgłębienie) + obręcz
-        n = 5 + war
-        wgl += wielokat([P(R1 * 0.42 if s % 2 else R1 * 0.95, s * math.pi / n) for s in range(2 * n)]) - kolo2d(Rh)
-        row += pierscien(R1 * 1.02, 0.7)
+    elif typ == 2:                                   # gwiazda: promienie-otwory (romby) wokół pełnej piasty
+        n = 5 + war; r_in, r_out = Rh * 1.35, R1 * 0.97; rm = r_in + (r_out - r_in) * 0.3
+        da = 0.55 * math.asin(max(0.05, (rm * math.sin(math.pi / n) - MIN_MOST / 2 - 0.6) / rm))   # smukłe promienie
+        for s in range(n):
+            a = s * 2 * math.pi / n
+            wylot += wielokat([P(r_in, a), P(rm, a - da), P(r_out, a), P(rm, a + da)])
     elif typ == 3:                                   # korona otworów + kwiat
         n = 10 + 2 * war
         for s in range(n): x, y = P(R1 * 0.86, s * 2 * math.pi / n); wylot += kolo2d(R1 * 0.09, 24).translate([x, y])
         for s in range(6):
             a = s * math.pi / 3; x, y = P(R1 * 0.48, a)
             wylot += wielokat(elipsa(x, y, R1 * 0.11, R1 * 0.22, a))
-    elif typ == 4:                                   # wewnętrzny wieniec zębaty (wgłębienie) + rowek przy piaście
-        ri = R1 * 0.86; n = 18 + 4 * war; pts = []
+    elif typ == 4:                                   # wieniec: szczeliny jak wewnętrzne zęby, na przelot
+        ro_ = R1 * 0.92; ri_ = max(Rh * 1.5, ro_ - 6.5)
+        n = min(8 + 2 * war, int(2 * math.pi * 0.57 * ri_ / 3.0)); w = 2 * math.pi / n   # ścianka przy piaście ≥ 3 mm
         for i in range(n):
-            a = lambda k: (i + k) / n * 2 * math.pi
-            pts += [P(ri + 0.4, a(0)), P(ri - 3.5, a(0.2)), P(ri - 3.5, a(0.45)), P(ri + 0.4, a(0.65))]   # +0,4: bez szczelin-drzazg na obwodzie
-        wgl += kolo2d(ri, 96) - wielokat(pts); row += pierscien(ri * 0.45, 0.6)
+            a0 = i * w; a1 = a0 + w * 0.55
+            wylot += wielokat(luk(ro_, a0, a1, 8) + luk(ri_, a1 - w * 0.06, a0 + w * 0.06, 6))
     else:                                            # proste szprychy
         n = 3 + war; w = 2 * math.pi / n
         for s in range(n):
             a0, a1 = s * w + 0.16, (s + 1) * w - 0.16
             wylot += wielokat(luk(R1, a0, a1) + luk(Rh * 1.3, a1 - 0.1, a0 + 0.1, 8))
-    for s in range(8): x, y = P(Rh * 0.72, s * math.pi / 4); row += kolo2d(0.8, 16).translate([x, y])   # nity
-    return wylot, wgl, row
+    return zaokr(wylot)
+
+NAZWY_WZOROW = ['okna', 'łukowe szprychy', 'gwiazda', 'korona i kwiat', 'wieniec', 'proste szprychy']
+
+def podglad_2d(plik):
+    """Wszystkie koła płasko (widok od strony pleksy), w siatce 4 × 3, z podpisami."""
+    S, KOL, ODST = 3.2, 4, 270
+    kolory = ['#b8693a', '#a55a2e', '#c9a24a', '#b8693a', '#8c6a3a', '#a55a2e', '#b8693a', '#c9a24a', '#a55a2e', '#b8693a', '#8c6a3a', '#b8693a']
+    W2, H2 = KOL * ODST + 40, 3 * (ODST + 30) + 110
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W2} {H2}" width="{W2}" height="{H2}" font-family="Segoe UI, Arial, sans-serif">',
+         f'<rect width="{W2}" height="{H2}" fill="#fff"/>',
+         f'<text x="{W2 / 2}" y="38" font-size="26" font-weight="bold" text-anchor="middle" fill="#222">REBIRTH — tryby płasko (2D), widok od strony pleksy</text>',
+         f'<text x="{W2 / 2}" y="64" font-size="14" text-anchor="middle" fill="#666">2026-12-11 · moduł 1,5 · grubość 4 mm · bez wnęk: wszystkie wzory na przelot, krawędzie otworów zaokrąglone r 1 mm · skala {S:.1f} px/mm · białe = otwory</text>']
+    for i, k in enumerate(KOLA):
+        z = k['z1']; r = M * z / 2
+        plaski = zeby(z) - wzor(k['wzor'], k['wariant'], r)
+        otw = dziura_walka() if k['ojciec'] == -1 else kolo2d(OTW_D / 2, 48)
+        ksztalt = plaski - otw
+        cx = 20 + ODST / 2 + (i % KOL) * ODST; cy = 90 + ODST / 2 - 10 + (i // KOL) * (ODST + 30)
+        d = ''
+        for poly in ksztalt.to_polygons():
+            d += 'M' + ' L'.join(f'{cx + x * S:.1f},{cy + y * S:.1f}' for x, y in poly) + ' Z '
+        o.append(f'<path d="{d}" fill="{kolory[k["nr"] % 12]}" fill-rule="evenodd" stroke="#3a1a0a" stroke-width="0.8"/>')
+        o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{PIASTA_D / 2 * S:.1f}" fill="none" stroke="#3a1a0a" stroke-width="0.8" stroke-dasharray="3 2"/>')
+        opis = f'koło {k["nr"]} · z{z} · Ø{2 * (r + M):.0f} mm · {NAZWY_WZOROW[k["wzor"]]}' + (' · silnik' if k['ojciec'] == -1 else '')
+        o.append(f'<text x="{cx:.1f}" y="{cy + ODST / 2 + 6:.1f}" font-size="14" text-anchor="middle" fill="#222">{opis}</text>')
+    o.append(f'<text x="{W2 / 2}" y="{H2 - 18}" font-size="13" text-anchor="middle" fill="#666">przerywane kółko w środku = piasta Ø9 z tyłu koła (odstęp od płyty) · koło 0 ma gniazdo na wałek silnika 28BYJ-48</text>')
+    o.append('</svg>')
+    open(plik, 'w', encoding='utf-8').write('\n'.join(o))
 
 def dziura_walka():                                   # 28BYJ-48: Ø5, ścięte boki na 3 mm (+ luz)
     return kolo2d(2.6, 48) ^ m3.CrossSection.square([3.2, 6], True)
@@ -107,19 +144,26 @@ def stl(man, nazwa):
     mesh = man.to_mesh()
     trimesh.Trimesh(vertices=mesh.vert_properties[:, :3], faces=mesh.tri_verts).export(os.path.join(OUT, nazwa))
 
+import sys
+if '--2d' in sys.argv:
+    for k in KOLA:
+        z = k['z1']; plaski = zeby(z) - wzor(k['wzor'], k['wariant'], M * z / 2)
+        assert len(plaski.decompose()) == 1, f'koło {k["nr"]} rozpada się na części'
+        cienkie = plaski.offset(-MIN_MOST / 2 + 0.05, m3.JoinType.Round)
+        print(f"koło {k['nr']:2d} z{z}: {NAZWY_WZOROW[k['wzor']]:16s} jeden kawałek, ścianki ≥ {MIN_MOST} mm: {'tak' if len(cienkie.decompose()) == 1 else 'NIE'}")
+    podglad_2d(os.path.join(TU, '..', 'docs', 'tryby-2d.svg')); print('zapisano docs/tryby-2d.svg'); sys.exit()
+
 # ---------- koła ----------
 profile = {}
 for k in KOLA:
     z = k['z1']; r = M * z / 2
     obrys = zeby(z)
-    wylot, wgl, row = wzor(k['wzor'], k['wariant'], r)
+    wylot = wzor(k['wzor'], k['wariant'], r)
     plaski = obrys - wylot
     assert len(plaski.decompose()) == 1, f'koło {k["nr"]} rozpada się na części'
     otw = dziura_walka() if k['ojciec'] == -1 else kolo2d(OTW_D / 2, 48)
     # przód (pleksa) w z = 0 — spód wydruku; piasta do góry
     cialo = (plaski - otw).extrude(GR)
-    if not wgl.is_empty(): cialo -= wgl.extrude(WGL)
-    if not row.is_empty(): cialo -= row.extrude(ROWEK)
     cialo += (kolo2d(PIASTA_D / 2, 64) - otw).extrude(PIASTA_DO - 6.0).translate([0, 0, GR])
     profile[k['nr']] = plaski
     nazwa = f"kolo_{k['nr']:02d}_z{z}" + ('_silnik' if k['ojciec'] == -1 else '') + '.stl'
@@ -203,13 +247,10 @@ ax.add_patch(Rectangle((U0, T0), U1 - U0, T1 - T0, fc='#2a2520', ec='#555', lw=0
 KOL = ['#b8693a', '#a55a2e', '#c9a24a', '#b8693a', '#8c6a3a', '#a55a2e', '#b8693a', '#c9a24a', '#a55a2e', '#b8693a', '#8c6a3a', '#b8693a']
 for k in KOLA:
     r = M * k['z1'] / 2
-    wylot, wgl, row = wzor(k['wzor'], k['wariant'], r)
     gotowe = (ustaw(k['nr']))
     for poly in gotowe.to_polygons():                    # kontury zgodne z ruchem wskazówek = otwory (ciemne)
         pole = 0.5 * np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
         ax.add_patch(Polygon(poly, closed=True, fc=KOL[k['nr'] % 12] if pole > 0 else '#1b1611', ec='#3a1a0a', lw=0.5, zorder=2 if pole > 0 else 3))
-    for poly in wgl.rotate(math.degrees(faza[k['nr']])).translate([k['u'], k['t']]).to_polygons():
-        ax.add_patch(Polygon(poly, closed=True, fc='#6b3a1e', ec='none', alpha=0.85, zorder=3))
     ax.add_patch(Circle((k['u'], k['t']), OTW_D / 2, fc='#111', zorder=4))
     ax.text(k['u'], k['t'] + 2.5 + OTW_D, str(k['nr']), color='w', fontsize=7, ha='center', va='top', zorder=5)
 ax.add_patch(Circle((cu, ct), 14, fill=False, ec='#ddd', ls='--', zorder=4)); [ax.add_patch(Circle(p, 1.7, fill=False, ec='#ddd', zorder=4)) for p in uszy]
