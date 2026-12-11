@@ -57,6 +57,15 @@
   .rz-i.ok .rz-co { color: var(--muted); text-decoration: line-through; }
   .rz-st { font-size: 11.5px; } .rz-st.tr { color: var(--ok); } .rz-st.cz { color: #f0997b; }
   .rz-in { font-size: 12px; color: var(--muted); } .rz-in a { color: var(--brass); }
+  /* test baterii (ESP32) */
+  .tb-g { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .tb-g { grid-template-columns: 1fr; } }
+  .tb-g img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  table.tb { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0 0 12px; }
+  table.tb th { text-align: left; color: var(--brass); font-weight: 400; font-family: Georgia, serif; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  table.tb td { padding: 4px 6px; border-top: 1px solid var(--line); }
+  .tb-kod { background: #0e0b08; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; max-height: 420px; overflow: auto; font: 12px/1.45 Consolas, monospace; color: #e8dcc0; white-space: pre; margin: 8px 0 0; }
+  .tb-kroki li { margin: 4px 0; line-height: 1.5; font-size: 13.5px; }
 </style>
 </head>
 <body>
@@ -69,6 +78,35 @@
   <div class="chart" id="chart"><h3>POSTĘP PRAC</h3><svg id="chartSvg"></svg><div class="tip" id="chartTip"></div></div>
   <div class="card" style="margin:0 0 18px"><h2>MODEL 3D — WIEŻA I PLANSZA</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Wieża z rozstrzeleniem na części, rozłożona plansza i rzeczy poza planszą (model roboczy, wymiary w mm). Najedź na część, kliknij, by ją opisać. <a href="model.html" style="color:var(--brass)">Otwórz na cały ekran</a></p><iframe src="model.html?osadzony" loading="lazy" title="Model 3D" style="width:100%;height:640px;border:0;border-radius:10px;display:block;background:#120f0b"></iframe></div>
   <div class="card" style="margin:0 0 18px"><h2>ROZPISKA — CO MOŻNA ROBIĆ</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Zaznaczenia zapisują się w tej przeglądarce (każde urządzenie osobno). „Można teraz” = pliki i decyzje są gotowe.</p><div id="rozpiska"></div></div>
+  <div class="card" id="test-baterii" style="margin:0 0 18px"><h2>TEST BATERII — ESP32-S3 (na przewodach)</h2>
+    <p class="muted" style="font-size:12px;margin:0 0 10px">Program symuluje krok „Baterie z pierwiastków”: rozpoznaje baterie po rezystorze, zapala w nich diodę jak płomień i sprawdza kolejność (potem awaria reaktora i Gadolin). Złączy magnetycznych jeszcze nie ma — baterię podłącza się 2 przewodami.</p>
+    <div class="tb-g">
+      <div><img src="schemat-baterie.svg" alt="Schemat: ESP32-S3 i bateria z LED, 33 Ω, 1N4148 i rezystorem pierwiastka"></div>
+      <div>
+        <table class="tb"><tr><th>Bateria</th><th>Rx</th><th>ESP czyta</th><th>Miejsce</th></tr>
+          <tr><td>BI Bizmut</td><td>15 kΩ</td><td>ok. 2,18 V</td><td>1</td></tr>
+          <tr><td>HF Hafn</td><td>10 kΩ</td><td>ok. 1,90 V</td><td>2</td></tr>
+          <tr><td>DY Dysproz</td><td>4,7 kΩ</td><td>ok. 1,40 V</td><td>3</td></tr>
+          <tr><td>PR Prazeodym</td><td>3,3 kΩ</td><td>ok. 1,20 V</td><td>4</td></tr>
+          <tr><td>RU Ruten</td><td>1 kΩ</td><td>ok. 0,76 V</td><td>5</td></tr>
+          <tr><td>GD Gadolin</td><td>33 kΩ</td><td>ok. 2,65 V</td><td>6 (po awarii)</td></tr>
+          <tr><td>SM Samar</td><td>22 kΩ</td><td>ok. 2,43 V</td><td>— zmyłka</td></tr></table>
+        <table class="tb"><tr><th>Miejsce</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+          <tr><td>A (+, PWM)</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>21</td></tr>
+          <tr><td>B (−, ADC)</td><td>1</td><td>2</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr></table>
+        <p style="font-size:13px;margin:0 0 6px"><b style="color:var(--glow);font-weight:500">Rezystor do białej LED 5 mm: 33 Ω</b> (ESP daje 3,3 V, biała LED potrzebuje ok. 2,9–3,1 V → ok. 5–10 mA). Za ciemno → 22 Ω, za jasno → 47–68 Ω. Kontrola miernikiem: na 33 Ω najwyżej 0,5 V (≤ 15 mA). Na każde B osobny <b>10 kΩ do 3V3</b>.</p>
+      </div>
+    </div>
+    <ol class="tb-kroki">
+      <li>Złóż na płytce stykowej 1–7 „baterii” jak na schemacie (LED + 33 Ω równolegle z Rx + 1N4148). Pilnuj + i − — odwrotnie wpięta bateria może udawać SM albo GD.</li>
+      <li>Arduino IDE: płytka <b>ESP32S3 Dev Module</b> (pakiet esp32 2.0.x albo 3.x), wgraj program niżej, Monitor portu 115200, „Nowa linia”.</li>
+      <li><b>test</b> — zapala po kolei diody w miejscach 1–7 (sprawdzenie LED i przewodów).</li>
+      <li><b>pomiar</b> — podgląd napięć. Jeśli odczyt odbiega od tabeli: wepnij jedną baterię i wpisz np. <b>naucz RU</b> (zapamiętuje w ESP, zostaje po wyłączeniu).</li>
+      <li>Ułóż BI HF DY PR RU na miejscach 1–5 → <b>REAKTOR DZIAŁA</b> (wszystkie pulsują razem). Potem <b>awaria</b> → mrugają i gasną → GD na miejsce 6 → reaktor znów buczy. <b>reset</b> — od początku.</li>
+    </ol>
+    <div class="row" style="gap:8px;margin-top:6px"><button class="btn" id="tbKopiuj">kopiuj program</button><a class="btn" id="tbPobierz" href="https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/test_baterie/test_baterie.ino" download="test_baterie.ino">pobierz test_baterie.ino</a><span class="muted" id="tbInfo" style="font-size:12px;align-self:center"></span></div>
+    <pre class="tb-kod" id="tbKod">Wczytuję program…</pre>
+  </div>
   <p class="muted" id="src" style="font-size:12px;margin:0 0 6px"></p>
   <div class="grid" id="grid"></div>
   <div class="card" style="margin-top:18px"><h2>DŹWIĘKI I WYCINKI PO KOLEI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Co i kiedy pojawia się na telefonach. 🔊 transmisja z 2059 (lektor) · 📻 nagranie z archiwum radia (spikerka) · 📰 wycinek z gazety (bez dźwięku) · 📞 kurierka (wysyła mistrz gry) · 🌀 teleport w wieży (głośnik wieży, nie telefon). Transmisje i wycinki trafiają na jeden telefon, po kolei. Na kartach kroków kliknij 🔊 / 📻 / 🌀, żeby odsłuchać.</p><table class="media" id="media"></table></div>
@@ -265,6 +303,19 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
   render(parseDoc(t));
   $('src').textContent = 'Opisy kroków i lista „Do dogrania” na żywo z ZAGADKI.md na GitHubie (wersja wypchnięta).';
 }).catch(() => { $('src').textContent = 'Nie udało się wczytać ZAGADKI.md z GitHuba — pokazuję tylko kroki z gry.'; });
+</script>
+<script>
+// test baterii: program ESP32 z repo (esp32/test_baterie/test_baterie.ino)
+(function () {
+  const url = 'https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/test_baterie/test_baterie.ino';
+  const kod = document.getElementById('tbKod'), info = document.getElementById('tbInfo');
+  fetch(url + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
+    kod.textContent = t;
+    document.getElementById('tbPobierz').href = URL.createObjectURL(new Blob([t], { type: 'text/plain' }));
+  }).catch(e => { kod.textContent = 'Nie udało się wczytać programu (' + e + '). Plik w repo: esp32/test_baterie/test_baterie.ino'; });
+  document.getElementById('tbKopiuj').onclick = () => navigator.clipboard.writeText(kod.textContent)
+    .then(() => { info.textContent = 'skopiowane — wklej do Arduino IDE'; }, () => { info.textContent = 'nie udało się skopiować'; });
+})();
 </script>
 </body>
 </html>

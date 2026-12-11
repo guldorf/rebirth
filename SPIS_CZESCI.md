@@ -31,10 +31,10 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
 | Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
 | Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość; od 2026-12-07 7 baterii — 7 wartości, reszta zapas) |
-| Rezystor 10 kΩ | 1 | stały rezystor dzielnika w schowku |
+| Rezystor 10 kΩ | 7 | dzielnik w schowku — po jednym na każde miejsce baterii (B do 3V3) |
 | Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 1 (+1 zapas) | **wieża** (od 2026-12-09): czujniki SS49E — ok. 12 w wieży i na blacie, a ESP32-S3 ma 10 wejść ADC1 (część zajęta); 1 wejście analogowe + 4 nóżki adresu. Schowek bez multipleksera (10 wejść ADC1 na 7 baterii) |
 | **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 7 baterii + 7 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
-| Diody LED RGB 5 mm (zwykłe, 4 nóżki) + rezystory (czerwony 120–150 Ω, zielony/niebieski 22–33 Ω) + diody 1N4148 | po 7 (+ zapas) | w bateriach — jeden kolor na baterię, mruga jak płomień (od 2026-12-06; wcześniej białe + 150 Ω) |
+| Diody LED białe 5 mm + rezystory 33 Ω + diody 1N4148 | po 7 (+ zapas) | w bateriach — mruga jak płomień; kolor daje półprzezroczysty wkład (od 2026-12-11 białe, kupione; wcześniej RGB). LED i 1N4148 są |
 | Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
 
 ## Światło
