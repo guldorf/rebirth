@@ -31,6 +31,12 @@ openscad -o stl/pudelko/scianka_300x100.stl scianka.scad
 openscad -o stl/testy/test_zawiasu_60x40.stl -D L=60 -D W=40 -D N=4 scianka.scad
 ```
 
+## Ścianki we wzorze baterii-kostki — `scianka_wzor.py` (2026-12-11)
+Wygląd zewnętrznej obudowy jak bateria-kostka: **ścieżki jak na płytce drukowanej** (wzdłuż toru i skoki pod 45°) jako **wkładki w drugim kolorze** w rowkach 0,6 mm (3 warstwy) — ścianka zostaje gładka i płaska. Bazą jest `stl/pudelko/scianka_300x100.stl` (zawiasy bez zmian).
+- Filamenty: **ścianka PLA Silk Dual złoto-srebrny**, **ścieżki na zewnątrz Silk Dual zielono-czarny**, **ścieżki od środka (blat maty) biały silk**.
+- Pliki `stl/pudelko_wzor/scianka_<n>_baza.stl`, `…_sciezki_zewn.stl`, `…_sciezki_wewn.stl` (n = 1…6, każda ścianka inne ścieżki, na zewnątrz i w środku też inne). **W Bambu Studio wczytać 3 pliki jednej ścianki naraz → „jeden obiekt z wieloma częściami” → przypisać filamenty częściom** (AMS). Druk jak dotąd na płasko: spód (na stole) = zewnątrz pudełka, wierzch = blat.
+- Zmiana koloru tylko w pierwszych i ostatnich 3 warstwach (ok. 12 zmian na ściankę). Ścieżka 2 mm, tory co 4,6 mm, 4 mm od zawiasów i 6 mm od końców. Parametry na górze skryptu; podgląd `podglad/scianka_wzor.png`.
+
 ## Złożenie — `zlozenie.scad`
 `MODE = "zamkniete" | "mata" | "kolizja"`. Tryb `kolizja` liczy część wspólną dwóch sąsiednich ścianek
 w pozycji zamkniętej — pusty wynik („top level object is empty”) znaczy, że nic się nie zderza.
