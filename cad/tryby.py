@@ -285,7 +285,7 @@ for k in KOLA:
     profile[k['nr']] = plaski
     nazwa = f"kolo_{k['nr']:02d}_z{z}" + ('_silnik' if k['ojciec'] == -1 else '') + '.stl'
     siatka.export(os.path.join(OUT, nazwa))
-    print(f"{nazwa:24s} Ø{2 * (r + M):5.1f} mm  wzór {k['wzor']}/{k['wariant']}  objętość {cialo.volume() / 1000:5.1f} cm³  szczelne (stożek {seg})")
+    print(f"{nazwa:24s} Ø{2 * (r + M):5.1f} mm  {wzor_kola(k)[1]:22s}  objętość {cialo.volume() / 1000:5.1f} cm³  szczelne (stożek {seg})")
 
 # ---------- sprawdzenie zazębień: obrót koła-dziecka tak, by jego ząb wszedł we wrąb ojca ----------
 faza = {KOLA[0]['nr']: 0.0}
