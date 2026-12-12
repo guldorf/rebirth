@@ -18,7 +18,7 @@
 #   4. Test gniazda w planszy: kostka_gniazdo_test.stl — płytka z kwadratową wnęką 30,6 i drugą połówką złącza (z pinami)
 #      po tej samej przekątnej. Złącze ma magnesy N i S, więc kostka odwrócona o 180° się odpycha, a o 90° nie trafia
 #      w styki — wchodzi tylko w jednym ustawieniu.
-# Wymiary złącza z rysunku sprzedawcy (część z pinami): korpus 12,5 × 4,0 × 4,0, płytka uszu 18,3 długości (w rzeczywistości 19 — zmierzone 2026-12-12) 2 mm od góry,
+# Wymiary złącza z rysunku sprzedawcy (część z pinami): korpus 12,5 × 4,0 × 4,0 (w rzeczywistości 13,1 długości), płytka uszu 18,3 długości (w rzeczywistości 19 — zmierzone 2026-12-12) 2 mm od góry,
 # otwory Ø1,5 co 15,4. Część z polami (do kostki) ZMIERZYĆ po przyjściu i poprawić stałe ZL_* niżej.
 #
 # Uruchom: python cad/bateria_kostka.py [folder]   (domyślnie cad/stl/baterie_kostka) + podgląd cad/podglad/bateria_kostka.png
@@ -42,7 +42,7 @@ FONT = r'C:\Windows\Fonts\arialbd.ttf'
 NAPIS_H, NAPIS_MAXL, MOSTEK = 12.0, 22.0, 1.0
 SYMBOLE = ['Ru', 'Pr', 'Dy', 'Hf', 'Bi', 'Sm', 'Gd']   # od 2026-12-07: 7 baterii (5 w łańcuchu, Gd na awarię, Sm zmyłka); Te, Yb, Tm odpadły
 # złącze w dekielku (połówka z polami) — DO ZMIERZENIA
-ZL_L, ZL_W, ZL_H = 12.5, 4.0, 4.0        # korpus (zaokrąglone końce)
+ZL_L, ZL_W, ZL_H = 13.1, 4.0, 4.0        # korpus (zaokrąglone końce); długość zmierzona przez autora 2026-12-12: 13,1 (było 12,5 z rysunku — gniazdo wyszło 12,6)
 ZL_UCHO_L, ZL_UCHO_W, ZL_UCHO_T = 19.0, 4.0, 0.8   # płytka uszu: długość (zmierzone przez autora 2026-12-12: 19 mm; było 18,3 z rysunku — gniazdo wyszło 18,5), szerokość, grubość
 ZL_UCHO_Z = 2.0              # płytka uszu: jej wierzch 2 mm od czoła złącza
 ZL_OTW_R, ZL_OTW = 0.7, 15.4 # kołki Ø1,4 w otwory Ø1,5 uszu, rozstaw 15,4
