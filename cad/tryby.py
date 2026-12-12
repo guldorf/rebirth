@@ -2,7 +2,7 @@
 # rozsiane po pleksie, zegar AR na pleksie zasłania jak najmniej kół). Układ (środki, liczby zębów, wzór ażuru) czyta
 # z cad/tryby_uklad.json — robi go rekwizyty/generuj_tryby.js (rysunek docs/szkic-tryby.svg).
 # Części:
-#  - 12 kół: moduł 2,5 (od 2026-12-12; było 1,5), zęby ewolwentowe 20°, grubość 4 mm (2–6 mm pod pleksą), z tyłu piasta Ø9 do 10,6 mm (odstęp od płyty);
+#  - 12 kół: moduł 3 (od 2026-12-12; było 1,5, potem 2,5), zęby ewolwentowe 20°, grubość 4 mm (2–6 mm pod pleksą), z tyłu piasta Ø9 do 10,6 mm (odstęp od płyty);
 #    ażur — OD 2026-12-11 (autor): BEZ WNĘK (trudno się drukują), wszystkie wzory na przelot, krawędzie otworów zaokrąglone
 #    (r 1 mm): okna, łukowe/proste szprychy, korona z kwiatem, gwiazda (promienie-otwory), wieniec (szczeliny wokół piasty);
 #    dawne obręcze i nity (rowki/dołki) usunięte. Przód (strona pleksy) = spód wydruku.
@@ -88,11 +88,14 @@ def wzor(typ, war, r):
                 wylot += wielokat(pts)
             if len((kolo2d(R1 + 3, 96) - zaokr(wylot)).offset(-MIN_MOST / 2 + 0.05, m3.JoinType.Round).decompose()) == 1: break
     elif typ == 2:                                   # gwiazda: promienie-otwory (romby) wokół pełnej piasty
-        n = 5 + war; r_in, r_out = Rh * 1.35, R1 * 0.97; rm = r_in + (r_out - r_in) * 0.3
-        da = 0.55 * math.asin(max(0.05, (rm * math.sin(math.pi / n) - MIN_MOST / 2 - 0.6) / rm))   # smukłe promienie
-        for s in range(n):
-            a = s * 2 * math.pi / n
-            wylot += wielokat([P(r_in, a), P(rm, a - da), P(r_out, a), P(rm, a + da)])
+        r_in, r_out = Rh * 1.35, R1 * 0.97; rm = r_in + (r_out - r_in) * 0.3
+        for n in range(5 + war, 2, -1):              # w małym kole mniej promieni, żeby otwory nie znikły po zaokrągleniu
+            da = 0.55 * math.asin(max(0.05, (rm * math.sin(math.pi / n) - MIN_MOST / 2 - 0.6) / rm))   # smukłe promienie
+            wylot = m3.CrossSection()
+            for s in range(n):
+                a = s * 2 * math.pi / n
+                wylot += wielokat([P(r_in, a), P(rm, a - da), P(r_out, a), P(rm, a + da)])
+            if len(zaokr(wylot).to_polygons()) == n: break
     elif typ == 3:                                   # korona otworów + kwiat
         n = 10 + 2 * war
         for s in range(n): x, y = P(R1 * 0.86, s * 2 * math.pi / n); wylot += kolo2d(R1 * 0.09, 24).translate([x, y])
@@ -161,10 +164,9 @@ def fazuj(cialo, wylot, obrys, r):
     wycięcie kończy się 0,1 mm w głębi (otwór pomniejszony, stożek wyższy), obrysy otworów są uproszczone o 0,01 mm
     (punkty prawie w tym samym miejscu dawały drzazgi) i próbujemy kilku liczb segmentów stożka, aż siatka po
     oczyszczeniu będzie szczelna i ma tę samą objętość."""
-    eps = 0.1
     poza = m3.CrossSection.square([4 * r + 20, 4 * r + 20], True) - obrys
-    for seg in (17, 19, 13, 23, 29, 11, 31, 37, 15, 21):
-        for obr in (0.0, 7.0, 3.0):
+    for eps, seg, obr in [(e, sg, o) for e in (0.1, 0.13, 0.07) for sg in (17, 19, 13, 23, 29, 11, 31, 37, 15, 21) for o in (0.0, 7.0, 3.0, 11.0)]:
+        if True:
             stozek = lambda a: m3.Manifold.cylinder(a + eps, a + eps, 0.0, seg).rotate([0, 0, obr])
             ciecie_otw = wylot.offset(-eps, m3.JoinType.Round).simplify(0.01).extrude(0.6).translate([0, 0, -0.6]).minkowski_sum(stozek(FAZA_OTW))
             ciecie_zeb = poza.offset(-eps, m3.JoinType.Round).extrude(0.6).translate([0, 0, -0.6]).minkowski_sum(stozek(FAZA_ZEBY))
@@ -180,6 +182,7 @@ if '--2d' in sys.argv:
     for k in KOLA:
         z = k['z1']; plaski = zeby(z) - wzor(k['wzor'], k['wariant'], M * z / 2)
         assert len(plaski.decompose()) == 1, f'koło {k["nr"]} rozpada się na części'
+        assert len(wzor(k['wzor'], k['wariant'], M * z / 2).to_polygons()) > 0, f'koło {k["nr"]} bez otworów'
         cienkie = plaski.offset(-MIN_MOST / 2 + 0.05, m3.JoinType.Round)
         print(f"koło {k['nr']:2d} z{z}: {NAZWY_WZOROW[k['wzor']]:16s} jeden kawałek, ścianki ≥ {MIN_MOST} mm: {'tak' if len(cienkie.decompose()) == 1 else 'NIE'}")
     podglad_2d(os.path.join(TU, '..', 'docs', 'tryby-2d.svg')); print('zapisano docs/tryby-2d.svg'); sys.exit()
@@ -243,12 +246,16 @@ otwory = m3.CrossSection.circle(4.8, 48).translate(XY(su, st))           # wypus
 for u, t in uszy: otwory += kolo2d(1.7, 32).translate(XY(u, t))
 MOC = [(9, 47), (9, 137), (291, 47), (291, 137), (75, 47), (225, 137)]  # mocowanie płyty do pudła (M3)
 for u, t in MOC: otwory += kolo2d(1.7, 32).translate(XY(u, t))
-# płyta w 2 częściach na styk: miejsce podziału najbliżej środka, ≥ 18 mm od każdej osi, a łącznik (±15 mm) z tyłu nie
+# płyta w 2 częściach na styk: miejsce podziału najbliżej środka, szew ≥ 6 mm od osi, śruby łącznika ≥ 8 mm od osi, łącznik (±15 mm) z tyłu nie
 # trafia w korpus silnika (2026-12-12, moduł 2,5: w u = 150 wypadała oś koła)
 def _podzial():
     for d in range(0, 120):
         for u in (150 + d, 150 - d):
-            if all(abs(k['u'] - u) > 18 for k in KOLA if k['ojciec'] != -1) and abs(u - cu) > 15 + 14 + 2 and all(abs(u - x) > 15 + 4 for x, _ in uszy) and U0 + 60 < u < U1 - 60:
+            osie = [(k['u'], k['t']) for k in KOLA if k['ojciec'] != -1]
+            sruby = [(u + dx, t) for dx in (-8, 8) for t in (62, 122)]
+            if (all(abs(ou - u) > 6 for ou, _ in osie)                                   # szew nie tnie podstawy osi
+                    and all(math.hypot(ou - x, ot - y) > 8 for ou, ot in osie for x, y in sruby)   # śruby łącznika z dala od osi
+                    and abs(u - cu) > 15 + 14 + 2 and all(abs(u - x) > 15 + 4 for x, _ in uszy) and U0 + 60 < u < U1 - 60):
                 return float(u)
     raise SystemExit('brak miejsca na podział płyty')
 PODZIAL = _podzial()
@@ -258,7 +265,7 @@ for u, t in SRUBY_LACZ: otwory += kolo2d(1.7, 32).translate(XY(u, t))
 plyta -= otwory.extrude(TH + 2).translate([0, 0, -1])
 for k in KOLA:
     if k['ojciec'] == -1: continue
-    assert U0 + 3.5 < k['u'] < U1 - 3.5 and T0 + 3.5 < k['t'] < T1 - 3.5 and abs(k['u'] - PODZIAL) > 18
+    assert U0 + 3.5 < k['u'] < U1 - 3.5 and T0 + 3.5 < k['t'] < T1 - 3.5 and abs(k['u'] - PODZIAL) > 6
     h = PL_OD - OS_DO
     plyta += m3.Manifold.cylinder(h, OS_D / 2, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])
     plyta += m3.Manifold.cylinder(0.8, OS_D / 2 + 0.8, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])   # wzmocnienie u nasady
