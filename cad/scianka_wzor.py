@@ -1,14 +1,14 @@
 # REBIRTH — ścianki pudełka we wzorze baterii-kostki (decyzja autora 2026-12-11).
 # Zewnętrzna obudowa sześciokątna (6 ścianek z zawiasami, scianka.scad) wygląda jak bateria-kostka: „ścieżki” jak na płytce
-# drukowanej — odcinki wzdłuż toru i skoki pod 45° na sąsiedni tor. Filamenty:
-#   - ścianka: PLA Silk Dual złoto-srebrny,
-#   - ścieżki NA ZEWNĄTRZ pudełka: Silk Dual zielono-czarny,
-#   - ścieżki OD ŚRODKA (blat maty, wierzch ścianki): biały silk.
-# Ścieżki są wkładkami w płytkich rowkach (WGL mm) — ścianka zostaje płaska i gładka, różnica jest tylko w kolorze.
+# drukowanej — odcinki wzdłuż toru i skoki pod 45° na sąsiedni tor. Filamenty (zmiana autora 2026-12-12):
+#   - NA ZEWNĄTRZ pudełka: ścianka PLA Silk Dual srebrno-złoty, ścieżki biały silk,
+#   - OD ŚRODKA (blat maty, wierzch ścianki) odwrotnie: wierzchnia warstwa WGL biały silk, ścieżki srebrno-złote
+#     (ścieżki od środka to po prostu ścianka prześwitująca przez białą warstwę; wokół zostaje srebrno-złota ramka).
+# Wkładki mają grubość WGL mm — ścianka zostaje płaska i gładka, różnica jest tylko w kolorze.
 # Druk jak dotąd na płasko: SPÓD (z = 0, na stole) = zewnętrzna strona pudełka, WIERZCH (z = T) = blat maty / wnętrze.
 # Każda z 6 ścianek ma inne ścieżki (inne ziarno), na zewnątrz i w środku też inne.
 # Pliki na ściankę (wczytać RAZEM w Bambu Studio jako jeden obiekt z 3 częściami i przypisać filamenty):
-#   scianka_<n>_baza.stl, scianka_<n>_sciezki_zewn.stl, scianka_<n>_sciezki_wewn.stl   (n = 1…6)
+#   scianka_<n>_baza.stl (srebrno-złoty), scianka_<n>_sciezki_zewn.stl (biały), scianka_<n>_bialy_wewn.stl (biały)   (n = 1…6)
 # Uruchom: python cad/scianka_wzor.py → cad/stl/pudelko_wzor/ + podgląd cad/podglad/scianka_wzor.png
 # Wymaga: pip install manifold3d trimesh matplotlib
 import os, math, random
@@ -25,6 +25,7 @@ KROK = 4.6                      # odstęp torów (między ścieżkami min. 2,6 m
 MARG_U, MARG_V = 4.0, 6.0       # pas bez ścieżek przy zawiasach (u) i przy końcach (v)
 ODST = KROK - 0.05              # najmniejsza odległość osi dwóch ścieżek (sąsiedni tor jeszcze wolno)
 ZIARNA = {n: (100 + 7 * n, 300 + 11 * n) for n in range(1, 7)}       # (zewnątrz, w środku) dla ścianki n
+RAMKA = 1.5                     # od środka: srebrno-złota ramka wokół białej warstwy (od krawędzi płyty przy zawiasach i końców)
 
 def _pkt(a, b, c):
     abx, aby = b[0] - a[0], b[1] - a[1]; dl = abx * abx + aby * aby
@@ -93,33 +94,38 @@ if __name__ == '__main__':
         lz, lw = sciezki(zz), sciezki(zw)
         # zewnątrz = spód (z 0…WGL); ścieżki widziane od spodu są lustrzane — rysujemy je w układzie ścianki, wygląd ten sam styl
         sz = sciezki_2d(lz).extrude(WGL + 0.01).translate([0, 0, -0.01]) ^ baza
-        sw = sciezki_2d(lw).extrude(WGL + 0.01).translate([0, 0, T - WGL]) ^ baza
+        # od środka odwrotnie: biała warstwa WGL na wierzchu (w ramce), ścieżki zostają w ściance (srebrno-złote)
+        pole = m3.CrossSection.square([W - 2 * (E + RAMKA), L - 2 * RAMKA]).translate([E + RAMKA, RAMKA])
+        sw = ((pole - sciezki_2d(lw)).extrude(WGL + 0.01).translate([0, 0, T - WGL]) ^ baza)
         b = baza - sz - sw
         for cz in (b, sz, sw): assert cz.status() == m3.Error.NoError
-        tb = zapisz(b, f'scianka_{n}_baza.stl'); tz = zapisz(sz, f'scianka_{n}_sciezki_zewn.stl'); tw = zapisz(sw, f'scianka_{n}_sciezki_wewn.stl')
+        tb = zapisz(b, f'scianka_{n}_baza.stl'); tz = zapisz(sz, f'scianka_{n}_sciezki_zewn.stl'); tw = zapisz(sw, f'scianka_{n}_bialy_wewn.stl')
+        stary = os.path.join(OUT, f'scianka_{n}_sciezki_wewn.stl')
+        if os.path.exists(stary): os.remove(stary)
         wyniki[n] = (lz, lw)
         print(f'ścianka {n}: ścieżek zewn. {len(lz)}, wewn. {len(lw)}; objętość baza {b.volume() / 1000:.1f} cm³, '
-              f'ścieżki zewn. {sz.volume() / 1000:.1f} cm³, wewn. {sw.volume() / 1000:.1f} cm³; szczelne {tb.is_watertight}/{tz.is_watertight}/{tw.is_watertight}')
+              f'ścieżki zewn. {sz.volume() / 1000:.1f} cm³, biała warstwa wewn. {sw.volume() / 1000:.1f} cm³; szczelne {tb.is_watertight}/{tz.is_watertight}/{tw.is_watertight}')
 
     # ---------- podgląd: mata (6 ścianek obok siebie) od zewnątrz i od środka ----------
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle, Polygon
-    ZLOTO, ZIELEN, BIALY = '#c9a24a', '#1f6b3a', '#f2f2ec'
+    ZLOTO, BIALY = '#c9a24a', '#f2f2ec'
     fig, axs = plt.subplots(1, 2, figsize=(16, 5.6))
     for ax, strona in zip(axs, ('zewn', 'wewn')):
         for n in range(1, 7):
             x0 = (n - 1) * W
             ax.add_patch(Rectangle((x0, 0), W, L, fc=ZLOTO, ec='#6b5420', lw=0.8))
+            if strona == 'wewn': ax.add_patch(Rectangle((x0 + E + RAMKA, RAMKA), W - 2 * (E + RAMKA), L - 2 * RAMKA, fc=BIALY, ec='none'))
             linie = wyniki[n][0] if strona == 'zewn' else wyniki[n][1]
             cs = sciezki_2d(linie).translate([x0 if strona == 'wewn' else x0 + W, 0])
             if strona == 'zewn': cs = sciezki_2d(linie).scale([-1, 1]).translate([x0 + W, 0])   # od spodu: lustro
             for poly in cs.to_polygons():
                 poly = np.asarray(poly); pole = 0.5 * np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
-                ax.add_patch(Polygon(poly, closed=True, fc=(ZIELEN if strona == 'zewn' else BIALY) if pole > 0 else ZLOTO, ec='none'))
+                ax.add_patch(Polygon(poly, closed=True, fc=(BIALY if strona == 'zewn' else ZLOTO) if pole > 0 else (ZLOTO if strona == 'zewn' else BIALY), ec='none'))
             ax.text(x0 + W / 2, -10, f'ścianka {n}', ha='center', va='top', fontsize=9)
         ax.set_xlim(-5, 6 * W + 5); ax.set_ylim(-25, L + 5); ax.set_aspect('equal'); ax.axis('off')
-        ax.set_title('od zewnątrz (spód wydruku): złoto-srebrny + zielono-czarny' if strona == 'zewn'
-                     else 'od środka (blat maty): złoto-srebrny + biały silk', fontsize=11)
+        ax.set_title('od zewnątrz (spód wydruku): srebrno-złoty + ścieżki biały silk' if strona == 'zewn'
+                     else 'od środka (blat maty): biały silk + ścieżki srebrno-złote', fontsize=11)
     plt.suptitle('REBIRTH — ścianki pudełka we wzorze baterii-kostki (ścieżki pionowe i pod 45°)', fontsize=13)
     plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'scianka_wzor.png'), dpi=90)
     print('zapisano', OUT, 'i podglad/scianka_wzor.png')

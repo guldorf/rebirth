@@ -1,16 +1,18 @@
 # REBIRTH — sześciokąty pudełka we wzorze baterii-kostki (decyzja autora 2026-12-11, jak ścianki: cad/scianka_wzor.py).
 # Ścieżki jak na płytce drukowanej (pionowe i skoki pod 45°) jako wkładki 0,6 mm w drugim filamencie:
-#   na zewnątrz pudełka Silk Dual zielono-czarny, od środka biały silk; reszta Silk Dual złoto-srebrny.
+#   na zewnątrz pudełka: baza Silk Dual srebrno-złoty, ścieżki biały silk; od środka odwrotnie: wierzchnia warstwa
+#   biały silk, ścieżki srebrno-złote (to baza prześwitująca przez białą warstwę), wokół srebrno-złota ramka
+#   (zmiana autora 2026-12-12; wcześniej ścieżki zewn. zielono-czarne).
 # Części:
 #  - PRZEDNI sześciokąt = zamek z glifami (cad/zamek.py):
-#      korpus (zamek_korpus.stl, druk tyłem do stołu, przód u góry) — ścieżki zielono-czarne w pasie między kieszenią
+#      korpus (zamek_korpus.stl, druk tyłem do stołu, przód u góry) — ścieżki białe w pasie między kieszenią
 #      pierścieni a krawędzią sześciokąta (omijają zawleczkę i czerwony znacznik);
-#      pokrywa tylna (zamek_pokrywa_tylna.stl, 2 mm, strona z = 0 = wnętrze pudełka, na stole) — ścieżki białe, omijają
-#      otwory na śruby i zawleczkę.
+#      pokrywa tylna (zamek_pokrywa_tylna.stl, 2 mm, strona z = 0 = wnętrze pudełka, na stole) — biała warstwa ze
+#      srebrno-złotymi ścieżkami, ścieżki omijają otwory na śruby i zawleczkę.
 #      Pozostałe części zamka bez zmian (stl/zamek/). Po zmianie zamek.py uruchomić najpierw zamek.py, potem ten skrypt.
 #  - TYLNY sześciokąt: jeszcze nie ma modelu (zawias przy blacie i połączenie z wieżą do zrobienia) — tu PŁYTA ROBOCZA
-#    bok 106 × 6 mm (jak przód), żeby zobaczyć i wydrukować wygląd: spód (na stole) = zewnątrz, zielono-czarne;
-#    wierzch = wnętrze, białe.
+#    bok 106 × 6 mm (jak przód), żeby zobaczyć i wydrukować wygląd: spód (na stole) = zewnątrz, białe ścieżki;
+#    wierzch = wnętrze, biała warstwa ze srebrno-złotymi ścieżkami.
 # Wynik: cad/stl/pudelko_wzor/szesciokat_*.stl (wczytać części jednej płyty RAZEM jako jeden obiekt z wieloma częściami)
 #        + podgląd cad/podglad/szesciokaty_wzor.png
 # Uruchom: python cad/szesciokaty_wzor.py
@@ -25,6 +27,7 @@ HEX = 106.0; POCKET = 80.3; PIN_Y, PIN_R, GAP = 100.0, 2.5, 0.3   # jak w zamek.
 SCREWS = [(90 * math.sin(math.radians(a)), 90 * math.cos(math.radians(a))) for a in (60, 120, 180, 240, 300)]
 MARG = 3.0                       # odstęp ścieżki od krawędzi i otworów
 GR_TYL = 6.0                     # grubość płyty roboczej tylnego sześciokąta
+RAMKA = 1.5                      # od środka: srebrno-złota ramka wokół białej warstwy
 
 def hexagon(s=HEX):
     return m3.CrossSection([[(s * math.cos(math.radians(90 + 60 * k)), s * math.sin(math.radians(90 + 60 * k))) for k in range(6)]])
@@ -67,6 +70,14 @@ def zapisz(man, nazwa):
 def wkladka(baza, cs, z0, z1):
     w = cs.extrude(z1 - z0 + 0.02).translate([0, 0, z0 - 0.01]) ^ baza
     return baza - w, w
+
+def warstwa_odwrotnie(baza, cs, z0, z1):
+    """Od środka: biała warstwa (sześciokąt w ramce) z wyciętymi ścieżkami — ścieżki zostają w bazie (srebrno-złote)."""
+    return wkladka(baza, hexagon().offset(-RAMKA, m3.JoinType.Miter) - cs, z0, z1)
+
+def usun(*nazwy):
+    for n in nazwy:
+        if os.path.exists(os.path.join(OUT, n)): os.remove(os.path.join(OUT, n))
 
 wyniki = {}
 # ---------- przedni sześciokąt: korpus zamka (przód u góry, z 12) ----------
@@ -118,18 +129,20 @@ otwory = kolo(PIN_R + GAP + MARG, 0, PIN_Y) + kolo(1.7 + MARG, 10, 0) + kolo(1.7
 for x, y in SCREWS: otwory += kolo(1.7 + MARG, x, y)
 obszar = hexagon().offset(-MARG, m3.JoinType.Miter) - otwory
 lp = sciezki_w_obszarze(obszar, 502)
-pb, pw = wkladka(pokrywa, sciezki_2d(lp).mirror([1, 0]), 0.0, WGL)        # oglądana od środka pudełka → lustro
-zapisz(pb, 'szesciokat_przod_pokrywa_baza.stl'); zapisz(pw, 'szesciokat_przod_pokrywa_sciezki_wewn.stl')
+pb, pw = warstwa_odwrotnie(pokrywa, sciezki_2d(lp).mirror([1, 0]), 0.0, WGL)   # oglądana od środka pudełka → lustro
+zapisz(pb, 'szesciokat_przod_pokrywa_baza.stl'); zapisz(pw, 'szesciokat_przod_pokrywa_bialy_wewn.stl')
+usun('szesciokat_przod_pokrywa_sciezki_wewn.stl')
 wyniki['przód — pokrywa (od środka)'] = (lp, 'wewn', [])
-print(f'przód, pokrywa: ścieżek {len(lp)}, wkładka {pw.volume() / 1000:.2f} cm³')
+print(f'przód, pokrywa: ścieżek {len(lp)}, biała warstwa {pw.volume() / 1000:.2f} cm³')
 
 # ---------- tylny sześciokąt: płyta robocza (spód = zewnątrz) ----------
 plyta = hexagon().extrude(GR_TYL)
 obszar = hexagon().offset(-MARG - 1, m3.JoinType.Miter)
 lz, lw = sciezki_w_obszarze(obszar, 503), sciezki_w_obszarze(obszar, 504)
 tb, tz = wkladka(plyta, sciezki_2d(lz).mirror([1, 0]), 0.0, WGL)            # spód oglądany z zewnątrz → lustro
-tb, tw = wkladka(tb, sciezki_2d(lw), GR_TYL - WGL, GR_TYL)
-zapisz(tb, 'szesciokat_tyl_plyta_baza.stl'); zapisz(tz, 'szesciokat_tyl_plyta_sciezki_zewn.stl'); zapisz(tw, 'szesciokat_tyl_plyta_sciezki_wewn.stl')
+tb, tw = warstwa_odwrotnie(tb, sciezki_2d(lw), GR_TYL - WGL, GR_TYL)
+zapisz(tb, 'szesciokat_tyl_plyta_baza.stl'); zapisz(tz, 'szesciokat_tyl_plyta_sciezki_zewn.stl'); zapisz(tw, 'szesciokat_tyl_plyta_bialy_wewn.stl')
+usun('szesciokat_tyl_plyta_sciezki_wewn.stl')
 wyniki['tył — płyta robocza (zewnątrz)'] = (lz, 'zewn', []); wyniki['tył — płyta robocza (od środka)'] = (lw, 'wewn', [])
 print(f'tył, płyta: ścieżek zewn. {len(lz)}, wewn. {len(lw)}')
 
@@ -140,7 +153,7 @@ for f in sorted(os.listdir(OUT)):
 # ---------- podgląd ----------
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
-ZLOTO, ZIELEN, BIALY = '#c9a24a', '#1f6b3a', '#f2f2ec'
+ZLOTO, BIALY = '#c9a24a', '#f2f2ec'
 fig, axs = plt.subplots(1, 4, figsize=(18, 5.4))
 def rysuj(ax, cs, fc):
     for poly in cs.to_polygons():
@@ -148,8 +161,9 @@ def rysuj(ax, cs, fc):
         ax.add_patch(Polygon(poly, closed=True, fc=fc if pole > 0 else '#ffffff', ec='none'))
 for ax, (tytul, (linie, strona, extra)) in zip(axs, wyniki.items()):
     rysuj(ax, hexagon(), ZLOTO)
+    if strona == 'wewn': rysuj(ax, hexagon().offset(-RAMKA, m3.JoinType.Miter), BIALY)   # od środka: biała warstwa
     for e in extra: rysuj(ax, e, '#7a6a52')                      # kieszeń na pierścienie glifów
-    rysuj(ax, sciezki_2d(linie), ZIELEN if strona == 'zewn' else BIALY)
+    rysuj(ax, sciezki_2d(linie), BIALY if strona == 'zewn' else ZLOTO)
     ax.set_xlim(-110, 110); ax.set_ylim(-110, 110); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tytul, fontsize=10)
 plt.suptitle('REBIRTH — sześciokąty we wzorze baterii-kostki (szare koło = pierścienie zamka)', fontsize=12)
 plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'szesciokaty_wzor.png'), dpi=90)

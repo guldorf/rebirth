@@ -30,7 +30,7 @@ PL_OD, PL_DO = 11.0, 14.0                       # płyta
 ZAOKR = 1.0                                     # promień zaokrąglenia krawędzi otworów (2D)
 MIN_MOST = 2.4                                  # najcieńsza ścianka między otworami
 LUZ_ZEBA = 0.05                                 # pocienienie zęba na stronę (luz międzyzębny razem z 0,15 na osi)
-FAZA_ZEBY, FAZA_OTW = 1.0, 2.0                  # fazy 45° na przodzie koła (decyzja autora 2026-12-11): obrys z zębami 1 mm, otwory 2 mm
+FAZA_ZEBY, FAZA_OTW = 0.8, 0.8                  # fazy 45° na przodzie koła: obrys z zębami i otwory 0,8 mm (autor 2026-12-12; wcześniej 1 i 2 mm)
 SEG = 96
 
 def glebokosc(t): return max(0.0, min((t - 12) / 2.01, (78.7 - 0.461 * t) / 0.887))
