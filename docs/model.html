@@ -458,7 +458,7 @@ const schowekPokrywa = new THREE.Group();
   for (let k = 0; k < 7; k++) {   // 7 kwadratowych wnęk 30,6 na baterie-kostki (2026-12-07), złącze pogo po przekątnej
     const gn = box(40, 6, 40, mat(0x2a2018)); gn.position.set(-286.6, -2, -102 + k * 34); g.add(gn);
     const wn = box(30.6, 0.6, 30.6, mat(0x0e0b08)); wn.position.set(-286.6, 1.1, -102 + k * 34); g.add(wn);
-    const pogo = box(18.3, 0.8, 4, ZLOTO()); pogo.rotation.y = Math.PI / 4; pogo.position.set(-286.6, 1.4, -102 + k * 34); g.add(pogo); }
+    const pogo = box(19, 0.8, 4, ZLOTO()); pogo.rotation.y = Math.PI / 4; pogo.position.set(-286.6, 1.4, -102 + k * 34); g.add(pogo); }
   const zas = box(1.5, 36, 290, mat(0x1a1410)); zas.position.set(-325, 12, 0); g.add(zas);
   const esp = box(26, 2, 52, mat(0x14141a)); esp.position.set(-345, -2, 40); g.add(esp);
   schowekPokrywa.position.set(-373.2, 0, 0); g.add(schowekPokrywa);
