@@ -117,6 +117,84 @@ def wzor(typ, war, r):
 
 NAZWY_WZOROW = ['okna', 'łukowe szprychy', 'gwiazda', 'korona i kwiat', 'wieniec', 'proste szprychy']
 
+# ---------- symbole planet i fazy Księżyca w środku koła (autor 2026-12-12: zamiast symetrycznych ażurów) ----------
+# Planety: symbol z pełnych kresek (≥ MIN_MOST) w otwartym oknie — kreski łączą piastę z wieńcem pod zębami, więc koło
+# zostaje jedną bryłą. Fazy Księżyca: tarcza = środek koła, oświetlona część wycięta (otwór, widać czarną płytę).
+# Współrzędne symboli w jednostkach R1 (wewnętrzny promień wieńca), y w górę; piasta (0, 0) zawsze leży na kresce.
+SYMBOLE_KOL = True
+SYMBOL_DLA_Z = {22: 'Jowisz', 21: 'Saturn', 20: 'Uran', 19: 'Neptun', 18: 'Ziemia', 17: 'Wenus', 16: 'Mars', 15: 'Merkury',
+                14: 'sierp przybywający', 13: 'pierwsza kwadra', 12: 'garb przybywający', 11: 'sierp ubywający'}
+ZNAK = {'Jowisz': '♃', 'Saturn': '♄', 'Uran': '♅', 'Neptun': '♆', 'Ziemia': '⊕', 'Wenus': '♀', 'Mars': '♂', 'Merkury': '☿',
+        'sierp przybywający': '☽', 'pierwsza kwadra': '◐', 'garb przybywający': '◑', 'sierp ubywający': '☾'}
+
+def _kreska(a, b, w):
+    return m3.CrossSection.batch_hull([kolo2d(w / 2, 20).translate(a), kolo2d(w / 2, 20).translate(b)])
+def _linia(pts, w):
+    cs = m3.CrossSection()
+    for a, b in zip(pts[:-1], pts[1:]): cs += _kreska(a, b, w)
+    return cs
+def _luk(cx, cy, rr, a0, a1, n=24):                 # kąty w stopniach, przeciwnie do zegara (y w górę)
+    return [(cx + rr * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cy + rr * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+
+def kreski_planety(nazwa):
+    """Lista łamanych (współrzędne w R1, y w górę). Końce poza 1,0 wchodzą w wieniec."""
+    if nazwa == 'Mars':          # ♂: kółko przechodzące przez piastę, strzałka od piasty do wieńca
+        c = (-0.3, -0.3); rr = math.hypot(*c)
+        return [_luk(*c, rr, 0, 360, 40), [(0, 0), (0.8, 0.8)], [(0.62, 0.62), (0.2, 0.62)], [(0.62, 0.62), (0.62, 0.2)],
+                [(c[0] - rr * 0.7071, c[1] - rr * 0.7071), (-0.8, -0.8)]]
+    if nazwa == 'Wenus':         # ♀: kółko od piasty do wieńca, krzyż w dół
+        return [_luk(0, 0.5, 0.5, 0, 360, 40), [(0, 0), (0, -1.1)], [(-0.36, -0.5), (0.36, -0.5)]]
+    if nazwa == 'Merkury':       # ☿: kółko, rogi, krzyż
+        return [_luk(0, 0.38, 0.34, 0, 360, 40), _luk(0, 1.0, 0.36, 200, 340), [(-0.338, 0.877), (-0.62, 0.9)], [(0.338, 0.877), (0.62, 0.9)],
+                [(0, 0), (0, -1.1)], [(-0.34, -0.52), (0.34, -0.52)]]
+    if nazwa == 'Ziemia':        # ⊕: kółko i krzyż przez piastę
+        return [_luk(0, 0, 0.58, 0, 360, 48), [(-1.1, 0), (1.1, 0)], [(0, -1.1), (0, 1.1)]]
+    if nazwa == 'Jowisz':        # ♃: łuk, poprzeczka przez piastę do wieńca, pion w dół
+        return [_luk(-0.3, 0.32, 0.4, 233, 60, 30), [(-0.54, 0.0), (1.1, 0.0)], [(0.42, 0.45), (0.42, -1.1)]]
+    if nazwa == 'Saturn':        # ♄: pion z krzyżykiem, łuk „h” i haczyk do wieńca
+        return [[(0, 1.1), (0, -0.62)], [(-0.32, 0.56), (0.32, 0.56)], _luk(0.3, 0, 0.3, 180, 0), [(0.6, 0), (0.6, -0.42)],
+                _luk(0.88, -0.42, 0.28, 180, 290, 12)]
+    if nazwa == 'Uran':          # ♅: dwa piony do wieńca, poprzeczka, środkowy pion przez piastę, kółko na dole
+        return [[(-0.42, 1.1), (-0.42, -0.05)], [(0.42, 1.1), (0.42, -0.05)], [(-0.42, 0.3), (0.42, 0.3)], [(0, 0.3), (0, -0.42)],
+                _luk(0, -0.64, 0.22, 0, 360, 32)]
+    if nazwa == 'Neptun':        # ♆: trójząb — pion przez piastę, łuk z zębami do wieńca, poprzeczka
+        return [[(0, 1.1), (0, -1.1)], _luk(0, 0.35, 0.5, 180, 360, 24), [(-0.5, 0.35), (-0.5, 1.1)], [(0.5, 0.35), (0.5, 1.1)],
+                [(-0.3, -0.5), (0.3, -0.5)]]
+    raise KeyError(nazwa)
+
+def faza_ksiezyca(nazwa, R1):
+    """Oświetlona część tarczy (otwór). k: terminator jako pół-elipsa x = k·√(R1² − y²); oświetlona strona po prawej."""
+    k, lustro = {'sierp przybywający': (0.45, False), 'pierwsza kwadra': (0.0, False),
+                 'garb przybywający': (-0.5, False), 'sierp ubywający': (0.25, True)}[nazwa]
+    n = 48; pts = [(R1 * math.cos(math.pi * (-0.5 + i / n)), R1 * math.sin(math.pi * (-0.5 + i / n))) for i in range(n + 1)]   # brzeg od dołu do góry
+    pts += [(k * R1 * math.cos(math.pi * (0.5 - i / n)), R1 * math.sin(math.pi * (0.5 - i / n))) for i in range(1, n)]          # terminator z góry w dół
+    cs = m3.CrossSection([pts])
+    return cs.mirror([1, 0]) if lustro else cs
+
+def wzor_symbol(z, r):
+    """Otwory (2D, y w dół jak cały plik) z symbolem dla koła o z zębach."""
+    nazwa = SYMBOL_DLA_Z[z]
+    R1 = r - 1.25 * M - 3.0; Rh = max(5.0, r * 0.22)
+    okno = kolo2d(R1, 120)
+    if nazwa in ('sierp przybywający', 'pierwsza kwadra', 'garb przybywający', 'sierp ubywający'):
+        # małe koła: wieniec i piasta od przodu tylko MIN_MOST, żeby tarcza Księżyca była jak największa
+        R1 = r - 1.25 * M - MIN_MOST; Rh = OTW_D / 2 + MIN_MOST; okno = kolo2d(R1, 120)
+        otw = faza_ksiezyca(nazwa, R1) ^ okno
+        otw -= kolo2d(Rh, 48)
+        if nazwa == 'garb przybywający':       # piasta wypada w jasnej części — mostek do ciemnej strony (w lewo)
+            otw -= _kreska((0, 0), (-R1 * 1.1, 0), MIN_MOST + 0.4)
+    else:
+        w = max(MIN_MOST + 0.2, 0.12 * R1)
+        kr = m3.CrossSection()
+        for l in kreski_planety(nazwa): kr += _linia([(x * R1, y * R1) for x, y in l], w)
+        otw = okno - kr - kolo2d(Rh, 48)
+    return zaokr(otw.mirror([0, 1]))            # y w górę → y w dół (jak P() i podgląd SVG)
+
+def wzor_kola(k):
+    z = k['z1']; r = M * z / 2
+    if SYMBOLE_KOL: return wzor_symbol(z, r), f"{ZNAK[SYMBOL_DLA_Z[z]]} {SYMBOL_DLA_Z[z]}"
+    return wzor(k['wzor'], k['wariant'], r), NAZWY_WZOROW[k['wzor']]
+
 def podglad_2d(plik):
     """Wszystkie koła płasko (widok od strony pleksy), w siatce 4 × 3, z podpisami."""
     S, KOL, ODST = 3.2, 4, 270
@@ -125,10 +203,10 @@ def podglad_2d(plik):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W2} {H2}" width="{W2}" height="{H2}" font-family="Segoe UI, Arial, sans-serif">',
          f'<rect width="{W2}" height="{H2}" fill="#fff"/>',
          f'<text x="{W2 / 2}" y="38" font-size="26" font-weight="bold" text-anchor="middle" fill="#222">REBIRTH — tryby płasko (2D), widok od strony pleksy</text>',
-         f'<text x="{W2 / 2}" y="64" font-size="14" text-anchor="middle" fill="#666">2026-12-12 · moduł {str(M).replace('.', ',')} (większe zęby) · grubość 4 mm · bez wnęk: wszystkie wzory na przelot, krawędzie otworów zaokrąglone r 1 mm · skala {S:.1f} px/mm · białe = otwory</text>']
+         f'<text x="{W2 / 2}" y="64" font-size="14" text-anchor="middle" fill="#666">2026-12-12 · moduł {str(M).replace('.', ',')} (większe zęby) · grubość 4 mm · środki: symbole planet (większe koła) i fazy Księżyca (małe), na przelot, krawędzie zaokrąglone r 1 mm · skala {S:.1f} px/mm · białe = otwory</text>']
     for i, k in enumerate(KOLA):
         z = k['z1']; r = M * z / 2
-        plaski = zeby(z) - wzor(k['wzor'], k['wariant'], r)
+        plaski = zeby(z) - wzor_kola(k)[0]
         otw = dziura_walka() if k['ojciec'] == -1 else kolo2d(OTW_D / 2, 48)
         ksztalt = plaski - otw
         cx = 20 + ODST / 2 + (i % KOL) * ODST; cy = 90 + ODST / 2 - 10 + (i // KOL) * (ODST + 30)
@@ -137,7 +215,7 @@ def podglad_2d(plik):
             d += 'M' + ' L'.join(f'{cx + x * S:.1f},{cy + y * S:.1f}' for x, y in poly) + ' Z '
         o.append(f'<path d="{d}" fill="{kolory[k["nr"] % 12]}" fill-rule="evenodd" stroke="#3a1a0a" stroke-width="0.8"/>')
         o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{PIASTA_D / 2 * S:.1f}" fill="none" stroke="#3a1a0a" stroke-width="0.8" stroke-dasharray="3 2"/>')
-        opis = f'koło {k["nr"]} · z{z} · Ø{2 * (r + M):.0f} mm · {NAZWY_WZOROW[k["wzor"]]}' + (' · silnik' if k['ojciec'] == -1 else '')
+        opis = f'koło {k["nr"]} · z{z} · Ø{2 * (r + M):.0f} mm · {wzor_kola(k)[1]}' + (' · silnik' if k['ojciec'] == -1 else '')
         o.append(f'<text x="{cx:.1f}" y="{cy + ODST / 2 + 6:.1f}" font-size="14" text-anchor="middle" fill="#222">{opis}</text>')
     o.append(f'<text x="{W2 / 2}" y="{H2 - 18}" font-size="13" text-anchor="middle" fill="#666">przerywane kółko w środku = piasta Ø9 z tyłu koła (odstęp od płyty) · koło 0 ma gniazdo na wałek silnika 28BYJ-48</text>')
     o.append('</svg>')
@@ -180,11 +258,11 @@ def fazuj(cialo, wylot, obrys, r):
 import sys
 if '--2d' in sys.argv:
     for k in KOLA:
-        z = k['z1']; plaski = zeby(z) - wzor(k['wzor'], k['wariant'], M * z / 2)
+        z = k['z1']; plaski = zeby(z) - wzor_kola(k)[0]
         assert len(plaski.decompose()) == 1, f'koło {k["nr"]} rozpada się na części'
-        assert len(wzor(k['wzor'], k['wariant'], M * z / 2).to_polygons()) > 0, f'koło {k["nr"]} bez otworów'
+        assert len(wzor_kola(k)[0].to_polygons()) > 0, f'koło {k["nr"]} bez otworów'
         cienkie = plaski.offset(-MIN_MOST / 2 + 0.05, m3.JoinType.Round)
-        print(f"koło {k['nr']:2d} z{z}: {NAZWY_WZOROW[k['wzor']]:16s} jeden kawałek, ścianki ≥ {MIN_MOST} mm: {'tak' if len(cienkie.decompose()) == 1 else 'NIE'}")
+        print(f"koło {k['nr']:2d} z{z}: {wzor_kola(k)[1]:22s} jeden kawałek, ścianki ≥ {MIN_MOST} mm: {'tak' if len(cienkie.decompose()) == 1 else 'NIE'}")
     podglad_2d(os.path.join(TU, '..', 'docs', 'tryby-2d.svg')); print('zapisano docs/tryby-2d.svg'); sys.exit()
 
 # ---------- koła ----------
@@ -192,7 +270,7 @@ profile = {}
 for k in KOLA:
     z = k['z1']; r = M * z / 2
     obrys = zeby(z)
-    wylot = wzor(k['wzor'], k['wariant'], r).simplify(0.01)      # uproszczone o 0,01 mm — czysta siatka po fazowaniu
+    wylot = wzor_kola(k)[0].simplify(0.01)      # uproszczone o 0,01 mm — czysta siatka po fazowaniu
     plaski = obrys - wylot
     assert len(plaski.decompose()) == 1, f'koło {k["nr"]} rozpada się na części'
     otw = dziura_walka() if k['ojciec'] == -1 else kolo2d(OTW_D / 2, 48)
