@@ -122,6 +122,7 @@ NAZWY_WZOROW = ['okna', 'łukowe szprychy', 'gwiazda', 'korona i kwiat', 'wienie
 # zostaje jedną bryłą. Fazy Księżyca: tarcza = środek koła, oświetlona część wycięta (otwór, widać czarną płytę).
 # Współrzędne symboli w jednostkach R1 (wewnętrzny promień wieńca), y w górę; piasta (0, 0) zawsze leży na kresce.
 SYMBOLE_KOL = True
+GRUBE = ('Jowisz', 'Saturn', 'Uran', 'Neptun')
 SYMBOL_DLA_Z = {22: 'Jowisz', 21: 'Saturn', 20: 'Uran', 19: 'Neptun', 18: 'Ziemia', 17: 'Wenus', 16: 'Mars', 15: 'Merkury',
                 14: 'sierp przybywający', 13: 'pierwsza kwadra', 12: 'garb przybywający', 11: 'sierp ubywający'}
 ZNAK = {'Jowisz': '♃', 'Saturn': '♄', 'Uran': '♅', 'Neptun': '♆', 'Ziemia': '⊕', 'Wenus': '♀', 'Mars': '♂', 'Merkury': '☿',
@@ -149,17 +150,20 @@ def kreski_planety(nazwa):
                 [(0, 0), (0, -1.1)], [(-0.34, -0.52), (0.34, -0.52)]]
     if nazwa == 'Ziemia':        # ⊕: kółko i krzyż przez piastę
         return [_luk(0, 0, 0.58, 0, 360, 48), [(-1.1, 0), (1.1, 0)], [(0, -1.1), (0, 1.1)]]
-    if nazwa == 'Jowisz':        # ♃: łuk, poprzeczka przez piastę do wieńca, pion w dół
-        return [_luk(-0.3, 0.32, 0.4, 233, 60, 30), [(-0.54, 0.0), (1.1, 0.0)], [(0.42, 0.45), (0.42, -1.1)]]
+    if nazwa == 'Jowisz':        # ♃: łuk, poprzeczka przez piastę do wieńca, pion w dół; żebra: łuk i lewy koniec do wieńca
+        return [_luk(-0.3, 0.32, 0.4, 233, 60, 30), [(-0.54, 0.0), (1.1, 0.0)], [(0.42, 0.45), (0.42, -1.1)],
+                [(-0.3, 0.72), (-0.3, 1.1)], [(-0.54, 0.0), (-1.1, 0.0)]]
     if nazwa == 'Saturn':        # ♄: pion z krzyżykiem, łuk „h” i haczyk do wieńca
         return [[(0, 1.1), (0, -0.62)], [(-0.32, 0.56), (0.32, 0.56)], _luk(0.3, 0, 0.3, 180, 0), [(0.6, 0), (0.6, -0.42)],
-                _luk(0.88, -0.42, 0.28, 180, 290, 12)]
+                _luk(0.88, -0.42, 0.28, 180, 290, 12),
+                [(0, -0.62), (-0.5, -1.1)], [(-0.32, 0.56), (-1.1, 0.56)]]   # żebra: dół pionu i lewe ramię krzyżyka do wieńca
     if nazwa == 'Uran':          # ♅: dwa piony do wieńca, poprzeczka, środkowy pion przez piastę, kółko na dole
         return [[(-0.42, 1.1), (-0.42, -0.05)], [(0.42, 1.1), (0.42, -0.05)], [(-0.42, 0.3), (0.42, 0.3)], [(0, 0.3), (0, -0.42)],
-                _luk(0, -0.64, 0.22, 0, 360, 32)]
+                _luk(0, -0.64, 0.22, 0, 360, 32),
+                [(0, -0.86), (0, -1.1)], [(-0.42, -0.05), (-1.1, -0.05)], [(0.42, -0.05), (1.1, -0.05)]]   # żebra do wieńca
     if nazwa == 'Neptun':        # ♆: trójząb — pion przez piastę, łuk z zębami do wieńca, poprzeczka
         return [[(0, 1.1), (0, -1.1)], _luk(0, 0.35, 0.5, 180, 360, 24), [(-0.5, 0.35), (-0.5, 1.1)], [(0.5, 0.35), (0.5, 1.1)],
-                [(-0.3, -0.5), (0.3, -0.5)]]
+                [(-1.1, -0.5), (1.1, -0.5)]]          # poprzeczka do wieńca (żebro)
     raise KeyError(nazwa)
 
 def faza_ksiezyca(nazwa, R1):
@@ -185,6 +189,7 @@ def wzor_symbol(z, r):
             otw -= _kreska((0, 0), (-R1 * 1.1, 0), MIN_MOST + 0.4)
     else:
         w = max(MIN_MOST + 0.2, 0.12 * R1)
+        if nazwa in GRUBE: w = max(3.2, 0.15 * R1)   # duże symbole bez kółka — grubsze kreski (autor 2026-12-12: mogą się wyłamać)
         kr = m3.CrossSection()
         for l in kreski_planety(nazwa): kr += _linia([(x * R1, y * R1) for x, y in l], w)
         otw = okno - kr - kolo2d(Rh, 48)
