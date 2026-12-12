@@ -5,7 +5,7 @@
 // Widok z przodu, przez pleksę: u = wzdłuż zawiasu (0…300 mm), t = w dół skosu pleksy (0 = górna krawędź przy ściance 6,
 // 177 = dolna przy blacie 1). Przekrój (ZAGADKI, „Ścianki 5 i 6”): głębokość pod pleksą rośnie od 0 przy górnej krawędzi
 // do ok. 41 mm nad zawiasem 5|6 (t ≈ 95) i maleje do 0 przy dolnej — przy krawędziach pasy za płytkie na koła (ramka).
-// Koła: moduł 1,5; poziom 1 tuż pod pleksą (2–6 mm), poziom 2 głębiej (6,5–10,5 mm), płyta z osiami 11–14 mm,
+// Koła: moduł 2,5 (od 2026-12-12, wcześniej 1,5); poziom 1 tuż pod pleksą (2–6 mm), poziom 2 głębiej (6,5–10,5 mm), płyta z osiami 11–14 mm,
 // silnik 28BYJ-48 za płytą w najgłębszym miejscu. Wszystkie 12 kół na poziomie 1 — każde widoczne w całości i każde z inną liczbą zębów.
 // Każde nowe koło zazębia się z dokładnie jednym już ustawionym (drzewo — nic się nie blokuje).
 // Generator próbuje wielu ułożeń (ziarno, miejsce silnika, miejsce zegara) i wybiera to, w którym koła najlepiej pokrywają
@@ -15,14 +15,14 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
-const W = 300, H = 177, M = 1.5, LUZ = 0.15, BOK = 3, N_KOL = 12;
+const W = 300, H = 177, M = 2.5, LUZ = 0.15, BOK = 3, N_KOL = 12;   // moduł 2,5 (autor 2026-12-12: większe zęby; było 1,5)
 const ZEGAR_R = 48;                                     // tarcza zegara AR: naklejka Ø96
 const glebokosc = t => Math.max(0, Math.min((t - 12) / 2.01, (78.7 - 0.461 * t) / 0.887));
 const DNO = { 1: 7.0, 2: 11.5 };
 function tZakres(lv) { let a = 0, b = H; while (glebokosc(a) < DNO[lv]) a += 0.5; while (glebokosc(b) < DNO[lv]) b -= 0.5; return [a, b]; }
 const TZ = { 1: tZakres(1), 2: tZakres(2) };
 const R = z => M * z / 2, RO = z => R(z) + M;
-const DUZE = [42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22, 20];   // koła Ø 33–66 mm, każde inna liczba zębów
+const DUZE = [26, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14];   // koła Ø 35–65 mm (podziałowe, moduł 2,5), każde inna liczba zębów
 const MALE = [14, 16, 18, 20];                          // zębniki kół podwójnych
 
 function uloz(ziarno, silU, silT) {

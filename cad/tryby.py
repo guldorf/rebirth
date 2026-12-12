@@ -2,7 +2,7 @@
 # rozsiane po pleksie, zegar AR na pleksie zasłania jak najmniej kół). Układ (środki, liczby zębów, wzór ażuru) czyta
 # z cad/tryby_uklad.json — robi go rekwizyty/generuj_tryby.js (rysunek docs/szkic-tryby.svg).
 # Części:
-#  - 12 kół: moduł 1,5, zęby ewolwentowe 20°, grubość 4 mm (2–6 mm pod pleksą), z tyłu piasta Ø9 do 10,6 mm (odstęp od płyty);
+#  - 12 kół: moduł 2,5 (od 2026-12-12; było 1,5), zęby ewolwentowe 20°, grubość 4 mm (2–6 mm pod pleksą), z tyłu piasta Ø9 do 10,6 mm (odstęp od płyty);
 #    ażur — OD 2026-12-11 (autor): BEZ WNĘK (trudno się drukują), wszystkie wzory na przelot, krawędzie otworów zaokrąglone
 #    (r 1 mm): okna, łukowe/proste szprychy, korona z kwiatem, gwiazda (promienie-otwory), wieniec (szczeliny wokół piasty);
 #    dawne obręcze i nity (rowki/dołki) usunięte. Przód (strona pleksy) = spód wydruku.
@@ -72,19 +72,21 @@ def zaokr(cs, r=ZAOKR):
 
 def wzor(typ, war, r):
     """Zwraca otwory na przelot (2D, zaokrąglone). Od 2026-12-11 bez wgłębień, rowków i nitów."""
-    R1 = (r - 1.25 * M) * 0.84; Rh = max(5.0, r * 0.22)
+    R1 = min((r - 1.25 * M) * 0.84, r - 1.25 * M - 3.0); Rh = max(5.0, r * 0.22)   # wieniec pod zębami ≥ 3 mm (moduł 2,5)
     wylot = m3.CrossSection()
     if typ == 0:                                     # okrągłe okna
         n = 5 + war; rc = (R1 + Rh) / 2
         ro = min((R1 - Rh) * 0.4, rc * math.sin(math.pi / n) - 1.2)      # okna nie mogą się stykać (min. 2,4 mm szprychy)
         for s in range(n): x, y = P(rc, (s + 0.5) * 2 * math.pi / n); wylot += kolo2d(ro).translate([x, y])
-    elif typ == 1:                                   # łukowe szprychy
-        n = 5 + war
-        for s in range(n):
-            a0 = s * 2 * math.pi / n; a1 = a0 + 2 * math.pi / n * 0.62
-            pts = luk(R1, a0, a1) + bez(P(R1, a1), P((R1 + Rh) / 2, a1 + 0.1), P(Rh * 1.15, a1 + 0.5))[1:]
-            pts += luk(Rh * 1.15, a1 + 0.5, a0 + 0.5, 8)[1:] + bez(P(Rh * 1.15, a0 + 0.5), P((R1 + Rh) / 2, a0 + 0.1), P(R1, a0))[1:-1]
-            wylot += wielokat(pts)
+    elif typ == 1:                                   # łukowe szprychy (w małym kole mniej, żeby szprychy miały ≥ MIN_MOST)
+        for n in range(5 + war, 3, -1):
+            wylot = m3.CrossSection()
+            for s in range(n):
+                a0 = s * 2 * math.pi / n; a1 = a0 + 2 * math.pi / n * 0.62
+                pts = luk(R1, a0, a1) + bez(P(R1, a1), P((R1 + Rh) / 2, a1 + 0.1), P(Rh * 1.15, a1 + 0.5))[1:]
+                pts += luk(Rh * 1.15, a1 + 0.5, a0 + 0.5, 8)[1:] + bez(P(Rh * 1.15, a0 + 0.5), P((R1 + Rh) / 2, a0 + 0.1), P(R1, a0))[1:-1]
+                wylot += wielokat(pts)
+            if len((kolo2d(R1 + 3, 96) - zaokr(wylot)).offset(-MIN_MOST / 2 + 0.05, m3.JoinType.Round).decompose()) == 1: break
     elif typ == 2:                                   # gwiazda: promienie-otwory (romby) wokół pełnej piasty
         n = 5 + war; r_in, r_out = Rh * 1.35, R1 * 0.97; rm = r_in + (r_out - r_in) * 0.3
         da = 0.55 * math.asin(max(0.05, (rm * math.sin(math.pi / n) - MIN_MOST / 2 - 0.6) / rm))   # smukłe promienie
@@ -120,7 +122,7 @@ def podglad_2d(plik):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W2} {H2}" width="{W2}" height="{H2}" font-family="Segoe UI, Arial, sans-serif">',
          f'<rect width="{W2}" height="{H2}" fill="#fff"/>',
          f'<text x="{W2 / 2}" y="38" font-size="26" font-weight="bold" text-anchor="middle" fill="#222">REBIRTH — tryby płasko (2D), widok od strony pleksy</text>',
-         f'<text x="{W2 / 2}" y="64" font-size="14" text-anchor="middle" fill="#666">2026-12-11 · moduł 1,5 · grubość 4 mm · bez wnęk: wszystkie wzory na przelot, krawędzie otworów zaokrąglone r 1 mm · skala {S:.1f} px/mm · białe = otwory</text>']
+         f'<text x="{W2 / 2}" y="64" font-size="14" text-anchor="middle" fill="#666">2026-12-12 · moduł {str(M).replace('.', ',')} (większe zęby) · grubość 4 mm · bez wnęk: wszystkie wzory na przelot, krawędzie otworów zaokrąglone r 1 mm · skala {S:.1f} px/mm · białe = otwory</text>']
     for i, k in enumerate(KOLA):
         z = k['z1']; r = M * z / 2
         plaski = zeby(z) - wzor(k['wzor'], k['wariant'], r)
@@ -241,7 +243,16 @@ otwory = m3.CrossSection.circle(4.8, 48).translate(XY(su, st))           # wypus
 for u, t in uszy: otwory += kolo2d(1.7, 32).translate(XY(u, t))
 MOC = [(9, 47), (9, 137), (291, 47), (291, 137), (75, 47), (225, 137)]  # mocowanie płyty do pudła (M3)
 for u, t in MOC: otwory += kolo2d(1.7, 32).translate(XY(u, t))
-PODZIAL = 150.0                                                           # płyta w 2 częściach na styk
+# płyta w 2 częściach na styk: miejsce podziału najbliżej środka, ≥ 18 mm od każdej osi, a łącznik (±15 mm) z tyłu nie
+# trafia w korpus silnika (2026-12-12, moduł 2,5: w u = 150 wypadała oś koła)
+def _podzial():
+    for d in range(0, 120):
+        for u in (150 + d, 150 - d):
+            if all(abs(k['u'] - u) > 18 for k in KOLA if k['ojciec'] != -1) and abs(u - cu) > 15 + 14 + 2 and all(abs(u - x) > 15 + 4 for x, _ in uszy) and U0 + 60 < u < U1 - 60:
+                return float(u)
+    raise SystemExit('brak miejsca na podział płyty')
+PODZIAL = _podzial()
+print(f'podział płyty w u = {PODZIAL:.0f} (części {PODZIAL - U0:.0f} i {U1 - PODZIAL:.0f} mm)')
 SRUBY_LACZ = [(PODZIAL + dx, t) for dx in (-8, 8) for t in (62, 122)]   # łącznik z tyłu, 4 × M3
 for u, t in SRUBY_LACZ: otwory += kolo2d(1.7, 32).translate(XY(u, t))
 plyta -= otwory.extrude(TH + 2).translate([0, 0, -1])
@@ -251,7 +262,7 @@ for k in KOLA:
     h = PL_OD - OS_DO
     plyta += m3.Manifold.cylinder(h, OS_D / 2, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])
     plyta += m3.Manifold.cylinder(0.8, OS_D / 2 + 0.8, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])   # wzmocnienie u nasady
-# podział na 2 części na styk w u = 150; z tyłu (od strony silnika) łącznik 30 × 76 × 2,5 na 4 śruby M3 —
+# podział na 2 części na styk w u = PODZIAL; z tyłu (od strony silnika) łącznik 30 × 76 × 2,5 na 4 śruby M3 —
 # tam, gdzie pod płytą jest ≥ 17 mm głębokości (t 57…127), więc łącznik mieści się w pudle
 duzo = 400
 lewa = plyta ^ m3.Manifold.cube([PODZIAL - U0 + 1, duzo, 50]).translate([U0 - 1, -duzo + 10, -10])
