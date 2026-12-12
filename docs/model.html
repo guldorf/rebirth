@@ -178,11 +178,11 @@ const SRUBA_V = 92;                                          // oś śrubokręta
 const phi = i => i * 36 * D2R;                               // ściana 0 patrzy na planszę (+Z), dalej w prawo
 
 czesc('korpus', 'wieza', 'Korpus — 10 ścian', 'Dziesięciokąt: 123,2 mm między ścianami (= zewnętrzna średnica środkowego pierścienia zamka), ściana 40 mm, po przekątnej ok. 129,6 mm, korpus 255 mm. W zamkniętym pudełku leży na ścianie 0 — na niej nic nie wystaje (tylko zagłębienia).', null);
-czesc('srubokret', 'wieza', 'Śrubokręt w poprzek wieży', 'Od 2026-12-11: wieża leży na ścianie 0. Złoty kołnierz na ścianie 5 (na wierzchu leżącej wieży), 92 mm od dołu korpusu — najwyżej, jak się da: nad oknem bębna, pod torami segmentów. Złożony śrubokręt (klucz + 3 segmenty po 28 mm + rączka — potrzebne wszystkie) przechodzi rurą-prowadnicą przez wnętrze do śruby: nakrętka przyklejona od środka do ściany 0, koniec śruby siedzi w otworze w blacie (5 mm). 4 obroty i śruba wychodzi z blatu — wieża wstaje razem z tylnym sześciokątem (krok 5). Elektronika w wieży musi pójść wyżej (nad 111 mm). Pliki: cad/antena.py.', 1);
+czesc('srubokret', 'wieza', 'Śrubokręt w poprzek wieży', 'Od 2026-12-11: wieża leży na ścianie 0. Złoty kołnierz na ścianie 5 (na wierzchu leżącej wieży), 92 mm od dołu korpusu — najwyżej, jak się da: nad oknem bębna, pod torami segmentów. Złożony śrubokręt (od 2026-12-12: 5 jednakowych segmentów Ø12 × 25,5 z trójkątnym czopem i gniazdem — potrzebne wszystkie) przechodzi rurą-prowadnicą przez wnętrze do śruby: nakrętka przyklejona od środka do ściany 0, koniec śruby siedzi w otworze w blacie (5 mm). 4 obroty i śruba wychodzi z blatu — wieża wstaje razem z tylnym sześciokątem (krok 5). Elektronika w wieży musi pójść wyżej (nad 111 mm). Pliki: cad/antena.py.', 1);
 czesc('kogut', 'wieza', 'Bęben: Kogut i Sowa', 'Od 2026-12-06: za oknem w ścianie 0 bęben Ø70 z dwiema kieszeniami, obracany serwem SG90. Na początku do okna zwrócony pełny bok. Po zamontowaniu anteny bęben obraca się i w oknie staje Kogut, oświetlony lampką LED z góry (krok 6). Później w tym samym oknie pojawi się Sowa. Pod kieszenią w oknie czujnik Halla SS49E: rozróżnia Koguta (N) i Sowę (S) i wie, kiedy figurkę wyjęto (wieża pieje). Pliki: cad/beben.py.', 2);
 czesc('kryptex', 'wieza', 'Kryptex za panelem z serwem', 'Panel na 3 ścianach (8, 9, 0) nad segmentami — ściana 40 mm jest za wąska. Po zamontowaniu anteny serwo obraca go na zawiasie przy narożniku 7|8 (krok 6). Za nim kryptex (5 pierścieni 1–20, kod 11 · 10 · 8 · 3 · 15), strona z dziennika i pudełko Atlas. Przycisk „▶ otwieranie panelu” pokazuje całą scenę.', 3);
 czesc('led', 'wieza', 'Pasek LED', 'Na ścianie 1 (zamiast segmentu) pasek WS2812B na całą wysokość, od podstawy do dachu, za mlecznym paskiem równo ze ścianą. Logowanie: ćwiartki na zielono, potem jeden piksel powoli góra–dół.', 4);
-czesc('antena', 'wieza', 'Antena = śrubokręt (5 segmentów)', 'Od 2026-12-11: 5 złotych segmentów Ø9,5 łączonych magnesami (kwadratowy czop): klucz z trójkątnym gniazdem (koniec Ø12), 3 segmenty po 28 mm i rączka Ø16 × 45 z magnesami w spodzie — złożona ok. 157 mm. Propozycja: w zamkniętym pudełku leżą w płytkich rowkach na dachu. Na środku dachu gniazdo z czujnikiem Halla: antena stoi rączką w dół (krok 6).', 5);
+czesc('antena', 'wieza', 'Antena = śrubokręt (5 segmentów)', 'Od 2026-12-12: 5 JEDNAKOWYCH złotych segmentów Ø12 × 25,5 łączonych magnesami: na górze trójkątny czop, w spodzie trójkątne gniazdo — pasuje też na trzpień śruby, więc każdy segment jest kluczykiem. 4 segmenty nie wystają z kołnierza, piąty wystaje ok. 24 mm — potrzebne wszystkie. Złożona ok. 134 mm. Propozycja: w zamkniętym pudełku leżą w płytkich rowkach na dachu. Na środku dachu gniazdo z czujnikiem Halla: antena stoi gniazdem w dół, magnesy dolnego segmentu nad czujnikiem (krok 6).', 5);
 czesc('tabliczki', 'wieza', '9 segmentów (góra–dół)', 'Segment = kawałek ściany (37 × 40 mm, równo ze ścianą, bez okienek), przesuwany o 30 mm w górę w płytkim torze. 9 segmentów na ścianach 0 i 2–9, cyfry 1–9 (kolejność na ścianach do ustalenia). Za każdym mini mikroprzełącznik z rolką i klinem. Hasło = cyfry Fibonacciego: segmenty 1 · 2 · 3 · 5 · 8 w górę, w tej kolejności (od 2026-12-08; skąd gracze wezmą tę zagadkę — do dogrania).', 6);
 czesc('podstawa', 'wieza', 'Podstawa', 'Podstawa tej samej wielkości co korpus, przykręcona do tylnego sześciokąta przy jego krawędzi (od 2026-12-06: wieża nie ma własnego zawiasu — staje razem z sześciokątem). Czujnik Halla „pudełko otwarte”.', 7);
 czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole za bębnem: 2 × 18650 (jeden na drugim) i głośnik; nad bębnem na półce: ESP32-S3, ładowarka IP5328P (USB-C z tyłu), DFPlayer Mini, ekspander MCP23017 na 9 mikroprzełączników. Przewody do planszy idą przez gruby zawias sześciokąta. Położenie robocze.', 8);
@@ -344,15 +344,14 @@ const KONC = [];
   const otw = cyl(8.3, 0.2, CIEMNY(), 32); otw.position.set(0, YD + DACH + 1.05, 0); g.add(otw);
   const hall = box(4, 1.5, 3, mat(0x111111)); hall.position.set(0, YD - 2, 0); g.add(hall);
   dodaj('antena', g); rozstrzel(g, 0, 90, 0); etykieta('antena', g, new THREE.Vector3(0, YD + DACH + 22, 0));
-  // od dołu masztu: rączka Ø16 × 45, 3 segmenty Ø9,5 × 28, klucz (koniec Ø12, trójkątne gniazdo na górze) — 2026-12-11
-  const SL = 28, RL = 45, mb = YD + DACH + 1;
-  const cz = [{ r: 8, L: RL, x: 0, z: 36 }, { r: 4.75, L: SL, x: -16, z: 0 }, { r: 4.75, L: SL, x: 16, z: 0 }, { r: 4.75, L: SL, x: -34, z: 0 }, { r: 4.75, L: SL, x: 34, z: 0, klucz: true }];
+  // 5 jednakowych segmentów Ø12 × 25,5 z trójkątnym czopem 6,6 na górze i trójkątnym gniazdem w spodzie (cad/antena.py, 2026-12-12)
+  const SL = 25.5, CZ = 6.6, mb = YD + DACH + 1;
+  const cz = [{ x: 0, z: 36 }, { x: -16, z: 0 }, { x: 16, z: 0 }, { x: -34, z: 0 }, { x: 34, z: 0 }].map(c => ({ ...c, r: 6, L: SL }));
   let y = mb;
   cz.forEach((c, k) => {
     const t = new THREE.Group();
-    if (c.klucz) { const a = cyl(4.75, c.L - 9, ZLOTO(), 20); a.position.y = -4.5; t.add(a); const b = cyl(6, 9, ZLOTO(), 24); b.position.y = c.L / 2 - 4.5; t.add(b);
-      const tr = mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.6, 3), CIEMNY()); tr.position.y = c.L / 2 + 0.05; t.add(tr); }
-    else { const a = cyl(c.r, c.L, k === 0 ? mat(0xb8862a, { metalness: 0.8, roughness: 0.35 }) : ZLOTO(), k === 0 ? 8 : 20); t.add(a); }
+    const a = cyl(c.r, c.L, ZLOTO(), 24); t.add(a);
+    const tr = mesh(new THREE.CylinderGeometry(4.6, 4.6, CZ, 3), ZLOTO()); tr.position.y = c.L / 2 + CZ / 2; t.add(tr);   // trójkątny czop
     t.userData.brzeg = new THREE.Vector3(c.x, YD + DACH + c.r - 2, c.z);       // leży w płytkim rowku na dachu (propozycja)
     t.userData.maszt = new THREE.Vector3(0, y + c.L / 2, 0); y += c.L;
     t.position.copy(t.userData.brzeg); t.rotation.x = Math.PI / 2; g.add(t); KONC.push(t);

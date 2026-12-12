@@ -2,7 +2,7 @@
 <defs><marker id="s" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#b03a2e"/></marker></defs>
 <rect x="0.0" y="0.0" width="1480.0" height="900.0" fill="#fff"/>
 <text x="740.0" y="38.0" font-size="26" text-anchor="middle" font-weight="bold" fill="#222">REBIRTH — wieża i antena (rysunek uproszczony)</text>
-<text x="740.0" y="64.0" font-size="14" text-anchor="middle" fill="#666">wymiary w mm · stan cad/antena.py i docs/model.html, 2026-12-11 · śrubokręt w poprzek wieży, segmenty po 28 mm (potrzebne wszystkie)</text>
+<text x="740.0" y="64.0" font-size="14" text-anchor="middle" fill="#666">wymiary w mm · stan cad/antena.py i docs/model.html, 2026-12-12 · śrubokręt w poprzek wieży, 5 jednakowych segmentów po 25,5 mm (potrzebne wszystkie)</text>
 <text x="230.0" y="110.0" font-size="18" text-anchor="middle" font-weight="bold" fill="#222">A. Antena na dachu (krok 6)</text>
 <rect x="131.5" y="798.3" width="197.0" height="21.7" fill="#bfa98a" stroke="#4a3826" stroke-width="2"/>
 <rect x="134.5" y="403.1" width="191.0" height="395.2" fill="#e9dcc6" stroke="#4a3826" stroke-width="2"/>
@@ -12,32 +12,29 @@
 <circle cx="230.0" cy="655.7" r="10.1" fill="#3a2e22"/>
 <rect x="200.6" y="514.6" width="58.9" height="111.6" fill="none" stroke="#8a7458" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="230.0" y="575.5" font-size="12" text-anchor="middle" fill="#8a7458">tor segmentu</text>
-<rect x="217.6" y="327.1" width="24.8" height="69.8" rx="3" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
-<line x1="219.6" y1="335.8" x2="240.4" y2="335.8" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="219.6" y1="344.5" x2="240.4" y2="344.5" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="219.6" y1="353.3" x2="240.4" y2="353.3" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="219.6" y1="362.0" x2="240.4" y2="362.0" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="219.6" y1="370.7" x2="240.4" y2="370.7" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="219.6" y1="379.4" x2="240.4" y2="379.4" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="219.6" y1="388.1" x2="240.4" y2="388.1" stroke="#7a5c22" stroke-width="0.8"/>
-<rect x="222.6" y="283.7" width="14.7" height="43.4" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<rect x="222.6" y="240.3" width="14.7" height="43.4" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<rect x="222.6" y="196.9" width="14.7" height="43.4" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<rect x="222.6" y="153.5" width="14.7" height="43.4" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<rect x="220.7" y="153.5" width="18.6" height="14.0" rx="2" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<text x="214.0" y="162.8" font-size="13" text-anchor="end" fill="#7a5c22">klucz</text>
-<text x="214.0" y="262.0" font-size="13" text-anchor="end" fill="#7a5c22">3 segmenty</text>
-<text x="212.0" y="366.0" font-size="13" text-anchor="end" fill="#7a5c22">rączka</text>
+<rect x="220.7" y="357.3" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
+<line x1="223.8" y1="396.6" x2="236.2" y2="396.6" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="220.7" y="317.8" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
+<line x1="223.8" y1="357.1" x2="236.2" y2="357.1" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="220.7" y="278.2" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
+<line x1="223.8" y1="317.6" x2="236.2" y2="317.6" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="220.7" y="238.7" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
+<line x1="223.8" y1="278.0" x2="236.2" y2="278.0" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="220.7" y="199.2" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
+<line x1="223.8" y1="238.5" x2="236.2" y2="238.5" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="223.8" y="188.9" width="12.4" height="10.2" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
+<text x="214.0" y="300.0" font-size="13" text-anchor="end" fill="#7a5c22">5 jednakowych</text>
+<text x="214.0" y="316.0" font-size="13" text-anchor="end" fill="#7a5c22">segmentów</text>
 <line x1="108.5" y1="820.0" x2="108.5" y2="798.3" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
 <text x="100.5" y="809.1" font-size="14" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">podstawa 14</text>
 <line x1="108.5" y1="798.3" x2="108.5" y2="403.1" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
 <text x="100.5" y="600.7" font-size="14" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">korpus 255</text>
 <line x1="347.5" y1="820.0" x2="347.5" y2="396.8" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
 <text x="355.5" y="608.4" font-size="14" text-anchor="start" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">wieża 273</text>
-<line x1="260.0" y1="396.8" x2="260.0" y2="153.5" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
-<text x="268.0" y="275.2" font-size="14" text-anchor="start" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">antena 157</text>
-<line x1="425.5" y1="820.0" x2="425.5" y2="153.5" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
-<text x="433.5" y="486.8" font-size="14" text-anchor="start" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">razem ok. 430</text>
+<line x1="260.0" y1="396.8" x2="260.0" y2="188.9" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
+<text x="268.0" y="292.9" font-size="14" text-anchor="start" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">antena 134</text>
+<line x1="425.5" y1="820.0" x2="425.5" y2="188.9" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
+<text x="433.5" y="504.5" font-size="14" text-anchor="start" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">razem ok. 407</text>
 <line x1="200.0" y1="798.3" x2="200.0" y2="655.7" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
 <text x="192.0" y="727.0" font-size="14" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">92</text>
 <text x="253.1" y="651.7" font-size="12" text-anchor="start" fill="#7a5c22">złoty kołnierz Ø22</text>
@@ -69,23 +66,21 @@
 <rect x="744.1" y="539.9" width="40.3" height="12.4" fill="#777"/>
 <rect x="748.2" y="496.4" width="32.2" height="43.4" fill="#8c7b60"/>
 <rect x="755.9" y="528.2" width="16.7" height="39.5" fill="#9aa3ad" stroke="#4d555e" stroke-width="1"/>
-<rect x="756.9" y="493.8" width="14.7" height="43.4" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
-<rect x="755.0" y="523.3" width="18.6" height="14.0" rx="2" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
-<rect x="756.9" y="450.4" width="14.7" height="43.4" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
-<rect x="756.9" y="407.0" width="14.7" height="43.4" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
-<rect x="756.9" y="363.6" width="14.7" height="43.4" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
+<rect x="755.0" y="497.7" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
+<line x1="758.1" y1="537.0" x2="770.5" y2="537.0" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="755.0" y="458.2" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
+<line x1="758.1" y1="497.5" x2="770.5" y2="497.5" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="755.0" y="418.6" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
+<line x1="758.1" y1="458.0" x2="770.5" y2="458.0" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="755.0" y="379.1" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
+<line x1="758.1" y1="418.4" x2="770.5" y2="418.4" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="755.0" y="339.6" width="18.6" height="39.5" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
+<line x1="758.1" y1="378.9" x2="770.5" y2="378.9" stroke="#7a5c22" stroke-width="0.8" stroke-dasharray="2 2"/>
+<rect x="758.1" y="329.4" width="12.4" height="10.2" fill="#d8b454" stroke="#7a5c22" stroke-width="1.2"/>
 <rect x="747.2" y="366.7" width="34.1" height="2.3" fill="#d4a537" stroke="#7a5c22"/>
-<rect x="751.9" y="293.9" width="24.8" height="69.8" rx="3" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
-<line x1="753.9" y1="302.6" x2="774.7" y2="302.6" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="753.9" y1="311.3" x2="774.7" y2="311.3" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="753.9" y1="320.0" x2="774.7" y2="320.0" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="753.9" y1="328.7" x2="774.7" y2="328.7" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="753.9" y1="337.5" x2="774.7" y2="337.5" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="753.9" y1="346.2" x2="774.7" y2="346.2" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="753.9" y1="354.9" x2="774.7" y2="354.9" stroke="#7a5c22" stroke-width="0.8"/>
-<text x="784.3" y="328.7" font-size="12" text-anchor="start" fill="#7a5c22">rączka nad ścianą 5</text>
-<text x="784.3" y="359.7" font-size="12" text-anchor="start" fill="#7a5c22">złoty kołnierz Ø22</text>
-<text x="784.3" y="443.8" font-size="12" text-anchor="start" fill="#7a5c22">klucz + 3 segmenty po 28</text>
+<text x="784.3" y="316.0" font-size="12" text-anchor="start" fill="#7a5c22">5. segment wystaje 24 — za niego się kręci</text>
+<text x="784.3" y="342.0" font-size="12" text-anchor="start" fill="#7a5c22">złoty kołnierz Ø22</text>
+<text x="784.3" y="443.8" font-size="12" text-anchor="start" fill="#7a5c22">4 segmenty po 25,5 (dolny na trzpieniu)</text>
 <text x="784.3" y="467.0" font-size="12" text-anchor="start" fill="#8a7458">w rurze Ø16</text>
 <text x="738.3" y="479.4" font-size="12" text-anchor="end" fill="#555">nakrętka z lejkiem</text>
 <text x="738.3" y="496.4" font-size="12" text-anchor="end" fill="#555">(klej do ściany 0)</text>
@@ -94,47 +89,41 @@
 <text x="693.0" y="638.0" font-size="14" text-anchor="middle" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">92 od dołu korpusu</text>
 <line x1="1045.2" y1="560.0" x2="1045.2" y2="369.0" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
 <text x="1053.2" y="464.5" font-size="14" text-anchor="start" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">123,2</text>
-<line x1="580.0" y1="363.6" x2="580.0" y2="537.2" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
-<text x="572.0" y="450.4" font-size="14" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">4 × 28 = 112</text>
-<line x1="580.0" y1="363.6" x2="751.9" y2="363.6" stroke="#b03a2e" stroke-width="0.8" stroke-dasharray="3 3"/>
+<line x1="580.0" y1="368.9" x2="580.0" y2="537.2" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
+<text x="572.0" y="450.4" font-size="14" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">4 × 25,5 + czop = 108,6</text>
+<line x1="580.0" y1="368.9" x2="755.0" y2="368.9" stroke="#b03a2e" stroke-width="0.8" stroke-dasharray="3 3"/>
 <line x1="580.0" y1="537.2" x2="755.0" y2="537.2" stroke="#b03a2e" stroke-width="0.8" stroke-dasharray="3 3"/>
 <text x="811.6" y="664.0" font-size="13" text-anchor="middle" fill="#444">najwyżej, jak się da: wyżej na ścianach 0 i 5 są tory segmentów (111–183),</text>
 <text x="811.6" y="682.0" font-size="13" text-anchor="middle" fill="#444">a na ścianie 0 od 196 panel kryptexu — między nimi tylko 13 mm</text>
 <text x="811.6" y="708.0" font-size="13" text-anchor="middle" fill="#b03a2e">skutek: płytki elektroniki w wieży idą wyżej (nad 111 mm), bo rura przechodzi przez środek</text>
 <text x="1270.0" y="110.0" font-size="18" text-anchor="middle" font-weight="bold" fill="#222">C. Części (magnesy Ø2,9 × 3,9 po 2)</text>
-<rect x="1149.5" y="170.0" width="20.9" height="61.6" rx="0" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<rect x="1154.5" y="163.4" width="11.0" height="6.6" fill="#7a5c22"/>
-<rect x="1146.8" y="211.8" width="26.4" height="19.8" rx="2" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<line x1="1130.0" y1="170.0" x2="1130.0" y2="231.6" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
-<text x="1122.0" y="200.8" font-size="14" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">28</text>
-<text x="1190.0" y="192.8" font-size="15" text-anchor="start" font-weight="bold" fill="#222">klucz</text>
-<text x="1190.0" y="210.8" font-size="12" text-anchor="start" fill="#555">koniec Ø12, trójkątne gniazdo</text>
-<rect x="1149.5" y="281.6" width="20.9" height="61.6" rx="0" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<rect x="1154.5" y="275.0" width="11.0" height="6.6" fill="#7a5c22"/>
-<rect x="1179.5" y="281.6" width="20.9" height="61.6" rx="0" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<rect x="1184.5" y="275.0" width="11.0" height="6.6" fill="#7a5c22"/>
-<rect x="1209.5" y="281.6" width="20.9" height="61.6" rx="0" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<rect x="1214.5" y="275.0" width="11.0" height="6.6" fill="#7a5c22"/>
-<line x1="1130.0" y1="281.6" x2="1130.0" y2="343.2" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
-<text x="1122.0" y="312.4" font-size="14" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">28</text>
-<text x="1250.0" y="304.4" font-size="15" text-anchor="start" font-weight="bold" fill="#222">segment</text>
-<text x="1250.0" y="322.4" font-size="12" text-anchor="start" fill="#555">× 3, Ø9,5</text>
-<rect x="1142.4" y="393.2" width="35.2" height="99.0" rx="3" fill="#d8b454" stroke="#7a5c22" stroke-width="1.3"/>
-<rect x="1154.5" y="386.6" width="11.0" height="6.6" fill="#7a5c22"/>
-<line x1="1144.4" y1="405.6" x2="1175.6" y2="405.6" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="1144.4" y1="418.0" x2="1175.6" y2="418.0" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="1144.4" y1="430.3" x2="1175.6" y2="430.3" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="1144.4" y1="442.7" x2="1175.6" y2="442.7" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="1144.4" y1="455.1" x2="1175.6" y2="455.1" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="1144.4" y1="467.5" x2="1175.6" y2="467.5" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="1144.4" y1="479.8" x2="1175.6" y2="479.8" stroke="#7a5c22" stroke-width="0.8"/>
-<line x1="1130.0" y1="393.2" x2="1130.0" y2="492.2" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
-<text x="1122.0" y="442.7" font-size="14" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">45</text>
-<text x="1190.0" y="434.7" font-size="15" text-anchor="start" font-weight="bold" fill="#222">rączka</text>
-<text x="1190.0" y="452.7" font-size="12" text-anchor="start" fill="#555">Ø16, 8 żłobków</text>
-<text x="1270.0" y="542.2" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">złożone: 4 × 28 + 45 = 157</text>
-<text x="1270.0" y="564.2" font-size="12" text-anchor="middle" fill="#555">kwadratowy czop przenosi obrót,</text>
+<text x="1270.0" y="136.0" font-size="15" text-anchor="middle" font-weight="bold" fill="#222">segment × 5 — wszystkie jednakowe</text>
+<text x="1270.0" y="154.0" font-size="12.5" text-anchor="middle" fill="#555">każdy może być kluczem</text>
+<rect x="1187.4" y="262.7" width="55.2" height="117.3" rx="2" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
+<rect x="1196.6" y="232.3" width="36.8" height="30.4" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
+<rect x="1195.5" y="347.8" width="39.1" height="32.2" fill="#fff" stroke="#7a5c22" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="1207.4" y="236.0" width="15.2" height="37.5" fill="#666" opacity="0.65"/>
+<rect x="1207.4" y="306.6" width="15.2" height="37.5" fill="#666" opacity="0.65"/>
+<line x1="1160.0" y1="262.7" x2="1160.0" y2="380.0" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
+<text x="1152.0" y="321.4" font-size="14" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">25,5</text>
+<line x1="1160.0" y1="232.3" x2="1160.0" y2="262.7" stroke="#b03a2e" stroke-width="1.3" marker-start="url(#s)" marker-end="url(#s)"/>
+<text x="1152.0" y="247.5" font-size="13" text-anchor="end" fill="#b03a2e" font-weight="bold" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4">6,6</text>
+<text x="1262.0" y="251.5" font-size="12.5" text-anchor="start" fill="#444">trójkątny czop (bok 8)</text>
+<text x="1262.0" y="306.4" font-size="12.5" text-anchor="start" fill="#444">Ø12, w środku magnesy</text>
+<text x="1262.0" y="322.4" font-size="12.5" text-anchor="start" fill="#444">(szare) — w czopie i nad gniazdem</text>
+<text x="1262.0" y="359.9" font-size="12.5" text-anchor="start" fill="#444">trójkątne gniazdo, głęb. 7</text>
+<text x="1262.0" y="375.9" font-size="12.5" text-anchor="start" fill="#444">— pasuje też na trzpień śruby</text>
+<circle cx="1215.0" cy="440.0" r="18.0" fill="#d8b454" stroke="#7a5c22" stroke-width="1.5"/>
+<polygon points="1215.0,426.1 1227.0,446.9 1203.0,446.9" fill="#7a5c22"/>
+<text x="1262.0" y="444.0" font-size="12.5" text-anchor="start" fill="#444">od spodu: gniazdo</text>
+<rect x="1184.0" y="490.0" width="12" height="26" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/><rect x="1186.0" y="483.4" width="8" height="6.6" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/>
+<rect x="1210.0" y="490.0" width="12" height="26" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/><rect x="1212.0" y="483.4" width="8" height="6.6" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/>
+<rect x="1236.0" y="490.0" width="12" height="26" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/><rect x="1238.0" y="483.4" width="8" height="6.6" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/>
+<rect x="1262.0" y="490.0" width="12" height="26" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/><rect x="1264.0" y="483.4" width="8" height="6.6" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/>
+<rect x="1288.0" y="490.0" width="12" height="26" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/><rect x="1290.0" y="483.4" width="8" height="6.6" fill="#d8b454" stroke="#7a5c22" stroke-width="1"/>
+<text x="1270.0" y="542.2" font-size="14" text-anchor="middle" fill="#222" font-weight="bold">złożone: 5 × 25,5 + czop 6,6 = 134</text>
+<text x="1270.0" y="564.2" font-size="12" text-anchor="middle" fill="#555">trójkątny czop przenosi obrót,</text>
 <text x="1270.0" y="580.2" font-size="12" text-anchor="middle" fill="#555">magnesy schowane w połówkach (klejone)</text>
 <text x="1270.0" y="596.2" font-size="12" text-anchor="middle" fill="#555">STL: cad/stl/antena</text>
-<text x="1270.0" y="622.2" font-size="12" text-anchor="middle" fill="#999">skala części: 2,2 × większa niż wieża</text>
+<text x="1270.0" y="622.2" font-size="12" text-anchor="middle" fill="#999">skala segmentu: 4,6 × większa niż wieża</text>
 </svg>
