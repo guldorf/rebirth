@@ -45,7 +45,7 @@ SYMBOLE = ['Ru', 'Pr', 'Dy', 'Hf', 'Bi', 'Sm', 'Gd']   # od 2026-12-07: 7 bateri
 ZL_L, ZL_W, ZL_H = 13.1, 4.0, 4.0        # korpus (zaokrąglone końce); długość zmierzona przez autora 2026-12-12: 13,1 (było 12,5 z rysunku — gniazdo wyszło 12,6)
 ZL_UCHO_L, ZL_UCHO_W, ZL_UCHO_T = 19.0, 4.0, 0.8   # płytka uszu: długość (zmierzone przez autora 2026-12-12: 19 mm; było 18,3 z rysunku — gniazdo wyszło 18,5), szerokość, grubość
 ZL_UCHO_Z = 2.0              # płytka uszu: jej wierzch 2 mm od czoła złącza
-ZL_OTW_R, ZL_OTW = 0.7, 15.4 # kołki Ø1,4 w otwory Ø1,5 uszu, rozstaw 15,4
+ZL_OTW_R, ZL_OTW = 0.7, 15.4 # otwory Ø1,5 uszu, rozstaw 15,4 (kołki usunięte 2026-12-12 — nieużywane)
 ZL_LUZ = 0.15
 
 
@@ -169,12 +169,12 @@ def dekielek():
     d = pudlo(a, a, SC)                                                   # płyta równo ze spodem obudowy
     ki = a - 2 * SC - 2 * LUZ                                             # kołnierz we wkład (luz 0,1 na stronę)
     d += pudlo(ki, ki, KOL_H, z0=SC - 0.01) - pudlo(ki - 2 * SC, ki - 2 * SC, KOL_H + 0.1, z0=SC - 0.05)
-    # gniazdo złącza po przekątnej: podest, przelot na korpus, półka na uszy, 2 kołki w otwory uszu
+    # gniazdo złącza po przekątnej: podest, przelot na korpus, półka na uszy (bez kołków w otwory uszu — od 2026-12-12:
+    # łamały się od razu i nie są potrzebne, złącze trzyma się w gnieździe)
     pod = stadion(ZL_UCHO_L + 4, ZL_W + 5).extrude(ZL_H)
     kor = stadion(ZL_L + 2 * ZL_LUZ, ZL_W + 2 * ZL_LUZ).extrude(ZL_H + 1).translate([0, 0, -0.5])
     ucho = stadion(ZL_UCHO_L + 2 * ZL_LUZ, ZL_UCHO_W + 2 * ZL_LUZ + 0.4).extrude(ZL_H).translate([0, 0, ZL_UCHO_Z])
-    kolki = sum((m3.Manifold.cylinder(1.4, ZL_OTW_R, ZL_OTW_R * 0.8, 20).translate([s * ZL_OTW / 2, 0, ZL_UCHO_Z]) for s in (-1, 1)), m3.Manifold())
-    g = (pod - kor - ucho + kolki).rotate([0, 0, 45])
+    g = (pod - kor - ucho).rotate([0, 0, 45])
     return d + g - kor.rotate([0, 0, 45]) + most_led()
 
 
@@ -205,8 +205,7 @@ def gniazdo_test():
     kor = stadion(ZL_L + 2 * ZL_LUZ, ZL_W + 2 * ZL_LUZ).extrude(ZL_H + 0.01).translate([0, 0, 6 - ZL_H])
     ucho = stadion(ZL_UCHO_L + 2 * ZL_LUZ, ZL_UCHO_W + 2 * ZL_LUZ + 0.4).extrude(ZL_UCHO_Z + ZL_UCHO_T + 0.01).translate([0, 0, 6 - ZL_UCHO_Z - ZL_UCHO_T])
     przelot = stadion(ZL_L - 2, 2.4).extrude(3).translate([0, 0, -0.5])     # nóżki pinów i przewody w dół
-    kolki = sum((m3.Manifold.cylinder(1.4, ZL_OTW_R, ZL_OTW_R * 0.8, 20).translate([s * ZL_OTW / 2, 0, 6 - ZL_UCHO_Z - ZL_UCHO_T]) for s in (-1, 1)), m3.Manifold())
-    return p - (kor + ucho + przelot - kolki).rotate([0, 0, 45])   # bez rowka pod spodem (2026-12-06) — przewody wychodzą przelotem w dół
+    return p - (kor + ucho + przelot).rotate([0, 0, 45])   # bez kołków (2026-12-12), bez rowka pod spodem (2026-12-06) — przewody wychodzą przelotem w dół
 
 
 # ---------- podgląd ----------
