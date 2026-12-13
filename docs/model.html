@@ -39,6 +39,7 @@
   #nazwy.wyl { opacity: .6; }
   #zw { display: none; position: fixed; left: 10px; top: 10px; z-index: 6; padding: 8px 12px; }
   @media (max-width: 760px) { #pan { width: auto; right: 10px; top: auto; height: 46%; } #pan.ukryj { display: none; } #zw { display: block; } }
+  .etk.el { font-size: 9.5px; color: #cfe8ff; background: rgba(3,10,20,.78); border-color: #2b5a80; padding: 0 4px; }
   #rtgKlucz { display: none; margin-top: 8px; font-size: 11px; line-height: 1.6; }
   body.rtg #rtgKlucz { display: flex; flex-wrap: wrap; gap: 2px 10px; }
   #rtgKlucz i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
@@ -808,6 +809,7 @@ const serwoMod = () => { const g = new THREE.Group(); g.add(box(22.5, 22.7, 11.8
 const hallMod = () => RT(box(4.5, 1.5, 3.2, mat(0x151515, { emissive: new THREE.Color(0x401060), emissiveIntensity: 0.6 })));
 const wsMod = kol => RT(box(5, 1.6, 5, mat(0xffffff, { emissive: new THREE.Color(kol), emissiveIntensity: 0.9 })));
 const PKT_L = (o, grp) => grp.worldToLocal(o.getWorldPosition(new V3()));
+const nazwa = (id, rodzic, pos, t) => etykieta(id, rodzic, pos, t).element.classList.add('el');   // nazwa elementu (tylko w RTG)
 scene.updateMatrixWorld(true);
 
 // ---------- wieża ----------
@@ -822,7 +824,7 @@ const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
   for (const i of [0, 2, 3, 4, 5, 6, 7, 8, 9]) { const m = RT(box(12.8, 5.8, 6, mat(0x181818))); const d = new V3(Math.sin(phi(i)), 0, Math.cos(phi(i)));
     m.position.copy(d.clone().multiplyScalar(AP - GR - 4)).setY(Y0 + TAB.v0 - 5); m.rotation.y = phi(i); cz.add(m);
     const dz = RT(box(10, 0.6, 2, mat(0xd0d0d0, { metalness: 0.8 }))); dz.position.copy(m.position).setY(Y0 + TAB.v0 - 1.6); dz.rotation.y = phi(i); cz.add(dz); mik.push(m.position.clone()); }
-  dodaj('rtg-wieza-cz', cz); etykieta('rtg-wieza-cz', cz, new V3(-34, Y0 + 112, -20), 'multiplekser');
+  dodaj('rtg-wieza-cz', cz); nazwa('rtg-wieza-cz', cz, new V3(-34, Y0 + 109, -20), 'CD74HC4067'); nazwa('rtg-wieza-cz', cz, mik[4].clone().setY(Y0 + TAB.v0 + 4), 'mikroprzełączniki ×9');
   const g = new THREE.Group(); GW.add(g);
   const R = 47, przez = (a, b, r = R) => { let t = Math.atan2(b.x, b.z); if (Math.hypot(b.x, b.z) < 8) t = 200 * D2R;
     const p1 = new V3(r * Math.sin(t), a.y, r * Math.cos(t)), p2 = p1.clone().setY(b.y); return [a, p1, p2, b]; };
@@ -843,12 +845,16 @@ const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
   wiazka(g, [pin(w.mux, 12, 1), new V3(w.mux.x + 12, w.esp.y - 2, w.esp.z - 8), pin(w.esp, -14, -1, -8)], ['an', 'sel', 'sel', 'sel', 'sel'], 1.2, 0.5);   // multiplekser → ESP
   // wiązka do blatu: w dół przy ścianie 0 do osi zawiasu wieży (rurka Ø8 w osi, cad/zawias_wiezy.py) — oś = (0, −3, AP) w układzie wieży
   wiazka(g, [pin(w.esp, 0, -1, 10), new V3(0, w.esp.y - 2, AP - 14), new V3(0, Y0 + 2, AP - 14), new V3(0, -3, AP - 14), new V3(0, -3, AP)], ['v5', 'gnd', 'v33', 'an', 'an', 'an', 'an', 'an', 'an', 'an', 'dane', 'syg', 'syg'], 1.3, 0.55);
-  dodaj('rtg-wieza', g); etykieta('rtg-wieza', g, new V3(R + 14, Y0 + 150, 0), 'przewody w wieży'); }
+  dodaj('rtg-wieza', g);
+  const o = (p, dy, t, dx = 0) => nazwa('rtg-wieza', g, p.clone().add(new V3(dx, dy, 0)), t);
+  o(w.esp, 7, 'ESP32-S3 (wieża)'); o(w.ip, 6, 'ładowarka IP5328P'); o(w.plus, 14, '2 × 18650', -33.5); o(w.dfp, 6, 'DFPlayer Mini'); o(w.gl, 7, 'głośnik 3 W');
+  o(w.mcp, 6, 'MCP23017'); o(w.usb, 5, 'USB-C'); o(w.enk, 9, 'AS5600 (korba)'); o(w.bSerwo, 15, 'serwo SG90 bębna'); o(w.kSerwo, 15, 'serwo SG90 kryptexu');
+  o(w.bHall, 5, 'SS49E bęben'); o(w.hDach, 6, 'SS49E antena'); o(w.hPodst, 5, 'SS49E „wieża stoi”'); o(w.led0, 40, 'pasek WS2812B'); o(w.lampa, 5, 'LED Koguta'); }
 
 // ---------- plansza ----------
 czesc('rtg-blat', 'elektronika', 'Blat: czujniki, światła i wiązka z wieży', 'Wiązka z wieży wychodzi rurką w osi zawiasu wieży i biegnie w blacie przy tylnej krawędzi (przez zawiasy segmentów). Czujniki SS49E (do multipleksera w wieży): pod polami Słońce i Księżyc, w czytniku kapsuły i pod 4 gniazdami fragmentów rdzenia; pierścień WS2812B 16 LED pod kopułą rdzenia; 2 moduły MOSFET sterują pierścieniami COB (ciepły / zimny) wokół pól totemów. Drugi zegar: silnik albo wyświetlacz — do ustalenia (bez przewodów w modelu). Do schowka z trybami idzie tylko zasilanie 5 V + GND (z wieżą łączy się przez ESP-NOW).', null, true);
 czesc('rtg-schowek', 'elektronika', 'Schowek z trybami: ESP32-S3, silnik, serwo', 'ESP32-S3 schowka za zasłoną (zasilany z wieży), sterownik ULN2003 i silnik krokowy 28BYJ-48 (przewody niebieski, różowy, żółty, pomarańczowy, czerwony) kręcący trybami za korbą, serwo SG90 klapki kapsuły. Ten sam ESP obsługuje sloty na segmencie 1. Miejsca robocze.', null, true);
-czesc('rtg-sloty', 'elektronika', 'Sloty: styki pogo i diody WS2812B', 'Każdy z 7 slotów: 2 styki magnetycznego złącza pogo — pomiar baterii (ADC1, żółty) i nóżka diody w baterii (turkus) — oraz dioda WS2812B obok (jeden łańcuch: 5 V, GND, dane). Razem ok. 17 przewodów — taśmą przez zawias 1|5 do ESP32-S3 schowka.', null, true);
+czesc('rtg-sloty', 'elektronika', 'Sloty: płytka w segmencie 1 + taśma', 'Propozycja (pytanie autora 2026-12-13): jedna płytka 70 × 272 mm pod dnem wgłębienia segmentu 1. W płytkę wlutowane są wprost gniazda magnetycznych złącz pogo 7 slotów (pomiar baterii ADC1 + nóżka diody w baterii) i 7 diod WS2812B (świecą przez otwory w dnie); na płytce rezystory 10 kΩ do 3,3 V i kondensator 1000 µF przy pierwszej diodzie. Do ESP32-S3 schowka jedna taśma 17 żył (złącze IDC) przez zawias 1|5. Wysokość: pod dnem są 4 mm — płytka 1,6 mm + elementy SMD; gniazda pogo (4 mm) przechodzą przez dno.', null, true);
 const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
 { const g = new THREE.Group(), gs = new THREE.Group(), gl = new THREE.Group(); GP.add(g, gs, gl);
   const Y = -3.2, os = new V3(HX, -3, ZAW_Z), T = -141;
@@ -861,15 +867,31 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   wiazka(gs, [new V3(-276, 1.5, 17), new V3(-276, 1.5, 0), new V3(-272, 1.5, -24)], ['syg', 'syg', 'syg', 'syg', 'v5', 'gnd'], 1.2, 0.5);                         // ESP → ULN2003
   wiazka(gs, [new V3(-272, 2, -56), new V3(-272, 6, -70), new V3(sil.x, sil.y - 12, sil.z - 10), sil], [0x1e88e5, 0xf48fb1, 0xffd600, 0xff9800, 0xe53935], 1.2, 0.55);   // ULN2003 → 28BYJ-48
   wiazka(gs, [new V3(-276, 1.5, 43), new V3(-280, 4, 100), new V3(-288, 6, 110), new V3(-288, 12, 112)], ['srwG', 'v5', 'srwS'], 1.2, 0.55);                        // serwo klapki kapsuły
-  dodaj('rtg-schowek', gs); etykieta('rtg-schowek', gs, new V3(-276, 30, 30), 'ESP32-S3 schowka');
-  // sloty: 2 styki + WS2812B przy każdym, wszystko do ESP schowka
-  PKT.piny.forEach((p, k) => { const a = PKT_L(p, plansza), z = a.z, x0 = -199, i = k, zi = 18 + i * 1.3 - 9;
-    gl.add(kabel([a, new V3(a.x, -3.6, a.z), new V3(-196 + (i % 2) * 1.2, -3.6, z), new V3(-214, -3.6, z), new V3(-250 + i * 0.4, -3.6, zi + (z - zi) * 0.25), new V3(-262, -3.6, zi), new V3(-264, 1.2, zi)], KOL[i % 2 ? 'led' : 'adc'], 0.5)); });
+  dodaj('rtg-schowek', gs); nazwa('rtg-schowek', gs, new V3(-276, 7, 30), 'ESP32-S3 (schowek)'); nazwa('rtg-schowek', gs, new V3(-272, 7, -40), 'ULN2003');
+  nazwa('rtg-schowek', gs, sil.clone().add(new V3(0, 18, 0)), '28BYJ-48'); nazwa('rtg-schowek', gs, new V3(-288, 26, 122), 'serwo SG90 klapki kapsuły');
+  // płytka slotów (pytanie autora 2026-12-13): jedna płytka pod dnem wgłębienia segmentu 1 — gniazda pogo i diody WS2812B wlutowane
+  // prosto w nią (bez przewodów do każdego slotu), rezystory 10 kΩ i kondensator na płytce, do ESP schowka JEDNA taśma przez zawias 1|5
+  const pb = plytka(70, 272, 0x1e6b3a); pb.position.set(-152, -5.2, 0); gl.add(pb);
+  const ZL = mat(0xd9a441, { metalness: 0.8, roughness: 0.3, emissive: new THREE.Color(0x6a4a10), emissiveIntensity: 0.6 });
+  const sc = (p, q) => { const d = q.clone().sub(p), m = RT(box(Math.max(0.1, d.length()), 0.12, 0.7, ZL)); m.position.copy(p).add(q).multiplyScalar(0.5); m.rotation.y = -Math.atan2(d.z, d.x); gl.add(m); };
+  const sciezka = pts => pts.slice(1).forEach((q, i) => sc(pts[i], q));
+  const YP = -4.32, ZX = -183;
+  const zl = RT(box(6, 3, 30, mat(0x202020))); zl.position.set(ZX - 1, -3.0, 0); gl.add(zl);          // złącze IDC taśmy na lewym brzegu płytki
+  PKT.piny.forEach((p, k) => { const a = PKT_L(p, plansza), zz = -12 + k * 1.6, xk = -158 - k * 1.5;
+    const po = RT(cyl(1.4, 2.4, mat(0xfff1c0, { metalness: 0.9, roughness: 0.2 }), 12)); po.position.set(a.x, -3.2, a.z); gl.add(po);   // gniazdo pogo w płytce
+    sciezka([new V3(a.x, YP, a.z), new V3(xk, YP, a.z), new V3(xk, YP, zz), new V3(ZX + 2, YP, zz)]);
+    const r10 = RT(box(2, 0.6, 1.2, mat(0x1c1c1c))); r10.position.set(xk + 0.75, YP + 0.3, a.z + (k % 2 ? 4 : -4)); gl.add(r10); });   // 10 kΩ do 3,3 V
   const ws = PKT.ledy.map(l => PKT_L(l, plansza));
-  ws.forEach(p => { const m = wsMod(0x7ad7ff); m.position.copy(p).setY(-2.9); gl.add(m); });
-  wiazka(gl, [new V3(-264, 1.2, 40), new V3(-258, -3.6, 52), new V3(-210, -3.6, 140), new V3(ws[6].x, -3.6, 140), new V3(ws[6].x, -3.6, ws[6].z + 4)], ['v5', 'gnd', 'dane'], 1.2, 0.5);
-  for (let k = 6; k > 0; k--) wiazka(gl, [new V3(ws[k].x, -3.6, ws[k].z - 3), new V3(ws[k - 1].x, -3.6, ws[k - 1].z + 3)], ['v5', 'gnd', 'dane'], 1.2, 0.5);
-  dodaj('rtg-sloty', gl); etykieta('rtg-sloty', gl, new V3(-150, 14, 150), 'sloty: styki + WS2812B');
+  ws.forEach(p => { const m = wsMod(0x7ad7ff); m.position.set(p.x, -3.5, p.z); gl.add(m); });
+  for (let k = 0; k < 6; k++) sciezka([new V3(ws[k].x, YP, ws[k].z + 3), new V3(ws[k + 1].x, YP, ws[k + 1].z - 3)]);
+  sciezka([new V3(ws[0].x, YP, ws[0].z - 3), new V3(ws[0].x, YP, -130), new V3(-180, YP, -130), new V3(-180, YP, 13), new V3(ZX + 2, YP, 13)]);
+  const kon = RT(box(7, 2.6, 4.3, mat(0x2a2a2a))); kon.position.set(-130, -3.1, -128); gl.add(kon);   // kondensator 1000 µF (niski, SMD) przy pierwszej diodzie
+  // taśma: 17 żył (7 × pomiar, 7 × dioda baterii, 5 V, GND, dane WS2812B) — przez zawias 1|5 do ESP32-S3 schowka
+  const TECZA = [0x8d6e63, 0xe53935, 0xff9800, 0xffd600, 0x43a047, 0x1e88e5, 0x8e44ad, 0x9e9e9e, 0xf2f2f2, 0x333333];
+  wiazka(gl, [new V3(ZX - 4, -3.0, 0), new V3(-199, -3.4, 0), new V3(-240, -3.4, 0), new V3(-258, -3.4, 18), new V3(-262, 1.2, 22)], Array.from({ length: 17 }, (_, i) => TECZA[i % 10]), 0.95, 0.42);
+  dodaj('rtg-sloty', gl); nazwa('rtg-sloty', gl, new V3(-152, 4, 40), 'płytka slotów'); nazwa('rtg-sloty', gl, new V3(-186, 4, 0), 'złącze IDC');
+  nazwa('rtg-sloty', gl, PKT_L(PKT.piny[13], plansza).add(new V3(0, 4, 0)), 'gniazda pogo ×14'); nazwa('rtg-sloty', gl, ws[6].clone().setY(3), 'WS2812B ×7');
+  nazwa('rtg-sloty', gl, new V3(-228, 4, 0), 'taśma 17 żył'); nazwa('rtg-sloty', gl, new V3(-130, 3, -128), '1000 µF');
   // blat: główna wiązka przy tylnej krawędzi
   wiazka(g, [os, new V3(HX, Y, T), new V3(57, Y, T)], ['v33', 'gnd', 'an', 'an', 'an', 'an', 'an', 'an', 'an', 'v5', 'dane', 'syg', 'syg'], 1.3, 0.55);
   wiazka(g, [new V3(57, Y, T), new V3(165, Y, T)], ['v33', 'gnd', 'an', 'an', 'an', 'v5', 'syg', 'syg'], 1.3, 0.55);
@@ -890,7 +912,10 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   // czytnik kapsuły: SS49E pod gniazdem próbki
   { const h = new V3(150, 0.8, 45); const m = hallMod(); m.position.copy(h); g.add(m);
     wiazka(g, [new V3(165, Y, T), new V3(172, Y, -130), new V3(172, Y, 45), new V3(158, Y, 45), h], ['v33', 'gnd', 'an'], 1.1, 0.45); }
-  dodaj('rtg-blat', g); etykieta('rtg-blat', g, new V3(60, 14, -150), 'wiązka w blacie'); }
+  dodaj('rtg-blat', g);
+  const o = (x, y, z, t) => nazwa('rtg-blat', g, new V3(x, y, z), t);
+  o(HX, 6, -146, 'wiązka z wieży (oś zawiasu)'); o(57, 9, -50, 'WS2812B ×16 (rdzeń)'); o(57 + 31.1, 4, -50 - 31.1, 'SS49E ×4 (fragmenty)');
+  o(150, 4, -110, 'SS49E Słońce'); o(150, 4, -40, 'SS49E Księżyc'); o(118, 3, -110, 'MOSFET COB ciepły'); o(118, 3, -40, 'MOSFET COB zimny'); o(150, 15, 45, 'SS49E czytnik'); }
 
 // przełącznik RTG: obudowa = przezroczysta poświata krawędzi (jak klisza), elektronika zostaje w kolorach
 const RTG_MAT = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(0x8cc8ff) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
@@ -898,7 +923,7 @@ const RTG_MAT = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Col
   fragmentShader: 'uniform vec3 c; varying vec3 vN; varying vec3 vV; void main() { float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); float a = 0.035 + 0.42 * pow(f, 2.2); gl_FragColor = vec4(c * a, 1.0); }' });
 let rtg = false;
 const etykietaWidoczna = id => { const cb = document.querySelector('.lg[data-id="' + id + '"] input'), c = CZ[id];
-  return podpisy && (!cb || cb.checked) && (rtg ? (c.grupa === 'elektronika' || id === 'elektronika' || id === 'led') : c.grupa !== 'elektronika'); };
+  return podpisy && (!cb || cb.checked) && (rtg ? c.grupa === 'elektronika' : c.grupa !== 'elektronika'); };
 function odswiezEtykiety() { for (const id of KOLEJ) for (const e of CZ[id].etykiety) e.visible = etykietaWidoczna(id); }
 function przelaczRTG(on) {
   rtg = on; podswietl(null);
