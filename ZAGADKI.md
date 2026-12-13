@@ -253,10 +253,10 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 ## Most w czasie wraca jako teleport pierwiastków (autor 2026-12-13)
 - Autor: fuzję (budowanie węgla, gotowa na telefonach) **trudno pokazać pionkami** — wraca dawna zagadka mostu, ale **zamiast ludzików przez portal idzie coś związanego z całą grą**: wybrane **„pierwiastki z osłoną”**.
 - Zasady jak dawniej: 4 przejścia po 1, 2, 5, 10 min, **portal otwarty 17 min**, **najwyżej dwa naraz**, przejście trwa tyle co najwolniejszy, coś musi wracać jak latarnia.
-- **4 kostki pierwiastków** (propozycja) jak komórki układu okresowego: **H (1), He (2), B (5), Ne (10)** — czas stabilizacji w portalu = **liczba atomowa w minutach**, więc czasy da się odczytać z kostek. Spoza baterii (BI, HF, DY, PR, RU, GD, SM) i fragmentów (Re, Ir, Nb, Os).
-- **Osłona** z symbolem promieniowania (jak na kapsule) zamiast latarni: każda przesyłka idzie z osłoną, osłona wraca pustym przejściem z jedną kostką.
+- **4 płaskie tabliczki pierwiastków z nitkami jak na bokach baterii v3** (autor 2026-12-13; treść — propozycja), jak komórki układu okresowego: **H (1), He (2), B (5), Ne (10)** — czas stabilizacji w portalu = **liczba atomowa w minutach**, więc czasy da się odczytać z tabliczek. Spoza baterii (BI, HF, DY, PR, RU, GD, SM) i fragmentów (Re, Ir, Nb, Os).
+- **Osłona** — tabliczka 50 × 14 z symbolem promieniowania (jak na kapsule) zamiast latarni: każda przesyłka idzie z osłoną, osłona wraca razem z jedną tabliczką.
 - Rozwiązanie: H+He tam (2), H wraca (1), B+Ne tam (10), He wraca (2), H+He tam (2) = **17 min**.
-- Rekwizyty: kostki ok. 17 mm na stopach w kształtach gniazd mostu (koło, kwadrat, trójkąt, sześciokąt), osłona na stopie 50 × 14; most bez czujników — jak w uproszczeniu z 2026-12-07 odpowiedź zatwierdza się na telefonie. Model: `docs/model.html` (brzeg „teraz”).
+- Rekwizyty: tabliczki ok. 4 mm w kształtach gniazd mostu (koło, kwadrat, trójkąt, sześciokąt), osłona 50 × 14; most bez czujników — jak w uproszczeniu z 2026-12-07 odpowiedź zatwierdza się na telefonie. Model: `docs/model.html` (brzeg „teraz”).
 - **Do ustalenia**: czy most zastępuje fuzję w kroku 8, czy fuzja zostaje na telefonach, a most dochodzi jako osobny krok; dopiero potem zmiany w grze.
 
 ## Fuzja pierwiastków — krok 8 (decyzja autora 2026-12-08, zastępuje „Most w czasie”)
