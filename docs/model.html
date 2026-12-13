@@ -199,6 +199,7 @@ const KOD = '12358';                                         // 2026-12-08: cyfr
 const SCIANA_LED = 1, CYFRA = { 2: '1', 3: '2', 4: '3', 5: '4', 6: '5', 7: '6', 8: '7', 9: '8', 0: '9' };
 // ściana 0 leży na blacie, gdy pudełko jest zamknięte (wieża złożona razem z tylnym sześciokątem) — na niej tylko zagłębienia: okno bębna, płaskie segmenty, panel
 const SCIANA_KOGUT = 0, SCIANA_SRUBA = 5, SCIANA_KORBA = 8, SCIANA_USB = 4;
+const KORBA_V = 85;                                           // oś korby nad dołem korpusu (od 2026-12-13 nad bębnem — mostek enkodera ma 35 mm w głąb)
 const SRUBA_V = 92;                                          // oś śrubokręta nad dołem korpusu (cad/antena.py, 2026-12-11)
 const phi = i => i * 36 * D2R;                               // ściana 0 patrzy na planszę (+Z), dalej w prawo
 
@@ -211,7 +212,7 @@ czesc('antena', 'wieza', 'Antena = śrubokręt (5 segmentów)', 'Od 2026-12-12: 
 czesc('tabliczki', 'wieza', '9 segmentów (góra–dół)', 'Segment = kawałek ściany (37 × 40 mm, równo ze ścianą, bez okienek), przesuwany o 30 mm w górę w płytkim torze. 9 segmentów na ścianach 0 i 2–9, cyfry 1–9 (kolejność na ścianach do ustalenia). Za każdym mini mikroprzełącznik z rolką i klinem. Hasło = cyfry Fibonacciego: segmenty 1 · 2 · 3 · 5 · 8 w górę, w tej kolejności (od 2026-12-08; skąd gracze wezmą tę zagadkę — do dogrania).', 6);
 czesc('podstawa', 'wieza', 'Podstawa', 'Podstawa tej samej wielkości co korpus, przykręcona do tylnego sześciokąta przy jego krawędzi (od 2026-12-06: wieża nie ma własnego zawiasu — staje razem z sześciokątem). Czujnik Halla „pudełko otwarte”.', 7);
 czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole za bębnem: 2 × 18650 (jeden na drugim) i głośnik; nad bębnem na półce: ESP32-S3, ładowarka IP5328P (USB-C z tyłu), DFPlayer Mini, ekspander MCP23017 na 9 mikroprzełączników. Przewody do planszy idą przez gruby zawias sześciokąta. Położenie robocze.', 8);
-czesc('korba', 'wieza', 'Gniazdo korby', 'Krok 10: czop D Ø6 korby (z figurki Dooma) wchodzi w gniazdo w boku wieży, enkoder liczy obroty → wskazówki zegara w AR. Ściana — propozycja.', null, true);
+czesc('korba', 'wieza', 'Gniazdo korby', 'Krok 10: kwadratowy czop korby (z figurki Dooma) wchodzi w złote sprzęgło na osi enkodera KY-040 (EC11, kliki i kierunek) w ścianie 8, 85 mm nad dołem korpusu (nad bębnem); enkoder przykręcony nakrętką M7 do mostka wklejonego od środka → wskazówki zegara w AR (cad/korba_enkoder.py).', null, true);
 
 const HX = -50;                           // sześciokąty i wieża na jednym segmencie blatu (x −100…0)
 const wieza = new THREE.Group();          // całość wieży, środek podstawy w (0,0,0)
@@ -235,7 +236,7 @@ for (let i = 0; i < N; i++) {
   if (i === SCIANA_KOGUT) s.holes.push(prost(-17.5, 6, 17.5, 60));      // okno bębna (Kogut / Sowa)
   if (i === SCIANA_USB) s.holes.push(prost(-5, 6, 5, 9.5));
   if (i === SCIANA_SRUBA || i === SCIANA_KOGUT) { const p = new THREE.Path(); p.absarc(0, SRUBA_V, i === SCIANA_SRUBA ? 6.5 : 5.8, 0, Math.PI * 2); s.holes.push(p); }   // śrubokręt w poprzek wieży
-  if (i === SCIANA_KORBA) { const p = new THREE.Path(); p.absarc(0, 70, 4.2, 0, Math.PI * 2); s.holes.push(p); }
+  if (i === SCIANA_KORBA) { const p = new THREE.Path(); p.absarc(0, KORBA_V, 6.3, 0, Math.PI * 2); s.holes.push(p); }   // otwór Ø12,6 na trzon sprzęgła
   const geo = new THREE.ExtrudeGeometry(s, { depth: GR, bevelEnabled: false, curveSegments: 20 });
   const sc = mesh(geo, mat(KOLOR_SCIANY, { roughness: 0.55, metalness: 0.25 })); sc.position.set(0, Y0, AP - GR);
   const ramka = box(BOK, 4, GR, MOSIADZ()); ramka.position.set(0, Y0 + 2, AP - GR / 2);   // mosiężny pas u dołu ściany (równo)
@@ -431,12 +432,16 @@ const KONC = [];
   E(g); Object.assign(PKT, { gl, usb, ip, esp, mcp, dfp });
   dodaj('elektronika', g); rozstrzel(g, 0, -25, 0); etykieta('elektronika', g, new THREE.Vector3(0, Y0 + 142, 0)); }
 
-// --- gniazdo korby ---
-{ const g = new THREE.Group(); sciany[SCIANA_KORBA].add(g);
-  const s = new THREE.Shape(); s.absarc(0, 0, 9, 0, Math.PI * 2); const h = new THREE.Path(); h.absarc(0, 0, 4.2, 0, Math.PI * 2); s.holes.push(h);
-  const tul = mesh(new THREE.ExtrudeGeometry(s, { depth: 2, bevelEnabled: false, curveSegments: 28 }), MOSIADZ()); tul.position.set(0, Y0 + 70, AP); g.add(tul);
-  const enk = cyl(8, 10, mat(0x222222), 20); enk.rotation.x = Math.PI / 2; enk.position.set(0, Y0 + 70, AP - 10); g.add(E(enk)); PKT.enk = enk;
-  dodaj('korba', g); rozstrzel(g, 0, 0, 110); etykieta('korba', g, new THREE.Vector3(0, Y0 + 70, AP + 10), 'korba'); }
+// --- gniazdo korby: enkoder KY-040 (EC11) na mostku od środka ściany, złote sprzęgło na osi (cad/korba_enkoder.py, 2026-12-13) ---
+{ const g = new THREE.Group(); sciany[SCIANA_KORBA].add(g); const ZL = mat(0xd4af5a, { metalness: 0.7, roughness: 0.3 });
+  const kol = cyl(9, 1.5, ZL, 28); kol.rotation.x = Math.PI / 2; kol.position.set(0, Y0 + KORBA_V, AP + 1.25); g.add(kol);
+  const trz = cyl(6, 20, ZL, 20); trz.rotation.x = Math.PI / 2; trz.position.set(0, Y0 + KORBA_V, AP - 8.5); g.add(trz);
+  const mb = mat(0xefece4, { roughness: 0.7 });
+  const pl = box(27, 24, 2.5, mb); pl.position.set(0, Y0 + KORBA_V, AP - GR - 26.35); g.add(E(pl));
+  for (const sx of [-1, 1]) { const n = box(2.5, 24, 25.1, mb); n.position.set(sx * 12.25, Y0 + KORBA_V, AP - GR - 12.55); g.add(E(n)); }
+  const ek = box(12.5, 13.5, 6.5, mat(0xb9bcc0, { metalness: 0.6 })); ek.position.set(0, Y0 + KORBA_V, AP - GR - 30.85); g.add(E(ek));
+  const pcb = box(26, 19, 1.6, mat(0x1d1d1d)); pcb.position.set(0, Y0 + KORBA_V, AP - GR - 34.9); g.add(E(pcb)); PKT.enk = pcb;
+  dodaj('korba', g); rozstrzel(g, 0, 0, 110); etykieta('korba', g, new THREE.Vector3(0, Y0 + KORBA_V, AP + 10), 'korba'); }
 
 // =====================================================================
 // PLANSZA — pudełko rozłożone: 6 ścianek (segmenty 1–4 = blat, 5 i 6 pod schowkiem z trybami); sloty na baterie w segmencie 4,
@@ -813,7 +818,7 @@ const nazwa = (id, rodzic, pos, t) => etykieta(id, rodzic, pos, t).element.class
 scene.updateMatrixWorld(true);
 
 // ---------- wieża ----------
-czesc('rtg-wieza', 'elektronika', 'Wieża: przewody', 'Wiązki od ESP32-S3 (dół wieży, na półce nad bębnem): zasilanie z 2 × 18650 przez ładowarkę IP5328P (USB-C z tyłu), DFPlayer + głośnik, I²C do ekspandera MCP23017 (9 mikroprzełączników segmentów) i do enkodera AS5600 przy korbie, serwa bębna i klapki kryptexu (brąz / czerwony / pomarańcz), pasek WS2812B na ścianie 1, lampka Koguta, czujniki SS49E (bęben, antena na dachu, „wieża stoi” w podstawie) przez multiplekser CD74HC4067. Trasy robocze.', null, true);
+czesc('rtg-wieza', 'elektronika', 'Wieża: przewody', 'Wiązki od ESP32-S3 (dół wieży, na półce nad bębnem): zasilanie z 2 × 18650 przez ładowarkę IP5328P (USB-C z tyłu), DFPlayer + głośnik, I²C do ekspandera MCP23017 (9 mikroprzełączników segmentów) enkoder KY-040 przy korbie (CLK/DT prosto do ESP32-S3), serwa bębna i klapki kryptexu (brąz / czerwony / pomarańcz), pasek WS2812B na ścianie 1, lampka Koguta, czujniki SS49E (bęben, antena na dachu, „wieża stoi” w podstawie) przez multiplekser CD74HC4067. Trasy robocze.', null, true);
 czesc('rtg-wieza-cz', 'elektronika', 'Wieża: multiplekser i 9 mikroprzełączników', 'CD74HC4067 (16 kanałów → 1 wejście analogowe ESP) zbiera czujniki SS49E z wieży i z blatu; 9 mini mikroprzełączników z rolką pod segmentami (ściany 0 i 2–9) na ekspanderze MCP23017. Miejsca robocze.', null, true);
 const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
 { const w = {}; for (const k of ['esp', 'ip', 'dfp', 'mcp', 'gl', 'usb', 'plus', 'enk', 'bSerwo', 'bHall', 'kSerwo', 'hDach', 'hPodst']) w[k] = PKT_L(PKT[k], wieza);
@@ -836,7 +841,7 @@ const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
   wiazka(g, [pin(w.dfp, 9, 0), new V3(w.dfp.x + 9, w.gl.y + 8, w.dfp.z), pin(w.gl, 0, 4)], [0xe53935, 0x6b6b6b], 1.2, 0.5);                 // DFPlayer → głośnik
   wiazka(g, [pin(w.esp, -20, 1, 12), new V3(w.mcp.x, w.esp.y + 1, w.mcp.z - 8), pin(w.mcp, 0, 1, -8)], ['v33', 'gnd', 'sda', 'scl']);       // ESP → MCP23017
   mik.forEach((m, k) => wiazka(g, przez(pin(w.mcp, -12 + k * 3, 1, 6), m, 52), ['mikro', 'gnd'], 1.1, 0.45));                               // MCP → 9 mikroprzełączników
-  wiazka(g, przez(pin(w.esp, -24, -1, -6), pin(w.enk, 0, 0, -5)), ['v33', 'gnd', 'sda', 'scl']);                                            // I²C → AS5600 przy korbie
+  wiazka(g, przez(pin(w.esp, -24, -1, -6), pin(w.enk, 0, 0, -5)), ['v33', 'gnd', 'syg', 'dane']);                                           // CLK/DT → KY-040 przy korbie
   wiazka(g, przez(pin(w.esp, 6, 1, 12), pin(w.bSerwo, 0, 12)), ['srwG', 'v5', 'srwS']);                                                     // serwo bębna
   wiazka(g, przez(pin(w.esp, -6, 1, 12), pin(w.kSerwo, 0, -12), 44), ['srwG', 'v5', 'srwS']);                                               // serwo klapki kryptexu
   wiazka(g, przez(pin(w.esp, 14, -1, 12), pin(w.led0, 0, -4, -3), 50), ['v5', 'gnd', 'dane']);                                              // pasek WS2812B (ściana 1)
@@ -848,7 +853,7 @@ const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
   dodaj('rtg-wieza', g);
   const o = (p, dy, t, dx = 0) => nazwa('rtg-wieza', g, p.clone().add(new V3(dx, dy, 0)), t);
   o(w.esp, 7, 'ESP32-S3 (wieża)'); o(w.ip, 6, 'ładowarka IP5328P'); o(w.plus, 14, '2 × 18650', -33.5); o(w.dfp, 6, 'DFPlayer Mini'); o(w.gl, 7, 'głośnik 3 W');
-  o(w.mcp, 6, 'MCP23017'); o(w.usb, 5, 'USB-C'); o(w.enk, 9, 'AS5600 (korba)'); o(w.bSerwo, 15, 'serwo SG90 bębna'); o(w.kSerwo, 15, 'serwo SG90 kryptexu');
+  o(w.mcp, 6, 'MCP23017'); o(w.usb, 5, 'USB-C'); o(w.enk, 9, 'KY-040 (korba)'); o(w.bSerwo, 15, 'serwo SG90 bębna'); o(w.kSerwo, 15, 'serwo SG90 kryptexu');
   o(w.bHall, 5, 'SS49E bęben'); o(w.hDach, 6, 'SS49E antena'); o(w.hPodst, 5, 'SS49E „wieża stoi”'); o(w.led0, 40, 'pasek WS2812B'); o(w.lampa, 5, 'LED Koguta'); }
 
 // ---------- plansza ----------
