@@ -35,7 +35,7 @@ dziesieciokat = KK.dziesieciokat
 Z1, Z2, KORP, DACH = 109.0, 186.0, 255.0, 4.0       # łączenia (pod nakrętką śruby, która sięga 108) i góra korpusu
 # --- ściany (jak docs/model.html) ---
 SC_KOGUT, SC_SRUBA, SC_KORBA, SC_USB, SC_LED = 0, 5, 8, 4, 1
-OKNO = (17.5, 6.0, 60.0)                            # okno bębna: ±u, v0, v1
+OKNO = (18.3, 5.5, 65.5)                            # okno bębna: ±u, v0, v1 (bęben Ø90 z 4 kieszeniami — cad/beben.py; ogon Koguta 18,1)
 KORBA_V, KORBA_R = 85.0, 6.3
 SRUBA_V, SRUBA_R0 = 92.0, AN.OTW_D / 2              # ściana 0: otwór Ø11,6 na śrubę
 SRUBA_R5 = AN.RURA_D / 2 + 2.0 + 0.15               # ściana 5: tuleja złotego kołnierza Ø20
@@ -392,7 +392,7 @@ if __name__ == '__main__':
     for c in KOSZ_NAR:
         _, wew, C = koszyk_2d(c)
         kos = pryzma(wew.offset(-0.3), 0.0, 77.0)
-        print(f'  koszyk 18650 w narożniku {c}°: / pierścień 1 {kol(kos, P1)}, środek r {np.linalg.norm(C):.1f} | / bęben Ø88 {kol(kos, beben(44))}')
+        print(f'  koszyk 18650 w narożniku {c}°: / pierścień 1 {kol(kos, P1)}, środek r {np.linalg.norm(C):.1f} | / bęben Ø90 {kol(kos, beben(45))}')
     # śrubokręt w poprzek (nakrętka z lejkiem na ścianie 0, rura, kołnierz na ścianie 5) — obwiednia
     def wzdluz(r, g0, g1):
         return m3.Manifold.cylinder(g1 - g0, r, r, 48).rotate([90, 0, 0]).translate([0, AP - g0, SRUBA_V])

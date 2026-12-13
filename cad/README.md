@@ -2,7 +2,7 @@
 
 Pliki STL są w `stl/` w katalogach (porządki 2026-12-13 — stare wersje usunięte, zostają w historii git):
 - `stl/wieza/` — wieża w 3 pierścieniach, `stl/beben/`, `stl/kryptex/`, `stl/antena/` — śrubokręt, `stl/korba/` — korba i gniazdo na enkoderze,
-- `stl/zamek/` — zamek z glifami, `stl/pudelko/` + `stl/pudelko_wzor/` — ścianki i sześciokąty, `stl/tryby/`, `stl/kapsula/`, `stl/klapka/` — kaseta kapsuły, `stl/baterie_kostka/` — baterie-kostki, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu, zawias wieży).
+- `stl/zamek/` — zamek z glifami, `stl/pudelko/` + `stl/pudelko_wzor/` — ścianki i sześciokąty, `stl/tryby/`, `stl/kapsula/`, `stl/baterie_kostka/` — baterie-kostki, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu, zawias wieży).
 - Figurka Dr Dooma jest poza repo (model cudzy): `_MEGA/Bambu/39 figurki/` (tam też `Doom_i_korba_do_druku.3mf`).
 
 ## Ścianka z zawiasem — `scianka.scad`
@@ -129,10 +129,11 @@ Krok 7. Decyzje autora 2026-12-13: liczby 1–20 zostają, kryptex większy, **k
 - Białe (autor: „srebrno-złota z dodatkiem białego jak zewnętrzna strona stołu”): ścieżki w pasie 66–74 mm pierścienia 1, 2 linie w pierścieniu 3 na wysokości linii klapki, ścieżki na dachu. Tylko pasy — przy ścieżkach na całej wysokości drukarka zmieniałaby filament w każdej warstwie.
 - Kontrole w skrypcie = 0: klapka zamknięta i otwarta 25/50/75°, półka, segmenty i ślizgi (dół i góra), mikroprzełączniki, kryptex Ø80, kielich, śrubokręt (nakrętka, rura, kołnierz), korba z mostkiem (stopki mostka skrócone do 5 mm), wkładki LED. Pliki i kolejność druku: `stl/wieza/LISTA.md`; podgląd `podglad/wieza.png`.
 
-## Bęben Kogut / Sowa — `beben.py` (2026-12-06)
-- `beben` Ø70 × 58: 2 kieszenie 38 × 30,5 otwarte od góry (figurki 50 mm, podstawa Ø30, ogon Koguta w bok), piasta z gniazdem orczyka SG90 od góry i osi od spodu; oś bębna 22,1 mm od osi wieży w stronę ściany 0.
-- `beben_dol`: płyta na dnie wieży z osią Ø6, gniazdem SS49E pod kieszenią w oknie i 2 słupkami Ø9 (M3 od góry); `beben_gora`: okno na korpus SG90 (wisi na uszach, wałkiem w dół), otwór na LED 5 mm nad kieszenią w oknie.
-- Pozycje serwa: 90° pełny bok (start), 0° Kogut, 180° Sowa. Kolizje (bęben, płyty, ściana 0, figurki, obrót) = 0. Podgląd `podglad/beben.png`.
+## Bęben teleportu — `beben.py` (wersja 2, 2026-12-13; wersja 1 Ø70 z 2 kieszeniami w historii git)
+- **Ø90 × 62,2** (największy, jaki mieści pierścień 1), oś 12,1 mm od osi wieży w stronę ściany 0. **4 kieszenie** otwarte od góry, w kolejności dostaw (decyzja autora 2026-12-13): pozycja bębna **0° pusto** (start) → **50° 2 baterie-kostki** jedna na drugiej (po antenie) → **143° Kogut** (ogon w bok, w stronę baterii; po moście) → **216° Sowa** (po zegarach) → **282° kapsuła z próbką** Ø25,2 × 48,2 (zaraz po wyjęciu Sowy). Bęben kręci się zawsze w jedną stronę. Pozostałe 5 baterii — w osobnej szkatułce.
+- **Napęd z boku**: nad osią bębna przechodzi rurka śrubokręta (z 84–100), więc serwo **270°** (MG90S 270°, wymiary SG90) wisi na uszach na płycie górnej 18,2 mm obok (w stronę ściany 1) i kręci bęben kołami **z20 (serwo) → z16 (bęben)**, moduł 1. Kąty serwa: 17° pusto, 57° baterie, 131° Kogut, 190° Sowa, 243° kapsuła.
+- `beben` (z kołem z16 na piaście), `beben_kolo_serwa` (orczyk jednoramienny wpuszczony od góry, 2 wkręty M2), `beben_dol` (płyta na podstawie wieży: oś Ø6, podkładka Ø14, SS49E pod kieszenią w oknie, 2 słupki), `beben_gora` (okno na serwo, trzpień Ø5 w koło bębna, LED 5 mm nad kieszenią, wycięcia na mostek korby i koszyki 18650). Całość składa się poza wieżą i wsuwa od dołu w pierścień 1.
+- Okno w ścianie 0 powiększone do **36,6 × 60** (v 5,5–65,5) — 2 kostki jedna na drugiej i ogon Koguta. Kontrole = 0: ścianki między kieszeniami ≥ 1,2, w oknie tylko właściwa kieszeń (na starcie pełna ścianka), obrót co 2° z pierścieniem 1, płytami i kołem serwa, śrubokręt, mostek korby, ogniwa; figurki (prawdziwe modele) i kapsuła mieszczą się i wychodzą przez okno. Podgląd `podglad/beben.png`.
 
 ## Tryby pod pleksą schowka — `tryby.py` (2026-12-09)
 Układ z `tryby_uklad.json` (robi go `rekwizyty/generuj_tryby.js`, rysunek `docs/szkic-tryby.svg`), podgląd `podglad/tryby.png` i `podglad/tryby_kola_3d.png`.
@@ -143,12 +144,8 @@ Układ z `tryby_uklad.json` (robi go `rekwizyty/generuj_tryby.js`, rysunek `docs
 - Skrypt sprawdza: każde koło jedna bryła, zazębienia bez kolizji (koło obrócone, ząb we wrębie), koła niezazębione min. 1,7 mm od siebie, osie w płycie, korpus silnika pod pleksą.
 - Luz: 0,15 mm na rozstawie osi + ząb pocieniony 0,05 na stronę (`LUZ_ZEBA`); gdy koła chodzą ciężko — zwiększ `LUZ_ZEBA` albo `OTW_D` i wyeksportuj ponownie: `python cad/tryby.py`.
 
-## Kaseta kapsuły z klapką na SG90 — `klapka_kapsuly.py` (2026-12-08, wersja 2; od 2026-12-08 pod kapsułę v3 Ø25,2)
-- Do schowka z trybami: kapsuła (Ø25,2 × 48,2) leży osią w poprzek, dno opada 4° ku klapce. Klapka to zwodzony most z osią na dole; **serwo SG90 siedzi na osi klapki** i samo ją otwiera i zamyka.
-- Oś: z lewej kawałek filamentu Ø1,75 (ok. 10 mm w klapkę) przez lewą ściankę; z prawej **wał „D”** Ø6 (wydrukowany z klapką) przez prawą ściankę komory, na nim `dzwignia` z zagłębieniem na zwykły orczyk jednoramienny (2 wkręty M2 przez orczyk).
-- Ruch: 0° zamknięta → **95° otwarta** (wewnętrzna strona klapki równo z dnem, koniec 2,8 mm niżej — rampa), kapsuła się wytacza, po ok. 4 s powoli z powrotem do 0°. Zamkniętą trzyma serwo.
-- `kaseta` 104,9 × 53,5 × 40,4 mm (komora 53,7 × 32), `klapka` 57,9 × 34,8 (z uszami M3 z lewej i 2 otworami M3 w podstawie serwa), serwo wkłada się od góry, wisi uszami na przegrodzie; druk na tylnej ściance. `klapka` druk na zewnętrznej stronie (spłaszczenie wału na stole), `dzwignia` płasko.
-- Kolizje = 0 (kapsuła, klapka, dźwignia, serwo; obrót 5…95° bez zahaczeń). Do sprawdzenia na wydruku: pasowanie wału D w dźwigni, orczyk w zagłębieniu (wymiary SG90 jak w `beben.py`). Wysokość 40,4 — sprawdzić z przekrojem schowka. Podgląd `podglad/klapka_kapsuly.png`.
+## Kaseta kapsuły — WYCOFANA (2026-12-13)
+- Kapsuła z próbką przychodzi teleportem (4. kieszeń bębna), więc kaseta z klapką w schowku z trybami jest niepotrzebna. `klapka_kapsuly.py` i `stl/klapka/` usunięte (są w historii git).
 
 ## Figurka Dr Dooma — zakrętka v2 (`doom_schowek.py`, 2026-12-03)
 - Gwint wyszedł za ciasno; figurki nie drukujemy drugi raz, zmieniona tylko **zakrętka**: gwint cieńszy o dodatkowe 0,2 mm (luz 0,3 + 0,5), gwintowany pierścień **o połowę niższy (3,8 mm, ok. 2 zwoje)**, **rowek na monetę głębszy o 0,5 mm** (1,7 mm), dno kubeczka 2,4 mm. `python cad/doom_schowek.py figurka.3mf folder --tylko-zakretka` → `Doom_schowek_zakretka.stl` (poza repo, w `_MEGA/Bambu/39 figurki/`).
