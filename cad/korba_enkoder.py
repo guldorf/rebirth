@@ -36,7 +36,7 @@ LUZ_OS = 0.08                             # wcisk: otwór Ø6,16, ścięcie 1,58
 # --- uchwyt ---
 PLYTKA_G = 2.5
 MOSTEK_W, MOSTEK_H, NOGA = 22.0, 24.0, 2.5   # prześwit między nogami, wysokość, grubość nogi
-STOPKA = 6.0                              # stopki do klejenia na ścianie (na boki)
+STOPKA = 5.0                              # stopki do klejenia na ścianie (na boki; 5 mm — przy 6 wchodziły w narożniki dziesięciokąta)
 
 Z_KOLN = -GR - SZCZ - KOLN_H              # czoło kołnierza (strona gracza)
 L_SPRZ = KOLN_H + GN_GL + K.MAGNES[1] + DNO + OTW_GL

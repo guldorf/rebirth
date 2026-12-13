@@ -192,6 +192,29 @@ def w_wiezy(m, a, b, z0):
 
 
 # ---------------- półka ----------------
+# Wycięcia półki przy ścianach (2026-12-13, cad/wieza.py): za każdym segmentem jeździ ślizg z garbem, obok niego wisi
+# mikroprzełącznik (strona STRONA_MIKRO), a półka leży na półeczce po drugiej stronie ściany (u od WYC_U do brzegu).
+STRONA_MIKRO = {0: 1, 2: 1, 3: -1, 4: 1, 5: -1, 6: 1, 7: 1, 8: 1, 9: 1}   # ściana 1 = pasek LED (bez segmentu)
+WYC_U, WYC_W = 7.0, 9.5                      # wycięcie: od u = ∓7 do narożnika po stronie mikroprzełącznika, 9,5 mm od ściany
+NAROZ = 4.0                                  # żebro w narożniku wieży (trójkąt, ramiona 4 mm)
+
+def naroze_2d(i, a=NAROZ):
+    v = AIN / C18 * kat(D(36 * i + 18))
+    w0, w1 = kat(D(36 * i - 90)), kat(D(36 * i + 126))   # wzdłuż ściany i (do jej środka) i ściany i+1
+    p = [v + 0.3 * kat(D(36 * i + 18)), v + a * w0, v + a * w1]
+    cs = wielokat(p)
+    return cs if cs.area() > 0 else wielokat(p[::-1])
+
+def wyciecia_polki_2d():
+    cs = m3.CrossSection()
+    for i in range(10):
+        s = STRONA_MIKRO.get(i, 1)
+        u0, u1 = (-WYC_U, 25.0) if s > 0 else (-25.0, WYC_U)
+        p = [pkt_sciana(i, u, w)[0] for u, w in ((u0, -2), (u1, -2), (u1, WYC_W), (u0, WYC_W))]
+        q = wielokat(p); cs += q if q.area() > 0 else wielokat(p[::-1])
+        cs += naroze_2d(i).offset(0.3)
+    return cs
+
 def serwo_2d(kat_k):
     dk = np.array([math.cos(D(kat_k)), math.sin(D(kat_k))]); dn = np.array([-dk[1], dk[0]])
     c = S + (SG_L / 2 - SG_WAL) * dk
@@ -202,7 +225,7 @@ def slupki_xy():
     return [pkt_r(r, a) for r, a in K.SLUPKI], pkt_r(*K.SLUPEK_HALL)
 
 def polka(kat_k):
-    p = (dziesieciokat(AIN - 0.3)).extrude(PL_T).translate([0, 0, PL_Z0])
+    p = (dziesieciokat(AIN - 0.3) - wyciecia_polki_2d()).extrude(PL_T).translate([0, 0, PL_Z0])
     korpus, _, uszy = serwo_2d(kat_k)
     p -= korpus.offset(0.3).extrude(PL_T + 2).translate([0, 0, PL_Z0 - 1])         # okno na korpus serwa
     for u in uszy: p -= m3.Manifold.cylinder(PL_T + 2, 0.8, 0.8, 16).translate([u[0], u[1], PL_Z0 - 1])   # wkręty uszu M2

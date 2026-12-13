@@ -10,7 +10,7 @@ const PRZEPLYW = {
   list:        { ma: 'przypalony list na planszy', robi: 'Odtwórca budzi się; AR odbudowuje rysunek wieży', daje: 'podpowiedź: 5 końcówek z dachu = 1 pręt', ster: 'telefon Odtwórcy' },
   labirynt:    { ma: '5 złotych końcówek na dachu leżącej wieży', robi: 'składają śrubokręt, przez kołnierz w ścianie 5 odkręcają śrubę', daje: 'wieża staje z tylnym sześciokątem; pod nią sloty: 4 tabliczki fal + soczewka (na krok 8)', ster: 'mechanika' },
   antena:      { ma: 'śrubokręt = antena', robi: 'wkładają antenę w środek dachu', daje: 'sygnał wraca, serwo otwiera panel (kryptex + strona dziennika); teleport 1: 2 baterie', ster: 'ESP32-S3 wieży (Hall, serwo, bęben)',
-                 otw: [{ co: 'bęben ma 2 kieszenie, a dostaw jest 4 (2 baterie, Kogut, Sowa, 2 baterie)', prop: 'ogniwa pionowo → bęben Ø85–90 z 4 kieszeniami (przy modelu wieży)' }] },
+                 otw: [{ co: 'bęben ma 2 kieszenie, a dostaw jest 4 (2 baterie, Kogut, Sowa, 2 baterie)', prop: 'pierścień 1 wieży mieści bęben do Ø90 → nowy bęben Ø88 z 4 kieszeniami' }] },
   kryptex:     { ma: 'kryptex + strona dziennika za panelem', robi: 'kod z błędnych słów w dzienniku (11 10 8 3 15)', daje: 'fragment 1, wyblakłe zdjęcie, karteczka Atlas (NFC)', ster: 'mechanika' },
   most:        { ma: '4 tabliczki fal + soczewka (spod wieży)', robi: 'Fizyk budzi się; fale przez portal w 17 min (telefony)', daje: 'deflektor pełen światła; teleport 2: Kogut', ster: 'telefony + ESP wieży (teleport)' },
   zdjecie:     { ma: 'wyblakłe zdjęcie z kryptexu', robi: 'Odtwórca: AR zakreśla figurkę w pokoju', daje: 'z figurki korba w 2 częściach', ster: 'telefon Odtwórcy' },

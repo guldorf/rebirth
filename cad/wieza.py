@@ -1,0 +1,505 @@
+# REBIRTH — wieża w 3 pierścieniach (decyzje autora 2026-12-13).
+#   1 DOLNY   0 … 109  bęben z oknem w ścianie 0 (teleport), 2 × 18650 PIONOWO w narożnikach 4|5 i 5|6, korba (ściana 8, 85),
+#                      śrubokręt (ściana 5 kołnierz / ściana 0 śruba, 92), USB-C (ściana 4)
+#   2 ŚRODKOWY 109 … 186  9 segmentów przesuwanych góra–dół (ściany 0, 2–9), za każdym ślizg z garbem i mikroprzełącznik;
+#                      półka kryptexu (cad/kryptex_klapka.py) leży na półeczkach przy ścianach
+#   3 GÓRNY  186 … 255 + dach 4  ściany 1–6 (7, 8, 9, 0 = klapka kryptexu, osobny plik), zawias klapki na ścianie 6,
+#                      dach z gniazdem anteny (złoty kielich, osobno), czujnik Halla pod dnem kielicha
+# Łączenia pierścieni: wkręty M3 × 12 od DOŁU (przelot w niższym pierścieniu, Ø2,6 pod wkręt w wyższym) w uszach w narożnikach.
+# Najpierw 3 + 2 (wkręty od spodu pierścienia 2), potem całość na pierścień 1, potem 1 do podstawy (wkręty od góry).
+# Wysokości z = od dołu korpusu (jak w docs/model.html). Kąt 0° = ściana 0 (patrzy na planszę), dalej w prawo.
+# Wygląd (autor): srebrno-złota z dodatkiem białego jak zewnętrzna strona stołu. Żeby drukarka nie zmieniała filamentu
+# w każdej warstwie, białe są tylko pasy: ścieżki jak na stole w pasie pierścienia 1 (2 tory, ok. 66–74 mm), 2 białe linie
+# w pierścieniu 3 na wysokości linii klapki kryptexu, ścieżki na dachu (dach drukuje się na stole — 3 warstwy).
+# Pasek LED (ściana 1) za mlecznymi wkładkami (osobne paski, druk płasko).
+# Pliki: cad/stl/wieza/ — pierścienie (baza srebrno-złota + białe części wczytać RAZEM jako 1 obiekt), segment, ślizgi,
+#   wkładki LED, kielich anteny, test prowadnicy segmentu.
+# Uruchom: python cad/wieza.py → STL + kontrole kolizji + podgląd cad/podglad/wieza.png
+import os, sys, math, random
+import numpy as np, manifold3d as m3, trimesh
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kryptex_klapka as KK
+import kryptex as KX
+import antena as AN
+from scianka_wzor import sciezki_2d, _odl_odc
+
+TU = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(TU, 'stl', 'wieza')
+D = math.radians
+kat, kolo, wielokat, hull = KK.kat, KK.kolo, KK.wielokat, KK.hull
+AP, GR, AIN, C18 = KK.AP, KK.GR, KK.AIN, KK.C18
+BOK = 2 * AP * math.tan(math.pi / 10)
+dziesieciokat = KK.dziesieciokat
+
+# --- pierścienie ---
+Z1, Z2, KORP, DACH = 109.0, 186.0, 255.0, 4.0       # łączenia (pod nakrętką śruby, która sięga 108) i góra korpusu
+# --- ściany (jak docs/model.html) ---
+SC_KOGUT, SC_SRUBA, SC_KORBA, SC_USB, SC_LED = 0, 5, 8, 4, 1
+OKNO = (17.5, 6.0, 60.0)                            # okno bębna: ±u, v0, v1
+KORBA_V, KORBA_R = 85.0, 6.3
+SRUBA_V, SRUBA_R0 = 92.0, AN.OTW_D / 2              # ściana 0: otwór Ø11,6 na śrubę
+SRUBA_R5 = AN.RURA_D / 2 + 2.0 + 0.15               # ściana 5: tuleja złotego kołnierza Ø20
+USB = (5.0, 6.0, 9.5)
+LED_U, LED_V0, LED_V1, LED_WREB, LED_UREB = 7.0, 6.0, 249.0, 1.0, 8.5   # szczelina ±7, wpust od środka ±8,5 × 1
+# --- segmenty (tor 111–183 jak w modelu) ---
+TOR_U, TOR_V0, TOR_V1, TOR_G = 19.0, 111.0, 183.0, 1.5
+SEG_W, SEG_H, SEG_T = 37.0, 40.0, 1.5
+SKOK = 30.8
+SZYJ_U, SZYJ_V0, SZYJ_V1 = 1.6, 14.0, 26.0          # szyjka segmentu przez szczelinę (u ±1,6, v od dołu segmentu)
+SZCZ_U = 2.0                                        # szczelina w dnie toru ±2
+SZCZ_V0 = TOR_V0 + 0.6 + SZYJ_V0                    # dół segmentu w dolnej pozycji = 111,6
+SEG_V_DOL = SZCZ_V0 - SZYJ_V0
+SZCZ_V1 = SEG_V_DOL + SKOK + SZYJ_V1
+SL_U, SL_V0, SL_V1, SL_G0, SL_T = 6.0, 2.0, 38.0, GR + 0.3, 2.5   # ślizg za ścianą
+GARB = (24.0, 27.5, 29.0, 32.5, 8.8, GR + 0.3, 9.5)  # garb: v0, v szczytu od–do, v1 (od dołu segmentu), zasięg u, głębokość g
+MIKRO = (11.0, 17.5, 163.0, 175.8, GR + 2.0, GR + 7.8)   # obrys mikroprzełącznika: u0, u1, v0, v1, g0, g1 (strona +u)
+PODK = (10.0, 18.6, 160.0, 182.0, GR, GR + 2.0)          # podkładka pod mikroprzełącznik (klej na gorąco — ustawia się przy garbie)
+POLKA_Z0 = KK.PL_Z0
+# --- uszy łączeń ---
+USZY = {0: (90, 126, 234, 270), Z1: (90, 126, 234, 270), Z2: (54, 126, 198)}
+USZY_R, USZY_T, USZY_OTW, USZY_PIL, USZY_KAN = 6.0, 3.0, 1.7, 1.3, 3.2
+# --- ogniwa 18650 w koszykach (pionowo, narożniki 4|5 i 5|6) ---
+KOSZ = (21.0 + 0.6, 19.5 + 0.6)                     # koszyk 1 × 18650 (ok. 77 × 21 × 19,5) + luz
+KOSZ_SC, KOSZ_Z = 2.0, ((2.0, 12.0), (58.0, 68.0))
+KOSZ_NAR = (162, 198)
+# --- dach ---
+KIEL_D, KIEL_DW, KIEL_H, KIEL_DNO = 14.2, 12.4, 6.0, 0.8   # otwór w dachu Ø14,2; kielich: Ø zewn. 22 nad dachem 6 mm
+# --- białe ---
+WGL = 0.6
+PAS1_V = (67.7, 72.3)                               # dwa tory ścieżek w pierścieniu 1
+LINIE3 = [(KK.KL_Z0 + 6.0, KK.KL_Z0 + 8.0), (KK.KL_Z1 - 8.0, KK.KL_Z1 - 6.0)]   # jak linie klapki
+SZER, KROK = 2.0, 4.6
+SEG = 64
+
+
+def os_sciany(i):
+    n = kat(D(36 * i)); t = np.array([n[1], -n[0]])
+    return n, t
+
+def na_scianie(i, man):
+    """bryła w układzie ściany (x = u, y = v = z wieży, z = g od zewnętrznej strony ściany w głąb) → wieża"""
+    n, t = os_sciany(i)
+    M = np.array([[t[0], 0, -n[0], AP * n[0]], [t[1], 0, -n[1], AP * n[1]], [0, 1, 0, 0]], dtype=np.float64)
+    return man.transform(M)
+
+def prost_sc(i, u0, u1, v0, v1, g0, g1):
+    return na_scianie(i, m3.Manifold.cube([u1 - u0, v1 - v0, g1 - g0]).translate([u0, v0, g0]))
+
+def walec_sc(i, u, v, r, g0, g1, n=SEG):
+    return na_scianie(i, m3.Manifold.cylinder(g1 - g0, r, r, n).translate([u, v, g0]))
+
+def pryzma(cs, z0, z1): return cs.extrude(z1 - z0).translate([0, 0, z0])
+
+WN = lambda z0, z1: pryzma(dziesieciokat(AIN + 0.5), z0, z1)          # wnętrze (+ 0,5 w ścianę — żeby się zrosło)
+
+def rura(z0, z1): return pryzma(dziesieciokat(AP) - dziesieciokat(AIN), z0, z1)
+
+
+# ---------------- uszy łączeń ----------------
+def ucho(c_kat, J, gora, otw):
+    """gora=True: ucho niższego pierścienia pod łączeniem J (żebro w dół); False: ucho wyższego nad J (żebro w górę).
+    otw='przelot' (Ø3,4 + kanał Ø6,4 na łeb po stronie żebra) albo 'pilot' (Ø2,6 przez ucho i żebro)."""
+    b = kat(D(c_kat)); V = AIN / C18 * b
+    wach = dziesieciokat(AIN + 0.5) ^ kolo(USZY_R, V)
+    z0, z1 = (J - USZY_T, J) if gora else (J, J + USZY_T)
+    zt = z0 - USZY_R if gora else z1 + USZY_R
+    sliver = kolo(0.4, V - 0.2 * b, 12)
+    m = m3.Manifold.batch_hull([pryzma(wach, z0, z1), pryzma(sliver, zt - 0.01, zt) if gora else pryzma(sliver, zt, zt + 0.01)])
+    m ^= WN(min(z0, zt) - 1, max(z1, zt) + 1)
+    Hc = V - 3.6 * b
+    lo, hi = min(z0, zt) - 1, max(z1, zt) + 1
+    if otw == 'przelot':
+        m -= pryzma(kolo(USZY_OTW, Hc, 24), lo, hi)
+        m -= pryzma(kolo(USZY_KAN, Hc, 32), zt - 1, z0) if gora else pryzma(kolo(USZY_KAN, Hc, 32), z1, zt + 1)
+    else:
+        m -= pryzma(kolo(USZY_PIL, Hc, 24), lo, hi)
+    return m
+
+
+# ---------------- pierścień 1 ----------------
+def wiel(pts):
+    cs = wielokat(pts)
+    return cs if cs.area() > 0 else wielokat(pts[::-1])
+
+def koszyk_2d(c_kat):
+    er = kat(D(c_kat)); et = np.array([er[1], -er[0]])
+    wt, wr = KOSZ[0] + 2 * KOSZ_SC, KOSZ[1] + 2 * KOSZ_SC
+    rc = (AIN - wt / 2 * math.sin(D(18))) / C18 - wr / 2 + 0.4
+    C = rc * er
+    rect = lambda a, b: wiel([C + sa * a * et + sb * b * er for sa, sb in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    wew = rect(KOSZ[0] / 2, KOSZ[1] / 2)
+    return (rect(wt / 2, wr / 2) - wew) ^ dziesieciokat(AIN + 0.5), wew, C
+
+def otwory_wspolne(i, z0, z1):
+    """szczelina paska LED w ścianie 1 (przelot ±7 + wpust ±8,5 od środka) w zakresie pierścienia"""
+    v0, v1 = max(LED_V0, z0 - 1), min(LED_V1, z1 + 1)
+    if v1 <= v0: return m3.Manifold()
+    return prost_sc(SC_LED, -LED_U, LED_U, v0, v1, -1, GR + 1) + prost_sc(SC_LED, -LED_UREB, LED_UREB, v0, v1, GR - LED_WREB, GR + 1)
+
+def pierscien1():
+    m = rura(0, Z1)
+    m -= prost_sc(SC_KOGUT, -OKNO[0], OKNO[0], OKNO[1], OKNO[2], -1, GR + 1)
+    m -= walec_sc(SC_KOGUT, 0, SRUBA_V, SRUBA_R0, -1, GR + 1)
+    m -= walec_sc(SC_SRUBA, 0, SRUBA_V, SRUBA_R5, -1, GR + 1)
+    m -= walec_sc(SC_KORBA, 0, KORBA_V, KORBA_R, -1, GR + 1)
+    m -= prost_sc(SC_USB, -USB[0], USB[0], USB[1], USB[2], -1, GR + 1)
+    for c in KOSZ_NAR:
+        k2, _, _ = koszyk_2d(c)
+        for a, b in KOSZ_Z: m += pryzma(k2, a, b)
+    for c in USZY[0]: m += ucho(c, 0.0, False, 'przelot')
+    for c in USZY[Z1]: m += ucho(c, Z1, True, 'przelot')
+    m -= otwory_wspolne(SC_LED, 0, Z1)
+    return m
+
+
+# ---------------- pierścień 2 ----------------
+SCIANY_SEG = [0, 2, 3, 4, 5, 6, 7, 8, 9]
+
+def poleczka(i):
+    s = KK.STRONA_MIKRO[i] if i in KK.STRONA_MIKRO else 1
+    u0, u1 = (-16.0, -KK.WYC_U - 0.2) if s > 0 else (KK.WYC_U + 0.2, 16.0)   # od narożnika 3 mm wolne: tam stoi mikroprzełącznik sąsiedniej ściany
+    z1 = POLKA_Z0; z0 = z1 - 4.0; g1 = GR + 6.0
+    plyta = prost_sc(i, u0, u1, z0, z1, GR - 0.3, g1)
+    lisc = prost_sc(i, u0, u1, z0 - (g1 - GR) - 0.01, z0 - (g1 - GR), GR - 0.3, GR + 0.2)
+    return m3.Manifold.batch_hull([plyta, lisc]) ^ WN(z0 - 20, z1)
+
+def pierscien2():
+    m = rura(Z1, Z2)
+    for i in range(10): m += pryzma(KK.naroze_2d(i) ^ dziesieciokat(AIN + 0.5), Z1, Z2)   # żebra w narożnikach
+    for i in SCIANY_SEG:
+        s = KK.STRONA_MIKRO[i]
+        m -= prost_sc(i, -TOR_U, TOR_U, TOR_V0, TOR_V1, -1, TOR_G)                       # tor 1,5 mm
+        m += prost_sc(i, *(PODK[:2] if s > 0 else (-PODK[1], -PODK[0])), PODK[2], PODK[3], PODK[4] - 0.2, PODK[5])
+        m -= prost_sc(i, -SZCZ_U, SZCZ_U, SZCZ_V0 - 0.4, SZCZ_V1 + 0.4, -1, GR + 1)      # szczelina na szyjkę
+        m += poleczka(i)
+    m += poleczka(SC_LED)
+    for c in USZY[Z1]: m += ucho(c, Z1, False, 'pilot')
+    for c in USZY[Z2]: m += ucho(c, Z2, True, 'przelot')
+    m -= otwory_wspolne(SC_LED, Z1, Z2)
+    return m
+
+
+# ---------------- pierścień 3 + dach ----------------
+def pierscien3():
+    sc2 = KK.pas([1, 2, 3, 4, 5, 6]) - KK.kolo(KK.E, KK.H)
+    m = pryzma(sc2, Z2, KORP)
+    for z0, z1 in KK.zakresy(KK.ZW_N, KK.KL_Z0, KK.KL_Z1, 0):
+        m += pryzma(KK.knykiec_2d(6), z0, z1 if z1 < KK.KL_Z1 - 0.1 else KORP + 0.01)
+    m += pryzma(dziesieciokat(AP), KORP, KORP + DACH)
+    m -= pryzma(kolo(KK.PIN / 2, KK.H, 24), KK.KL_Z0 + KK.ZASL, KORP + DACH + 1)       # oś zawiasu: filament od góry, przez dach
+    m -= pryzma(kolo(KIEL_D / 2, (0, 0), 48), KORP - 1, KORP + DACH + 1)              # gniazdo kielicha anteny
+    for c in USZY[Z2]: m += ucho(c, Z2, False, 'pilot')
+    m -= otwory_wspolne(SC_LED, Z2, KORP)
+    return m
+
+def kielich():
+    """złoty kielich anteny: tuleja w dachu (Ø14) z dnem 0,8 mm na dole, nad dachem kołnierz Ø22 × 6; antena Ø12 wchodzi 9 mm.
+    Druk do góry nogami (kołnierzem do stołu). Pod dnem od środka przyklejony SS49E."""
+    k = m3.Manifold.cylinder(DACH, KIEL_D / 2 - 0.1, KIEL_D / 2 - 0.1, 48) + m3.Manifold.cylinder(KIEL_H, 11, 10.2, 64).translate([0, 0, DACH])
+    k -= m3.Manifold.cylinder(DACH + KIEL_H, KIEL_DW / 2, KIEL_DW / 2, 48).translate([0, 0, KIEL_DNO])
+    k -= m3.Manifold.cylinder(1.0, KIEL_DW / 2, KIEL_DW / 2 + 1.0, 48).translate([0, 0, DACH + KIEL_H - 1.0 + 0.01])   # fazka wejścia
+    return k.translate([0, 0, KORP])
+
+
+# ---------------- białe ścieżki ----------------
+def sciezki_gen(s0, s1, tory, ziarno, n_prob=10, dl_min=25, dl_max=200, okres=None):
+    """tory wzdłuż s (poziomo), skoki pod 45° na sąsiedni tor (jak scianka_wzor.sciezki, osie zamienione: (s, v))"""
+    najl, najd = None, -1
+    for proba in range(n_prob):
+        rnd = random.Random(ziarno * 1000 + proba); linie = []
+        for _ in range(400):
+            i = rnd.randrange(len(tory))
+            a = s0 if rnd.random() < 0.2 else rnd.uniform(s0, s1 - dl_min)
+            b = s1 if rnd.random() < 0.2 else rnd.uniform(a + dl_min, min(s1, a + dl_max))
+            pts = [(a, tory[i])]; s = a
+            for _ in range(rnd.choice([1, 2, 2, 3])):
+                if b - s - KROK - 8 <= 0: break
+                sj = rnd.uniform(s + 4, b - KROK - 4); kier = rnd.choice([-1, 1])
+                if not 0 <= i + kier < len(tory): break
+                pts += [(sj, tory[i]), (sj + KROK, tory[i + kier])]; i += kier; s = sj + KROK
+            pts.append((b, tory[i]))
+            seg = list(zip(pts[:-1], pts[1:]))
+            if all(_odl_odc(p, q, c, d) >= KROK - 0.05 for (p, q) in seg for l in linie for (c, d) in zip(l[:-1], l[1:])):
+                linie.append(pts)
+        dl = sum(math.dist(p, q) for l in linie for p, q in zip(l[:-1], l[1:]))
+        if dl > najd: najd, najl = dl, linie
+    return najl
+
+def pas_sciezek_p1():
+    """pas ścieżek dookoła pierścienia 1 (rozwinięty obwód s; ściana i ma środek w s = i·BOK), poza szczeliną LED"""
+    obw = 10 * BOK
+    s0, s1 = BOK + LED_UREB + 3.0, obw + BOK - LED_UREB - 3.0
+    linie = sciezki_gen(s0, s1, list(PAS1_V), 41, dl_min=30, dl_max=160)
+    cs = sciezki_2d(linie)
+    out = m3.Manifold()
+    for i in range(10):
+        for sc in (i * BOK, i * BOK + obw):
+            okno = m3.CrossSection.square([BOK + 2, 40]).translate([sc - BOK / 2 - 1, 50])
+            kaw = (cs ^ okno).translate([-sc, 0])
+            if kaw.area() > 0: out += na_scianie(i, kaw.extrude(WGL + 0.01).translate([0, 0, -0.01]))
+    return out, linie
+
+def linie_p3():
+    out = m3.Manifold()
+    for i in (1, 2, 3, 4, 5, 6):
+        for v0, v1 in LINIE3:
+            out += prost_sc(i, -16, 16, v0, v1, -0.01, WGL)
+    return out
+
+def sciezki_dachu():
+    R = AP - 4.0; tory = [k * KROK for k in range(-12, 13)]
+    linie = sciezki_gen(-R, R, tory, 77, n_prob=12, dl_min=18, dl_max=70)
+    pole = dziesieciokat(AP - 3.5)
+    def dobra(l):
+        for p, q in zip(l[:-1], l[1:]):
+            for t in np.linspace(0, 1, max(2, int(math.dist(p, q)))):
+                x, y = p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])
+                if math.hypot(x, y) < 14.5 or math.hypot(x - KK.H[0], y - KK.H[1]) < 5.0: return False
+                if any(abs(x * math.sin(D(36 * i)) + y * math.cos(D(36 * i))) > AP - 6.0 for i in range(10)): return False
+        return True
+    linie = [l for l in linie if dobra(l)]
+    cs = sciezki_2d(linie) ^ pole
+    return pryzma(cs, KORP + DACH - WGL, KORP + DACH + 0.01), linie
+
+
+# ---------------- segment, ślizg, wkładki LED ----------------
+def segment():
+    """segment: płytka 37 × 40 × 1,5 (lico do stołu, z = 0 = lico), szyjka 3,2 × 12 do ślizgu (wchodzi 1 mm w ślizg)"""
+    s = m3.Manifold.cube([SEG_W, SEG_H, SEG_T]).translate([-SEG_W / 2, 0, 0])
+    s += m3.Manifold.cube([2 * SZYJ_U, SZYJ_V1 - SZYJ_V0, SL_G0 - SEG_T + 1.0]).translate([-SZYJ_U, SZYJ_V0, SEG_T - 0.01])
+    return s
+
+def slizg(strona=1):
+    """ślizg za ścianą (układ segmentu: u, v od dołu segmentu, g od lica); garb po stronie mikroprzełącznika"""
+    s = m3.Manifold.cube([2 * SL_U, SL_V1 - SL_V0, SL_T]).translate([-SL_U, SL_V0, SL_G0])
+    s -= m3.Manifold.cube([2 * SZYJ_U + 0.4, SZYJ_V1 - SZYJ_V0 + 0.4, 1.2]).translate([-SZYJ_U - 0.2, SZYJ_V0 - 0.2, SL_G0 - 0.01])
+    v0, va, vb, v1, ug, g0, g1 = GARB
+    prof = wiel([(SL_U - 0.5, v0), (ug, va), (ug, vb), (SL_U - 0.5, v1)])
+    g = prof.extrude(g1 - g0).translate([0, 0, g0])
+    s += g + m3.Manifold.cube([SL_U - 0.5, v1 - v0, g1 - g0]).translate([0.5, v0, g0])
+    return s if strona > 0 else s.mirror([1, 0, 0])
+
+def segment_w_wiezy(i, gora):
+    v = SEG_V_DOL + (SKOK if gora else 0)
+    return na_scianie(i, segment().translate([0, v, 0])), na_scianie(i, slizg(KK.STRONA_MIKRO[i]).translate([0, v, 0]))
+
+def wkladka_led(z0, z1):
+    """mleczna wkładka paska LED (lico do stołu): ±6,85 przez ścianę + kołnierz ±8,35 × 1 od środka"""
+    v0, v1 = max(LED_V0, z0) + 0.15, min(LED_V1, z1) - 0.15
+    w = m3.Manifold.cube([2 * (LED_U - 0.15), v1 - v0, GR - LED_WREB]).translate([-(LED_U - 0.15), 0, 0])
+    w += m3.Manifold.cube([2 * (LED_UREB - 0.15), v1 - v0, LED_WREB - 0.1]).translate([-(LED_UREB - 0.15), 0, GR - LED_WREB])
+    return w, v0
+
+
+# ---------------- zapis ----------------
+def zapisz(m, nazwa, obrot=False):
+    if obrot: m = m.rotate([180, 0, 0])
+    b = m.bounding_box(); m = m.translate([-(b[0] + b[3]) / 2, -(b[1] + b[4]) / 2, -b[2]])
+    me = m.to_mesh()
+    t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
+    t.export(os.path.join(OUT, nazwa))
+    bb = m.bounding_box()
+    print(f'  {nazwa:30s} {bb[3]-bb[0]:6.1f} × {bb[4]-bb[1]:6.1f} × {bb[5]-bb[2]:6.1f} mm  {m.volume()/1000:6.1f} cm³  '
+          f'genus {m.genus()}  szczelny {t.is_watertight}')
+    return t
+
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    os.makedirs(OUT, exist_ok=True)
+    print('budowa pierścieni…')
+    P1, P2, P3 = pierscien1(), pierscien2(), pierscien3()
+    B1, linie1 = pas_sciezek_p1(); B1 = B1 ^ P1
+    B3 = linie_p3() ^ P3
+    BD, linie_d = sciezki_dachu(); BD = BD ^ P3
+    B3 = B3 + BD
+    P1b, P3b = P1 - B1, P3 - B3
+    KIEL = kielich()
+
+    print('pliki (cad/stl/wieza):')
+    # białe części zapisane w tym samym układzie co baza (żeby w slicerze się nałożyły): przesunięcie jak baza
+    def para(baza, biale, nazwa, obrot):
+        bb = (baza.rotate([180, 0, 0]) if obrot else baza).bounding_box()
+        d = [-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2]]
+        for m, n in ((baza, nazwa + '_baza.stl'), (biale, nazwa + '_bialy.stl')):
+            mm = (m.rotate([180, 0, 0]) if obrot else m).translate(d)
+            me = mm.to_mesh()
+            t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
+            t.export(os.path.join(OUT, n)); b = mm.bounding_box()
+            print(f'  {n:30s} {b[3]-b[0]:6.1f} × {b[4]-b[1]:6.1f} × {b[5]-b[2]:6.1f} mm  {mm.volume()/1000:6.1f} cm³  szczelny {t.is_watertight}')
+    para(P1b, B1, 'wieza_1_dol', False)
+    zapisz(P2, 'wieza_2_srodek.stl')
+    para(P3b, B3, 'wieza_3_gora', True)
+    zapisz(KIEL, 'kielich_anteny.stl', obrot=True)
+    zapisz(segment(), 'segment.stl')
+    zapisz(slizg(1), 'slizg_P.stl'); zapisz(slizg(-1), 'slizg_L.stl')
+    for k, (a, b) in enumerate(((0, Z1), (Z1, Z2), (Z2, KORP)), 1):
+        w, _ = wkladka_led(a, b); zapisz(w, f'wkladka_led_{k}.stl')
+    # test prowadnicy: wycinek pierścienia 2 przy ścianie 4 (mikroprzełącznik po stronie +u) + segment i ślizg_P
+    klin = wiel([(0, 0), 75 * kat(D(144 - 26)), 75 * kat(D(144)), 75 * kat(D(144 + 26))])
+    TEST = P2 ^ pryzma(klin, Z1 - 1, Z2 + 1)
+    zapisz(TEST, 'test_prowadnicy.stl')
+
+    # ---------------- kontrole ----------------
+    print('kontrole (objętość wspólna, mm³):')
+    def kol(a, b): return round((a ^ b).volume(), 3)
+    WIEZA = P1 + P2 + P3
+    # klapka kryptexu: zamknięta i otwarta
+    KL, KLL = KK.klapka(); KL = KL + KLL
+    print('  klapka zamknięta / pierścień 2, 3:', kol(KL, P2), kol(KL, P3))
+    for th in (25, 50, 75):
+        klo = KL.translate([-KK.H[0], -KK.H[1], 0]).rotate([0, 0, th * (1 if np.degrees(KK.TH[-1]) > 0 else -1)]).translate([KK.H[0], KK.H[1], 0])
+        print(f'  klapka otwarta {th}° / pierścień 3:', kol(klo, P3), '/ pierścień 2:', kol(klo, P2))
+    # półka kryptexu (z wycięciami) na półeczkach
+    sl, hall = KK.slupki_xy()
+    zaj = m3.CrossSection()
+    for c in sl + [hall]: zaj += kolo(KK.SL_R + 1.0, c)
+    sgk = None
+    for kk in range(0, 360, 5):
+        korpus, ucha, uszy = KK.serwo_2d(kk)
+        if ((korpus + ucha).offset(1.0) ^ zaj).area() < 1e-3 and ((korpus + ucha) - dziesieciokat(AIN - 3)).area() < 1e-3: sgk = kk; break
+    PL = KK.polka(sgk)
+    print('  półka kryptexu / pierścień 2:', kol(PL, P2), '| półka stoi na półeczkach (styk):', kol(PL.translate([0, 0, -0.3]), P2) > 0)
+    # segmenty i ślizgi
+    for gora in (False, True):
+        s_k, m_k, pl_k = 0.0, 0.0, 0.0
+        for i in SCIANY_SEG:
+            sg, sz = segment_w_wiezy(i, gora)
+            s_k += kol(sg + sz, P2)
+            s = KK.STRONA_MIKRO[i]; u0, u1 = (MIKRO[0], MIKRO[1]) if s > 0 else (-MIKRO[1], -MIKRO[0])
+            mk = prost_sc(i, u0, u1, MIKRO[2], MIKRO[3], MIKRO[4], MIKRO[5])
+            m_k += kol(sz, mk); pl_k += kol(sz + sg, PL)
+        print(f'  segmenty {"w górze" if gora else "na dole"}: / pierścień 2 {s_k:.3f}, ślizg / mikroprzełącznik {m_k:.3f}, / półka {pl_k:.3f}')
+    mk_all = m3.Manifold()
+    for i in SCIANY_SEG:
+        s = KK.STRONA_MIKRO[i]; u0, u1 = (MIKRO[0], MIKRO[1]) if s > 0 else (-MIKRO[1], -MIKRO[0])
+        mk_all += prost_sc(i, u0, u1, MIKRO[2], MIKRO[3], MIKRO[4], MIKRO[5])
+    print('  mikroprzełączniki / pierścień 2:', kol(mk_all, P2), '/ półka:', kol(mk_all, PL))
+    # garb w górze sięga rolki: garb na wysokości mikroprzełącznika
+    gv = (SEG_V_DOL + SKOK + GARB[0], SEG_V_DOL + SKOK + GARB[3])
+    print(f'  garb w górnej pozycji: v {gv[0]:.1f}–{gv[1]:.1f}, szczyt do u {GARB[4]} (lico mikroprzełącznika u {MIKRO[0]}), mikro v {MIKRO[2]}–{MIKRO[3]}')
+    # kryptex (walec) i kielich
+    KXW = m3.Manifold.cylinder(62.0, KX.R_ZEW, KX.R_ZEW, 96).translate([0, 0, KK.KX_Z0])
+    print('  kryptex Ø80 / pierścień 3:', kol(KXW, P3), '| / kielich:', kol(KXW, KIEL), '| kielich / dach:', kol(KIEL, P3))
+    # bęben: największy promień, który się mieści (oś przy ścianie 0, szczelina 1,5), do wysokości 70
+    def beben(R): return m3.Manifold.cylinder(70.0, R, R, 96).translate([0, AIN - 1.5 - R, 0])
+    Rmax = 30.0
+    for R in np.arange(30, 52, 0.5):
+        if kol(beben(R), P1) == 0: Rmax = R
+        else: break
+    print(f'  bęben: największy Ø bez kolizji z pierścieniem 1 (koszyki, uszy) = {2 * Rmax:.0f} mm (oś {AIN - 1.5 - Rmax:.1f} mm od środka)')
+    # koszyki: koszyk 77 mm w środku ramki
+    for c in KOSZ_NAR:
+        _, wew, C = koszyk_2d(c)
+        kos = pryzma(wew.offset(-0.3), 0.0, 77.0)
+        print(f'  koszyk 18650 w narożniku {c}°: / pierścień 1 {kol(kos, P1)}, środek r {np.linalg.norm(C):.1f} | / bęben Ø88 {kol(kos, beben(44))}')
+    # śrubokręt w poprzek (nakrętka z lejkiem na ścianie 0, rura, kołnierz na ścianie 5) — obwiednia
+    def wzdluz(r, g0, g1):
+        return m3.Manifold.cylinder(g1 - g0, r, r, 48).rotate([90, 0, 0]).translate([0, AP - g0, SRUBA_V])
+    SR = wzdluz(AN.NAKR_KOL_D / 2, GR, GR + 2) + wzdluz(AN.NAKR_D / 2, GR, GR + 10) + wzdluz(AN.RURA_D / 2 + 2.4, GR, AN.LEJEK_H + 6) \
+        + wzdluz(AN.RURA_D / 2, GR, 2 * AP - GR) + wzdluz(AN.RURA_D / 2 + 2.0, 2 * AP - GR - 6, 2 * AP - GR)
+    print('  śrubokręt (nakrętka, rura, kołnierz) / pierścień 1, 2:', kol(SR, P1), kol(SR, P2), '| nakrętka sięga z', round(SRUBA_V + AN.NAKR_KOL_D / 2, 1))
+    # korba (mostek enkodera, cad/korba_enkoder.py): obwiednia u ±18,5 (stopki 5 mm), 41 mm w głąb, z 73–97
+    KOR = prost_sc(SC_KORBA, -18.5, 18.5, 73, 97, GR + 0.01, GR + 38)
+    print('  korba z mostkiem / pierścień 1:', kol(KOR, P1))
+    # pasek LED: wkładki w szczelinach
+    for k, (a, b) in enumerate(((0, Z1), (Z1, Z2), (Z2, KORP)), 1):
+        w, v0 = wkladka_led(a, b)
+        print(f'  wkładka LED {k} / pierścień:', kol(na_scianie(SC_LED, w.translate([0, v0, 0])), (P1, P2, P3)[k - 1]))
+    # łączenia: uszy niższego i wyższego pierścienia się stykają, otwory współosiowe
+    print('  pierścień 1 / 2:', kol(P1, P2), '| 2 / 3:', kol(P2, P3))
+    # białe: ile warstw (0,2 mm) z białym
+    def warstwy(m, obrot=False):
+        b = m.bounding_box(); return int(round((b[5] - b[2]) / 0.2))
+    print(f'  białe: pierścień 1 pas v {B1.bounding_box()[2]:.1f}–{B1.bounding_box()[5]:.1f} (~{warstwy(B1)} warstw), '
+          f'pierścień 3 linie {2 * 10} warstw + dach 3 warstwy; ścieżek: pas {len(linie1)}, dach {len(linie_d)}')
+
+    # ---------------- podgląd ----------------
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle, Circle, Polygon as Pg
+    ZL, ZL2, BI, CIE = '#c9a24a', '#a8a8ac', '#f4f2ea', '#3a2e22'
+    fig = plt.figure(figsize=(22, 13.5))
+    ax = fig.add_axes([0.02, 0.06, 0.6, 0.86])
+    # rozwinięte ściany od zewnątrz (s = obwód, ściana i od s = i·BOK − BOK/2)
+    for i in range(10):
+        s0 = i * BOK - BOK / 2
+        for z0, z1, kol in ((0, Z1, ZL), (Z1, Z2, ZL2), (Z2, KORP, ZL)):
+            if z0 >= Z2 and i in KK.SCIANY_KL: continue
+            ax.add_patch(Rectangle((s0, z0), BOK, z1 - z0, fc=kol, ec='#6b5420', lw=0.6))
+        if i in KK.SCIANY_KL:
+            ax.add_patch(Rectangle((s0, Z2 + 0.4), BOK, KORP - Z2 - 0.8, fc='#d9c48a', ec='#6b5420', lw=0.6, hatch='//', alpha=0.8))
+            for v0, v1 in LINIE3: ax.add_patch(Rectangle((s0 + BOK / 2 - 16, v0), 32, v1 - v0, fc=BI, ec='none'))
+        else:
+            if i in (1, 2, 3, 4, 5, 6):
+                for v0, v1 in LINIE3: ax.add_patch(Rectangle((s0 + BOK / 2 - 16, v0), 32, v1 - v0, fc=BI, ec='none'))
+        c = s0 + BOK / 2
+        if i in SCIANY_SEG:
+            ax.add_patch(Rectangle((c - TOR_U, TOR_V0), 2 * TOR_U, TOR_V1 - TOR_V0, fc='#8a8a8e', ec='none'))
+            ax.add_patch(Rectangle((c - SEG_W / 2, SEG_V_DOL), SEG_W, SEG_H, fc='#2b2b2b', ec=ZL, lw=1))
+            ax.add_patch(Rectangle((c - SEG_W / 2, SEG_V_DOL + SKOK), SEG_W, SEG_H, fc='none', ec='#2b2b2b', lw=0.8, ls=':'))
+        if i == SC_LED: ax.add_patch(Rectangle((c - LED_U, LED_V0), 2 * LED_U, LED_V1 - LED_V0, fc='#fffbe6', ec='#bbb', lw=0.6))
+        if i == SC_KOGUT:
+            ax.add_patch(Rectangle((c - OKNO[0], OKNO[1]), 2 * OKNO[0], OKNO[2] - OKNO[1], fc=CIE, ec='none'))
+            ax.add_patch(Circle((c, SRUBA_V), SRUBA_R0, fc=CIE))
+        if i == SC_SRUBA: ax.add_patch(Circle((c, SRUBA_V), 11, fc='#e2b23a', ec='#8a6a2c'))
+        if i == SC_KORBA: ax.add_patch(Circle((c, KORBA_V), 9, fc='#e2b23a', ec='#8a6a2c'))
+        if i == SC_USB: ax.add_patch(Rectangle((c - USB[0], USB[1]), 2 * USB[0], USB[2] - USB[1], fc=CIE))
+        ax.text(c, -9, f'ściana {i}', ha='center', fontsize=8.5)
+    obw = 10 * BOK
+    ramka = m3.CrossSection.square([obw, 300]).translate([-BOK / 2, -10])
+    cs1 = sciezki_2d(linie1)
+    for poly in ((cs1 ^ ramka) + (cs1.translate([-obw, 0]) ^ ramka)).to_polygons():
+        ax.add_patch(Pg(np.asarray(poly), closed=True, fc=BI, ec='none'))
+    ax.add_patch(Rectangle((-BOK / 2, KORP), obw, DACH, fc=ZL, ec='#6b5420', lw=0.6))
+    # widok OD ZEWNĄTRZ: oś s odwrócona (patrząc na ścianę 0, ściana 1 jest po lewej)
+    L_, P_ = obw - BOK / 2, -BOK / 2
+    for z in (Z1, Z2): ax.plot([P_ - 6, L_ + 6], [z, z], c='r', lw=1.3); ax.text(L_ + 8, z, f'{z:.0f}', color='r', ha='right', va='center')
+    for z in (0, KORP): ax.text(L_ + 8, z, f'{z:.0f}', ha='right', va='center')
+    ax.text(P_ - 8, Z1 / 2, '1 DOLNY\nbęben, ogniwa,\nkorba, śruba', va='center', ha='left', fontsize=10)
+    ax.text(P_ - 8, (Z1 + Z2) / 2, '2 ŚRODKOWY\n9 segmentów\n(kropki = w górze)', va='center', ha='left', fontsize=10)
+    ax.text(P_ - 8, (Z2 + KORP) / 2, '3 GÓRNY\nkryptex za klapką\n(ściany 7, 8, 9, 0\n= klapka, kreski)', va='center', ha='left', fontsize=10)
+    ax.set_xlim(L_ + 30, P_ - 75); ax.set_ylim(-16, KORP + 10); ax.set_aspect('equal'); ax.axis('off')
+    ax.set_title('rozwinięte ściany OD ZEWNĄTRZ — srebrno-złote pierścienie 1 i 3, pierścień 2 = tory segmentów;\n'
+                 'białe: ścieżki w pasie pierścienia 1, linie jak na klapce, mleczny pasek LED (ściana 1)', fontsize=11)
+
+    def rys_przekroj(axx, z, czesci, tytul, dodatki=()):
+        for m, kol in czesci:
+            cs = m.slice(z)
+            for poly in cs.to_polygons():
+                p = np.asarray(poly); pole = 0.5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])
+                axx.add_patch(Pg(p, closed=True, fc=kol if pole > 0 else 'white', ec='#333' if pole > 0 else '#999', lw=0.5))
+        for f in dodatki: f(axx)
+        axx.set_xlim(-68, 68); axx.set_ylim(-68, 72); axx.set_aspect('equal'); axx.axis('off')
+        axx.set_title(tytul, fontsize=10)
+        axx.annotate('ściana 0 (plansza)', (0, 64), ha='center', fontsize=8)
+    def kolo_lin(c, r, **kw): return lambda a: a.add_patch(Circle(c, r, fill=False, **kw))
+    ax1 = fig.add_axes([0.63, 0.52, 0.18, 0.42]); ax2 = fig.add_axes([0.81, 0.52, 0.18, 0.42])
+    ax3 = fig.add_axes([0.63, 0.04, 0.18, 0.44]); ax4 = fig.add_axes([0.81, 0.04, 0.18, 0.44])
+    kosze = m3.Manifold()
+    for c in KOSZ_NAR:
+        _, wew, _ = koszyk_2d(c); kosze += pryzma(wew.offset(-0.3), 0, 77)
+    rys_przekroj(ax1, 40.0, [(P1, ZL), (kosze, '#4a90d9')], 'pierścień 1, z = 40\nbęben Ø88 (kreski), 2 × 18650 (niebieskie)',
+                 [kolo_lin((0, AIN - 1.5 - 44), 44, ls='--', ec='#7a4b12', lw=1.2)])
+    gor = m3.Manifold(); mk_all2 = m3.Manifold()
+    for i in SCIANY_SEG:
+        sg, sz = segment_w_wiezy(i, True); gor += sg + sz
+        s = KK.STRONA_MIKRO[i]; u0, u1 = (MIKRO[0], MIKRO[1]) if s > 0 else (-MIKRO[1], -MIKRO[0])
+        mk_all2 += prost_sc(i, u0, u1, MIKRO[2], MIKRO[3], MIKRO[4], MIKRO[5])
+    rys_przekroj(ax2, 172.8, [(P2, ZL2), (PL, '#8fbf8f'), (gor, '#2b2b2b'), (mk_all2, '#d9534f')],
+                 'pierścień 2, z = 172,8\npółka kryptexu (zielona), ślizgi z garbami (czarne),\nmikroprzełączniki (czerwone)')
+    rys_przekroj(ax3, 220.0, [(P3, ZL), (KL, '#d9c48a')], 'pierścień 3, z = 220\nściany 1–6, zawias 6|7, klapka (jasna), kryptex Ø80',
+                 [kolo_lin((0, 0), KX.R_ZEW, ls='--', ec='#7a4b12', lw=1.2)])
+    # dach od góry
+    for poly in dziesieciokat(AP).to_polygons(): ax4.add_patch(Pg(np.asarray(poly), closed=True, fc=ZL, ec='#6b5420'))
+    for poly in sciezki_2d(linie_d).to_polygons():
+        p = np.asarray(poly); pole = 0.5 * np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1])
+        ax4.add_patch(Pg(p, closed=True, fc=BI if pole > 0 else ZL, ec='none'))
+    ax4.add_patch(Circle((0, 0), 11, fc='#e2b23a', ec='#8a6a2c')); ax4.add_patch(Circle((0, 0), KIEL_DW / 2, fc=CIE))
+    ax4.add_patch(Circle(tuple(KK.H), KK.PIN / 2, fc=CIE))
+    ax4.set_xlim(-68, 68); ax4.set_ylim(-68, 72); ax4.set_aspect('equal'); ax4.axis('off')
+    ax4.set_title('dach od góry\nbiałe ścieżki, złoty kielich anteny,\npod dnem kielicha czujnik Halla', fontsize=10)
+    ax4.annotate('ściana 0 (plansza)', (0, 64), ha='center', fontsize=8)
+    fig.suptitle('REBIRTH — wieża w 3 pierścieniach (cad/wieza.py, 2026-12-13): 0–109 · 109–186 · 186–255 + dach 4 mm; łączenia M3 w narożnikach',
+                 fontsize=14, y=0.995)
+    plt.savefig(os.path.join(TU, 'podglad', 'wieza.png'), dpi=75)
+    print('podgląd: cad/podglad/wieza.png')

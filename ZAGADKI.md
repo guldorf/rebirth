@@ -194,6 +194,7 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Ogniwa 18650 pionowo** w tylnych narożnikach (przy ścianach 4|5 i 5|6) zamiast poziomo pod bębnem → bęben może urosnąć z Ø70 do ok. **Ø85–90**; wtedy zmieści **4 kieszenie** na 4 dostawy teleportu (2 baterie, Kogut, Sowa, 2 baterie).
 - **Wieża drukowana w segmentach (pierścieniach)**: **dolny** — bęben z oknem w ścianie 0 (teleport), ogniwa; **środkowy** — 9 segmentów przesuwanych góra–dół (tabliczki, kod 1 · 2 · 3 · 5 · 8); **górny** — kryptex za panelem z serwem.
 - **Wygląd**: srebrno-złota z dodatkiem białego — **jak zewnętrzna strona stołu** (ścianki pudełka we wzorze baterii-kostki: srebrno-złota baza, białe ścieżki).
+- **Model zrobiony (2026-12-13, `cad/wieza.py`, `cad/stl/wieza/`)**: łączenia na **109** i **186** mm (nie 105/184 — nakrętka śruby sięga 108, klapka zaczyna się na 186), wkręty M3 od spodu w narożnikach. Segment ze **ślizgiem i garbem**: w górze garb wciska mikroprzełącznik i trzyma segment. Białe tylko w pasach (ścieżki 66–74 mm w pierścieniu 1, linie klapki w pierścieniu 3, dach), żeby drukarka nie zmieniała filamentu w każdej warstwie. Bęben zmieści się do **Ø90** — do przerobienia na 4 kieszenie. Najpierw wydruk `test_prowadnicy.stl`.
 
 ## Wieża — dodatkowe zagadki (decyzja 2026-11-29)
 - **Zegar na wieży** (szeroki bok): ~~drugi zegar na planszy~~ → **znacznik AR do zegarów = tarcza bez wskazówek na pleksie schowka z trybami** (decyzja autora 2026-12-08); wskazówki w AR obraca korba.
