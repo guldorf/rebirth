@@ -13,7 +13,7 @@
 #   - nad nim tarcza z 2 czopami (r 6) w poprzecznych wycięciach języczków rygli (jarzmo): obrót pokrętła o 60° w prawo
 #     chowa oba rygle naraz; w lewo i dalej w prawo pokrętło samo się zatrzymuje (rygiel opiera się o ściankę).
 #   - 3 suwaki w torach wzdłuż klapki (połowa N, jak rzędy na płytce), w każdym magnes jak w totemach Ø9,9 × 2,9; gracze ciągną je
-#     magnesem po wierzchu (np. magnesem z koła-klucza ze szkatułki). 7 pozycji co 16 mm = 7 faz (nów przy pokrętle … pełnia przy końcu).
+#     po wierzchu osobnymi magnesami (autor 2026-12-13). 7 pozycji co 16 mm = 7 faz (nów przy pokrętle … pełnia przy końcu).
 #   - pokrywa z wypełnieniem (tory suwaków, gniazdo tarczy), na wierzchu fazy Księżyca przy każdym torze i strzałka obrotu
 #     (znaki zlicowane w drugim kolorze). Przykręcona 4 wkrętami M2 × 8 (da się rozebrać).
 # Segment 1 grubszy: na ściance 6 mm nadstawka 6,6 mm (razem 12,6), wgłębienie 84 × 280 × 8,6 nad dnem 4 mm (wtyki pogo
