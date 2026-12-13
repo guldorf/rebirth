@@ -388,7 +388,7 @@ def logo_czesci():
 # ---------------- płytka z podpowiedzią księżycową (pod wieczkiem, w miejscu na kartę) ----------------
 # Autor 2026-12-13: w szkatułce podpowiedź do zamka klapki slotów — pokazuje otwarcie klapki. 3 rzędy faz (7 faz od nowiu do pełni),
 # bez numerów torów: środkowy rząd = środkowy tor, resztę gracze rozszyfrują. W każdym rzędzie zaznaczona jedna faza.
-KSIEZYC = (2, 5, 3)                              # zaznaczona faza w rzędzie górnym, środkowym, dolnym (0 nów … 6 pełnia) — ROBOCZO
+KSIEZYC = (2, 5, 3)                              # zaznaczona faza w rzędzie górnym, środkowym, dolnym (0 nów … 6 pełnia) — USTALONE (autor 2026-12-13)
 PL_W, PL_H, PL_T, PL_REL = KARTA[0] - 0.4, KARTA[1] - 0.4, 1.2, 0.6   # płytka (0,8 w gnieździe + 0,4) i rysunek wypukły 0,6
 LW = 0.6                                         # grubość linii rysunku
 
