@@ -7,7 +7,7 @@
 #  - gniazdo: kwadrat CZOP + 2 × LUZ, głębokość CZOP_L + 0,5, fazka wejścia, kieszeń na magnes 3×2 na dnie;
 #  - uchwyt: walec z zaokrągleniem, przyklejony na stałe do ramienia (bez osi).
 #
-# Uruchom: python cad/korba.py [folder]   → korba.stl, korba_gniazdo.stl (domyślnie cad/stl/korba)
+# Uruchom: python cad/korba.py [folder]   → korba.stl (domyślnie cad/stl/korba)
 # Wymaga: pip install manifold3d trimesh
 import os, sys
 import numpy as np, manifold3d as m3
@@ -101,7 +101,7 @@ if __name__ == '__main__':
     k = korba()
     # druk NA BOKU: płaski bok (y = −SPLASZCZ) na stole, czop i uchwyt leżą poziomo — bez podpór
     kp = k.rotate([90, 0, 0])
-    for nazwa, obj in [('korba', kp), ('korba_gniazdo', gniazdo())]:
+    for nazwa, obj in [('korba', kp)]:   # klocek gniazda wycofany 2026-12-13 (korba_enkoder.py) — gniazdo() zostaje do kontroli niżej
         t = zapisz(obj, os.path.join(out, nazwa + '.stl'))
         print(nazwa, 'szczelny' if t.is_watertight else 'NIESZCZELNY', 'wymiary', np.round(t.extents, 1), 'genus', obj.genus())
     # kontrola: czop w gnieździe (gniazdo od ściany: wejście na górze klocka)

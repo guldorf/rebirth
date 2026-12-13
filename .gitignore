@@ -5,3 +5,4 @@ rekwizyty/*.png
 lektor/surowe/
 docs/_tmp/
 rekwizyty/*PRYWATNY*
+__pycache__/

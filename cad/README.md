@@ -1,8 +1,8 @@
 # CAD — części do druku (OpenSCAD)
 
-Pliki STL są w `stl/` w katalogach (2026-12-02):
-- `stl/zamek/` — zamek z glifami (14 plików), `stl/korba/` — korba zegara (jednoczęściowa) i klocek gniazda w wieży,
-- `stl/pudelko/` — ścianka pudełka, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu), `stl/testy/antena/` — segmenty anteny, klucz trójkątny, śruba, `stl/baterie/` — baterie z pierwiastków (walce, starsze), `stl/baterie_kostka/` — baterie-kostki.
+Pliki STL są w `stl/` w katalogach (porządki 2026-12-13 — stare wersje usunięte, zostają w historii git):
+- `stl/wieza/` — wieża w 3 pierścieniach, `stl/beben/`, `stl/kryptex/`, `stl/antena/` — śrubokręt, `stl/korba/` — korba i gniazdo na enkoderze,
+- `stl/zamek/` — zamek z glifami, `stl/pudelko/` + `stl/pudelko_wzor/` — ścianki i sześciokąty, `stl/tryby/`, `stl/kapsula/`, `stl/klapka/` — kaseta kapsuły, `stl/baterie_kostka/` — baterie-kostki, `stl/testy/` — wydruki testowe (zawias, magnesy, stopa totemu, zawias wieży).
 - Figurka Dr Dooma jest poza repo (model cudzy): `_MEGA/Bambu/39 figurki/` (tam też `Doom_i_korba_do_druku.3mf`).
 
 ## Ścianka z zawiasem — `scianka.scad`
@@ -43,26 +43,6 @@ Wygląd zewnętrznej obudowy jak bateria-kostka: **ścieżki jak na płytce druk
 ## Złożenie — `zlozenie.scad`
 `MODE = "zamkniete" | "mata" | "kolizja"`. Tryb `kolizja` liczy część wspólną dwóch sąsiednich ścianek
 w pozycji zamkniętej — pusty wynik („top level object is empty”) znaczy, że nic się nie zderza.
-
-## Koła zębate do schowka — `kola.scad` — WYCOFANE (pierwiastki zamiast kół; STL usunięte 2026-12-02, skrypt zostaje)
-- 6 kół, zęby ewolwentowe, **moduł 2**, kąt przyporu 20°, grubość 6 mm. Zęby: 24, 36, 20, 40, 28, 32.
-- Odległość osi sąsiednich trzpieni = suma promieni podziałowych (z = 2r/m) — rozstaw w `TRZPIENIE` (mm na ukośnej ściance schowka).
-- Każde koło ma inne ożebrowanie: 3 szprychy, 4 szprychy, 5 łukowych, 6 cienkich, 5 otworów, 3 okna.
-- **Otwór D** (trzpień Ø 5 mm ze ścięciem 0,5 mm, jak wałek silnika): koło wchodzi tylko w jednej pozycji, a znaczek ▲ na piaście pokazuje ścięcie.
-- Od spodu gniazdo na **magnes 4×2 mm** 6,2 mm od osi, po stronie ścięcia — przy trzpieniu w pozycji startowej leży nad czujnikiem Halla.
-- Koło 6 ma bolec-krzywkę (Ø 6, 7 mm), który zwalnia zatrzask skrytki.
-- Trzpienie obracają się w ściance (np. łożyska 5×10×4 albo tulejki); trzpień 1 napędza silnik N20. Trzpienie powinny mieć lekki zatrzask w pozycji startowej.
-- Druk: na płasko, PLA/PETG, 0,2 mm, bez podpór.
-
-```
-openscad -o stl/kolo_1.stl -D NR=1 kola.scad      # ... NR=6
-openscad -o podglad/kola_uklad.png -D NR=0 kola.scad
-```
-
-### Koła w krzywych (do własnego modelowania środka) — `kola_krzywe.py`
-- `krzywe/kolo_1…6.svg` i `.dxf` (mm, 1:1): warstwa **KONTUR** = zarys zębów (ten sam co w STL) + **otwór D Ø 5,2** ze ścięciem 2,1 mm od osi (po stronie +X); warstwa **POMOCNICZE** = koło podziałowe i krzyżyk osi.
-- `krzywe/kola_uklad.svg/.dxf` — wszystkie 6 kół na ściance 300 × 173,2 mm, obrócone tak, żeby zęby siedziały we wrębach (sprawdzone: bez kolizji, luz ok. 0,12 mm).
-- Piasta, ożebrowanie i gniazdo magnesu — do domodelowania. Zmiana otworu: `BORE`, `FLAT` na górze skryptu, potem `python cad/kola_krzywe.py`.
 
 ## Zamek z glifami (krok 1) — `zamek.py`
 Przedni sześciokąt (**bok 106 mm** — osie zawiasów pudełka leżą na sześciokącie o boku 100, a ścianki 6 mm i knykcie Ø6 sięgają 103,5; wierzchołek u góry) z 3 obrotowymi pierścieniami glifów z pliku autora
@@ -106,7 +86,6 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 ## Korba zegara — `korba.py` (jednoczęściowa, 2026-12-03)
 - Po wydruku próbnym: **jedna część** — ramię (17 mm między osiami, 4 mm grubości), **nieruchomy uchwyt** Ø8 × 10 i od tyłu **kwadratowy czop 6 × 6 × 7 mm** z fazką i magnesem 3×2 w czole. Plik `stl/korba/korba.stl` (26,5 × 22,5 × 8,4 mm).
 - **Gniazdo w wieży na enkoderze KY-040 (2026-12-13, `korba_enkoder.py`)** — zamiast klocka `korba_gniazdo` i AS5600: `stl/korba/korba_sprzeglo.stl` (złote, kołnierz Ø18 / trzon Ø12 × 21,6) wciskane od zewnątrz na oś D enkodera, kwadratowe gniazdo 6,6 × 7 na czop korby i magnes 3×2 na dnie; `stl/korba/korba_uchwyt.stl` — mostek 39 × 24 × 27,6 wklejany od środka na ścianę 8, w płytce otwór Ø7,5 na tuleję M7 (enkoder przykręca się nakrętką z kompletu). Otwór w ścianie Ø12,6, oś **85 mm nad dołem korpusu** (nad bębnem; mostek + płytka KY-040 sięgają ok. 38 mm w głąb). Druk: sprzęgło kołnierzem na stole, mostek stopkami na stole (płytka jako most), bez podpór. **Oś za tuleją 13 mm — potwierdzone zdjęciem z linijką 2026-12-13 (oś ok. 20 mm od korpusu, tuleja 7 mm); otwór na oś ma 10 mm głębokości, więc ±2 mm się zmieści.** Przekrój: `podglad/korba_enkoder.png`. Stary klocek `korba_gniazdo.stl` zostaje do testów korby.
-- **Gniazdo w wieży** — osobny klocek jak nakrętka śruby wieży: `stl/korba/korba_gniazdo.stl` (16 × 16 × 16), kwadrat 6,6 (luz 0,3 na stronę — po teście 2026-12-03 o 0,1 luźniej) × 7,5 mm, fazka wejścia, magnes 3×2 na dnie. Wkleja się go w ścianę wieży na oś mechanizmu korby (krzywka z mikrostykiem); z wieży nic nie wystaje.
 - **Mieści się w figurce Dooma** z nową zakrętką (`python cad/korba.py --schowek`): korba leży na boku, cała w schowku.
 - Druk: **na płaskim boku** (ramię i uchwyt mają spłaszczenie 3,4 mm od osi) — czop i uchwyt leżą poziomo, bez podpór.
 
@@ -117,7 +96,7 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - **Wariant B** — **dwa magnesy Ø2,9 × 3,9 jeden na drugim** (Ø2,9 × 7,8): segment **Ø9,5**, czop 5 × 5, magnesy w osi (w czopie i nad gniazdem), ok. 1,8 mm od siebie — **trzymają mocniej, polecany**.
 - **Klucz**: trójkątne gniazdo bez zmian (bok 8 + 0,25 luzu, głęb. 7 — pasowało), koniec klucza rozszerzony do **Ø12** (trójkąt nie mieści się w Ø9,5).
 - **Śruba wieży**: **bez łba i kołnierza** — gwint Ø10,8 / skok 3, krótka szyjka Ø9,8 i od razu **trójkątny trzpień** (bok 8, Ø opisany 9,2 — nie większy niż segment); **kierunek gwintu odwrócony** (śruba i nakrętka). Nakrętka-klocek 24 × 24 × 10 bez zmian.
-- Pliki `stl/testy/antena/`: `segment_B_polowka_1/2`, `klucz_B_polowka_1/2`, `antena_B_plyta` (2 segmenty + klucz), oraz `sruba` (gwintem do stołu) i `nakretka`. `python cad/antena_test.py` sprawdza kolizje po złożeniu (wszystkie 0).
+- Pliki testu (`stl/testy/antena/`) usunięte 2026-12-13 — test zrobiony, wynik jest w `antena.py`. Skrypt zostaje, bo `antena.py` bierze z niego wymiary gwintu i klucza.
 - **Układ na wieży (decyzja autora 2026-12-05, wieża dziesięciokątna)**: 4 jednakowe `segment_B` i `klucz_B` (koniec Ø12) stoją **na co drugiej ściance** (środek górnej krawędzi), klucz na przedniej; **gniazdo na środku dachu jest puste** — wchodzi w nie cała antena. Kształty części bez zmian.
 - **Polaryzacja**: przed klejeniem przyłóż magnesy — w każdym segmencie oba magnesy tym samym biegunem w stronę czopa, wtedy każdy segment łączy się z każdym.
 
@@ -180,15 +159,8 @@ Układ z `tryby_uklad.json` (robi go `rekwizyty/generuj_tryby.js`, rysunek `docs
 - `kostka_gniazdo_test.stl` — płytka 40 × 40 × 9 z wnęką 30,6 i gniazdem złącza z pinami (ta sama przekątna), rowek na przewód pod spodem.
 - Wymiary złącza z polami założone (`ZL_*` na górze pliku) — poprawić po pomiarze i uruchomić ponownie. Ścieżki losowane z ziarnem — za każdym razem te same.
 
-## Bateria z pierwiastka — `bateria.py` (wydruk testowy, wersja 2, 2026-12-03)
-- Wielkość AA (50,5 mm), przekrój zaokrąglony kwadrat 14,5 × 14,5 (r 3,5). **Komora okrągła Ø11,4** → korpus **drukuje się leżąc, napisem do góry** (pliki są już tak obrócone). Zakrętka „−” (`bateria_zakretka.stl`, okrągły wtyk 4 mm, luz 0,15) — płytką do stołu.
-- Na górnej ściance **symbol (2 litery)** + znaki − i + przy końcach. Warianty:
-  - `bateria_<sym>.stl` — napis wklęsły 0,6 mm, jeden kolor;
-  - `bateria_<sym>_korpus.stl` + `bateria_<sym>_napis.stl` — **napis płaski w drugim kolorze**: w Bambu Studio wczytać oba naraz → „jeden obiekt z wieloma częściami” → części napisu drugi filament (wkładka 0,6 mm, równo z powierzchnią).
-- Symbole: RU, TE, PR, DY, YB, HF, BI, SM, GD, TM. Przewody: otwory Ø2,6 na środku czół, w środku węzeł. W środku rezystor + 1N4148 + biała LED 5 mm + 150 Ω.
-- **Wersja 1 (druk pionowy) zostaje** — `bateria_v1.py` → `stl/baterie/v1/`: kwadratowa komora ze skośnym dachem, korpus drukowany otwartym końcem do stołu, **po obu stronach** (dwie przeciwległe ścianki) symbol (2 litery) wklęsły oraz − przy zakrętce i + przy wypustce (podgląd `podglad/bateria_v1.jpg`); zakrętka z kwadratowym wtykiem (`v1/bateria_zakretka.stl` — pasuje tylko do v1).
-- **Wersja 3 (druk pionowy, „liany”, 2026-12-03)** — `bateria_v3.py` → `stl/baterie/v3/`: jak wersja 1, a na dwóch bokach **bez napisów** po **5 delikatnie wypukłych nitek** (garb 0,3 mm, szer. ok. 1 mm), które jak **żyły** biegną przez całą wysokość (wychodzą spod dolnej krawędzi i znikają za górną, bez zakończeń — poprawka autora), łagodnie się wiją i splatają. Druk pionowy bez podpór. Zakrętka taka sama jak w v1 (`v3/bateria_zakretka.stl`). Podgląd: `podglad/bateria_v3.png`.
-  - **Zmiana 2026-12-04** (malowanie kolorów w Bambu Studio nie wychodziło: wklęsłe litery zostawały białe, cienkie żyły z przerwami): **3 żyły zamiast 5, grubsze** (szer. ok. 2 mm, garb 0,6 mm) i **drugi kolor jako osobne części, bez malowania**: `bateria_<sym>_korpus.stl` + `_napis.stl` + `_zyly.stl`. **Napis (symbol, + i −) przechodzi przez całą ściankę 1,2 mm** (równo z obu stron) — w każdej warstwie to pasek na ok. 3 ścieżki, więc drukarka go nie pomija; żyły sięgają w ściankę na 1 mm. W Bambu Studio: zaznaczyć 3 pliki jednej baterii, wczytać **naraz** → „jeden obiekt z wieloma częściami” → Tak, potem każdej części przypisać filament. Z diodą w środku napis z **przezroczystego / jasnego** filamentu świeci w jego kolorze. Wersja jednokolorowa dalej jako `bateria_<sym>.stl` (napis wklęsły 0,6, żyły wypukłe).
+## Baterie-walce — `bateria.py` — WYCOFANE (od 2026-12-05 bateria-kostka)
+- Wersje 1–3 (walce AA) usunięte 2026-12-13 razem z `bateria_v1.py`, `bateria_v3.py` i plikami `stl/baterie/` (zostają w historii git). `bateria.py` zostaje jako biblioteka — inne skrypty biorą z niego `zapisz`, `raport`, `napis`.
 
 ## Kapsuła z próbką i czytnik — `kapsula.py` (analizator Fizyka, 2026-12-05; wersja 2 — 2026-12-06; wersja 3 — 2026-12-08)
 - **Wersja 3 (2026-12-08, decyzja autora: v2 za duża)**: **podstawa próbki o 30% węższa** (ten sam kształt, wysokość 24 bez zmian), kapsuła dopasowana: **Ø25,2 × 48,2** (v2 Ø34 × 56,5). Rzut próbki mieści się w kole Ø15,1, szyjka w gwincie Ø16,3 (ścianka 1,2 do dna gwintu). W węższej podstawie magnes **Ø6,9 × 2,2** (Ø9,9 się nie mieści), czytnik z nowym gniazdem i SS49E bliżej magnesu. **Próbkę i czytnik drukować od nowa.**
