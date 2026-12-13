@@ -327,7 +327,7 @@ const BEBEN = new THREE.Group(); let LAMPA;
   const kb = cyl(8.5, 5, zl, 32); kb.position.y = 68.5; BEBEN.add(kb);                        // koło z16 na piaście
   const kier = p => { const a = (90 - BEBEN_POZ[p]) * D2R; return [Math.cos(a), Math.sin(a), a]; };
   for (const [p, kol] of [[1, 0x7fd1ff]]) { const [cx, cz, a] = kier(p);   // bateria-kostka, na niej płasko koło-klucz szkatułki
-    const kk = slup(zebatka(20, 13.75, 12.2), 5, MOSIADZ()); kk.position.set(26.3 * cx, 34.95, 26.3 * cz); BEBEN.add(kk);
+    const kk = slup(zebatka(20, 13.75, 12.2), 6.6, MOSIADZ()); kk.position.set(26.3 * cx, 34.95, 26.3 * cz); BEBEN.add(kk);
     for (const y of [19.95]) { const k = box(30, 30, 30, mat(kol, { roughness: 0.3, emissive: new THREE.Color(kol), emissiveIntensity: 0.25 }));
       k.position.set(26.3 * cx, y, 26.3 * cz); k.rotation.y = -a; BEBEN.add(k); } }
   { const [cx, cz, a] = kier(2); const k = figurkaKogut(1); k.position.set(28.8 * cx, 4.95, 28.8 * cz); k.rotation.y = Math.PI / 2 - a; BEBEN.add(k); }
@@ -810,22 +810,25 @@ const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'i
   poza('fragmenty', '4 fragmenty rdzenia', 'Re = 3, Ir = 4, Nb = 6, Os = 9; nieforemna podstawa, magnes w innym miejscu u każdego. Z kryptexu, schowka, tabliczek i planet; układ na gniazdach I–IV (krok 15).', g, PX + 520, 440, 20); }
 
 // szkatułka z 6 bateriami (cad/szkatulka.py, 2026-12-13) — w mieszkaniu, w mikrofalówce; otwiera ją koło-klucz z teleportu
-{ const g = new THREE.Group(), L = 131.3, W = 67.2, H = 34, WT = 6;
+{ const g = new THREE.Group(), L = 153.3, W = 89.2, H = 42.1, WT = 6;
   const drewno = tekstura((c, w, h) => { c.fillStyle = '#6e4526'; c.fillRect(0, 0, w, h); c.fillStyle = '#4a2e18'; for (let y = 0; y < h; y += h / 3) c.fillRect(0, y, w, 3);
     for (let k = 0; k < 60; k++) { c.fillStyle = 'rgba(40,24,10,0.25)'; c.fillRect(Math.random() * w, Math.random() * h, 30 + Math.random() * 80, 1); } }, 256, 128);
   const md = mat(0xffffff, { map: drewno, roughness: 0.85 }), ze = mat(0x3b3a38, { metalness: 0.55, roughness: 0.6 });
   const k = box(L, H, W, md); k.position.y = H / 2; g.add(k);
   const w = box(L, WT, W, md); w.position.y = H + WT / 2; g.add(w);
   for (const x of [11, L / 2 - 22, L - 11]) { const p = box(8, H + WT + 1.4, W + 1.6, ze); p.position.set(x - L / 2, (H + WT + 1.4) / 2, 0); g.add(p);
-    for (const y of [5, 18, 31]) { const n = mesh(new THREE.SphereGeometry(1.3, 10, 6), ze); n.position.set(x - L / 2, y, -W / 2 - 0.8); g.add(n); } }
-  const ro = slup(zebatka(24, 20, 18), 1.4, ze); ro.position.set(48 - L / 2, H + WT, 0); g.add(ro);
+    for (const y of [5, H / 2, H - 5]) { const n = mesh(new THREE.SphereGeometry(1.3, 10, 6), ze); n.position.set(x - L / 2, y, -W / 2 - 0.8); g.add(n); } }
+  const kz = (z) => slup(zebatka(z, 0.75 * z + 1.5, 0.75 * z - 1.9), 2.4, MOSIADZ());   // ruchome kółka ozdobne (moduł 1,5)
+  for (const [z, x, y] of [[24, 90, 46], [14, 112.1, 64.5], [10, 127.9, 55.4], [10, 77.1, 23.7]]) { const k = kz(z); k.position.set(x - L / 2, H + WT, y - W / 2); g.add(k); }
+  { const lg = slup(zebatka(16, 16, 13.4), 1.4, ZLOTO()); lg.position.set(33 - L / 2, H + WT, 0); g.add(lg); const tw = cyl(11.8, 0.3, mat(0xf4f2ea), 40); tw.position.set(33 - L / 2, H + WT + 1.55, 0); g.add(tw); }   // logo z wizytówki
+  for (const [z, x, y] of [[14, 29, 27], [16, 76, 24], [10, 93.9, 15.6], [12, 104.7, 28.5]]) { const k = kz(z); k.rotation.x = -Math.PI / 2; k.position.set(x - L / 2, y, -W / 2 - 0.01); g.add(k); }
   const ta = cyl(9.5, 0.8, ze, 32); ta.rotation.x = Math.PI / 2; ta.position.set(52 - L / 2, 20, -W / 2 - 0.4); g.add(ta);
   const dz = box(2.6, 7, 0.6, CIEMNY()); dz.position.set(52 - L / 2, 20, -W / 2 - 0.9); g.add(dz);
-  const pl = box(36.5, 12.5, 0.8, ze); pl.position.set(113.5 - L / 2, 8.6, -W / 2 - 0.4); g.add(pl);
-  const sz = box(28.5, 6.6, 1.2, CIEMNY()); sz.position.set(113.5 - L / 2, 9.1, -W / 2 - 0.5); g.add(sz);
-  const kl = slup(zebatka(20, 13.75, 12.2), 5, MOSIADZ()); kl.position.set(113.5 - L / 2, 5.8, -W / 2 + 10.25); g.add(kl);
+  const pl = box(36.5, 15.2, 0.8, ze); pl.position.set(135.55 - L / 2, 9.6, -W / 2 - 0.4); g.add(pl);
+  const sz = box(28.5, 8.2, 1.2, CIEMNY()); sz.position.set(135.55 - L / 2, 9.9, -W / 2 - 0.5); g.add(sz);
+  const kl = slup(zebatka(20, 13.75, 12.2), 6.6, MOSIADZ()); kl.position.set(135.55 - L / 2, 5.8, -W / 2 + 10.25); g.add(kl);
   const zw = cyl(3, L, MOSIADZ(), 16); zw.rotation.z = Math.PI / 2; zw.position.set(0, H + 3, W / 2 + 3); g.add(zw);
-  poza('szkatulka', 'Szkatułka z 6 bateriami (w mikrofalówce)', 'Autor 2026-12-13: brązowa, starodawna — jak średniowieczna łamigłówka, która zagubiła się w czasie: deski, żelazne okucia z nitami, rozeta z kołem zębatym, fałszywa dziurka od klucza. Mała, 136 × 75 × 42 mm, 6 baterii-kostek (3 × 2). Mistrz gry chowa ją w mieszkaniu w mikrofalówce — „fale ją ściągnęły, były zakłócenia” (wyjaśni transmisja). Teleport (dostawa 1, po antenie) przysyła 1 baterię i małe koło zębate z magnesem i symbolem atomu na wierzchu: koło wsuwa się na płasko w szczelinę w żelaznej płycie, magnes ściąga je na oś, wystaje kilka zębów. Ok. 2 obroty → w środku koło z gwintem wypycha zaczep wieczka, wieczko unosi się i otwiera. Pod wieczkiem miejsce na kartę (list albo znacznik AR). Zamyka się odwrotnie. Żelazne okucia drukuje się osobno w drugim kolorze i wkleja w gniazda.', g, PX + 330, 620, 44); }
+  poza('szkatulka', 'Szkatułka z 6 bateriami (w mikrofalówce)', 'Autor 2026-12-13: brązowa, starodawna — jak średniowieczna łamigłówka, która zagubiła się w czasie: deski ze słojami i sękami, żelazne okucia z nitami, logo Chronos Ekspres z wizytówki na wieczku, ruchome kółka zębate, fałszywa dziurka od klucza. 158 × 97 × 50 mm: 6 baterii-kostek (3 × 2) na niskim ruszcie, a dookoła i nad nimi 10 mm wolnego miejsca (wnętrze 116 × 84 × 40 mm) na list, znacznik, drobiazgi. Mistrz gry chowa ją w mieszkaniu w mikrofalówce — „fale ją ściągnęły, były zakłócenia” (wyjaśni transmisja). Teleport (dostawa 1, po antenie) przysyła 1 baterię i małe koło zębate z dwóch sklejonych połówek z magnesem jak w totemach (Ø9,9 × 2,9) i logo z wizytówki na wierzchu (biała tarcza zlicowana, drugi kolor): koło wsuwa się na płasko w szczelinę w żelaznej płycie, magnes pod osią ściąga je na oś — tylko logo do góry, odwrócone jest odpychane; wystaje kilka zębów. Kółka ozdobne na wieczku (rozeta + 3, zazębione) i z przodu (1 + łańcuch 3) kręcą się na osiach-nitach. Deski mają słoje i sęki. Ok. 2 obroty → w środku koło z gwintem wypycha zaczep wieczka, wieczko unosi się i otwiera. Pod wieczkiem miejsce na kartę (list albo znacznik AR). Zamyka się odwrotnie. Żelazne okucia drukuje się osobno w drugim kolorze i wkleja w gniazda.', g, PX + 330, 620, 44); }
 
 // =====================================================================
 // RTG — prześwietlenie (prośba autora 2026-12-13): obudowa jak na zdjęciu rentgenowskim, widać elektronikę i kolorowe przewody.

@@ -25,8 +25,15 @@
 #   szkatulka_mostek.stl  — płytka nad kołem (2 wkręty M3 × 8); szkatulka_zaczep.stl — zaczep pod wieczko, płytką do stołu
 #                           (2 wkręty M2 × 6 + klej); pogrubiony: słupek 12 × 5,5, płytka 3 mm, żebro, gwint 2 zwoje
 #   MOSIĄDZ / ZŁOTY:
-#   kolo_klucz.stl        — klucz z20 moduł 1,25, Ø27,5 × 5, pełny; w środku magnes Ø6,9 × 2,2 (PAUZA druku na 3,8 mm),
-#                           na wierzchu wycięty symbol atomu (0,5 mm, można wypełnić farbą); w spodzie stożkowe wgłębienie na oś. Drugi magnes (biegunem tak, żeby PRZYCIĄGAŁ) od spodu szkatułki.
+#   kolo_klucz_dol.stl + kolo_klucz_gora.stl + kolo_klucz_logo.stl — klucz z20 moduł 1,25, Ø27,5 × 6,6 z DWÓCH połówek
+#                           po 3,3 mm (autor 2026-12-13), obie drukowane stroną wewnętrzną do stołu. Dolna: wgłębienie na oś.
+#                           Górna: LOGO z wizytówki — biała tarcza zlicowana, wskazówki i kreski w kolorze koła (gora + logo jako 1 obiekt).
+#                           Między połówkami magnes jak w totemach Ø9,9 × 2,9; 2 kołki z filamentu 1,75 × 3 mm ustawiają zęby.
+#                           Pod osią w dnie szkatułki drugi magnes 9,9 × 2,9 — biegunem tak, żeby PRZYCIĄGAŁ klucz logo
+#                           do góry (odwrócony klucz jest odpychany — sam podpowiada, jak go włożyć). Skleić.
+#   szkatulka_logo.stl + szkatulka_logo_tarcza.stl — logo Ø32 na wieczko (złote koło + biała tarcza, 1 obiekt), wkleić w gniazdo
+#   szkatulka_kola_ozdobne.stl — 8 ruchomych kółek (mosiądz, moduł 1,5): wieczko rozeta z24 + z14 + z10 + z10, przód z14 + z16 + z10 + z12
+#   szkatulka_osie_kol.stl — 8 osi-nitów (żelazo, łbem do stołu): 4 krótsze do wieczka, 4 dłuższe do przodu; wcisnąć/wkleić w otwory Ø3
 #   Zawias: oś z filamentu 1,75 (wkładana z lewej, po prawej zaślepka).
 #
 # Uruchom: python cad/szkatulka.py [folder]   (domyślnie cad/stl/szkatulka) + podgląd cad/podglad/szkatulka.png
@@ -38,12 +45,16 @@ from beben import kolo_zebate
 
 SEG = 96
 # --- pudełko ---
-T, DNO, H, WT = 2.5, 2.0, 34.0, 6.0             # ścianka, dno, wysokość korpusu (= spód wieczka), wieczko
+T, DNO, WT = 2.5, 2.0, 6.0             # ścianka, dno, wysokość korpusu (= spód wieczka), wieczko
 KOM, PRZ, NX, NY = 30.6, 1.0, 3, 2              # gniazdo kostki 30 + luz, przegródki, 3 × 2 (autor: mała, głównie na baterie)
-MAG_X0 = T + NX * KOM + (NX - 1) * PRZ          # koniec komory na kostki (97,8)
+WOLNE = 10.0                                    # autor: 10 mm wolnego miejsca przy każdej ścianie i nad bateriami
+BX, BY = NX * KOM + (NX - 1) * PRZ, NY * KOM + (NY - 1) * PRZ   # blok 6 gniazd (93,8 × 62,2)
+B0 = T + WOLNE + PRZ                            # początek bloku (ruszt ma ramkę PRZ, za nią 10 mm wolnego)
+MAG_X0 = B0 + BX + PRZ + WOLNE                  # koniec komory na baterie
+H = DNO + 30.0 + WOLNE + 0.1                    # wysokość korpusu (= spód wieczka): 10 mm nad kostkami
 PRZEGRODA, MW = 2.0, 30.5                       # przegroda, szerokość komory mechanizmu
 L = MAG_X0 + PRZEGRODA + MW + T                 # 139,8
-W = T + NY * KOM + (NY - 1) * PRZ + T           # 68,8
+W = B0 + BY + PRZ + WOLNE + T
 KARTA = (86.0, 56.0, 0.8)                       # wgłębienie pod wieczkiem na kartę ze znacznikiem (wizytówka 85 × 55)
 # --- koła (moduł 1,25, z20 i z20) ---
 MOD, Z = 1.25, 20
@@ -53,11 +64,11 @@ KX = MAG_X0 + PRZEGRODA + MW / 2                # oś klucza i koła w komorze (
 WYST = 3.5                                      # zęby klucza wystają przed przód o tyle
 KY = RT - WYST                                  # oś klucza od przodu (10,25)
 NY_ = KY + ROZ                                  # oś koła z piastą (35,55)
-KT = 5.0                                        # grubość klucza i koła
-MAG_D, MAG_H = 6.9, 2.2                         # magnesy w kluczu i pod osią
+KT = 6.6                                        # grubość klucza i koła (klucz: 2 połówki po 3,3)
+MAG_D, MAG_H = 9.9, 2.9                         # magnes w kluczu (jak w totemach), po połowie w każdej połówce
+KOL_R, KOL_D = 7.8, 1.9                         # kołki z filamentu 1,75 między połówkami (na osi y)
 OS_R, OS_H = 1.9, 1.0                           # stożek-oś w dnie szczeliny
 WGL_R, WGL_H = 2.4, 1.3                         # wgłębienie w spodzie klucza
-KL_MAG_Z = 1.6                                  # magnes w kluczu od spodu → pauza druku na KL_MAG_Z + MAG_H
 Z_SZ = 5.8                                      # dno szczeliny (spód kół)
 SZ_H = KT + 0.6 + OS_H                          # szczelina (klucz przejeżdża nad osią)
 Z_MOST, MOST_T = Z_SZ + SZ_H, 3.0               # mostek 12,4–15,4
@@ -125,7 +136,6 @@ def okucia_przod():
     for (a, b) in PASY_X: o += prost2d(a, b, 0, H)
     o += prost2d(KX - RT - 4.5, KX + RT + 4.5, 2.0, Z_SZ + SZ_H + 3.2)              # żelazna płyta mechanizmu
     o += kolo2d(9.5, 52.0, 20.0, 48) - dziurka(52.0, 20.0)                          # tarcza z fałszywą dziurką
-    o += ozdoba_kolo(9.0, 12).translate([30.0, 22.0]) + ozdoba_kolo(6.0, 9).translate([88.0, 26.0])
     return o ^ prost2d(0, L, 0, H)
 
 
@@ -143,7 +153,7 @@ def okucia_przod_czesc():
     return okucie(okucia_przod() - prost2d(KX - RT - 0.5, KX + RT + 0.5, Z_SZ, Z_SZ + SZ_H), nity_przod())
 
 
-def okucie_boku(): return okucie(pas_bok(), [(W / 2, z) for z in (5.0, 18.0, 31.0)])
+def okucie_boku(): return okucie(pas_bok(), [(W / 2, z) for z in (5.0, H / 2, H - 5.0)])
 
 
 def okucia_na_miejscu():
@@ -154,13 +164,39 @@ def okucia_na_miejscu():
 
 
 def nity_przod():
-    pts = [((a + b) / 2, z) for (a, b) in PASY_X for z in (5.0, 18.0, 31.0)]
+    pts = [((a + b) / 2, z) for (a, b) in PASY_X for z in (5.0, H / 2, H - 5.0)]
     pts += [(KX - RT - 2.5, 4.2), (KX + RT + 2.5, 4.2), (KX - RT - 2.5, Z_SZ + SZ_H + 1.2), (KX + RT + 2.5, Z_SZ + SZ_H + 1.2)]
     return pts
 
 
 def deski(dl, wys, dx=0.0):   # rowki desek (wycinane 0,5): poziome co ~12 mm
     return sum((prost2d(-1, dl + 1, z - 0.4, z + 0.4) for z in np.arange(12.0, wys - 2, 12.0)), m3.CrossSection())
+
+
+SLOJ_GL, SLOJ_W = 0.3, 0.5                      # tekstura drewna (autor): słoje wycięte 0,3 mm, linia 0,5 mm
+
+
+def sloje(dl, wys, ziarno, deska=12.0):
+    """tekstura drewna: w każdej desce 3 faliste słoje wzdłuż deski, omijające 0–1 sęk (słoje rozchylają się wokół sęka)"""
+    rng = np.random.default_rng(ziarno)
+    out = m3.CrossSection()
+    pasy = list(np.arange(0.0, wys, deska)) + [wys]
+    for z0, z1 in zip(pasy[:-1], pasy[1:]):
+        if z1 - z0 < 4: continue
+        sek = (rng.uniform(0.15, 0.85) * dl, (z0 + z1) / 2 + rng.uniform(-1, 1)) if rng.random() < 0.6 else None
+        if sek: out += (m3.CrossSection.circle(1.0, 48).scale([3.2, 1.5]) - m3.CrossSection.circle(1.0, 48).scale([2.4, 0.8])).translate(list(sek))
+        for k in range(3):
+            y0 = z0 + (z1 - z0) * (k + 1) / 4 + rng.uniform(-0.6, 0.6)
+            fa, la, am = rng.uniform(0, 6.3), rng.uniform(25, 60), rng.uniform(0.3, 0.8)
+            xs = np.arange(-1.0, dl + 1.5, 1.5)
+            ys = y0 + am * np.sin(2 * np.pi * xs / la + fa)
+            if sek:   # rozchylenie wokół sęka
+                d = 1 if y0 >= sek[1] else -1
+                ys += d * 2.6 * np.exp(-((xs - sek[0]) / 6.0) ** 2) * np.exp(-abs(y0 - sek[1]) / 4.0)
+            ys = np.clip(ys, z0 + 0.8, z1 - 0.8)
+            gora = [(x, y + SLOJ_W / 2) for x, y in zip(xs, ys)]; dol = [(x, y - SLOJ_W / 2) for x, y in zip(xs[::-1], ys[::-1])]
+            out += m3.CrossSection([dol + gora], m3.FillRule.NonZero)
+    return out
 
 
 def na_przod(cs, h):   # płaszczyzna x–z → ściana y = 0 (na zewnątrz w −y)
@@ -170,9 +206,6 @@ def na_przod(cs, h):   # płaszczyzna x–z → ściana y = 0 (na zewnątrz w �
 def okucia_wieka():
     o = m3.CrossSection()
     for (a, b) in PASY_X: o += prost2d(a, b, 0, W)
-    rc = (L / 2 - 22.0 + 0.0, W / 2)
-    o += ozdoba_kolo(20.0, 24).translate([48.0, W / 2]) + czterolist(13.0).translate([48.0, W / 2])
-    o += ozdoba_kolo(10.0, 14).translate([100.0, W / 2 + 12.0]) + ozdoba_kolo(7.0, 10).translate([117.0, W / 2 - 6.0])
     for (cx, cy, sx, sy) in ((0, 0, 1, 1), (L, 0, -1, 1), (0, W, 1, -1), (L, W, -1, -1)):   # narożniki
         o += m3.CrossSection([[(cx, cy), (cx + sx * 14, cy), (cx, cy + sy * 14)]], m3.FillRule.Positive).offset(0.01)
     return o
@@ -180,6 +213,88 @@ def okucia_wieka():
 
 def nity_wieka():
     return [((a + b) / 2, y) for (a, b) in PASY_X for y in (6.0, W / 2, W - 6.0)] + [(4.5, 4.5), (L - 4.5, 4.5), (4.5, W - 4.5), (L - 4.5, W - 4.5)]
+
+
+# ---------------- ruchome kółka ozdobne (autor: „żeby można było przekręcać”) ----------------
+# Osobne wydruki (mosiądz), moduł 1,5, grubość 2,4, otwór Ø3,5; każde na osi-nicie (żelazo: łeb Ø6,5 × 1,2, trzpień Ø3)
+# wciśniętej/wklejonej w otwór Ø3,0. Na wieczku rozeta z24 i 3 kółka w łańcuchu; z przodu 1 samotne + łańcuch 3 kółek.
+OZ_M, OZ_T, OZ_LUZ, OZ_OTW, OS_LEB = 1.5, 2.4, 0.3, 1.75, (3.25, 1.2)
+
+
+def lancuch(start, kroki):
+    """[(z, x, y)]: pierwszy na start, każdy następny zazębiony z poprzednim (rozstaw m·(z1+z2)/2 + 0,3) pod kątem kroku"""
+    z0, x, y = start; out = [(z0, x, y)]
+    for (z, kat) in kroki:
+        zp, xp, yp = out[-1]; d = OZ_M * (zp + z) / 2 + 0.3
+        out.append((z, xp + d * math.cos(math.radians(kat)), yp + d * math.sin(math.radians(kat))))
+    return out
+
+
+KOLA_WIEKO = lancuch((24, 90.0, 46.0), [(14, 40)]) + lancuch((10, 0, 0), [])[:0]
+KOLA_WIEKO = [KOLA_WIEKO[0], KOLA_WIEKO[1]] + lancuch(KOLA_WIEKO[1], [(10, -30)])[1:] + lancuch(KOLA_WIEKO[0], [(10, -120)])[1:]
+PARY_WIEKO = [(0, 1), (1, 2), (0, 3)]
+KOLA_PRZOD = [(14, 29.0, 27.0)] + lancuch((16, 76.0, 24.0), [(10, -25), (12, 50)])
+PARY_PRZOD = [(1, 2), (2, 3)]
+
+
+def kolko_2d(z):
+    """kółko ozdobne: zęby jak prawdziwe, w środku szprychy i piasta z otworem"""
+    rp = OZ_M * z / 2; rs = rp - 1.25 * OZ_M
+    k = kolo_zebate(z, OZ_M, luz=0.1)
+    if z >= 14:
+        k -= kolo2d(rs - 1.5) - kolo2d(3.3)
+        for i in range(5): k += prost2d(2.5, rs - 1.0, -0.9, 0.9).rotate(360 * i / 5 + 18)
+    else:
+        for i in range(4): k -= kolo2d(0.9, (rs - 2.0) * math.cos(math.pi * i / 2 + 0.4), (rs - 2.0) * math.sin(math.pi * i / 2 + 0.4), 24)
+    return k - kolo2d(OZ_OTW, n=32)
+
+
+def os_kolka(dl):   # oś-nit: łeb do stołu przy druku
+    return (m3.Manifold.cylinder(OS_LEB[1], OS_LEB[0], OS_LEB[0] - 0.5, 40) + walec(1.5, dl + 0.01, 0, 0, OS_LEB[1] - 0.01, 24))
+
+
+OS_WIEKO, OS_PRZOD = OZ_T + OZ_LUZ + 4.5, OZ_T + OZ_LUZ + T + 3.0   # długości trzpieni
+
+
+def kolka_wieka(obrot=0.0):
+    """kółka i osie na wieczku w położeniu (zamknięte wieko); obrot = kąt pierwszego koła (reszta wg przełożeń)"""
+    k = m3.Manifold()
+    for i, (z, x, y) in enumerate(KOLA_WIEKO):
+        k += kolko_2d(z).rotate(katy_lancucha(KOLA_WIEKO, PARY_WIEKO, obrot)[i]).extrude(OZ_T).translate([x, y, H + WT])
+        k += os_kolka(OS_WIEKO).rotate([180, 0, 0]).translate([x, y, H + WT + OZ_T + OZ_LUZ + OS_LEB[1]])
+    return k
+
+
+def katy_lancucha(kola, pary, a0):
+    """kąty obrotu kół (stopnie): pierwsze a0, każde zazębione — odwrotnie i wg przełożenia, + faza dopasowana zębom"""
+    katy = {0: a0}
+    for (i, j) in pary:
+        zi, xi, yi = kola[i]; zj, xj, yj = kola[j]
+        th = math.degrees(math.atan2(yj - yi, xj - xi))
+        katy[j] = -katy[i] * zi / zj + faza(zi, zj, th)
+    for i in range(len(kola)): katy.setdefault(i, 0.0)
+    return [katy[i] for i in range(len(kola))]
+
+
+_FAZY = {}
+def faza(z1, z2, th):
+    """faza koła 2 (przy kole 1 w położeniu 0), przy której zęby się nie zachodzą — szukana numerycznie, co 0,5°"""
+    kl = (z1, z2, round(th, 3))
+    if kl not in _FAZY:
+        d = OZ_M * (z1 + z2) / 2 + 0.3
+        g1 = kolo_zebate(z1, OZ_M, luz=0.1); g2 = kolo_zebate(z2, OZ_M, luz=0.1)
+        cx, cy = d * math.cos(math.radians(th)), d * math.sin(math.radians(th))
+        _FAZY[kl] = min(np.arange(0, 360 / z2, 0.5), key=lambda f: (g1 ^ g2.rotate(f).translate([cx, cy])).area())
+    return _FAZY[kl]
+
+
+def kolka_przodu(obrot=0.0):
+    k = m3.Manifold()
+    katy = [obrot] + katy_lancucha(KOLA_PRZOD[1:], [(a - 1, b - 1) for (a, b) in PARY_PRZOD], obrot)
+    for i, (z, x, y) in enumerate(KOLA_PRZOD):
+        k += (kolko_2d(z).rotate(katy[i]).extrude(OZ_T) + m3.Manifold()).rotate([90, 0, 0]).translate([x, 0, y])   # z = 0..−2,4 → y 0…−2,4
+        k += os_kolka(OS_PRZOD).rotate([-90, 0, 0]).translate([x, -(OZ_T + OZ_LUZ + OS_LEB[1]), y])
+    return k.translate([0, -0.01, 0])
 
 
 # ---------------- części ----------------
@@ -193,12 +308,19 @@ def korpus():
     k -= pudlo(T, MAG_X0, T, W - T, DNO, H + 1)                                          # komora na kostki
     mx0, mx1 = MAG_X0 + PRZEGRODA, L - T
     k -= pudlo(mx0, mx1, T, W - T, Z_MOST, H + 1)                                        # komora mechanizmu nad mostkiem
+    # niski ruszt (12 mm) trzyma 6 baterii na środku; dookoła 10 mm wolnego (list, znacznik, drobiazgi)
+    k += pudlo(B0 - PRZ, B0 + BX + PRZ, B0 - PRZ, B0 + BY + PRZ, DNO - 0.01, DNO + 12) - pudlo(B0, B0 + BX, B0, B0 + BY, DNO - 1, DNO + 13)
     for i in range(1, NX):
-        x = T + i * KOM + (i - 1) * PRZ; k += pudlo(x, x + PRZ, T, W - T, DNO - 0.01, DNO + 12)
-    k += pudlo(T, MAG_X0, T + KOM, T + KOM + PRZ, DNO - 0.01, DNO + 12)
+        x = B0 + i * KOM + (i - 1) * PRZ; k += pudlo(x, x + PRZ, B0, B0 + BY, DNO - 0.01, DNO + 12)
+    k += pudlo(B0, B0 + BX, B0 + KOM, B0 + KOM + PRZ, DNO - 0.01, DNO + 12)
     # wygląd: rowki desek (przód, tył, boki), okucia i nity na przodzie, pas na bokach
     k -= na_przod(deski(L, H), 0.5).translate([0, 0.5, 0])
     k -= na_przod(deski(L, H), 0.5).rotate([0, 0, 180]).translate([L, W - 0.5 + 0.5, 0])
+    # tekstura drewna: słoje na przodzie, z tyłu i na bokach
+    k -= na_przod(sloje(L, H, 1), SLOJ_GL + 0.01).translate([0, SLOJ_GL, 0])
+    k -= na_przod(sloje(L, H, 2), SLOJ_GL + 0.01).rotate([0, 0, 180]).translate([L, W - SLOJ_GL, 0])
+    sb = [sloje(W, H, z).extrude(SLOJ_GL + 0.01) for z in (3, 4)]
+    k -= sb[0].rotate([90, 0, 90]).translate([L - SLOJ_GL, 0, 0]) + sb[1].rotate([90, 0, -90]).translate([SLOJ_GL, W, 0])
     bok = deski(W, H).extrude(0.5)
     k -= bok.rotate([90, 0, 90]).translate([L - 0.5, 0, 0]) + bok.rotate([90, 0, -90]).translate([0.5, W, 0])
     # gniazda na okucia drukowane osobno w drugim kolorze (wklejane): 0,6 w głąb, luz 0,15
@@ -210,11 +332,14 @@ def korpus():
     k -= szczelina_2d().extrude(SZ_H + 0.01).translate([0, 0, Z_SZ])
     k -= na_przod(prost2d(KX - RT - 0.5, KX + RT + 0.5, Z_SZ, Z_SZ + SZ_H), 2.0).translate([0, -0.9, 0])   # przez okucie
     k += m3.Manifold.cylinder(OS_H + 0.01, OS_R, 0.5, 32).translate([KX, KY, Z_SZ - 0.01])   # stożek-oś
-    k -= walec(MAG_D / 2 + 0.1, Z_SZ - 0.8, KX, KY, -0.01)                               # magnes od spodu (0,8 pod dnem)
+    k -= walec(MAG_D / 2 + 0.2, Z_SZ - 0.8, KX, KY, -0.01)                               # magnes 9,9 × 2,9 od spodu (0,8 pod dnem; wkleić do góry)
     k -= walec(RT + 0.6, SZ_H + 0.2, KX, NY_, Z_SZ - 0.2)                                # komora koła
     k += walec(OS_PIN_R, OS_PIN_TOP - Z_SZ + 0.21, KX, NY_, Z_SZ - 0.2)                  # trzpień koła
     for (x, y) in ((mx0 + 4.5, W - T - 5), (mx1 - 4.5, W - T - 5)):                     # wkręty mostka M3
         k -= walec(1.3, 9, x, y, Z_MOST - 8.99)
+    for (z, x, zz) in KOLA_PRZOD:                                                       # osie kółek ozdobnych: piastka od środka
+        k += m3.Manifold.cylinder(3.0, 3.5, 3.5, 32).rotate([-90, 0, 0]).translate([x, T - 0.01, zz])
+        k -= m3.Manifold.cylinder(T + 3.2, 1.5, 1.5, 24).rotate([-90, 0, 0]).translate([x, -0.1, zz])
     k += zawias(True)
     return k
 
@@ -242,10 +367,19 @@ def wieko():
     w += zawias(False)
     w -= okucia_wieka().offset(LUZ_OK, m3.JoinType.Round).extrude(WGL_OK + 0.01).translate([0, 0, H + WT - WGL_OK])   # gniazdo okuć
     w -= deski(L, W).rotate(0).extrude(0.5).translate([0, 0, H + WT - 0.5]) - okucia_wieka().offset(0.6).extrude(1).translate([0, 0, H + WT - 0.7])
+    w -= sloje(L, W, 5).extrude(SLOJ_GL + 0.01).translate([0, 0, H + WT - SLOJ_GL])                                   # tekstura drewna
     kx0 = T + (MAG_X0 - T - KARTA[0]) / 2; ky0 = (W - KARTA[1]) / 2
     w -= pudlo(kx0, kx0 + KARTA[0], ky0, ky0 + KARTA[1], H - 0.01, H + KARTA[2])            # karta ze znacznikiem
     for dx in (-8.0, 8.0): w -= walec(0.8, 4.0, KX + dx, NY_ - HUB_R - 11.0, H - 0.01)      # wkręty M2 zaczepu
+    for (z, x, y) in KOLA_WIEKO: w -= walec(1.5, 4.6, x, y, H + WT - 4.6, 24)                # osie kółek ozdobnych Ø3
+    w -= logo_2d(LOGO_R)[0].offset(LUZ_OK, m3.JoinType.Round).translate([LOGO_X, W / 2]).extrude(WGL_OK + 0.01).translate([0, 0, H + WT - WGL_OK])   # gniazdo logo
     return w
+
+
+def logo_czesci():
+    """logo na wieczko: złote koło 1,4 mm (0,6 w gnieździe) z wpuszczoną białą tarczą 0,6 — 2 kolory, 1 obiekt; płasko"""
+    k, b, _ = logo_2d(LOGO_R)
+    return k.extrude(GR_OK) - b.extrude(ATOM_GL + 0.01).translate([0, 0, GR_OK - ATOM_GL]), b.extrude(ATOM_GL).translate([0, 0, GR_OK - ATOM_GL])
 
 
 def wieko_okucia():
@@ -268,6 +402,7 @@ def kolo():
     k += gwint(HUB_R, HUB_TOP) ^ pudlo(-HUB_R - 1, HUB_R + 1, -HUB_R - 1, HUB_R + 1, GW_Z0 - 0.02, HUB_TOP)
     k -= m3.Manifold.cylinder(1.2, HUB_R - GLS + 1.2, HUB_R + 1, 48).translate([0, 0, HUB_TOP - 1.2])     # fazka wejścia zaczepu
     k -= walec(OS_PIN_R + 0.3, OS_PIN_TOP + 0.6 - Z_SZ, 0, 0, Z_SZ - 0.01)                               # na trzpień
+    k = max(k.decompose(), key=lambda c: c.volume())                                                    # bez zerowych okruchów siatki
     return k.translate([KX, NY_, 0])
 
 
@@ -285,22 +420,65 @@ def zaczep():
     return z.translate([KX, NY_, 0])
 
 
-def atom_2d(a=9.0, b=3.0, w=0.9, jadro=1.7):
-    """symbol atomu (autor): jądro + 3 orbity-elipsy co 60°, bez napisu"""
+LOGO_H, LOGO_M = 3, 35                          # godzina na logo = jak w rekwizyty/generuj_wizytowke.js (ZEGARY.logo)
+
+
+def logo_2d(R):
+    """logo z wizytówki Chronos Ekspres (generuj_wizytowke.js, jednostki 0–100, koło R 49): złote koło zębate z16,
+    biała tarcza r 36, czarny pierścień, 12 kresek, wskazówki na 3:35. Zwraca (koło, tarcza_biała, znaki) w mm, R = promień zębów.
+    Dwa kolory: biała tarcza wpuszczona w złote koło, znaki zostają w kolorze koła; najcieńsze linie nie cieńsze niż 0,5–1 mm."""
+    s = R / 49.0
+    pk = lambda rr, a: (rr * s * math.sin(a), rr * s * math.cos(a))
+    pts = []
+    for i in range(16):
+        a, d = 2 * math.pi * i / 16, 2 * math.pi / 16
+        for rr, aa in ((41, a - d * 0.5), (41, a - d * 0.27), (49, a - d * 0.17), (49, a + d * 0.17), (41, a + d * 0.27)): pts.append(pk(rr, aa))
+    kolo = m3.CrossSection([pts[::-1]], m3.FillRule.NonZero)
+    def kreska(r1, r2, a, w):
+        (x1, y1), (x2, y2) = pk(r1, a), pk(r2, a)
+        dl = math.hypot(x2 - x1, y2 - y1)
+        return (prost2d(0, dl, -w / 2, w / 2).rotate(math.degrees(math.atan2(y2 - y1, x2 - x1))).translate([x1, y1])
+                + kolo2d(w / 2, x1, y1, 16) + kolo2d(w / 2, x2, y2, 16))
+    zn = kolo2d(33.5 * s + max(0.8 * s, 0.35)) - kolo2d(33.5 * s - max(0.8 * s, 0.35))
+    for i in range(12):
+        zn += kreska(27 if i % 3 else 25, 30, 2 * math.pi * i / 12, max((1.2 if i % 3 else 2.4) * s, 0.5 if i % 3 else 0.8))
+    ga = ((LOGO_H % 12) + LOGO_M / 60) * math.pi / 6; ma = LOGO_M * math.pi / 30
+    zn += kreska(0, 14.2, ga, max(3.2 * s, 1.0)) + kreska(0, 22.7, ma, max(2.2 * s, 0.8)) + kolo2d(max(3 * s, 0.9), n=24)
+    biala = kolo2d(36 * s) - zn
+    return kolo, biala, zn
+
+
+def atom_2d(a=9.0, b=3.3, w=0.9, jadro=2.0):
+    """symbol atomu (autor): jądro + 3 orbity-elipsy co 60°, bez napisu (tylko na górnej połówce)"""
     el = lambda aa, bb: m3.CrossSection.circle(1.0, 96).scale([aa, bb])
-    s = kolo2d(jadro, n=32)
+    s = kolo2d(jadro, n=48)
     for k in range(3): s += (el(a, b) - el(a - w, b - w)).rotate(60 * k + 90)
     return s
 
 
-ATOM_GL = 0.5                                   # symbol wycięty na wierzchu klucza (nad magnesem zostaje 0,6)
+ATOM_GL = 0.6                                   # wkład (drugi kolor, zlicowany) — 3 warstwy po 0,2
+LOGO_KL_R = 10.0 * 49 / 36                      # logo na kluczu: biała tarcza r 10 (koło logo = sam klucz)
+LOGO_X, LOGO_R = 33.0, 16.0                      # logo na wieczku (zamiast czterolistu)
+
+
+def polowka(gorna, z_atomem=True):
+    """połówka klucza: z = 0 strona zewnętrzna (dolna: wgłębienie na oś; górna: atom), z = KT/2 strona wewnętrzna (magnes, kołki)"""
+    h = KT / 2
+    p = kolo_zebate(Z, MOD, luz=0.15).extrude(h)
+    if not gorna: p -= m3.Manifold.cylinder(WGL_H + 0.01, WGL_R, 0.3, 32).translate([0, 0, -0.01])
+    p -= walec(MAG_D / 2 + 0.1, MAG_H / 2 + 0.1 + 0.01, 0, 0, h - MAG_H / 2 - 0.1)
+    for s in (-1, 1): p -= walec(KOL_D / 2, 1.7 + 0.01, 0, s * KOL_R, h - 1.7, seg=24)
+    if gorna and not z_atomem: p -= atom_wklad()
+    return p
+
+
+def atom_wklad(): return logo_2d(LOGO_KL_R)[1].extrude(ATOM_GL)        # autor: na kluczu logo z wizytówki zamiast atomu (biała tarcza)
 
 
 def klucz(x=KX, y=KY, z=Z_SZ, magnes=True):
-    k = kolo_zebate(Z, MOD, luz=0.15).extrude(KT)
-    k -= atom_2d().extrude(ATOM_GL + 0.01).translate([0, 0, KT - ATOM_GL])                       # atom na wierzchu
-    k -= m3.Manifold.cylinder(WGL_H + 0.01, WGL_R, 0.3, 32).translate([0, 0, -0.01])
-    if magnes: k -= walec(MAG_D / 2 + 0.1, MAG_H + 0.1, 0, 0, KL_MAG_Z)
+    """złożony klucz: dolna połówka + górna obrócona o 180° wokół osi x (zęby się pokrywają — sprawdzane niżej)"""
+    k = polowka(False) + polowka(True).rotate([180, 0, 0]).translate([0, 0, KT])
+    if not magnes: k += walec(MAG_D / 2 + 0.1, MAG_H + 0.2, 0, 0, KT / 2 - MAG_H / 2 - 0.1)
     return k.translate([x, y, z])
 
 
@@ -308,7 +486,7 @@ def kostki():
     out = m3.Manifold()
     for i in range(NX):
         for j in range(NY):
-            x = T + i * (KOM + PRZ) + (KOM - 30) / 2; y = T + j * (KOM + PRZ) + (KOM - 30) / 2
+            x = B0 + i * (KOM + PRZ) + (KOM - 30) / 2; y = B0 + j * (KOM + PRZ) + (KOM - 30) / 2
             out += pudlo(x, x + 30, y, y + 30, DNO + 0.05, DNO + 30.05)
     return out
 
@@ -329,8 +507,22 @@ if __name__ == '__main__':
                  ('szkatulka_okucia_przod', okucia_przod_czesc()), ('szkatulka_okucie_boku', okucie_boku()),
                  ('szkatulka_kolo', N.translate([-KX, -NY_, -Z_SZ])), ('szkatulka_mostek', M.translate([0, 0, -Z_MOST])),
                  ('szkatulka_zaczep', ZC.rotate([180, 0, 0]).translate([0, 0, H]).translate([-KX, NY_, 0])),
-                 ('kolo_klucz', KL.translate([-KX, -KY, -Z_SZ]))]:
+                 ('kolo_klucz_dol', polowka(False).rotate([180, 0, 0])), ('kolo_klucz_gora', polowka(True, False).rotate([180, 0, 0]))]:
         raport(n, m); zapisz(m, os.path.join(out, n + '.stl'))
+    kz = m3.Manifold(); x0 = 0.0
+    for (z, _, _) in KOLA_WIEKO + KOLA_PRZOD:
+        rz = OZ_M * z / 2 + OZ_M; kz += kolko_2d(z).extrude(OZ_T).translate([x0 + rz, 0, 0]); x0 += 2 * rz + 3
+    raport('szkatulka_kola_ozdobne', kz); zapisz(kz, os.path.join(out, 'szkatulka_kola_ozdobne.stl'))
+    oz = m3.Manifold()
+    for i in range(len(KOLA_WIEKO)): oz += os_kolka(OS_WIEKO).translate([i * 9.0, 0, 0])
+    for i in range(len(KOLA_PRZOD)): oz += os_kolka(OS_PRZOD).translate([i * 9.0, 10.0, 0])
+    raport('szkatulka_osie_kol', oz); zapisz(oz, os.path.join(out, 'szkatulka_osie_kol.stl'))
+    at = atom_wklad().rotate([180, 0, 0])                    # w tym samym układzie co kolo_klucz_gora (wierzch z = 3,3)
+    raport('kolo_klucz_logo', at); zapisz(at, os.path.join(out, 'kolo_klucz_logo.stl'), dz=-KT / 2)
+    lz, lb = logo_czesci()
+    for n, m in (('szkatulka_logo', lz), ('szkatulka_logo_tarcza', lb)): raport(n, m); zapisz(m, os.path.join(out, n + '.stl'), dz=0.0)
+    for f in ('kolo_klucz_atom.stl',):
+        if os.path.exists(os.path.join(out, f)): os.remove(os.path.join(out, f))
 
     def kol(a, b): return round((a ^ b).volume(), 3)
     print('\n== kontrola (mm³) ==')
@@ -338,7 +530,14 @@ if __name__ == '__main__':
     mk = max(kol(obrot_kola(N, -a + 180 / Z), KL.translate([-KX, -KY, 0]).rotate([0, 0, a]).translate([KX, KY, 0])) for a in np.arange(0, 360 / Z + 0.1, 1.0))
     print('  klucz / koło przy obrocie o 1 ząb (co 1°):', mk, '| klucz / korpus, mostek:', kol(KL, K), kol(KL, M))
     mw = max(kol(klucz(KX, y, Z_SZ + OS_H + 0.05), K + M) for y in np.arange(-RT - 2, KY + 0.01, 1.0))
-    print('  wsuwanie klucza nad osią / korpus + mostek:', mw, f'| odstęp magnesów {KL_MAG_Z + 0.8:.1f} mm; oś wchodzi we wgłębienie na {OS_H} mm')
+    print('  wsuwanie klucza nad osią / korpus + mostek:', mw, f'| odstęp magnesów (klucz–dno) {KT / 2 - MAG_H / 2 - 0.1 + 0.8:.2f} mm; oś wchodzi we wgłębienie na {OS_H} mm')
+    zg = kolo_zebate(Z, MOD, luz=0.15); lustro = zg.mirror([0, 1])
+    print('  zęby połówek po odwróceniu: różnica obrysu', round((zg - lustro).area() + (lustro - zg).area(), 4), 'mm² | kołki trafiają w otwory:',
+          all(abs(-s * KOL_R - t * KOL_R) < 1e-9 for s, t in ((1, -1), (-1, 1))))
+    h = KT / 2; m = walec(MAG_D / 2, MAG_H, 0, 0, h - MAG_H / 2)
+    print('  magnes 9,9 × 2,9 / połówki:', kol(m, klucz(0, 0, 0)), '| ścianka pod wgłębieniem na oś:', round(h - MAG_H / 2 - 0.1 - WGL_H, 2), 'mm',
+          '| logo / magnes i kołki (gniazdo w połówce):', kol(atom_wklad(), walec(MAG_D / 2 + 0.1, 5, 0, 0, KT / 2 - MAG_H / 2 - 0.1) + walec(KOL_D / 2, 5, 0, KOL_R, KT / 2 - 1.7) + walec(KOL_D / 2, 5, 0, -KOL_R, KT / 2 - 1.7)),
+          '| ścianka nad magnesem pod logo:', round(KT / 2 - MAG_H / 2 - 0.1 - ATOM_GL, 2))
     bb = KL.bounding_box(); print(f'  zęby wystają przed ścianę o {-bb[1]:.1f} mm (przed płytę okucia o {-bb[1] - 0.8:.1f})')
     # zamek: zamknięte — zaczep w gwincie; otwieranie: wieko podnosi się o PODNIES, koło obraca się o PODNIES/PS obrotów
     r_zac = math.hypot(ZAW_Y - NY_, ZAW_Z - (ZAC_Z0 + ZAC_H / 2))
@@ -357,6 +556,37 @@ if __name__ == '__main__':
     print(f'  po wyjściu zaczepu: wieko {th0:.1f}° → {th0 + 105:.0f}° / korpus, koło, mostek: {mo}')
     print('  okucia przodu i boków / korpus:', kol(OK, K), '| wystają ponad ścianę:', round(-OK.bounding_box()[1] - 1.3, 2), 'mm (bez nitów)')
     print('  kostki / korpus:', kol(kostki(), K), '| zamknięte wieko / korpus:', kol(Wk, K), '| okucia / wieko:', kol(Wo, Wk))
+    # kółka ozdobne: zazębienie przy obrocie, kolizje z okuciami, nitami, korpusem i wiekiem
+    def zaz(kola, pary):
+        mx = 0.0
+        for (i, j) in pary:
+            zi, xi, yi = kola[i]; zj, xj, yj = kola[j]; th = math.degrees(math.atan2(yj - yi, xj - xi)); f = faza(zi, zj, th)
+            gi, gj = kolo_zebate(zi, OZ_M, luz=0.1), kolo_zebate(zj, OZ_M, luz=0.1)
+            for a in np.arange(0, 360 / zi + 0.1, 1.0):
+                mx = max(mx, (gi.rotate(a).translate([xi, yi]) ^ gj.rotate(-a * zi / zj + f).translate([xj, yj])).area())
+        return round(mx, 4)
+    def obrysy(kola): return [kolo2d(OZ_M * z / 2 + OZ_M + 0.3, x, y) for (z, x, y) in kola]
+    def nachodza(kola, pary):
+        o = obrysy(kola); s = 0.0
+        for i in range(len(o)):
+            for j in range(i + 1, len(o)):
+                if (i, j) not in pary and (j, i) not in pary: s += (o[i] ^ o[j]).area()
+        return round(s, 3)
+    nw = sum((kolo2d(1.6, x, y) for (x, y) in nity_wieka()), m3.CrossSection()); npz = sum((kolo2d(1.6, x, y) for (x, y) in nity_przod()), m3.CrossSection())
+    ow, op = sum(obrysy(KOLA_WIEKO), m3.CrossSection()), sum(obrysy(KOLA_PRZOD), m3.CrossSection())
+    print('  kółka ozdobne — zazębienie przy obrocie (mm²): wieko', zaz(KOLA_WIEKO, PARY_WIEKO), '| przód', zaz(KOLA_PRZOD, PARY_PRZOD),
+          '| niezazębione nachodzą: wieko', nachodza(KOLA_WIEKO, PARY_WIEKO), 'przód', nachodza(KOLA_PRZOD, PARY_PRZOD))
+    lg = kolo2d(LOGO_R + 0.3, LOGO_X, W / 2)
+    print('  logo na wieczku / okucia, nity, kółka:', round((lg ^ (okucia_wieka() + nw + ow)).area(), 3), '| logo / wieko (złożone):', kol(logo_czesci()[0].translate([LOGO_X, W / 2, H + WT - WGL_OK]), Wk))
+    print('  kółka / okucia i nity: wieko', round((ow ^ (okucia_wieka() + nw)).area(), 3), '| przód', round((op ^ (okucia_przod() + npz + prost2d(KX - RT - 1, KX + RT + 1, 0, H))).area(), 3),
+          '| poza obrysem: wieko', round((ow - prost2d(0, L, 0, W)).area(), 3), 'przód', round((op - prost2d(0, L, 0, H)).area(), 3))
+    KW, KP = kolka_wieka(), kolka_przodu()
+    print('  kółka + osie / wieko, korpus:', kol(KW, Wk), kol(KW, K), '| przód / korpus:', kol(KP, K), '| osie przodu / kostki:', kol(KP, kostki()))
+    mo2 = max(kol(obrot_wieka(KW, th0 + a), K + KP) for a in range(0, 106, 5))
+    print('  otwieranie wieka z kółkami / korpus:', mo2)
+    wx, wy, wz = MAG_X0 - T, W - 2 * T, H - DNO
+    print(f'  WNĘTRZE komory baterii: {wx:.1f} × {wy:.1f} × {wz:.1f} mm (+ {KARTA[2]} pod wieczkiem na kartę); blok baterii z rusztem {BX + 2 * PRZ:.1f} × {BY + 2 * PRZ:.1f} × 30')
+    print(f'  wolne: {WOLNE:.0f} mm między rusztem a każdą ścianą, {H - DNO - 30.05:.1f} mm nad bateriami; wolna objętość ok. {(wx * wy * wz - 6 * 27000) / 1000:.0f} cm³')
     bb = (K + Wk + Wo + OK).bounding_box(); print(f'  szkatułka: {bb[3] - bb[0]:.1f} × {bb[4] - bb[1]:.1f} × {bb[5] - bb[2]:.1f} mm')
 
     # ---------------- podgląd ----------------
@@ -364,36 +594,54 @@ if __name__ == '__main__':
     from matplotlib.patches import Polygon as Pg
     BR, BR2, ZE, ZL, TLO = '#6e4526', '#8a5a30', '#3b3a38', '#c9a24a', '#120f0b'
     fig, axs = plt.subplots(2, 2, figsize=(15, 9.5), facecolor=TLO)
-    def rys(ax, cs, **kw):
-        for poly in cs.to_polygons(): ax.add_patch(Pg(np.asarray(poly), closed=True, **kw))
+    from matplotlib.path import Path as MPath
+    from matplotlib.patches import PathPatch
+    def rys(ax, cs, **kw):   # jedna ścieżka z otworami (even-odd), żeby otwory były widać
+        ps = [np.asarray(p) for p in cs.to_polygons() if len(p) > 2]
+        if not ps: return
+        v = np.concatenate([np.vstack([p, p[:1]]) for p in ps]); c = np.concatenate([[MPath.MOVETO] + [MPath.LINETO] * (len(p) - 1) + [MPath.CLOSEPOLY] for p in ps])
+        kw.pop('closed', None); ax.add_patch(PathPatch(MPath(v, c), **kw))
     def osie(ax, t):
         ax.set_facecolor(TLO); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(t, color=ZL, fontsize=10)
-    ax = axs[0, 0]; osie(ax, 'przód: żelazne okucia, fałszywa dziurka, zęby klucza w płycie na dole')
+    ax = axs[0, 0]; osie(ax, 'przód: okucia, fałszywa dziurka, ruchome kółka (łańcuch 3 + 1), zęby klucza w płycie')
     rys(ax, prost2d(0, L, 0, H), fc=BR, ec='none')
     rys(ax, deski(L, H), fc='#4a2e18', ec='none')
+    rys(ax, sloje(L, H, 1), fc='#55351c', ec='none')
     rys(ax, prost2d(0, L, H, H + WT), fc=BR2, ec='none')
     rys(ax, okucia_przod(), fc=ZE, ec='#1c1b1a', lw=0.6)
     rys(ax, dziurka(52.0, 20.0), fc='#0b0908', ec='none')
     rys(ax, prost2d(KX - RT - 0.5, KX + RT + 0.5, Z_SZ, Z_SZ + SZ_H), fc='#0b0908', ec='none')
     rys(ax, KL.rotate([-90, 0, 0]).project() ^ prost2d(0, L, Z_SZ - 1, Z_SZ + KT + 1), fc=ZL, ec='#7a5c20', lw=0.5)
     for (x, z) in nity_przod(): ax.add_patch(plt.Circle((x, z), 1.3, fc='#5a5855', ec='#1c1b1a', lw=0.4))
+    kp = [0.0] + katy_lancucha(KOLA_PRZOD[1:], [(a - 1, b - 1) for (a, b) in PARY_PRZOD], 0.0)
+    for (z, x, y), a in zip(KOLA_PRZOD, kp):
+        rys(ax, kolko_2d(z).rotate(a).translate([x, y]), fc='#c9a24a', ec='#6a4c14', lw=0.5); ax.add_patch(plt.Circle((x, y), OS_LEB[0], fc='#4a4846', ec='#1c1b1a', lw=0.4))
     ax.set_xlim(-5, L + 5); ax.set_ylim(-3, H + WT + 5)
-    ax = axs[0, 1]; osie(ax, 'wieko z góry: okucia, rozeta z kołem i czterolistem, nity')
+    ax = axs[0, 1]; osie(ax, 'wieko z góry: logo z wizytówki, okucia, ruchoma rozeta z24 + 3 kółka (kręcą się razem)')
     rys(ax, prost2d(0, L, 0, W), fc=BR2, ec='none')
     rys(ax, deski(L, W), fc='#5a3820', ec='none')
+    rys(ax, sloje(L, W, 5), fc='#6e4526', ec='none')
     rys(ax, okucia_wieka(), fc=ZE, ec='#1c1b1a', lw=0.6)
     for (x, y) in nity_wieka(): ax.add_patch(plt.Circle((x, y), 1.3, fc='#5a5855', ec='#1c1b1a', lw=0.4))
+    lk, lb, _ = logo_2d(LOGO_R); rys(ax, lk.translate([LOGO_X, W / 2]), fc='#c9a24a', ec='#6a4c14', lw=0.5); rys(ax, lb.translate([LOGO_X, W / 2]), fc='#f4f2ea', ec='none')
+    for (z, x, y), a in zip(KOLA_WIEKO, katy_lancucha(KOLA_WIEKO, PARY_WIEKO, 0.0)):
+        rys(ax, kolko_2d(z).rotate(a).translate([x, y]), fc='#c9a24a', ec='#6a4c14', lw=0.5); ax.add_patch(plt.Circle((x, y), OS_LEB[0], fc='#4a4846', ec='#1c1b1a', lw=0.4))
     ax.set_xlim(-5, L + 5); ax.set_ylim(-5, W + 10)
-    ax = axs[1, 0]; osie(ax, 'w środku (bez wieka i mostka): 6 kostek, klucz na osi, koło z piastą, zaczep')
+    ax = axs[1, 0]; osie(ax, 'w środku (bez wieka i mostka): 6 kostek, klucz z logo na osi, koło z piastą, zaczep')
     rys(ax, K.slice(Z_SZ + 2.5), fc=BR, ec='#3a2412', lw=0.4)
     rys(ax, kostki().slice(DNO + 10), fc='#7fd1ff', ec='none', alpha=0.7)
     rys(ax, OK.slice(20), fc=ZE, ec='none')
     rys(ax, KL.slice(Z_SZ + 2.5), fc=ZL, ec='#7a5c20', lw=0.5)
-    rys(ax, atom_2d().translate([KX, KY]), fc='#5a4210', ec='none')
+    rys(ax, logo_2d(LOGO_KL_R)[1].translate([KX, KY]), fc='#f4f2ea', ec='none')
     rys(ax, N.slice(Z_SZ + 2.5), fc='#d8b15a', ec='#7a5c20', lw=0.5)
     rys(ax, ZC.slice(ZAC_Z0 + 2), fc=ZE, ec='#888', lw=0.5)
     ax.plot([KX, KX], [-3, KY], color='#f4f2ea', lw=1, ls='--')
-    ax.set_xlim(-5, L + 5); ax.set_ylim(-8, W + 10)
+    BI = '#f4f2ea'
+    for (x0, y0, x1, y1, tx, ty, s) in ((T, W / 2, B0 - PRZ, W / 2, T + 0.5, W / 2 + 2, '10'), (B0 + BX + PRZ, W / 2, MAG_X0, W / 2, B0 + BX + PRZ + 0.5, W / 2 + 2, '10'),
+                                        (B0 + 15, T, B0 + 15, B0 - PRZ, B0 + 16, T + 2, '10'), (B0 + 15, B0 + BY + PRZ, B0 + 15, W - T, B0 + 16, B0 + BY + PRZ + 2, '10')):
+        ax.annotate('', (x1, y1), (x0, y0), arrowprops=dict(arrowstyle='<->', color=BI, lw=0.8)); ax.text(tx, ty, s, color=BI, fontsize=8)
+    ax.text(T + 1, -6, f'wnętrze {MAG_X0 - T:.0f} × {W - 2 * T:.0f} × {H - DNO:.0f} mm — 10 mm wolnego przy każdej ścianie i nad bateriami', color=BI, fontsize=8)
+    ax.set_xlim(-5, L + 5); ax.set_ylim(-10, W + 6)
     ax = axs[1, 1]; osie(ax, 'przekrój bokiem (przód z lewej): klucz na osi z magnesem, koło z piastą, zaczep wieka w gwincie')
     cut = lambda m: m.rotate([0, 0, 90]).rotate([-90, 0, 0]).slice(-KX).mirror([1, 0])
     for m, c in ((K, BR), (Wk, BR2), (Wo, ZE), (M, '#5a381c'), (N, '#d8b15a'), (ZC, '#9a9894'), (KL, ZL)):
