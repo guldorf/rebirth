@@ -543,7 +543,7 @@ const falaSVG = (f, w, wyb) => { let d = ''; const n = f.t, x0 = 6, x1 = w - 6, 
 function mostHTML() {
   const mo = S.most || {}, s = mo.s || {}, so = mo.so || 0, t = mo.t || 0, fiz = hasTalent(ROLE, 'konstruktor', S.meta);
   let h = 'Deflektor jest pusty, a bez niego Zegarmistrz nie prześle Wam nic większego niż drobiazgi z próby. Nasyci go tylko światło z naszych czasów: <b>cztery fale muszą przejść przez portal na brzeg 2059</b>, zanim portal się zamknie — a otwiera się tylko na <b>' + MOST.limit + ' minut</b>. '
-    + 'Przez portal idą <b>najwyżej dwie fale naraz</b>, w tempie wolniejszej, i zawsze <b>przez jedyną soczewkę</b> — więc ktoś musi ją odnieść. Przećwiczcie przejście tabliczkami na moście, a potem przepuśćcie fale tutaj.';
+    + 'Przez portal idą <b>najwyżej dwie fale naraz</b>, w tempie wolniejszej, i zawsze <b>przez jedyną soczewkę</b> — więc ktoś musi ją odnieść. Przećwiczcie przejście tabliczkami fal na stole, a potem przepuśćcie fale tutaj.';
   h += fiz ? '<div class="card" style="margin:10px 0 0;background:#13221f"><div class="serif" style="color:var(--glow);font-size:17px;margin:0 0 4px">✦ Twój talent się budzi: ' + TALENTS.konstruktor.name + '</div>Rozumiesz światło i materię. Wiesz, ile trwa przejście każdej fali: <b>ile grzbietów ma fala, tyle minut idzie przez portal</b>.</div>'
     : '<div class="muted" style="font-size:13px;margin-top:8px">Ktoś z Was rozumie światło — wie, jak długo idzie każda fala.</div>';
   mostSel = mostSel.filter(k => (s[k] || 0) === so);
