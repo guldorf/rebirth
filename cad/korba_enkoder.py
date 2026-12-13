@@ -18,7 +18,7 @@ SEG = 96
 GR = 3.0                                  # ściana wieży
 # --- enkoder KY-040 / EC11 (ze zdjęć; typowe) ---
 OS_D, OS_PLASKI = 6.0, 4.5                # oś Ø6, przez ścięcie 4,5 mm
-WAL = 13.0                                # oś wystaje za czoło tulei (ze zdjęcia ok. 13–14) — ścięcie D ok. 10 mm
+WAL = 13.0                                # oś wystaje za czoło tulei — potwierdzone zdjęciem z linijką 2026-12-13 (20 od korpusu − tuleja 7)
 TULEJA_D, TULEJA_L = 7.0, 7.0             # gwint M7 × 0,75, długość tulei
 NAKR_H, NAKR_S = 2.0, 10.0                # nakrętka M7 (grubość, rozmiar klucza)
 KORPUS = (12.5, 13.5, 6.5)                # korpus EC11: szer. × wys. × głęb. (za płytką uchwytu)
@@ -144,7 +144,7 @@ def podglad(plik):
     ax.annotate('magnes 3×2', xy=(z0 + KOLN_H + GN_GL + 1, 0), xytext=(z0 + KOLN_H + GN_GL - 2, -24), fontsize=8, arrowprops=dict(arrowstyle='-', lw=0.6))
     ax.annotate(f'nakrętka M7\n(z kompletu)', xy=(Z_PLYTKA - 1, -6), xytext=(Z_PLYTKA - 6, -26), fontsize=8, arrowprops=dict(arrowstyle='-', lw=0.6))
     ax.annotate('', xy=(Z_OS_KON, 9.5), xytext=(Z_TULEJA, 9.5), arrowprops=dict(arrowstyle='<->', color='#c0392b', lw=0.8))
-    ax.text((Z_OS_KON + Z_TULEJA) / 2, 10.3, f'oś za tuleją {WAL:.0f} mm — zmierz', ha='center', fontsize=8, color='#c0392b')
+    ax.text((Z_OS_KON + Z_TULEJA) / 2, 10.3, f'oś za tuleją {WAL:.0f} mm', ha='center', fontsize=8, color='#c0392b')
     ax.text(-GR - 12, -28, 'NA ZEWNĄTRZ\n(gracz)', fontsize=9, ha='center', color='#555'); ax.text(Z_PLYTKA, -32, 'WNĘTRZE WIEŻY', fontsize=9, color='#555')
     ax.set_title('REBIRTH — gniazdo korby na enkoderze KY-040: przekrój przez oś (ściana 8, 85 mm nad dołem korpusu)', fontsize=10.5)
     ax.set_xlim(-28, Z_PLYTKA + 26); ax.set_ylim(-34, 30); ax.set_aspect('equal'); ax.axis('off')
