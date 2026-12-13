@@ -437,7 +437,7 @@ const STEP_TEXT = {
       : 'Na planszy leży przypalony list. Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
     + lensBtn('list'),
   zdjecie: () => 'Na wyblakłym zdjęciu z 2059 prawie nic już nie widać. Ktoś, kto potrafi odczytać przeszłość, przywróci mu życie, a zdjęcie pokaże, gdzie czeka coś, czym da się poruszyć czas.' + lensBtn('zdjecie'),
-  most: () => fuzjaHTML(),
+  most: () => mostHTML(),
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze. Jego cyfry otworzą więcej niż sejf.',
   zegary: () => zegaryHTML(),
   awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie jego baterię i dołączcie ją do szeregu. Szybko!',
@@ -534,54 +534,58 @@ function zegaryBind() {
   };
 }
 
-/* ---------- Fuzja pierwiastków (krok 8, klucz 'most') ---------- */
-const fuzjaJadro = z => (FUZJA.SYM[z] || '?') + ' ' + z;
-function fuzjaHTML() {
-  const f = S.fuzja || {}, seq = f.seq || '', st = fuzjaStan(seq), own = fuzjaRole(S.meta);
-  const fiz = hasTalent(ROLE, 'konstruktor', S.meta), Zn = z => fiz ? ' (' + z + ')' : '';   // liczby atomowe widzi tylko Fizyk
-  let h = 'Deflektor cząsteczek jest pusty, a bez niego Zegarmistrz nie prześle Wam nic większego niż drobiazgi z próby. Karmi się <b>tym, z czego zbudowane jest życie</b> — trzeba to stworzyć w komorze fuzyjnej. '
-    + 'Każde z Was ma jeden emiter i <b>każdy strzela tylko raz</b>; kolejność ustalacie razem. Jeśli jądro się rozpadnie, komora wraca do początku. Pionki Alfa, Beta, Gamma i Delta i latarnia-komora na planszy pomogą Wam ułożyć plan.';
-  h += '<div style="text-align:center;margin:14px 0 6px"><svg viewBox="0 0 200 120" style="width:240px;max-width:80%">'
-    + '<rect x="4" y="4" width="192" height="112" rx="14" fill="#0d1414" stroke="#2fbfa8" stroke-width="2"/>'
-    + '<circle cx="100" cy="58" r="36" fill="#13302c" stroke="' + (seq ? FUZJA.E[seq[seq.length - 1]].kol : '#3ff0cf') + '" stroke-width="4"/>'
-    + '<text x="100" y="56" text-anchor="middle" font-family="Georgia,serif" font-size="28" fill="#e9fffb">' + (FUZJA.SYM[st.z] || '?') + '</text>'
-    + (fiz ? '<text x="100" y="80" text-anchor="middle" font-family="Consolas,monospace" font-size="13" fill="#7ff8e4">' + st.z + '</text>' : '')
-    + '<text x="100" y="112" text-anchor="middle" font-family="Consolas,monospace" font-size="9" fill="#4fd9c4">KOMORA · zapas Delty: Li' + (fiz ? ' 3' : '') + '</text></svg></div>';
-  h += fiz ? '<div class="card" style="margin:6px 0 0;background:#13221f"><div class="serif" style="color:var(--glow);font-size:17px;margin:0 0 4px">✦ Twój talent się budzi: ' + TALENTS.konstruktor.name + '</div>Rozumiesz materię. Widzisz liczby atomowe: w komorze hel 2, w zapasie Delty lit 3. A życie zbudowane jest z <b>węgla — liczba atomowa 6</b>. Pozostali widzą tylko symbole; prowadź ich.</div>'
-    : '<div class="muted" style="font-size:13px;margin-top:4px">Ktoś z Was rozumie materię — zna liczby atomowe.</div>';
-  h += '<div style="text-align:center;font-size:14px">W komorze: <b>' + FUZJA.NAZWA[st.z] + Zn(st.z) + '</b>' + (seq ? ' · strzały: ' + seq.split('').map(e => '<b style="color:' + FUZJA.E[e].kol + '">' + FUZJA.E[e].zn + '</b>').join(' → ') : '') + '</div>';
-  if (f.ost && !seq) h += '<div class="card" style="margin:8px 0 0;background:#2a1010;color:#ffb0a0">Ostatnia próba: ' + f.ost.seq.split('').map(e => FUZJA.E[e].zn).join(' → ')
-    + (f.ost.rozpad ? ' — <b>jądro się rozpadło</b>.' : ' — powstał ' + (FUZJA.NAZWA[f.ost.z] || '?') + Zn(f.ost.z) + '. Deflektor go nie przyjął.') + ' Komora wróciła do helu.</div>';
-  FUZJA.kolej.forEach((e, i) => {
-    if (own[i] !== ROLE) return;
-    const E = FUZJA.E[e], uzyty = seq.includes(e);
-    h += '<div class="card" style="margin:10px 0 0;background:#1b1611;border-left:4px solid ' + E.kol + '"><b style="color:' + E.kol + ';font-size:18px">' + E.zn + ' ' + E.n + '</b> — Twój emiter: ' + E.opis
-      + '<div style="margin-top:8px">' + (uzyty ? '<span class="muted">Wystrzelony. Czekamy na pozostałych.</span>' : '<button class="fz-btn" data-e="' + e + '" style="width:100%">Strzał: ' + E.zn + ' ' + E.n + '</button>') + '</div></div>';
-  });
-  h += '<div class="muted" style="font-size:13px;margin-top:10px">Emitery: ' + FUZJA.kolej.map((e, i) => FUZJA.E[e].zn + ' ' + (own[i] ? esc(N(own[i])) : '—') + (seq.includes(e) ? ' ✓' : '')).join(' · ') + '</div>';
+/* ---------- Most w czasie — fale światła (krok 8, klucz 'most'; autor 2026-12-13, zamiast fuzji) ---------- */
+let mostSel = [];   // zaznaczone fale (tylko na tym telefonie)
+const falaSVG = (f, w, wyb) => { let d = ''; const n = f.t, x0 = 6, x1 = w - 6, A = 9;
+  for (let i = 0; i <= 120; i++) { const t = i / 120, x = x0 + (x1 - x0) * t, y = 20 - A * Math.sin(t * n * 2 * Math.PI); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+  return '<svg viewBox="0 0 ' + w + ' 40" width="' + w + '" height="40"><rect x="1" y="1" width="' + (w - 2) + '" height="38" rx="6" fill="#1e170f" stroke="' + (wyb ? '#f0d58a' : '#5a4630') + '" stroke-width="' + (wyb ? 3 : 1.5) + '"/>'
+    + '<path d="' + d + '" fill="none" stroke="' + f.kol + '" stroke-width="' + ({ 1: 4.5, 2: 3.6, 5: 2.4, 10: 1.6 }[n]) + '" stroke-linecap="round"/></svg>'; };
+function mostHTML() {
+  const mo = S.most || {}, s = mo.s || {}, so = mo.so || 0, t = mo.t || 0, fiz = hasTalent(ROLE, 'konstruktor', S.meta);
+  let h = 'Deflektor jest pusty, a bez niego Zegarmistrz nie prześle Wam nic większego niż drobiazgi z próby. Nasyci go tylko światło z naszych czasów: <b>cztery fale muszą przejść przez portal na brzeg 2059</b>, zanim portal się zamknie — a otwiera się tylko na <b>' + MOST.limit + ' minut</b>. '
+    + 'Przez portal idą <b>najwyżej dwie fale naraz</b>, w tempie wolniejszej, i zawsze <b>przez jedyną soczewkę</b> — więc ktoś musi ją odnieść. Przećwiczcie przejście tabliczkami na moście, a potem przepuśćcie fale tutaj.';
+  h += fiz ? '<div class="card" style="margin:10px 0 0;background:#13221f"><div class="serif" style="color:var(--glow);font-size:17px;margin:0 0 4px">✦ Twój talent się budzi: ' + TALENTS.konstruktor.name + '</div>Rozumiesz światło i materię. Wiesz, ile trwa przejście każdej fali: <b>ile grzbietów ma fala, tyle minut idzie przez portal</b>.</div>'
+    : '<div class="muted" style="font-size:13px;margin-top:8px">Ktoś z Was rozumie światło — wie, jak długo idzie każda fala.</div>';
+  mostSel = mostSel.filter(k => (s[k] || 0) === so);
+  const brzeg = (st, nazwa) => { let b = '<div style="flex:1;min-width:0;text-align:center"><div class="muted serif" style="font-size:12px;letter-spacing:.15em;margin-bottom:6px">' + nazwa + '</div>';
+    MOST.fale.forEach(f => { if ((s[f.k] || 0) !== st) return; const wyb = mostSel.includes(f.k), moze = st === so;
+      b += '<div class="mo-f" data-k="' + f.k + '" style="cursor:' + (moze ? 'pointer' : 'default') + ';opacity:' + (moze ? 1 : 0.55) + ';margin:4px 0">' + falaSVG(f, 110, wyb) + '</div>'; });
+    if (so === st) b += '<div style="margin-top:6px;font-size:13px;color:#bfe6ff">◯ soczewka</div>';
+    return b + '</div>'; };
+  h += '<div style="display:flex;gap:8px;align-items:stretch;margin:14px 0 6px">' + brzeg(0, 'TERAZ') + '<div style="width:10px;border-radius:5px;background:linear-gradient(#3ff0cf,#8a4fd0);opacity:.6"></div>' + brzeg(1, '2059') + '</div>';
+  h += '<div style="text-align:center;font-size:15px;margin:6px 0">Minęło <b>' + t + '</b> z ' + MOST.limit + ' minut' + (mo.ruchy && mo.ruchy.length ? ' · przejść: ' + mo.ruchy.length : '') + '</div>';
+  if (mo.ost && !t) h += '<div class="card" style="margin:8px 0 0;background:#2a1010;color:#ffb0a0">Ostatnia próba: po ' + mo.ost.tt + ' minutach <b>portal się zamknął</b>. Fale wróciły na brzeg „teraz”.</div>';
+  h += '<div style="display:flex;gap:8px;margin-top:10px"><button id="mo-go" style="flex:2"' + (mostSel.length ? '' : ' disabled') + '>' + (so ? '← Przez soczewkę na „teraz”' : 'Przez soczewkę do 2059 →') + '</button>'
+    + '<button id="mo-reset" style="flex:1;opacity:.8">Od nowa</button></div>';
   return h;
 }
-function fuzjaBind() {
-  awaken('konstruktor');   // Fizyk budzi się przy fuzji (raz na grę)
-  document.querySelectorAll('.fz-btn').forEach(b => b.onclick = () => {
-    const e = b.dataset.e, f = S.fuzja || {}, seq = f.seq || '';
-    if (seq.includes(e) || stepStatus(S, 'most') === 'solved') return;
-    const nowa = seq + e, st = fuzjaStan(nowa), droga = nowa.split('').map(x => FUZJA.E[x].zn).join(' → ');
+function mostBind() {
+  awaken('konstruktor');   // Fizyk budzi się przy moście (raz na grę; wcześniej przy fuzji)
+  document.querySelectorAll('.mo-f').forEach(el => el.onclick = () => {
+    const mo = S.most || {}, s = mo.s || {}, k = el.dataset.k; if ((s[k] || 0) !== (mo.so || 0)) return;
     Snd.unlock(); Snd.click();
-    if (st.rozpad || (nowa.length === 4 && st.z !== FUZJA.cel)) {
-      Snd.deny();
-      S.fuzja = { seq: '', ost: { seq: nowa, t: Date.now(), z: st.z, rozpad: st.rozpad } }; Store.set('fuzja', S.fuzja);
-      logEvent(N(ROLE), 'Fuzja: ' + droga + (st.rozpad ? ' — rozpad' : ' — powstał ' + fuzjaJadro(st.z) + ', nie węgiel') + ', komora od nowa');
-      renderStep(); return;
+    mostSel = mostSel.includes(k) ? mostSel.filter(x => x !== k) : mostSel.concat(k).slice(-2);
+    $('step-area').dataset.sig = ''; renderStep(); });
+  const go = $('mo-go'); if (go) go.onclick = () => {
+    if (!mostSel.length || stepStatus(S, 'most') === 'solved') return;
+    const mo = S.most || {}, s = Object.assign({ r: 0, y: 0, g: 0, v: 0 }, mo.s), so = mo.so || 0, dt = Math.max(...mostSel.map(k => mostFala(k).t)), t = (mo.t || 0) + dt;
+    const nazwy = mostSel.map(k => mostFala(k).n).join(' + '), ruchy = (mo.ruchy || []).concat(mostSel.join(''));
+    Snd.unlock();
+    if (t > MOST.limit) {
+      Snd.deny(); S.most = { ost: { ruchy, tt: t, t: Date.now() } }; Store.set('most', S.most); mostSel = [];
+      logEvent(N(ROLE), 'Most: ' + nazwy + ' (' + dt + ' min) — razem ' + t + ' min, portal się zamknął, od nowa');
+      $('step-area').dataset.sig = ''; renderStep(); return;
     }
-    S.fuzja = Object.assign({}, f, { seq: nowa }); Store.set('fuzja/seq', nowa);
-    logEvent(N(ROLE), 'Fuzja: strzał ' + FUZJA.E[e].zn + ' ' + FUZJA.E[e].n + ' → ' + fuzjaJadro(st.z));
-    if (nowa.length === 4) {
+    Snd.click(); mostSel.forEach(k => { s[k] = 1 - so; });
+    S.most = Object.assign({}, mo, { s, so: 1 - so, t, ruchy }); Store.set('most', S.most);
+    logEvent(N(ROLE), 'Most: ' + nazwy + (so ? ' wraca' : ' przechodzi') + ' (' + dt + ' min) — razem ' + t + ' z ' + MOST.limit + ' min');
+    mostSel = [];
+    if (MOST.fale.every(f => s[f.k] === 1)) {
       Store.set('puzzles/most', { status: 'solved', t: Date.now() }); Store.set('cmd/most', Date.now());
-      logEvent(N(ROLE), 'Fuzja: węgiel 6! Deflektor cząsteczek działa — teleport: Kogut');
+      logEvent(N(ROLE), 'Most: wszystkie fale na brzegu 2059 w ' + t + ' min — deflektor pełen światła, teleport: Kogut');
     }
-    renderStep();
-  });
+    $('step-area').dataset.sig = ''; renderStep(); };
+  const rs = $('mo-reset'); if (rs) rs.onclick = () => { if (stepStatus(S, 'most') === 'solved') return; Snd.unlock(); Snd.click(); mostSel = []; S.most = null; Store.set('most', null); logEvent(N(ROLE), 'Most: od nowa'); $('step-area').dataset.sig = ''; renderStep(); };
 }
 
 function renderStep() {
@@ -602,7 +606,7 @@ function renderStep() {
   $('step-area').innerHTML = '<div class="card"><div class="muted serif" style="font-size:12px">AKT ' + ['I', 'II', 'III', 'IV'][cur.act] + ' · ' + ACTS[cur.act].toUpperCase() + ' · KROK ' + (i + 1) + ' Z ' + STEPS.length + '</div>'
     + '<h2 style="margin:6px 0 6px">' + esc(cur.name) + '</h2><div style="line-height:1.5">' + body + '</div>' + mine + atlas + '</div>';
   if (cur.key === 'zegary') { zegaryBind(); zegaryCheckAll(); }
-  if (cur.key === 'most') fuzjaBind();
+  if (cur.key === 'most') mostBind();
 }
 
 // po każdym zaliczonym kroku: uderzenie zegara na wszystkich telefonach (sejf ma własny dźwięk, który kończy się tym samym uderzeniem)

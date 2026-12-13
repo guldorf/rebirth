@@ -93,25 +93,15 @@ const TELEPORT = { audio: 'audio/teleport.wav', dostawy: [{ po: 'antena', co: '2
 const teleportPo = key => { const i = TELEPORT.dostawy.findIndex(d => d.po === key); return i < 0 ? null : { n: i + 1, co: TELEPORT.dostawy[i].co }; };
 const OSTATNI = { z: 64, nazwa: 'Gadolin', sym: 'GD', miejsce: 6 };   // miejsce w szeregu (decyzja autora 2026-12-08: przy awarii GD wchodzi jako szósty, za RU, bez przepinania; siódme miejsce zostaje puste); symbole WIELKIMI literami (zmyłka: wyglądają jak litery do słowa)
 const ZEGARY = { logo: 3 * 60 + 35, mnoz: [2, 5, 4], xy: [10, 15, 20] };
-// Fuzja pierwiastków (krok 8, klucz 'most'; decyzja autora 2026-12-08): w komorze jądro helu (2), każdy gracz ma emiter
-// (Alfa, Beta, Gamma, Delta — przy 3 graczach pierwszy ma dwa), każdy strzela raz, kolejność wybierają gracze.
-// Cel: węgiel 6 („to, z czego zbudowane jest życie”). Jedyne rozwiązanie: α → γ → β → δ (2 → 4 → 2 → 3 → 6).
-// fuzja/{seq: 'ag…', ost: {seq, t, z, rozpad}} — rozpad albo zły wynik po 4 strzałach = komora wraca do helu.
-const FUZJA = { start: 2, zapas: 3, cel: 6, kolej: ['a', 'b', 'g', 'd'],
-  E: { a: { n: 'Alfa', zn: 'α', kol: '#ff8f6b', opis: 'wstrzeliwuje do jądra dwa protony: liczba atomowa rośnie o 2.' },
-       b: { n: 'Beta', zn: 'β', kol: '#6bb8ff', opis: 'zamienia w jądrze jeden neutron w proton: liczba atomowa rośnie o 1. Ale trafia tylko w jądro parzyste — nieparzyste jej nie przyjmie i się rozpadnie.' },
-       g: { n: 'Gamma', zn: 'γ', kol: '#b78bff', opis: 'rozbija jądro na dwie równe połowy, w komorze zostaje jedna z nich. Jądra nieparzystego nie da się przepołowić — rozpadnie się.' },
-       d: { n: 'Delta', zn: 'δ', kol: '#ffd36b', opis: 'wstrzykuje do komory zapasowe jądro litu (3) i stapia je z tym, które już tam jest: liczby atomowe się dodają. To jest fuzja.' } },
-  SYM: ['', 'H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'],
-  NAZWA: ['', 'wodór', 'hel', 'lit', 'beryl', 'bor', 'węgiel', 'azot', 'tlen', 'fluor', 'neon', 'sód', 'magnez', 'glin', 'krzem', 'fosfor', 'siarka', 'chlor', 'argon'] };
-const fuzjaStan = seq => { let z = FUZJA.start;
-  for (const o of seq) {
-    if (o === 'a') z += 2;
-    else if (o === 'b') { if (z % 2) return { z, rozpad: true }; z += 1; }
-    else if (o === 'g') { if (z % 2) return { z, rozpad: true }; z /= 2; }
-    else if (o === 'd') z += FUZJA.zapas;
-  } return { z, rozpad: false }; };
-const fuzjaRole = meta => { const a = activeRoles(meta); return FUZJA.kolej.map((e, i) => a.length ? a[i % a.length] : null); };   // właściciel emitera
+// Most w czasie — fale światła (krok 8, klucz 'most'; autor 2026-12-13, zastępuje fuzję pierwiastków): 4 fale muszą przejść
+// przez portal na brzeg 2059, zanim zamknie się po 17 minutach. Najwyżej dwie naraz, w tempie wolniejszej, zawsze przez jedyną
+// soczewkę, która musi wrócić. Czas fali = liczba grzbietów na tabliczce (czerwona 1, żółta 2, zielona 5, fioletowa 10).
+// Rozwiązanie: cz+ż tam (2), cz wraca (1), zi+fi tam (10), ż wraca (2), cz+ż tam (2) = 17.
+// most/{ s: {r, y, g, v: 0 = teraz, 1 = 2059}, so: strona soczewki, t: minuty, ruchy: ['ry', 'r', …], ost: {ruchy, t, tt} }
+const MOST = { limit: 17, fale: [
+  { k: 'r', n: 'czerwona', t: 1, kol: '#e0452f' }, { k: 'y', n: 'żółta', t: 2, kol: '#f2c230' },
+  { k: 'g', n: 'zielona', t: 5, kol: '#3fae5a' }, { k: 'v', n: 'fioletowa', t: 10, kol: '#8a4fd0' } ] };
+const mostFala = k => MOST.fale.find(f => f.k === k);
 const zegaryRole = meta => { const a = activeRoles(meta); return { clocks: a.slice(0, 3), crank: a[3] || a[0] }; };
 const ACTS = ['Przebudzenie', 'Echo przeszłości', 'Serce maszyny', 'Niebo i światło'];
 const STEPS = [
@@ -122,10 +112,10 @@ const STEPS = [
   { key: 'labirynt',    act: 0, name: 'Śrubokręt z anteny',               how: '5 złotych końcówek z co drugiej ścianki wieży (dziesięciokąt; jedna z kluczem, trochę szersza) (kwadratowy przekrój, magnesy) składają się w śrubokręt; w otwór ze złotym kołnierzem → wykręcić śrubę → wieża staje (klucz labirynt z wcześniejszej wersji)' },
   { key: 'antena',      act: 0, name: 'Zasięg',               how: 'po postawieniu wieży transmisja się rwie: SŁABY ZASIĘG; antenę z 5 końcówek trzeba zamontować na szczycie wieży (puste gniazdo na środku dachu) → czujnik Halla ją wykrywa, sygnał wraca, serwo się obraca i otwiera panel wieży → za nim kryptex i strona z dziennika; teleport w wieży — próba bez deflektora (dostawa 1): 2 baterie, gracze jeszcze nie wiedzą po co' },
   { key: 'kryptex',     act: 0, name: 'Kryptex',              how: 'za panelem wieży otwartym przez serwo (po antenie): kryptex (5 pierścieni 1–20) + strona z dziennika + karteczka Atlas (z ukrytą naklejką NFC); kod = numery błędnych słów w dzienniku Zegarmistrza (11 10 8 3 15) → fragment 1 + wyblakłe zdjęcie' },
-  { key: 'most',        act: 1, name: 'Fuzja pierwiastków',   how: 'decyzja 2026-12-08 (zamiast mostu): w komorze fuzyjnej jądro helu (2); każdy gracz ma na telefonie jeden emiter (α +2, β +1 tylko na parzyste, γ połowa tylko z parzystego, δ fuzja z litem 3) i widzi tylko jego zasadę; każdy strzela raz, kolejność ustalają razem (pomagają pionki Alfa, Beta, Gamma, Delta i latarnia-komora na planszy); cel: węgiel 6 („to, z czego zbudowane jest życie”); rozwiązanie α → γ → β → δ; rozpad = od nowa ; Fizyk budzi się: tylko on widzi liczby atomowe i wie, że cel to węgiel 6 → fuzja zasila deflektor cząsteczek → teleport w wieży (dostawa 2): Kogut', who: 'konstruktor', awake: true },
+  { key: 'most',        act: 1, name: 'Most w czasie',        how: 'autor 2026-12-13 (zamiast fuzji): 4 fale światła (płaskie tabliczki z nitkami, ikona fali: czerwona 1, żółta 2, zielona 5, fioletowa 10 grzbietów = minut) muszą przejść przez portal na brzeg 2059 w 17 min; najwyżej dwie naraz, w tempie wolniejszej, zawsze przez jedyną soczewkę, która musi wrócić; plansza: brzeg „teraz”, most, brzeg „2059” (bez czujników); przejścia na telefonach (wspólny stan most/); Fizyk budzi się i wie, że grzbiety = minuty; udane przejście → deflektor pełen światła → teleport w wieży: Kogut' },
   { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: zdjęcie pokoju jak rysunek, zakreślona figurka Dr Dooma na półce → w schowku od spodu (zakrętka) korba w 2 częściach: ramię + rączka', who: 'odtworca' },
   { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary A–C spieszą się o 2x, 5x, 4x; korba z figurki (ramię + rączka) nałożona na oś w boku wieży obraca wskazówki widoczne w AR na tarczy na pleksie schowka z trybami (telefon 4. gracza) → godzina z logo, drugi zegar zdradza x; trzej wpisują prawdziwą godzinę → teleport w wieży (dostawa 3): Sowa; schowek z trybami otwiera klapkę i wypada kapsuła z próbką (decyzja 2026-12-08, na krok baterii)' },
-  { key: 'totemy',      act: 2, name: 'Totemy',               how: 'Kogut (teleport po fuzji) i Sowa (teleport po zegarach), wiersz, pasek LED → dzień i noc dostrojone → teleport w wieży (dostawa 4): 2 baterie' },
+  { key: 'totemy',      act: 2, name: 'Totemy',               how: 'Kogut (teleport po moście) i Sowa (teleport po zegarach), wiersz, pasek LED → dzień i noc dostrojone → teleport w wieży (dostawa 4): 2 baterie' },
   { key: 'kola',        act: 2, name: 'Baterie z pierwiastków', how: '5 z 7 baterii (od 2026-12-07; GD potrzebny dopiero przy awarii, SM to zmyłka; które 5 — z analizatora: próbka z kapsuły (wypadła ze schowka z trybami po zegarach) w czytniku ze znakiem promieniowania → telefon Fizyka: analiza.html, po niej tablica Mendelejewa z liczbą i masą atomową; próbka służy tylko analizie; płaski schowek ze slotami — zamek magnetyczny, klucz do ustalenia; 4 baterie są już z teleportu, 3 — miejsce do ustalenia): baterie-kostki wpiąć na magnetyczne złącza w schowku (7 miejsc), od największej MASY atomowej (słowo „masy” w podpowiedzi zamazane szumem — trzeba się domyślić): BI 208,98 → HF 178,49 → DY 162,50 → PR 140,91 → RU 101,07 → serce maszyny bije, skrytka: fragment 2', who: 'konstruktor' },
   { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'na 9 segmentach gwiazdozbiory, tylko Astronom widzi w AR znak planety = miejsce od Słońca (Merkury 1 … Pluton 9, decyzja 2026-12-08); cyfry Fibonacciego 1 · 2 · 3 · 5 · 8 = Merkury, Wenus, Ziemia, Jowisz, Neptun; zła kolejność → po 10 s brzęczyk, wszystkie w dół i od nowa (podpowiedź w transmisji po bateriach: każda liczba to suma dwóch poprzednich, muszla ślimaka, słonecznik; zacznijcie od jedynki) → segment: fragment 3 + dyplom', who: 'astronom', awake: true },
   { key: 'planety',     act: 3, name: 'Pierścień 5 planet',   how: 'karteczka Atlas z kryptexu przyłożona do telefonu (naklejka NFC z adresem atlas.html?nfc=1; otwiera Atlas tylko Astronomowi) → Atlas nieba → planety jak na niebie → fragment 4', who: 'astronom' },
