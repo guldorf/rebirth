@@ -105,7 +105,7 @@ const TRANSMISJE = {
     'Asystent odszedł, gdy zobaczył, co dzieje się z myszami w zamkniętej części laboratorium.',
     'Sam doktor Ikcelug od lat nie udziela wywiadów i nie pokazuje się publicznie.',
     'Sprawą ma się teraz zająć prokuratura. To wszystko w tym serwisie.' ] },
-  zegary: { video: null, audio: 'audio/11_zegary.wav', lines: [
+  zegary: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/11_zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
@@ -113,11 +113,6 @@ const TRANSMISJE = {
     'Czas już dostroiliście. Wysłałem wam sowę — teraz macie oboje strażników.',
     'Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.',
     'Jego skład podpowie wam, z czego zbudować nowe serce.',
-    'Tylko tryby za szybą wciąż stoją. Zamknąłem je jedyną godziną, jaką pamięta moja maszyna — tą, o której zawsze zaczyna się ten dzień.',
-    'Wykręćcie ją korbą cyfra po cyfrze, jak otwiera się stary sejf.' ] },
-  korba: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/11b_korba.wav', lines: [
-    'Tryby ruszyły. Słyszycie? Tak brzmiała moja pracownia każdej nocy, zanim wszystko się zaczęło.',
-    'Za szybą coś się poluzowało. Weźcie to — przyda się, kiedy będziecie budować serce.',
     'Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.',
     'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
   gazeta_2036: { kind: 'gazeta', after: 'zegary', paper: 'KRONIKA DNIA', date: 'sobota, 14 czerwca 2036', title: 'Tajemnicza choroba w trzech miastach', lines: [

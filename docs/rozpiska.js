@@ -106,7 +106,6 @@ const ROZPISKA = [
     { id: 'tel-ws-slot', co: 'Diody slotów: przyłożona bateria zapala swoją diodę, reaktor = wszystkie mrugają', info: 'sekwencje i kolory do dogrania; sprawdzić sygnał 3,3 V na pierwszej diodzie' },
     { id: 'tel-serwo', co: 'Serwo otwiera panel wieży (siła, ruch)', czeka: 'panel wieży' },
     { id: 'tel-kaps-klapka', co: 'Klapka schowka z trybami: po zegarach (cmd/zegary) serwo SG90 na osi klapki otwiera ją do 95°, kapsuła Ø25,2 × 48,2 się wytacza, po ok. 4 s klapka powoli wraca', czeka: 'wydruk kasety (cad/klapka_kapsuly.py)' },
-    { id: 'wieza-kombinacja', co: 'Wieża: kombinacja korbą 3 ↻ · 3 ↺ · 5 ↻ (krok korba, po zegarach): liczenie obrotów z AS5600, linijka LED pod gniazdem (prawo złoto, lewo srebro), reset po 15 s → puzzles/korba; potem tryby kręcą się do końca gry, zza pleksy wypada bateria', czeka: 'AS5600 + gniazdo korby w wieży; na razie krok zalicza mistrz gry' },
     { id: 'tel-as5600', co: 'AS5600 na osi korby: kąt i kierunek, obroty w prawo i w lewo → zegary/korbka', czeka: 'AS5600 + gniazdo korby w wieży' },
     { id: 'tel-i2c', co: 'MCP23017 + AS5600 na magistralach I²C razem', czeka: 'części' },
     { id: 'tel-mux', co: 'CD74HC4067 + kilka SS49E: odczyt po kolei przez jedno wejście analogowe, bez przesłuchów', czeka: 'części' },

@@ -59,7 +59,7 @@
   <div class="muted" style="font-size:11.5px;margin-top:2px">wieża i plansza — model roboczy, wymiary w mm; najedź na część, kliknij, by ją opisać</div>
   <h3>WIDOK</h3>
   <div class="bt" id="widoki">
-    <button data-w="calosc" class="on">całość</button><button data-w="wieza">wieża</button><button data-w="plansza">plansza z góry</button><button data-w="poza">poza planszą</button><button data-w="tryby">tryby i śruba</button><button data-w="korba">korba</button><button data-w="sloty">sloty</button>
+    <button data-w="calosc" class="on">całość</button><button data-w="wieza">wieża</button><button data-w="plansza">plansza z góry</button><button data-w="poza">poza planszą</button><button data-w="tryby">tryby i śruba</button><button data-w="sloty">sloty</button>
   </div>
   <label class="sl">rozstrzelenie wieży na części <span id="exv">0%</span></label>
   <input type="range" id="ex" min="0" max="100" value="0">
@@ -202,7 +202,7 @@ czesc('antena', 'wieza', 'Antena = śrubokręt (5 segmentów)', 'Od 2026-12-12: 
 czesc('tabliczki', 'wieza', '9 segmentów (góra–dół)', 'Segment = kawałek ściany (37 × 40 mm, równo ze ścianą, bez okienek), przesuwany o 30 mm w górę w płytkim torze. 9 segmentów na ścianach 0 i 2–9, cyfry 1–9 (kolejność na ścianach do ustalenia). Za każdym mini mikroprzełącznik z rolką i klinem. Hasło = cyfry Fibonacciego: segmenty 1 · 2 · 3 · 5 · 8 w górę, w tej kolejności (od 2026-12-08; skąd gracze wezmą tę zagadkę — do dogrania).', 6);
 czesc('podstawa', 'wieza', 'Podstawa', 'Podstawa tej samej wielkości co korpus, przykręcona do tylnego sześciokąta przy jego krawędzi (od 2026-12-06: wieża nie ma własnego zawiasu — staje razem z sześciokątem). Czujnik Halla „pudełko otwarte”.', 7);
 czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole za bębnem: 2 × 18650 (jeden na drugim) i głośnik; nad bębnem na półce: ESP32-S3, ładowarka IP5328P (USB-C z tyłu), DFPlayer Mini, ekspander MCP23017 na 9 mikroprzełączników. Przewody do planszy idą przez gruby zawias sześciokąta. Położenie robocze.', 8);
-czesc('korba', 'wieza', 'Gniazdo korby + kombinacja', 'Krok 10: czop D Ø6 korby (z figurki Dooma) wchodzi w gniazdo w boku wieży, AS5600 liczy obroty i kierunek → wskazówki zegara w AR. Zaraz potem kombinacja jak w sejfie (wraca 2026-12-13): godzina z logo 3:35 = 3 obroty w prawo, 3 w lewo, 5 w prawo. Nad gniazdem mosiężna tabliczka ↻ ↺ ↻ (bez liczb — propozycja), pod gniazdem linijka LED liczy obroty bieżącego ruchu (prawo złoto, lewo srebro), nie podpowiada; reset po 15 s bez ruchu. Osobny krok gry (10b, po zegarach); podpowiedź o 3:35 w transmisji po zegarach. Po rozwiązaniu tryby kręcą się do końca gry i wypada bateria zza pleksy. Ściana — propozycja.', null, true);
+czesc('korba', 'wieza', 'Gniazdo korby', 'Krok 10: czop D Ø6 korby (z figurki Dooma) wchodzi w gniazdo w boku wieży, enkoder liczy obroty → wskazówki zegara w AR. Ściana — propozycja.', null, true);
 
 const HX = -50;                           // sześciokąty i wieża na jednym segmencie blatu (x −100…0)
 const wieza = new THREE.Group();          // całość wieży, środek podstawy w (0,0,0)
@@ -426,14 +426,7 @@ const KONC = [];
   const s = new THREE.Shape(); s.absarc(0, 0, 9, 0, Math.PI * 2); const h = new THREE.Path(); h.absarc(0, 0, 4.2, 0, Math.PI * 2); s.holes.push(h);
   const tul = mesh(new THREE.ExtrudeGeometry(s, { depth: 2, bevelEnabled: false, curveSegments: 28 }), MOSIADZ()); tul.position.set(0, Y0 + 70, AP); g.add(tul);
   const enk = cyl(8, 10, mat(0x222222), 20); enk.rotation.x = Math.PI / 2; enk.position.set(0, Y0 + 70, AP - 10); g.add(enk);
-  // tabliczka kierunków kombinacji (bez liczb) nad gniazdem i linijka LED pod nim
-  const tx = tekstura((c, W, H) => { c.fillStyle = '#b08a48'; c.fillRect(0, 0, W, H); c.strokeStyle = '#5a4220'; c.lineWidth = 10; c.strokeRect(5, 5, W - 10, H - 10);
-    c.fillStyle = '#2a1d0e'; c.font = 'bold 120px DejaVu Sans, Segoe UI Symbol, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    ['↻', '↺', '↻'].forEach((t, k) => c.fillText(t, W * (k + 0.5) / 3, H / 2 + 6)); }, 512, 192);
-  const tab = box(32, 12, 0.8, mat(0xffffff, { map: tx, metalness: 0.5, roughness: 0.45 })); tab.position.set(0, Y0 + 88, AP + 0.4); g.add(tab);
-  for (let k = 0; k < 6; k++) { const d = cyl(1.6, 0.8, mat(0xffffff, { emissive: new THREE.Color(k < 3 ? 0xffc040 : 0x333333), emissiveIntensity: 0.9 }), 12);
-    d.rotation.x = Math.PI / 2; d.position.set(-12.5 + k * 5, Y0 + 54, AP + 0.4); g.add(d); }
-  dodaj('korba', g); rozstrzel(g, 0, 0, 110); etykieta('korba', g, new THREE.Vector3(0, Y0 + 70, AP + 10), 'korba: 3 ↻ · 3 ↺ · 5 ↻ (3:35)'); }
+  dodaj('korba', g); rozstrzel(g, 0, 0, 110); etykieta('korba', g, new THREE.Vector3(0, Y0 + 70, AP + 10), 'korba'); }
 
 // =====================================================================
 // PLANSZA — pudełko rozłożone: 6 ścianek (segmenty 1–4 = blat, 5 i 6 pod schowkiem z trybami); sloty na baterie w segmencie 4,
@@ -738,14 +731,12 @@ const WIDOKI = {
   plansza: [new THREE.Vector3(0, 0, 10), new THREE.Vector3(0, 1150, 120)],
   poza: [new THREE.Vector3(PX + 330, 0, 60), new THREE.Vector3(PX + 330, 820, 760)],
   tryby: [new THREE.Vector3(-150, 10, -40), new THREE.Vector3(40, 330, 280)],
-  sloty: [new THREE.Vector3(150, 0, -20), new THREE.Vector3(390, 300, 240)],
-  korba: () => { const sc = sciany[SCIANA_KORBA]; sc.updateWorldMatrix(true, false);        // gniazdo korby z kombinacją (liczone na bieżąco — wieża się rusza)
-    return [sc.localToWorld(new THREE.Vector3(0, Y0 + 72, AP)), sc.localToWorld(new THREE.Vector3(25, Y0 + 95, AP + 130))]; },      // segment ze slotami i klapka z zamkiem magnetycznym     // schowek z trybami (pleksa) i otwór na śrubę w blacie
+  sloty: [new THREE.Vector3(150, 0, -20), new THREE.Vector3(390, 300, 240)],      // segment ze slotami i klapka z zamkiem magnetycznym     // schowek z trybami (pleksa) i otwór na śrubę w blacie
 };
 let lot = null;
 function lec(t, p) { lot = { t0: controls.target.clone(), p0: camera.position.clone(), t, p, k: 0 }; }
 document.querySelectorAll('#widoki button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('#widoki button').forEach(x => x.classList.toggle('on', x === b)); const w = WIDOKI[b.dataset.w], [t, p] = typeof w === 'function' ? w() : w; lec(t, p); });
+  document.querySelectorAll('#widoki button').forEach(x => x.classList.toggle('on', x === b)); const [t, p] = WIDOKI[b.dataset.w]; lec(t, p); });
 const cel = { e: 0, lezy: 0, kod: 0, panel: 0, antena: 0, schowek: 0, sloty: 0, przod: 0, krypt: 0, sowa: 0, beben: 1 }, st = { ...cel };
 let podpisy = true;
 $('ex').oninput = () => { cel.e = $('ex').value / 100; $('exv').textContent = $('ex').value + '%'; };
