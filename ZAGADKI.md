@@ -250,13 +250,13 @@ Talent jest ukryty i „budzi się” przy zagadce (na telefonie napis, w panelu
 - **Logowanie przez układankę (autor, 2026-11-30)**: samo kliknięcie nie wystarcza. Po wyborze osoby każdy dostaje na telefonie szybką układankę na rozgrzewkę, wszystkie w tym samym stylu, każda z innym układem: siatka 3 × 3 mosiężnych płytek z torem, który trzeba połączyć od sygnału maszyny (góra) do swojego koła zębatego (dół). Dotknięcie obraca płytkę o 90°, 4 płytki są obrócone, więc najkrócej 4 ruchy. Połączona część toru świeci. Po połączeniu gracz jest „w maszynie” (koło w lobby się kręci, ćwiartka paska na wieży zapala się na zielono).
 - **Wyblakłe zdjęcie przeniesione do aktu III (2026-11-30)**: w akcie II zostaje jedno AR (spalony list); zdjęcie (krok 9) otwiera akt III i prowadzi do kryjówki Koguta.
 
-## Most w czasie wraca jako teleport pierwiastków (autor 2026-12-13)
-- Autor: fuzję (budowanie węgla, gotowa na telefonach) **trudno pokazać pionkami** — wraca dawna zagadka mostu, ale **zamiast ludzików przez portal idzie coś związanego z całą grą**: wybrane **„pierwiastki z osłoną”**.
-- Zasady jak dawniej: 4 przejścia po 1, 2, 5, 10 min, **portal otwarty 17 min**, **najwyżej dwa naraz**, przejście trwa tyle co najwolniejszy, coś musi wracać jak latarnia.
-- **4 płaskie tabliczki pierwiastków z nitkami jak na bokach baterii v3** (autor 2026-12-13; treść — propozycja), jak komórki układu okresowego: **H (1), He (2), B (5), Ne (10)** — czas stabilizacji w portalu = **liczba atomowa w minutach**, więc czasy da się odczytać z tabliczek. Spoza baterii (BI, HF, DY, PR, RU, GD, SM) i fragmentów (Re, Ir, Nb, Os).
-- **Osłona** — tabliczka 50 × 14 z symbolem promieniowania (jak na kapsule) zamiast latarni: każda przesyłka idzie z osłoną, osłona wraca razem z jedną tabliczką.
-- Rozwiązanie: H+He tam (2), H wraca (1), B+Ne tam (10), He wraca (2), H+He tam (2) = **17 min**.
-- Rekwizyty: tabliczki ok. 4 mm w kształtach gniazd mostu (koło, kwadrat, trójkąt, sześciokąt), osłona 50 × 14; most bez czujników — jak w uproszczeniu z 2026-12-07 odpowiedź zatwierdza się na telefonie. Model: `docs/model.html` (brzeg „teraz”).
+## Most w czasie wraca — fale światła i soczewka (autor 2026-12-13)
+- Autor: fuzję (budowanie węgla, gotowa na telefonach) **trudno pokazać pionkami** — wraca dawna zagadka mostu, ale **zamiast ludzików przez portal idzie coś związanego z całą grą**. Najpierw wybrane „pierwiastki z osłoną”, ale pierwiastków w grze jest już dużo → **fale światła** (bez trybów).
+- Zasady jak dawniej: 4 przejścia po 1, 2, 5, 10 min, **portal otwarty 17 min**, **najwyżej dwa naraz**, przejście trwa tyle co najwolniejsze, coś musi wracać jak latarnia.
+- **4 płaskie tabliczki z nitkami jak na bokach baterii v3** (autor), w kształtach gniazd mostu (koło, kwadrat, trójkąt, sześciokąt), **na każdej ikona fali światła o innej grubości** (autor). Propozycja, jak odczytać czas: **liczba grzbietów fali = minuty** — **czerwona 1, żółta 2, zielona 5, fioletowa 10** (jak w fizyce: czerwień ma najdłuższą falę, fiolet najkrótszą); grubość linii idzie za długością fali (czerwona najgrubsza, fioletowa najcieńsza).
+- **Soczewka** zamiast latarni: przezroczysta tabliczka w kształcie soczewki (gniazdo na moście też w kształcie soczewki, ok. 38 × 22). Promień przejdzie przez portal tylko przez soczewkę, a ona musi wrócić. Nawiązanie do **soczewki czasu** na telefonach (list, zdjęcie, tkanina) i do światła dnia i nocy.
+- Rozwiązanie: 1+2 tam (2), 1 wraca (1), 5+10 tam (10), 2 wraca (2), 1+2 tam (2) = **17 min**.
+- Most bez czujników — jak w uproszczeniu z 2026-12-07 odpowiedź zatwierdza się na telefonie. Model: `docs/model.html` (brzeg „teraz”).
 - **Do ustalenia**: czy most zastępuje fuzję w kroku 8, czy fuzja zostaje na telefonach, a most dochodzi jako osobny krok; dopiero potem zmiany w grze.
 
 ## Fuzja pierwiastków — krok 8 (decyzja autora 2026-12-08, zastępuje „Most w czasie”)

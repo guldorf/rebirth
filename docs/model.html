@@ -438,8 +438,8 @@ czesc('tyl', 'plansza', 'Sześciokąt z wieżą', 'Tylny sześciokąt (bok 100) 
 czesc('schowek', 'plansza', 'Schowek z trybami pod pleksą', 'Z lewej (od 2026-12-08): ścianka 5 leży płasko przy blacie, ścianka 6 podniesiona ok. 55° na zawiasie 5|6, pleksa ok. 300 × 177 na skos (ok. 28°) od krawędzi blatu do górnej krawędzi ścianki 6. Pod pleksą 12 kół moduł 3 (11–22 zęby, Ø39–72, miedź / mosiądz / brąz silk, każde z innym ażurem i symbolem planety lub fazy księżyca — tu uproszczone), płyta z osiami i silnik 28BYJ-48 za nią; korba w wieży kręci nimi przez ESP-NOW. Na pleksie tarcza zegara AR Ø96. (cad/tryby.py)', null);
 czesc('planety', 'plansza', 'Pierścień 5 planet', 'Propozycja 2026-12-13: na wierzchu sześciokąta z zamkiem z glifami — po rozłożeniu pudełka zamek leży pod spodem, a wierzch jest wolny (wpisane koło Ø183, pierścień Ø88). 5 obrotowych pierścieni (Merkury, Wenus, Mars, Jowisz, Saturn), na obrzeżu 12 znaków zodiaku (krok 14, Astronom).', null);
 czesc('totemy-pola', 'plansza', 'Pola Słońce i Księżyc', 'Pola na totemy (magnes + czujnik Halla). Wokół pola pierścień światła z COB: Słońce biały ciepły, Księżyc biały zimny (krok 12).', null);
-czesc('most', 'plansza', 'Most w czasie — teleport pierwiastków', 'Autor 2026-12-13: wraca zagadka mostu (4 przejścia 1, 2, 5, 10 min, portal 17 min, najwyżej dwa naraz, coś musi wracać jak latarnia), ale zamiast ludzików przez portal idą 4 kostki pierwiastków, a latarnią jest osłona. Brzeg „teraz”, most z 5 gniazdami (stopy kostek + osłony), brzeg „2059”. Czy zastępuje fuzję w kroku 8 — do ustalenia.', null);
-czesc('pionki', 'plansza', 'Tabliczki pierwiastków + osłona', 'Autor 2026-12-13: płaskie tabliczki (4 mm) z nitkami jak na bokach baterii v3, w kształtach gniazd mostu. Propozycja: 4 tabliczki jak komórki układu okresowego — H (1), He (2), B (5), Ne (10): czas stabilizacji w portalu = liczba atomowa w minutach, więc czasy da się odczytać z samych kostek. Osłona z symbolem promieniowania (jak na kapsule) zamiast latarni: każda przesyłka musi iść z nią, a osłona wraca. Rozwiązanie jak dawniej: H+He tam (2), H wraca (1), B+Ne tam (10), He wraca (2), H+He tam (2) = 17 min. Osłona = tabliczka 50 × 14 ze znakiem promieniowania.', null);
+czesc('most', 'plansza', 'Most w czasie — fale światła', 'Autor 2026-12-13: wraca zagadka mostu (4 przejścia 1, 2, 5, 10 min, portal 17 min, najwyżej dwa naraz, coś musi wracać jak latarnia), ale przez portal idą 4 fale światła, a latarnią jest soczewka. Brzeg „teraz”, most z 5 gniazdami (kształty tabliczek fal + soczewka), brzeg „2059”. Czy zastępuje fuzję w kroku 8 — do ustalenia.', null);
+czesc('pionki', 'plansza', 'Tabliczki fal światła + soczewka', 'Autor 2026-12-13: płaskie tabliczki (4 mm) z nitkami jak na bokach baterii v3, w kształtach gniazd mostu; na każdej ikona fali o innej grubości. Propozycja: liczba grzbietów fali = minuty przejścia — czerwona 1, żółta 2, zielona 5, fioletowa 10 (jak w fizyce: czerwień ma najdłuższą falę, fiolet najkrótszą); grubość linii idzie za długością fali (czerwona najgrubsza, fioletowa najcieńsza). Soczewka (przezroczysta tabliczka) zamiast latarni: promień przejdzie przez portal tylko przez nią, a ona musi wrócić — nawiązanie do soczewki czasu na telefonach. Rozwiązanie: 1+2 tam (2), 1 wraca (1), 5+10 tam (10), 2 wraca (2), 1+2 tam (2) = 17 min.', null);
 czesc('rdzen', 'plansza', 'Rdzeń z fiolką + gniazda I–IV', 'Reaktor w środku blatu; wokół 4 gniazda na fragmenty (nieforemna podstawa, jeden czujnik Halla w każdym; kolejność Re, Ir, Nb, Os). Na koniec rdzeń otwiera się i jest w nim fiolka.', null, true);
 czesc('zegar', 'plansza', 'Drugi zegar (sterowany przez wieżę)', 'Zegar ze wskazówkami na blacie, ruszany przez wieżę: gdy gracze kręcą korbą, przesuwa się razem ze wskazówkami w AR i pokazuje godzinę przesuniętą o x (krok 10, „Zegary, które kłamią”). Tarcza bez wskazówek (znacznik AR) jest od 2026-12-08 na pleksie schowka z trybami — z blatu zniknęła.', null, true);
 czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Klocek 64 × 40 × 12,5 z gniazdem w obrysie podstawy próbki (staje tylko w jednym ułożeniu) i znakiem promieniowania; pod gniazdem SS49E. Na telefonie Fizyka startuje analiza.', null, true);
@@ -647,35 +647,40 @@ const PIERSCIENIE = [];
   brzeg(-78, 'teraz'); brzeg(182, '2059');                // 2026-12-13: skrócony, żeby zszedł z segmentu 4 (sloty)
   const m = box(224, 0.6, 40, mat(0x6b5133, { roughness: 0.6 })); m.position.set(52, -0.25, 118); g.add(m);    // most wpuszczony w blat (leży pod nim wieża)
   const gn = CIEMNY(), x0 = -30, dx = 42;
-  const ksz = [kolo(15.3, 32), [[-14.3, -14.3], [14.3, -14.3], [14.3, 14.3], [-14.3, 14.3]], wielokat(3, 36.6 / Math.sqrt(3), Math.PI), wielokat(6, 16.35, 0), [[-25.3, -7.3], [25.3, -7.3], [25.3, 7.3], [-25.3, 7.3]]];
+  const SOCZ = (a, b) => { const p = []; for (let k = 0; k <= 20; k++) { const t = -Math.PI / 2 + k * Math.PI / 20; p.push([a * Math.sin(t), b * Math.cos(t)]); } for (let k = 1; k < 20; k++) { const t = Math.PI / 2 + k * Math.PI / 20; p.push([a * Math.sin(t), b * Math.cos(t)]); } return p; };   // obrys soczewki (elipsa)
+  const ksz = [kolo(15.3, 32), [[-14.3, -14.3], [14.3, -14.3], [14.3, 14.3], [-14.3, 14.3]], wielokat(3, 36.6 / Math.sqrt(3), Math.PI), wielokat(6, 16.35, 0), SOCZ(19.3, 11.3)];
   ksz.forEach((p, k) => { const s = slup(p, 0.2, gn); s.position.set(x0 + k * dx, 0.06, 118); g.add(s); });   // gniazda = zagłębienia
   dodaj('most', g); etykieta('most', g, new THREE.Vector3(52, 10, 145), 'most w czasie'); }
-// tabliczki pierwiastków + osłona na brzegu „teraz” (autor 2026-12-13: zamiast ludzików i latarni; płaskie tabliczki z nitkami jak na baterii v3)
+// tabliczki fal światła + soczewka na brzegu „teraz” (autor 2026-12-13: zamiast ludzików i latarni; płaskie tabliczki z nitkami jak na baterii v3)
 { const g = new THREE.Group(); plansza.add(g);
-  // napis na wierzchu tabliczki w jej obrysie (UV z obrysu, żeby obraz nie powtarzał się co 1 mm)
-  const wierzch = (pkt, h, tx) => { const geo = new THREE.ShapeGeometry(new THREE.Shape(pkt.map(([x, z]) => new THREE.Vector2(x, -z))), 24); geo.rotateX(-Math.PI / 2);
+  // obraz na wierzchu tabliczki w jej obrysie (UV z obrysu, żeby obraz nie powtarzał się co 1 mm)
+  const wierzch = (pkt, h, tx, op) => { const geo = new THREE.ShapeGeometry(new THREE.Shape(pkt.map(([x, z]) => new THREE.Vector2(x, -z))), 24); geo.rotateX(-Math.PI / 2);
     geo.computeBoundingBox(); const bb = geo.boundingBox, p = geo.attributes.position, uv = geo.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), 1 - (p.getZ(i) - bb.min.z) / (bb.max.z - bb.min.z));
-    const m = mesh(geo, mat(0xffffff, { map: tx, metalness: 0.35, roughness: 0.45 }), false); m.position.y = h + 0.05; return m; };
+    const m = mesh(geo, mat(0xffffff, Object.assign({ map: tx, metalness: 0.35, roughness: 0.45 }, op || {})), false); m.position.y = h + 0.05; return m; };
   // nitki: 5 delikatnych, splatających się żył przez całą tabliczkę (jak na bokach baterii v3)
   const nitki = (c, W, H, kol) => { c.strokeStyle = kol; c.lineCap = 'round';
-    for (let k = 0; k < 5; k++) { c.lineWidth = 7; c.beginPath();
+    for (let k = 0; k < 5; k++) { c.lineWidth = 6; c.beginPath();
       for (let y = 0; y <= H; y += 6) { const x = W * (0.1 + 0.2 * k) + Math.sin(y / H * Math.PI * 2.2 + k * 1.7) * W * 0.12 + Math.sin(y / H * 9 + k) * 6; y ? c.lineTo(x, y) : c.moveTo(x, y); }
       c.stroke(); } };
-  const st = [[kolo(15, 40), 'H', 1, '#c94f3d'], [[[-14, -14], [14, -14], [14, 14], [-14, 14]], 'He', 2, '#3d7fc9'], [wielokat(3, 36 / Math.sqrt(3), Math.PI), 'B', 5, '#4fae6a'], [wielokat(6, 16, 0), 'Ne', 10, '#9b5fc0']];
-  const poz = [[-84, 104], [-50, 104], [-80, 134], [-44, 134]], T = 4;
-  st.forEach(([p, sym, z, kol], k) => { const t = new THREE.Group(); t.position.set(poz[k][0], 0, poz[k][1]); g.add(t);
-    t.add(slup(p, T, mat(parseInt(kol.slice(1), 16), { metalness: 0.4, roughness: 0.5 })));
-    t.add(wierzch(p, T, tekstura((c, W, H) => { c.fillStyle = '#b08a48'; c.fillRect(0, 0, W, H); nitki(c, W, H, 'rgba(232,200,120,.75)');
-      c.fillStyle = '#1e150b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 44px Georgia'; c.fillText(z, W / 2, H * (sym === 'B' ? 0.62 : 0.24));
-      c.font = 'bold ' + (sym.length > 1 ? 104 : 124) + 'px Georgia'; c.fillText(sym, W / 2, H * (sym === 'B' ? 0.82 : 0.6)); }))); });
-  // osłona (dawna latarnia): tabliczka 50 × 14 ze znakiem promieniowania, też z nitkami
-  const pr = [[-25, -7], [25, -7], [25, 7], [-25, 7]], o = new THREE.Group(); o.position.set(-12, 0, 112); g.add(o);
-  o.add(slup(pr, T, mat(0x6d7178, { metalness: 0.6, roughness: 0.5 })));
-  o.add(wierzch(pr, T, tekstura((c, W, H) => { c.fillStyle = '#e1b52c'; c.fillRect(0, 0, W, H); nitki(c, W, H, 'rgba(255,236,160,.7)');
-    c.save(); c.translate(W / 2, H / 2); c.scale(1, 3.4); c.fillStyle = '#1a1a1a';
-    for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, H * 0.12, k * 2.094 - 0.5, k * 2.094 + 0.5); c.fill(); } c.restore(); }, 512, 512)));
-  dodaj('pionki', g); etykieta('pionki', g, new THREE.Vector3(-65, 20, 118), 'tabliczki pierwiastków + osłona'); }
+  // fala: tyle grzbietów, ile minut przejścia (czerwona najdłuższa fala = 1 grzbiet … fioletowa najkrótsza = 10); grubość linii jak długość fali: czerwona najgrubsza, fioletowa najcieńsza
+  const fala = (c, W, H, n, kol, gr) => { c.strokeStyle = kol; c.lineWidth = gr; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    const x0 = W * 0.12, x1 = W * 0.88, A = H * 0.2;
+    for (let i = 0; i <= 400; i++) { const t = i / 400, x = x0 + (x1 - x0) * t, y = H / 2 - A * Math.sin(t * n * 2 * Math.PI - Math.PI / 2) * 0.5 - A * 0.5 + A; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.stroke(); };
+  const st = [[kolo(15, 40), 1, '#e0452f', 'czerwona'], [[[-14, -14], [14, -14], [14, 14], [-14, 14]], 2, '#f2c230', 'żółta'], [wielokat(3, 36 / Math.sqrt(3), Math.PI), 5, '#3fae5a', 'zielona'], [wielokat(6, 16, 0), 10, '#8a4fd0', 'fioletowa']];
+  const poz = [[-86, 102], [-52, 102], [-86, 136], [-52, 136]], T = 4;
+  st.forEach(([p, n, kol], k) => { const t = new THREE.Group(); t.position.set(poz[k][0], 0, poz[k][1]); g.add(t);
+    t.add(slup(p, T, mat(0x3a2b1c, { metalness: 0.4, roughness: 0.5 })));
+    t.add(wierzch(p, T, tekstura((c, W, H) => { c.fillStyle = '#1e170f'; c.fillRect(0, 0, W, H); nitki(c, W, H, 'rgba(176,138,72,.55)');
+      const y0 = n === 5 ? H * 0.2 : 0; c.save(); c.translate(0, y0); fala(c, W, H, n, kol, { 1: 16, 2: 12, 5: 8, 10: 4.5 }[n]); c.restore(); }))); });
+  // soczewka (dawna latarnia): przezroczysta tabliczka w kształcie soczewki; promień przejdzie przez portal tylko przez nią, a ona musi wrócić
+  const SO = (() => { const p = []; for (let k = 0; k <= 20; k++) { const t = -Math.PI / 2 + k * Math.PI / 20; p.push([19 * Math.sin(t), 11 * Math.cos(t)]); } for (let k = 1; k < 20; k++) { const t = Math.PI / 2 + k * Math.PI / 20; p.push([19 * Math.sin(t), 11 * Math.cos(t)]); } return p; })();
+  const o = new THREE.Group(); o.position.set(-70, 0, 72); g.add(o);
+  o.add(slup(SO, T, mat(0xbfe6ff, { transparent: true, opacity: 0.45, roughness: 0.05, metalness: 0.1 })));
+  o.add(wierzch(SO, T, tekstura((c, W, H) => { c.clearRect(0, 0, W, H); nitki(c, W, H, 'rgba(230,245,255,.55)');
+    c.strokeStyle = 'rgba(255,236,170,.9)'; c.lineWidth = 6; [-0.18, 0, 0.18].forEach(d => { c.beginPath(); c.moveTo(W * 0.08, H * (0.5 + d)); c.lineTo(W * 0.5, H * 0.5); c.lineTo(W * 0.92, H * (0.5 - d)); c.stroke(); }); }), { transparent: true }));
+  dodaj('pionki', g); etykieta('pionki', g, new THREE.Vector3(-70, 20, 90), 'fale światła + soczewka'); }
 // rdzeń + gniazda fragmentów
 { const g = new THREE.Group(); g.position.set(57, 0, -50); plansza.add(g);       // 2026-12-13: z segmentu 4 na segment 3 (segment 4 = sloty)
   const pod = cyl(36, 6, MOSIADZ(), 48); pod.position.y = 3; g.add(pod);
