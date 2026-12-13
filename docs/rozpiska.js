@@ -40,7 +40,7 @@ const ROZPISKA = [
     { id: 'druk-kapsula', co: 'Kapsuła z próbką + czytnik (analizator Fizyka)', plik: 'cad/stl/kapsula/', info: 'wersja 3 (2026-12-08): kapsuła Ø25,2 × 48,2, próbka z podstawą o 30% węższą (12 × 13 × 24) i nowy czytnik — drukować od nowa; znak na 3 polach, próbka luźno w środku; korpus i czytnik wczytać razem ze znakiem (drugi filament); próbka-stożek (magnes w podstawie zakryty dekielkiem 1 mm — probka_dekielek.stl, przykleić jak w Kogucie i Sowie) staje w czytniku tylko w jednym ułożeniu, magnes Ø6,9 × 2,2' },
     { id: 'druk-wieza', co: 'Wieża dziesięciokątna 123,2 mm między ścianami (ściana 40 mm), korpus ok. 255 mm (segmenty, panel z serwem, szufladki)', czeka: 'model wieży' },
     { id: 'druk-szesciokaty', co: '2 sześciokąty (zamek, podstawa wieży)', czeka: 'model' },
-    { id: 'druk-kryptex', co: 'Kryptex (5 pierścieni 1–20)', czeka: 'model' },
+    { id: 'druk-kryptex', co: 'Kryptex Ø56 × 57 mm (5 pierścieni 1–20, kod 11 · 10 · 8 · 3 · 15)', plik: 'cad/stl/kryptex/', info: 'biały: obudowa (kołnierzem do stołu), szuflada, 5 pierścieni; złote: 2 tarcze i liczby (pierścień_k_baza + pierścień_k_liczby wczytać razem jako 1 obiekt z 2 częściami, AMS); tarcze przyklejone (dolna na obudowę po nałożeniu pierścieni, górna na szufladę); magnes 6×3 od spodu tarczy dolnej' },
     { id: 'druk-planety', co: 'Pierścień 5 planet + zodiak', czeka: 'model' },
     { id: 'druk-rdzen', co: 'Rdzeń + 4 fragmenty (Re, Ir, Nb, Os)', czeka: 'model; wielkie litery?' },
     { id: 'druk-most', co: 'Most: 4 pionki + latarnia', czeka: 'model', info: 'od 2026-12-07 bez magnesów, czujników i kształtnych stóp — tylko rekwizyt; imiona z alfabetu greckiego i kolory od autora; bez fizycznego guzika (przycisk na telefonie Logika)' },

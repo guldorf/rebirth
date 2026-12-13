@@ -1,0 +1,220 @@
+# REBIRTH — kryptex do druku (krok 7; decyzja autora 2026-12-13: „biały, a dwie tarcze i liczby złote”).
+# Stoi pionowo w wieży za panelem na ścianach 8, 9, 0 (panel 196…255 mm) — wysokość całości 57 mm, Ø56.
+# 5 pierścieni z liczbami 1–20, kod od góry 11 · 10 · 8 · 3 · 15. W środku szuflada Ø31 × ok. 50 mm
+# (fragment 1 + zwinięte wyblakłe zdjęcie, krótszy bok ok. 45 mm).
+#
+# Mechanizm (oś pionowa z, spód z = 0, kąt 0° = szczelina = linia odczytu ze znacznikami na tarczach):
+#   OBUDOWA (biała) — rura zew. Ø39,6 z kołnierzem Ø45 u góry; podłużna szczelina od dolnego zęba do góry.
+#   TARCZA DOLNA (złota) — Ø56 × 4, gniazdo na dół rury (klej), gniazdo na magnes 6×3 od spodu (czujnik Halla), znacznik.
+#   PIERŚCIENIE (białe + złote liczby) — nasuwane na rurę od dołu; w otworze rowek obwodowy na ząb szuflady i jedna
+#     osiowa bramka pod liczbą z kodu. Pierścień i jego liczby to jeden obiekt z 2 częściami (AMS).
+#   SZUFLADA (biała) — rura w obudowie z 5 zębami w szczelinie; każdy ząb siedzi w rowku swojego pierścienia.
+#     Wysuwa się do góry tylko, gdy wszystkie bramki stoją przy szczelinie (kod na linii odczytu).
+#   TARCZA GÓRNA (złota) — Ø56 × 3, przyklejona na szufladę (gniazdo), znacznik nad szczeliną; za nią się ciągnie.
+# Montaż: szuflada w obudowę (zęby w szczelinie) → pierścienie od dołu, od 1 (góra) do 5, bramkami do szczeliny
+#   (zęby przechodzą przez bramki do rowków) → tarcza dolna na klej. Tarcza górna na klej na szufladę.
+# Druk: obudowa kołnierzem do stołu (plik już obrócony), reszta tak jak w pliku; bez podpór.
+# Uruchom: python cad/kryptex.py → cad/stl/kryptex/ + podgląd cad/podglad/kryptex.png
+import os, sys, math
+import numpy as np, manifold3d as m3, trimesh
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bateria
+from bateria import napis
+
+TU = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(TU, 'stl', 'kryptex'); os.makedirs(OUT, exist_ok=True)
+bateria.FONT = r'C:\Windows\Fonts\arialbd.ttf'
+
+KOD = [11, 10, 8, 3, 15]              # od górnego pierścienia (1) do dolnego (5)
+R_ZEW = 28.0                          # pierścienie i tarcze Ø56
+R_RURA, GR_RURA = 19.8, 2.4           # obudowa: zew. r, ścianka
+R_OTW = 20.0                          # otwór pierścienia (luz 0,2 na rurze)
+R_ROWEK = 22.0                        # rowek i bramka w pierścieniu
+ROWEK_H = 4.0                         # wysokość prostej części rowka (nad nią faza 45° — druk bez podpór)
+BRAMKA_W = 5.0                        # szerokość bramki (ząb 4 + luz)
+R_SZUF, GR_SZUF = 17.1, 1.6           # szuflada: zew. r (luz 0,3 do obudowy), ścianka
+DNO_SZUF = 1.2
+ZAB_W, ZAB_H, R_ZAB = 4.0, 3.0, 21.6  # ząb: szerokość, wysokość, zasięg
+SZCZ_W = 4.6                          # szczelina obudowy
+H_PIER, ODST = 9.2, 0.3               # pierścień, odstęp
+TD_H, TD_GN = 4.0, 1.2                # tarcza dolna: grubość, gniazdo na rurę
+TG_H, TG_GN = 3.0, 1.0                # tarcza górna: grubość, gniazdo na szufladę
+KOL_R, KOL_H = 22.5, 2.0              # kołnierz obudowy
+LICZ_H, LICZ_MAXL, LICZ_GL = 5.0, 7.0, 0.6
+MAG_D, MAG_H, MAG_R = 6.3, 3.2, 24.0  # magnes 6×3 w tarczy dolnej (od spodu, na promieniu 24, naprzeciw szczeliny)
+SEG = 180
+
+Z_PIER0 = TD_H + ODST                                    # spód dolnego pierścienia (5)
+def z_pier(k): return Z_PIER0 + (5 - k) * (H_PIER + ODST)  # spód pierścienia k (1 = góra)
+Z_KOL = z_pier(1) + H_PIER + ODST                        # spód kołnierza
+Z_RURA_GORA = Z_KOL + KOL_H
+Z_RURA_DOL = TD_H - TD_GN
+Z_TG = Z_RURA_GORA + 0.2                                 # spód tarczy górnej
+Z_SZUF_DOL = Z_RURA_DOL + 0.2
+Z_SZUF_GORA = Z_TG + TG_GN
+H_CALOSC = Z_TG + TG_H
+
+
+def walec(r, h, z0=0.0, r2=None, n=SEG):
+    return m3.Manifold.cylinder(h, r, r if r2 is None else r2, n).translate([0, 0, z0])
+
+def pudlo(x0, x1, y0, y1, z0, z1):
+    return m3.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
+
+def znacznik(z0, h):
+    # trójkątne wcięcie w krawędzi tarczy na kącie 0° (linia odczytu), czubkiem do środka
+    t = m3.CrossSection([[(R_ZEW - 3.2, 0), (R_ZEW + 1, -2.4), (R_ZEW + 1, 2.4)]])
+    return t.extrude(h + 0.2).translate([0, 0, z0 - 0.1])
+
+
+def obudowa():
+    o = walec(R_RURA, Z_RURA_GORA - Z_RURA_DOL, Z_RURA_DOL) + walec(KOL_R, KOL_H, Z_KOL)
+    o -= walec(R_RURA - GR_RURA, Z_RURA_GORA - Z_RURA_DOL + 2, Z_RURA_DOL - 1)
+    z_sz = z_pier(5) + H_PIER / 2 - ZAB_H / 2 - 0.5
+    o -= pudlo(R_RURA - GR_RURA - 1, KOL_R + 1, -SZCZ_W / 2, SZCZ_W / 2, z_sz, Z_RURA_GORA + 1)
+    return o
+
+def tarcza_dol():
+    t = walec(R_ZEW, TD_H)
+    t -= walec(R_RURA + 0.15, TD_GN + 0.1, TD_H - TD_GN)                       # gniazdo na rurę (klej)
+    t -= walec(MAG_D / 2, MAG_H, -0.01, n=40).translate([-MAG_R, 0, 0])          # magnes od spodu
+    t -= znacznik(0, TD_H)
+    return t
+
+def tarcza_gora():
+    t = walec(R_ZEW, TG_H, Z_TG)
+    t -= walec(R_SZUF + 0.15, TG_GN + 0.01, Z_TG - 0.01)                         # gniazdo na szufladę (klej)
+    t -= znacznik(Z_TG, TG_H)
+    return t
+
+def szuflada():
+    s = walec(R_SZUF, Z_SZUF_GORA - Z_SZUF_DOL, Z_SZUF_DOL)
+    s -= walec(R_SZUF - GR_SZUF, Z_SZUF_GORA - Z_SZUF_DOL, Z_SZUF_DOL + DNO_SZUF)
+    for k in range(1, 6):
+        zc = z_pier(k) + H_PIER / 2
+        s += pudlo(R_SZUF - GR_SZUF / 2, R_ZAB, -ZAB_W / 2, ZAB_W / 2, zc - ZAB_H / 2, zc + ZAB_H / 2)
+    return s
+
+def liczby(kod, z0):
+    """Złote liczby 1–20 jako wkładki 0,6 mm w zewnętrzną ściankę pierścienia (układ pierścienia: bramka na 0°,
+    liczba `kod` na 0°, liczba n na (n − kod)·18°). Napis zawinięty na walec przez warp."""
+    zc = z0 + H_PIER / 2
+    w = m3.Manifold()
+    for n in range(1, 21):
+        cs = napis(str(n), LICZ_H, LICZ_MAXL)
+        a0 = math.radians((n - kod) * 18)
+        b = cs.extrude(LICZ_GL + 0.4).refine_to_length(0.35)    # wystaje 0,4 poza pierścień — bez wspólnych ścian
+        def zawin(v, a0=a0):
+            x, y, e = v[:, 0], v[:, 1], v[:, 2]
+            r = R_ZEW - LICZ_GL - 0.01 + e
+            a = a0 + x / R_ZEW
+            return np.column_stack([r * np.cos(a), r * np.sin(a), zc + y])
+        w += b.warp_batch(zawin)
+    return w
+
+def pierscien(k):
+    z0 = z_pier(k); zc = z0 + H_PIER / 2
+    p = walec(R_ZEW, H_PIER, z0) - walec(R_OTW, H_PIER + 2, z0 - 1)
+    p -= walec(R_ROWEK, ROWEK_H, zc - ROWEK_H / 2)                                          # rowek na ząb
+    p -= walec(R_ROWEK, R_ROWEK - R_OTW + 0.01, zc + ROWEK_H / 2 - 0.01, r2=R_OTW - 0.01)   # faza 45° nad rowkiem
+    p -= pudlo(R_OTW - 1, R_ROWEK, -BRAMKA_W / 2, BRAMKA_W / 2, z0 - 1, z0 + H_PIER + 1)    # bramka
+    l = liczby(KOD[k - 1], z0)
+    return p - l, l ^ p
+
+
+def zapisz(man, nazwa, obrot=False, dz0=True):
+    me = man.to_mesh(); v = np.asarray(me.vert_properties)[:, :3].copy(); f = np.asarray(me.tri_verts)
+    if obrot: v[:, 1] *= -1; v[:, 2] *= -1                  # 180° wokół osi x (druk do góry nogami)
+    if dz0: v[:, 2] -= v[:, 2].min()                        # pierścień: baza i liczby zostają we wspólnym układzie
+    plik = os.path.join(OUT, nazwa)
+    trimesh.Trimesh(v, f, process=False).export(plik)
+    if trimesh.load(plik).is_watertight: return True
+    # po zapisie (float32) bliskie wierzchołki się skleiły — czysta siatka: bez trójkątów zerowej powierzchni
+    for cyfry in (6, 5, 4):
+        t = trimesh.Trimesh(v, f, process=False)
+        t.merge_vertices(digits_vertex=cyfry); t.update_faces(t.nondegenerate_faces(height=1e-7)); t.update_faces(t.unique_faces())
+        t.remove_unreferenced_vertices()
+        if t.is_watertight and abs(t.volume - man.volume()) < 1e-3 * man.volume() + 0.01:
+            t.export(plik)
+            if trimesh.load(plik).is_watertight: return True
+    return False
+
+def obrot(man, deg): return man.rotate([0, 0, deg])
+
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
+    print(f'wysokość całości {H_CALOSC:.1f} mm, Ø{2 * R_ZEW:.0f}; szuflada w środku Ø{2 * (R_SZUF - GR_SZUF):.1f} × '
+          f'{Z_SZUF_GORA - Z_SZUF_DOL - DNO_SZUF:.1f} mm (do spodu tarczy górnej {Z_TG - Z_SZUF_DOL - DNO_SZUF:.1f})')
+    assert H_CALOSC <= 58.0
+    O, TD, TG, S = obudowa(), tarcza_dol(), tarcza_gora(), szuflada()
+    P = {k: pierscien(k) for k in range(1, 6)}
+    wyn = {}
+    wyn['kryptex_obudowa.stl'] = zapisz(O, 'kryptex_obudowa.stl', obrot=True)
+    wyn['kryptex_tarcza_dol.stl'] = zapisz(TD, 'kryptex_tarcza_dol.stl')
+    wyn['kryptex_tarcza_gora.stl'] = zapisz(TG, 'kryptex_tarcza_gora.stl', obrot=True)
+    wyn['kryptex_szuflada.stl'] = zapisz(S, 'kryptex_szuflada.stl')
+    for k, (b, l) in P.items():
+        # baza i liczby w jednym układzie (wspólne z = 0 → w Bambu wczytać razem jako jeden obiekt z 2 częściami)
+        dz = -z_pier(k)
+        wyn[f'kryptex_pierscien_{k}_baza.stl'] = zapisz(b.translate([0, 0, dz]), f'kryptex_pierscien_{k}_baza.stl', dz0=False)
+        wyn[f'kryptex_pierscien_{k}_liczby.stl'] = zapisz(l.translate([0, 0, dz]), f'kryptex_pierscien_{k}_liczby.stl', dz0=False)
+    for n, ok in wyn.items(): print(f'  {n:34s} szczelne {ok}')
+    assert all(wyn.values())
+
+    # ---------- kontrole ----------
+    def kol(a, b): return (a ^ b).volume()
+    ruch = TG + S
+    stale = [('obudowa', O), ('tarcza dolna', TD)]
+    def pierscienie(ustaw):            # ustaw[k] = liczba na linii odczytu
+        return [(f'pierścień {k}', obrot(P[k][0] + P[k][1], -(ustaw[k - 1] - KOD[k - 1]) * 18)) for k in range(1, 6)]
+    czesci = stale + pierscienie(KOD) + [('szuflada + tarcza górna', ruch)]
+    naj = 0.0
+    for i in range(len(czesci)):
+        for j in range(i + 1, len(czesci)):
+            v = kol(czesci[i][1], czesci[j][1]); naj = max(naj, v)
+            if v > 1e-3: print(f'  KOLIZJA {czesci[i][0]} / {czesci[j][0]}: {v:.3f} mm³')
+    print(f'zamknięty, kod ustawiony: największa kolizja {naj:.4f} mm³')
+    zle = list(KOD); zle[2] = KOD[2] + 1
+    for nazwa, ustaw in (('kod', KOD), ('kod z błędem na 3. pierścieniu', zle), ('losowo', [4, 17, 1, 9, 20])):
+        pr = pierscienie(ustaw)
+        if nazwa != 'kod':        # zamknięty, pierścienie obrócone: też bez kolizji
+            assert max(kol(ruch, p) for _, p in pr) < 1e-3
+        maks = 0.0; blok = None
+        for d in np.arange(0, Z_RURA_GORA - z_pier(5) + 2, 0.5):
+            m = ruch.translate([0, 0, d])
+            v = max(kol(m, p) for _, p in pr + stale)
+            if v > 1e-3 and blok is None: blok = d
+            maks = max(maks, v)
+        print(f'  {nazwa:32s}: szuflada ' + ('wysuwa się do końca (kolizje 0)' if blok is None else f'blokuje się po {blok:.1f} mm'))
+        assert (blok is None) == (nazwa == 'kod')
+
+    # ---------- podgląd ----------
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+    BIALY, ZLOTO = '#efece4', '#d4af5a'
+    fig = plt.figure(figsize=(16, 8.5), facecolor='#1c1a17')
+    zbior = {'tri': [], 'kol': []}             # wszystkie trójkąty jednego widoku w jednej kolekcji (poprawne sortowanie głębi)
+    def rysuj(ax, m, kol, dx=0, dz=0, alfa=1.0):
+        me = m.to_mesh(); v = np.asarray(me.vert_properties)[:, :3] + [dx, 0, dz]; f = np.asarray(me.tri_verts)
+        tri = v[f]; nn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-9
+        sw = np.clip(0.35 + 0.65 * (nn @ np.array([0.55, -0.6, 0.6])), 0.18, 1)
+        c = np.array(matplotlib.colors.to_rgb(kol))
+        zbior['tri'].append(tri); zbior['kol'].append(np.c_[c * sw[:, None], np.full(len(sw), alfa)])
+    def ustaw_ax(ax, xr, zr, tytul):
+        ax.add_collection3d(Poly3DCollection(np.concatenate(zbior['tri']), facecolors=np.concatenate(zbior['kol']), linewidths=0))
+        zbior['tri'].clear(); zbior['kol'].clear()
+        ax.set_xlim(*xr); ax.set_ylim(-35, 35); ax.set_zlim(*zr); ax.set_box_aspect((xr[1] - xr[0], 70, zr[1] - zr[0]))
+        ax.view_init(elev=14, azim=-25); ax.axis('off'); ax.set_facecolor('#1c1a17')
+        ax.set_title(tytul, color='#e8dcc0', fontsize=12)
+    ax = fig.add_subplot(1, 2, 1, projection='3d')
+    rysuj(ax, TD, ZLOTO); rysuj(ax, O, BIALY); rysuj(ax, TG, ZLOTO)
+    for k in range(1, 6): rysuj(ax, P[k][0], BIALY); rysuj(ax, P[k][1], ZLOTO)
+    ustaw_ax(ax, (-35, 35), (0, 60), f'zamknięty, kod {" · ".join(map(str, KOD))} na linii odczytu (Ø56 × {H_CALOSC:.0f} mm)')
+    ax = fig.add_subplot(1, 2, 2, projection='3d')
+    rysuj(ax, TD, ZLOTO, dz=-14); rysuj(ax, O, BIALY, dz=-4)
+    for k in range(1, 6): rysuj(ax, P[k][0], BIALY, dx=75); rysuj(ax, P[k][1], ZLOTO, dx=75)
+    rysuj(ax, S, BIALY, dz=40); rysuj(ax, TG, ZLOTO, dz=52)
+    ustaw_ax(ax, (-35, 110), (-15, 112), 'rozłożony: tarcza dolna · obudowa ze szczeliną · szuflada z 5 zębami · tarcza górna · pierścienie')
+    plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'kryptex.png'), dpi=80, facecolor='#1c1a17')
+    print('zapisano', OUT, 'i podglad/kryptex.png')
