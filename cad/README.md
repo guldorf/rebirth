@@ -91,6 +91,8 @@ Przedni sześciokąt (**bok 106 mm** — osie zawiasów pudełka leżą na sześ
 | `zamek_zawleczka.stl` | 1 | pionowo, tyłem (otwór na filament) do stołu, z podporą pod uchwytem; PETG mocniejszy (ścianka wokół filamentu ok. 1 mm w rowku) |
 
 Drobne: 7× wkładka M3 (5 w narożnikach korpusu od tyłu, 2 w środku), 5× M3×6 + 2× M3×10, sprężyna Ø4 × ok. 14 mm.
+**Pliki do druku ze ścieżkami białymi (2026-12-13): `druk/zamek/*.3mf` + `druk/zamek/LISTA.md`** (`python cad/druk_zamek.py`) — jeden 3MF na wydruk, części w kolorach już na miejscach; filamenty F1 srebrno-złoty, F2 biały, F3 czerwony, F4 czarny (lista w LISTA.md).
+
 Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `zamek_mechanizm.png`, `zamek_pierscien_spod.png`
 (`python cad/zamek_podglad.py`). Do dopracowania: zawias sześciokąta przy blacie (sam zamek jest już na osi szwu).
 
