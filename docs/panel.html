@@ -125,7 +125,7 @@ const ago = t => t ? fmtDur(Date.now() - t) + ' temu' : '—';
 const STATUS = { solved: 'rozwiązana', active: 'trwa', locked: 'czeka' };
 const ROMAN_ACT = ['I', 'II', 'III', 'IV'];
 // kroki, po których jest transmisja z przyszłości (jak w transmisje.js)
-const TRANSMISJE_KEYS = ['logowanie', 'sejf', 'pierscienie', 'list', 'labirynt', 'kryptex', 'most', 'zegary', 'zdjecie', 'totemy', 'kola', 'tabliczki', 'planety', 'fragmenty', 'awaria', 'reaktor'];
+const TRANSMISJE_KEYS = ['logowanie', 'sejf', 'pierscienie', 'list', 'labirynt', 'kryptex', 'most', 'zegary', 'korba', 'zdjecie', 'totemy', 'kola', 'tabliczki', 'planety', 'fragmenty', 'awaria', 'reaktor'];
 let S = {}, setupLoaded = false;
 const N = k => pname(k, S.meta);
 // ręcznie rozwinięte / zwinięte karty (klucz kroku albo 'setup')
@@ -257,6 +257,7 @@ function detail(p) {
   if (p.key === 'fragmenty') row('kolejność (I→IV)', '<b style="color:var(--glow)">Re 3 · Ir 4 · Nb 6 · Os 9</b> (kod z kartki: 96 / 34)');
   if (p.key === 'labirynt') row('rozwiązanie', 'zdjąć 5 złotych końcówek z co drugiej ścianki wieży (jedna z kluczem), złożyć w śrubokręt (kwadratowe, na magnesach), w otwór ze złotym kołnierzem i wykręcić śrubę → wieżę stawia się ręcznie');
   if (p.key === 'antena') row('rozwiązanie', 'antenę z 5 końcówek zamontować na szczycie wieży (gniazdo z magnesem); czujnik Halla w wieży zalicza krok (na razie zalicza mistrz gry) → serwo otwiera panel wieży: kryptex + strona z dziennika');
+  if (p.key === 'korba') row('kombinacja', '<b style="color:var(--glow);letter-spacing:.1em">' + KORBA.kombinacja.map(n => Math.abs(n) + (n > 0 ? ' ↻' : ' ↺')).join(' · ') + '</b> (godzina z logo 3:35: prawo, lewo, prawo; reset po ' + KORBA.resetS + ' s bez ruchu) — wieża zalicza (na razie zalicza mistrz gry) → tryby kręcą się do końca gry, zza pleksy wypada bateria');
   if (p.key === 'kryptex') row('kod', '<b style="color:var(--glow);letter-spacing:.2em">11 · 10 · 8 · 3 · 15</b>');
   if (p.key === 'tabliczki') row('podnieść segmenty', '<b style="color:var(--glow);letter-spacing:.2em">' + SAFE.WIEZA.split('').join(' · ') + '</b> (Fibonacci, w tej kolejności; w AR Astronoma: Merkury, Wenus, Ziemia, Jowisz, Neptun; zła kolejność → po 10 s brzęczyk)');
   if (p.key === 'pierscienie') { const kod = (S.safe && S.safe.code) || SAFE.KOD; row('rozwiązanie', 'kod sejfu ' + kod + ' → <b style="color:var(--glow);letter-spacing:.15em">' + kod.match(/../g).join(' · ') + '</b> → glify z tkaniny (pierścień zewn., środk., wewn.)'); row('glify', glifyHTML(kod)); }
