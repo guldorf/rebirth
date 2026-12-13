@@ -21,6 +21,14 @@
   .pill.gives { color: var(--ok); border-color: #2f6b45; }
   .todo { position: absolute; top: 12px; right: 12px; background: #3a1f12; color: #f0997b; border: 1px solid #993c1d; font-size: 11px; padding: 1px 8px; border-radius: 99px; }
   .todos { margin: 6px 2px 0; padding-left: 16px; font-size: 12px; color: #f0997b; line-height: 1.4; }
+  table.pp { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.pp th { text-align: left; color: var(--brass); font-weight: 400; font-family: Georgia, serif; padding: 5px 6px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
+  table.pp td { padding: 5px 6px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.4; }
+  table.pp td.n { color: var(--brass); white-space: nowrap; }
+  table.pp td.ot { color: #f0997b; }
+  table.pp .pr, .todos .pr, .open-list .pr { color: #8fc9a8; }
+  table.pp tr.akt td { color: var(--brass); font-family: Georgia, serif; letter-spacing: .08em; padding-top: 10px; border-top: 0; }
+  .pp-wrap { max-height: 560px; overflow: auto; }
   .open-list li { margin: 6px 0; line-height: 1.5; font-size: 14px; }
   .open-list b { color: var(--glow); font-weight: 500; }
   .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 6px 0 14px; }
@@ -77,6 +85,7 @@
   <div class="stats" id="stats"></div>
   <div class="chart" id="chart"><h3>POSTĘP PRAC</h3><svg id="chartSvg"></svg><div class="tip" id="chartTip"></div></div>
   <div class="card" style="margin:0 0 18px"><h2>MODEL 3D — WIEŻA I PLANSZA</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Wieża z rozstrzeleniem na części, rozłożona plansza i rzeczy poza planszą (model roboczy, wymiary w mm). Najedź na część, kliknij, by ją opisać. <a href="model.html" style="color:var(--brass)">Otwórz na cały ekran</a> · <a href="model.html?rtg=1" style="color:#8cc8ff">☢ RTG — elektronika i przewody z nazwami</a></p><iframe src="model.html?osadzony" loading="lazy" title="Model 3D" style="width:100%;height:640px;border:0;border-radius:10px;display:block;background:#120f0b"></iframe></div>
+  <div class="card" style="margin:0 0 18px"><h2>TABELA PRZEPŁYWU GRY</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Co gracze mają w ręku i skąd, co robią, co dostają i co tym steruje. <span style="color:#f0997b">Czerwone</span> = otwarta decyzja, <span style="color:#8fc9a8">zielone</span> = propozycja. Plik: docs/przeplyw.js.</p><div class="pp-wrap"><table class="pp" id="przeplyw"></table></div></div>
   <div class="card" style="margin:0 0 18px"><h2>ROZPISKA — CO MOŻNA ROBIĆ</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Zaznaczenia zapisują się w tej przeglądarce (każde urządzenie osobno). „Można teraz” = pliki i decyzje są gotowe.</p><div id="rozpiska"></div></div>
   <div class="card" id="test-baterii" style="margin:0 0 18px"><h2>TEST BATERII — ESP32-S3 (na przewodach)</h2>
     <p class="muted" style="font-size:12px;margin:0 0 10px">Program symuluje krok „Baterie z pierwiastków”: rozpoznaje baterie po rezystorze, zapala w nich diodę jak płomień i sprawdza kolejność (potem awaria reaktora i Gadolin). Złączy magnetycznych jeszcze nie ma — baterię podłącza się 2 przewodami.</p>
@@ -110,14 +119,15 @@
   <p class="muted" id="src" style="font-size:12px;margin:0 0 6px"></p>
   <div class="grid" id="grid"></div>
   <div class="card" style="margin-top:18px"><h2>DŹWIĘKI I WYCINKI PO KOLEI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Co i kiedy pojawia się na telefonach. 🔊 transmisja z 2059 (lektor) · 📻 nagranie z archiwum radia (spikerka) · 📰 wycinek z gazety (bez dźwięku) · 📞 kurierka (wysyła mistrz gry) · 🌀 teleport w wieży (głośnik wieży, nie telefon). Transmisje i wycinki trafiają na jeden telefon, po kolei. Na kartach kroków kliknij 🔊 / 📻 / 🌀, żeby odsłuchać.</p><table class="media" id="media"></table></div>
-  <div class="card" style="margin-top:18px"><h2>DO DOGRANIA</h2><ul class="open-list" id="open"><li class="muted">Wczytuję ZAGADKI.md…</li></ul></div>
+  <div class="card" style="margin-top:18px"><h2>DO DOGRANIA</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Otwarte decyzje z tabeli przepływu (jedna linijka każda). Historia decyzji: ZAGADKI.md.</p><ul class="open-list" id="open"></ul></div>
 </div>
 <script src="common.js"></script>
 <script src="transmisje.js"></script>
 <script src="rozpiska.js"></script>
+<script src="przeplyw.js"></script>
 <script>
-// Make Rebirth: kroki z common.js (STEPS) + na żywo ZAGADKI.md z GitHuba (tabela kroków i sekcja „Otwarte”).
-// Obrazki: proste sceny SVG wg klucza kroku. Otwarte sprawy przypisane do kroków po słowach kluczowych.
+// Make Rebirth: kroki z common.js (STEPS) + na żywo ZAGADKI.md z GitHuba (tabela kroków).
+// Obrazki: proste sceny SVG wg klucza kroku. Otwarte sprawy: krótkie linijki z tabeli przepływu (przeplyw.js).
 const RAW = 'https://raw.githubusercontent.com/guldorf/rebirth/main/ZAGADKI.md';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -148,13 +158,6 @@ const SC = {
   awaria: '<rect x="0" y="0" width="200" height="120" fill="#2C2C2A"/><path d="M104 14l-22 44h18l-14 48 38-58h-20l16-34z" fill="#FAC775" stroke="#BA7517"/>' + tile(20, 70, 'GD', 30) + '<text x="35" y="64" font-size="11" fill="#FAC775" text-anchor="middle">8</text><path d="M50 85C80 85 120 100 150 100" stroke="#E24B4A" stroke-width="2" fill="none"/><rect x="150" y="88" width="34" height="24" rx="3" fill="#FAEEDA" stroke="#BA7517"/><text x="167" y="105" font-size="13" fill="#633806" text-anchor="middle">64</text>',
   final: '<circle cx="72" cy="60" r="32" fill="#E1F5EE" stroke="#1D9E75" stroke-width="6" stroke-dasharray="5 3"/><rect x="64" y="34" width="16" height="46" rx="4" fill="#fff" stroke="#2C2C2A"/><rect x="66" y="54" width="12" height="24" rx="2" fill="#5DCAA5"/><rect x="63" y="28" width="18" height="7" fill="#712B13"/><rect x="132" y="36" width="54" height="38" fill="#FFF8E6" stroke="#BA7517" transform="rotate(-6 159 55)"/><circle cx="159" cy="55" r="7" fill="none" stroke="#C9A227" stroke-width="2"/><text x="159" y="96" font-size="10" fill="#633806" text-anchor="middle">O.O.</text>',
 };
-// słowa kluczowe: otwarta sprawa z ZAGADKI.md → krok
-const TAGS = {
-  start: ['kurier'], logowanie: ['sieć maszyny', 'wi-fi', 'login'], pierscienie: ['glif'], labirynt: ['pod wieżą', 'cylinder', 'końcówk'], antena: ['zasięg', 'szczycie wieży'],
-  list: ['spalony list', 'listu'], kola: ['pierwiastk', 'bateri', 'kostk'], kryptex: ['śrubokręt'],
-  zdjecie: ['zdjęcie'], tabliczki: ['tabliczk'], totemy: ['totem'], planety: ['niebie', 'niebo', 'atlas'],
-  fragmenty: ['matematyczn'], awaria: ['awari', 'ostatni pierwiast'], reaktor: ['tkanin', 'most w czasie', 'karty talent'], final: ['finał'],
-};
 const svg = k => '<svg viewBox="0 0 200 120">' + BG + (SC[k] || '') + '</svg>';
 
 function parseDoc(txt) {
@@ -168,13 +171,7 @@ function parseDoc(txt) {
       if (/^\d+$/.test(c[1])) rows[+c[1]] = { what: c[2], who: c[3], gives: c[4] };
     }
   }
-  const open = []; let inO = false;
-  for (const l of lines) {
-    if (/^## Otwarte/.test(l)) { inO = true; continue; }
-    if (inO && /^## /.test(l)) break;
-    if (inO && /^- /.test(l)) open.push(l.slice(2));
-  }
-  return { rows, open };
+  return { rows };
 }
 // dźwięki i wycinki po kolei: kurierka na start, potem po każdym kroku transmisja / artykuł z archiwum, na końcu epilog
 const ICON = { kurier: '📞', trans: '🔊', radio: '📻', gazeta: '📰', teleport: '🌀' };
@@ -231,14 +228,14 @@ function bindPlay(root) {
   }; });
 }
 function render(doc) {
-  const open = doc ? doc.open : [];
-  const todoFor = k => open.filter(o => (TAGS[k] || []).some(w => o.toLowerCase().includes(w)));
+  const todoFor = k => (PRZEPLYW[k] && PRZEPLYW[k].otw) || [];
+  const otwHtml = o => esc(o.co) + (o.prop ? ' <span class="pr">→ ' + esc(o.prop) + '</span>' : '');
   const card = (k, nr, name, desc, who, gives) => {
     const td = todoFor(k);
     return '<div class="sc' + (td.length ? ' open' : '') + '">' + (td.length ? '<span class="todo">do dogrania</span>' : '') + svg(k)
       + '<div class="nm">' + (nr ? nr + '. ' : '') + esc(name) + '</div><div class="ds">' + md(desc) + '</div>'
       + (who ? '<span class="pill who">' + md(who) + '</span>' : '') + (gives ? '<span class="pill gives">→ ' + md(gives) + '</span>' : '')
-      + (td.length ? '<ul class="todos">' + td.map(t => '<li>' + md(t) + '</li>').join('') + '</ul>' : '') + '</div>';
+      + (td.length ? '<ul class="todos">' + td.map(o => '<li>' + otwHtml(o) + '</li>').join('') + '</ul>' : '') + '</div>';
   };
   let h = '<div class="act">START</div>' + card('start', 0, 'Kurierka z Chronos Ekspres', 'Nagranie przez WhatsApp, paczka pod drzwiami zawinięta w czarną płachtę (po rozwinięciu: tkanina 100 × 100 cm z glifami), w środku wizytówka Chronos Ekspres (QR do gry). Numer 205 920 360 = hasło Wi-Fi (hotspot mistrza gry).', 'mistrz gry', 'paczka');
   let act = -1;
@@ -251,6 +248,8 @@ function render(doc) {
   });
   $('grid').innerHTML = h;
   bindPlay($('grid'));
+  const keys = ['start'].concat(STEPS.map(s => s.key)), open = [];
+  keys.forEach(k => todoFor(k).forEach(o => open.push({ k, o })));
   const nOpen = open.length, nSteps = STEPS.length, withTodo = ['start'].concat(STEPS.map(s => s.key)).filter(k => todoFor(k).length).length;
   $('stats').innerHTML = '<div class="stat"><div class="v">' + nSteps + '</div><div class="l">kroków gry</div></div>'
     + '<div class="stat"><div class="v">' + (nSteps + 1 - withTodo) + '</div><div class="l">kroków bez otwartych spraw</div></div>'
@@ -261,9 +260,18 @@ function render(doc) {
     ['Kroki gry', nSteps, 'wszystkie kroki w kolejności gry'],
     ['Kroki bez otwartych spraw', nSteps + 1 - withTodo, 'karty planu (start + kroki) bez etykiety „do dogrania”'],
     ['Kroki z otwartymi sprawami', withTodo, 'karty z etykietą „do dogrania”'],
-    ['Sprawy do dogrania', nOpen, 'punkty z sekcji „Otwarte” w ZAGADKI.md'],
+    ['Sprawy do dogrania', nOpen, 'otwarte decyzje z tabeli przepływu'],
   ]);
-  $('open').innerHTML = open.length ? open.map(o => '<li>' + md(o) + '</li>').join('') : '<li class="muted">Brak danych z ZAGADKI.md.</li>';
+  const nazwa = k => k === 'start' ? 'Start' : (STEPS.findIndex(s => s.key === k) + 1) + '. ' + STEPS.find(s => s.key === k).name;
+  $('open').innerHTML = open.length ? open.map(x => '<li><b>' + esc(nazwa(x.k)) + ':</b> ' + otwHtml(x.o) + '</li>').join('') : '<li class="muted">Nic otwartego.</li>';
+  // tabela przepływu
+  let tp = '<tr><th>#</th><th>Krok</th><th>Mają (skąd)</th><th>Robią</th><th>Dostają</th><th>Steruje</th><th>Otwarte</th></tr>', ak = -1;
+  keys.forEach(k => {
+    const p = PRZEPLYW[k] || {}, i = STEPS.findIndex(s => s.key === k), s = STEPS[i];
+    if (s && s.act !== ak) { ak = s.act; tp += '<tr class="akt"><td colspan="7">AKT ' + ['I', 'II', 'III', 'IV'][ak] + ' — ' + esc(ACTS[ak].toUpperCase()) + '</td></tr>'; }
+    tp += '<tr><td class="n">' + (s ? i + 1 : 0) + '</td><td><b>' + esc(s ? s.name : 'Start') + '</b></td><td>' + esc(p.ma || '') + '</td><td>' + esc(p.robi || '') + '</td><td>' + esc(p.daje || '') + '</td><td>' + esc(p.ster || '') + '</td><td class="ot">' + todoFor(k).map(otwHtml).join('<br>') + '</td></tr>';
+  });
+  $('przeplyw').innerHTML = tp;
 }
 // wykres słupkowy (poziomy, jedna seria): długość = liczba, wartość opisana przy końcu słupka, podpowiedź po najechaniu
 function drawChart(rows) {
@@ -301,7 +309,7 @@ setInterval(tickSince, 30000);
 render(null); renderMedia();
 fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(t => {
   render(parseDoc(t));
-  $('src').textContent = 'Opisy kroków i lista „Do dogrania” na żywo z ZAGADKI.md na GitHubie (wersja wypchnięta).';
+  $('src').textContent = 'Opisy kroków na żywo z ZAGADKI.md na GitHubie (wersja wypchnięta); otwarte sprawy z tabeli przepływu.';
 }).catch(() => { $('src').textContent = 'Nie udało się wczytać ZAGADKI.md z GitHuba — pokazuję tylko kroki z gry.'; });
 </script>
 <script>
