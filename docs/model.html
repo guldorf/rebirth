@@ -443,7 +443,7 @@ czesc('pionki', 'plansza', 'Pionki: 4 podróżników + latarnia', '1, 2, 5 i 10 
 czesc('rdzen', 'plansza', 'Rdzeń z fiolką + gniazda I–IV', 'Reaktor w środku blatu; wokół 4 gniazda na fragmenty (nieforemna podstawa, jeden czujnik Halla w każdym; kolejność Re, Ir, Nb, Os). Na koniec rdzeń otwiera się i jest w nim fiolka.', null, true);
 czesc('zegar', 'plansza', 'Drugi zegar (sterowany przez wieżę)', 'Zegar ze wskazówkami na blacie, ruszany przez wieżę: gdy gracze kręcą korbą, przesuwa się razem ze wskazówkami w AR i pokazuje godzinę przesuniętą o x (krok 10, „Zegary, które kłamią”). Tarcza bez wskazówek (znacznik AR) jest od 2026-12-08 na pleksie schowka z trybami — z blatu zniknęła.', null, true);
 czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Klocek 64 × 40 × 12,5 z gniazdem w obrysie podstawy próbki (staje tylko w jednym ułożeniu) i znakiem promieniowania; pod gniazdem SS49E. Na telefonie Fizyka startuje analiza.', null, true);
-czesc('sloty', 'plansza', 'Sloty na baterie — cały segment 1', 'Od 2026-12-13 (autor): sloty zajmują CAŁY segment 1, zaraz przy schowku z trybami — obsługuje je ESP32-S3 schowka (bez osobnego ESP), przewody jedną taśmą przez zawias 1|5. Pola Słońce i Księżyc, czytnik kapsuły, most i pionki przesunięte roboczo na segmenty 2–4. Wgłębienie 2 mm na prawie cały segment (84 × 280, ramka 8 / 10 mm), w jego dnie 7 slotów co 38 mm: magnetyczne wtyki pogo i diody WS2812B równo z dnem (korpus wtyku 4 mm mieści się w pozostałych 4 mm), obok 3 kanały suwaków zamka magnetycznego. Wgłębienie zakrywa OSOBNA klapka 2 mm — razem równo z blatem. Gracze wodzą magnesami po wierzchu klapki, suwaki pod nią idą za magnesami; rygle suwaków trzymają klapkę od spodu, puszczają przy właściwych pozycjach. Podpowiedzi (propozycja): na wierzchu skala zamka — przy każdym z 3 torów 7 faz księżyca (który symbol — np. z analizy kapsuły); od spodu spirala Fibonacciego 1 · 1 · 2 · 3 · 5 · 8 (widać ją dopiero po zdjęciu klapki, tuż przed tabliczkami na wieży).', null);
+czesc('sloty', 'plansza', 'Sloty na baterie — cały segment 1', 'Od 2026-12-13 (autor): sloty zajmują CAŁY segment 1, zaraz przy schowku z trybami — obsługuje je ESP32-S3 schowka (bez osobnego ESP), przewody jedną taśmą przez zawias 1|5. Pola Słońce i Księżyc, czytnik kapsuły, most i pionki przesunięte roboczo na segmenty 2–4. Wgłębienie 2 mm na prawie cały segment (84 × 280, ramka 8 / 10 mm), w jego dnie 7 slotów co 38 mm: magnetyczne wtyki pogo i diody WS2812B równo z dnem (korpus wtyku 4 mm mieści się w pozostałych 4 mm), obok 3 kanały suwaków zamka magnetycznego. Wgłębienie zakrywa OSOBNA klapka 2 mm — razem równo z blatem. Gracze wodzą magnesami po wierzchu klapki, suwaki pod nią idą za magnesami; rygle suwaków trzymają klapkę od spodu, puszczają przy właściwych pozycjach. Podpowiedzi (propozycja): na wierzchu skala zamka — przy każdym z 3 torów 7 faz księżyca (który symbol — np. z analizy kapsuły); od spodu trzy podpowiedzi z liczbami Fibonacciego: słonecznik (pestki co kąt złoty — 21 i 34 spirale), spirala z kwadratów 1 · 1 · 2 · 3 · 5 · 8 · 13 i krwawnik kichawiec (rozgałęzienia 1 · 1 · 2 · 3 · 5 · 8 na kolejnych piętrach). Widać je dopiero po zdjęciu klapki, tuż przed tabliczkami na wieży.', null);
 
 const plansza = new THREE.Group(); scene.add(plansza);
 const DREWNO = () => mat(0x3b2b1c, { roughness: 0.85 });
@@ -573,20 +573,37 @@ const TORY = [[-180, -122, -52], [-120, -35, 35], [-180, 52, 122]];         // k
       for (let k = 0; k < 7; k++) { const z = za + (zb - za) * k / 6; faza(c, px(x) + (x < XS ? 30 : -30), pz(z), 11, k / 6 * 0.999); }
       c.fillStyle = '#c9a24a'; c.font = 'bold 30px Georgia'; c.textAlign = 'center'; c.fillText(['I', 'II', 'III'][i], px(x), pz(za) - 12); });
     c.fillStyle = '#8a6a35'; c.font = 'italic 22px Georgia'; c.textAlign = 'center'; c.fillText('zamknięte do nowiu', W / 2, H - 20); }, W, H);
-  const spod = tekstura((c) => { c.fillStyle = '#3a2b1c'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8a6a35'; c.lineWidth = 3; c.strokeRect(6, 6, W - 12, H - 12);
-    c.save(); c.translate(W / 2, H / 2);
-    // kwadraty Fibonacciego 1 1 2 3 5 8 13 (kolejno w prawo, w dół, w lewo, w górę) i spirala z ćwiartek okręgów
+  // spód klapki: trzy podpowiedzi z liczbami Fibonacciego (autor 2026-12-13) — słonecznik (u góry), spirala z kwadratów (środek),
+  // krwawnik kichawiec: rozgałęzienia 1 · 1 · 2 · 3 · 5 · 8 na kolejnych piętrach (u dołu)
+  const spod = tekstura((c) => { c.translate(W, H); c.rotate(Math.PI);      // obrócone o 180°, żeby po odwróceniu klapki czytać prosto
+    c.fillStyle = '#3a2b1c'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8a6a35'; c.lineWidth = 3; c.strokeRect(6, 6, W - 12, H - 12);
+    c.beginPath(); c.moveTo(14, 272); c.lineTo(W - 14, 272); c.moveTo(14, 572); c.lineTo(W - 14, 572); c.stroke();
+    // 1) słonecznik: pestki co kąt złoty 137,5° — widać 21 i 34 spirale
+    { const cx = W / 2, cy = 140, n = 233, k = 7.2;
+      for (let i = 1; i <= n; i++) { const r = k * Math.sqrt(i), a = i * 137.508 * Math.PI / 180;
+        c.fillStyle = i % 2 ? '#c9a24a' : '#a07c3e'; c.beginPath(); c.arc(cx + r * Math.cos(a), cy + r * Math.sin(a), 1.6 + 2.6 * Math.sqrt(i / n), 0, 7); c.fill(); } }
+    // 2) spirala z kwadratów 1 1 2 3 5 8 13
+    c.save(); c.translate(W / 2, 422);
     const F = [1, 1, 2, 3, 5, 8, 13], kw = [{ x: 0, y: 0, a: 1 }]; let bx = [0, 0, 1, 1];
     for (let i = 1; i < F.length; i++) { const a = F[i], d = i % 4;
       const q = d === 1 ? { x: bx[2], y: bx[1], a } : d === 2 ? { x: bx[0], y: bx[3], a } : d === 3 ? { x: bx[0] - a, y: bx[1], a } : { x: bx[0], y: bx[1] - a, a };
       kw.push(q); bx = [Math.min(bx[0], q.x), Math.min(bx[1], q.y), Math.max(bx[2], q.x + a), Math.max(bx[3], q.y + a)]; }
-    const u = Math.min((W - 30) / (bx[2] - bx[0]), (H - 40) / (bx[3] - bx[1])), cx = (bx[0] + bx[2]) / 2, cy = (bx[1] + bx[3]) / 2, X = v => (v - cx) * u, Y = v => (v - cy) * u;
+    const u = Math.min((W - 40) / (bx[2] - bx[0]), 270 / (bx[3] - bx[1])), cx = (bx[0] + bx[2]) / 2, cy = (bx[1] + bx[3]) / 2, X = v => (v - cx) * u, Y = v => (v - cy) * u;
     c.strokeStyle = '#a07c3e'; c.lineWidth = 2; c.fillStyle = '#c9a24a'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    kw.forEach((q, i) => { c.strokeRect(X(q.x), Y(q.y), q.a * u, q.a * u); c.font = 'bold ' + Math.min(60, 10 + q.a * 6) + 'px Georgia'; c.fillText(F[i], X(q.x + q.a / 2), Y(q.y + q.a / 2)); });
-    c.strokeStyle = '#efd98a'; c.lineWidth = 5; c.beginPath();
+    kw.forEach((q, i) => { c.strokeRect(X(q.x), Y(q.y), q.a * u, q.a * u); c.font = 'bold ' + Math.min(54, 8 + q.a * 5) + 'px Georgia'; c.fillText(F[i], X(q.x + q.a / 2), Y(q.y + q.a / 2)); });
+    c.strokeStyle = '#efd98a'; c.lineWidth = 4; c.beginPath();
     kw.forEach((q, i) => { const d = i % 4, ox = [q.x + q.a, q.x, q.x, q.x + q.a][d], oy = [q.y + q.a, q.y + q.a, q.y, q.y][d], a0 = [Math.PI, -Math.PI / 2, 0, Math.PI / 2][d];
       c.arc(X(ox), Y(oy), q.a * u, a0, a0 + Math.PI / 2); });
-    c.stroke(); c.restore(); }, W, H);
+    c.stroke(); c.restore();
+    // 3) krwawnik: każda gałąź po jednym piętrze odpoczynku zaczyna się rozwidlać → 1, 1, 2, 3, 5, 8
+    { const L = [[{ m: false }]];
+      for (let p = 1; p < 6; p++) { const nx = []; L[p - 1].forEach((o, j) => { nx.push({ m: true, oj: j }); if (o.m) nx.push({ m: false, oj: j }); }); L.push(nx); }
+      const y0 = H - 30, dy = 42, xs = (p, j) => 30 + (W - 90) * (L[p].length === 1 ? 0.5 : j / (L[p].length - 1));
+      c.strokeStyle = '#9fbf6a'; c.lineWidth = 3; c.beginPath(); c.moveTo(xs(0, 0), y0 + 18); c.lineTo(xs(0, 0), y0); c.stroke();
+      L.forEach((lv, p) => { if (p) lv.forEach((o, j) => { c.beginPath(); c.moveTo(xs(p - 1, o.oj), y0 - (p - 1) * dy); c.lineTo(xs(p, j), y0 - p * dy); c.stroke(); });
+        lv.forEach((o, j) => { c.fillStyle = p === 5 ? '#f4efe0' : '#9fbf6a'; c.beginPath(); c.arc(xs(p, j), y0 - p * dy, p === 5 ? 6 : 3, 0, 7); c.fill(); });
+        c.fillStyle = '#c9a24a'; c.font = 'bold 24px Georgia'; c.textAlign = 'center'; c.fillText(lv.length, W - 24, y0 - p * dy); }); }
+  }, W, H);
   klapkaSloty.position.set(XS, 0, 0); g.add(klapkaSloty);
   const MW = mat(0x3d2d1e, { roughness: 0.8 });
   const kl = box(KL.x1 - KL.x0, 2, KL.z1 - KL.z0, [MW, MW, mat(0xffffff, { map: wierzch, roughness: 0.75 }), mat(0xffffff, { map: spod, roughness: 0.75 }), MW, MW]); kl.position.y = -1; klapkaSloty.add(kl);
