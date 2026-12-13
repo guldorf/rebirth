@@ -4,7 +4,7 @@
 # przez otwór w ścianie 0 w otwór w blacie (głęb. 5 mm) — to jest blokada. 4 obroty: śruba podnosi się o 12 mm, wychodzi
 # z blatu i wieżę można podnieść (wstaje razem z tylnym sześciokątem). Śruba zostaje w wieży (nie zgubi się).
 # Otwór najwyżej, jak się da (autor 2026-12-11: „w najwyższe wolne miejsce”): oś 92 mm od dołu korpusu — nad oknem bębna,
-# pod torami segmentów (111–183) na ścianach 0 i 5; wyżej na ścianie 0 jest panel kryptexu (od 196).
+# pod torami segmentów (111–183) na ścianach 0 i 5; wyżej na ścianie 0 jest klapka kryptexu (od 186, 2026-12-13).
 # 5 JEDNAKOWYCH segmentów (decyzja autora 2026-12-12; wcześniej klucz + 3 segmenty + rączka z kwadratowym czopem):
 # Ø12, na górze TRÓJKĄTNY czop, na dole trójkątne gniazdo — to samo gniazdo pasuje na trójkątny trzpień śruby, więc
 # KAŻDY segment jest kluczykiem. Magnesy wariant B (Ø2,9 × 3,9 po 2 w kieszeni: w czopie i nad gniazdem), połówki klejone.

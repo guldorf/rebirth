@@ -167,8 +167,20 @@ const PODST = 14, KORP = 255, DACH = 4, GR = 3;            // podstawa, korpus, 
 const Y0 = PODST, YD = PODST + KORP;                         // dół i góra korpusu (lokalnie w wieży)
 const TAB = { w: 37, h: 40, v0: 112, skok: 30, gl: 1.5 };   // segment: pełna szerokość ściany, w płytkim torze, przesuw 30 mm w górę
 const TOR = { u: 19, v0: 111, v1: 183 };                     // płytki tor (zagłębienie 1,5 mm), bez okienek
-const PANEL_V = 196;                                         // od tej wysokości ściany 8, 9, 0 to panel kryptexu
-const PANEL = [8, 9, 0];
+const PANEL_V = 186;                                         // od tej wysokości ściany 7, 8, 9, 0 to klapka kryptexu (2026-12-13; wcześniej 196 i ściany 8, 9, 0)
+const PANEL = [7, 8, 9, 0];
+// napęd klapki (cad/kryptex_klapka.py): oś serwa S pod kryptexem, dźwignia 24 mm (przy zamkniętej klapce na 75°),
+// popychacz do ucha P0 na ścianie 8 (17 mm od środka ściany w stronę zawiasu, 4 mm od ściany), zawias H w narożniku 6|7
+const KX = (() => { const k = (r, a) => [r * Math.sin(a * D2R), r * Math.cos(a * D2R)], AIN = AP - GR;
+  const H = k((AP - GR / 2) / Math.cos(Math.PI / N), 234), n = k(1, 288), m = k(1, 306); let t = [n[1], -n[0]];
+  if ((m[0] - n[0]) * t[0] + (m[1] - n[1]) * t[1] < 0) t = [-t[0], -t[1]];
+  const P0 = [(AIN - 4) * n[0] - 17 * t[0], (AIN - 4) * n[1] - 17 * t[1]], S = [-15, 12], A0 = 75 * D2R;
+  const Q0 = [S[0] + 24 * Math.sin(A0), S[1] + 24 * Math.cos(A0)], L = Math.hypot(P0[0] - Q0[0], P0[1] - Q0[1]);
+  const RHO = Math.hypot(P0[0] - H[0], P0[1] - H[1]), PH0 = Math.atan2(P0[1] - H[1], P0[0] - H[0]);
+  const g = Math.atan2(Q0[1] - H[1], Q0[0] - H[0]), dn = Math.hypot(Q0[0] - H[0], Q0[1] - H[1]);
+  const b = Math.acos(Math.max(-1, Math.min(1, (RHO * RHO + dn * dn - L * L) / (2 * RHO * dn))));
+  const roz = x => Math.abs(((x + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI);
+  return { H, P0, S, A0, L, RHO, PH0, ZN: roz(g + b - PH0) < roz(g - b - PH0) ? 1 : -1 }; })();
 const KOD = '12358';                                         // 2026-12-08: cyfry Fibonacciego (1, 1, 2, 3, 5, 8)
 // 2026-12-06: 9 segmentów (cyfry 1–9; kod sejfu nie ma 0 ani 9), na ścianie 1 — zamiast segmentu — pasek LED na całą wysokość
 const SCIANA_LED = 1, CYFRA = { 2: '1', 3: '2', 4: '3', 5: '4', 6: '5', 7: '6', 8: '7', 9: '8', 0: '9' };
@@ -180,7 +192,7 @@ const phi = i => i * 36 * D2R;                               // ściana 0 patrzy
 czesc('korpus', 'wieza', 'Korpus — 10 ścian', 'Dziesięciokąt: 123,2 mm między ścianami (= zewnętrzna średnica środkowego pierścienia zamka), ściana 40 mm, po przekątnej ok. 129,6 mm, korpus 255 mm. W zamkniętym pudełku leży na ścianie 0 — na niej nic nie wystaje (tylko zagłębienia).', null);
 czesc('srubokret', 'wieza', 'Śrubokręt w poprzek wieży', 'Od 2026-12-11: wieża leży na ścianie 0. Złoty kołnierz na ścianie 5 (na wierzchu leżącej wieży), 92 mm od dołu korpusu — najwyżej, jak się da: nad oknem bębna, pod torami segmentów. Złożony śrubokręt (od 2026-12-12: 5 jednakowych segmentów Ø12 × 25,5 z trójkątnym czopem i gniazdem — potrzebne wszystkie) przechodzi rurą-prowadnicą przez wnętrze do śruby: nakrętka przyklejona od środka do ściany 0, koniec śruby siedzi w otworze w blacie (5 mm). 4 obroty i śruba wychodzi z blatu — wieża wstaje razem z tylnym sześciokątem (krok 5). Elektronika w wieży musi pójść wyżej (nad 111 mm). Pliki: cad/antena.py.', 1);
 czesc('kogut', 'wieza', 'Bęben: Kogut i Sowa', 'Od 2026-12-06: za oknem w ścianie 0 bęben Ø70 z dwiema kieszeniami, obracany serwem SG90. Na początku do okna zwrócony pełny bok. Po zamontowaniu anteny bęben obraca się i w oknie staje Kogut, oświetlony lampką LED z góry (krok 6). Później w tym samym oknie pojawi się Sowa. Pod kieszenią w oknie czujnik Halla SS49E: rozróżnia Koguta (N) i Sowę (S) i wie, kiedy figurkę wyjęto (wieża pieje). Pliki: cad/beben.py.', 2);
-czesc('kryptex', 'wieza', 'Kryptex za panelem z serwem', 'Panel na 3 ścianach (8, 9, 0) nad segmentami — ściana 40 mm jest za wąska. Po zamontowaniu anteny serwo obraca go na zawiasie przy narożniku 7|8 (krok 6). Za nim kryptex (5 pierścieni 1–20, kod 11 · 10 · 8 · 3 · 15), strona z dziennika i pudełko Atlas. Przycisk „▶ otwieranie panelu” pokazuje całą scenę.', 3);
+czesc('kryptex', 'wieza', 'Kryptex za klapką z serwem', 'Od 2026-12-13 (cad/kryptex.py, cad/kryptex_klapka.py): klapka na 4 ścianach (7, 8, 9, 0) od 186 mm do góry korpusu, zawias przy narożniku 6|7 na filamencie (jak zawiasy stołu). Serwo SG90 pod kryptexem, na półce; dźwignia 24 mm i popychacz do ucha na ścianie 8 otwierają klapkę o 75° (zamknięta = martwy punkt, nie da się jej podważyć). Kryptex Ø80 × 62 (5 pierścieni 1–20, kod 11 · 10 · 8 · 3 · 15) stoi na 3 słupkach z czopami — można go wyjąć; czujnik Halla w 4. słupku wykrywa wyjęcie. Obok strona z dziennika i karteczka Atlas. Przycisk „▶ otwieranie panelu” pokazuje całą scenę.', 3);
 czesc('led', 'wieza', 'Pasek LED', 'Na ścianie 1 (zamiast segmentu) pasek WS2812B na całą wysokość, od podstawy do dachu, za mlecznym paskiem równo ze ścianą. Logowanie: ćwiartki na zielono, potem jeden piksel powoli góra–dół.', 4);
 czesc('antena', 'wieza', 'Antena = śrubokręt (5 segmentów)', 'Od 2026-12-12: 5 JEDNAKOWYCH złotych segmentów Ø12 × 25,5 łączonych magnesami: na górze trójkątny czop, w spodzie trójkątne gniazdo — pasuje też na trzpień śruby, więc każdy segment jest kluczykiem. 4 segmenty nie wystają z kołnierza, piąty wystaje ok. 24 mm — potrzebne wszystkie. Złożona ok. 134 mm. Propozycja: w zamkniętym pudełku leżą w płytkich rowkach na dachu. Na środku dachu gniazdo z czujnikiem Halla: antena stoi gniazdem w dół, magnesy dolnego segmentu nad czujnikiem (krok 6).', 5);
 czesc('tabliczki', 'wieza', '9 segmentów (góra–dół)', 'Segment = kawałek ściany (37 × 40 mm, równo ze ścianą, bez okienek), przesuwany o 30 mm w górę w płytkim torze. 9 segmentów na ścianach 0 i 2–9, cyfry 1–9 (kolejność na ścianach do ustalenia). Za każdym mini mikroprzełącznik z rolką i klinem. Hasło = cyfry Fibonacciego: segmenty 1 · 2 · 3 · 5 · 8 w górę, w tej kolejności (od 2026-12-08; skąd gracze wezmą tę zagadkę — do dogrania).', 6);
@@ -296,9 +308,10 @@ const BEBEN = new THREE.Group(); let LAMPA;
   dodaj('kogut', g); rozstrzel(g, 0, 0, 70);
   etykieta('kogut', sciany[SCIANA_KOGUT], new THREE.Vector3(0, Y0 + 66, AP + 4)); }
 
-// --- 3. panel kryptexu (ściany 8, 9, 0 nad PANEL_V), zawias przy narożniku 7|8, otwiera się na zewnątrz ---
+// --- 3. klapka kryptexu (ściany 7, 8, 9, 0 nad PANEL_V), zawias przy narożniku 6|7 (oś w połowie grubości ściany), otwiera się na zewnątrz ---
 const panelOs = new THREE.Group();
-{ const a = 7.5 * 36 * D2R, C = new THREE.Vector3(RW * Math.sin(a), 0, RW * Math.cos(a));
+const KL_OTW = 75.2 * D2R;                                   // cad/kryptex_klapka.py: serwo 165° → klapka 75°
+{ const a = 6.5 * 36 * D2R, ro = (AP - GR / 2) / Math.cos(Math.PI / N), C = new THREE.Vector3(ro * Math.sin(a), 0, ro * Math.cos(a));
   panelOs.position.copy(C); wieza.add(panelOs);
   const pg = new THREE.Group(); pg.position.set(-C.x, 0, -C.z); panelOs.add(pg);
   let g9;
@@ -308,25 +321,46 @@ const panelOs = new THREE.Group();
     const l = box(BOK - 8, 2, 0.6, ZLOTO()); l.position.set(0, Y0 + PANEL_V + 6, AP - 0.2); g.add(l);     // złote linie wpuszczone (spód leżącej wieży)
     const l2 = l.clone(); l2.position.y = Y0 + KORP - 6; g.add(l2);
   }
-  const zw = cyl(2.5, KORP - PANEL_V - 6, MOSIADZ(), 12); zw.position.set(0, Y0 + (KORP + PANEL_V) / 2, 0); panelOs.add(zw);   // oś zawiasu panelu
+  const zw = cyl(3.2, KORP - PANEL_V - 1, MOSIADZ(), 16); zw.position.set(0, Y0 + (KORP + PANEL_V) / 2, 0); panelOs.add(zw);   // knykcie zawiasu (oś = filament)
+  const ucho = box(9, 3, 8, mat(0x6a5236)); ucho.position.set(-C.x + KX.P0[0], Y0 + 189.4 + 1.5, -C.z + KX.P0[1]); panelOs.add(ucho);   // ucho popychacza
   dodaj('kryptex', panelOs); rozstrzel(panelOs, 0, 0, 120);
   etykieta('kryptex', g9, new THREE.Vector3(0, Y0 + (KORP + PANEL_V) / 2, AP + 8)); }
 const PIERSCIENIE_KX = [], KOD_KX = [11, 10, 8, 3, 15];
-{ // sam kryptex + strona z dziennika + pudełko Atlas + serwo; grupa obrócona przodem do ściany 9 (środek panelu)
-  const g = new THREE.Group(); g.rotation.y = phi(9); wieza.add(g);
-  const yk = Y0 + PANEL_V + 4;
+{ // sam kryptex (linią odczytu na 315°, w otwór klapki); półka, serwo, dźwignia i popychacz niżej (napedKX)
+  const g = new THREE.Group(); g.rotation.y = 315 * D2R; wieza.add(g);
+  const yk = Y0 + 190.5;                                       // spód kryptexu = wierzch słupków półki
   const nums = tekstura((c, W, H) => { c.fillStyle = '#efece4'; c.fillRect(0, 0, W, H); c.fillStyle = '#c9a040'; c.font = 'bold 30px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let k = 0; k < 20; k++) c.fillText(String(k + 1), (k + 0.5) * W / 20, H / 2); }, 1024, 64);
-  // wymiary z cad/kryptex.py (2026-12-13): Ø56 × 57, tarcza dolna 4, pierścienie 9,2 co 9,5, kołnierz, tarcza górna 3
-  for (let k = 0; k < 5; k++) { const r = cyl(28, 9.2, mat(0xffffff, { map: nums, metalness: 0.5, roughness: 0.35 }), 48); r.position.set(0, yk + 4.3 + 4.6 + (4 - k) * 9.5, 14);
+  // wymiary z cad/kryptex.py (wersja 2, 2026-12-13): Ø80 × 62, tarcza dolna 4, pierścienie 10,2 co 10,5, kołnierz, tarcza górna 3
+  for (let k = 0; k < 5; k++) { const r = cyl(40, 10.2, mat(0xffffff, { map: nums, metalness: 0.5, roughness: 0.35 }), 64); r.position.set(0, yk + 4.3 + 5.1 + (4 - k) * 10.5, 0);
     r.userData.los = k * 1.9 + 0.7; r.userData.kod = -((KOD_KX[k] - 0.5) / 20) * Math.PI * 2; r.rotation.y = r.userData.los; g.add(r); PIERSCIENIE_KX.push(r); }
-  for (const [y, h] of [[yk + 2, 4], [yk + 55.5, 3]]) { const z = cyl(28, h, MOSIADZ(), 48); z.position.set(0, y, 14); g.add(z); }
-  const ok = box(3, 52, 1, mat(0xffcf6b, { emissive: new THREE.Color(0xffb84a), emissiveIntensity: 0.6 })); ok.position.set(0, yk + 28.5, 42.6); g.add(ok);   // znacznik odczytu
+  for (const [y, h] of [[yk + 2, 4], [yk + 60.5, 3]]) { const z = cyl(40, h, MOSIADZ(), 64); z.position.set(0, y, 0); g.add(z); }
+  const ok = box(3, 56, 1, mat(0xffcf6b, { emissive: new THREE.Color(0xffb84a), emissiveIntensity: 0.6 })); ok.position.set(0, yk + 31, 40.8); g.add(ok);   // znacznik odczytu
+  dodaj('kryptex', g); rozstrzel(g, 0, 20, 60);
+  // strona z dziennika (oparta o ścianę 2) i karteczka Atlas (o ścianę 4) — obok kryptexu
+  const g2 = new THREE.Group(); g2.rotation.y = phi(2); wieza.add(g2);
   const strona = papier(46, 64, (c, W, H) => { c.fillStyle = '#3a2a18'; for (let k = 0; k < 14; k++) c.fillRect(30, 50 + k * 48, W - 60 - (k % 3) * 40, 4); });
-  strona.rotation.set(0, -0.5, Math.PI / 2 - 0.1); strona.position.set(36, yk + 30, 2); g.add(strona);
-  const atlas = box(30, 1.2, 40, mat(0x23364f, { roughness: 0.6 }));   // karteczka Atlas z naklejką NFC (2026-12-08) atlas.position.set(-30, yk + 9, -6); g.add(atlas);
-  const serwo = box(12, 22, 23, mat(0x2b56a8)); serwo.position.set(-44, yk + 20, 18); g.add(serwo);
-  dodaj('kryptex', g); rozstrzel(g, 0, 20, 60); }
+  strona.rotation.set(-Math.PI / 2 + 0.12, 0, 0); strona.position.set(0, Y0 + 176 + 33, AP - GR - 5); g2.add(strona); dodaj('kryptex', g2);
+  const g4 = new THREE.Group(); g4.rotation.y = phi(4); wieza.add(g4);
+  const atlas = box(30, 40, 1.2, mat(0x23364f, { roughness: 0.6 }));   // karteczka Atlas z naklejką NFC (2026-12-08)
+  atlas.rotation.x = 0.12; atlas.position.set(0, Y0 + 176 + 21, AP - GR - 4); g4.add(atlas); dodaj('kryptex', g4); }
+// półka ze słupkami, serwo SG90 pod kryptexem, dźwignia + popychacz (czworobok z cad/kryptex_klapka.py; układ x = r·sin, z = r·cos)
+const napedKX = {};
+{ const g = new THREE.Group(); wieza.add(g);
+  const polka = dziesieciokat((AP - GR - 0.3) / Math.cos(Math.PI / N), 3, mat(0xd9d6cf, { roughness: 0.7 })); polka.position.y = Y0 + 171.3 + 1.5; g.add(polka);
+  for (const [r, a, h] of [[27, 150, 16.2], [30, 265, 16.2], [33, 30, 16.2], [30, 90, 15.7]]) { const s = cyl(5, h, mat(a === 90 ? 0x99aadd : 0xcfcfcf), 20); s.position.set(r * Math.sin(a * D2R), Y0 + 174.3 + h / 2, r * Math.cos(a * D2R)); g.add(s); }
+  const serwo = box(22.5, 22.7, 11.8, mat(0x2b56a8)); serwo.position.set(KX.S[0] + 5.35, Y0 + 178.6 - 11.35, KX.S[1]); g.add(serwo);
+  napedKX.dz = box(1, 3, 8, mat(0x333333, { metalness: 0.4 })); g.add(napedKX.dz);
+  napedKX.pp = box(1, 2.5, 7, mat(0x2b56a8, { metalness: 0.3 })); g.add(napedKX.pp);
+  dodaj('kryptex', g); }
+function belka(o, a, b, y) { const dx = b[0] - a[0], dz = b[1] - a[1]; o.scale.x = Math.hypot(dx, dz); o.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2); o.rotation.y = -Math.atan2(dz, dx); }
+function napedKlapki(s) {   // s = 0…1 (serwo 0…165°) → kąt klapki; ustawia dźwignię i popychacz
+  const al = KX.A0 - s * 165 * D2R, Q = [KX.S[0] + 24 * Math.sin(al), KX.S[1] + 24 * Math.cos(al)];
+  const dx = Q[0] - KX.H[0], dz = Q[1] - KX.H[1], dn = Math.hypot(dx, dz);
+  const ph = Math.atan2(dz, dx) + KX.ZN * Math.acos(Math.max(-1, Math.min(1, (KX.RHO ** 2 + dn * dn - KX.L ** 2) / (2 * KX.RHO * dn))));
+  const P = [KX.H[0] + KX.RHO * Math.cos(ph), KX.H[1] + KX.RHO * Math.sin(ph)];
+  belka(napedKX.dz, KX.S, Q, Y0 + 183.1 + 1.5); belka(napedKX.pp, Q, P, Y0 + 186.5 + 1.25);
+  return ph - KX.PH0; }
 
 // --- 4. pasek LED na ścianie 1, na całą wysokość ---
 const LEDY = [];
@@ -738,7 +772,7 @@ function klatka() {
   cel.beben = cel.sowa ? 2 : (cel.fuzja ? 0 : 1);
   BEBEN.rotation.y = (st.beben - 1) * Math.PI / 2;
   LAMPA.material.emissiveIntensity = Math.min(1, Math.abs(st.beben - 1)) * 2.2;
-  panelOs.rotation.y = -st.panel * 1.75;            // na zewnątrz, wokół narożnika 7|8
+  panelOs.rotation.y = -napedKlapki(st.panel);      // na zewnątrz, wokół narożnika 6|7 (dźwignia + popychacz z serwa pod kryptexem)
   przod.rotation.x = -st.przod * Math.PI / 2;
   PIERSCIENIE_KX.forEach((r, k) => { const s2 = Math.min(1, Math.max(0, st.krypt * 1.6 - k * 0.15)); r.rotation.y = r.userData.los + (r.userData.kod - r.userData.los) * ease(s2); });
   katTryby += dt * st.schowek * 0.8; TRYBY.forEach(k => k.rotation.z = k.userData.w * katTryby);

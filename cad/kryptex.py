@@ -1,16 +1,19 @@
 # REBIRTH — kryptex do druku (krok 7; decyzja autora 2026-12-13: „biały, a dwie tarcze i liczby złote”).
-# Stoi pionowo w wieży za panelem na ścianach 8, 9, 0 (panel 196…255 mm) — wysokość całości 57 mm, Ø56.
-# 5 pierścieni z liczbami 1–20, kod od góry 11 · 10 · 8 · 3 · 15. W środku szuflada Ø31 × ok. 50 mm
-# (fragment 1 + zwinięte wyblakłe zdjęcie, krótszy bok ok. 45 mm).
+# Wersja 2 (2026-12-13, decyzje autora: liczby zostają 1–20, kryptex większy, klapka na 4 ścianach 7, 8, 9, 0, serwo pod
+# kryptexem): Ø80 × 62 mm, stoi w środku wieży na 3 słupkach półki (cad/kryptex_klapka.py) — czopy słupków wchodzą
+# w dołki tarczy dolnej, więc kryptex stoi zawsze tak samo (linia odczytu w stronę otworu) i da się go wyjąć:
+# unieść o 2 mm i wysunąć przez otwartą klapkę. 5 pierścieni z liczbami 1–20, kod od góry 11 · 10 · 8 · 3 · 15.
+# W środku szuflada Ø51 × ok. 55 mm (fragment 1 + zwinięte wyblakłe zdjęcie, krótszy bok ok. 45 mm).
 #
 # Mechanizm (oś pionowa z, spód z = 0, kąt 0° = szczelina = linia odczytu ze znacznikami na tarczach):
-#   OBUDOWA (biała) — rura zew. Ø39,6 z kołnierzem Ø45 u góry; podłużna szczelina od dolnego zęba do góry.
-#   TARCZA DOLNA (złota) — Ø56 × 4, gniazdo na dół rury (klej), gniazdo na magnes 6×3 od spodu (czujnik Halla), znacznik.
+#   OBUDOWA (biała) — rura zew. Ø59,6 z kołnierzem Ø65 u góry; podłużna szczelina od dolnego zęba do góry.
+#   TARCZA DOLNA (złota) — Ø80 × 4, gniazdo na dół rury (klej), od spodu 3 dołki na czopy słupków i gniazdo na magnes
+#     6×3 nad słupkiem z czujnikiem Halla (wykrywa wyjęcie kryptexu), znacznik.
 #   PIERŚCIENIE (białe + złote liczby) — nasuwane na rurę od dołu; w otworze rowek obwodowy na ząb szuflady i jedna
 #     osiowa bramka pod liczbą z kodu. Pierścień i jego liczby to jeden obiekt z 2 częściami (AMS).
 #   SZUFLADA (biała) — rura w obudowie z 5 zębami w szczelinie; każdy ząb siedzi w rowku swojego pierścienia.
 #     Wysuwa się do góry tylko, gdy wszystkie bramki stoją przy szczelinie (kod na linii odczytu).
-#   TARCZA GÓRNA (złota) — Ø56 × 3, przyklejona na szufladę (gniazdo), znacznik nad szczeliną; za nią się ciągnie.
+#   TARCZA GÓRNA (złota) — Ø80 × 3, przyklejona na szufladę (gniazdo), znacznik nad szczeliną; za nią się ciągnie.
 # Montaż: szuflada w obudowę (zęby w szczelinie) → pierścienie od dołu, od 1 (góra) do 5, bramkami do szczeliny
 #   (zęby przechodzą przez bramki do rowków) → tarcza dolna na klej. Tarcza górna na klej na szufladę.
 # Druk: obudowa kołnierzem do stołu (plik już obrócony), reszta tak jak w pliku; bez podpór.
@@ -26,22 +29,30 @@ OUT = os.path.join(TU, 'stl', 'kryptex'); os.makedirs(OUT, exist_ok=True)
 bateria.FONT = r'C:\Windows\Fonts\arialbd.ttf'
 
 KOD = [11, 10, 8, 3, 15]              # od górnego pierścienia (1) do dolnego (5)
-R_ZEW = 28.0                          # pierścienie i tarcze Ø56
-R_RURA, GR_RURA = 19.8, 2.4           # obudowa: zew. r, ścianka
-R_OTW = 20.0                          # otwór pierścienia (luz 0,2 na rurze)
-R_ROWEK = 22.0                        # rowek i bramka w pierścieniu
+R_ZEW = 40.0                          # pierścienie i tarcze Ø80 (2026-12-13: powiększony, klapka na 4 ścianach)
+R_RURA, GR_RURA = 29.8, 2.4           # obudowa: zew. r, ścianka
+R_OTW = 30.0                          # otwór pierścienia (luz 0,2 na rurze)
+R_ROWEK = 32.0                        # rowek i bramka w pierścieniu
 ROWEK_H = 4.0                         # wysokość prostej części rowka (nad nią faza 45° — druk bez podpór)
 BRAMKA_W = 5.0                        # szerokość bramki (ząb 4 + luz)
-R_SZUF, GR_SZUF = 17.1, 1.6           # szuflada: zew. r (luz 0,3 do obudowy), ścianka
+R_SZUF, GR_SZUF = 27.1, 1.6           # szuflada: zew. r (luz 0,3 do obudowy), ścianka
 DNO_SZUF = 1.2
-ZAB_W, ZAB_H, R_ZAB = 4.0, 3.0, 21.6  # ząb: szerokość, wysokość, zasięg
+ZAB_W, ZAB_H, R_ZAB = 4.0, 3.0, 31.6  # ząb: szerokość, wysokość, zasięg
 SZCZ_W = 4.6                          # szczelina obudowy
-H_PIER, ODST = 9.2, 0.3               # pierścień, odstęp
+H_PIER, ODST = 10.2, 0.3               # pierścień, odstęp
 TD_H, TD_GN = 4.0, 1.2                # tarcza dolna: grubość, gniazdo na rurę
 TG_H, TG_GN = 3.0, 1.0                # tarcza górna: grubość, gniazdo na szufladę
-KOL_R, KOL_H = 22.5, 2.0              # kołnierz obudowy
-LICZ_H, LICZ_MAXL, LICZ_GL = 5.0, 7.0, 0.6
-MAG_D, MAG_H, MAG_R = 6.3, 3.2, 24.0  # magnes 6×3 w tarczy dolnej (od spodu, na promieniu 24, naprzeciw szczeliny)
+KOL_R, KOL_H = 32.5, 2.0              # kołnierz obudowy
+LICZ_H, LICZ_MAXL, LICZ_GL = 6.5, 9.5, 0.6
+MAG_D, MAG_H = 6.3, 3.2               # magnes 6×3 w tarczy dolnej (od spodu) nad słupkiem z czujnikiem Halla
+# Słupki półki w układzie wieży (cad/kryptex_klapka.py): (promień, kąt jak w docs/model.html — 0° = ściana 0, w prawo).
+# Dobrane tak, żeby nie wchodziły w drogę dźwigni i popychaczowi; kryptex stoi linią odczytu na kąt KAT_ODCZYT.
+KAT_ODCZYT = 315.0                    # linia odczytu (szczelina, znaczniki) patrzy w otwór klapki (między ścianami 8 i 9)
+SLUPKI = [(27.0, 150.0), (30.0, 265.0), (33.0, 30.0)]
+SLUPEK_HALL = (30.0, 90.0)
+CZOP_R0, CZOP_R1, CZOP_H = 3.0, 1.5, 1.5   # czop słupka (stożek ścięty); dołek w tarczy z luzem 0,3
+def w_kryptex(r, a):                  # punkt wieży (r, kąt) → (x, y) w układzie kryptexu (oś x = linia odczytu)
+    k = math.radians(KAT_ODCZYT - a); return (r * math.cos(k), r * math.sin(k))
 SEG = 180
 
 Z_PIER0 = TD_H + ODST                                    # spód dolnego pierścienia (5)
@@ -77,7 +88,9 @@ def obudowa():
 def tarcza_dol():
     t = walec(R_ZEW, TD_H)
     t -= walec(R_RURA + 0.15, TD_GN + 0.1, TD_H - TD_GN)                       # gniazdo na rurę (klej)
-    t -= walec(MAG_D / 2, MAG_H, -0.01, n=40).translate([-MAG_R, 0, 0])          # magnes od spodu
+    t -= walec(MAG_D / 2, MAG_H, -0.01, n=40).translate([*w_kryptex(*SLUPEK_HALL), 0])   # magnes od spodu
+    for r, a in SLUPKI:                                                           # dołki na czopy słupków
+        t -= walec(CZOP_R0 + 0.3, CZOP_H + 0.3, -0.01, r2=CZOP_R1 + 0.3, n=40).translate([*w_kryptex(r, a), 0])
     t -= znacznik(0, TD_H)
     return t
 
@@ -146,7 +159,7 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     print(f'wysokość całości {H_CALOSC:.1f} mm, Ø{2 * R_ZEW:.0f}; szuflada w środku Ø{2 * (R_SZUF - GR_SZUF):.1f} × '
           f'{Z_SZUF_GORA - Z_SZUF_DOL - DNO_SZUF:.1f} mm (do spodu tarczy górnej {Z_TG - Z_SZUF_DOL - DNO_SZUF:.1f})')
-    assert H_CALOSC <= 58.0
+    assert H_CALOSC <= 62.1
     O, TD, TG, S = obudowa(), tarcza_dol(), tarcza_gora(), szuflada()
     P = {k: pierscien(k) for k in range(1, 6)}
     wyn = {}
@@ -204,17 +217,17 @@ if __name__ == '__main__':
     def ustaw_ax(ax, xr, zr, tytul):
         ax.add_collection3d(Poly3DCollection(np.concatenate(zbior['tri']), facecolors=np.concatenate(zbior['kol']), linewidths=0))
         zbior['tri'].clear(); zbior['kol'].clear()
-        ax.set_xlim(*xr); ax.set_ylim(-35, 35); ax.set_zlim(*zr); ax.set_box_aspect((xr[1] - xr[0], 70, zr[1] - zr[0]))
+        ax.set_xlim(*xr); ax.set_ylim(-45, 45); ax.set_zlim(*zr); ax.set_box_aspect((xr[1] - xr[0], 90, zr[1] - zr[0]))
         ax.view_init(elev=14, azim=-25); ax.axis('off'); ax.set_facecolor('#1c1a17')
         ax.set_title(tytul, color='#e8dcc0', fontsize=12)
     ax = fig.add_subplot(1, 2, 1, projection='3d')
     rysuj(ax, TD, ZLOTO); rysuj(ax, O, BIALY); rysuj(ax, TG, ZLOTO)
     for k in range(1, 6): rysuj(ax, P[k][0], BIALY); rysuj(ax, P[k][1], ZLOTO)
-    ustaw_ax(ax, (-35, 35), (0, 60), f'zamknięty, kod {" · ".join(map(str, KOD))} na linii odczytu (Ø56 × {H_CALOSC:.0f} mm)')
+    ustaw_ax(ax, (-45, 45), (0, 65), f'zamknięty, kod {" · ".join(map(str, KOD))} na linii odczytu (Ø{2 * R_ZEW:.0f} × {H_CALOSC:.0f} mm)')
     ax = fig.add_subplot(1, 2, 2, projection='3d')
     rysuj(ax, TD, ZLOTO, dz=-14); rysuj(ax, O, BIALY, dz=-4)
-    for k in range(1, 6): rysuj(ax, P[k][0], BIALY, dx=75); rysuj(ax, P[k][1], ZLOTO, dx=75)
-    rysuj(ax, S, BIALY, dz=40); rysuj(ax, TG, ZLOTO, dz=52)
-    ustaw_ax(ax, (-35, 110), (-15, 112), 'rozłożony: tarcza dolna · obudowa ze szczeliną · szuflada z 5 zębami · tarcza górna · pierścienie')
+    for k in range(1, 6): rysuj(ax, P[k][0], BIALY, dx=100); rysuj(ax, P[k][1], ZLOTO, dx=100)
+    rysuj(ax, S, BIALY, dz=45); rysuj(ax, TG, ZLOTO, dz=62)
+    ustaw_ax(ax, (-45, 145), (-16, 130), 'rozłożony: tarcza dolna · obudowa ze szczeliną · szuflada z 5 zębami · tarcza górna · pierścienie')
     plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'kryptex.png'), dpi=80, facecolor='#1c1a17')
     print('zapisano', OUT, 'i podglad/kryptex.png')
