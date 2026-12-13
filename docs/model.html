@@ -482,7 +482,7 @@ czesc('totemy-pola', 'plansza', 'Pola Słońce i Księżyc', 'Pola na totemy (ma
 czesc('rdzen', 'plansza', 'Rdzeń z fiolką + gniazda I–IV', 'Reaktor w środku blatu; wokół 4 gniazda na fragmenty (nieforemna podstawa, jeden czujnik Halla w każdym; kolejność Re, Ir, Nb, Os). Na koniec rdzeń otwiera się i jest w nim fiolka.', null, true);
 czesc('zegar', 'plansza', 'Drugi zegar (sterowany przez wieżę)', 'Zegar ze wskazówkami na blacie, ruszany przez wieżę: gdy gracze kręcą korbą, przesuwa się razem ze wskazówkami w AR i pokazuje godzinę przesuniętą o x (krok 10, „Zegary, które kłamią”). Tarcza bez wskazówek (znacznik AR) jest od 2026-12-08 na pleksie schowka z trybami — z blatu zniknęła.', null, true);
 czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Klocek 64 × 40 × 12,5 z gniazdem w obrysie podstawy próbki (staje tylko w jednym ułożeniu) i znakiem promieniowania; pod gniazdem SS49E. Na telefonie Fizyka startuje analiza.', null, true);
-czesc('sloty', 'plansza', 'Sloty na baterie — cały segment 1', 'Od 2026-12-13 (autor): sloty zajmują CAŁY segment 1, zaraz przy schowku z trybami — obsługuje je ESP32-S3 schowka (bez osobnego ESP), przewody jedną taśmą przez zawias 1|5. Pola Słońce i Księżyc, czytnik kapsuły, most i pionki przesunięte roboczo na segmenty 2–4. Wgłębienie 2 mm na prawie cały segment (84 × 280, ramka 8 / 10 mm), w jego dnie 7 slotów co 38 mm: magnetyczne wtyki pogo i diody WS2812B równo z dnem (korpus wtyku 4 mm mieści się w pozostałych 4 mm), obok 3 kanały suwaków zamka magnetycznego. Wgłębienie zakrywa OSOBNA klapka 2 mm — razem równo z blatem. Gracze wodzą magnesami po wierzchu klapki, suwaki pod nią idą za magnesami; rygle suwaków trzymają klapkę od spodu, puszczają przy właściwych pozycjach. Podpowiedzi (propozycja): na wierzchu skala zamka — przy każdym z 3 torów 7 faz księżyca (który symbol — np. z analizy kapsuły); od spodu trzy podpowiedzi z liczbami Fibonacciego: słonecznik (pestki co kąt złoty — 21 i 34 spirale), spirala z kwadratów 1 · 1 · 2 · 3 · 5 · 8 · 13 i krwawnik kichawiec (rozgałęzienia 1 · 1 · 2 · 3 · 5 · 8 na kolejnych piętrach). Widać je dopiero po zdjęciu klapki, tuż przed tabliczkami na wieży.', null);
+czesc('sloty', 'plansza', 'Sloty na baterie — cały segment 1', 'Od 2026-12-13 (autor): sloty zajmują CAŁY segment 1, zaraz przy schowku z trybami — obsługuje je ESP32-S3 schowka (bez osobnego ESP), przewody jedną taśmą przez zawias 1|5. W dnie wgłębienia (84 × 280) 7 slotów co 38 mm: magnetyczne wtyki pogo i diody WS2812B równo z dnem (dno 4 mm). Wgłębienie zakrywa klapka 8,6 mm z zamkiem w środku (cad/klapka_slotow.py, autor 2026-12-13): segment 1 pogrubiony nadstawką 6,6 mm (razem 12,6; 3,5 mm od osi zawiasów, składanie bez kolizji). Pod pokrywą 3 suwaki z magnesami w torach wzdłuż klapki (7 pozycji = 7 faz Księżyca, od nowiu przy pokrętle do pełni, fazy przy każdym torze, torów nie numerujemy); gracze ciągną je magnesem po wierzchu (np. kołem-kluczem ze szkatułki). Pokrętło na środku: gdy wszystkie 3 suwaki stoją na dobrych fazach (płytka w szkatułce: sierp, garbaty przed pełnią, pierwsza kwadra), obrót o 60° w prawo chowa 2 rygle na długich bokach (po jednym; autor: łatwiej niż na krótkich) i klapkę wyjmuje się za pokrętło. Przy złej kombinacji pokrętło nie rusza (sprawdzone wszystkie 342). Od spodu klapki trzy podpowiedzi z liczbami Fibonacciego: słonecznik, łodzik, krwawnik — widać je po zdjęciu klapki, tuż przed tabliczkami na wieży.', null);
 
 const plansza = new THREE.Group(); scene.add(plansza);
 const DREWNO = () => mat(0x3b2b1c, { roughness: 0.85 });
@@ -490,8 +490,10 @@ const DREWNO = () => mat(0x3b2b1c, { roughness: 0.85 });
 { const g = new THREE.Group(); plansza.add(g);
   for (let k = 1; k < 4; k++) { const s = box(99.4, 6, 300, mat([0x3d2d1e, 0x3a2a1b, 0x3d2d1e, 0x3a2a1b][k], { roughness: 0.85 })); s.position.set(-150 + k * 100, -3, 0); g.add(s); }
   { const M4 = mat(0x3d2d1e, { roughness: 0.85 }), cz = (x0, x1, y0, y1, z0, z1) => { const b = box(x1 - x0, y1 - y0, z1 - z0, M4); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(b); };
-    // segment 1 cały na sloty (przy schowku z trybami): wgłębienie 84 × 280 × 2 mm (x −192…−108, z −140…140), ramka 8 / 10 mm
-    cz(-199.7, -100.3, -6, -2, -150, 150); cz(-199.7, -192, -2, 0, -150, 150); cz(-108, -100.3, -2, 0, -150, 150); cz(-192, -108, -2, 0, -150, -140); cz(-192, -108, -2, 0, 140, 150); }
+    // segment 1 cały na sloty (przy schowku z trybami), od 2026-12-13 pogrubiony (cad/klapka_slotow.py): nadstawka 6,6 mm (3,5 mm od osi zawiasów),
+    // wgłębienie 84 × 280 × 8,6 mm (x −192…−108, z −140…140) nad dnem 4 mm, ramka 8 / 10 mm, w długich bokach kieszenie na rygle klapki
+    cz(-199.7, -100.3, -6, -2, -150, 150); cz(-199.7, -192, -2, 0, -150, 150); cz(-108, -100.3, -2, 0, -150, 150); cz(-192, -108, -2, 0, -150, -140); cz(-192, -108, -2, 0, 140, 150);
+    cz(-196.5, -192, 0, 6.6, -150, 150); cz(-108, -103.5, 0, 6.6, -150, 150); cz(-192, -108, 0, 6.6, -150, -140); cz(-192, -108, 0, 6.6, 140, 150); }
   // zawiasy jak w scianka.scad: oś w połowie grubości, knykcie Ø6 na przemian (10 na krawędzi, luz 0,4), oś = filament 1,75
   const KNA = mat(0x8a6a35, { metalness: 0.6, roughness: 0.45 }), KNB = mat(0xb08a48, { metalness: 0.7, roughness: 0.38 });
   for (const x of [-300, -200, -100, 0, 100]) for (let k = 0; k < 10; k++) { const kn = cyl(3, 29.6, k % 2 ? KNA : KNB, 16); kn.rotation.x = Math.PI / 2; kn.position.set(x, -3, -150 + (k + 0.5) * 30); g.add(kn); }
@@ -587,11 +589,11 @@ const TRYBY = [], KOLA_TR = [[77, 99, 19, -1, 1], [130.15, 123.79, 20, 0, 0.95],
   kol.forEach((c, k) => { const R = 34 - k * 6.2, ring = cyl(R, 2.2 + k * 0.5, mat(c, { metalness: 0.35, roughness: 0.45 }), 48); ring.position.y = 1.6 + k * 0.25; g.add(ring);
     const m = mesh(new THREE.SphereGeometry(2.2, 12, 8), mat(0xffffff)); m.position.set(R - 3, 3 + k * 0.5, 0); m.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), k * 1.3); g.add(m); });
   dodaj('planety', g); etykieta('planety', g, new THREE.Vector3(0, 12, 0)); }
-// sloty na baterie — CAŁY segment 1, przy schowku z trybami (autor 2026-12-13; najpierw był segment 4): wgłębienie 2 mm na prawie cały segment, w dnie 7 slotów (wtyki pogo + LED
-// równo z dnem) i 3 kanały suwaków zamka magnetycznego; osobna klapka 2 mm równo z blatem, podpowiedzi na wierzchu i od spodu.
+// sloty na baterie — CAŁY segment 1, przy schowku z trybami (autor 2026-12-13; najpierw był segment 4): wgłębienie na prawie cały segment, w dnie 7 slotów (wtyki pogo + LED
+// równo z dnem); klapka 8,6 mm z zamkiem w środku (cad/klapka_slotow.py): 3 suwaki z magnesami w torach wzdłuż, pokrętło na środku chowa 2 rygle na długich bokach.
 const klapkaSloty = new THREE.Group();
 const KL = { x0: -191.7, x1: -108.3, z0: -139.7, z1: 139.7 };            // klapka 83,4 × 279,4 (luz 0,3)
-const TORY = [[-180, -122, -52], [-120, -35, 35], [-180, 52, 122]];         // kanały suwaków: x, z od, z do (pod dnem, pod klapką)
+const TORY = [-22, 0, 22], POZ = [30, 46, 62, 78, 94, 110, 126];           // tory suwaków w klapce (x od środka klapki) i 7 pozycji (z): nów … pełnia
 { const g = new THREE.Group(); plansza.add(g);
   const XS = -150, DZ = 38;
   const dno = box(84, 0.2, 280, mat(0x231a11, { roughness: 0.9 })); dno.position.set(XS, -2.1, 0); g.add(dno);   // dno wgłębienia (−2 mm)
@@ -600,18 +602,15 @@ const TORY = [[-180, -122, -52], [-120, -35, 35], [-180, 52, 122]];         // k
     const wt = box(19, 0.4, 4.6, ZLOTO()); wt.rotation.y = Math.PI / 4; wt.position.set(XS, -2.15, z); g.add(wt);
     for (const q of [-1, 1]) { const pin = cyl(1.1, 0.3, mat(0xfff1c0, { metalness: 0.9, roughness: 0.2 }), 12); pin.position.set(XS + q * 2.6, -1.95, z + q * 2.6); g.add(E(pin)); PKT.piny.push(pin); }
     const led = cyl(2.6, 0.3, mat(0xffffff, { emissive: new THREE.Color(0xffd27a), emissiveIntensity: 0.8 }), 16); led.position.set(XS + 11, -2.0, z - 11); g.add(E(led)); PKT.ledy.push(led); }
-  // kanały suwaków w dnie (widać je po zdjęciu klapki); rygiel suwaka wchodzi od spodu w klapkę
-  TORY.forEach(([x, za, zb]) => { const k = box(6, 0.2, zb - za, mat(0x120d08)); k.position.set(x, -2.05, (za + zb) / 2); g.add(k);
-    const su = box(5, 0.4, 14, MOSIADZ()); su.position.set(x, -2.0, za + 7); g.add(su); });
+  for (const s of [-1, 1]) { const kie = box(3.3, 2.9, 17.2, mat(0x120d08)); kie.position.set(XS + s * 43.5, 0.4, -s * 75); g.add(kie); }   // kieszenie na rygle w ramce
   // klapka: wierzch = skala zamka (fazy księżyca przy torach), spód = spirala Fibonacciego
   const PX = 3, W = Math.round((KL.x1 - KL.x0) * PX), H = Math.round((KL.z1 - KL.z0) * PX), px = x => (x - KL.x0) * PX, pz = z => (z - KL.z0) * PX;
   const faza = (c, x, y, r, f) => { c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); c.fillStyle = '#efd98a'; c.fill();     // f 0 = nów … 1 = pełnia
     c.fillStyle = '#1a130c'; c.beginPath(); c.arc(x + 2 * r * f, y, r, 0, 7); c.fill(); c.restore(); c.strokeStyle = '#c9a24a'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); };
   const wierzch = tekstura((c) => { c.fillStyle = '#3d2d1e'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8a6a35'; c.lineWidth = 3; c.strokeRect(6, 6, W - 12, H - 12);
-    TORY.forEach(([x, za, zb], i) => { c.setLineDash([6, 6]); c.strokeStyle = '#c9a24a'; c.lineWidth = 2; c.beginPath(); c.moveTo(px(x), pz(za)); c.lineTo(px(x), pz(zb)); c.stroke(); c.setLineDash([]);
-      for (let k = 0; k < 7; k++) { const z = za + (zb - za) * k / 6; faza(c, px(x) + (x < XS ? 30 : -30), pz(z), 11, k / 6 * 0.999); }
-      c.fillStyle = '#c9a24a'; c.font = 'bold 30px Georgia'; c.textAlign = 'center'; c.fillText(['I', 'II', 'III'][i], px(x), pz(za) - 12); });
-    c.fillStyle = '#8a6a35'; c.font = 'italic 22px Georgia'; c.textAlign = 'center'; c.fillText('zamknięte do nowiu', W / 2, H - 20); }, W, H);
+    TORY.forEach((x) => { c.strokeStyle = '#c9a24a'; c.lineWidth = 2; c.beginPath(); c.moveTo(px(XS + x), pz(POZ[0] - 3)); c.lineTo(px(XS + x), pz(POZ[6] + 3)); c.stroke();
+      POZ.forEach((z, k) => { c.beginPath(); c.moveTo(px(XS + x - 1.2), pz(z)); c.lineTo(px(XS + x + 1.2), pz(z)); c.stroke(); faza(c, px(XS + x + 11), pz(z), 9, k / 6 * 0.999); }); });
+    c.strokeStyle = '#c9a24a'; c.lineWidth = 3; for (const a0 of [0, Math.PI]) { c.beginPath(); c.arc(px(XS), pz(0), 14.6 * PX, a0 + 0.9, a0 + 2.1); c.stroke(); } }, W, H);   // strzałka obrotu pokrętła
   // spód klapki: trzy podpowiedzi z liczbami Fibonacciego (autor 2026-12-13) — słonecznik (u góry), spirala z kwadratów (środek),
   // krwawnik kichawiec: rozgałęzienia 1 · 1 · 2 · 3 · 5 · 8 na kolejnych piętrach (u dołu)
   const spod = tekstura((c) => { c.translate(W, H); c.rotate(Math.PI);      // obrócone o 180°, żeby po odwróceniu klapki czytać prosto
@@ -665,9 +664,10 @@ const TORY = [[-180, -122, -52], [-120, -35, 35], [-180, 52, 122]];         // k
   }, W, H);
   klapkaSloty.position.set(XS, 0, 0); g.add(klapkaSloty);
   const MW = mat(0x3d2d1e, { roughness: 0.8 });
-  const kl = box(KL.x1 - KL.x0, 2, KL.z1 - KL.z0, [MW, MW, mat(0xffffff, { map: wierzch, roughness: 0.75 }), mat(0xffffff, { map: spod, roughness: 0.75 }), MW, MW]); kl.position.y = -1; klapkaSloty.add(kl);
-  const uch = box(14, 0.3, 4, mat(0x1a130c)); uch.position.set(0, 0.05, 134); klapkaSloty.add(uch);       // wycięcie na palec
-  TORY.forEach(([x, za]) => { const mg = cyl(5, 3, MOSIADZ(), 20); mg.position.set(x - XS, 1.5, za); klapkaSloty.add(mg); });   // magnesy graczy na torach
+  const kl = box(KL.x1 - KL.x0, 8.6, KL.z1 - KL.z0, [MW, MW, mat(0xffffff, { map: wierzch, roughness: 0.75 }), mat(0xffffff, { map: spod, roughness: 0.75 }), MW, MW]); kl.position.y = 2.3; klapkaSloty.add(kl);
+  { const pk = cyl(11, 6, MOSIADZ(), 32); pk.position.set(0, 9.8, 0); klapkaSloty.add(pk); const wsk = box(1.6, 0.6, 6, mat(0x2a1d10)); wsk.position.set(0, 12.6, 6); klapkaSloty.add(wsk); }   // pokrętło (wyjmuje się za nie klapkę)
+  for (const s of [-1, 1]) { const ry = box(3, 2.4, 16, MOSIADZ()); ry.position.set(s * 43.2, 0.4, -s * 75); klapkaSloty.add(ry); }   // rygle na długich bokach
+  TORY.forEach((x) => { const mg = cyl(5, 1.2, mat(0x8a8f96, { metalness: 0.8, roughness: 0.3 }), 20); mg.position.set(x, 7.3, POZ[0]); klapkaSloty.add(mg); });   // suwaki pod pokrywą (na nowiu)
   dodaj('sloty', g); etykieta('sloty', g, new THREE.Vector3(XS, 16, -150), 'sloty na baterie — cały segment 1'); }
 // pola Słońce i Księżyc z pierścieniami światła
 const PIERSCIENIE = [];
