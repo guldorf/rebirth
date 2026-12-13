@@ -39,6 +39,9 @@
   #nazwy.wyl { opacity: .6; }
   #zw { display: none; position: fixed; left: 10px; top: 10px; z-index: 6; padding: 8px 12px; }
   @media (max-width: 760px) { #pan { width: auto; right: 10px; top: auto; height: 46%; } #pan.ukryj { display: none; } #zw { display: block; } }
+  #rtgKlucz { display: none; margin-top: 8px; font-size: 11px; line-height: 1.6; }
+  body.rtg #rtgKlucz { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+  #rtgKlucz i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
   body.osadzony #pan { top: 6px; bottom: 6px; left: 6px; width: 270px; }
 </style>
 <script type="importmap">
@@ -73,12 +76,15 @@
     <button data-s="sloty">klapka slotów zdjęta (spód)</button>
     <button data-s="przod">przód zamknięty (zamek na zewnątrz)</button>
     <button id="pokazPanel" style="border-color:var(--glow);color:var(--glow)">▶ otwieranie panelu z kryptexem</button>
+    <button data-s="rtg" style="border-color:#8cc8ff;color:#8cc8ff">☢ RTG — przewody i elektronika</button>
     <button data-s="podpisy" class="on">podpisy</button>
   </div>
+  <div id="rtgKlucz"></div>
   <div id="opis"></div>
   <h3>WIEŻA</h3><div id="lg-wieza"></div>
   <h3>NA PLANSZY</h3><div id="lg-plansza"></div>
   <h3>POZA PLANSZĄ</h3><div id="lg-poza"></div>
+  <h3>ELEKTRONIKA — RTG</h3><div id="lg-elektronika"></div>
   <h3>JESZCZE BEZ MIEJSCA</h3>
   <ul class="todo">
     <li>4 karty talentów — w 4 książkach w pokoju (bez szuflady, decyzja 2026-12-08)</li>
@@ -162,6 +168,8 @@ function etykieta(id, rodzic, pos, tekst) {
 }
 const EX = [];   // { o, p0, d } — położenie = p0 + d · rozstrzelenie
 const rozstrzel = (o, dx, dy, dz) => (EX.push({ o, p0: o.position.clone(), d: new THREE.Vector3(dx, dy, dz) }), o);
+const PKT = { piny: [], ledy: [] };   // elektronika do trybu RTG (przewody)
+const E = o => (o.traverse(m => { m.userData.el = true; }), o);   // element elektroniczny: w RTG zostaje w kolorach
 
 // =====================================================================
 // WIEŻA — dziesięciokąt: 123,2 mm między ścianami, ściana 40 mm, korpus 255 mm (ZAGADKI.md, „Pudełko”)
@@ -306,9 +314,9 @@ const BEBEN = new THREE.Group(); let LAMPA;
   const dol = cyl(38, 3, pl, 48); dol.position.y = 1.5; g.add(dol);
   const gora = box(64, 3, 46, pl); gora.position.set(0, 67.8, -6); g.add(gora);
   for (const x of [-29, 29]) { const sl = cyl(4.5, 63, pl, 16); sl.position.set(x, 34.5, -29); g.add(sl); }
-  const serwo = box(11.8, 22.7, 22.5, mat(0x2b56a8)); serwo.position.set(0, 69.3 + 11.4 - 4.3, -5.35); g.add(serwo);
-  LAMPA = cyl(2.6, 6, mat(0xfff2c8, { emissive: new THREE.Color(0xffc860), emissiveIntensity: 0 }), 16); LAMPA.position.set(0, 64, 19.5); g.add(LAMPA);
-  const hall = box(4, 1.5, 3, mat(0x111111)); hall.position.set(0, 2.6, 19.5); g.add(hall);
+  const serwo = box(11.8, 22.7, 22.5, mat(0x2b56a8)); serwo.position.set(0, 69.3 + 11.4 - 4.3, -5.35); g.add(E(serwo)); PKT.bSerwo = serwo;
+  LAMPA = cyl(2.6, 6, mat(0xfff2c8, { emissive: new THREE.Color(0xffc860), emissiveIntensity: 0 }), 16); LAMPA.position.set(0, 64, 19.5); g.add(E(LAMPA));
+  const hall = box(4, 1.5, 3, mat(0x111111)); hall.position.set(0, 2.6, 19.5); g.add(E(hall)); PKT.bHall = hall;
   dodaj('kogut', g); rozstrzel(g, 0, 0, 70);
   etykieta('kogut', sciany[SCIANA_KOGUT], new THREE.Vector3(0, Y0 + 66, AP + 4)); }
 
@@ -353,7 +361,7 @@ const napedKX = {};
 { const g = new THREE.Group(); wieza.add(g);
   const polka = dziesieciokat((AP - GR - 0.3) / Math.cos(Math.PI / N), 3, mat(0xd9d6cf, { roughness: 0.7 })); polka.position.y = Y0 + 171.3 + 1.5; g.add(polka);
   for (const [r, a, h] of [[27, 150, 16.2], [30, 265, 16.2], [33, 30, 16.2], [30, 90, 15.7]]) { const s = cyl(5, h, mat(a === 90 ? 0x99aadd : 0xcfcfcf), 20); s.position.set(r * Math.sin(a * D2R), Y0 + 174.3 + h / 2, r * Math.cos(a * D2R)); g.add(s); }
-  const serwo = box(22.5, 22.7, 11.8, mat(0x2b56a8)); serwo.position.set(KX.S[0] + 5.35, Y0 + 178.6 - 11.35, KX.S[1]); g.add(serwo);
+  const serwo = box(22.5, 22.7, 11.8, mat(0x2b56a8)); serwo.position.set(KX.S[0] + 5.35, Y0 + 178.6 - 11.35, KX.S[1]); g.add(E(serwo)); PKT.kSerwo = serwo;
   napedKX.dz = box(1, 3, 8, mat(0x333333, { metalness: 0.4 })); g.add(napedKX.dz);
   napedKX.pp = box(1, 2.5, 7, mat(0x2b56a8, { metalness: 0.3 })); g.add(napedKX.pp);
   dodaj('kryptex', g); }
@@ -370,7 +378,7 @@ function napedKlapki(s) {   // s = 0…1 (serwo 0…165°) → kąt klapki; usta
 const LEDY = [];
 { const g = new THREE.Group(); sciany[SCIANA_LED].add(g);
   const kan = box(14, KORP - 12, 2, CIEMNY()); kan.position.set(0, Y0 + KORP / 2, AP - GR - 1); g.add(kan);
-  for (let k = 0; k < 34; k++) { const l = box(12, 5.5, 1.5, mat(0x0b2a14, { emissive: new THREE.Color(0x2bff6a), emissiveIntensity: 0 })); l.position.set(0, Y0 + 10 + k * 7.1, AP - 1.6); g.add(l); LEDY.push(l); }
+  for (let k = 0; k < 34; k++) { const l = box(12, 5.5, 1.5, mat(0x0b2a14, { emissive: new THREE.Color(0x2bff6a), emissiveIntensity: 0 })); l.position.set(0, Y0 + 10 + k * 7.1, AP - 1.6); g.add(E(l)); LEDY.push(l); }
   const dyf = box(14, KORP - 12, 0.8, mat(0xf2f2ea, { transparent: true, opacity: 0.35, roughness: 0.2 })); dyf.position.set(0, Y0 + KORP / 2, AP - 0.4); g.add(dyf);
   dodaj('led', g); rozstrzel(g, 0, 0, 115); etykieta('led', g, new THREE.Vector3(0, Y0 + KORP * 0.6, AP + 6)); }
 
@@ -381,7 +389,7 @@ const KONC = [];
 { const g = new THREE.Group(); wieza.add(g);
   const gn = cyl(10, 1, MOSIADZ(), 32); gn.position.set(0, YD + DACH + 0.5, 0); g.add(gn);          // gniazdo anteny równo z dachem
   const otw = cyl(8.3, 0.2, CIEMNY(), 32); otw.position.set(0, YD + DACH + 1.05, 0); g.add(otw);
-  const hall = box(4, 1.5, 3, mat(0x111111)); hall.position.set(0, YD - 2, 0); g.add(hall);
+  const hall = box(4, 1.5, 3, mat(0x111111)); hall.position.set(0, YD - 2, 0); g.add(E(hall)); PKT.hDach = hall;
   dodaj('antena', g); rozstrzel(g, 0, 90, 0); etykieta('antena', g, new THREE.Vector3(0, YD + DACH + 22, 0));
   // 5 jednakowych segmentów Ø12 × 25,5 z trójkątnym czopem 6,6 na górze i trójkątnym gniazdem w spodzie (cad/antena.py, 2026-12-12)
   const SL = 25.5, CZ = 6.6, mb = YD + DACH + 1;
@@ -401,7 +409,7 @@ const KONC = [];
 { const g = new THREE.Group(); wieza.add(g);
   const p = dziesieciokat(RW, PODST, mat(0x2e241a, { roughness: 0.6, metalness: 0.2 })); g.add(p);
   const pas = dziesieciokat(RW + 0.05, 2, MOSIADZ()); pas.position.y = PODST - 2; g.add(pas);
-  const hall = box(5, 2, 4, mat(0x111111)); hall.position.set(0, 1, -40); g.add(hall);
+  const hall = box(5, 2, 4, mat(0x111111)); hall.position.set(0, 1, -40); g.add(E(hall)); PKT.hPodst = hall;
   dodaj('podstawa', g); rozstrzel(g, 0, -55, 0); etykieta('podstawa', g, new THREE.Vector3(0, 6, AP + 8)); }
 
 // --- 8. elektronika na dole wieży ---
@@ -409,7 +417,7 @@ const KONC = [];
   const yb = Y0 + 1;
   const kosz = box(70, 2, 22, mat(0x1d1d1d)); kosz.position.set(0, yb + 1, -26); g.add(kosz);
   for (const y of [yb + 11.25, yb + 30]) { const a = cyl(9.25, 65, mat(0x1f6fd1, { roughness: 0.35 }), 24); a.rotation.z = Math.PI / 2; a.position.set(0, y, -26); g.add(a);
-    const plus = cyl(3, 2, mat(0xcccccc, { metalness: 0.8 }), 12); plus.rotation.z = Math.PI / 2; plus.position.set(33.5, y, -26); g.add(plus); }
+    const plus = cyl(3, 2, mat(0xcccccc, { metalness: 0.8 }), 12); plus.rotation.z = Math.PI / 2; plus.position.set(33.5, y, -26); g.add(plus); PKT.plus = plus; }
   const gl = cyl(18, 6, mat(0x222222), 32); gl.position.set(22, Y0 + 48, -28); g.add(gl);
   const mem = cyl(13, 1, mat(0x555555), 32); mem.position.set(22, Y0 + 51.2, -28); g.add(mem);
   const usb = box(9, 3.4, 7, mat(0xc8c8c8, { metalness: 0.9, roughness: 0.25 })); usb.rotation.y = phi(SCIANA_USB); usb.position.set(54 * Math.sin(phi(SCIANA_USB)), Y0 + 7.75, 54 * Math.cos(phi(SCIANA_USB))); g.add(usb);
@@ -419,13 +427,14 @@ const KONC = [];
   const mcp = box(30, 1.6, 18, mat(0x153f8a)); mcp.position.set(-8, Y0 + 134, 22); g.add(mcp);
   const ic = box(18, 3, 7, mat(0x111111)); ic.position.set(-8, Y0 + 136.3, 22); g.add(ic);
   const dfp = box(21, 1.6, 21, mat(0x1d3c8a)); dfp.position.set(30, Y0 + 126, 18); g.add(dfp);
+  E(g); Object.assign(PKT, { gl, usb, ip, esp, mcp, dfp });
   dodaj('elektronika', g); rozstrzel(g, 0, -25, 0); etykieta('elektronika', g, new THREE.Vector3(0, Y0 + 142, 0)); }
 
 // --- gniazdo korby ---
 { const g = new THREE.Group(); sciany[SCIANA_KORBA].add(g);
   const s = new THREE.Shape(); s.absarc(0, 0, 9, 0, Math.PI * 2); const h = new THREE.Path(); h.absarc(0, 0, 4.2, 0, Math.PI * 2); s.holes.push(h);
   const tul = mesh(new THREE.ExtrudeGeometry(s, { depth: 2, bevelEnabled: false, curveSegments: 28 }), MOSIADZ()); tul.position.set(0, Y0 + 70, AP); g.add(tul);
-  const enk = cyl(8, 10, mat(0x222222), 20); enk.rotation.x = Math.PI / 2; enk.position.set(0, Y0 + 70, AP - 10); g.add(enk);
+  const enk = cyl(8, 10, mat(0x222222), 20); enk.rotation.x = Math.PI / 2; enk.position.set(0, Y0 + 70, AP - 10); g.add(E(enk)); PKT.enk = enk;
   dodaj('korba', g); rozstrzel(g, 0, 0, 110); etykieta('korba', g, new THREE.Vector3(0, Y0 + 70, AP + 10), 'korba'); }
 
 // =====================================================================
@@ -522,7 +531,7 @@ const TRYBY = [], KOLA_TR = [[77, 99, 19, -1, 1], [130.15, 123.79, 20, 0, 0.95],
     for (let k = 1; k <= 12; k++) { const a = k * Math.PI / 6; c.fillText(k, W / 2 + W * 0.33 * Math.sin(a), H / 2 - W * 0.33 * Math.cos(a)); } }, 512, 512);
   const zg = mesh(new THREE.CircleGeometry(48, 64), mat(0xffffff, { map: tarcza, roughness: 0.9 }), false); zg.position.set(108, -126, 2.05); pl.add(zg);   // zegar AR (naklejka Ø96)
   const plyta = box(294, 102, 3, mat(0x1a140e, { roughness: 0.8 })); plyta.position.set(150, -88, -12.5); pl.add(plyta);
-  const silnik = cyl(14, 19, mat(0x8a8f96, { metalness: 0.6, roughness: 0.4 }), 32); silnik.rotation.x = Math.PI / 2; silnik.position.set(77, -99, -23.5); pl.add(silnik);
+  const silnik = cyl(14, 19, mat(0x8a8f96, { metalness: 0.6, roughness: 0.4 }), 32); silnik.rotation.x = Math.PI / 2; silnik.position.set(77, -99, -23.5); pl.add(E(silnik)); PKT.silnik = silnik;
   const KOLORY = [0xb8693a, 0xa55a2e, 0xc9a24a, 0xb8693a, 0x8c6a3a, 0xa55a2e, 0xb8693a, 0xc9a24a, 0xa55a2e, 0xb8693a, 0x8c6a3a, 0xb8693a];
   const kier = KOLA_TR.map(() => 1); KOLA_TR.forEach((k, i) => { if (k[3] >= 0) kier[i] = -kier[k[3]]; });
   KOLA_TR.forEach(([u, t, z, oj, ob], i) => {
@@ -557,8 +566,8 @@ const TORY = [[-180, -122, -52], [-120, -35, 35], [-180, 52, 122]];         // k
   for (let k = 0; k < 7; k++) { const z = (k - 3) * DZ;
     const rama = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(30.6, 0.01, 30.6)), new THREE.LineBasicMaterial({ color: 0xc9a24a })); rama.position.set(XS, -1.95, z); g.add(rama);
     const wt = box(19, 0.4, 4.6, ZLOTO()); wt.rotation.y = Math.PI / 4; wt.position.set(XS, -2.15, z); g.add(wt);
-    for (const q of [-1, 1]) { const pin = cyl(1.1, 0.3, mat(0xfff1c0, { metalness: 0.9, roughness: 0.2 }), 12); pin.position.set(XS + q * 2.6, -1.95, z + q * 2.6); g.add(pin); }
-    const led = cyl(2.6, 0.3, mat(0xffffff, { emissive: new THREE.Color(0xffd27a), emissiveIntensity: 0.8 }), 16); led.position.set(XS + 11, -2.0, z - 11); g.add(led); }
+    for (const q of [-1, 1]) { const pin = cyl(1.1, 0.3, mat(0xfff1c0, { metalness: 0.9, roughness: 0.2 }), 12); pin.position.set(XS + q * 2.6, -1.95, z + q * 2.6); g.add(E(pin)); PKT.piny.push(pin); }
+    const led = cyl(2.6, 0.3, mat(0xffffff, { emissive: new THREE.Color(0xffd27a), emissiveIntensity: 0.8 }), 16); led.position.set(XS + 11, -2.0, z - 11); g.add(E(led)); PKT.ledy.push(led); }
   // kanały suwaków w dnie (widać je po zdjęciu klapki); rygiel suwaka wchodzi od spodu w klapkę
   TORY.forEach(([x, za, zb]) => { const k = box(6, 0.2, zb - za, mat(0x120d08)); k.position.set(x, -2.05, (za + zb) / 2); g.add(k);
     const su = box(5, 0.4, 14, MOSIADZ()); su.position.set(x, -2.0, za + 7); g.add(su); });
@@ -635,7 +644,7 @@ const PIERSCIENIE = [];
     const tx = tekstura((c, W, H) => { c.fillStyle = '#2c2116'; c.fillRect(0, 0, W, H); c.fillStyle = kol; c.font = '150px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sym, W / 2, H / 2 + 6); });
     const p = cyl(24, 1.2, mat(0xffffff, { map: tx }), 40); p.position.set(x, 0.6, z); g.add(p);
     const rg = new THREE.RingGeometry(25.5, 29, 48); rg.rotateX(-Math.PI / 2);
-    const r = mesh(rg, mat(0x222222, { emissive: new THREE.Color(sw), emissiveIntensity: 0.9 }), false); r.position.set(x, 0.5, z); g.add(r); PIERSCIENIE.push(r);
+    const r = mesh(rg, mat(0x222222, { emissive: new THREE.Color(sw), emissiveIntensity: 0.9 }), false); r.position.set(x, 0.5, z); g.add(E(r)); PIERSCIENIE.push(r);
   });
   dodaj('totemy-pola', g); etykieta('totemy-pola', g, new THREE.Vector3(150, 10, -75), 'Słońce · Księżyc'); }
 // tabliczki fal światła + soczewka (autor 2026-12-13: zamiast ludzików i latarni; płaskie tabliczki z nitkami jak na baterii v3);
@@ -768,13 +777,147 @@ const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'i
   poza('fale', '4 tabliczki fal światła + soczewka', 'Autor 2026-12-13: płaskie tabliczki (4 mm) z nitkami jak na bokach baterii v3, wszystkie w jednym kształcie 30 × 30, różnią się tylko ikoną fali: liczba grzbietów = minuty przejścia — czerwona 1, żółta 2, zielona 5, fioletowa 10 (czerwień ma najdłuższą falę, fiolet najkrótszą; grubość linii idzie za długością fali). Soczewka (przezroczysta tabliczka) zamiast latarni: fale przechodzą przez portal tylko z nią, a ona musi wrócić. Krok 8 (zamiast fuzji): przejście do 2059 w 17 min, najwyżej dwie naraz; gracze przekładają tabliczki obok stołu — bez mostu i gniazd na planszy (autor 2026-12-13), a prawdziwe przejście robią na telefonach. Rozwiązanie: 1+2 tam (2), 1 wraca (1), 5+10 tam (10), 2 wraca (2), 1+2 tam (2) = 17 min. Skąd gracze je biorą — do ustalenia.', tabliczkiFal(), PX + 330, 440, 6);
   poza('fragmenty', '4 fragmenty rdzenia', 'Re = 3, Ir = 4, Nb = 6, Os = 9; nieforemna podstawa, magnes w innym miejscu u każdego. Z kryptexu, schowka, tabliczek i planet; układ na gniazdach I–IV (krok 15).', g, PX + 520, 440, 20); }
 
+// =====================================================================
+// RTG — prześwietlenie (prośba autora 2026-12-13): obudowa jak na zdjęciu rentgenowskim, widać elektronikę i kolorowe przewody.
+// Rozmieszczenie modułów i trasy przewodów są ROBOCZE (wg SPIS_CZESCI.md i ZAGADKI.md „Elektronika”); kolory jak w legendzie.
+// =====================================================================
+const V3 = THREE.Vector3, UP = new V3(0, 1, 0);
+const KOL = { v5: 0xe53935, gnd: 0x6b6b6b, v33: 0xff9800, syg: 0xffd600, dane: 0x43a047, sda: 0x1e88e5, scl: 0xf2f2f2, an: 0xb05ce0,
+  sel: 0x90a4ae, srwG: 0x8d6e63, srwS: 0xff7043, adc: 0xfff176, led: 0x26c6da, mikro: 0x26a69a };
+const KLUCZ_KOL = [['v5', '5 V'], ['gnd', 'masa (GND)'], ['v33', '3,3 V'], ['dane', 'dane WS2812B'], ['sda', 'I²C SDA'], ['scl', 'I²C SCL'], ['an', 'SS49E → multiplekser'],
+  ['sel', 'wybór kanału multipleksera'], ['syg', 'sygnał (UART, PWM, LED)'], ['srwS', 'serwo: sygnał (brąz = masa)'], ['adc', 'slot: pomiar baterii (ADC1)'], ['led', 'slot: nóżka diody baterii'], ['mikro', 'mikroprzełącznik segmentu']];
+const KMAT = {}, kmat = c => KMAT[c] || (KMAT[c] = new THREE.MeshStandardMaterial({ color: c, emissive: new THREE.Color(c), emissiveIntensity: 0.4, roughness: 0.45 }));
+const RT = o => (o.traverse(m => { if (m.isMesh) { m.userData.el = true; m.userData.rtg = true; } }), o);
+// zaokrąglone narożniki: przy każdym załamaniu dwa punkty, krzywa Catmulla–Roma idzie łukiem
+function gladz(p, r = 5) { const q = p.filter((x, i) => !i || x.distanceTo(p[i - 1]) > 0.01), o = [q[0]];
+  for (let i = 1; i < q.length - 1; i++) { const a = q[i - 1], b = q[i], c = q[i + 1], da = a.distanceTo(b), dc = c.distanceTo(b);
+    o.push(b.clone().lerp(a, Math.min(r, da / 2.2) / da), b.clone().lerp(c, Math.min(r, dc / 2.2) / dc)); }
+  o.push(q[q.length - 1]); return o; }
+function kabel(pts, c, r = 0.7) { const cv = new THREE.CatmullRomCurve3(gladz(pts), false, 'centripetal');
+  return RT(new THREE.Mesh(new THREE.TubeGeometry(cv, Math.max(12, Math.round(cv.getLength() / 1.5)), r, 6, false), kmat(c))); }
+// wiązka: te same punkty, przewody obok siebie (przesunięte w bok od kierunku trasy)
+function wiazka(g, pts, kolory, odst = 1.7, r = 0.7) { const P = pts.map(p => p.clone()), n = kolory.length; let ost = new V3(1, 0, 0);
+  const bok = P.map((p, i) => { const d = P[Math.min(i + 1, P.length - 1)].clone().sub(P[Math.max(i - 1, 0)]); const q = new V3().crossVectors(d, UP); if (q.lengthSq() > 0.01) ost = q.normalize(); return ost.clone(); });
+  kolory.forEach((c, j) => g.add(kabel(P.map((p, i) => p.clone().addScaledVector(bok[i], (j - (n - 1) / 2) * odst)), KOL[c] ?? c, r))); }
+// moduły
+const plytka = (w, d, kol, chip) => { const g = new THREE.Group(); g.add(box(w, 1.6, d, mat(kol, { roughness: 0.5 })));
+  if (chip) { const c = box(chip[0], 2.4, chip[1], mat(0x111111, { roughness: 0.4 })); c.position.y = 2; g.add(c); } return RT(g); };
+const espMod = () => { const g = plytka(52, 26, 0x1b1b24); const s = box(18, 3, 16, mat(0xb8bcc2, { metalness: 0.85, roughness: 0.3 })); s.position.set(-12, 2.3, 0); g.add(s);
+  const u = box(8, 3.2, 9, mat(0xcfcfcf, { metalness: 0.9, roughness: 0.25 })); u.position.set(24, 2.4, 0); g.add(u); return RT(g); };
+const serwoMod = () => { const g = new THREE.Group(); g.add(box(22.5, 22.7, 11.8, mat(0x2b56a8))); const h = box(18, 1.5, 5, mat(0xf2f2f2)); h.position.y = 13; g.add(h); return RT(g); };
+const hallMod = () => RT(box(4.5, 1.5, 3.2, mat(0x151515, { emissive: new THREE.Color(0x401060), emissiveIntensity: 0.6 })));
+const wsMod = kol => RT(box(5, 1.6, 5, mat(0xffffff, { emissive: new THREE.Color(kol), emissiveIntensity: 0.9 })));
+const PKT_L = (o, grp) => grp.worldToLocal(o.getWorldPosition(new V3()));
+scene.updateMatrixWorld(true);
+
+// ---------- wieża ----------
+czesc('rtg-wieza', 'elektronika', 'Wieża: przewody', 'Wiązki od ESP32-S3 (dół wieży, na półce nad bębnem): zasilanie z 2 × 18650 przez ładowarkę IP5328P (USB-C z tyłu), DFPlayer + głośnik, I²C do ekspandera MCP23017 (9 mikroprzełączników segmentów) i do enkodera AS5600 przy korbie, serwa bębna i klapki kryptexu (brąz / czerwony / pomarańcz), pasek WS2812B na ścianie 1, lampka Koguta, czujniki SS49E (bęben, antena na dachu, „wieża stoi” w podstawie) przez multiplekser CD74HC4067. Trasy robocze.', null, true);
+czesc('rtg-wieza-cz', 'elektronika', 'Wieża: multiplekser i 9 mikroprzełączników', 'CD74HC4067 (16 kanałów → 1 wejście analogowe ESP) zbiera czujniki SS49E z wieży i z blatu; 9 mini mikroprzełączników z rolką pod segmentami (ściany 0 i 2–9) na ekspanderze MCP23017. Miejsca robocze.', null, true);
+const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
+{ const w = {}; for (const k of ['esp', 'ip', 'dfp', 'mcp', 'gl', 'usb', 'plus', 'enk', 'bSerwo', 'bHall', 'kSerwo', 'hDach', 'hPodst']) w[k] = PKT_L(PKT[k], wieza);
+  w.lampa = PKT_L(LAMPA, wieza); w.led0 = PKT_L(LEDY[0], wieza);
+  const cz = new THREE.Group(); GW.add(cz);
+  const mux = plytka(40, 18, 0x6a1b9a, [16, 8]); mux.position.set(-34, Y0 + 104, -20); mux.rotation.y = 0.5; cz.add(mux); w.mux = mux.position.clone();
+  const mik = [];
+  for (const i of [0, 2, 3, 4, 5, 6, 7, 8, 9]) { const m = RT(box(12.8, 5.8, 6, mat(0x181818))); const d = new V3(Math.sin(phi(i)), 0, Math.cos(phi(i)));
+    m.position.copy(d.clone().multiplyScalar(AP - GR - 4)).setY(Y0 + TAB.v0 - 5); m.rotation.y = phi(i); cz.add(m);
+    const dz = RT(box(10, 0.6, 2, mat(0xd0d0d0, { metalness: 0.8 }))); dz.position.copy(m.position).setY(Y0 + TAB.v0 - 1.6); dz.rotation.y = phi(i); cz.add(dz); mik.push(m.position.clone()); }
+  dodaj('rtg-wieza-cz', cz); etykieta('rtg-wieza-cz', cz, new V3(-34, Y0 + 112, -20), 'multiplekser');
+  const g = new THREE.Group(); GW.add(g);
+  const R = 47, przez = (a, b, r = R) => { let t = Math.atan2(b.x, b.z); if (Math.hypot(b.x, b.z) < 8) t = 200 * D2R;
+    const p1 = new V3(r * Math.sin(t), a.y, r * Math.cos(t)), p2 = p1.clone().setY(b.y); return [a, p1, p2, b]; };
+  const pin = (p, dx, dy = 0, dz = 0) => p.clone().add(new V3(dx, dy, dz));
+  wiazka(g, [w.plus, pin(w.plus, 6), pin(w.plus, 6, 0, 6), new V3(w.plus.x + 6, w.ip.y - 6, w.ip.z), pin(w.ip, 22, -1)], ['v5', 'gnd']);   // akumulatory → ładowarka
+  wiazka(g, przez(w.usb, pin(w.ip, -20, -1), 40).reverse(), ['v5', 'gnd'], 1.4, 0.6);                                                       // USB-C → ładowarka
+  wiazka(g, [pin(w.ip, -26, 1), new V3(w.esp.x + 20, w.ip.y + 1, w.ip.z + 14), pin(w.esp, 20, 1, -12)], ['v5', 'gnd']);                     // ładowarka → ESP
+  wiazka(g, [pin(w.esp, 22, 1, 12), new V3(w.dfp.x, w.esp.y + 1, w.esp.z + 12), pin(w.dfp, 0, 1, -9)], ['v5', 'gnd', 'syg', 'scl']);        // ESP → DFPlayer (UART)
+  wiazka(g, [pin(w.dfp, 9, 0), new V3(w.dfp.x + 9, w.gl.y + 8, w.dfp.z), pin(w.gl, 0, 4)], [0xe53935, 0x6b6b6b], 1.2, 0.5);                 // DFPlayer → głośnik
+  wiazka(g, [pin(w.esp, -20, 1, 12), new V3(w.mcp.x, w.esp.y + 1, w.mcp.z - 8), pin(w.mcp, 0, 1, -8)], ['v33', 'gnd', 'sda', 'scl']);       // ESP → MCP23017
+  mik.forEach((m, k) => wiazka(g, przez(pin(w.mcp, -12 + k * 3, 1, 6), m, 52), ['mikro', 'gnd'], 1.1, 0.45));                               // MCP → 9 mikroprzełączników
+  wiazka(g, przez(pin(w.esp, -24, -1, -6), pin(w.enk, 0, 0, -5)), ['v33', 'gnd', 'sda', 'scl']);                                            // I²C → AS5600 przy korbie
+  wiazka(g, przez(pin(w.esp, 6, 1, 12), pin(w.bSerwo, 0, 12)), ['srwG', 'v5', 'srwS']);                                                     // serwo bębna
+  wiazka(g, przez(pin(w.esp, -6, 1, 12), pin(w.kSerwo, 0, -12), 44), ['srwG', 'v5', 'srwS']);                                               // serwo klapki kryptexu
+  wiazka(g, przez(pin(w.esp, 14, -1, 12), pin(w.led0, 0, -4, -3), 50), ['v5', 'gnd', 'dane']);                                              // pasek WS2812B (ściana 1)
+  wiazka(g, przez(pin(w.esp, 0, -1, 12), w.lampa, 30), ['syg', 'gnd'], 1.2, 0.5);                                                          // lampka Koguta
+  for (const h of [w.bHall, w.hDach, w.hPodst]) wiazka(g, przez(pin(w.mux, 0, 1), h, 38), ['v33', 'gnd', 'an'], 1.2, 0.5);                  // SS49E → multiplekser
+  wiazka(g, [pin(w.mux, 12, 1), new V3(w.mux.x + 12, w.esp.y - 2, w.esp.z - 8), pin(w.esp, -14, -1, -8)], ['an', 'sel', 'sel', 'sel', 'sel'], 1.2, 0.5);   // multiplekser → ESP
+  // wiązka do blatu: w dół przy ścianie 0 do osi zawiasu wieży (rurka Ø8 w osi, cad/zawias_wiezy.py) — oś = (0, −3, AP) w układzie wieży
+  wiazka(g, [pin(w.esp, 0, -1, 10), new V3(0, w.esp.y - 2, AP - 14), new V3(0, Y0 + 2, AP - 14), new V3(0, -3, AP - 14), new V3(0, -3, AP)], ['v5', 'gnd', 'v33', 'an', 'an', 'an', 'an', 'an', 'an', 'an', 'dane', 'syg', 'syg'], 1.3, 0.55);
+  dodaj('rtg-wieza', g); etykieta('rtg-wieza', g, new V3(R + 14, Y0 + 150, 0), 'przewody w wieży'); }
+
+// ---------- plansza ----------
+czesc('rtg-blat', 'elektronika', 'Blat: czujniki, światła i wiązka z wieży', 'Wiązka z wieży wychodzi rurką w osi zawiasu wieży i biegnie w blacie przy tylnej krawędzi (przez zawiasy segmentów). Czujniki SS49E (do multipleksera w wieży): pod polami Słońce i Księżyc, w czytniku kapsuły i pod 4 gniazdami fragmentów rdzenia; pierścień WS2812B 16 LED pod kopułą rdzenia; 2 moduły MOSFET sterują pierścieniami COB (ciepły / zimny) wokół pól totemów. Drugi zegar: silnik albo wyświetlacz — do ustalenia (bez przewodów w modelu). Do schowka z trybami idzie tylko zasilanie 5 V + GND (z wieżą łączy się przez ESP-NOW).', null, true);
+czesc('rtg-schowek', 'elektronika', 'Schowek z trybami: ESP32-S3, silnik, serwo', 'ESP32-S3 schowka za zasłoną (zasilany z wieży), sterownik ULN2003 i silnik krokowy 28BYJ-48 (przewody niebieski, różowy, żółty, pomarańczowy, czerwony) kręcący trybami za korbą, serwo SG90 klapki kapsuły. Ten sam ESP obsługuje sloty na segmencie 1. Miejsca robocze.', null, true);
+czesc('rtg-sloty', 'elektronika', 'Sloty: styki pogo i diody WS2812B', 'Każdy z 7 slotów: 2 styki magnetycznego złącza pogo — pomiar baterii (ADC1, żółty) i nóżka diody w baterii (turkus) — oraz dioda WS2812B obok (jeden łańcuch: 5 V, GND, dane). Razem ok. 17 przewodów — taśmą przez zawias 1|5 do ESP32-S3 schowka.', null, true);
+const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
+{ const g = new THREE.Group(), gs = new THREE.Group(), gl = new THREE.Group(); GP.add(g, gs, gl);
+  const Y = -3.2, os = new V3(HX, -3, ZAW_Z), T = -141;
+  // schowek: ESP, ULN2003, serwo klapki
+  const esp = espMod(); esp.position.set(-276, 0.8, 30); esp.rotation.y = Math.PI / 2; gs.add(esp);
+  const uln = plytka(35, 32, 0x1e6b3a, [20, 7]); uln.position.set(-272, 0.8, -40); gs.add(uln);
+  const srw = serwoMod(); srw.position.set(-288, 12, 122); srw.rotation.z = Math.PI / 2; gs.add(srw);
+  const sil = PKT_L(PKT.silnik, plansza);
+  wiazka(gs, [os, new V3(HX, Y, T), new V3(-232, Y, T), new V3(-232, Y, -80), new V3(-262, Y, -80), new V3(-262, Y, 30), new V3(-264, 1, 30)], ['v5', 'gnd']);   // zasilanie z wieży
+  wiazka(gs, [new V3(-276, 1.5, 17), new V3(-276, 1.5, 0), new V3(-272, 1.5, -24)], ['syg', 'syg', 'syg', 'syg', 'v5', 'gnd'], 1.2, 0.5);                         // ESP → ULN2003
+  wiazka(gs, [new V3(-272, 2, -56), new V3(-272, 6, -70), new V3(sil.x, sil.y - 12, sil.z - 10), sil], [0x1e88e5, 0xf48fb1, 0xffd600, 0xff9800, 0xe53935], 1.2, 0.55);   // ULN2003 → 28BYJ-48
+  wiazka(gs, [new V3(-276, 1.5, 43), new V3(-280, 4, 100), new V3(-288, 6, 110), new V3(-288, 12, 112)], ['srwG', 'v5', 'srwS'], 1.2, 0.55);                        // serwo klapki kapsuły
+  dodaj('rtg-schowek', gs); etykieta('rtg-schowek', gs, new V3(-276, 30, 30), 'ESP32-S3 schowka');
+  // sloty: 2 styki + WS2812B przy każdym, wszystko do ESP schowka
+  PKT.piny.forEach((p, k) => { const a = PKT_L(p, plansza), z = a.z, x0 = -199, i = k, zi = 18 + i * 1.3 - 9;
+    gl.add(kabel([a, new V3(a.x, -3.6, a.z), new V3(-196 + (i % 2) * 1.2, -3.6, z), new V3(-214, -3.6, z), new V3(-250 + i * 0.4, -3.6, zi + (z - zi) * 0.25), new V3(-262, -3.6, zi), new V3(-264, 1.2, zi)], KOL[i % 2 ? 'led' : 'adc'], 0.5)); });
+  const ws = PKT.ledy.map(l => PKT_L(l, plansza));
+  ws.forEach(p => { const m = wsMod(0x7ad7ff); m.position.copy(p).setY(-2.9); gl.add(m); });
+  wiazka(gl, [new V3(-264, 1.2, 40), new V3(-258, -3.6, 52), new V3(-210, -3.6, 140), new V3(ws[6].x, -3.6, 140), new V3(ws[6].x, -3.6, ws[6].z + 4)], ['v5', 'gnd', 'dane'], 1.2, 0.5);
+  for (let k = 6; k > 0; k--) wiazka(gl, [new V3(ws[k].x, -3.6, ws[k].z - 3), new V3(ws[k - 1].x, -3.6, ws[k - 1].z + 3)], ['v5', 'gnd', 'dane'], 1.2, 0.5);
+  dodaj('rtg-sloty', gl); etykieta('rtg-sloty', gl, new V3(-150, 14, 150), 'sloty: styki + WS2812B');
+  // blat: główna wiązka przy tylnej krawędzi
+  wiazka(g, [os, new V3(HX, Y, T), new V3(57, Y, T)], ['v33', 'gnd', 'an', 'an', 'an', 'an', 'an', 'an', 'an', 'v5', 'dane', 'syg', 'syg'], 1.3, 0.55);
+  wiazka(g, [new V3(57, Y, T), new V3(165, Y, T)], ['v33', 'gnd', 'an', 'an', 'an', 'v5', 'syg', 'syg'], 1.3, 0.55);
+  // rdzeń: 4 × SS49E pod gniazdami fragmentów + pierścień WS2812B 16 LED pod kopułą
+  const RC = new V3(57, 0, -50);
+  const ring = new THREE.Group(); ring.position.set(RC.x, 1.2, RC.z); g.add(ring);
+  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, m = wsMod(0x63d6ff); m.scale.set(0.8, 1, 0.8); m.position.set(24 * Math.sin(a), 0, 24 * Math.cos(a)); ring.add(m); }
+  ring.add(RT(mesh(new THREE.TorusGeometry(24, 1.2, 6, 48).rotateX(Math.PI / 2), mat(0x1b1b24), false)));
+  wiazka(g, [new V3(57, Y, T), new V3(57, Y, -96), new V3(57, Y, -74), new V3(57, 0.5, -74)], ['v5', 'gnd', 'dane'], 1.2, 0.5);
+  [45, 135, 225, 315].forEach((d, k) => { const a = d * D2R, h = new V3(RC.x + 44 * Math.sin(a), -1.2, RC.z + 44 * Math.cos(a)); const m = hallMod(); m.position.copy(h); g.add(m);
+    wiazka(g, [new V3(57 - 4 + k * 2.5, Y, T), new V3(57 - 4 + k * 2.5, Y, h.z < RC.z ? h.z - 6 : -96), new V3(h.x, Y, h.z < RC.z ? h.z - 6 : h.z - 6), new V3(h.x, Y, h.z), h], ['v33', 'gnd', 'an'], 1.1, 0.45); });
+  // Słońce i Księżyc: SS49E pod polem + MOSFET → pierścień COB
+  [[-110, 0xffd9a0], [-40, 0xd8ecff]].forEach(([z, sw], k) => { const h = new V3(150, -1.2, z); const m = hallMod(); m.position.copy(h); g.add(m);
+    wiazka(g, [new V3(150, Y, T), new V3(150, Y, z - 4), h], ['v33', 'gnd', 'an'], 1.1, 0.45);
+    const mf = plytka(20, 15, 0x153f8a, [7, 6]); mf.position.set(118, -3.6, z); g.add(mf);
+    wiazka(g, [new V3(122 + k * 4, Y, T), new V3(122 + k * 4, Y, z - 10), new V3(118, -2.6, z - 7.5)], ['syg', 'v5', 'gnd'], 1.1, 0.45);
+    wiazka(g, [new V3(128, -2.6, z), new V3(150 - 27, Y + 1, z), new V3(150 - 27.3, 0.3, z)], ['v5', 'gnd'], 1.1, 0.45); });
+  // czytnik kapsuły: SS49E pod gniazdem próbki
+  { const h = new V3(150, 0.8, 45); const m = hallMod(); m.position.copy(h); g.add(m);
+    wiazka(g, [new V3(165, Y, T), new V3(172, Y, -130), new V3(172, Y, 45), new V3(158, Y, 45), h], ['v33', 'gnd', 'an'], 1.1, 0.45); }
+  dodaj('rtg-blat', g); etykieta('rtg-blat', g, new V3(60, 14, -150), 'wiązka w blacie'); }
+
+// przełącznik RTG: obudowa = przezroczysta poświata krawędzi (jak klisza), elektronika zostaje w kolorach
+const RTG_MAT = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(0x8cc8ff) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform vec3 c; varying vec3 vN; varying vec3 vV; void main() { float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); float a = 0.035 + 0.42 * pow(f, 2.2); gl_FragColor = vec4(c * a, 1.0); }' });
+let rtg = false;
+const etykietaWidoczna = id => { const cb = document.querySelector('.lg[data-id="' + id + '"] input'), c = CZ[id];
+  return podpisy && (!cb || cb.checked) && (rtg ? (c.grupa === 'elektronika' || id === 'elektronika' || id === 'led') : c.grupa !== 'elektronika'); };
+function odswiezEtykiety() { for (const id of KOLEJ) for (const e of CZ[id].etykiety) e.visible = etykietaWidoczna(id); }
+function przelaczRTG(on) {
+  rtg = on; podswietl(null);
+  scene.background.setHex(on ? 0x03060b : 0x120f0b); stol.visible = !on; sun.castShadow = !on;
+  scene.traverse(o => { if (!o.isMesh || o.userData.el) return;
+    if (on) { if (!o.userData.m0) o.userData.m0 = o.material; o.material = RTG_MAT; } else if (o.userData.m0) o.material = o.userData.m0; });
+  GP.visible = on; document.body.classList.toggle('rtg', on);
+  const b = document.querySelector('[data-s=rtg]'); if (b) b.classList.toggle('on', on);
+  odswiezEtykiety(); podswietl(wybrany);
+}
+$('rtgKlucz').innerHTML = KLUCZ_KOL.map(([k, t]) => '<span><i style="background:#' + KOL[k].toString(16).padStart(6, '0') + '"></i>' + t + '</span>').join('');
+
 // ---------- legenda ----------
 let wybrany = null;
 for (const id of KOLEJ) {
   const c = CZ[id], d = document.createElement('label'); d.className = 'lg'; d.dataset.id = id;
   d.innerHTML = '<input type="checkbox" checked><span class="nr' + (c.nr ? '' : ' x') + '">' + (c.nr || '·') + '</span><span>' + c.nazwa + (c.propozycja ? ' <span class="pr">(miejsce robocze)</span>' : '') + '</span>';
   const cb = d.querySelector('input');
-  cb.onchange = () => { for (const m of c.meshes) m.visible = cb.checked; for (const e of c.etykiety) e.visible = cb.checked && podpisy; };
+  cb.onchange = () => { for (const m of c.meshes) m.visible = cb.checked; for (const e of c.etykiety) e.visible = etykietaWidoczna(id); };
   d.addEventListener('mouseenter', () => podswietl(id)); d.addEventListener('mouseleave', () => podswietl(wybrany));
   d.addEventListener('click', e => { if (e.target === cb) return; e.preventDefault(); wybierz(id); });
   $('lg-' + c.grupa).appendChild(d);
@@ -782,12 +925,12 @@ for (const id of KOLEJ) {
 let swiecace = null;
 function podswietl(id) {
   if (swiecace === id) return;
-  if (swiecace) for (const m of CZ[swiecace].meshes) mats(m).forEach((x, k) => { x.emissive.copy(m.userData.em[k][0]); x.emissiveIntensity = m.userData.em[k][1]; });
+  if (swiecace) for (const m of CZ[swiecace].meshes) mats(m).forEach((x, k) => { if (x.emissive) { x.emissive.copy(m.userData.em[k][0]); x.emissiveIntensity = m.userData.em[k][1]; } });
   swiecace = id;
-  if (id) for (const m of CZ[id].meshes) for (const x of mats(m)) { x.emissive.setHex(0xffb347); x.emissiveIntensity = 0.45; }
+  if (id) for (const m of CZ[id].meshes) for (const x of mats(m)) if (x.emissive) { x.emissive.setHex(0xffb347); x.emissiveIntensity = 0.45; }
 }
 function wybierz(id) {
-  wybrany = id; const c = CZ[id];
+  wybrany = id; const c = CZ[id]; if (c.grupa === 'elektronika' && !rtg) przelaczRTG(true);
   document.querySelectorAll('.lg').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
   $('opis').style.display = 'block';
   $('opis').innerHTML = '<b>' + (c.nr ? c.nr + '. ' : '') + c.nazwa + '</b><br>' + c.opis + (c.propozycja ? '<br><span class="pr" style="color:#f0997b">Położenie na modelu robocze — do ustalenia.</span>' : '');
@@ -806,6 +949,7 @@ const WIDOKI = {
   plansza: [new THREE.Vector3(0, 0, 10), new THREE.Vector3(0, 1150, 120)],
   poza: [new THREE.Vector3(PX + 330, 0, 60), new THREE.Vector3(PX + 330, 820, 760)],
   tryby: [new THREE.Vector3(-150, 10, -40), new THREE.Vector3(40, 330, 280)],
+  rtg: [new THREE.Vector3(-70, 40, -90), new THREE.Vector3(380, 470, 420)],
   sloty: [new THREE.Vector3(-150, 20, 0), new THREE.Vector3(60, 380, 300)],      // segment ze slotami i klapka z zamkiem magnetycznym     // schowek z trybami (pleksa) i otwór na śrubę w blacie
 };
 let lot = null;
@@ -817,7 +961,8 @@ let podpisy = true;
 $('ex').oninput = () => { cel.e = $('ex').value / 100; $('exv').textContent = $('ex').value + '%'; };
 document.querySelectorAll('#stany button').forEach(b => b.onclick = () => {
   const s = b.dataset.s; b.classList.toggle('on');
-  if (s === 'podpisy') { podpisy = b.classList.contains('on'); $('nazwy').textContent = 'nazwy: ' + (podpisy ? 'wł.' : 'wył.'); $('nazwy').classList.toggle('wyl', !podpisy); for (const id of KOLEJ) { const cb = document.querySelector('.lg[data-id="' + id + '"] input'); for (const e of CZ[id].etykiety) e.visible = podpisy && cb.checked; } return; }
+  if (s === 'podpisy') { podpisy = b.classList.contains('on'); $('nazwy').textContent = 'nazwy: ' + (podpisy ? 'wł.' : 'wył.'); $('nazwy').classList.toggle('wyl', !podpisy); odswiezEtykiety(); return; }
+  if (s === 'rtg') { przelaczRTG(b.classList.contains('on')); if (rtg) lec(...WIDOKI.rtg); return; }
   cel[s] = b.classList.contains('on') ? 1 : 0;
   if (s === 'antena' && cel.antena && cel.lezy) { cel.lezy = 0; document.querySelector('[data-s=lezy]').classList.remove('on'); }
   if (s === 'panel') cel.krypt = cel.panel;
@@ -842,7 +987,7 @@ const ray = new THREE.Raycaster(), mysz = new THREE.Vector2(); let najechany = n
 renderer.domElement.addEventListener('pointermove', e => {
   const r = renderer.domElement.getBoundingClientRect(); mysz.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   ray.setFromCamera(mysz, camera);
-  const hit = ray.intersectObjects([wieza, plansza, POZA], true).find(h => h.object.visible && h.object.userData.cz && h.object.material.opacity !== 0);
+  const hit = ray.intersectObjects([wieza, plansza, POZA], true).find(h => h.object.visible && h.object.userData.cz && h.object.material.opacity !== 0 && (rtg ? h.object.userData.el : !h.object.userData.rtg));
   najechany = hit ? hit.object.userData.cz : null;
   const tip = $('tip');
   if (najechany) { const c = CZ[najechany]; tip.innerHTML = '<b>' + (c.nr ? c.nr + '. ' : '') + c.nazwa + '</b><br><span class="muted">' + c.opis.slice(0, 150) + (c.opis.length > 150 ? '…' : '') + '</span>';
@@ -882,7 +1027,9 @@ function klatka() {
   przod.rotation.x = -st.przod * Math.PI / 2;
   PIERSCIENIE_KX.forEach((r, k) => { const s2 = Math.min(1, Math.max(0, st.krypt * 1.6 - k * 0.15)); r.rotation.y = r.userData.los + (r.userData.kod - r.userData.los) * ease(s2); });
   katTryby += dt * (0.06 + st.schowek * 0.8);   // zawsze delikatnie się kręcą
-  klapkaSloty.position.set(-150, st.sloty * 70, st.sloty * -20); klapkaSloty.rotation.z = -st.sloty * Math.PI;   // zdjęta i odwrócona: spód z podpowiedzią TRYBY.forEach(k => k.rotation.z = k.userData.w * katTryby);
+  klapkaSloty.position.set(-150, st.sloty * 70, st.sloty * -20); klapkaSloty.rotation.z = -st.sloty * Math.PI;   // zdjęta i odwrócona: spód z podpowiedzią
+  GW.visible = rtg && st.e < 0.02;   // przewody w wieży tylko bez rozstrzelenia
+  TRYBY.forEach(k => k.rotation.z = k.userData.w * katTryby);
   wieza.traverse(o => { if (o.userData.tab) o.position.y = o.userData.y0 + (o.userData.gora ? st.kod * TAB.skok : 0); });
   KONC.forEach(t => { t.position.lerpVectors(t.userData.brzeg, t.userData.maszt, ease(st.antena)); t.rotation.x = (1 - ease(st.antena)) * Math.PI / 2; t.position.y += st.e * 150; t.position.x *= 1 + st.e * 0.4 * (1 - st.antena); t.position.z *= 1 + st.e * 0.4 * (1 - st.antena); });
   // pasek LED: jeden piksel powoli góra–dół („maszyna oddycha”)
@@ -893,6 +1040,8 @@ function klatka() {
   controls.update(); renderer.render(scene, camera); css.render(scene, camera);
   requestAnimationFrame(klatka);
 }
+odswiezEtykiety();
+if (QS.get('rtg')) { przelaczRTG(true); camera.position.copy(WIDOKI.rtg[1]); controls.target.copy(WIDOKI.rtg[0]); }
 klatka();
 </script>
 </body>
