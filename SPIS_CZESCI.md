@@ -6,6 +6,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie / po co |
 |---|---|---|
 | ESP32-S3 DevKit | 1 | główny sterownik, dół wieży (masz) |
+| ↳ płytka autora (2026-12-13) | — | **ESP32-S3 N16R8** (16 MB flash, 8 MB PSRAM octal), układ nóżek DevKitC-1, 2 × USB-C, antena na płytce + złącze u.FL, dioda RGB na GPIO48. **Nie używać: GPIO 35, 36, 37 (PSRAM)**; ostrożnie: 0, 3, 45, 46 (start), 19/20 (USB), 43/44 (TX/RX); ADC tylko GPIO 1–10 (ADC1) |
 | ESP32-S3 DevKit (drugi) | 1 | **schowek** (decyzja 2026-12-03): rozpoznawanie baterii z pierwiastków (7 miejsc), diody w bateriach (2 nóżki na miejsce, 10 wejść ADC1 — bez multipleksera), zatrzask; schowany w schowku za zasłoną |
 | ESP32-C3 DevKit | 0 (zapas) | dawniej schowek — zastąpiony przez ESP32-S3 (masz) |
 | Ogniwo 18650 (np. MJ1 3500 mAh) | 2 | równolegle (1S2P), dół wieży — **na 2 h gry wystarczą z zapasem ok. ×2** (zużycie ok. 0,9 A przy 5 V, ok. 11 Wh; wyliczenie w ZAGADKI.md, „Elektronika”) |
