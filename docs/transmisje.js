@@ -182,7 +182,7 @@ const TRANSMISJE = {
     'Konstruktor, młody fizyk nazywany przez kolegów Zegarmistrzem, pracuje nad nim od piętnastu lat.',
     'Twierdzi, że czas nie płynie jak rzeka, tylko drga jak struna — i że da się go nastroić.',
     'Środowisko naukowe jest podzielone: jedni mówią o geniuszu, inni o obsesji.',
-    'Zasilanie zapewnia eksperymentalny reaktor łukowy, który podczas ostatniej próby odciął prąd w całej dzielnicy.',
+    'Zasilanie zapewnia eksperymentalny reaktor fuzyjny, który podczas ostatniej próby odciął prąd w całej dzielnicy.',
     'Zegarmistrz nie ukrywa, skąd wzięła się jego pasja: zaraza odebrała mu wielu bliskich, gdy był jeszcze młody.',
     'Mówi, że nie chce zmieniać historii — chce tylko, żeby lek zdążył na czas.',
     'Pierwsza pełna próba zaplanowana jest na wiosnę przyszłego roku.',
@@ -191,7 +191,7 @@ const TRANSMISJE = {
     'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
     'Ale nie musi być za późno.',
-    'Reaktor łukowy się budzi. Został już tylko rdzeń. Cztery fragmenty. Tak jak was.',
+    'Reaktor fuzyjny się budzi. Został już tylko rdzeń. Cztery fragmenty. Tak jak was.',
     'Rdzeń zamknąłem hasłem: jedynym słowem, którego Ikcelug nigdy by nie wpisał.',
     'Ułóżcie je tak, jak każe logika, nie serce. Każdy fragment ma swoje miejsce i tylko jedno.' ] },
   fragmenty: { video: null, audio: 'audio/18_awaria.wav', title: 'TRANSMISJA AWARYJNA', lines: [
