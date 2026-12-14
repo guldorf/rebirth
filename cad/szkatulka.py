@@ -4,7 +4,8 @@
 # Leży w mieszkaniu w mikrofalówce (fale ją „ściągnęły”, były zakłócenia — wyjaśni transmisja). W środku 6 kostek
 # i miejsce na list (na kostkach) albo kartę ze znacznikiem AR (wgłębienie pod wieczkiem).
 #
-# Teleport (dostawa 1, po antenie) przysyła 1 baterię i MAŁE KOŁO ZĘBATE — pełne, z magnesem w środku (autor). Koło wsuwa
+# MAŁE KOŁO ZĘBATE (klucz) — pełne, z magnesem w środku (autor) — od 2026-12-14 wysuwa je szufladka schowka z trybami po totemach
+# (wcześniej teleport, dostawa 1). Koło wsuwa
 # się na płasko w szczelinę z przodu (w żelaznej płycie na dole); na końcu szczeliny w dnie jest niski stożek-oś z magnesem
 # pod spodem — koło przejeżdża nad nim, magnesy ściągają je wgłębieniem na stożek i trzymają. Z przodu wystaje kilka zębów.
 # ZAMEK: koło-klucz kręci w środku koło z wysoką piastą z gwintem; pod wieczkiem jest zaczep z wycinkiem gwintu, wkręcony
