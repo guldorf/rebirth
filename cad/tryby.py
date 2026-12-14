@@ -25,7 +25,7 @@ M = UKL['modul']; KOLA = UKL['kola']
 ALFA = math.radians(20)
 GR, PIASTA_D, PIASTA_DO = 4.0, 9.0, 10.6      # koło 2…6 mm pod pleksą, piasta do 10,6 (płyta od 11)
 OS_D, OTW_D = 4.0, 4.4                          # oś wydrukowana w płycie, otwór w kole
-OS_DO = 2.5                                     # koniec osi 2,5 mm pod pleksą (koło nie spadnie, pleksa 2 mm nad kołem)
+OS_DO = 2.5                                     # koniec osi 2,5 mm pod pleksą (koło nie spadnie, pleksa 2 mm nad kołem); pleksa gr. 3 mm (autor 2026-12-14), wymiary liczone od jej spodu
 PL_OD, PL_DO = 11.0, 14.0                       # płyta
 ZAOKR = 1.0                                     # promień zaokrąglenia krawędzi otworów (2D)
 MIN_MOST = 2.4                                  # najcieńsza ścianka między otworami
