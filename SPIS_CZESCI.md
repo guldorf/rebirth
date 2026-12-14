@@ -57,7 +57,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie |
 |---|---|---|
 | Magnes Ø9,9 × 2,9 mm | 2 + zapas | totemy Kogut (N w dół) i Sowa (S w dół), gniazdo Ø10,33 × 4,48 od spodu podstawy (2026-12-05, wcześniej Ø6,9 × 2,2) |
-| Magnes neodymowy 6×3 mm | 32 | zatrzaski, czujniki, przytrzymanie wieży, fragmenty, korba na osi (1 w ramieniu + 1 w czole osi) |
+| Magnes neodymowy 6×3 mm | 32 | zatrzaski, czujniki, przytrzymanie wieży, fragmenty, korba na osi (1 w ramieniu + 1 w czole osi), **szufladka z kołem-kluczem: 2 (trzymają ją zamkniętą, 2026-12-14)** |
 | Pręt mosiężny Ø 2 mm albo filament 1,75 | ok. 3 m | osie zawiasów |
 | Sprężynki, kulki stalowe Ø 3–4 mm | kilkanaście | zatrzaski (wieża, trzpienie), kryptex |
 | Magnes neodymowy **Ø2,9 × 3,9 mm** (antena, wariant B — decyzja 2026-12-04) | 4 na segment + 2 na klucz (np. 4 segmenty + klucz = 18) + zapas | w każdej kieszeni 2 jeden na drugim; w segmencie oba stosy tym samym biegunem w stronę czopa |

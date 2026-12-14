@@ -1,4 +1,4 @@
-# REBIRTH — szkatułka z 6 bateriami, otwierana kółkiem zębatym z teleportu (pomysł autora 2026-12-13).
+# REBIRTH — szkatułka z 6 bateriami, otwierana kółkiem zębatym (pomysł autora 2026-12-13; od 2026-12-14 koło-klucz wysuwa szufladka schowka z trybami — cad/szufladka.py).
 # Wygląd (autor): starodawna, jak średniowieczna łamigłówka, która zagubiła się w czasie bardziej, niż wszyscy zakładali —
 # deski, żelazne okucia z nitami, narożniki, rozeta z kołem zębatym na wieczku, fałszywa dziurka od klucza (zmyłka).
 # Leży w mieszkaniu w mikrofalówce (fale ją „ściągnęły”, były zakłócenia — wyjaśni transmisja). W środku 6 kostek
@@ -731,7 +731,7 @@ if __name__ == '__main__':
         try: rys(ax, cut(m), fc=c, ec='#2a1a0c', lw=0.3)
         except Exception: pass
     ax.set_xlim(-8, ZAW_Y + 6); ax.set_ylim(-3, H + WT + 6)
-    fig.suptitle('szkatułka z 6 bateriami „zagubiona w czasie”: koło z teleportu w szczelinę → ok. 2 obroty → wieko samo się unosi i puszcza',
+    fig.suptitle('szkatułka z 6 bateriami „zagubiona w czasie”: koło-klucz z szufladki w szczelinę → ok. 2 obroty → wieko samo się unosi i puszcza',
                  color=ZL, fontsize=11)
     plt.tight_layout(); fig.savefig(os.path.join(tu, 'podglad', 'szkatulka.png'), dpi=75, facecolor=TLO); plt.close(fig)
     fig, ax = plt.subplots(figsize=(8.6, 5.9), facecolor=TLO); osie(ax, 'płytka pod wieczkiem (tak ją widać po otwarciu): klapka slotów uniesiona, w każdym rzędzie jedna faza')

@@ -164,6 +164,14 @@ Układ z `tryby_uklad.json` (robi go `rekwizyty/generuj_tryby.js`, rysunek `docs
 - Skrypt sprawdza: każde koło jedna bryła, zazębienia bez kolizji (koło obrócone, ząb we wrębie), koła niezazębione min. 1,7 mm od siebie, osie w płycie, korpus silnika pod pleksą.
 - Luz: 0,15 mm na rozstawie osi + ząb pocieniony 0,05 na stronę (`LUZ_ZEBA`); gdy koła chodzą ciężko — zwiększ `LUZ_ZEBA` albo `OTW_D` i wyeksportuj ponownie: `python cad/tryby.py`.
 
+## Szufladka z kołem-kluczem — `szufladka.py` (2026-12-14)
+**Szufladka z kołem-kluczem** — `szufladka.py` (2026-12-14) → `stl/szufladka/` + `podglad/szufladka.png`. Za płytą z osiami trybów, wysuwa się z bocznej ścianki schowka od strony graczy (u ≈ 300). **Bez zatrzasku i sprężyny** (autor): po totemach serwo SG90 (leży, oś w stronę ścianki 6) obraca orczyk 0° → 180° przez górę i jego koniec pcha **język** z tyłu szufladki — szufladka wyjeżdża o **ok. 18 mm**, dalej gracze wyciągają ją ręką do **ogranicznika (36 mm — cała kieszeń z kluczem na zewnątrz)**; po ok. 2 s serwo wraca do 0°. Zamkniętą trzymają **2 magnesy 6×3** (w tylnej ścianie szufladki i w klocku kasety), bo pudełko się składa. Reset: mistrz gry wsuwa szufladkę.
+- `szufladka.stl` 69 × 33 × 10 — kieszeń 30 × 30 na klucz Ø27,5 × 6,6, wycięcia na palce, korek 4 mm (= grubość ścianki bocznej, czoło równo ze ścianką), żebro-ogranicznik pod dnem; **druk do góry nogami** (brzeg na stole, dno = most 30 mm).
+- `kaseta.stl` 81 × 40 × 19 — rura-prowadnica (luz 0,4) + ścianka mocowania serwa (2 wkręty z kompletu SG90) + klocek z magnesem; **góra (strona płyty) do stołu**, w rurze most ok. 34 mm. Przykleić górą do tyłu płyty z osiami, kołnierzem do wewnętrznej strony ścianki bocznej.
+- **Otwór w ściance bocznej: 34,0 × 9,8 mm**, od 15,7 do 25,5 mm pod spodem pleksy, w t 69,6–103,6 (t mierzone w dół pleksy od ścianki 6).
+- Montaż: szufladkę wsunąć od tyłu kasety (żebro w szczelinę dna), potem serwo; orczyk jednoramienny skrócony do **11 mm** od osi, w 0° skierowany do tyłu.
+- Skrypt sprawdza: wszystko w przekroju schowka i za płytą (zapas do dna min. 0,3), szufladka zamknięta / po serwie / do oporu bez kolizji, ogranicznik działa, orczyk w całym obrocie bez kolizji z kasetą, płytą i szufladką.
+
 ## Kaseta kapsuły — WYCOFANA (2026-12-13)
 - Kapsuła z próbką przychodzi teleportem (4. kieszeń bębna), więc kaseta z klapką w schowku z trybami jest niepotrzebna. `klapka_kapsuly.py` i `stl/klapka/` usunięte (są w historii git).
 
