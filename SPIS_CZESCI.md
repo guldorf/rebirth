@@ -14,7 +14,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Moduł „powerbank” z USB-C, 5 V **min. 3 A** (np. IP5328P; IP5306 ma tylko 2,1 A) | 1 | ładowanie + 5 V dla całości (szczyty LED + serwa 2–3 A) |
 | Gniazdo USB-C panelowe (przedłużka) | 1 | ładowanie z tyłu wieży |
 | Włącznik ukryty (kołyskowy / suwak) | 1 | |
-| Ekspander I/O MCP23017 (I²C) | 1 (+1 zapas) | **wieża** (2026-12-07): 9 segmentów i inne wejścia cyfrowe (od 2026-12-09 bez czujników Halla — SS49E są analogowe, idą przez CD74HC4067; korba na KY-040 prosto do ESP32-S3) — 16 wejść na 2 przewodach I²C (wieża potrzebuje ok. 40 nóżek, ESP32-S3 DevKit ma wolnych ok. 30–33). Schowek ekspandera nie potrzebuje: 7 miejsc baterii = 14 nóżek ESP32-S3 (7 ADC1 + 7 PWM) |
+| Ekspander I/O MCP23017 (I²C) | 1 (+1 zapas) | **wieża** (2026-12-07): 9 segmentów i inne wejścia cyfrowe (od 2026-12-09 bez czujników Halla — SS49E są analogowe; korba na KY-040 prosto do ESP32-S3; od 2026-12-14 ta sama szyna I²C idzie przez zawias do modułów w blacie) — 16 wejść na 2 przewodach I²C (wieża potrzebuje ok. 40 nóżek, ESP32-S3 DevKit ma wolnych ok. 30–33). Schowek ekspandera nie potrzebuje: 7 miejsc baterii = 14 nóżek ESP32-S3 (7 ADC1 + 7 PWM) |
 | ~~Mikrostyk (mikroprzełącznik z dźwignią i rolką)~~ | 0 | ~~korba: krzywka z 12 garbami + zapadka~~ — **wycofany (2026-12-08)**: korbę czyta enkoder (od 2026-12-13 KY-040) (w obie strony, tryby w schowku idą za korbą) |
 | **Enkoder KY-040** (EC11 na płytce, oś Ø6 D, tuleja M7) — **autor ma** | 1 | **oś korby w wieży (od 2026-12-13, zamiast AS5600)**: kliki wbudowane (ok. 20 na obrót), kierunek, przycisk w osi (nieużywany); CLK i DT do ESP32-S3 (przerwania), zasilanie 3,3 V. Przykręcony nakrętką do mostka od środka ściany 8, na osi złote sprzęgło z gniazdem na czop korby (`cad/korba_enkoder.py`) |
 | ~~Enkoder magnetyczny AS5600 (I²C) + magnes średnicowy 6×2,5~~ | 0 | ~~**oś korby w wieży** (od 2026-12-08): kąt i kierunek obrotu → `zegary/korbka` i tryby w schowku (ESP-NOW); kliki z zapadki na kulce. Dawniej 2 szt. na wskazówki zegara wieży — zegar jest teraz w AR na pleksie~~ — wycofany 2026-12-13 (KY-040) |
@@ -34,7 +34,10 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
 | Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość; od 2026-12-07 7 baterii — 7 wartości, reszta zapas) |
 | Rezystor 10 kΩ | 7 | dzielnik w schowku — po jednym na każde miejsce baterii (B do 3V3) |
-| Multiplekser analogowy CD74HC4067 (moduł 16 kanałów) | 1 (+1 zapas) | **wieża** (od 2026-12-09): czujniki SS49E — ok. 12 w wieży i na blacie, a ESP32-S3 ma 10 wejść ADC1 (część zajęta); 1 wejście analogowe + 4 nóżki adresu. Schowek bez multipleksera (10 wejść ADC1 na 7 baterii) |
+| ~~Multiplekser analogowy CD74HC4067~~ | 0 | ~~wieża~~ — od 2026-12-14 niepotrzebny: 3 SS49E wieży prosto do ADC1, 7 w blacie przez ADS1115 |
+| Przetwornik ADS1115 (moduł I²C, 4 wejścia analogowe) | 2 (+1 zapas) | **blat** (autor 2026-12-14: przez rurkę zawiasu wieży szło 13 żył): 7 czujników SS49E (Słońce, Księżyc, czytnik, 4 fragmenty rdzenia); adresy 0x48, 0x49 — przez zawias tylko 5 żył: 5 V, GND, SDA, SCL, dane WS2812B |
+| Sterownik PWM PCA9685 (moduł I²C) | 1 | **blat**: PWM do 2 modułów MOSFET pierścieni COB; adres 0x40 |
+| Stabilizator 3,3 V (AMS1117-3.3 / HT7333) | 1 | **blat**: 3,3 V dla SS49E, ADS1115 i PCA9685 z 5 V |
 | **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 7 baterii + 7 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
 | Diody LED białe 5 mm + rezystory 33 Ω + diody 1N4148 | po 7 (+ zapas) | w bateriach — mruga jak płomień; kolor daje półprzezroczysty wkład (od 2026-12-11 białe, kupione; wcześniej RGB). LED i 1N4148 są |
 | Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
@@ -45,7 +48,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Taśma WS2812B 60 LED/m, 5 V | 2 m | pasek na boku wieży (dzień i noc, ok. 15 LED), krawędzie wieży (rozświetlenie), podświetlenia segmentów |
 | Pierścień WS2812B 16 LED | 1 | rdzeń finału (reaktor fuzyjny) |
 | LED COB biały ciepły + biały zimny (autor ma) | po ok. 25–30 cm | **pierścienie światła wokół pól Słońce (ciepły) i Księżyc (zimny)** w blacie (2026-12-03, zamiast pierścieni WS2812B); pod pierścieniem z półprzezroczystego filamentu |
-| Moduł MOSFET logiczny (AO3400 / IRLZ44N) | 2 | PWM z ESP32 do taśm COB; przy taśmach 12 V dodać przetwornicę MT3608 5→12 V |
+| Moduł MOSFET logiczny (AO3400 / IRLZ44N) | 2 | PWM z PCA9685 w blacie do taśm COB; przy taśmach 12 V dodać przetwornicę MT3608 5→12 V |
 | Pojedyncze diody WS2812B (moduły) | 6 | oczy / okienka / akcenty |
 | Diody WS2812B przy slotach baterii (5 mm „F5” 4 nóżki albo okrągły moduł) | 7 (+2 zapas) | **schowek** (2026-12-07): przy każdym gnieździe baterii, zapala się po przyłożeniu baterii, mruga przy działającym reaktorze; wszystkie 7 w jednym łańcuchu na jednej nóżce ESP32-S3 |
 | Kondensator 470–1000 µF / 10 V + rezystor 330 Ω | po 1 na łańcuch WS2812B | kondensator przy pierwszej diodzie, rezystor w linii danych przy ESP (schowek i wieża) |
