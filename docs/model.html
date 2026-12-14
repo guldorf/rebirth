@@ -874,7 +874,7 @@ const nazwa = (id, rodzic, pos, t) => etykieta(id, rodzic, pos, t).element.class
 scene.updateMatrixWorld(true);
 
 // ---------- wieża ----------
-czesc('rtg-wieza', 'elektronika', 'Wieża: przewody', 'Wiązki od ESP32-S3 (dół wieży, na półce nad bębnem): zasilanie z 2 × 18650 przez ładowarkę IP5328P (USB-C z tyłu), DFPlayer + głośnik, I²C do ekspandera MCP23017 (9 mikroprzełączników segmentów) enkoder KY-040 przy korbie (CLK/DT prosto do ESP32-S3), serwa bębna i klapki kryptexu (brąz / czerwony / pomarańcz), pasek WS2812B na ścianie 1, lampka Koguta, czujniki SS49E (bęben, antena na dachu, „wieża stoi” w podstawie) prosto do 3 wejść ADC1 (od 2026-12-14 bez multipleksera). Do blatu przez rurkę zawiasu tylko 5 żył: 5 V, GND, I²C (SDA, SCL) i dane WS2812B. Trasy robocze.', null, true);
+czesc('rtg-wieza', 'elektronika', 'Wieża: przewody', 'Wiązki od ESP32-S3 (dół wieży, na półce nad bębnem): zasilanie z 2 × 18650 przez ładowarkę IP5328P (USB-C z tyłu), DFPlayer + głośnik, I²C do ekspandera MCP23017 (9 mikroprzełączników segmentów) enkoder KY-040 przy korbie (CLK/DT prosto do ESP32-S3), serwa bębna i klapki kryptexu (brąz / czerwony / pomarańcz), pasek WS2812B na ścianie 1, lampka Koguta, czujniki SS49E (bęben, antena na dachu, „wieża stoi” w podstawie) prosto do 3 wejść ADC1 (od 2026-12-14 bez multipleksera). Do blatu przez rurkę zawiasu tylko 6 żył: 5 V, 3,3 V (z ESP), GND, I²C (SDA, SCL) i dane WS2812B. Trasy robocze.', null, true);
 czesc('rtg-wieza-cz', 'elektronika', 'Wieża: 9 mikroprzełączników', '9 mini mikroprzełączników z rolką pod segmentami (ściany 0 i 2–9) na ekspanderze MCP23017. Miejsca robocze.', null, true);
 const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
 { const w = {}; for (const k of ['esp', 'ip', 'dfp', 'mcp', 'gl', 'usb', 'plus', 'enk', 'bSerwo', 'bHall', 'kSerwo', 'hDach', 'hPodst']) w[k] = PKT_L(PKT[k], wieza);
@@ -903,7 +903,7 @@ const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
   wiazka(g, przez(pin(w.esp, 0, -1, 12), w.lampa, 30), ['syg', 'gnd'], 1.2, 0.5);                                                          // lampka Koguta
   [w.bHall, w.hDach, w.hPodst].forEach((h, k) => wiazka(g, przez(pin(w.esp, -14 + k * 3, -1, -8), h, 38), ['v33', 'gnd', 'an'], 1.2, 0.5));   // SS49E → ADC1 (bez multipleksera)
   // wiązka do blatu: w dół przy ścianie 0 do osi zawiasu wieży (rurka Ø8 w osi, cad/zawias_wiezy.py) — oś = (0, −3, AP) w układzie wieży
-  wiazka(g, [pin(w.esp, 0, -1, 10), new V3(0, w.esp.y - 2, AP - 14), new V3(0, Y0 + 2, AP - 14), new V3(0, -3, AP - 14), new V3(0, -3, AP)], ['v5', 'gnd', 'sda', 'scl', 'dane'], 1.3, 0.55);
+  wiazka(g, [pin(w.esp, 0, -1, 10), new V3(0, w.esp.y - 2, AP - 14), new V3(0, Y0 + 2, AP - 14), new V3(0, -3, AP - 14), new V3(0, -3, AP)], ['v5', 'v33', 'gnd', 'sda', 'scl', 'dane'], 1.3, 0.55);
   dodaj('rtg-wieza', g);
   const o = (p, dy, t, dx = 0) => nazwa('rtg-wieza', g, p.clone().add(new V3(dx, dy, 0)), t);
   o(w.esp, 7, 'ESP32-S3 (wieża)'); o(w.ip, 6, 'ładowarka IP5328P'); o(w.plus, 8, '2 × 18650 (pionowo)'); o(w.dfp, 6, 'DFPlayer Mini'); o(w.gl, 7, 'głośnik 3 W');
@@ -911,7 +911,7 @@ const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
   o(w.bHall, 5, 'SS49E bęben'); o(w.hDach, 6, 'SS49E antena'); o(w.hPodst, 5, 'SS49E „wieża stoi”'); o(w.led0, 40, 'pasek WS2812B'); o(w.lampa, 5, 'LED nad oknem bębna'); }
 
 // ---------- plansza ----------
-czesc('rtg-blat', 'elektronika', 'Blat: czujniki, światła i wiązka z wieży', 'Wiązka z wieży wychodzi rurką w osi zawiasu wieży i biegnie w blacie przy tylnej krawędzi (przez zawiasy segmentów). Od 2026-12-14 (autor: przez rurkę zawiasu szło 13 żył) w blacie są moduły I²C na wspólnej szynie z MCP23017 wieży: 2 × ADS1115 (8 wejść analogowych) czytają 7 czujników SS49E — pod polami Słońce i Księżyc, w czytniku kapsuły i pod 4 gniazdami fragmentów rdzenia; PCA9685 daje PWM 2 modułom MOSFET, które sterują pierścieniami COB (ciepły / zimny) wokół pól totemów; mały stabilizator 3,3 V zasila czujniki i moduły. Przez zawias idzie tylko 5 żył: 5 V, GND (grubsze, 0,5 mm²), SDA, SCL i dane pierścienia WS2812B 16 LED pod kopułą rdzenia. Drugi zegar: silnik albo wyświetlacz — do ustalenia (bez przewodów w modelu). Do schowka z trybami idzie tylko zasilanie 5 V + GND (z wieżą łączy się przez ESP-NOW).', null, true);
+czesc('rtg-blat', 'elektronika', 'Blat: czujniki, światła i wiązka z wieży', 'Wiązka z wieży wychodzi rurką w osi zawiasu wieży i biegnie w blacie przy tylnej krawędzi (przez zawiasy segmentów). Od 2026-12-14 (autor: przez rurkę zawiasu szło 13 żył) w blacie są moduły I²C na wspólnej szynie z MCP23017 wieży: 2 × ADS1115 (8 wejść analogowych) czytają 7 czujników SS49E — pod polami Słońce i Księżyc, w czytniku kapsuły i pod 4 gniazdami fragmentów rdzenia; PCA9685 daje PWM 2 modułom MOSFET, które sterują pierścieniami COB (ciepły / zimny) wokół pól totemów; czujniki i moduły zasila 3,3 V z ESP32 wieży (autor: szósty przewód zamiast stabilizatora). Przez zawias idzie tylko 6 żył: 5 V, GND (grubsze, 0,5 mm²), 3,3 V, SDA, SCL i dane pierścienia WS2812B 16 LED pod kopułą rdzenia. Drugi zegar: silnik albo wyświetlacz — do ustalenia (bez przewodów w modelu). Do schowka z trybami idzie tylko zasilanie 5 V + GND (z wieżą łączy się przez ESP-NOW).', null, true);
 czesc('rtg-schowek', 'elektronika', 'Schowek z trybami: ESP32-S3, silnik', 'ESP32-S3 schowka za zasłoną (zasilany z wieży), sterownik ULN2003 i silnik krokowy 28BYJ-48 (przewody niebieski, różowy, żółty, pomarańczowy, czerwony) kręcący trybami za korbą. Ten sam ESP obsługuje sloty na segmencie 1. Miejsca robocze.', null, true);
 czesc('rtg-sloty', 'elektronika', 'Sloty: płytka w segmencie 1 + taśma', 'Propozycja (pytanie autora 2026-12-13): jedna płytka 70 × 272 mm pod dnem wgłębienia segmentu 1. W płytkę wlutowane są wprost gniazda magnetycznych złącz pogo 7 slotów (pomiar baterii ADC1 + nóżka diody w baterii) i 7 diod WS2812B (świecą przez otwory w dnie); na płytce rezystory 10 kΩ do 3,3 V i kondensator 1000 µF przy pierwszej diodzie. Do ESP32-S3 schowka jedna taśma 17 żył (złącze IDC) przez zawias 1|5. Wysokość: pod dnem są 4 mm — płytka 1,6 mm + elementy SMD; gniazda pogo (4 mm) przechodzą przez dno.', null, true);
 const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
@@ -950,15 +950,13 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   nazwa('rtg-sloty', gl, PKT_L(PKT.piny[13], plansza).add(new V3(0, 4, 0)), 'gniazda pogo ×14'); nazwa('rtg-sloty', gl, ws[6].clone().setY(3), 'WS2812B ×7');
   nazwa('rtg-sloty', gl, new V3(-228, 4, 0), 'taśma 17 żył'); nazwa('rtg-sloty', gl, new V3(-130, 3, -128), '1000 µF');
   // blat: główna wiązka przy tylnej krawędzi
-  wiazka(g, [os, new V3(HX, Y, T), new V3(57, Y, T)], ['v5', 'gnd', 'sda', 'scl', 'dane'], 1.3, 0.55);          // 5 żył przez zawias (2026-12-14)
-  // moduły I²C (2026-12-14): stabilizator 3,3 V, ADS1115 A (4 × fragment rdzenia), ADS1115 B (Słońce, Księżyc, czytnik), PCA9685 (PWM → 2 × MOSFET)
-  const I2C = { ldo: new V3(40, -3.6, -128), adsA: new V3(72, -3.6, -127), adsB: new V3(128, -3.6, -127), pca: new V3(16, -3.6, -118) };
-  { const m = plytka(12, 10, 0x1e3f8a, [5, 4]); m.position.copy(I2C.ldo); g.add(m); }
+  wiazka(g, [os, new V3(HX, Y, T), new V3(57, Y, T)], ['v5', 'v33', 'gnd', 'sda', 'scl', 'dane'], 1.3, 0.55);   // 6 żył przez zawias (2026-12-14)
+  // moduły I²C (2026-12-14), 3,3 V z ESP wieży: ADS1115 A (4 × fragment rdzenia), ADS1115 B (Słońce, Księżyc, czytnik), PCA9685 (PWM → 2 × MOSFET)
+  const I2C = { adsA: new V3(72, -3.6, -127), adsB: new V3(128, -3.6, -127), pca: new V3(16, -3.6, -118) };
   for (const k of ['adsA', 'adsB']) { const m = plytka(28, 17, 0x1e3f8a, [6, 5]); m.position.copy(I2C[k]); g.add(m); }
   { const m = plytka(62, 25, 0x1e3f8a, [10, 10]); m.position.copy(I2C.pca); m.rotation.y = Math.PI / 2; g.add(m); }
   wiazka(g, [new V3(57, Y, T), new V3(128, Y, T)], ['v33', 'gnd', 'sda', 'scl'], 1.3, 0.55);                                        // szyna I²C do ADS B
   wiazka(g, [new V3(22, Y, T), new V3(22, -2.6, -136)], ['v33', 'gnd', 'sda', 'scl'], 1.1, 0.45);                                   // I²C → PCA9685
-  wiazka(g, [new V3(36, Y, T), new V3(36, -2.6, I2C.ldo.z - 3)], ['v5', 'gnd'], 1.1, 0.45);                                            // 5 V → stabilizator 3,3 V
   wiazka(g, [new V3(66, Y, T), new V3(66, -2.6, I2C.adsA.z - 6)], ['v33', 'gnd', 'sda', 'scl'], 1.1, 0.45);
   wiazka(g, [new V3(124, Y, T), new V3(124, -2.6, I2C.adsB.z - 6)], ['v33', 'gnd', 'sda', 'scl'], 1.1, 0.45);
   // rdzeń: 4 × SS49E pod gniazdami fragmentów + pierścień WS2812B 16 LED pod kopułą
@@ -981,7 +979,7 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   dodaj('rtg-blat', g);
   const o = (x, y, z, t) => nazwa('rtg-blat', g, new V3(x, y, z), t);
   o(HX, 6, -146, 'wiązka z wieży (oś zawiasu)'); o(57, 9, -50, 'WS2812B ×16 (rdzeń)'); o(57 + 31.1, 4, -50 - 31.1, 'SS49E ×4 (fragmenty)');
-  o(40, 4, -128, '3,3 V'); o(72, 4, -127, 'ADS1115 A'); o(128, 4, -127, 'ADS1115 B'); o(16, 4, -100, 'PCA9685'); o(HX + 6, 6, -134, '5 żył: 5 V, GND, SDA, SCL, dane');
+  o(72, 4, -127, 'ADS1115 A'); o(128, 4, -127, 'ADS1115 B'); o(16, 4, -100, 'PCA9685'); o(HX + 6, 6, -134, '6 żył: 5 V, 3,3 V, GND, SDA, SCL, dane');
   o(150, 4, -110, 'SS49E Słońce'); o(150, 4, -40, 'SS49E Księżyc'); o(118, 3, -110, 'MOSFET COB ciepły'); o(118, 3, -40, 'MOSFET COB zimny'); o(150, 15, 45, 'SS49E czytnik'); }
 
 // przełącznik RTG: obudowa = przezroczysta poświata krawędzi (jak klisza), elektronika zostaje w kolorach

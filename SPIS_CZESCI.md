@@ -35,9 +35,8 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość; od 2026-12-07 7 baterii — 7 wartości, reszta zapas) |
 | Rezystor 10 kΩ | 7 | dzielnik w schowku — po jednym na każde miejsce baterii (B do 3V3) |
 | ~~Multiplekser analogowy CD74HC4067~~ | 0 | ~~wieża~~ — od 2026-12-14 niepotrzebny: 3 SS49E wieży prosto do ADC1, 7 w blacie przez ADS1115 |
-| Przetwornik ADS1115 (moduł I²C, 4 wejścia analogowe) | 2 (+1 zapas) | **blat** (autor 2026-12-14: przez rurkę zawiasu wieży szło 13 żył): 7 czujników SS49E (Słońce, Księżyc, czytnik, 4 fragmenty rdzenia); adresy 0x48, 0x49 — przez zawias tylko 5 żył: 5 V, GND, SDA, SCL, dane WS2812B |
+| Przetwornik ADS1115 (moduł I²C, 4 wejścia analogowe) | 2 (+1 zapas) | **blat** (autor 2026-12-14: przez rurkę zawiasu wieży szło 13 żył): 7 czujników SS49E (Słońce, Księżyc, czytnik, 4 fragmenty rdzenia); adresy 0x48, 0x49 — przez zawias tylko 6 żył: 5 V, 3,3 V (z ESP32 wieży, ok. 50 mA), GND, SDA, SCL, dane WS2812B |
 | Sterownik PWM PCA9685 (moduł I²C) | 1 | **blat**: PWM do 2 modułów MOSFET pierścieni COB; adres 0x40 |
-| Stabilizator 3,3 V (AMS1117-3.3 / HT7333) | 1 | **blat**: 3,3 V dla SS49E, ADS1115 i PCA9685 z 5 V |
 | **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 7 baterii + 7 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
 | Diody LED białe 5 mm + rezystory 33 Ω + diody 1N4148 | po 7 (+ zapas) | w bateriach — mruga jak płomień; kolor daje półprzezroczysty wkład (od 2026-12-11 białe, kupione; wcześniej RGB). LED i 1N4148 są |
 | Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
