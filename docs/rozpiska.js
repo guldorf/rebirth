@@ -86,7 +86,7 @@ const ROZPISKA = [
     { id: 'el-pca', co: 'Sterownik PWM PCA9685 (moduł I²C, 16 kanałów) × 1 — blat', info: 'PWM do 2 modułów MOSFET pierścieni COB (płynne rozjaśnianie); adres 0x40; V+ niepodłączone' },
     { id: 'el-ky040', co: 'Enkoder KY-040 (EC11 na płytce) × 1 — oś korby w wieży (autor ma)', info: 'od 2026-12-13 zamiast AS5600: kliki wbudowane, kierunek obrotu, tryby w schowku idą za korbą; CLK/DT do ESP32-S3, zasilanie 3,3 V; sprzęgło i mostek: cad/korba_enkoder.py' },
     { id: 'el-serwa', co: 'Mikroserwa SG90 / MG90S × 8 (w tym 1 × 270° do bębna teleportu)' },
-    { id: 'el-28byj', co: 'Silnik krokowy 28BYJ-48 + sterownik ULN2003 — schowek z trybami', info: 'tryby za pleksą kręcą się za korbą (KY-040 w wieży → ESP-NOW → ESP schowka)' },
+    { id: 'el-28byj', co: 'Silnik krokowy 28BYJ-48 + sterownik ULN2003 — schowek z trybami', info: 'tryby za pleksą kręcą się za korbą (KY-040 w wieży → ESP-NOW → ESP schowka); po zagadce „Zegary, które kłamią” kręcą się same: wolno i skokowo — co 1 s skok o mały kąt, jak wskazówka sekundowa (autor 2026-12-14; tempo do dobrania na żywo)' },
     { id: 'el-dfplayer', co: 'DFPlayer Mini + microSD + głośnik 3 W' },
     { id: 'el-hall', co: 'Czujniki Halla SS49E × ok. 20 (13 + zapas) — jeden rodzaj wszędzie', info: 'decyzja 2026-12-09: bęben, antena, 4 fragmenty, wieża podniesiona, kryptex, planety, zawleczka, Słońce, Księżyc, czytnik kapsuły; A3144 tylko do prób' },
     { id: 'el-kontaktron', co: 'Mini mikroprzełączniki z rolką × 9 (+1) — segmenty wieży', info: 'ten jak na Twoim zdjęciu (12,8 × 5,8 mm)' },
