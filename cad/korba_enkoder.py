@@ -32,7 +32,7 @@ GN_K = K.CZOP + 2 * K.LUZ                 # kwadrat gniazda 6,6
 GN_GL = K.CZOP_L                          # głębokość = długość czopu (dystans korby opiera się o kołnierz)
 DNO = 1.0                                 # przegroda między magnesem a otworem na oś
 OTW_GL = 10.0                             # otwór D na oś (głębokość)
-LUZ_OS = 0.08                             # wcisk: otwór Ø6,16, ścięcie 1,58 od osi
+LUZ_OS = 0.13                             # otwór Ø6,26, ścięcie 1,63 od osi (autor 2026-12-14 po wydruku: było 0,08 — bardzo ciasno, +0,05)
 # --- uchwyt ---
 PLYTKA_G = 2.5
 MOSTEK_W, MOSTEK_H, NOGA = 22.0, 24.0, 2.5   # prześwit między nogami, wysokość, grubość nogi
