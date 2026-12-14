@@ -20,6 +20,7 @@ const ROZPISKA = [
   ] },
   { id: 'druk', nazwa: 'Wydruki 3D', opis: 'najpierw testy, potem komplety', lista: [
     { id: 'druk-zawias', co: 'Test zawiasu 60 × 40 × 2', plik: 'cad/stl/testy/test_zawiasu_60x40.stl', domyslnie: true, info: 'zrobione 2026-12-03: filament wchodzi z delikatnym luzem' },
+    { id: 'druk-zawias-zamka', co: 'Test zawiasu zamka (przedni sześciokąt przy blacie): kawałek zamka 12 mm + kawałek segmentu blatu, oś 4,5 mm nad stołem', plik: 'cad/stl/testy/zawias_zamka/', info: '2026-12-14 (cad/zawias_zamka.py): zamek twarzą do stołu, segment spodem — bez podpór; oś filament 1,75 wsuwany od strony bez zaślepki; sprawdzić, czy zamek po rozłożeniu leży płasko i po złożeniu staje na końcu blatu' },
     { id: 'druk-zawias-wiezy', co: 'Test pełnego zawiasu wieży: kawałek sześciokąta + kawałek segmentu stołu, zawias na całe 100 mm, rurka Ø8 z przewodami w osi', plik: 'cad/stl/testy/zawias_wiezy/', info: 'części płasko spodem do stołu, bez podpór; oś: wydrukowana rurka Ø8/Ø5,6 × 84 (pionowo) albo kupna rurka 8 × 1 (alu / mosiądz); rurkę wsunąć od strony segmentu do oporu, przełożyć przewody, wcisnąć zatyczkę; sprawdzić: obrót 0–90°, luz, czy przewody przechodzą' },
     { id: 'druk-magnesy', co: 'Test gniazd na magnesy (4×2, 6×3, 10×3; luz +0,1/+0,2/+0,3)', plik: 'cad/stl/testy/test_magnesy.stl' },
     { id: 'druk-stopa', co: 'Test podstawy totemu Ø30 + pole Ø32 (z dekielkiem)', plik: 'cad/stl/testy/test_stopa_totemu.stl', domyslnie: true, info: 'gniazdo magnesu w Sowie i Kogucie OK (2026-12-04)' },
