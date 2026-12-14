@@ -3,7 +3,7 @@
 # deski, żelazne okucia z nitami, narożniki, rozeta z kołem zębatym na wieczku, fałszywa dziurka od klucza (zmyłka).
 # Leży w mieszkaniu w mikrofalówce (fale ją „ściągnęły”, były zakłócenia — wyjaśni transmisja). W środku 6 kostek LUŹNO
 # (2026-12-14, autor: bez rusztu; wnętrze = 6 kostek + 2,5 mm luzu na stronę i nad nimi), pod kostkami płytka z podpowiedzią
-# rysunkiem do dna (niewidoczna, dopóki ktoś jej nie odwróci); pod wieczkiem wgłębienie na kartę ze znacznikiem AR.
+# rysunkiem do dna (niewidoczna, dopóki ktoś jej nie odwróci); pod wieczkiem bez wgłębienia (autor 2026-12-14), tylko zaślepki Ø20 na magnesy kółek.
 #
 # MAŁE KOŁO ZĘBATE (klucz) — pełne, z magnesem w środku (autor) — od 2026-12-14 wysuwa je szufladka schowka z trybami po totemach
 # (wcześniej teleport, dostawa 1). Koło wsuwa
@@ -41,7 +41,7 @@
 #   szkatulka_kolka_magnes.stl + szkatulka_kolka_dekielki.stl — 3 ZDEJMOWANE kółka z12 × 5,8 (autor 2026-12-14, jak w totemach):
 #                           kółko 4,0 z gniazdem magnesu Ø9,9 × 2,9 od spodu + cienkie kółko 1,8 tego samego kształtu na cały spód
 #                           (wgłębienie na stożek), bez księżyca; oba wierzchem do stołu. Siedzą na stożkach wieczka, pod każdym w wieczku
-#                           drugi magnes od spodu, zakryty zaślepką: szkatulka_wieko_zaslepki.stl (3 × Ø12,1 × 0,8)
+#                           drugi magnes od spodu, zakryty zaślepką: szkatulka_wieko_zaslepki.stl (3 × Ø20 × 1,0, gniazdo 1,1 — nie wystaje)
 #   szkatulka_osie_kol.stl — 8 osi-nitów (żelazo, łbem do stołu): 4 krótsze do wieczka, 4 dłuższe do przodu; wcisnąć/wkleić w otwory Ø3
 #   Zawias: oś z filamentu 1,75 (wkładana z lewej, po prawej zaślepka).
 #
@@ -65,7 +65,6 @@ H = DNO + PL_T + 30.0 + LUZ_B                   # wysokość korpusu (= spód wi
 PRZEGRODA, MW = 2.0, 30.5                       # przegroda, szerokość komory mechanizmu
 L = MAG_X0 + PRZEGRODA + MW + T                 # 139,8
 W = B0 + BY + LUZ_B + T
-KARTA = (86.0, 56.0, 0.8)                       # wgłębienie pod wieczkiem na kartę ze znacznikiem (wizytówka 85 × 55)
 # --- koła (moduł 1,25, z20 i z20) ---
 MOD, Z = 1.25, 20
 RT = MOD * Z / 2 + MOD                          # promień wierzchołków 13,75
@@ -251,7 +250,7 @@ KOLA_WIEKO = [(18, ROZ_X, W / 2)] + [lancuch((18, ROZ_X, W / 2), [(12, a)])[1] f
 PARY_WIEKO = [(0, 1), (0, 2), (0, 3)]
 KOLA_MAG = {1, 2, 3}                             # indeksy zdejmowanych kółek z magnesem
 KM_T, KM_WGL, KM_MAG, KM_DEK = 5.8, 1.3, (10.3, MAG_GN), 1.8   # grubość, wgłębienie na stożek, gniazdo magnesu, cienkie koło od spodu
-ZASL = (12.4, 0.8)                               # zaślepki magnesów w wieczku od spodu (gniazdo; zaślepka Ø12,1)
+ZASL, ZASL_T = (20.3, 1.1), 1.0                  # zaślepki magnesów w wieczku od spodu Ø20 × 1,0 (autor 2026-12-14); gniazdo Ø20,3 × 1,1 — zaślepka 0,1 w głębi, nie wystaje
 KM_STOZ = (1.9, 1.0)                             # stożek na wieczku (jak oś klucza)
 KOLA_PRZOD = [(14, 31.5, 17.0)] + lancuch((12, 74.0, 13.0), [(10, 40)])          # samotne + para (między pasem a płytą zamka)
 PARY_PRZOD = [(1, 2)]
@@ -406,26 +405,19 @@ def wieko():
     w -= okucia_wieka().offset(LUZ_OK, m3.JoinType.Round).extrude(WGL_OK + 0.01).translate([0, 0, H + WT - WGL_OK])   # gniazdo okuć
     w -= deski(L, W).rotate(0).extrude(0.5).translate([0, 0, H + WT - 0.5]) - okucia_wieka().offset(0.6).extrude(1).translate([0, 0, H + WT - 0.7])
     w -= sloje(L, W, 5).extrude(SLOJ_GL + 0.01).translate([0, 0, H + WT - SLOJ_GL])                                   # tekstura drewna
-    kx0 = T + (MAG_X0 - T - KARTA[0]) / 2; ky0 = (W - KARTA[1]) / 2
-    w -= pudlo(kx0, kx0 + KARTA[0], ky0, ky0 + KARTA[1], H - 0.01, H + KARTA[2])            # karta ze znacznikiem
+    # autor 2026-12-14: bez wgłębienia na kartę pod wieczkiem
     for dx in (-8.0, 8.0): w -= walec(0.8, 4.0, KX + dx, NY_ - HUB_R - 11.0, H - 0.01)      # wkręty M2 zaczepu
     for i, (z, x, y) in enumerate(KOLA_WIEKO):
         if i in KOLA_MAG:                                                                 # stożek + magnes od spodu wieczka
             w += m3.Manifold.cylinder(KM_STOZ[1] + 0.01, KM_STOZ[0], 0.5, 32).translate([x, y, H + WT - 0.01])
-            z0 = H + (KARTA[2] if w_karcie(x, y) else 0.0)                                  # spód wieczka albo dno wgłębienia na kartę
-            w -= walec(ZASL[0] / 2, ZASL[1] + 0.01, x, y, z0 - 0.01)                          # gniazdo zaślepki (autor 2026-12-14)
-            w -= walec(KM_MAG[0] / 2, KM_MAG[1] + 0.01, x, y, z0 + ZASL[1] - 0.01)           # magnes, nad nim zaślepka
+            w -= walec(ZASL[0] / 2, ZASL[1] + 0.01, x, y, H - 0.01)                           # gniazdo zaślepki Ø20 (autor 2026-12-14)
+            w -= walec(KM_MAG[0] / 2, KM_MAG[1] + 0.01, x, y, H + ZASL[1] - 0.01)            # magnes, pod nim zaślepka
         else: w -= walec(1.5, 4.6, x, y, H + WT - 4.6, 24)                                   # oś rozety Ø3
     w -= logo_2d(LOGO_R)[0].offset(LUZ_OK, m3.JoinType.Round).translate([LOGO_X, W / 2]).extrude(WGL_OK + 0.01).translate([0, 0, H + WT - WGL_OK])   # gniazdo logo
     return w
 
 
-def w_karcie(x, y):
-    kx0 = T + (MAG_X0 - T - KARTA[0]) / 2; ky0 = (W - KARTA[1]) / 2
-    return kx0 <= x <= kx0 + KARTA[0] and ky0 <= y <= ky0 + KARTA[1]
-
-
-def zaslepka(): return walec(ZASL[0] / 2 - 0.15, ZASL[1], seg=64)
+def zaslepka(): return walec(ZASL[0] / 2 - 0.15, ZASL_T, seg=96)
 
 
 def logo_czesci():
@@ -688,8 +680,8 @@ if __name__ == '__main__':
           '| logo / magnes i kołki:', kol(atom_wklad().translate([0, 0, KT - ATOM_GL]), walec(MAG_D / 2 + 0.1, MAG_GN, 0, 0, KD) + walec(KOL_D / 2, 1.8, 0, KOL_R, KD) + walec(KOL_D / 2, 1.8, 0, -KOL_R, KD)))
     gm = walec(KM_MAG[0] / 2 - 0.2, MAG_H, 0, 0, KM_DEK + 0.05)
     print('  kółko z magnesem: magnes / kółko', kol(gm, kolko_magnes(12)), f'| nad magnesem {KM_T - KM_DEK - KM_MAG[1]:.1f} mm | dno nad stożkiem {KM_DEK - KM_WGL:.1f} mm',
-          '| zaślepki w wieczku (w karcie):', [w_karcie(x, y) for i, (z, x, y) in enumerate(KOLA_WIEKO) if i in KOLA_MAG],
-          '| zaślepki / wieko:', kol(sum((zaslepka().translate([x, y, H + (KARTA[2] if w_karcie(x, y) else 0)]) for i, (z, x, y) in enumerate(KOLA_WIEKO) if i in KOLA_MAG), m3.Manifold()), Wk))
+          f'| zaślepki Ø{ZASL[0] - 0.3:.0f} × {ZASL_T} w gnieździe {ZASL[1]} (0,1 w głębi), nad magnesem w wieczku zostaje {WT - ZASL[1] - KM_MAG[1]:.1f} mm',
+          '| zaślepki / wieko:', kol(sum((zaslepka().translate([x, y, H + ZASL[1] - ZASL_T]) for i, (z, x, y) in enumerate(KOLA_WIEKO) if i in KOLA_MAG), m3.Manifold()), Wk))
     bb = KL.bounding_box(); print(f'  zęby wystają przed ścianę o {-bb[1]:.1f} mm (przed płytę okucia o {-bb[1] - 0.8:.1f})')
     # zamek: zamknięte — zaczep w gwincie; otwieranie: wieko podnosi się o PODNIES, koło obraca się o PODNIES/PS obrotów
     r_zac = math.hypot(ZAW_Y - NY_, ZAW_Z - (ZAC_Z0 + ZAC_H / 2))
@@ -739,7 +731,7 @@ if __name__ == '__main__':
     print('  otwieranie wieka z kółkami i płytką / korpus:', mo2, '| płytka / wieko, korpus, kostki, zaczep:', kol(PP, Wk), kol(PP, K), kol(PP, kostki()), kol(PP, ZC),
           f'| nad kostkami zostaje {H - DNO - PL_T - 30.05:.2f} mm')
     wx, wy, wz = MAG_X0 - T, W - 2 * T, H - DNO
-    print(f'  WNĘTRZE komory baterii: {wx:.1f} × {wy:.1f} × {wz:.1f} mm (+ {KARTA[2]} pod wieczkiem na kartę); 6 kostek luzem {BX:.0f} × {BY:.0f} × 30 na płytce {PL_T}')
+    print(f'  WNĘTRZE komory baterii: {wx:.1f} × {wy:.1f} × {wz:.1f} mm ; 6 kostek luzem {BX:.0f} × {BY:.0f} × 30 na płytce {PL_T}')
     print(f'  luz: {(MAG_X0 - T - BX):.1f} mm wzdłuż, {(W - 2 * T - BY):.1f} mm w poprzek, {H - DNO - PL_T - 30:.1f} mm nad kostkami; wolna objętość ok. {(wx * wy * wz - 6 * 27000) / 1000:.0f} cm³')
     bb = (K + Wk + Wo + OK).bounding_box(); print(f'  szkatułka: {bb[3] - bb[0]:.1f} × {bb[4] - bb[1]:.1f} × {bb[5] - bb[2]:.1f} mm')
 
