@@ -8,9 +8,10 @@
 # Łączenia pierścieni: wkręty M3 × 12 od DOŁU (przelot w niższym pierścieniu, Ø2,6 pod wkręt w wyższym) w uszach w narożnikach.
 # Najpierw 3 + 2 (wkręty od spodu pierścienia 2), potem całość na pierścień 1, potem 1 do podstawy (wkręty od góry).
 # Wysokości z = od dołu korpusu (jak w docs/model.html). Kąt 0° = ściana 0 (patrzy na planszę), dalej w prawo.
-# Wygląd (autor): srebrno-złota z dodatkiem białego jak zewnętrzna strona stołu. Żeby drukarka nie zmieniała filamentu
-# w każdej warstwie, białe są tylko pasy: ścieżki jak na stole w pasie pierścienia 1 (2 tory, ok. 66–74 mm), 2 białe linie
-# w pierścieniu 3 na wysokości linii klapki kryptexu, ścieżki na dachu (dach drukuje się na stole — 3 warstwy).
+# Wygląd (autor): srebrno-złota z dodatkiem białego jak zewnętrzna strona stołu. Od 2026-12-14 (autor: H2D, dwie dysze)
+# białe ścieżki idą PIONOWO jak na ściankach pudełka (scianka_wzor: tory co 4,6 wzdłuż wysokości, skoki pod 45° na sąsiedni
+# tor, pola lutownicze na końcach) — na każdej ścianie pierścienia 1 i na ścianach 1–6 pierścienia 3 (7, 8, 9, 0 = klapka),
+# omijają okno, otwory, USB, szczelinę LED i zawias klapki; wtopione 0,6 w lico. Ścieżki na dachu bez zmian (3 warstwy).
 # Pasek LED (ściana 1) za mlecznymi wkładkami (osobne paski, druk płasko).
 # Pliki: cad/stl/wieza/ — pierścienie (baza srebrno-złota + białe części wczytać RAZEM jako 1 obiekt), segment, ślizgi,
 #   wkładki LED, kielich anteny, test prowadnicy segmentu.
@@ -66,8 +67,8 @@ KOSZ_NAR = (162, 198)
 KIEL_D, KIEL_DW, KIEL_H, KIEL_DNO = 14.2, 12.4, 6.0, 0.8   # otwór w dachu Ø14,2; kielich: Ø zewn. 22 nad dachem 6 mm
 # --- białe ---
 WGL = 0.6
-PAS1_V = (67.7, 72.3)                               # dwa tory ścieżek w pierścieniu 1
-LINIE3 = [(KK.KL_Z0 + 6.0, KK.KL_Z0 + 8.0), (KK.KL_Z1 - 8.0, KK.KL_Z1 - 6.0)]   # jak linie klapki
+TORY_U = [(k - 3.5) * 4.6 for k in range(8)]          # 8 pionowych torów na ścianie (u ±16,1; narożnik 20)
+SC_P3 = (1, 2, 3, 4, 5, 6)                           # ściany pierścienia 3 ze ścieżkami (reszta = klapka kryptexu)
 SZER, KROK = 2.0, 4.6
 SEG = 64
 
@@ -225,26 +226,65 @@ def sciezki_gen(s0, s1, tory, ziarno, n_prob=10, dl_min=25, dl_max=200, okres=No
         if dl > najd: najd, najl = dl, linie
     return najl
 
-def pas_sciezek_p1():
-    """pas ścieżek dookoła pierścienia 1 (rozwinięty obwód s; ściana i ma środek w s = i·BOK), poza szczeliną LED"""
-    obw = 10 * BOK
-    s0, s1 = BOK + LED_UREB + 3.0, obw + BOK - LED_UREB - 3.0
-    linie = sciezki_gen(s0, s1, list(PAS1_V), 41, dl_min=30, dl_max=160)
-    cs = sciezki_2d(linie)
-    out = m3.Manifold()
-    for i in range(10):
-        for sc in (i * BOK, i * BOK + obw):
-            okno = m3.CrossSection.square([BOK + 2, 40]).translate([sc - BOK / 2 - 1, 50])
-            kaw = (cs ^ okno).translate([-sc, 0])
-            if kaw.area() > 0: out += na_scianie(i, kaw.extrude(WGL + 0.01).translate([0, 0, -0.01]))
-    return out, linie
+def zakazy_sciany(i, pier):
+    """strefy bez ścieżek na ścianie i (układ u, v): ('p', u0, u1, v0, v1) albo ('k', u, v, r) — z odstępem 2,5 + pół ścieżki"""
+    z = []
+    if i == SC_LED: z.append(('p', -LED_U, LED_U, -99, 999))
+    if pier == 1:
+        if i == SC_KOGUT: z += [('p', -OKNO[0], OKNO[0], OKNO[1], OKNO[2]), ('k', 0.0, SRUBA_V, SRUBA_R0)]
+        if i == SC_SRUBA: z.append(('k', 0.0, SRUBA_V, SRUBA_R5))
+        if i == SC_KORBA: z.append(('k', 0.0, KORBA_V, KORBA_R + 3.0))      # oś korby + podkładka
+        if i == SC_USB: z.append(('p', -USB[0], USB[0], USB[1], USB[2]))
+    if pier == 3 and i == 6:                                                # knykcie zawiasu klapki w narożniku 6|7
+        uh = float(np.dot(KK.H, os_sciany(6)[1])); z.append(('p', uh - KK.E - 3.0, 99, -99, 999))
+    return z
 
-def linie_p3():
-    out = m3.Manifold()
-    for i in (1, 2, 3, 4, 5, 6):
-        for v0, v1 in LINIE3:
-            out += prost_sc(i, -16, 16, v0, v1, -0.01, WGL)
-    return out
+def w_zakazie(z, u, v, odst=2.5 + SZER / 2):
+    for q in z:
+        if q[0] == 'p' and q[1] - odst < u < q[2] + odst and q[3] - odst < v < q[4] + odst: return True
+        if q[0] == 'k' and math.hypot(u - q[1], v - q[2]) < q[3] + odst: return True
+    return False
+
+def sciezki_pion(i, pier, v0, v1, ziarno, n_prob=10):
+    """pionowe ścieżki na ścianie i (jak scianka_wzor.sciezki: tory wzdłuż v, skoki 45° o jeden tor), poza strefami zakazu"""
+    zak = zakazy_sciany(i, pier); tory = TORY_U
+    def wolny(p, q):
+        n = max(2, int(math.dist(p, q) / 0.8))
+        return not any(w_zakazie(zak, p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n) for k in range(n + 1))
+    najl, najd = [], -1
+    for proba in range(n_prob):
+        rnd = random.Random(ziarno * 1000 + proba); linie = []
+        for _ in range(300):
+            t = rnd.randrange(len(tory))
+            a = v0 if rnd.random() < 0.25 else rnd.uniform(v0, v1 - 15)
+            b = v1 if rnd.random() < 0.25 else rnd.uniform(a + 15, min(v1, a + 80))
+            pts = [(tory[t], a)]; v = a
+            for _ in range(rnd.choice([0, 1, 1, 2, 2, 3])):
+                if b - v - KROK - 8 <= 0: break
+                vj = rnd.uniform(v + 4, b - KROK - 4); kier = rnd.choice([-1, 1])
+                if not 0 <= t + kier < len(tory): break
+                pts += [(tory[t], vj), (tory[t + kier], vj + KROK)]; t += kier; v = vj + KROK
+            pts.append((tory[t], b))
+            seg = list(zip(pts[:-1], pts[1:]))
+            if not all(wolny(p, q) for p, q in seg): continue
+            if all(_odl_odc(p, q, c, d) >= KROK - 0.05 for (p, q) in seg for l in linie for (c, d) in zip(l[:-1], l[1:])):
+                linie.append(pts)
+        dl = sum(math.dist(p, q) for l in linie for p, q in zip(l[:-1], l[1:]))
+        if dl > najd: najd, najl = dl, linie
+    return najl
+
+ZAKRESY_V = {1: (5.0, Z1 - 5.0), 3: (Z2 + 5.0, KORP - 5.0)}
+
+def sciezki_scian():
+    """białe pionowe ścieżki: {(pierścień, ściana): linie} i bryły dla pierścieni 1 i 3"""
+    wszystkie, bryly = {}, {1: m3.Manifold(), 3: m3.Manifold()}
+    for pier, sciany in ((1, range(10)), (3, SC_P3)):
+        v0, v1 = ZAKRESY_V[pier]
+        for i in sciany:
+            l = sciezki_pion(i, pier, v0, v1, 50 + 10 * pier + i)
+            wszystkie[(pier, i)] = l
+            if l: bryly[pier] += na_scianie(i, sciezki_2d(l).extrude(WGL + 0.01).translate([0, 0, -0.01]))
+    return bryly, wszystkie
 
 def sciezki_dachu():
     R = AP - 4.0; tory = [k * KROK for k in range(-12, 13)]
@@ -309,8 +349,8 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     print('budowa pierścieni…')
     P1, P2, P3 = pierscien1(), pierscien2(), pierscien3()
-    B1, linie1 = pas_sciezek_p1(); B1 = B1 ^ P1
-    B3 = linie_p3() ^ P3
+    BS, LS = sciezki_scian(); B1 = BS[1] ^ P1
+    B3 = BS[3] ^ P3
     BD, linie_d = sciezki_dachu(); BD = BD ^ P3
     B3 = B3 + BD
     P1b, P3b = P1 - B1, P3 - B3
@@ -411,8 +451,9 @@ if __name__ == '__main__':
     # białe: ile warstw (0,2 mm) z białym
     def warstwy(m, obrot=False):
         b = m.bounding_box(); return int(round((b[5] - b[2]) / 0.2))
-    print(f'  białe: pierścień 1 pas v {B1.bounding_box()[2]:.1f}–{B1.bounding_box()[5]:.1f} (~{warstwy(B1)} warstw), '
-          f'pierścień 3 linie {2 * 10} warstw + dach 3 warstwy; ścieżek: pas {len(linie1)}, dach {len(linie_d)}')
+    n1 = sum(len(l) for (p, _), l in LS.items() if p == 1); n3 = sum(len(l) for (p, _), l in LS.items() if p == 3)
+    print(f'  białe pionowe: pierścień 1 v {B1.bounding_box()[2]:.1f}–{B1.bounding_box()[5]:.1f} ({n1} ścieżek, '
+          f'na ścianach {[len(LS[(1, i)]) for i in range(10)]}), pierścień 3 ({n3}, {[len(LS[(3, i)]) for i in SC_P3]}), dach {len(linie_d)}')
 
     # ---------------- podgląd ----------------
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
@@ -428,10 +469,9 @@ if __name__ == '__main__':
             ax.add_patch(Rectangle((s0, z0), BOK, z1 - z0, fc=kol, ec='#6b5420', lw=0.6))
         if i in KK.SCIANY_KL:
             ax.add_patch(Rectangle((s0, Z2 + 0.4), BOK, KORP - Z2 - 0.8, fc='#d9c48a', ec='#6b5420', lw=0.6, hatch='//', alpha=0.8))
-            for v0, v1 in LINIE3: ax.add_patch(Rectangle((s0 + BOK / 2 - 16, v0), 32, v1 - v0, fc=BI, ec='none'))
-        else:
-            if i in (1, 2, 3, 4, 5, 6):
-                for v0, v1 in LINIE3: ax.add_patch(Rectangle((s0 + BOK / 2 - 16, v0), 32, v1 - v0, fc=BI, ec='none'))
+        for (pier, j), l in LS.items():
+            if j == i and l:
+                for poly in sciezki_2d(l).translate([i * BOK, 0]).to_polygons(): ax.add_patch(Pg(np.asarray(poly), closed=True, fc=BI, ec='none'))
         c = s0 + BOK / 2
         if i in SCIANY_SEG:
             ax.add_patch(Rectangle((c - TOR_U, TOR_V0), 2 * TOR_U, TOR_V1 - TOR_V0, fc='#8a8a8e', ec='none'))
@@ -447,9 +487,6 @@ if __name__ == '__main__':
         ax.text(c, -9, f'ściana {i}', ha='center', fontsize=8.5)
     obw = 10 * BOK
     ramka = m3.CrossSection.square([obw, 300]).translate([-BOK / 2, -10])
-    cs1 = sciezki_2d(linie1)
-    for poly in ((cs1 ^ ramka) + (cs1.translate([-obw, 0]) ^ ramka)).to_polygons():
-        ax.add_patch(Pg(np.asarray(poly), closed=True, fc=BI, ec='none'))
     ax.add_patch(Rectangle((-BOK / 2, KORP), obw, DACH, fc=ZL, ec='#6b5420', lw=0.6))
     # widok OD ZEWNĄTRZ: oś s odwrócona (patrząc na ścianę 0, ściana 1 jest po lewej)
     L_, P_ = obw - BOK / 2, -BOK / 2
@@ -460,7 +497,7 @@ if __name__ == '__main__':
     ax.text(P_ - 8, (Z2 + KORP) / 2, '3 GÓRNY\nkryptex za klapką\n(ściany 7, 8, 9, 0\n= klapka, kreski)', va='center', ha='left', fontsize=10)
     ax.set_xlim(L_ + 30, P_ - 75); ax.set_ylim(-16, KORP + 10); ax.set_aspect('equal'); ax.axis('off')
     ax.set_title('rozwinięte ściany OD ZEWNĄTRZ — srebrno-złote pierścienie 1 i 3, pierścień 2 = tory segmentów;\n'
-                 'białe: ścieżki w pasie pierścienia 1, linie jak na klapce, mleczny pasek LED (ściana 1)', fontsize=11)
+                 'białe: pionowe ścieżki jak na ściankach pudełka (pierścień 1 i 3), mleczny pasek LED (ściana 1)', fontsize=11)
 
     def rys_przekroj(axx, z, czesci, tytul, dodatki=()):
         for m, kol in czesci:
