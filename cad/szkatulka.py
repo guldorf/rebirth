@@ -59,12 +59,14 @@ NX, NY = 3, 2                                   # 6 kostek 30 mm leżą luzem (3
 LUZ_B = 2.5                                     # autor 2026-12-14: razem 5 mm luzu (2,5 na stronę), też nad kostkami
 BX, BY = NX * 30.0, NY * 30.0                   # blok 6 kostek 90 × 60
 PL_T = 1.2                                      # płytka z podpowiedzią pod kostkami (90 × 60, rysunek do dna)
-B0 = T + LUZ_B                                  # początek bloku
+B0 = T + LUZ_B                                  # początek bloku (x)
+PRZ = 1.8                                       # autor 2026-12-15: przednia ścianka komory baterii pogrubiona 1,8 do środka (zamiast piastek osi kółek)
 MAG_X0 = B0 + BX + LUZ_B                        # koniec komory na baterie
 H = DNO + PL_T + 30.0 + LUZ_B                   # wysokość korpusu (= spód wieczka)
 PRZEGRODA, MW = 2.0, 30.5                       # przegroda, szerokość komory mechanizmu
 L = MAG_X0 + PRZEGRODA + MW + T                 # 139,8
 W = B0 + BY + LUZ_B + T
+B0Y = T + PRZ + (W - 2 * T - PRZ - BY) / 2      # początek bloku (y): kostki na środku zwężonej komory (1,6 luzu na stronę)
 # --- koła (moduł 1,25, z20 i z20) ---
 MOD, Z = 1.25, 20
 RT = MOD * Z / 2 + MOD                          # promień wierzchołków 13,75
@@ -362,7 +364,8 @@ def korpus():
     k -= bok.rotate([90, 0, 90]).translate([L - 0.5, 0, 0]) + bok.rotate([90, 0, -90]).translate([0.5, W, 0])
     # gniazda na okucia drukowane osobno w drugim kolorze (wklejane): 0,6 w głąb, luz 0,15
     k -= na_przod(okucia_przod().offset(LUZ_OK, m3.JoinType.Round), WGL_OK + 0.1).translate([0, WGL_OK, 0])
-    k -= na_przod(dziurka(*DZ), T + 1.0).translate([0, T + 0.5, 0])                 # fałszywa dziurka NA WYLOT (autor 2026-12-14)
+    k += pudlo(T - 0.01, MAG_X0 + 0.01, T - 0.01, T + PRZ, DNO - 0.01, H)              # pogrubiona przednia ścianka komory baterii (autor 2026-12-15)
+    k -= na_przod(dziurka(*DZ), T + PRZ + 1.0).translate([0, T + PRZ + 0.5, 0])     # fałszywa dziurka NA WYLOT (autor 2026-12-14)
     pb = pas_bok().offset(LUZ_OK, m3.JoinType.Round).extrude(WGL_OK + 0.1)
     k -= pb.rotate([90, 0, 90]).translate([L - WGL_OK, 0, 0]) + pb.rotate([90, 0, -90]).translate([WGL_OK, W, 0])
     # mechanizm w bloku (z DNO … Z_MOST): szczelina z osią i magnesem, komora koła z trzpieniem
@@ -374,8 +377,7 @@ def korpus():
     k += walec(OS_PIN_R, OS_PIN_TOP - Z_SZ + 0.21, KX, NY_, Z_SZ - 0.2)                  # trzpień koła
     for (x, y) in ((mx0 + 4.5, W - T - 5), (mx1 - 4.5, W - T - 5)):                     # wkręty mostka M3
         k -= walec(1.3, 9, x, y, Z_MOST - 8.99)
-    for (z, x, zz) in KOLA_PRZOD:                                                       # osie kółek ozdobnych: piastka od środka
-        k += m3.Manifold.cylinder(1.8, 3.5, 3.5, 32).rotate([-90, 0, 0]).translate([x, T - 0.01, zz])
+    for (z, x, zz) in KOLA_PRZOD:                                                       # osie kółek ozdobnych: ślepe otwory w pogrubionej ściance
         k -= m3.Manifold.cylinder(T + 1.7, 1.5, 1.5, 24).rotate([-90, 0, 0]).translate([x, -0.1, zz])
     k += zawias(True)
     return k
@@ -500,7 +502,7 @@ def podpowiedz_czesci():
 def podpowiedz_na_miejscu():
     """luzem na dnie komory, pod kostkami, rysunkiem do dna"""
     p, rr = podpowiedz_czesci()
-    return (p + rr).translate([B0, B0, DNO + 0.02])
+    return (p + rr).translate([B0, B0Y, DNO + 0.02])
 
 
 def wieko_okucia():
@@ -615,7 +617,7 @@ def kostki():
     out = m3.Manifold()
     for i in range(NX):
         for j in range(NY):
-            x = B0 + i * 30.0; y = B0 + j * 30.0
+            x = B0 + i * 30.0; y = B0Y + j * 30.0
             out += pudlo(x + 0.02, x + 29.98, y + 0.02, y + 29.98, DNO + PL_T + 0.05, DNO + PL_T + 30.05)
     return out
 
@@ -668,7 +670,7 @@ if __name__ == '__main__':
     def kol(a, b): return round((a ^ b).volume(), 3)
     print('\n== kontrola (mm³) ==')
     print('  zawias: luz między knykciami', ZAW_LUZ, '| knykcie wieka 0,1 nad korpusem | wieko obniżone o 0,1 / korpus poza krawędzią:',
-          kol(Wk.translate([0, 0, -0.1]), K - pudlo(-5, L + 5, -5, W + 0.001, H - 0.3, H + 0.01)), '| dziurka na wylot:', kol(na_przod(dziurka(*DZ), 0.2).translate([0, T - 0.1 + 0.2, 0]), K) == 0)
+          kol(Wk.translate([0, 0, -0.1]), K - pudlo(-5, L + 5, -5, W + 0.001, H - 0.3, H + 0.01)), '| dziurka na wylot:', kol(na_przod(dziurka(*DZ), 0.2).translate([0, T + PRZ - 0.1 + 0.2, 0]), K) == 0)
     print('  mostek / korpus:', kol(M, K), '| koło / korpus, mostek:', kol(N, K), kol(N, M), '| zaczep / korpus, mostek, wieko:', kol(ZC, K), kol(ZC, M), kol(ZC, Wk))
     mk = max(kol(obrot_kola(N, -a + 180 / Z), KL.translate([-KX, -KY, 0]).rotate([0, 0, a]).translate([KX, KY, 0])) for a in np.arange(0, 360 / Z + 0.1, 1.0))
     print('  klucz / koło przy obrocie o 1 ząb (co 1°):', mk, '| klucz / korpus, mostek:', kol(KL, K), kol(KL, M))
@@ -730,9 +732,9 @@ if __name__ == '__main__':
     mo2 = max(kol(obrot_wieka(KW, th0 + a), K + KP) for a in range(0, 106, 5))
     print('  otwieranie wieka z kółkami i płytką / korpus:', mo2, '| płytka / wieko, korpus, kostki, zaczep:', kol(PP, Wk), kol(PP, K), kol(PP, kostki()), kol(PP, ZC),
           f'| nad kostkami zostaje {H - DNO - PL_T - 30.05:.2f} mm')
-    wx, wy, wz = MAG_X0 - T, W - 2 * T, H - DNO
+    wx, wy, wz = MAG_X0 - T, W - 2 * T - PRZ, H - DNO
     print(f'  WNĘTRZE komory baterii: {wx:.1f} × {wy:.1f} × {wz:.1f} mm ; 6 kostek luzem {BX:.0f} × {BY:.0f} × 30 na płytce {PL_T}')
-    print(f'  luz: {(MAG_X0 - T - BX):.1f} mm wzdłuż, {(W - 2 * T - BY):.1f} mm w poprzek, {H - DNO - PL_T - 30:.1f} mm nad kostkami; wolna objętość ok. {(wx * wy * wz - 6 * 27000) / 1000:.0f} cm³')
+    print(f'  luz: {(MAG_X0 - T - BX):.1f} mm wzdłuż, {(W - 2 * T - PRZ - BY):.1f} mm w poprzek, {H - DNO - PL_T - 30:.1f} mm nad kostkami; wolna objętość ok. {(wx * wy * wz - 6 * 27000) / 1000:.0f} cm³')
     bb = (K + Wk + Wo + OK).bounding_box(); print(f'  szkatułka: {bb[3] - bb[0]:.1f} × {bb[4] - bb[1]:.1f} × {bb[5] - bb[2]:.1f} mm')
 
     # ---------------- podgląd ----------------
@@ -786,7 +788,7 @@ if __name__ == '__main__':
     rys(ax, ZC.slice(ZAC_Z0 + 2), fc=ZE, ec='#888', lw=0.5)
     ax.plot([KX, KX], [-3, KY], color='#f4f2ea', lw=1, ls='--')
     BI = '#f4f2ea'
-    ax.text(T + 1, -6, f'wnętrze {MAG_X0 - T:.0f} × {W - 2 * T:.0f} × {H - DNO:.1f} mm — 6 kostek luzem (2,5 mm luzu na stronę), pod nimi płytka z podpowiedzią', color=BI, fontsize=8)
+    ax.text(T + 1, -6, f'wnętrze {MAG_X0 - T:.0f} × {W - 2 * T - PRZ:.1f} × {H - DNO:.1f} mm — 6 kostek luzem (przednia ścianka pogrubiona), pod nimi płytka z podpowiedzią', color=BI, fontsize=8)
     ax.set_xlim(-5, L + 5); ax.set_ylim(-10, W + 6)
     ax = axs[1, 1]; osie(ax, 'przekrój bokiem (przód z lewej): klucz na osi z magnesem, koło z piastą, zaczep wieka w gwincie')
     cut = lambda m: m.rotate([0, 0, 90]).rotate([-90, 0, 0]).slice(-KX).mirror([1, 0])
