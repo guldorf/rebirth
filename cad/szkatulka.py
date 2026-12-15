@@ -25,7 +25,7 @@
 #   MECHANIZM (dowolny kolor, w środku):
 #   szkatulka_kolo.stl    — koło z20 z piastą z gwintem (płasko, piastą do góry); kręci się na trzpieniu w dnie komory
 #   szkatulka_mostek.stl  — płytka nad kołem (2 wkręty M3 × 8); szkatulka_zaczep.stl — zaczep pod wieczko, płytką do stołu
-#                           (2 wkręty M2 × 6 + klej); pogrubiony: słupek 12 × 5,5, płytka 3 mm, żebro, gwint 2 zwoje
+#                           (4 wkręty M2 × 8 po bokach gwintu + klej; płytka 28 mm w gnieździe 0,8 pod wieczkiem); od 2026-12-15 wycinek gwintu ±37° (2 zwoje), za nim pełny blok do wieczka
 #   MOSIĄDZ / ZŁOTY:
 #   kolo_klucz.stl + kolo_klucz_logo.stl + kolo_klucz_dekiel.stl — klucz z20 moduł 1,25, Ø27,5 × 6,6 (autor 2026-12-14: bez połówek):
 #                           koło 4,8 z gniazdem magnesu Ø9,9 × 2,9 OD SPODU (gniazdo 3,2) i logo na wierzchu — w drugim kolorze tylko
@@ -91,7 +91,9 @@ PS, GLS, LUZ_G = 2.5, 1.3, 0.35                 # skok, głębokość gwintu, lu
 GW_Z0 = HUB_TOP - 10.5                          # gwint na piaście od tej wysokości do góry
 PODNIES = 5.5                                   # tyle wieczko unosi się przy otwieraniu (2,2 obrotu)
 ZAC_Z0 = HUB_TOP - PODNIES                      # spód wycinka gwintu zaczepu (zamknięte) 28
-ZAC_H, ZAC_KAT = 5.0, 20.0                      # wysokość i pół-kąt wycinka gwintu (przed piastą: przy podnoszeniu wieka po łuku odsuwa się od gwintu)
+ZAC_H, ZAC_KAT = 5.0, 37.0                      # wysokość i pół-kąt wycinka gwintu (przed piastą: przy podnoszeniu wieka po łuku odsuwa się od gwintu); autor 2026-12-15: ±37 (było ±20; ±40 ocierało 0,005 mm³)
+ZAC_RZ, ZAC_PX, ZAC_PY0, ZAC_GN = 13.5, 14.0, -21.0, 0.8   # blok za gwintem do r 13,5; płytka ±14 od osi, od y −21 (względem osi piasty); gniazdo w wieczku 0,8
+ZAC_WKR = ((-11.6, -17.0), (11.6, -17.0), (-11.6, -1.0), (11.6, -1.0))   # 4 × M2 po bokach gwintu (względem osi piasty)
 OS_PIN_R, OS_PIN_TOP = 3.0, GW_Z0 - 1.5                # trzpień koła w dnie komory
 # --- zawias ---
 ZAW_R, ZAW_Y, ZAW_Z, ZAW_N, ZAW_LUZ, PIN = 3.0, W + 3.0, H + 3.0, 7, 0.5, 2.2   # luz między knykciami 0,5 (autor 2026-12-14: +0,1, wieczko nie domykało się)
@@ -408,7 +410,8 @@ def wieko():
     w -= deski(L, W).rotate(0).extrude(0.5).translate([0, 0, H + WT - 0.5]) - okucia_wieka().offset(0.6).extrude(1).translate([0, 0, H + WT - 0.7])
     w -= sloje(L, W, 5).extrude(SLOJ_GL + 0.01).translate([0, 0, H + WT - SLOJ_GL])                                   # tekstura drewna
     # autor 2026-12-14: bez wgłębienia na kartę pod wieczkiem
-    for dx in (-8.0, 8.0): w -= walec(0.8, 4.0, KX + dx, NY_ - HUB_R - 11.0, H - 0.01)      # wkręty M2 zaczepu
+    w -= zaczep_plyta_2d().offset(0.15, m3.JoinType.Round).translate([KX, NY_]).extrude(ZAC_GN + 0.01).translate([0, 0, H - 0.01])   # gniazdo płytki zaczepu
+    for (dx, dy) in ZAC_WKR: w -= walec(0.8, 4.0, KX + dx, NY_ + dy, H + ZAC_GN - 0.01)       # 4 × M2 zaczepu
     for i, (z, x, y) in enumerate(KOLA_WIEKO):
         if i in KOLA_MAG:                                                                 # stożek + magnes od spodu wieczka
             w += m3.Manifold.cylinder(KM_STOZ[1] + 0.01, KM_STOZ[0], 0.5, 32).translate([x, y, H + WT - 0.01])
@@ -529,17 +532,26 @@ def kolo():
     return k.translate([KX, NY_, 0])
 
 
+def zaczep_plyta_2d():
+    """obrys płytki zaczepu (względem osi piasty): przed piastą + 2 uszy obejmujące piastę z boków"""
+    return (prost2d(-ZAC_PX, ZAC_PX, ZAC_PY0, -HUB_R - 1.5) + prost2d(-ZAC_PX, -HUB_R - 1.2, ZAC_PY0, 2.5)
+            + prost2d(HUB_R + 1.2, ZAC_PX, ZAC_PY0, 2.5))
+
+
 def zaczep():
-    """wycinek gwintu wewnętrznego (przed piastą, −y) na słupku z płytką pod wieczko — zamknięte wieko"""
+    """autor 2026-12-15 (mało trzymał): wycinek gwintu wewnętrznego ±37° przed piastą (−y), za nim pełny blok do r 13,5
+    aż do wieczka, płytka 28 mm obejmująca piastę z boków, 4 wkręty M2 po bokach gwintu, płytka 0,8 w gnieździe wieczka.
+    Zamknięte wieko; z = jak w szkatułce."""
     a = math.radians(ZAC_KAT)
-    klin = m3.CrossSection([[(0, 0), (-20 * math.sin(a), -20 * math.cos(a)), (20 * math.sin(a), -20 * math.cos(a))]], m3.FillRule.Positive)
-    seg = ((kolo2d(HUB_R + 2.4) - kolo2d(HUB_R - GLS + LUZ_G)) ^ klin).extrude(ZAC_H).translate([0, 0, ZAC_Z0])
+    klin = m3.CrossSection([[(0, 0), (-30 * math.sin(a), -30 * math.cos(a)), (30 * math.sin(a), -30 * math.cos(a))]], m3.FillRule.Positive)
+    seg = ((kolo2d(ZAC_RZ) - kolo2d(HUB_R - GLS + LUZ_G)) ^ klin).extrude(ZAC_H).translate([0, 0, ZAC_Z0])
     seg -= gwint(HUB_R + LUZ_G, ZAC_Z0 + ZAC_H + 1)
-    # słupek 12 × 5,5 + płytka 22 × 11,5 × 3 połączone ukośnym żebrem (hull) — autor: grubiej, żeby się nie złamał
-    slupek = pudlo(-6.0, 6.0, -HUB_R - 7.0, -HUB_R - 1.5, ZAC_Z0 - 1.0, H)
-    plytka = pudlo(-11.0, 11.0, -HUB_R - 13.0, -HUB_R - 1.5, H - 3.0, H)
-    z = seg + m3.Manifold.batch_hull([slupek, plytka])
-    for dx in (-8.0, 8.0): z -= walec(1.1, 4, dx, -HUB_R - 11.0, H - 3.5)                      # M2
+    pier = (kolo2d(ZAC_RZ) - kolo2d(HUB_R + 2.4)) ^ klin
+    blok = pier.extrude(H - ZAC_Z0 - ZAC_H).translate([0, 0, ZAC_Z0 + ZAC_H]) + pier.extrude(1.0).translate([0, 0, ZAC_Z0 - 1.0])
+    plytka = zaczep_plyta_2d().extrude(3.0 + ZAC_GN).translate([0, 0, H - 3.0])
+    z = seg + blok + m3.Manifold.batch_hull([blok, pudlo(-ZAC_PX, ZAC_PX, ZAC_PY0, -HUB_R - 1.5, H - 3.0, H)]) + plytka
+    z -= walec(HUB_R + 2.4, H - ZAC_Z0, 0, 0, ZAC_Z0 + ZAC_H - 0.01)                          # nad gwintem nie zachodzi na piastę
+    for (dx, dy) in ZAC_WKR: z -= walec(1.1, 3.0 + ZAC_GN + 1.0, dx, dy, H - 3.5)              # M2 × 8
     return z.translate([KX, NY_, 0])
 
 
