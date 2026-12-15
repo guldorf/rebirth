@@ -549,7 +549,7 @@ LOGO_H, LOGO_M = 3, 35                          # godzina na logo = jak w rekwiz
 def logo_2d(R):
     """logo z wizytówki Chronos Ekspres (generuj_wizytowke.js, jednostki 0–100, koło R 49): złote koło zębate z16,
     biała tarcza r 36, czarny pierścień, 12 kresek, wskazówki na 3:35. Zwraca (koło, tarcza_biała, znaki) w mm, R = promień zębów.
-    Dwa kolory (autor 2026-12-14): w drugim kolorze zlicowane tylko znaki — podziałka, pierścień, wskazówki — bez tła; najcieńsze linie 0,5–1 mm."""
+    Dwa kolory (autor 2026-12-14): w drugim kolorze zlicowane tylko znaki — podziałka, pierścień, wskazówki — bez tła; od 2026-12-15 linie min. 1,0–1,8 mm."""
     s = R / 49.0
     pk = lambda rr, a: (rr * s * math.sin(a), rr * s * math.cos(a))
     pts = []
@@ -562,11 +562,12 @@ def logo_2d(R):
         dl = math.hypot(x2 - x1, y2 - y1)
         return (prost2d(0, dl, -w / 2, w / 2).rotate(math.degrees(math.atan2(y2 - y1, x2 - x1))).translate([x1, y1])
                 + kolo2d(w / 2, x1, y1, 16) + kolo2d(w / 2, x2, y2, 16))
-    zn = kolo2d(33.5 * s + max(0.8 * s, 0.35)) - kolo2d(33.5 * s - max(0.8 * s, 0.35))
+    # autor 2026-12-15 po wydruku: kontury za cienkie, niektórych nie widać → minimum 1,0–1,8 mm (było 0,5–1,0)
+    zn = kolo2d(34.5 * s + max(0.8 * s, 0.6)) - kolo2d(34.5 * s - max(0.8 * s, 0.6))                  # pierścień ≥ 1,2 (odsunięty od kresek)
     for i in range(12):
-        zn += kreska(27 if i % 3 else 25, 30, 2 * math.pi * i / 12, max((1.2 if i % 3 else 2.4) * s, 0.5 if i % 3 else 0.8))
+        zn += kreska(25 if i % 3 else 22, 29, 2 * math.pi * i / 12, max((1.2 if i % 3 else 2.4) * s, 1.0 if i % 3 else 1.5))
     ga = ((LOGO_H % 12) + LOGO_M / 60) * math.pi / 6; ma = LOGO_M * math.pi / 30
-    zn += kreska(0, 14.2, ga, max(3.2 * s, 1.0)) + kreska(0, 22.7, ma, max(2.2 * s, 0.8)) + kolo2d(max(3 * s, 0.9), n=24)
+    zn += kreska(0, 14.2, ga, max(3.2 * s, 1.8)) + kreska(0, 22.7, ma, max(2.2 * s, 1.3)) + kolo2d(max(3 * s, 1.3), n=24)
     biala = kolo2d(36 * s) - zn
     return kolo, biala, zn
 
