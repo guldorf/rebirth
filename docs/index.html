@@ -432,6 +432,7 @@ function turn(i, dir) {
 // a zalicza je pudełko (czujniki) albo mistrz gry w panelu.
 const lensBtn = co => '<div style="margin-top:10px"><a class="btn" href="ar.html?co=' + co + '&g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu (aparat)</a></div>';
 const STEP_TEXT = {
+  zaplon: () => zaplonHTML(),
   list: () => (hasTalent(ROLE, 'odtworca', S.meta) && talentKnown(S, ROLE, 'odtworca')
       ? 'Tylko Ty potrafisz odczytać przeszłość. Spójrz na list przez soczewkę czasu.'
       : 'Na planszy leży przypalony list. Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
@@ -540,6 +541,32 @@ const falaSVG = (f, w, wyb) => { let d = ''; const n = f.t, x0 = 6, x1 = w - 6, 
   for (let i = 0; i <= 120; i++) { const t = i / 120, x = x0 + (x1 - x0) * t, y = 20 - A * Math.sin(t * n * 2 * Math.PI); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
   return '<svg viewBox="0 0 ' + w + ' 40" width="' + w + '" height="40"><rect x="1" y="1" width="' + (w - 2) + '" height="38" rx="6" fill="#1e170f" stroke="' + (wyb ? '#f0d58a' : '#5a4630') + '" stroke-width="' + (wyb ? 3 : 1.5) + '"/>'
     + '<path d="' + d + '" fill="none" stroke="' + f.kol + '" stroke-width="' + ({ 1: 4.5, 2: 3.6, 5: 2.4, 10: 1.6 }[n]) + '" stroke-linecap="round"/></svg>'; };
+// Zapłon reaktora (2026-12-15): Logik wpisuje hasło, każdy telefon dostaje swoje warunki, Logik wpisuje kod zapłonu
+function zaplonHTML() {
+  const z = S.zaplon || {}, lg = hasTalent(ROLE, 'logik', S.meta);
+  let h = 'Czas, dzień i noc, niebo — maszyna jest dostrojona, baterie żyją. Reaktor czeka na zapłon, ale Zegarmistrz zamknął go hasłem: <b>jedynym słowem, którego Ikcelug nigdy by nie wpisał</b>.';
+  if (!z.haslo) return h + (lg ? '<div style="display:flex;gap:8px;margin-top:12px"><input id="zp-h" placeholder="hasło" autocomplete="off" autocapitalize="characters" style="flex:2"><button id="zp-hb" style="flex:1">Wpisz</button></div><div id="zp-m" class="muted" style="font-size:13px;margin-top:6px"></div>'
+    : '<div class="muted" style="font-size:13px;margin-top:8px">Hasło wpisuje ten, kto liczy.</div>');
+  const act = activeRoles(S.meta), ja = act.indexOf(ROLE), moje = ZAPLON.warunki.filter((w, i) => ja >= 0 && i % act.length === ja);
+  h = '<b>Hasło przyjęte.</b> Zapłon czeka na kod. Osm, ren, niob i iryd skrywają cztery cyfry — <b>to nie są ich liczby atomowe</b>. Każde z Was dostało inne warunki: spiszcie je razem na kartce i znajdźcie cyfry.'
+    + '<div class="card" style="margin:10px 0 0;background:#1c1710"><div class="muted serif" style="font-size:12px;letter-spacing:.12em;margin-bottom:4px">TWOJE WARUNKI</div>' + (moje.length ? moje.map(w => '<div style="margin:3px 0">• ' + esc(w) + '</div>').join('') : '<div class="muted">—</div>') + '</div>'
+    + '<div style="text-align:center;margin:12px 0 4px;font-size:17px">Kod zapłonu: <b class="serif" style="color:var(--glow);letter-spacing:.08em">Os Nb / Re Ir</b></div>';
+  return h + (lg ? '<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><input id="zp-k1" inputmode="numeric" maxlength="2" placeholder="Os Nb" style="flex:1;text-align:center"><span>/</span><input id="zp-k2" inputmode="numeric" maxlength="2" placeholder="Re Ir" style="flex:1;text-align:center"><button id="zp-kb" style="flex:1">Zapłon</button></div><div id="zp-m" class="muted" style="font-size:13px;margin-top:6px"></div>'
+    : '<div class="muted" style="font-size:13px;margin-top:8px">Kod wpisuje ten, kto liczy.</div>');
+}
+function zaplonBind() {
+  const msg = t => { const m = $('zp-m'); if (m) m.textContent = t; };
+  const hb = $('zp-hb'); if (hb) hb.onclick = () => {
+    const v = ($('zp-h').value || '').toUpperCase().replace(/\s/g, ''); if (!v) return; Snd.unlock();
+    if (v === ZAPLON.haslo) { Snd.chime(); Store.set('zaplon', { haslo: Date.now() }); logEvent(N(ROLE), 'Zapłon: hasło przyjęte'); }
+    else { Snd.deny(); msg('Maszyna odrzuca to słowo.'); logEvent(N(ROLE), 'Zapłon: złe hasło „' + v + '”'); } };
+  const kb = $('zp-kb'); if (kb) kb.onclick = () => {
+    if (stepStatus(S, 'zaplon') === 'solved') return;
+    const a = ($('zp-k1').value || '').trim(), b = ($('zp-k2').value || '').trim(); if (!a || !b) return; Snd.unlock();
+    if (a === ZAPLON.kod[0] && b === ZAPLON.kod[1]) { Store.set('puzzles/zaplon', { status: 'solved', t: Date.now() }); logEvent(N(ROLE), 'Zapłon: kod ' + a + ' / ' + b + ' — reaktor rusza'); }
+    else { Snd.deny(); msg('Reaktor nie reaguje. Sprawdźcie warunki jeszcze raz.'); logEvent(N(ROLE), 'Zapłon: zły kod ' + a + ' / ' + b); } };
+  [['zp-h', hb], ['zp-k2', kb]].forEach(([id, b]) => { const e = $(id); if (e && b) e.onkeydown = ev => { if (ev.key === 'Enter') b.click(); }; });
+}
 function mostHTML() {
   const mo = S.most || {}, s = mo.s || {}, so = mo.so || 0, t = mo.t || 0, fiz = hasTalent(ROLE, 'konstruktor', S.meta);
   let h = 'Deflektor jest pusty, a bez niego Zegarmistrz nie prześle Wam nic większego niż drobiazgi z próby. Nasyci go tylko światło z naszych czasów: <b>cztery fale muszą przejść przez portal na brzeg 2059</b>, zanim portal się zamknie — a otwiera się tylko na <b>' + MOST.limit + ' minut</b>. '
@@ -607,6 +634,7 @@ function renderStep() {
     + '<h2 style="margin:6px 0 6px">' + esc(cur.name) + '</h2><div style="line-height:1.5">' + body + '</div>' + mine + atlas + '</div>';
   if (cur.key === 'zegary') { zegaryBind(); zegaryCheckAll(); }
   if (cur.key === 'most') mostBind();
+  if (cur.key === 'zaplon') zaplonBind();
 }
 
 // po każdym zaliczonym kroku: uderzenie zegara na wszystkich telefonach (sejf ma własny dźwięk, który kończy się tym samym uderzeniem)
@@ -615,7 +643,7 @@ function stepSound() {
   const now = STEPS.filter((s, i) => stepSolved(S, i)).map(s => s.key);
   if (solvedSeen) {
     const fresh = now.filter(k => !solvedSeen.includes(k));
-    if (fresh.includes('planety')) { powerUp(3.4); setTimeout(blackout, 3000); }   // planety: reaktor rusza… i awaria (bez fragmentów, 2026-12-15)
+    if (fresh.includes('zaplon')) { powerUp(3.4); setTimeout(blackout, 3000); }   // zapłon: reaktor rusza… i awaria (2026-12-15)
     else if (fresh.includes('awaria') || fresh.includes('reaktor')) powerUp();   // ostatni pierwiastek podłączony / most otwarty
     else if (fresh.length && !fresh.includes('sejf')) Snd.clank(true);
   }

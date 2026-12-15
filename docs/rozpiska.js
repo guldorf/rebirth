@@ -14,7 +14,7 @@ const ROZPISKA = [
     { id: 'rek-ksiazki', co: 'List z 30 książkami A4 (nowa wersja 2026-12-05: bez P.S., na dole szkic mechanizmu)', plik: 'rekwizyty/list_ksiazki_A4.pdf', info: 'znacznik AR (ksiazki.mind) — starej wersji soczewka nie rozpozna; matowy papier' },
     { id: 'rek-fiolka', co: 'Fiolka szklana z korkiem (antidotum)', info: 'zakup' },
     { id: 'rek-dziennik', co: 'Strona z dziennika Zegarmistrza (kryptex)', czeka: 'plik do przygotowania (błędne słowa → kod 11 10 8 …)' },
-    { id: 'rek-matma', co: 'Kartka z zagadką matematyczną (Os, Re, Nb, Ir)', czeka: 'decyzja: gdzie w grze (fragmentów rdzenia już nie ma, 2026-12-15)' },
+    { id: 'rek-matma', co: 'Kartka i ołówek do zagadki matematycznej (krok Zapłon reaktora; warunki są na telefonach)', czeka: 'nic — położyć przy grze' },
     { id: 'rek-atlas', co: 'Karteczka Atlas z ukrytą naklejką NFC (NTAG213/215), zapisany adres https://guldorf.github.io/rebirth/atlas.html?nfc=1', czeka: 'naklejka NFC + grafika karteczki; adres zapisać np. aplikacją NFC Tools' },
     { id: 'rek-wiersz', co: 'Wiersz totemów (dzień i noc)', czeka: 'miejsce i forma (kartka, grawer na wieży?)' },
   ] },

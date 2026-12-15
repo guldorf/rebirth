@@ -196,8 +196,8 @@ const TESTY = [
 
   // ---------- AKT IV ----------
   { id: 'planety', krok: 'planety', esp: null, lista: ['Karteczka Atlas przyłożona do telefonu Astronoma otwiera Atlas nieba', 'Inny telefon nie otwiera'] },
-  { id: 'rdzen', krok: 'planety', esp: 'wieza', nazwa: 'Rdzeń — pierścień LED (rozruch reaktora)',
-    opis: 'Po planetach reaktor rusza: pierścień WS2812B pod kopułą rdzenia rozświetla się i gaśnie (awaria). Dane z wieży przez zawias do blatu. Od 2026-12-15 bez 4 gniazd fragmentów.',
+  { id: 'rdzen', krok: 'zaplon', esp: 'wieza', nazwa: 'Rdzeń — pierścień LED (rozruch reaktora)',
+    opis: 'Po zapłonie reaktor rusza: pierścień WS2812B pod kopułą rdzenia rozświetla się i gaśnie (awaria). Dane z wieży przez zawias do blatu. Od 2026-12-15 bez 4 gniazd fragmentów.',
     polacz: [wsTasma('pierścień rdzenia', W.ws_blat, W.n_rdzen)],
     start: ['WS 1 ' + W.ws_blat + ' ' + W.n_rdzen, 'WSB 1 60', 'WSA 1 2'],
     widok: [],

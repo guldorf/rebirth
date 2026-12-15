@@ -187,17 +187,23 @@ const TRANSMISJE = {
     'Mówi, że nie chce zmieniać historii — chce tylko, żeby lek zdążył na czas.',
     'Pierwsza pełna próba zaplanowana jest na wiosnę przyszłego roku.',
     'Zapytany, czego się boi, odpowiedział: „Że utknę w jednym dniu na zawsze”.' ] },
-  // planety (autor 2026-12-15: bez 4 fragmentów rdzenia): maszyna dostrojona → Zegarmistrz odpala reaktor → awaria (telefony: rozruch i blackout)
-  planety: { video: null, audio: 'audio/17_planety.wav', title: 'TRANSMISJA AWARYJNA', lines: [
+  // planety → zaplon (autor 2026-12-15, bez 4 fragmentów rdzenia): maszyna dostrojona, reaktor czeka na zapłon (hasło + zagadka Logika);
+  // po zapłonie reaktor rusza i gaśnie (telefony: rozruch i blackout) → transmisja awaryjna
+  planety: { video: null, img: 'img/trans/fiolka.svg', audio: 'audio/17_planety.wav', lines: [
     'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
-    'Czas, dzień i noc, planety — wszystko gra. Baterie żyją. Odpalam reaktor…',
+    'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
+    'Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra. Baterie żyją.',
+    'Reaktor czeka na zapłon. Zamknąłem go hasłem: jedynym słowem, którego Ikcelug nigdy by nie wpisał.',
+    'Potem liczby. Ułóżcie je tak, jak każe logika, nie serce.' ] },
+  zaplon: { video: null, audio: 'audio/18_zaplon.wav', title: 'TRANSMISJA AWARYJNA', lines: [
+    'Kod przyjęty. Zapłon! Odpalam reaktor…',
     '…nie, nie, nie! Reaktor gaśnie!',
     'Motyla noga! Zapomniałem, zapomniałem…',
     'Na końcu był jeszcze jeden pierwiastek. Nie pamiętam jego nazwy, ale pamiętam liczbę atomową: 64.',
     'Szybko, szybko, nie mamy czasu! Bez niego reaktor nie utrzyma mostu i pętla zamknie się na zawsze.',
     'Działajcie! Działajcie!' ],
     // mowa = własne SSML dla linijki (nr od 0): dwa „Działajcie!” w pośpiechu, drugie wyżej i szybciej
-    mowa: { 6: "<prosody rate='+38%' pitch='+6%'>Działajcie!</prosody><break time='160ms'/><prosody rate='+55%' pitch='+24%'>Działajcie!</prosody>" } },
+    mowa: { 5: "<prosody rate='+38%' pitch='+6%'>Działajcie!</prosody><break time='160ms'/><prosody rate='+55%' pitch='+24%'>Działajcie!</prosody>" } },
   awaria: { video: null, audio: 'audio/19_most.wav', lines: [
     'Słyszycie? Reaktor znowu buczy!',
     'Ale most w czasie wciąż jest zamknięty, a rdzeń stoi pusty.',
