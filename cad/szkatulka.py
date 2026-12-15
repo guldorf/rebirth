@@ -648,7 +648,7 @@ if __name__ == '__main__':
         z = KOLA_WIEKO[i][0]; dx = j * (OZ_M * z + 6)
         km += kolko_gora(z).rotate([180, 0, 0]).translate([dx, 0, 0]); kd += kolko_dekiel(z).rotate([180, 0, 0]).translate([dx, 0, 0])   # oba wierzchem do stołu
     zs = m3.Manifold()
-    for j in range(len(KOLA_MAG)): zs += zaslepka().translate([j * 14.0, 0, 0])
+    for j in range(len(KOLA_MAG)): zs += zaslepka().translate([j * (ZASL[0] + 4.0), 0, 0])   # osobno (Ø20 co 24,3 — nie zlepione)
     raport('szkatulka_wieko_zaslepki', zs); zapisz(zs, os.path.join(out, 'szkatulka_wieko_zaslepki.stl'))
     raport('szkatulka_kolka_magnes', km); zapisz(km, os.path.join(out, 'szkatulka_kolka_magnes.stl'))
     raport('szkatulka_kolka_dekielki', kd); zapisz(kd, os.path.join(out, 'szkatulka_kolka_dekielki.stl'))
