@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>REBIRTH — Tester zagadek</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .twrap { max-width: 1400px; margin: 0 auto; padding: 18px; }
+  .top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .top h1 { margin: 0 12px 0 0; font-size: 24px; text-align: left; }
+  .stan { font-size: 13px; color: var(--muted); }
+  .stan b { color: var(--ok); font-weight: 500; }
+  .stan.zle b { color: var(--danger); }
+  .uk { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .uk { grid-template-columns: 1fr; } }
+  .lista { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+  .lista .akt { font-family: Georgia, serif; color: var(--brass); letter-spacing: .12em; font-size: 13px; margin: 10px 6px 4px; }
+  .lista .kr { font-size: 12px; color: var(--muted); margin: 6px 6px 2px; }
+  .poz { display: flex; gap: 6px; align-items: center; padding: 5px 8px; border-radius: 8px; cursor: pointer; font-size: 13.5px; color: var(--text); }
+  .poz:hover { background: #2a2219; }
+  .poz.akt-w { background: #3a2c1a; outline: 1px solid var(--brass-d); }
+  .esp { font-size: 10px; padding: 0 6px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .esp.wieza { color: #ffcf6b; border-color: #8a6a2c; } .esp.schowek { color: #8fc9a8; border-color: #2f6b45; }
+  .ok-z { margin-left: auto; font-size: 13px; }
+  .pan { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+  .pan h2 { margin: 0 0 4px; }
+  .pan .op { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 0 0 10px; }
+  .sch { background: #15110c; border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; margin: 8px 0; }
+  .sch svg { display: block; }
+  table.tp { border-collapse: collapse; font-size: 12.5px; margin: 6px 0 10px; }
+  table.tp td, table.tp th { border-top: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+  table.tp th { color: var(--brass); font-weight: 400; }
+  .kr-k { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .sekcja { font-family: Georgia, serif; color: var(--brass); font-size: 14px; letter-spacing: .08em; margin: 14px 0 6px; }
+  .wid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .w { background: #15110c; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 13px; }
+  .w .n { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .w .v { font-size: 22px; font-family: Georgia, serif; }
+  .w .s { font-size: 12.5px; margin-top: 4px; }
+  .bar { height: 10px; background: #2a2219; border-radius: 5px; position: relative; margin-top: 6px; overflow: hidden; }
+  .bar i { position: absolute; top: 0; bottom: 0; background: var(--brass); }
+  .bar b { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: #777; }
+  .dobrze { color: var(--ok); } .zle { color: var(--danger); } .szary { color: var(--muted); }
+  .ster { display: flex; flex-direction: column; gap: 10px; }
+  .st { background: #15110c; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 13px; }
+  .st .rz { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+  .st input[type=range] { flex: 1; min-width: 180px; }
+  .btn.mal { padding: 4px 10px; font-size: 12.5px; }
+  .ocena { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .ocena input[type=text] { flex: 1; min-width: 200px; }
+  .log { background: #0d0a07; border: 1px solid var(--line); border-radius: 8px; font: 11.5px/1.35 Consolas, monospace; color: #b9ab8f; height: 140px; overflow: auto; padding: 6px; white-space: pre-wrap; }
+  .chk label { display: block; padding: 4px 0; font-size: 14px; }
+  .uwaga { font-size: 12.5px; color: #f0c27b; margin: 6px 0; }
+  .sloty { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .slot { background: #1d1812; border: 1px solid var(--line); border-radius: 8px; padding: 6px; text-align: center; }
+  .slot .sym { font-family: Georgia, serif; font-size: 20px; }
+  .slot.pal { border-color: #e8902c; box-shadow: 0 0 10px #e8902c66; }
+  .mcp { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; }
+  .mcp div { border: 1px solid var(--line); border-radius: 8px; padding: 6px; text-align: center; font-size: 12px; }
+  .mcp div.on { background: #2f6b45; color: #fff; }
+  @media (max-width: 900px) { .lista { position: static; max-height: 300px; } }
+  pre.kod { max-height: 260px; overflow: auto; background: #0d0a07; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="twrap">
+  <div class="top">
+    <h1>REBIRTH · TESTER ZAGADEK</h1>
+    <button class="btn" id="bPolacz">połącz z ESP32 (USB)</button>
+    <button class="btn" id="bRozlacz" style="display:none">rozłącz</button>
+    <button class="btn" id="bStop" title="wszystko wyłącz">■ stop</button>
+    <span class="stan" id="stan">niepołączony</span>
+    <span style="flex:1"></span>
+    <a class="btn" href="#program">program do ESP</a>
+    <a class="btn" href="make.html">← Make</a>
+  </div>
+  <p class="muted" style="font-size:12.5px;margin:-6px 0 14px" id="intro">Każdą zagadkę sprawdzasz przed montażem: wybierz test z listy, podłącz według schematu, kliknij <b>Start</b> — odczyty pokazują na żywo, czy sygnał dochodzi. Wynik („działa” / „problem” + notatka) zapisuje się w tej przeglądarce. Połączenie przez USB działa w Chrome lub Edge na komputerze; na ESP32-S3 musi być wgrany <a href="#program" style="color:var(--glow)">program testowy</a>. Bez płytki: <a href="?demo=1" style="color:var(--glow)">tryb pokazowy</a>.</p>
+  <div class="uk">
+    <div class="lista" id="lista"></div>
+    <div class="pan" id="pan"></div>
+  </div>
+  <div class="card" id="program" style="margin-top:18px">
+    <h2>PROGRAM TESTOWY DO ESP32-S3</h2>
+    <ol style="font-size:13.5px;line-height:1.6;margin:6px 0 10px">
+      <li>Arduino IDE: płytka <b>ESP32S3 Dev Module</b> (pakiet esp32 by Espressif 2.0.x albo 3.x), biblioteka <b>Adafruit NeoPixel</b> (Menedżer bibliotek).</li>
+      <li>Pobierz albo skopiuj program niżej, wgraj na ESP (ten sam program na ESP wieży i ESP schowka — test na liście mówi, którego użyć).</li>
+      <li>Zamknij Monitor portu w Arduino IDE (port może mieć otwarty tylko jeden program), na tej stronie: <b>połącz z ESP32</b> → wybierz port.</li>
+      <li>Działa przez oba gniazda USB płytki. Ręcznie: Monitor portu 115200, „Nowa linia”, <b>?</b> — lista poleceń.</li>
+    </ol>
+    <div class="row" style="gap:8px"><button class="btn" id="bKopiuj">kopiuj program</button><a class="btn" href="https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/rebirth_tester/rebirth_tester.ino" download="rebirth_tester.ino">pobierz rebirth_tester.ino</a><span class="muted" id="kopInfo" style="font-size:12px"></span></div>
+    <pre class="kod" id="kod">Wczytuję program…</pre>
+  </div>
+</div>
+<script src="common.js"></script>
+<script src="tester.js"></script>
+<script>
+const DEMO = new URLSearchParams(location.search).get('demo') === '1';
+const KOL = { czerwony: '#e0564a', pomaranczowy: '#ec9a3a', czarny: '#8a8a8a', zolty: '#e8d03c', niebieski: '#4a8fe0', zielony: '#4fbf6a', bialy: '#e8e8e8' };
+const KOL_N = { czerwony: 'czerwony', pomaranczowy: 'pomarańczowy', czarny: 'czarny', zolty: 'żółty', niebieski: 'niebieski', zielony: 'zielony', bialy: 'biały' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ESP_N = { wieza: 'ESP wieży', schowek: 'ESP schowka' };
+
+// ---------- zapis wyników ----------
+const WYN = JSON.parse(localStorage.getItem('tester_wyniki') || '{}');
+const zapiszWyn = () => localStorage.setItem('tester_wyniki', JSON.stringify(WYN));
+const znak = id => { const w = WYN[id]; return !w ? '' : w.s === 'ok' ? '<span class="dobrze">✓</span>' : '<span class="zle">✗</span>'; };
+
+// ---------- lista ----------
+const krokNazwa = k => k === 'wspolne' ? 'Wspólne (najpierw)' : (STEPS.find(s => s.key === k) || {}).name || k;
+TESTY.forEach(t => { if (!t.nazwa) t.nazwa = krokNazwa(t.krok) + (t.esp ? '' : ' — sprawdzenie ręczne'); });
+let aktywny = null;
+function rysujListe() {
+  let h = '<div class="akt">PRZED WSZYSTKIM</div>';
+  TESTY.filter(t => t.krok === 'wspolne').forEach(t => h += poz(t));
+  ACTS.forEach((a, ai) => {
+    const kroki = STEPS.filter(s => s.act === ai && TESTY.some(t => t.krok === s.key));
+    if (!kroki.length) return;
+    h += '<div class="akt">AKT ' + ['I', 'II', 'III', 'IV'][ai] + ' — ' + esc(a.toUpperCase()) + '</div>';
+    kroki.forEach(s => { const ts = TESTY.filter(t => t.krok === s.key); if (ts.length > 1 || ts[0].esp) h += '<div class="kr">' + esc(s.name) + '</div>'; ts.forEach(t => h += poz(t)); });
+  });
+  const ile = TESTY.length, ok = TESTY.filter(t => WYN[t.id] && WYN[t.id].s === 'ok').length;
+  $('lista').innerHTML = '<div class="kr" style="margin-top:2px">sprawdzone: ' + ok + ' / ' + ile + '</div>' + h;
+  document.querySelectorAll('.poz').forEach(e => e.onclick = () => wybierz(e.dataset.id));
+}
+function poz(t) {
+  return '<div class="poz' + (aktywny && aktywny.id === t.id ? ' akt-w' : '') + '" data-id="' + t.id + '">' + esc(t.esp ? t.nazwa : (t.nazwa.split(' — ')[0])) +
+    ' <span class="esp ' + (t.esp || '') + '">' + (t.esp ? ESP_N[t.esp] : 'bez prądu') + '</span><span class="ok-z">' + znak(t.id) + '</span></div>';
+}
+
+// ---------- schemat ----------
+function schemat(t) {
+  const komp = t.polacz.map(k => ({ nazwa: k.nazwa, uwaga: k.uwaga, piny: k.piny.map(p => ({ n: p[0], do: p[1], kol: p[2], przez: p[3] })) }));
+  const poNazwie = n => komp.find(k => k.nazwa === n);
+  // piny docelowe w innych elementach (np. PCA9685:PWM0) dopisz, jeśli ich brak
+  komp.forEach(k => k.piny.forEach(p => { if (p.do && !p.do.startsWith('ESP:')) { const [kn, pn] = p.do.split(':'); const c = poNazwie(kn); if (c && !c.piny.some(q => q.n === pn)) c.piny.push({ n: pn, do: '' }); } }));
+  const espP = [];
+  komp.forEach(k => k.piny.forEach(p => { if (p.do && p.do.startsWith('ESP:')) { const n = p.do.slice(4); if (!espP.includes(n)) espP.push(n); } }));
+  const rank = n => n === '5V' ? 0 : n === '3V3' ? 1 : n === 'GND' ? 2 : 10 + parseInt(n.replace('GPIO', ''));
+  espP.sort((a, b) => rank(a) - rank(b));
+  const RH = 21, xE = 14, wE = 150, xK = 330, wK = 250;
+  const yE = n => 46 + espP.indexOf(n) * RH;
+  let y = 14; komp.forEach(k => { k.y = y; k.piny.forEach((p, i) => p.y = y + 34 + i * RH); y += 34 + k.piny.length * RH + 14; });
+  const H = Math.max(y, 46 + espP.length * RH + 20);
+  let s = '<svg width="' + (xK + wK + 150) + '" height="' + H + '" font-family="Segoe UI, sans-serif" font-size="12">';
+  s += '<rect x="' + xE + '" y="14" width="' + wE + '" height="' + (espP.length * RH + 40) + '" rx="8" fill="#1f2a1f" stroke="#4f7a4f"/>';
+  s += '<text x="' + (xE + 10) + '" y="33" fill="#9fd09f" font-weight="600">ESP32-S3 ' + (t.esp === 'schowek' ? 'schowka' : 'wieży') + '</text>';
+  espP.forEach(n => s += '<text x="' + (xE + wE - 10) + '" y="' + (yE(n) + 4) + '" fill="#e8e8e8" text-anchor="end">' + n + '</text><circle cx="' + (xE + wE) + '" cy="' + yE(n) + '" r="3" fill="#cfcfcf"/>');
+  komp.forEach(k => {
+    s += '<rect x="' + xK + '" y="' + k.y + '" width="' + wK + '" height="' + (24 + k.piny.length * RH) + '" rx="8" fill="#2a2116" stroke="#8a6a2c"/>';
+    s += '<text x="' + (xK + 10) + '" y="' + (k.y + 18) + '" fill="#ffcf6b" font-weight="600">' + esc(k.nazwa) + '</text>';
+    k.piny.forEach(p => s += '<text x="' + (xK + 10) + '" y="' + (p.y + 4) + '" fill="#ecdfc4">' + esc(p.n) + '</text><circle cx="' + xK + '" cy="' + p.y + '" r="3" fill="#cfcfcf"/><circle cx="' + (xK + wK) + '" cy="' + p.y + '" r="3" fill="#cfcfcf"/>');
+  });
+  let boczne = 0;
+  komp.forEach(k => k.piny.forEach(p => {
+    if (!p.do) return; const c = KOL[p.kol] || '#ccc';
+    if (p.do.startsWith('ESP:')) {
+      const y1 = yE(p.do.slice(4)), x1 = xE + wE, y2 = p.y, x2 = xK;
+      s += '<path d="M' + x1 + ' ' + y1 + ' C' + (x1 + 110) + ' ' + y1 + ',' + (x2 - 110) + ' ' + y2 + ',' + x2 + ' ' + y2 + '" stroke="' + c + '" stroke-width="2" fill="none" opacity=".9"/>';
+      if (p.przez) s += '<rect x="' + ((x1 + x2) / 2 - 26) + '" y="' + ((y1 + y2) / 2 - 8) + '" width="52" height="16" rx="3" fill="#15110c" stroke="' + c + '"/><text x="' + ((x1 + x2) / 2) + '" y="' + ((y1 + y2) / 2 + 4) + '" fill="' + c + '" text-anchor="middle" font-size="11">' + esc(p.przez) + '</text>';
+    } else {
+      const [kn, pn] = p.do.split(':'); const c2 = poNazwie(kn); if (!c2) return; const q = c2.piny.find(r => r.n === pn); if (!q) return;
+      const x = xK + wK, dx = 30 + (boczne++ % 5) * 22;
+      s += '<path d="M' + x + ' ' + p.y + ' C' + (x + dx) + ' ' + p.y + ',' + (x + dx) + ' ' + q.y + ',' + x + ' ' + q.y + '" stroke="' + c + '" stroke-width="2" fill="none" opacity=".9"/>';
+    }
+  }));
+  return s + '</svg>';
+}
+function tabelaPolaczen(t) {
+  let h = '<table class="tp"><tr><th>element</th><th>nóżka</th><th>do</th><th>przewód</th></tr>';
+  t.polacz.forEach(k => k.piny.forEach(p => { if (!p[1]) return;
+    h += '<tr><td>' + esc(k.nazwa) + '</td><td>' + esc(p[0]) + '</td><td>' + esc(p[1].replace('ESP:', 'ESP ')) + (p[3] ? ' <span class="szary">(przez ' + esc(p[3]) + ')</span>' : '') + '</td><td><span class="kr-k" style="background:' + (KOL[p[2]] || '#ccc') + '"></span>' + (KOL_N[p[2]] || '') + '</td></tr>'; }));
+  h += '</table>';
+  t.polacz.forEach(k => { if (k.uwaga) h += '<div class="uwaga">• ' + esc(k.nazwa) + ': ' + esc(k.uwaga) + '</div>'; });
+  if (t.tabela) { h += '<table class="tp">'; t.tabela.forEach((r, i) => h += '<tr>' + r.map(c => i ? '<td>' + c + '</td>' : '<th>' + c + '</th>').join('') + '</tr>'); h += '</table>'; }
+  return h;
+}
+
+// ---------- panel testu ----------
+let wid = [];   // aktywne odczyty
+function wybierz(id) {
+  aktywny = TESTY.find(t => t.id === id); if (!aktywny) return;
+  history.replaceState(null, '', location.pathname + location.search.replace(/[?&]t=[^&]*/, '') + '#' + id);
+  const t = aktywny; let h = '<h2>' + esc(t.nazwa) + '</h2>';
+  if (t.esp) {
+    h += '<p class="op">' + esc(t.opis) + '</p><div class="row" style="gap:8px;align-items:center"><button class="btn" id="bStart">▶ Start testu</button><span class="esp ' + t.esp + '">podłącz ' + ESP_N[t.esp] + '</span><span class="stan" id="stTestu"></span></div>';
+    h += '<div class="sekcja">SCHEMAT</div><div class="sch">' + schemat(t) + '</div>' + tabelaPolaczen(t);
+    if (t.widok.length) h += '<div class="sekcja">ODCZYTY NA ŻYWO</div><div class="wid" id="wid"></div>';
+    if (t.ster.length) h += '<div class="sekcja">STEROWANIE</div><div class="ster" id="ster"></div>';
+    if (t.uwagi) h += '<div class="uwaga" style="margin-top:10px">' + esc(t.uwagi) + '</div>';
+  } else h += '<p class="op">Ten krok nie ma elektroniki — sprawdź ręcznie i odhacz.</p>';
+  if (t.lista) h += '<div class="sekcja">DO ODHACZENIA</div><div class="chk">' + t.lista.map((l, i) => '<label><input type="checkbox" data-k="' + t.id + ':' + i + '"' + (WYN['c:' + t.id + ':' + i] ? ' checked' : '') + '> ' + esc(l) + '</label>').join('') + '</div>';
+  const w = WYN[t.id] || {};
+  h += '<div class="ocena"><button class="btn" id="bOk">✓ działa</button><button class="btn" id="bZle">✗ problem</button><input type="text" id="nota" placeholder="notatka (np. zamienić CLK i DT)" value="' + esc(w.n || '') + '"><span class="szary" id="ocInfo">' + (w.s ? (w.s === 'ok' ? 'działa' : 'problem') + ' · ' + w.d : 'nie sprawdzone') + '</span></div>';
+  if (t.esp) h += '<div class="sekcja">KOMUNIKATY ESP</div><div class="log" id="log"></div><div class="row" style="gap:6px;margin-top:6px"><input type="text" id="recz" placeholder="polecenie ręcznie, np. A 1,2" style="flex:1"><button class="btn mal" id="bRecz">wyślij</button></div>';
+  $('pan').innerHTML = h;
+  document.querySelectorAll('.chk input').forEach(c => c.onchange = () => { WYN['c:' + c.dataset.k] = c.checked; zapiszWyn(); });
+  const ocen = s => { WYN[t.id] = { s, n: $('nota').value, d: new Date().toLocaleDateString('pl-PL') }; zapiszWyn(); $('ocInfo').textContent = (s === 'ok' ? 'działa' : 'problem') + ' · ' + WYN[t.id].d; rysujListe(); };
+  $('bOk').onclick = () => ocen('ok'); $('bZle').onclick = () => ocen('zle');
+  $('nota').onchange = () => { if (WYN[t.id]) { WYN[t.id].n = $('nota').value; zapiszWyn(); } };
+  if (t.esp) {
+    $('bStart').onclick = () => startTestu(t);
+    $('bRecz').onclick = () => { wyslij($('recz').value); $('recz').value = ''; };
+    $('recz').onkeydown = e => { if (e.key === 'Enter') $('bRecz').click(); };
+    budujWidoki(t); budujSter(t); logRysuj();
+  }
+  rysujListe();
+}
+
+function startTestu(t) {
+  if (!polaczony()) { $('stTestu').innerHTML = '<span class="zle">najpierw połącz z ESP32</span>'; return; }
+  wyslij('X'); (t.start || []).forEach(c => wyslij(c));
+  wid.forEach(w => w.zero = null);
+  $('stTestu').innerHTML = '<span class="dobrze">test działa</span> — odczyty co 0,1 s';
+}
+
+// ---------- odczyty ----------
+function budujWidoki(t) {
+  wid = []; const box = $('wid'); if (!box) return;
+  t.widok.forEach((d, i) => {
+    const e = document.createElement('div'); e.className = 'w'; box.appendChild(e);
+    const w = { d, e, zero: null }; wid.push(w);
+    if (d.typ === 'hall') e.innerHTML = '<div class="n">SS49E — ' + esc(d.nazwa) + (d.ads ? ' (ADS 0x' + d.ads.toString(16) + ' A' + d.ch + ')' : ' (GPIO' + d.pin + ')') + '</div><div class="v">—</div><div class="bar"><b></b><i></i></div><div class="s szary">czekam na odczyt</div><div class="rz" style="margin-top:6px"><button class="btn mal">zeruj (bez magnesu)</button></div>' + (d.znaki ? '<div class="s szary">' + esc(d.znaki) + '</div>' : '');
+    if (d.typ === 'hall') e.querySelector('button').onclick = () => w.zero = w.ost;
+    if (d.typ === 'i2c') { e.style.gridColumn = '1/-1'; e.innerHTML = '<div class="n">znalezione urządzenia I²C</div><div class="s szary">kliknij Start</div>'; }
+    if (d.typ === 'df') e.innerHTML = '<div class="n">odpowiedź DFPlayera</div><div class="v">—</div><div class="s szary">po Start: zapytanie o liczbę plików na karcie</div>';
+    if (d.typ === 'enc') e.innerHTML = '<div class="n">korba (KY-040)</div><div class="v">—</div><div class="s szary">kręć korbą</div>';
+    if (d.typ === 'st') e.innerHTML = '<div class="n">silnik: kroki do zrobienia</div><div class="v">—</div>';
+    if (d.typ === 'now') e.innerHTML = '<div class="n">ESP-NOW: odebrane od wieży</div><div class="v">—</div><div class="s szary">tylko w trybie „za korbą”</div>';
+    if (d.typ === 'mcp') { e.style.gridColumn = '1/-1'; e.innerHTML = '<div class="n">segmenty (MCP23017 0x' + d.adr.toString(16) + ')</div><div class="mcp">' + d.bity.map(b => '<div data-b="' + b[0] + '">' + esc(b[1]) + '<br><span>—</span></div>').join('') + '</div><div class="s szary"></div>'; }
+    if (d.typ === 'sloty') { e.style.gridColumn = '1/-1'; e.innerHTML = '<div class="n">sloty 1–7 (napięcie na B, rozpoznana bateria)</div><div class="sloty">' + [1, 2, 3, 4, 5, 6, 7].map(i => '<div class="slot"><div class="szary">' + i + '</div><div class="sym">—</div><div class="mv szary"></div></div>').join('') + '</div><div class="s"></div>'; w.maska = -1; }
+  });
+}
+function rozpoznaj(mv) {
+  if (mv > 2950) return { s: '', t: 'pusto' };
+  let best = null; BATERIE.forEach(b => { if (!best || Math.abs(b.mv - mv) < Math.abs(best.mv - mv)) best = b; });
+  return Math.abs(best.mv - mv) <= 90 ? { s: best.s, t: best.s } : { s: '?', t: 'nieznana' };
+}
+function odczyt(m) {
+  wid.forEach(w => {
+    const d = w.d, e = w.e;
+    if (d.typ === 'hall') {
+      let v = d.ads ? (m.ads && m.ads[d.ads] ? m.ads[d.ads][d.ch] : undefined) : (m.adc ? m.adc[d.pin] : undefined);
+      if (v === undefined) return;
+      if (v <= -99999) { e.querySelector('.v').textContent = '—'; e.querySelector('.s').innerHTML = '<span class="zle">ADS1115 nie odpowiada — sprawdź I²C</span>'; return; }
+      w.ost = v; if (w.zero == null) w.zero = 1650;   // SS49E bez magnesu: połowa zasilania 3,3 V; „zeruj” ustawia dokładnie
+      const dlt = v - w.zero; e.querySelector('.v').textContent = v + ' mV';
+      const i = e.querySelector('.bar i'), p = Math.max(-1, Math.min(1, dlt / 800));
+      i.style.left = (p < 0 ? 50 + p * 50 : 50) + '%'; i.style.width = Math.abs(p * 50) + '%';
+      let st;
+      if (v < 150) st = '<span class="zle">ok. 0 V — brak zasilania albo OUT zwarty do GND</span>';
+      else if (v > 3150) st = '<span class="zle">ok. 3,3 V — przewód OUT odpięty albo zamienione VCC/OUT</span>';
+      else if (Math.abs(dlt) < 60) st = '<span class="szary">brak magnesu (Δ ' + dlt + ' mV)</span>';
+      else st = '<span class="dobrze">MAGNES: biegun ' + (dlt > 0 ? '(+)' : '(−)') + ', Δ ' + (dlt > 0 ? '+' : '') + dlt + ' mV</span>';
+      e.querySelector('.s').innerHTML = st;
+    }
+    if (d.typ === 'enc' && m.enc) {
+      if (w.ost != null && m.enc.k !== w.ost) w.kier = m.enc.k > w.ost ? 'w prawo →' : '← w lewo';
+      w.ost = m.enc.k; e.querySelector('.v').textContent = m.enc.k + ' klik.';
+      e.querySelector('.s').innerHTML = (w.kier ? '<span class="dobrze">ostatnio ' + w.kier + '</span> · ' : '') + 'zmiany: ' + m.enc.n + ' · CLK ' + m.enc.a + ' DT ' + m.enc.b;
+    }
+    if (d.typ === 'st' && m.st !== undefined) e.querySelector('.v').textContent = m.st;
+    if (d.typ === 'now' && m.now !== undefined) e.querySelector('.v').textContent = m.now;
+    if (d.typ === 'mcp' && m.mcp && m.mcp[d.adr] !== undefined) {
+      const v = m.mcp[d.adr];
+      if (v < 0) { e.querySelector('.s').innerHTML = '<span class="zle">MCP23017 nie odpowiada</span>'; return; }
+      e.querySelector('.s').textContent = '';
+      e.querySelectorAll('.mcp div').forEach(x => { const on = !((v >> x.dataset.b) & 1); x.classList.toggle('on', on); x.querySelector('span').textContent = on ? 'wciśnięty (góra)' : 'puszczony'; });
+    }
+    if (d.typ === 'sloty' && m.slot) {
+      let maska = 0; const sym = [];
+      e.querySelectorAll('.slot').forEach((x, i) => { const mv = m.slot[i]; if (mv === undefined) return; const r = rozpoznaj(mv); sym[i] = r.s;
+        if (r.s && r.s !== '?') maska |= 1 << i;
+        x.querySelector('.sym').textContent = r.s || '·'; x.querySelector('.mv').textContent = mv + ' mV'; x.classList.toggle('pal', !!(maska & (1 << i))); });
+      if (maska !== w.maska) { w.maska = maska; wyslij('SLOTF ' + maska); }
+      const kol = KOLEJNOSC.every((s, i) => sym[i] === s), gd = sym[5] === 'GD';
+      e.querySelector('.s').innerHTML = kol ? (gd ? '<span class="dobrze">REAKTOR (po awarii): BI HF DY PR RU + GD</span>' : '<span class="dobrze">REAKTOR DZIAŁA: BI HF DY PR RU</span>') : '<span class="szary">kolejność gry: BI HF DY PR RU na 1–5' + (d.awaria ? ', po awarii GD na 6' : '') + '</span>';
+    }
+  });
+}
+function wynikI2C(adr) {
+  const w = wid.find(x => x.d.typ === 'i2c'); if (!w) return;
+  const exp = w.d.oczekiwane; let h = exp.map(([a, n]) => '<div class="s">' + (adr.includes(a) ? '<span class="dobrze">✓</span>' : '<span class="zle">✗ brak</span>') + ' 0x' + a.toString(16) + ' — ' + esc(n) + '</div>').join('');
+  const inne = adr.filter(a => !exp.some(e => e[0] === a)); if (inne.length) h += '<div class="s szary">inne: ' + inne.map(a => '0x' + a.toString(16)).join(', ') + '</div>';
+  if (!adr.length) h += '<div class="s zle">nic nie odpowiada: SDA/SCL zamienione, brak 3,3 V albo brak podciągania</div>';
+  w.e.innerHTML = '<div class="n">znalezione urządzenia I²C</div>' + h;
+}
+function wynikDF(hx) {
+  const w = wid.find(x => x.d.typ === 'df'); if (!w) return;
+  const cmd = parseInt(hx.substr(6, 2), 16), par = parseInt(hx.substr(10, 4), 16);
+  const opis = { 0x48: 'plików na karcie: ' + par, 0x3f: 'DFPlayer gotowy', 0x3d: 'utwór ' + par + ' skończony', 0x40: 'błąd ' + par + ' (brak karty / pliku?)', 0x3a: 'karta włożona', 0x3b: 'karta wyjęta', 0x41: 'polecenie przyjęte' }[cmd] || 'odpowiedź 0x' + cmd.toString(16);
+  w.e.querySelector('.v').textContent = '✓'; w.e.querySelector('.s').innerHTML = '<span class="dobrze">' + esc(opis) + '</span> <span class="szary">(' + hx + ')</span>';
+}
+
+// ---------- sterowanie ----------
+const dlawik = {};
+const wyslijDl = (klucz, cmd) => { clearTimeout(dlawik[klucz]); dlawik[klucz] = setTimeout(() => wyslij(cmd), 40); };
+function budujSter(t) {
+  const box = $('ster'); if (!box) return;
+  t.ster.forEach(d => {
+    const e = document.createElement('div'); e.className = 'st'; box.appendChild(e);
+    if (d.typ === 'serwo') {
+      const mn = d.min || 500, mx = d.max || 2500;
+      e.innerHTML = '<b>' + esc(d.nazwa) + '</b> <span class="szary">(serwo GPIO' + d.pin + ')</span> — <span class="wv">1500 µs</span><div class="rz"><input type="range" min="' + mn + '" max="' + mx + '" value="1500"></div><div class="rz">' +
+        (d.pozycje || []).map(p => '<button class="btn mal" data-us="' + p[1] + '">' + esc(p[0]) + '</button>').join('') + '<button class="btn mal" data-us="0">puść</button></div>';
+      const r = e.querySelector('input'), wv = e.querySelector('.wv');
+      const ust = us => { if (us) { r.value = us; wv.textContent = us + ' µs'; } else wv.textContent = 'puszczone'; wyslijDl('s' + d.pin, 'S ' + d.pin + ' ' + us); };
+      r.oninput = () => ust(+r.value); e.querySelectorAll('button').forEach(b => b.onclick = () => ust(+b.dataset.us));
+    }
+    if (d.typ === 'pwm') {
+      e.innerHTML = '<b>' + esc(d.nazwa) + '</b> <span class="szary">(PWM GPIO' + d.pin + ')</span><div class="rz"><input type="range" min="0" max="1023" value="0"><button class="btn mal" data-v="1023">pełna</button><button class="btn mal" data-v="0">zgaś</button></div>';
+      const r = e.querySelector('input'); r.oninput = () => wyslijDl('l' + d.pin, 'L ' + d.pin + ' ' + r.value);
+      e.querySelectorAll('button').forEach(b => b.onclick = () => { r.value = b.dataset.v; wyslij('L ' + d.pin + ' ' + r.value); });
+    }
+    if (d.typ === 'pca') {
+      e.innerHTML = '<b>' + esc(d.nazwa) + '</b> <span class="szary">(PCA9685 kanał ' + d.ch + ')</span><div class="rz"><input type="range" min="0" max="4095" value="0"><button class="btn mal" data-k="1">rozjaśnij 1 s</button><button class="btn mal" data-k="0">ściemnij 1 s</button></div>';
+      const r = e.querySelector('input'); r.oninput = () => wyslijDl('p' + d.ch, 'PCA ' + d.ch + ' ' + r.value);
+      e.querySelectorAll('button').forEach(b => b.onclick = () => { const z0 = +r.value, z1 = b.dataset.k === '1' ? 4095 : 0; let i = 0;
+        const tm = setInterval(() => { i++; const f = i / 20, v = Math.round(z0 + (z1 - z0) * f * f); r.value = v; wyslij('PCA ' + d.ch + ' ' + v); if (i >= 20) clearInterval(tm); }, 50); });
+    }
+    if (d.typ === 'ws') {
+      e.innerHTML = '<b>taśma WS2812B</b><div class="rz">' + d.kolory.map(k => '<button class="btn mal" data-c="' + k.slice(1).join(' ') + '"><span class="kr-k" style="background:rgb(' + k.slice(1).join(',') + ')"></span>' + esc(k[0]) + '</button>').join('') + '</div><div class="rz">' +
+        d.anim.map(a => '<button class="btn mal" data-a="' + a[1] + '">' + esc(a[0]) + '</button>').join('') + '<button class="btn mal" data-a="0">stop</button></div><div class="rz">jasność <input type="range" min="5" max="255" value="60"></div>';
+      e.querySelectorAll('[data-c]').forEach(b => b.onclick = () => wyslij('WSF ' + d.k + ' ' + b.dataset.c));
+      e.querySelectorAll('[data-a]').forEach(b => b.onclick = () => wyslij('WSA ' + d.k + ' ' + b.dataset.a));
+      const r = e.querySelector('input'); r.oninput = () => wyslijDl('wsb' + d.k, 'WSB ' + d.k + ' ' + r.value);
+    }
+    if (d.typ === 'df') {
+      e.innerHTML = '<b>DFPlayer</b><div class="rz">' + [1, 2, 3, 4, 5].map(n => '<button class="btn mal" data-p="' + n + '">▶ ' + String(n).padStart(4, '0') + '.mp3</button>').join('') + '<button class="btn mal" data-s="1">■ stop</button></div><div class="rz">głośność <input type="range" min="0" max="30" value="18"><span class="gv">18</span></div>';
+      e.querySelectorAll('[data-p]').forEach(b => b.onclick = () => wyslij('DFP ' + b.dataset.p)); e.querySelector('[data-s]').onclick = () => wyslij('DFS');
+      const r = e.querySelector('input'); r.oninput = () => { e.querySelector('.gv').textContent = r.value; wyslijDl('dfv', 'DFV ' + r.value); };
+    }
+    if (d.typ === 'btn') { e.className = ''; e.innerHTML = '<button class="btn mal">' + esc(d.label) + '</button>'; e.querySelector('button').onclick = () => [].concat(d.cmd).forEach(c => wyslij(c)); }
+  });
+  // przyciski obok siebie
+  const luz = [...box.children].filter(x => !x.className); if (luz.length) { const rz = document.createElement('div'); rz.className = 'st'; rz.innerHTML = '<div class="rz" style="margin:0"></div>'; luz.forEach(x => rz.firstChild.appendChild(x.firstChild)); luz.forEach(x => x.remove()); box.appendChild(rz); }
+}
+
+// ---------- log ----------
+const LOG = [];
+function log(s, kier) { LOG.push((kier ? '→ ' : '') + s); if (LOG.length > 60) LOG.shift(); logRysuj(); }
+function logRysuj() { const e = $('log'); if (e) { e.textContent = LOG.join('\n'); e.scrollTop = 1e6; } }
+
+// ---------- połączenie (Web Serial) ----------
+let port = null, pisarz = null, czytnik = null;
+const polaczony = () => DEMO || !!pisarz;
+function stan(t, zle) { $('stan').innerHTML = t; $('stan').classList.toggle('zle', !!zle); }
+async function polacz() {
+  if (DEMO) return;
+  if (!('serial' in navigator)) { stan('<b>ta przeglądarka nie ma Web Serial</b> — użyj Chrome lub Edge na komputerze', true); return; }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    try { await port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (e) {}
+    pisarz = port.writable.getWriter();
+    stan('<b>połączono</b> — czekam na ESP…'); $('bPolacz').style.display = 'none'; $('bRozlacz').style.display = '';
+    setTimeout(() => wyslij('I'), 400);
+    czytaj();
+  } catch (e) { stan('<b>nie połączono</b>: ' + esc(e.message), true); }
+}
+async function czytaj() {
+  const dek = new TextDecoder(); let bufor = '';
+  try {
+    czytnik = port.readable.getReader();
+    while (true) {
+      const { value, done } = await czytnik.read(); if (done) break;
+      bufor += dek.decode(value, { stream: true });
+      let i; while ((i = bufor.indexOf('\n')) >= 0) { const l = bufor.slice(0, i).trim(); bufor = bufor.slice(i + 1); if (l) linia(l); }
+    }
+  } catch (e) { stan('<b>połączenie przerwane</b>: ' + esc(e.message), true); }
+  rozlacz();
+}
+async function rozlacz() {
+  try { if (czytnik) { await czytnik.cancel(); czytnik.releaseLock(); } } catch (e) {}
+  try { if (pisarz) pisarz.releaseLock(); } catch (e) {}
+  try { if (port) await port.close(); } catch (e) {}
+  czytnik = pisarz = port = null; $('bPolacz').style.display = ''; $('bRozlacz').style.display = 'none';
+  if (!$('stan').classList.contains('zle')) stan('niepołączony');
+}
+function wyslij(cmd) {
+  cmd = (cmd || '').trim(); if (!cmd) return;
+  log(cmd, true);
+  if (DEMO) { demoPolecenie(cmd); return; }
+  if (!pisarz) { stan('<b>niepołączony</b> — kliknij „połącz z ESP32”', true); return; }
+  pisarz.write(new TextEncoder().encode(cmd + '\n'));
+}
+let ostS = 0;
+function linia(l) {
+  let m; try { m = JSON.parse(l); } catch (e) { log(l); return; }
+  if (m.t === 's') { odczyt(m); if (Date.now() - ostS > 3000) { ostS = Date.now(); } return; }
+  if (m.t === 'info') { stan('<b>połączono</b> — program testowy ' + esc(m.wersja) + ' · ' + esc(m.chip || '') + (DEMO ? ' (pokaz)' : '')); log(l); return; }
+  if (m.t === 'i2c') wynikI2C(m.adr);
+  if (m.t === 'df') wynikDF(m.h);
+  if (m.t === 'err') log('BŁĄD: ' + m.m); else log(l);
+}
+$('bPolacz').onclick = polacz; $('bRozlacz').onclick = () => { stan('niepołączony'); rozlacz(); }; $('bStop').onclick = () => wyslij('X');
+
+// ---------- tryb pokazowy (bez płytki) ----------
+const D = { adc: [], ads: [], mcp: [], enc: false, sl: false, st: null, now: 0, t0: Date.now() };
+function demoPolecenie(c) {
+  const [k, ...r] = c.split(' '); const a = r.join(' ').split(/[ ,]/).map(Number);
+  if (k === 'X') { Object.assign(D, { adc: [], ads: [], mcp: [], enc: false, sl: false, st: null, now: 0 }); }
+  if (k === 'A') D.adc = r[0] === '-' ? [] : a;
+  if (k === 'ADS') D.ads.push(a[0]);
+  if (k === 'MCP') D.mcp.push(a[0]);
+  if (k === 'ENC') D.enc = true;
+  if (k === 'SLOT') D.sl = true;
+  if (k === 'STEP') D.st = 0; if (k === 'STEPM') D.st += a[0];
+  if (k === 'NOW' && a[0] === 2) D.now = 0;
+  if (k === 'SCAN') setTimeout(() => linia(JSON.stringify({ t: 'i2c', adr: [32, 64, 72] })), 300);
+  if (k === 'DF') setTimeout(() => linia('{"t":"df","h":"7eff064800000cfeafef"}'), 300);
+  setTimeout(() => linia(JSON.stringify(k === 'ZZ' ? { t: 'err', m: '' } : { t: 'ok', m: k })), 30);
+}
+if (DEMO) {
+  setTimeout(() => linia('{"t":"info","wersja":"pokaz","chip":"ESP32-S3"}'), 200);
+  setInterval(() => {
+    const t = (Date.now() - D.t0) / 1000, mag = Math.floor(t / 3) % 3, szum = () => Math.round(Math.random() * 8 - 4);
+    const hv = 1650 + (mag === 1 ? 420 : mag === 2 ? -380 : 0);
+    const m = { t: 's', ms: Math.round(t * 1000) };
+    if (D.adc.length) { m.adc = {}; D.adc.forEach(p => m.adc[p] = hv + szum()); }
+    if (D.ads.length) { m.ads = {}; D.ads.forEach(ad => m.ads[ad] = [0, 1, 2, 3].map(ch => (ch === (Math.floor(t / 3) % 4) ? hv : 1650) + szum())); }
+    if (D.mcp.length) { m.mcp = {}; D.mcp.forEach(ad => m.mcp[ad] = 0xFFFF & ~(1 << (Math.floor(t) % 9))); }
+    if (D.enc) { const k = Math.round(10 * Math.sin(t / 4)); m.enc = { n: k * 4, k, a: 1, b: 1 }; }
+    if (D.sl) m.slot = ['BI', 'HF', 'DY', 'PR', 'RU', mag ? 'GD' : '', ''].map(s => s ? BATERIE.find(b => b.s === s).mv + szum() : 3100);
+    if (D.st !== null) { if (D.st) D.st -= Math.sign(D.st) * Math.min(Math.abs(D.st), 50); m.st = D.st; m.now = D.now++; }
+    linia(JSON.stringify(m));
+  }, 100);
+  stan('<b>tryb pokazowy</b> — dane udawane, bez płytki'); $('bPolacz').style.display = 'none';
+}
+
+// ---------- program do pobrania ----------
+fetch('https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/rebirth_tester/rebirth_tester.ino').then(r => r.ok ? r.text() : Promise.reject(r.status))
+  .then(t => $('kod').textContent = t).catch(() => $('kod').textContent = 'Nie udało się wczytać — użyj „pobierz”.');
+$('bKopiuj').onclick = () => navigator.clipboard.writeText($('kod').textContent).then(() => $('kopInfo').textContent = 'skopiowane');
+
+rysujListe();
+wybierz((location.hash || '#i2c').slice(1));
+</script>
+</body>
+</html>

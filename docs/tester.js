@@ -1,0 +1,215 @@
+// REBIRTH — Tester zagadek: przydział nóżek i definicje testów (2026-12-15).
+// JEDYNE miejsce z przydziałem nóżek ESP32-S3 — program esp32/rebirth_tester wykonuje tylko polecenia ze strony.
+// Gdy zmienisz nóżkę tutaj, zmień ją też w programach gry (wieża, schowek), kiedy powstaną.
+
+const PINY = {
+  wieza: {
+    hall_beben: 1, hall_antena: 2, hall_wieza: 4,          // SS49E prosto do ADC1
+    sda: 8, scl: 9,                                          // I²C: MCP23017 w wieży + przez zawias do blatu
+    serwo_beben: 11, serwo_kryptex: 12,
+    ws_pasek: 13, ws_blat: 14,                               // pasek ściany 1 / dane do blatu (rdzeń)
+    enc_clk: 15, enc_dt: 16,                                 // KY-040 korby
+    df_tx: 17, df_rx: 18,                                    // DFPlayer
+    lampka: 21,                                              // lampka nad kieszenią bębna
+    n_pasek: 14, n_rdzen: 16,
+  },
+  schowek: {
+    slotA: [9, 10, 11, 12, 13, 14, 21], slotB: [1, 2, 4, 5, 6, 7, 8],
+    ws_sloty: 17, serwo_szufladka: 18, step: [38, 39, 40, 41], n_sloty: 7,
+  },
+  i2c: { mcp: 0x20, pca: 0x40, adsA: 0x48, adsB: 0x49 },   // ADS A: ADDR→GND (fragmenty), ADS B: ADDR→VDD (Słońce, Księżyc, czytnik)
+};
+const W = PINY.wieza, SCH = PINY.schowek, I2 = PINY.i2c;
+
+// serwo: kąt → impuls (µs); SG90 180°, bęben 270°
+const us180 = a => Math.round(500 + a / 180 * 2000);
+const us270 = a => Math.round(500 + a / 270 * 2000);
+
+// baterie: Rx → napięcie przy 10 kΩ do 3,3 V i 1N4148 (jak test_baterie.ino)
+const BATERIE = [['RU', 1000], ['PR', 3300], ['DY', 4700], ['HF', 10000], ['BI', 15000], ['SM', 22000], ['GD', 33000]]
+  .map(([s, r]) => ({ s, r, mv: Math.round(500 + 2800 * r / (10000 + r)) }));
+const KOLEJNOSC = ['BI', 'HF', 'DY', 'PR', 'RU'];
+
+// ---- wspólne kawałki schematów ----
+const z = (kolor) => kolor;   // kolory przewodów: czerwony 5 V, pomarańczowy 3,3 V, czarny GND, żółty sygnał, niebieski SDA, zielony SCL
+const hall = (nazwa, gpio) => ({ nazwa: 'SS49E — ' + nazwa, piny: [['VCC', 'ESP:3V3', 'pomaranczowy'], ['GND', 'ESP:GND', 'czarny'], ['OUT', 'ESP:GPIO' + gpio, 'zolty']],
+  uwaga: 'napisem do siebie: lewa nóżka VCC, środkowa GND, prawa OUT; zasilanie 3,3 V (nie 5 V — ADC ESP32 znosi do 3,3 V)' });
+const hallAds = (nazwa, ads, ch) => ({ nazwa: 'SS49E — ' + nazwa, piny: [['VCC', 'ESP:3V3', 'pomaranczowy'], ['GND', 'ESP:GND', 'czarny'], ['OUT', ads + ':A' + ch, 'zolty']] });
+const serwo = (nazwa, gpio) => ({ nazwa: 'serwo — ' + nazwa, piny: [['brązowy (GND)', 'ESP:GND', 'czarny'], ['czerwony (+5 V)', 'ESP:5V', 'czerwony'], ['pomarańczowy (sygnał)', 'ESP:GPIO' + gpio, 'zolty']],
+  uwaga: 'na próbę wystarczy 5 V z USB; przy kilku serwach naraz — osobne 5 V, masa wspólna z ESP' });
+const wsTasma = (nazwa, gpio, n) => ({ nazwa: 'WS2812B — ' + nazwa + ' (' + n + ' diod)', piny: [['+5V', 'ESP:5V', 'czerwony'], ['GND', 'ESP:GND', 'czarny'], ['DIN', 'ESP:GPIO' + gpio, 'zolty', '330 Ω']],
+  uwaga: 'kondensator 470–1000 µF między +5V i GND przy początku taśmy; strzałki na taśmie od ESP' });
+const modulI2C = (nazwa, extra = []) => ({ nazwa, piny: [['VCC', 'ESP:3V3', 'pomaranczowy'], ['GND', 'ESP:GND', 'czarny'], ['SDA', 'ESP:GPIO' + W.sda, 'niebieski'], ['SCL', 'ESP:GPIO' + W.scl, 'zielony'], ...extra] });
+const ADS_A = 'ADS1115 A (0x48)', ADS_B = 'ADS1115 B (0x49)';
+const adsA = () => modulI2C(ADS_A, [['ADDR', 'ESP:GND', 'czarny']]);
+const adsB = () => modulI2C(ADS_B, [['ADDR', 'ESP:3V3', 'pomaranczowy']]);
+const pca = () => modulI2C('PCA9685 (0x40)', [['OE', 'ESP:GND', 'czarny']]);
+const kanalyStart = ['W ' + W.sda + ',' + W.scl];
+
+// ---- testy (krok = klucz z STEPS w common.js; 'wspolne' = przed wszystkim) ----
+// esp: 'wieza' | 'schowek' | null (bez prądu — lista do odhaczenia)
+// polacz: elementy z pinami [pin elementu, 'ESP:…' albo 'Element:pin', kolor, (opcjonalnie) element po drodze]
+// start: polecenia wysyłane po „Start” (przed nimi zawsze X)
+// widok: odczyty na żywo; ster: przyciski i suwaki
+const TESTY = [
+  { id: 'i2c', krok: 'wspolne', esp: 'wieza', nazwa: 'Szyna I²C wieża ↔ blat (przez zawias)',
+    opis: 'Najpierw ten test: ESP wieży szuka wszystkich modułów I²C. Brak któregoś = przewód SDA/SCL, zasilanie 3,3 V albo adres (zworka ADDR).',
+    polacz: [modulI2C('MCP23017 (wieża, 0x20)', [['A0, A1, A2', 'ESP:GND', 'czarny'], ['RESET', 'ESP:3V3', 'pomaranczowy']]), adsA(), adsB(), pca(),
+      { nazwa: 'podciąganie I²C przy ESP', piny: [['4,7 kΩ', 'ESP:GPIO' + W.sda, 'niebieski'], ['4,7 kΩ ', 'ESP:GPIO' + W.scl, 'zielony'], ['drugie końce', 'ESP:3V3', 'pomaranczowy']],
+        uwaga: 'jeśli moduły mają własne rezystory podciągające — przy 4 modułach razem wystarczą te; przez 0,5 m przewodu dodaj 4,7 kΩ przy ESP' }],
+    start: [...kanalyStart, 'SCAN'],
+    widok: [{ typ: 'i2c', oczekiwane: [[I2.mcp, 'MCP23017 — segmenty (wieża)'], [I2.pca, 'PCA9685 — pierścienie COB (blat)'], [I2.adsA, 'ADS1115 A — fragmenty rdzenia (blat)'], [I2.adsB, 'ADS1115 B — Słońce, Księżyc, czytnik (blat)']] }],
+    ster: [{ typ: 'btn', label: 'szukaj jeszcze raz', cmd: 'SCAN' }],
+    uwagi: 'Na końcu przetestuj to samo przez docelowy przewód przez rurkę zawiasu (ok. 0,5 m, 6 żył).' },
+
+  { id: 'pasek', krok: 'wspolne', esp: 'wieza', nazwa: 'Pasek LED wieży (ściana 1)',
+    opis: 'Pasek WS2812B za mlecznymi wkładkami: kolory, piksel „maszyna oddycha”, ładowanie teleportu, cykl dnia i nocy (totemy).',
+    polacz: [wsTasma('pasek ściany 1', W.ws_pasek, W.n_pasek)],
+    start: ['WS 0 ' + W.ws_pasek + ' ' + W.n_pasek, 'WSB 0 60', 'WSF 0 255 255 255'],
+    widok: [],
+    ster: [{ typ: 'ws', k: 0, kolory: [['biały', 255, 255, 255], ['czerwony', 255, 0, 0], ['zielony', 0, 255, 0], ['niebieski', 0, 0, 255], ['zgaś', 0, 0, 0]],
+      anim: [['piksel góra–dół', 1], ['ładowanie (teleport)', 2], ['dzień i noc (30 s)', 3], ['tęcza', 4], ['awaria (mruganie)', 5]] }],
+    uwagi: 'Każda dioda musi zmienić kolor — pierwsza ciemna = brak DIN/330 Ω; od którejś dalej ciemno = przerwa w taśmie. Jasność 60/255 trzyma prąd w granicach USB.' },
+
+  { id: 'dzwiek', krok: 'wspolne', esp: 'wieza', nazwa: 'Dźwięk — DFPlayer + głośnik',
+    opis: 'Gongi, transmisje i odgłosy maszyny. Program wysyła polecenie i pokazuje odpowiedź DFPlayera — jeśli przychodzi, oba przewody danych są dobrze.',
+    polacz: [{ nazwa: 'DFPlayer Mini', piny: [['VCC', 'ESP:5V', 'czerwony'], ['GND', 'ESP:GND', 'czarny'], ['RX', 'ESP:GPIO' + W.df_tx, 'zolty', '1 kΩ'], ['TX', 'ESP:GPIO' + W.df_rx, 'bialy'], ['SPK_1', 'Głośnik 3 W:+', 'czerwony'], ['SPK_2', 'Głośnik 3 W:−', 'czarny']],
+      uwaga: 'karta microSD FAT32, pliki 0001.mp3, 0002.mp3 … w głównym katalogu' }, { nazwa: 'Głośnik 3 W', piny: [['+', '', ''], ['−', '', '']] }],
+    start: ['DF ' + W.df_tx + ' ' + W.df_rx, 'DFV 18'],
+    widok: [{ typ: 'df' }],
+    ster: [{ typ: 'df' }],
+    uwagi: 'Sprawdź głośność w zamkniętym pudełku (rozpiska: tel-df). Brak odpowiedzi i brak dźwięku = zamienione RX/TX albo brak karty.' },
+
+  { id: 'zasilanie', krok: 'wspolne', esp: null, nazwa: 'Zasilanie 18650 + IP5328P',
+    lista: ['Ładowanie przez USB-C z tyłu wieży (dioda modułu świeci)', 'Miernik: 5 V na wyjściu bez obciążenia (4,9–5,2 V)', 'Pod obciążeniem: pasek LED na biało + 2 serwa ruszają naraz → napięcie nie spada poniżej 4,7 V, ESP się nie resetuje', 'Ukryty włącznik odcina zasilanie', 'Czas pracy: 2 h zabawy (pasek, dźwięk) na pełnych ogniwach'] },
+
+  // ---------- AKT I ----------
+  { id: 'logowanie', krok: 'logowanie', esp: null, lista: ['Sieć Chronos_Ekspres widoczna, hasło z wizytówki działa', 'QR z wizytówki otwiera grę na każdym telefonie', 'Układanka na start (ok. 4 ruchy) na 4 telefonach'] },
+  { id: 'sejf', krok: 'sejf', esp: null, lista: ['6 tarcz kręci się lekko, bez przeskoków', 'Kod z glifów otwiera sejf; zły kod nie otwiera', '2 ogniwa w sejfie leżą stabilnie'] },
+  { id: 'pierscienie', krok: 'pierscienie', esp: null, lista: ['3 glify na pierścieniach → zasuwka puszcza', 'Pudełko otwiera się i rozkłada bez zacięć (zawiasy sześciokątów leżą płasko)'] },
+  { id: 'list', krok: 'list', esp: null, lista: ['AR na telefonie Odtwórcy rozpoznaje przypalony list', 'Rysunek wieży czytelny po odbudowie'] },
+
+  { id: 'wieza-stoi', krok: 'labirynt', esp: 'wieza', nazwa: 'Wieża stoi — czujnik w podstawie',
+    opis: 'Po wykręceniu śruby wieża staje; SS49E w podstawie widzi magnes. Leżąca = brak magnesu, stojąca = wyraźne odchylenie.',
+    polacz: [hall('„wieża stoi” (podstawa)', W.hall_wieza)],
+    start: ['A ' + W.hall_wieza],
+    widok: [{ typ: 'hall', pin: W.hall_wieza, nazwa: 'wieża stoi' }],
+    ster: [],
+    lista: ['5 końcówek składa się w śrubokręt (magnesy trzymają)', 'Śrubokręt wchodzi przez kołnierz w ścianie 5 i wykręca śrubę', 'Wieża staje: czujnik pokazuje magnes, leżąca — brak'] },
+
+  { id: 'zasieg', krok: 'antena', esp: 'wieza', nazwa: 'Zasięg — antena na dachu i panel kryptexu',
+    opis: 'SS49E pod kielichem w dachu wykrywa złożoną antenę → serwo pod kryptexem otwiera klapkę (75°).',
+    polacz: [hall('antena (pod kielichem)', W.hall_antena), serwo('klapka kryptexu', W.serwo_kryptex)],
+    start: ['A ' + W.hall_antena],
+    widok: [{ typ: 'hall', pin: W.hall_antena, nazwa: 'antena' }],
+    ster: [{ typ: 'serwo', pin: W.serwo_kryptex, nazwa: 'klapka kryptexu', pozycje: [['zamknięta 0°', us180(0)], ['otwarta 75°', us180(75)]] }],
+    uwagi: 'Zamknięta klapka stoi w martwym punkcie dźwigni — spróbuj ją podważyć palcem, nie może puścić.' },
+
+  { id: 'kryptex', krok: 'kryptex', esp: null, lista: ['5 pierścieni 1–20 kręci się z wyczuwalnym zatrzaskiem', 'Kod z dziennika otwiera kryptex', 'Karteczka Atlas: naklejka NFC otwiera atlas.html na telefonie'] },
+
+  // ---------- AKT II ----------
+  { id: 'teleport', krok: 'most', esp: 'wieza', nazwa: 'Teleport — bęben, lampka, czujnik kieszeni',
+    opis: 'Serwo 270° obraca bęben na kieszenie (kąty serwa), lampka świeci nad kieszenią, SS49E pod kieszenią w oknie rozróżnia Koguta (N) i Sowę (S) i wie, że figurkę wyjęto.',
+    polacz: [serwo('bęben (270°)', W.serwo_beben), hall('kieszeń w oknie bębna', W.hall_beben),
+      { nazwa: 'lampka nad kieszenią (LED 5 mm)', piny: [['anoda (+)', 'ESP:GPIO' + W.lampka, 'zolty', '100 Ω'], ['katoda (−)', 'ESP:GND', 'czarny']] },
+      wsTasma('pasek ściany 1', W.ws_pasek, W.n_pasek)],
+    start: ['A ' + W.hall_beben, 'WS 0 ' + W.ws_pasek + ' ' + W.n_pasek, 'WSB 0 60'],
+    widok: [{ typ: 'hall', pin: W.hall_beben, nazwa: 'kieszeń w oknie', znaki: 'Kogut i Sowa muszą dać przeciwne znaki' }],
+    ster: [{ typ: 'serwo', pin: W.serwo_beben, nazwa: 'bęben', min: 500, max: 2500, pozycje: [['pusto 17°', us270(17)], ['bateria 57°', us270(57)], ['Kogut 131°', us270(131)], ['Sowa 190°', us270(190)], ['kapsuła 243°', us270(243)]] },
+      { typ: 'pwm', pin: W.lampka, nazwa: 'lampka' },
+      { typ: 'btn', label: 'pasek: ładowanie', cmd: 'WSA 0 2' }, { typ: 'btn', label: 'pasek: zgaś', cmd: 'WSA 0 0' }],
+    uwagi: 'Bęben kręci się zawsze w jedną stronę: 17 → 57 → 131 → 190 → 243. Figurki i kapsuła muszą wychodzić przez okno.' },
+
+  { id: 'zdjecie', krok: 'zdjecie', esp: null, lista: ['AR rozpoznaje wyblakłe zdjęcie, widać figurkę na półce', 'W figurce Dr Dooma (zakrętka od spodu) korba w 2 częściach'] },
+
+  { id: 'korba', krok: 'zegary', esp: 'wieza', nazwa: 'Zegary — korba (KY-040) w wieży',
+    opis: 'Enkoder na osi korby: kliki i kierunek. Z zaznaczonym „wysyłaj do schowka” wieża wysyła kliki przez ESP-NOW — drugi ESP (schowek, test „tryby”) kręci silnikiem.',
+    polacz: [{ nazwa: 'KY-040 (korba)', piny: [['+', 'ESP:3V3', 'pomaranczowy'], ['GND', 'ESP:GND', 'czarny'], ['CLK', 'ESP:GPIO' + W.enc_clk, 'zolty'], ['DT', 'ESP:GPIO' + W.enc_dt, 'bialy'], ['SW', '', '']], uwaga: 'SW (przycisk) niepodłączony' }],
+    start: ['ENC ' + W.enc_clk + ' ' + W.enc_dt],
+    widok: [{ typ: 'enc' }],
+    ster: [{ typ: 'btn', label: 'wysyłaj do schowka (ESP-NOW)', cmd: 'NOW 1' }, { typ: 'btn', label: 'nie wysyłaj', cmd: 'NOW 0' }],
+    uwagi: 'Jeden klik = 4 zmiany stanu (EC11). Jeśli kierunek odwrotny — zamień CLK i DT.' },
+
+  { id: 'tryby', krok: 'zegary', esp: 'schowek', nazwa: 'Tryby w schowku — silnik 28BYJ-48',
+    opis: 'Za korbą do końca „Zegarów”, potem tryby kręcą się same: co 1 s mały skok jak wskazówka sekundowa.',
+    polacz: [{ nazwa: 'ULN2003 (sterownik)', piny: [['IN1', 'ESP:GPIO' + SCH.step[0], 'zolty'], ['IN2', 'ESP:GPIO' + SCH.step[1], 'bialy'], ['IN3', 'ESP:GPIO' + SCH.step[2], 'niebieski'], ['IN4', 'ESP:GPIO' + SCH.step[3], 'zielony'], ['+ (5–12 V)', 'ESP:5V', 'czerwony'], ['−', 'ESP:GND', 'czarny']],
+      uwaga: 'silnik 28BYJ-48 we wtyczkę ULN2003 (5 żył)' }],
+    start: ['STEP ' + SCH.step.join(',')],
+    widok: [{ typ: 'st' }, { typ: 'now' }],
+    ster: [{ typ: 'btn', label: '¼ obrotu →', cmd: 'STEPM 1024 2' }, { typ: 'btn', label: '¼ obrotu ←', cmd: 'STEPM -1024 2' }, { typ: 'btn', label: 'skokowo co 1 s', cmd: 'STEPT 1' }, { typ: 'btn', label: 'stop skoków', cmd: 'STEPT 0' },
+      { typ: 'btn', label: 'za korbą (odbieraj ESP-NOW)', cmd: ['NOW 2', 'STEPK 64'] }, { typ: 'btn', label: 'nie za korbą', cmd: ['STEPK 0', 'NOW 0'] }],
+    uwagi: 'Za korbą: na ESP wieży test „korba” z „wysyłaj do schowka”, tu „za korbą” — licznik ESP-NOW rośnie przy kręceniu.' },
+
+  // ---------- AKT III ----------
+  { id: 'totemy', krok: 'totemy', esp: 'wieza', nazwa: 'Totemy — pola Słońce i Księżyc, pierścienie COB',
+    opis: 'SS49E pod polami (przez ADS1115 B) widzą magnes w totemie: Kogut N na Słońce, Sowa S na Księżyc. Pierścienie COB rozjaśniają się płynnie (PCA9685 → XY-MOS).',
+    polacz: [adsB(), hallAds('pole Słońce', ADS_B, 0), hallAds('pole Księżyc', ADS_B, 1), pca(),
+      { nazwa: 'XY-MOS 1 (Kogut / Słońce)', piny: [['TRIG/PWM', 'PCA9685 (0x40):PWM0', 'zolty'], ['GND', 'ESP:GND', 'czarny'], ['VIN+', 'ESP:5V', 'czerwony'], ['VIN−', 'ESP:GND', 'czarny'], ['OUT+', 'COB ciepły:+', 'czerwony'], ['OUT−', 'COB ciepły:−', 'czarny']] },
+      { nazwa: 'XY-MOS 2 (Sowa / Księżyc)', piny: [['TRIG/PWM', 'PCA9685 (0x40):PWM1', 'zolty'], ['GND', 'ESP:GND', 'czarny'], ['VIN+', 'ESP:5V', 'czerwony'], ['VIN−', 'ESP:GND', 'czarny'], ['OUT+', 'COB zimny:+', 'czerwony'], ['OUT−', 'COB zimny:−', 'czarny']] },
+      { nazwa: 'COB ciepły', piny: [['+', '', ''], ['−', '', '']] }, { nazwa: 'COB zimny', piny: [['+', '', ''], ['−', '', '']] }],
+    start: [...kanalyStart, 'ADS ' + I2.adsB, 'PCAF 1600'],
+    widok: [{ typ: 'hall', ads: I2.adsB, ch: 0, nazwa: 'Słońce' }, { typ: 'hall', ads: I2.adsB, ch: 1, nazwa: 'Księżyc', znaki: 'Kogut i Sowa muszą dać przeciwne znaki' }],
+    ster: [{ typ: 'pca', ch: 0, nazwa: 'COB ciepły (Słońce)' }, { typ: 'pca', ch: 1, nazwa: 'COB zimny (Księżyc)' }],
+    uwagi: 'Rozjaśnianie bez migania (też w telefonie przez aparat). Totem przez 1 mm blatu: odchylenie wyraźne, inny totem — znak przeciwny.' },
+
+  { id: 'szufladka', krok: 'totemy', esp: 'schowek', nazwa: 'Szufladka z kołem-kluczem (serwo SG90)',
+    opis: 'Po totemach serwo w bocznym trójkącie schowka wypycha szufladkę o ok. 18 mm.',
+    polacz: [serwo('szufladka', SCH.serwo_szufladka)],
+    start: [],
+    widok: [],
+    ster: [{ typ: 'serwo', pin: SCH.serwo_szufladka, nazwa: 'szufladka', pozycje: [['schowana 0°', us180(0)], ['wysunięta 180°', us180(180)]] }],
+    uwagi: 'Orczyk ma wolne 0–180°. Szufladka musi wyjechać sama i dać się wyjąć palcem za wycięcie.' },
+
+  { id: 'sloty', krok: 'kola', esp: 'schowek', nazwa: 'Baterie z pierwiastków — 7 slotów',
+    opis: 'Rozpoznawanie baterii po rezystorze (ADC) i płomień w baterii (PWM). Rozpoznana bateria od razu migocze. Kolejność gry: BI HF DY PR RU na miejscach 1–5.',
+    polacz: [{ nazwa: 'slot 1 (tak samo 2–7, nóżki w tabeli)', piny: [['plus baterii (A)', 'ESP:GPIO' + SCH.slotA[0], 'czerwony'], ['minus baterii (B)', 'ESP:GPIO' + SCH.slotB[0], 'czarny'], ['10 kΩ z B do 3,3 V', 'ESP:3V3', 'pomaranczowy']],
+      uwaga: 'w baterii: LED biała + 33 Ω (świecenie) i Rx + 1N4148 (rozpoznawanie) — jak w karcie TEST BATERII na stronie Make' }],
+    tabela: [['slot', 1, 2, 3, 4, 5, 6, 7], ['A (+, PWM)', ...SCH.slotA], ['B (−, ADC)', ...SCH.slotB]],
+    start: ['SLOT ' + SCH.slotA.join(',') + ' ' + SCH.slotB.join(',')],
+    widok: [{ typ: 'sloty' }],
+    ster: [],
+    uwagi: 'Odczyt daleko od tabeli (> 90 mV) = zły rezystor albo odwrotnie wpięta bateria.' },
+
+  { id: 'diody-slotow', krok: 'kola', esp: 'schowek', nazwa: 'Diody przy slotach (WS2812B ×7)',
+    opis: 'Diody na płytce slotów świecą przez otwory w dnie segmentu 1.',
+    polacz: [wsTasma('diody slotów', SCH.ws_sloty, SCH.n_sloty)],
+    start: ['WS 0 ' + SCH.ws_sloty + ' ' + SCH.n_sloty, 'WSB 0 80', 'WSF 0 255 160 60'],
+    widok: [],
+    ster: [{ typ: 'ws', k: 0, kolory: [['ciepły', 255, 160, 60], ['czerwony', 255, 0, 0], ['zgaś', 0, 0, 0]], anim: [['po kolei', 1], ['awaria (mruganie)', 5]], piksele: SCH.n_sloty }],
+    uwagi: 'Sygnał 3,3 V na pierwszej diodzie — jeśli mruga przypadkowo, dodaj 330 Ω i krótki przewód danych.' },
+
+  { id: 'czytnik', krok: 'kola', esp: 'wieza', nazwa: 'Czytnik kapsuły (SS49E przez ADS1115 B)',
+    opis: 'Kapsuła z magnesem w podstawie w czytniku → analiza u Fizyka. Zawsze ten sam biegun.',
+    polacz: [adsB(), hallAds('czytnik kapsuły', ADS_B, 2)],
+    start: [...kanalyStart, 'ADS ' + I2.adsB],
+    widok: [{ typ: 'hall', ads: I2.adsB, ch: 2, nazwa: 'czytnik' }],
+    ster: [],
+    lista: ['Szkatułka: koło-klucz wchodzi w szczelinę tylko logo do góry', 'Ok. 2 obroty → wieczko się unosi; zamykanie odwrotnie', '3 kółka z magnesem zdejmują się z wieczka i ciągną suwaki klapki slotów', 'Klapka slotów: 3 suwaki na fazach z płytki + pokrętło 60° → rygle chowają się'] },
+
+  { id: 'segmenty', krok: 'tabliczki', esp: 'wieza', nazwa: 'Tabliczki — 9 segmentów (mikroprzełączniki)',
+    opis: 'Mikroprzełącznik za każdym segmentem przez MCP23017. Segment w górze = wciśnięty (0).',
+    polacz: [modulI2C('MCP23017 (wieża, 0x20)', [['A0, A1, A2', 'ESP:GND', 'czarny'], ['RESET', 'ESP:3V3', 'pomaranczowy']]),
+      { nazwa: 'mikroprzełącznik × 9', piny: [['COM', 'ESP:GND', 'czarny'], ['NO', 'MCP23017 (wieża, 0x20):GPA0–7, GPB0', 'zolty']], uwaga: 'podciąganie wewnętrzne MCP — bez rezystorów; ściany 0, 2, 3 … 9 → GPA0 … GPA7, GPB0' }],
+    start: [...kanalyStart, 'MCP ' + I2.mcp],
+    widok: [{ typ: 'mcp', adr: I2.mcp, bity: [[0, 'ściana 0'], [1, 'ściana 2'], [2, 'ściana 3'], [3, 'ściana 4'], [4, 'ściana 5'], [5, 'ściana 6'], [6, 'ściana 7'], [7, 'ściana 8'], [8, 'ściana 9']] }],
+    ster: [],
+    uwagi: 'Każdy segment: w dole „puszczony”, w górze „wciśnięty”, bez drgań przy lekkim stuknięciu.' },
+
+  // ---------- AKT IV ----------
+  { id: 'planety', krok: 'planety', esp: null, lista: ['Karteczka Atlas przyłożona do telefonu Astronoma otwiera Atlas nieba', 'Inny telefon nie otwiera'] },
+  { id: 'fragmenty', krok: 'fragmenty', esp: 'wieza', nazwa: 'Fragmenty rdzenia — 4 gniazda + pierścień LED',
+    opis: 'SS49E pod gniazdami I–IV (ADS1115 A) rozpoznają fragmenty; pierścień WS2812B rdzenia (dane przez zawias do blatu).',
+    polacz: [adsA(), hallAds('gniazdo I', ADS_A, 0), hallAds('gniazdo II', ADS_A, 1), hallAds('gniazdo III', ADS_A, 2), hallAds('gniazdo IV', ADS_A, 3), wsTasma('pierścień rdzenia', W.ws_blat, W.n_rdzen)],
+    start: [...kanalyStart, 'ADS ' + I2.adsA, 'WS 1 ' + W.ws_blat + ' ' + W.n_rdzen, 'WSB 1 60'],
+    widok: [0, 1, 2, 3].map(ch => ({ typ: 'hall', ads: I2.adsA, ch, nazwa: 'gniazdo ' + ['I', 'II', 'III', 'IV'][ch] })),
+    ster: [{ typ: 'ws', k: 1, kolory: [['biały', 255, 255, 255], ['złoty', 255, 170, 40], ['zgaś', 0, 0, 0]], anim: [['tęcza', 4], ['awaria', 5]] }],
+    uwagi: 'Każdy fragment w swoim gnieździe daje wyraźne odchylenie; wyjęty — wraca do ok. 1650 mV.' },
+  { id: 'awaria', krok: 'awaria', esp: 'schowek', nazwa: 'Awaria reaktora — mruganie i GD',
+    opis: 'Wszystko mruga i gaśnie; potem GD na miejsce 6. Test: diody slotów mrugają, sloty rozpoznają GD na 6.',
+    polacz: [wsTasma('diody slotów', SCH.ws_sloty, SCH.n_sloty)],
+    start: ['WS 0 ' + SCH.ws_sloty + ' ' + SCH.n_sloty, 'WSB 0 80', 'WSA 0 5', 'SLOT ' + SCH.slotA.join(',') + ' ' + SCH.slotB.join(',')],
+    widok: [{ typ: 'sloty', awaria: true }],
+    ster: [{ typ: 'btn', label: 'mruganie', cmd: 'WSA 0 5' }, { typ: 'btn', label: 'zgaś', cmd: 'WSA 0 0' }] },
+  { id: 'reaktor', krok: 'reaktor', esp: null, lista: ['Tkanina na podłodze, 4 karty na polach ze znakami', 'Wszyscy naraz przez telefony — brama czasu się otwiera'] },
+  { id: 'final', krok: 'final', esp: null, lista: ['Wiadomość z 2059 z imionami graczy na wszystkich telefonach'] },
+];
