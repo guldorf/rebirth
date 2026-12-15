@@ -62,7 +62,7 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 
 ## Start gry, finał, atlas
 - **Kurierka** (początek): panel → PRZED STARTEM → „▶ Kurierka” odtwarza `docs/audio/kurier.wav` na urządzeniu mistrza gry. Nagranie: `lektor/kurier.txt` → `powershell -ExecutionPolicy Bypass -File lektor\kurier.ps1` (głos Windows „Paulina”; kurierka dzwoni z Chronos Ekspres, numer 205 920 360 = hasło Wi-Fi) albo własne nagranie pod tą nazwą. Na start mistrz gry wysyła `docs/audio/kurier.m4a` przez WhatsApp do jednego z graczy (link „nagranie do WhatsAppa” w panelu); `kurier.ps1` robi oba pliki (wav i m4a).
-- **Epilog-żart**: 3 minuty po zamknięciu ostatniej transmisji Gracz 1 dostaje jeszcze jedną (`epilog` w `transmisje.js`), z nazwiskiem z panelu (Fabuła → przyjaciel rodziny, w celowniku; `meta/story/przyjaciel`, w repo go nie ma). Stan: `trans/fragmenty/doneAt`, `trans/epilog`.
+- **Epilog-żart**: 3 minuty po zamknięciu ostatniej transmisji Gracz 1 dostaje jeszcze jedną (`epilog` w `transmisje.js`), z nazwiskiem z panelu (Fabuła → przyjaciel rodziny, w celowniku; `meta/story/przyjaciel`, w repo go nie ma). Stan: `trans/reaktor/doneAt`, `trans/epilog`.
 - **Atlas nieba 2036** (`docs/atlas.html`): tylko dla Astronoma (przycisk w grze, gdy talent się obudzi); dowolny dzień 2036 → znak zodiaku każdej z 5 planet (widok z Ziemi, ok. 22:00). Pozycje liczone w przeglądarce (algorytm P. Schlytera, dokładność kilku minut kątowych). Podgląd bez blokad: `atlas.html?pokaz=1`.
 
 ## Sieć maszyny i dyplom do druku
@@ -78,7 +78,7 @@ Baza: Firebase projekt `rebirth-dd1de` (Realtime Database, Belgia). Tryb demo be
 - Dyplom z pełnym imieniem i nazwiskiem do druku: tylko lokalnie (`rekwizyty/*PRYWATNY*` w `.gitignore`), robiony `generuj_dyplom.ps1 -DoDruku -Imie … -Nazwisko …`.
 
 ## Finał z awarią
-- Po kroku `fragmenty` telefony mrugają i gasną (`blackout()` w `index.html`, `Snd.powerDown()`), przychodzi transmisja awaryjna (`fragmenty` w `transmisje.js`, `audio/18_awaria.wav`). Krok `awaria`: Gadolin (64) na miejsce 8 + przewód do okienka 64 (`OSTATNI` w `common.js`). Po zaliczeniu: `powerUp()` + `Snd.reactorHum()` i transmisja `awaria` (most zamknięty, karty talentów); ostatnia transmisja to `reaktor` (bez lektora), epilog 3 min po niej (`audio/19_epilog.wav`).
+- Po kroku `planety` reaktor rusza (`powerUp(3.4)`) i po 3 s telefony mrugają i gasną (`blackout()` w `index.html`, `Snd.powerDown()`), przychodzi transmisja awaryjna (`planety` w `transmisje.js`, `audio/17_planety.wav`). Od 2026-12-15 nie ma kroku `fragmenty` (4 fragmentów rdzenia) — „fragmentami” są gracze na tkaninie. Krok `awaria`: Gadolin (64) na miejsce 8 + przewód do okienka 64 (`OSTATNI` w `common.js`). Po zaliczeniu: `powerUp()` + `Snd.reactorHum()` i transmisja `awaria` (most zamknięty, karty talentów); ostatnia transmisja to `reaktor` (bez lektora), epilog 3 min po niej (`audio/19_epilog.wav`).
 
 ## Tkanina z glifami (AR)
 - `rekwizyty/generuj_tkanine.js` → `rekwizyty/tkanina_100x100.pdf` (druk 1:1, blackback), `karty_AR.pdf` (4 karty 18 × 18 cm, po jednej na stronie A4), `tkanina_test_A4.pdf` (próba na kartkach, skala 0,38) oraz znaczniki `docs/ar/tkanina-q1..q4.png` (ćwiartki), `tkanina-cala.png` i `karta-1..4.png`. Numery glifów jak w tabelce (kod sejfu 145872 bez zmian).

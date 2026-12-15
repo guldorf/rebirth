@@ -20,22 +20,21 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | ~~Enkoder magnetyczny AS5600 (I²C) + magnes średnicowy 6×2,5~~ | 0 | ~~**oś korby w wieży** (od 2026-12-08): kąt i kierunek obrotu → `zegary/korbka` i tryby w schowku (ESP-NOW); kliki z zapadki na kulce. Dawniej 2 szt. na wskazówki zegara wieży — zegar jest teraz w AR na pleksie~~ — wycofany 2026-12-13 (KY-040) |
 | Mikroserwo SG90 / MG90S | 8 | zatrzaski: **panel wieży po antenie** (serwo się obraca i otwiera panel → kryptex + strona z dziennika; decyzja 2026-12-02), segment po sejfie, segment po tabliczkach, szufladka „most”, szufladka „zegary”, **szufladka z kołem-kluczem w bocznym trójkącie schowka z trybami (po totemach, 2026-12-14)**, skrytka w schowku, **płaska szuflada z kartami talentów (po awarii)** |
 | Karty talentów 18 × 18 cm, sztywne, matowe (spienione PCV 2–3 mm albo laminowany karton) | 4 | finał „Brama czasu”: klepsydra, oko, atom, planeta (`rekwizyty/karty_AR.pdf`) |
-| Moduł MP3 DFPlayer Mini + karta microSD + głośnik 3 W, 28–40 mm | 1 + 1 | **obowiązkowo** (decyzja 2026-11-30): gong potwierdzający każdy zarejestrowany ruch (pionek / latarnia / totem / fragment w gnieździe), błąd, otwarcie skrytek; plus tykanie i reaktor |
+| Moduł MP3 DFPlayer Mini + karta microSD + głośnik 3 W, 28–40 mm | 1 + 1 | **obowiązkowo** (decyzja 2026-11-30): gong potwierdzający każdy zarejestrowany ruch (pionek / latarnia / totem / bateria w slocie), błąd, otwarcie skrytek; plus tykanie i reaktor |
 
 ## Czujniki
 | Część | Ilość | Gdzie |
 |---|---|---|
-| **Czujnik Halla liniowy SS49E** (TO-92, 2,7–6,5 V) — **jeden rodzaj wszędzie (decyzja autora 2026-12-09)** | 13 (+7 zapas, kupić ok. 20) | bęben Kogut / Sowa (N albo S), antena na szczycie wieży, 4 gniazda fragmentów rdzenia, wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, pola Słońce i Księżyc (totem po biegunie), czytnik kapsuły z próbką. Zasilanie 3,3 V z ESP32, wyjście na wejście analogowe (bez magnesu ok. 1,65 V, biegun S w górę, N w dół — „jest magnes” = wyraźnie inne niż 1,65 V, każdy biegun działa). Nóżki od strony napisu: +, GND, wyjście. A3144 (masz 10) — tylko do prób |
+| **Czujnik Halla liniowy SS49E** (TO-92, 2,7–6,5 V) — **jeden rodzaj wszędzie (decyzja autora 2026-12-09)** | 9 (+6 zapas, kupić ok. 15; od 2026-12-15 bez 4 gniazd fragmentów rdzenia) | bęben Kogut / Sowa (N albo S), antena na szczycie wieży, wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, pola Słońce i Księżyc (totem po biegunie), czytnik kapsuły z próbką. Zasilanie 3,3 V z ESP32, wyjście na wejście analogowe (bez magnesu ok. 1,65 V, biegun S w górę, N w dół — „jest magnes” = wyraźnie inne niż 1,65 V, każdy biegun działa). Nóżki od strony napisu: +, GND, wyjście. A3144 (masz 10) — tylko do prób |
 | Magnes Ø6,9 × 2,2 mm | 2 | próbka w kapsule (oba w gnieździe pręta, jeden na drugim) |
 | Plik dźwiękowy „pianie koguta” na kartę DFPlayera | 1 | własne nagranie albo CC0 — gra, gdy Kogut zniknie z wnęki w wieży |
 | Mini mikroprzełącznik z dźwignią i rolką (ok. 12,8 × 5,8 × 6,5, jak autora) | 9 + 1 zapas | 9 segmentów wieży (od 2026-12-06; wcześniej 10 tabliczek) (która podniesiona): klin z tyłu tabliczki najeżdża na rolkę; COM–GND, NO na wejście (decyzja 2026-12-04) |
-| Magnes 6×3 mm w fragmentach | 4 | po jednym, w innym miejscu nieforemnej podstawy każdego fragmentu (biegun obojętny — SS49E widzi każdy) |
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
 | Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
 | Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość; od 2026-12-07 7 baterii — 7 wartości, reszta zapas) |
 | Rezystor 10 kΩ | 7 | dzielnik w schowku — po jednym na każde miejsce baterii (B do 3V3) |
 | ~~Multiplekser analogowy CD74HC4067~~ | 0 | ~~wieża~~ — od 2026-12-14 niepotrzebny: 3 SS49E wieży prosto do ADC1, 7 w blacie przez ADS1115 |
-| Przetwornik ADS1115 (moduł I²C, 4 wejścia analogowe) | 2 (+1 zapas) | **blat** (autor 2026-12-14: przez rurkę zawiasu wieży szło 13 żył): 7 czujników SS49E (Słońce, Księżyc, czytnik, 4 fragmenty rdzenia); adresy 0x48, 0x49 — przez zawias tylko 6 żył: 5 V, 3,3 V (z ESP32 wieży, ok. 50 mA), GND, SDA, SCL, dane WS2812B |
+| Przetwornik ADS1115 (moduł I²C, 4 wejścia analogowe) | 1 (+1 zapas) | **blat** (autor 2026-12-14: przez rurkę zawiasu wieży szło 13 żył): 3 czujniki SS49E (Słońce, Księżyc, czytnik; od 2026-12-15 bez 4 fragmentów rdzenia); adres 0x49 — przez zawias tylko 6 żył: 5 V, 3,3 V (z ESP32 wieży, ok. 50 mA), GND, SDA, SCL, dane WS2812B |
 | Sterownik PWM PCA9685 (moduł I²C) | 1 | **blat**: PWM do 2 modułów MOSFET pierścieni COB; adres 0x40 |
 | **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 7 baterii + 7 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
 | Diody LED białe 5 mm + rezystory 33 Ω + diody 1N4148 | po 7 (+ zapas) | w bateriach — mruga jak płomień; kolor daje półprzezroczysty wkład (od 2026-12-11 białe, kupione; wcześniej RGB). LED i 1N4148 są |
@@ -59,7 +58,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie |
 |---|---|---|
 | Magnes Ø9,9 × 2,9 mm | 2 + zapas | totemy Kogut (N w dół) i Sowa (S w dół), gniazdo Ø10,33 × 4,48 od spodu podstawy (2026-12-05, wcześniej Ø6,9 × 2,2) |
-| Magnes neodymowy 6×3 mm | 32 | zatrzaski, czujniki, przytrzymanie wieży, fragmenty, korba na osi (1 w ramieniu + 1 w czole osi), **szufladka z kołem-kluczem: 2 (trzymają ją zamkniętą, 2026-12-14)** |
+| Magnes neodymowy 6×3 mm | 32 | zatrzaski, czujniki, przytrzymanie wieży, korba na osi (1 w ramieniu + 1 w czole osi), **szufladka z kołem-kluczem: 2 (trzymają ją zamkniętą, 2026-12-14)** |
 | Pręt mosiężny Ø 2 mm albo filament 1,75 | ok. 3 m | osie zawiasów |
 | Sprężynki, kulki stalowe Ø 3–4 mm | kilkanaście | zatrzaski (wieża, trzpienie), kryptex |
 | Magnes neodymowy **Ø2,9 × 3,9 mm** (antena, wariant B — decyzja 2026-12-04) | 4 na segment + 2 na klucz (np. 4 segmenty + klucz = 18) + zapas | w każdej kieszeni 2 jeden na drugim; w segmencie oba stosy tym samym biegunem w stronę czopa |
@@ -80,7 +79,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Pierścienie zamka, planety, kryptex, zegar, korba, 10 tabliczek | ok. 150 g |
 | 10 płytek pierwiastków | ok. 40 g |
 | Totemy (Kogut, Sowa) | ok. 120 g |
-| Rdzeń + 4 fragmenty | ok. 80 g |
+| Rdzeń (kopuła) | ok. 40 g |
 | Mocowania elektroniki, kanały na przewody, drobne | ok. 150 g |
 | **Razem** (z zapasem) | **ok. 2,2 kg** |
 

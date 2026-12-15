@@ -17,7 +17,7 @@ const PINY = {
     slotA: [9, 10, 11, 12, 13, 14, 21], slotB: [1, 2, 4, 5, 6, 7, 8],
     ws_sloty: 17, serwo_szufladka: 18, step: [38, 39, 40, 41], n_sloty: 7,
   },
-  i2c: { mcp: 0x20, pca: 0x40, adsA: 0x48, adsB: 0x49 },   // ADS A: ADDR→GND (fragmenty), ADS B: ADDR→VDD (Słońce, Księżyc, czytnik)
+  i2c: { mcp: 0x20, pca: 0x40, adsB: 0x49 },   // ADS1115: ADDR→VDD (Słońce, Księżyc, czytnik); ADS 0x48 z 4 fragmentami odpadł 2026-12-15
 };
 const W = PINY.wieza, SCH = PINY.schowek, I2 = PINY.i2c;
 
@@ -40,8 +40,7 @@ const serwo = (nazwa, gpio) => ({ nazwa: 'serwo — ' + nazwa, piny: [['brązowy
 const wsTasma = (nazwa, gpio, n) => ({ nazwa: 'WS2812B — ' + nazwa + ' (' + n + ' diod)', piny: [['+5V', 'ESP:5V', 'czerwony'], ['GND', 'ESP:GND', 'czarny'], ['DIN', 'ESP:GPIO' + gpio, 'zolty', '330 Ω']],
   uwaga: 'kondensator 470–1000 µF między +5V i GND przy początku taśmy; strzałki na taśmie od ESP' });
 const modulI2C = (nazwa, extra = []) => ({ nazwa, piny: [['VCC', 'ESP:3V3', 'pomaranczowy'], ['GND', 'ESP:GND', 'czarny'], ['SDA', 'ESP:GPIO' + W.sda, 'niebieski'], ['SCL', 'ESP:GPIO' + W.scl, 'zielony'], ...extra] });
-const ADS_A = 'ADS1115 A (0x48)', ADS_B = 'ADS1115 B (0x49)';
-const adsA = () => modulI2C(ADS_A, [['ADDR', 'ESP:GND', 'czarny']]);
+const ADS_B = 'ADS1115 (0x49)';
 const adsB = () => modulI2C(ADS_B, [['ADDR', 'ESP:3V3', 'pomaranczowy']]);
 const pca = () => modulI2C('PCA9685 (0x40)', [['OE', 'ESP:GND', 'czarny']]);
 const kanalyStart = ['W ' + W.sda + ',' + W.scl];
@@ -54,11 +53,11 @@ const kanalyStart = ['W ' + W.sda + ',' + W.scl];
 const TESTY = [
   { id: 'i2c', krok: 'wspolne', esp: 'wieza', nazwa: 'Szyna I²C wieża ↔ blat (przez zawias)',
     opis: 'Najpierw ten test: ESP wieży szuka wszystkich modułów I²C. Brak któregoś = przewód SDA/SCL, zasilanie 3,3 V albo adres (zworka ADDR).',
-    polacz: [modulI2C('MCP23017 (wieża, 0x20)', [['A0, A1, A2', 'ESP:GND', 'czarny'], ['RESET', 'ESP:3V3', 'pomaranczowy']]), adsA(), adsB(), pca(),
+    polacz: [modulI2C('MCP23017 (wieża, 0x20)', [['A0, A1, A2', 'ESP:GND', 'czarny'], ['RESET', 'ESP:3V3', 'pomaranczowy']]), adsB(), pca(),
       { nazwa: 'podciąganie I²C przy ESP', piny: [['4,7 kΩ', 'ESP:GPIO' + W.sda, 'niebieski'], ['4,7 kΩ ', 'ESP:GPIO' + W.scl, 'zielony'], ['drugie końce', 'ESP:3V3', 'pomaranczowy']],
-        uwaga: 'jeśli moduły mają własne rezystory podciągające — przy 4 modułach razem wystarczą te; przez 0,5 m przewodu dodaj 4,7 kΩ przy ESP' }],
+        uwaga: 'jeśli moduły mają własne rezystory podciągające — przy 3 modułach razem wystarczą te; przez 0,5 m przewodu dodaj 4,7 kΩ przy ESP' }],
     start: [...kanalyStart, 'SCAN'],
-    widok: [{ typ: 'i2c', oczekiwane: [[I2.mcp, 'MCP23017 — segmenty (wieża)'], [I2.pca, 'PCA9685 — pierścienie COB (blat)'], [I2.adsA, 'ADS1115 A — fragmenty rdzenia (blat)'], [I2.adsB, 'ADS1115 B — Słońce, Księżyc, czytnik (blat)']] }],
+    widok: [{ typ: 'i2c', oczekiwane: [[I2.mcp, 'MCP23017 — segmenty (wieża)'], [I2.pca, 'PCA9685 — pierścienie COB (blat)'], [I2.adsB, 'ADS1115 — Słońce, Księżyc, czytnik (blat)']] }],
     ster: [{ typ: 'btn', label: 'szukaj jeszcze raz', cmd: 'SCAN' }],
     uwagi: 'Na końcu przetestuj to samo przez docelowy przewód przez rurkę zawiasu (ok. 0,5 m, 6 żył).' },
 
@@ -142,7 +141,7 @@ const TESTY = [
 
   // ---------- AKT III ----------
   { id: 'totemy', krok: 'totemy', esp: 'wieza', nazwa: 'Totemy — pola Słońce i Księżyc, pierścienie COB',
-    opis: 'SS49E pod polami (przez ADS1115 B) widzą magnes w totemie: Kogut N na Słońce, Sowa S na Księżyc. Pierścienie COB rozjaśniają się płynnie (PCA9685 → XY-MOS).',
+    opis: 'SS49E pod polami (przez ADS1115) widzą magnes w totemie: Kogut N na Słońce, Sowa S na Księżyc. Pierścienie COB rozjaśniają się płynnie (PCA9685 → XY-MOS).',
     polacz: [adsB(), hallAds('pole Słońce', ADS_B, 0), hallAds('pole Księżyc', ADS_B, 1), pca(),
       { nazwa: 'XY-MOS 1 (Kogut / Słońce)', piny: [['TRIG/PWM', 'PCA9685 (0x40):PWM0', 'zolty'], ['GND', 'ESP:GND', 'czarny'], ['VIN+', 'ESP:5V', 'czerwony'], ['VIN−', 'ESP:GND', 'czarny'], ['OUT+', 'COB ciepły:+', 'czerwony'], ['OUT−', 'COB ciepły:−', 'czarny']] },
       { nazwa: 'XY-MOS 2 (Sowa / Księżyc)', piny: [['TRIG/PWM', 'PCA9685 (0x40):PWM1', 'zolty'], ['GND', 'ESP:GND', 'czarny'], ['VIN+', 'ESP:5V', 'czerwony'], ['VIN−', 'ESP:GND', 'czarny'], ['OUT+', 'COB zimny:+', 'czerwony'], ['OUT−', 'COB zimny:−', 'czarny']] },
@@ -178,7 +177,7 @@ const TESTY = [
     ster: [{ typ: 'ws', k: 0, kolory: [['ciepły', 255, 160, 60], ['czerwony', 255, 0, 0], ['zgaś', 0, 0, 0]], anim: [['po kolei', 1], ['awaria (mruganie)', 5]], piksele: SCH.n_sloty }],
     uwagi: 'Sygnał 3,3 V na pierwszej diodzie — jeśli mruga przypadkowo, dodaj 330 Ω i krótki przewód danych.' },
 
-  { id: 'czytnik', krok: 'kola', esp: 'wieza', nazwa: 'Czytnik kapsuły (SS49E przez ADS1115 B)',
+  { id: 'czytnik', krok: 'kola', esp: 'wieza', nazwa: 'Czytnik kapsuły (SS49E przez ADS1115)',
     opis: 'Kapsuła z magnesem w podstawie w czytniku → analiza u Fizyka. Zawsze ten sam biegun.',
     polacz: [adsB(), hallAds('czytnik kapsuły', ADS_B, 2)],
     start: [...kanalyStart, 'ADS ' + I2.adsB],
@@ -197,13 +196,13 @@ const TESTY = [
 
   // ---------- AKT IV ----------
   { id: 'planety', krok: 'planety', esp: null, lista: ['Karteczka Atlas przyłożona do telefonu Astronoma otwiera Atlas nieba', 'Inny telefon nie otwiera'] },
-  { id: 'fragmenty', krok: 'fragmenty', esp: 'wieza', nazwa: 'Fragmenty rdzenia — 4 gniazda + pierścień LED',
-    opis: 'SS49E pod gniazdami I–IV (ADS1115 A) rozpoznają fragmenty; pierścień WS2812B rdzenia (dane przez zawias do blatu).',
-    polacz: [adsA(), hallAds('gniazdo I', ADS_A, 0), hallAds('gniazdo II', ADS_A, 1), hallAds('gniazdo III', ADS_A, 2), hallAds('gniazdo IV', ADS_A, 3), wsTasma('pierścień rdzenia', W.ws_blat, W.n_rdzen)],
-    start: [...kanalyStart, 'ADS ' + I2.adsA, 'WS 1 ' + W.ws_blat + ' ' + W.n_rdzen, 'WSB 1 60'],
-    widok: [0, 1, 2, 3].map(ch => ({ typ: 'hall', ads: I2.adsA, ch, nazwa: 'gniazdo ' + ['I', 'II', 'III', 'IV'][ch] })),
-    ster: [{ typ: 'ws', k: 1, kolory: [['biały', 255, 255, 255], ['złoty', 255, 170, 40], ['zgaś', 0, 0, 0]], anim: [['tęcza', 4], ['awaria', 5]] }],
-    uwagi: 'Każdy fragment w swoim gnieździe daje wyraźne odchylenie; wyjęty — wraca do ok. 1650 mV.' },
+  { id: 'rdzen', krok: 'planety', esp: 'wieza', nazwa: 'Rdzeń — pierścień LED (rozruch reaktora)',
+    opis: 'Po planetach reaktor rusza: pierścień WS2812B pod kopułą rdzenia rozświetla się i gaśnie (awaria). Dane z wieży przez zawias do blatu. Od 2026-12-15 bez 4 gniazd fragmentów.',
+    polacz: [wsTasma('pierścień rdzenia', W.ws_blat, W.n_rdzen)],
+    start: ['WS 1 ' + W.ws_blat + ' ' + W.n_rdzen, 'WSB 1 60', 'WSA 1 2'],
+    widok: [],
+    ster: [{ typ: 'ws', k: 1, kolory: [['biały', 255, 255, 255], ['złoty', 255, 170, 40], ['zgaś', 0, 0, 0]], anim: [['rozruch (ładowanie)', 2], ['tęcza', 4], ['awaria', 5]] }],
+    uwagi: 'Wszystkie 16 diod świeci równo; „awaria” mruga wolno i gaśnie (bez stroboskopu).' },
   { id: 'awaria', krok: 'awaria', esp: 'schowek', nazwa: 'Awaria reaktora — mruganie i GD',
     opis: 'Wszystko mruga i gaśnie; potem GD na miejsce 6. Test: diody slotów mrugają, sloty rozpoznają GD na 6.',
     polacz: [wsTasma('diody slotów', SCH.ws_sloty, SCH.n_sloty)],

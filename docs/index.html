@@ -442,7 +442,7 @@ const STEP_TEXT = {
   zegary: () => zegaryHTML(),
   awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie jego baterię i dołączcie ją do szeregu. Szybko!',
   reaktor: () => { const moje = TALENT_KEYS.filter(t => hasTalent(ROLE, t, S.meta)).map(t => '<b>' + TALENT_ZNAK[t] + '</b> (' + TALENTS[t].name + ')');
-    return 'Reaktor buczy, ale most w czasie jest zamknięty. Cztery karty czekają w czterech książkach: każda karta to jedno z Was. W których? Ktoś, kto czyta przeszłość, odczyta to z listu Zegarmistrza (przycisk niżej). Potem rozłóżcie płachtę z paczki na podłodze, połóżcie karty na polach z tymi samymi znakami i spójrzcie przez soczewki czasu — <b>wszyscy naraz</b>.'
+    return 'Reaktor buczy, ale most w czasie jest zamknięty, a rdzeń stoi pusty. Jego cztery fragmenty to Wy: cztery karty czekają w czterech książkach, każda karta to jedno z Was. W których? Ktoś, kto czyta przeszłość, odczyta to z listu Zegarmistrza (przycisk niżej). Potem rozłóżcie płachtę z paczki na podłodze, połóżcie karty na polach z tymi samymi znakami i spójrzcie przez soczewki czasu — <b>wszyscy naraz</b>.'
       + lensBtn('ksiazki').replace('Soczewka czasu (aparat)', 'Soczewka czasu: list z książkami')
       + (moje.length ? '<div style="margin-top:8px">Twoja karta: ' + moje.join(', ') + '.</div>' : '')
       + '<div style="margin-top:10px"><a class="btn" href="tkanina.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu: tkanina</a></div>'; },
@@ -615,7 +615,7 @@ function stepSound() {
   const now = STEPS.filter((s, i) => stepSolved(S, i)).map(s => s.key);
   if (solvedSeen) {
     const fresh = now.filter(k => !solvedSeen.includes(k));
-    if (fresh.includes('fragmenty')) blackout();          // finał: awaria reaktora
+    if (fresh.includes('planety')) { powerUp(3.4); setTimeout(blackout, 3000); }   // planety: reaktor rusza… i awaria (bez fragmentów, 2026-12-15)
     else if (fresh.includes('awaria') || fresh.includes('reaktor')) powerUp();   // ostatni pierwiastek podłączony / most otwarty
     else if (fresh.length && !fresh.includes('sejf')) Snd.clank(true);
   }
@@ -633,11 +633,11 @@ function blackout() {
   setTimeout(() => d.remove(), 6000);
 }
 // reaktor wraca: ciepła poświata narasta z ciemności, słychać buczenie
-function powerUp() {
+function powerUp(sek = 7) {
   const d = document.createElement('div');
   d.style.cssText = 'position:fixed;inset:0;z-index:80;pointer-events:none;background:radial-gradient(circle at 50% 55%,rgba(255,190,90,.55),rgba(0,0,0,.95) 70%);opacity:1;transition:opacity 2.5s';
   document.body.appendChild(d);
-  try { Snd.reactorHum(7); } catch (e) {}
+  try { Snd.reactorHum(sek); } catch (e) {}
   setTimeout(() => { d.style.opacity = 0; }, 2600);
   setTimeout(() => d.remove(), 5400);
 }

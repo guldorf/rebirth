@@ -3,7 +3,7 @@
 # kryptexem): Ø80 × 62 mm, stoi w środku wieży na 3 słupkach półki (cad/kryptex_klapka.py) — czopy słupków wchodzą
 # w dołki tarczy dolnej, więc kryptex stoi zawsze tak samo (linia odczytu w stronę otworu) i da się go wyjąć:
 # unieść o 2 mm i wysunąć przez otwartą klapkę. 5 pierścieni z liczbami 1–20, kod od góry 11 · 10 · 8 · 3 · 15.
-# W środku szuflada Ø51 × ok. 55 mm (fragment 1 + zwinięte wyblakłe zdjęcie, krótszy bok ok. 45 mm).
+# W środku szuflada Ø51 × ok. 55 mm (zwinięte wyblakłe zdjęcie, krótszy bok ok. 45 mm).
 #
 # Mechanizm (oś pionowa z, spód z = 0, kąt 0° = szczelina = linia odczytu ze znacznikami na tarczach):
 #   OBUDOWA (biała) — rura zew. Ø59,6 z kołnierzem Ø65 u góry; podłużna szczelina od dolnego zęba do góry.
