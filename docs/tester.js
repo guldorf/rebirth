@@ -80,7 +80,7 @@ const TESTY = [
     uwagi: 'Sprawdź głośność w zamkniętym pudełku (rozpiska: tel-df). Brak odpowiedzi i brak dźwięku = zamienione RX/TX albo brak karty.' },
 
   { id: 'zasilanie', krok: 'wspolne', esp: null, nazwa: 'Zasilanie 18650 + IP5328P',
-    lista: ['Ładowanie przez USB-C z tyłu wieży (dioda modułu świeci)', 'Miernik: 5 V na wyjściu bez obciążenia (4,9–5,2 V)', 'Pod obciążeniem: pasek LED na biało + 2 serwa ruszają naraz → napięcie nie spada poniżej 4,7 V, ESP się nie resetuje', 'Ukryty włącznik odcina zasilanie', 'Czas pracy: 2 h zabawy (pasek, dźwięk) na pełnych ogniwach'] },
+    lista: ['Ładowanie przez USB-C z tyłu wieży (dioda modułu świeci)', 'Miernik: 5 V na wyjściu bez obciążenia (4,9–5,2 V)', 'Pod obciążeniem: pasek LED na biało + 2 serwa ruszają naraz → napięcie nie spada poniżej 4,7 V, ESP się nie resetuje', 'Klucz zasilania (pogo w ścianie 4): po wyjęciu wszystko gaśnie, po włożeniu wraca (moduł sam się budzi? jeśli nie — przycisk modułu)', 'Czas pracy: 2 h zabawy (pasek, dźwięk) na pełnych ogniwach'] },
 
   // ---------- AKT I ----------
   { id: 'logowanie', krok: 'logowanie', esp: null, lista: ['Sieć Chronos_Ekspres widoczna, hasło z wizytówki działa', 'QR z wizytówki otwiera grę na każdym telefonie', 'Układanka na start (ok. 4 ruchy) na 4 telefonach'] },
