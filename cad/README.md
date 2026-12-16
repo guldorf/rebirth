@@ -119,10 +119,6 @@ Autor: zawiasy trzymające wieżę muszą być **pełne, na całej długości bo
 - Przewody: od wieży kanałem w skrajnym knykciu sześciokąta do komory przed rurką, rurką na drugą stronę, kanałem w skrajnym knykciu segmentu i rowkiem w płycie. Montaż: rurkę wsunąć od strony segmentu do oporu, przewody, zatyczka.
 - Skrypt sprawdza: obrót sześciokąta 0…95° bez kolizji z segmentem, rurka bez kolizji, wszystkie STL szczelne. Podgląd `podglad/zawias_wiezy.png`.
 
-## Cyfry-gwiazdozbiory na segmentach wieży (`segment_cyfry.py`, 2026-12-16)
-- Cyfry 1–9 jako gwiazdy połączone liniami (kanciaste, nieregularne; linie 1 mm, gwiazdy Ø1,7–3,2, kilka luźnych gwiazd tła). Wkładka w drugim kolorze 0,6 mm w licu segmentu 37 × 40.
-- Pliki `stl/wieza/segment_<n>_baza` + `segment_<n>_gwiazdy` (1 obiekt, licem do stołu). Podgląd `podglad/segment_cyfry_gwiazdozbiory.png` (widok z zewnątrz wieży; w STL rysunek odbity, bo lico patrzy na zewnątrz).
-
 ## Segmenty blatu z dwóch części (`segment_2cz.py`, 2026-12-16)
 
 Autor: dostęp do elektroniki w blacie — ścianki **2, 3, 4** (blat) z dwóch części, grubość jak dotąd **6 mm** (ścianka 1 = segment ze slotami, 5 i 6 = schowek — pojedyncze).
