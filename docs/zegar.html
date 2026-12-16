@@ -307,8 +307,8 @@ function frame(t) {
   ctx.setTransform(K, 0, 0, K, 0, 0); ctx.clearRect(0, 0, W, W);
   ctx.drawImage(plate, 0, 0);
   ctx.save(); ctx.beginPath(); ctx.arc(C0, C0, RW - 6, 0, 7); ctx.clip();
-  const a1 = M / 60 * 2 * Math.PI + t * 0.3, A = [];   // wszystkie koła kręcą się cały czas (autor 2026-12-16), korba je dodatkowo pcha
-  const esc = (Math.floor(t * 5) + Math.min(1, (t * 5 % 1) * 6)) * 2 * Math.PI / 15;   // wychwyt: skok co 0,2 s
+  const a1 = M / 60 * 2 * Math.PI, A = [];   // koła kręcą się TYLKO przy ruchu korby (autor 2026-12-16)
+  const esc = -a1 * 6;                                   // wychwyt też idzie za korbą
   D.forEach(d => rotImg(d.img, d.pos, a1 * d.k));
   T.forEach((g, i) => { A[i] = i === 0 ? a1 : g.esc ? esc : g.k ? a1 * g.k : -A[g.par] * T[g.par].n / g.n + (g.off || 0); });
   [14, 15, 16, 17, 18, 19, 20, 12, 13, 7, 8, 9, 10, 11, 4, 5, 6, 0, 1, 2, 3].forEach(i => rotImg(T[i].img, T[i].pos, A[i]));
