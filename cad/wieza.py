@@ -1,6 +1,6 @@
 # REBIRTH — wieża w 3 pierścieniach (decyzje autora 2026-12-13).
 #   1 DOLNY   0 … 109  bęben z oknem w ścianie 0 (teleport), 2 × 18650 PIONOWO w narożnikach 4|5 i 5|6, korba (ściana 8, 85),
-#                      śrubokręt (ściana 5 kołnierz / ściana 0 śruba, 92), USB-C (ściana 4), nad nim klucz zasilania (pogo, 2026-12-16)
+#                      śrubokręt (ściana 5 kołnierz / ściana 0 śruba, 92), USB-C (ściana 4) zasłonięte kluczem zasilania (pogo, 2026-12-16)
 #   2 ŚRODKOWY 109 … 186  9 segmentów przesuwanych góra–dół (ściany 0, 2–9), za każdym ślizg z garbem i mikroprzełącznik;
 #                      półka kryptexu (cad/kryptex_klapka.py) leży na półeczkach przy ścianach
 #   3 GÓRNY  186 … 255 + dach 4  ściany 1–6 (7, 8, 9, 0 = klapka kryptexu, osobny plik), zawias klapki na ścianie 6,
@@ -11,7 +11,7 @@
 # Wygląd (autor): srebrno-złota z dodatkiem białego jak zewnętrzna strona stołu. Od 2026-12-14 (autor: H2D, dwie dysze)
 # białe ścieżki idą PIONOWO jak na ściankach pudełka (scianka_wzor: tory co 4,6 wzdłuż wysokości, skoki pod 45° na sąsiedni
 # tor, pola lutownicze na końcach) — na każdej ścianie pierścienia 1 i na ścianach 1–6 pierścienia 3 (7, 8, 9, 0 = klapka),
-# omijają okno, otwory, USB, szczelinę LED i zawias klapki; wtopione 0,6 w lico. Ścieżki na dachu bez zmian (3 warstwy).
+# omijają okno, otwory, szczelinę LED i zawias klapki; wtopione 0,6 w lico (przechodzą też przez klucz-zaślepkę USB na ścianie 4). Ścieżki na dachu bez zmian (3 warstwy).
 # Pasek LED (ściana 1) za mlecznymi wkładkami (osobne paski, druk płasko).
 # Pliki: cad/stl/wieza/ — pierścienie (baza srebrno-złota + białe części wczytać RAZEM jako 1 obiekt), segment, ślizgi,
 #   wkładki LED, kielich anteny, test prowadnicy segmentu.
@@ -42,11 +42,15 @@ KORBA_V, KORBA_R = 85.0, 6.3
 SRUBA_V, SRUBA_R0 = 92.0, AN.OTW_D / 2              # ściana 0: otwór Ø11,6 na śrubę
 SRUBA_R5 = AN.RURA_D / 2 + 2.0 + 0.15               # ściana 5: tuleja złotego kołnierza Ø20
 USB = (5.0, 6.0, 9.5)
-# --- klucz zasilania (autor 2026-12-16): magnetyczne złącze pogo 2-pin w ścianie 4 nad USB-C, klucz zlicowany ze ścianą ---
-# klucz zwiera 2 piny złącza = włącznik całej gry (linia 5 V z modułu IP5328P); w kluczu połówka z polami, w wieży połówka z pinami
-KL_U, KL_V0, KL_W, KL_H = -10.0, 28.0, 10.0, 25.0   # środek u, dół v, szerokość, wysokość (dłuższy bok pionowo, wzdłuż ścieżek)
-KL_L, KL_LUZ, KL_R = 10.0, 0.15, 1.5                 # długość klucza (lico → czoło złącza), luz w otworze na stronę, promień narożników
-KL_CAP, KL_SC, KL_POL = 1.6, 1.2, 0.6                # lico klucza, ścianka, półka pod wkładkę
+# --- klucz zasilania + zaślepka USB (autor 2026-12-16): jedna część w ścianie 4, zlicowana ze ścianą ---
+# górą: trzpień z połówką magnetycznego złącza pogo 2-pin (z polami) — klucz zwiera 2 piny = włącznik całej gry (5 V z IP5328P);
+# dołem: lico zasłania gniazdo USB-C (po wyjęciu klucza: wnęka 3 mm, w jej dnie otwór USB w płytce, gniazdo przyklejone za nią)
+USB_U = -9.5                                         # środek gniazda USB-C na ścianie 4 (u); USB = (±u, v0, v1)
+KL_U, KL_V0, KL_W, KL_H = -9.5, 2.5, 16.0, 37.5     # lico: środek u, dół v, szerokość, wysokość
+ST_V0, ST_W, ST_H = 15.0, 10.0, 24.0                # trzpień ze złączem (dłuższy bok pionowo)
+KL_L, KL_LUZ, KL_R = 10.0, 0.15, 1.5                 # długość klucza (lico → czoło złącza), luz na stronę, promień narożników
+KL_CAP, KL_SC, KL_POL = 1.6, 1.2, 0.6                # lico nad wnęką, ścianka trzpienia, półka pod wkładkę
+USB_PL = (GR + 0.1, GR + 1.3)                        # płytka z otworem USB za licem (g)
 LED_U, LED_V0, LED_V1, LED_WREB, LED_UREB = 7.0, 6.0, 249.0, 1.0, 8.5   # szczelina ±7, wpust od środka ±8,5 × 1
 # --- segmenty (tor 111–183 jak w modelu) ---
 TOR_U, TOR_V0, TOR_V1, TOR_G = 19.0, 111.0, 183.0, 1.5
@@ -147,45 +151,51 @@ def zaokr(w, h, r, c=(0.0, 0.0)):
     return m3.CrossSection.square([w - 2 * r, h - 2 * r], True).offset(r, m3.JoinType.Round, 2.0, 24).translate(list(c))
 
 KL_C = (KL_U, KL_V0 + KL_H / 2)
+ST_C = (KL_U, ST_V0 + ST_H / 2)
 
 def stadion_v(l, w):
-    """stadion (zaokrąglone końce) wzdłuż v — jak bateria_kostka.stadion, obrócony"""
-    return BK.stadion(l, w).rotate(90).translate(list(KL_C))
+    """stadion (zaokrąglone końce) wzdłuż v na osi trzpienia — jak bateria_kostka.stadion, obrócony"""
+    return BK.stadion(l, w).rotate(90).translate(list(ST_C))
 
 def klucz_otwor():
-    """otwór w ścianie 4 i kanał klucza w uchwycie (układ ściany: u, v, g od lica w głąb), do czoła złącza z pinami"""
-    return na_scianie(SC_USB, zaokr(KL_W + 2 * KL_LUZ, KL_H + 2 * KL_LUZ, KL_R + KL_LUZ, KL_C).extrude(KL_L + 1).translate([0, 0, -1]))
+    """otwór na lico w ścianie 4 (do płytki USB) + kanał trzpienia do czoła złącza z pinami (układ ściany: u, v, g od lica)"""
+    L = KL_LUZ
+    return na_scianie(SC_USB, zaokr(KL_W + 2 * L, KL_H + 2 * L, KL_R + L, KL_C).extrude(USB_PL[0] + 1).translate([0, 0, -1])
+                      + zaokr(ST_W + 2 * L, ST_H + 2 * L, KL_R + L, ST_C).extrude(KL_L + 1).translate([0, 0, -1]))
 
 def klucz_uchwyt():
-    """uchwyt od środka ściany 4: kanał klucza, w jego dnie gniazdo połówki złącza z pinami (jak bateria_kostka.gniazdo_test,
-    wkładana od strony kanału, klej), przelot na nóżki i przewody do środka wieży; spód pod 45° (druk stojąco bez podpór)"""
-    u0, u1 = KL_U - KL_W / 2 - KL_LUZ - 2.0, KL_U + KL_W / 2 + KL_LUZ + 2.0
-    v0, v1 = KL_V0 - KL_LUZ - 2.0, KL_V0 + KL_H + KL_LUZ + 2.0
+    """blok od środka ściany 4, od dołu pierścienia (druk stojąco bez podpór): na dole płytka z otworem USB i wnęka na gniazdo
+    USB-C (otwarta do środka wieży, gniazdo przyklejone do płytki), nad nią kanał trzpienia, w jego dnie gniazdo połówki złącza
+    z pinami (jak bateria_kostka.gniazdo_test, wkładana od strony kanału, klej), przelot na nóżki i przewody"""
+    L = KL_LUZ
+    u0, u1 = KL_U - KL_W / 2 - L - 2.0, KL_U + KL_W / 2 + L + 2.0
+    v1 = ST_V0 + ST_H + L + 2.0
     g1 = KL_L + BK.ZL_H + 1.5
-    blok = prost_sc(SC_USB, u0, u1, v0, v1, GR - 0.3, g1)
-    lisc = prost_sc(SC_USB, u0, u1, v0 - (g1 - GR) - 0.01, v0 - (g1 - GR), GR - 0.3, GR + 0.2)
-    m = m3.Manifold.batch_hull([blok, lisc]) ^ WN(v0 - g1 - 5, v1 + 5)
-    L, Z = BK.ZL_LUZ, KL_L
-    kor = stadion_v(BK.ZL_L + 2 * L, BK.ZL_W + 2 * L).extrude(BK.ZL_H + 0.01).translate([0, 0, Z])
-    ucho = stadion_v(BK.ZL_UCHO_L + 2 * L, BK.ZL_UCHO_W + 2 * L + 0.4).extrude(BK.ZL_UCHO_Z + BK.ZL_UCHO_T).translate([0, 0, Z])
+    m = prost_sc(SC_USB, u0, u1, 0.0, v1, GR - 0.3, g1) ^ WN(-1, v1 + 1)
+    m -= prost_sc(SC_USB, u0 + 1.6, u1 - 1.6, 1.2, ST_V0 - L - 1.6, USB_PL[1], g1 + 1)          # wnęka na gniazdo USB-C
+    m -= prost_sc(SC_USB, USB_U - USB[0], USB_U + USB[0], USB[1], USB[2], -1, USB_PL[1] + 0.5)   # otwór USB w płytce
+    Z = KL_L
+    kor = stadion_v(BK.ZL_L + 2 * BK.ZL_LUZ, BK.ZL_W + 2 * BK.ZL_LUZ).extrude(BK.ZL_H + 0.01).translate([0, 0, Z])
+    ucho = stadion_v(BK.ZL_UCHO_L + 2 * BK.ZL_LUZ, BK.ZL_UCHO_W + 2 * BK.ZL_LUZ + 0.4).extrude(BK.ZL_UCHO_Z + BK.ZL_UCHO_T).translate([0, 0, Z])
     prz = stadion_v(BK.ZL_L - 2, 2.4).extrude(g1 - Z - BK.ZL_H + 2).translate([0, 0, Z + BK.ZL_H - 0.5])
     return m - na_scianie(SC_USB, kor + ucho + prz)
 
 def klucz_zasilania():
-    """klucz (układ ściany: z = g, lico z = 0 równo ze ścianą): skorupa z licem 1,6, od środka gniazdo na wkładkę ze złączem;
-    na dolnej krawędzi lica płytka fazka na paznokieć (wyjmowanie)"""
-    k = zaokr(KL_W, KL_H, KL_R, KL_C).extrude(KL_L)
-    k -= zaokr(KL_W - 2 * (KL_SC + KL_POL), KL_H - 2 * (KL_SC + KL_POL), 0.6, KL_C).extrude(KL_L).translate([0, 0, KL_CAP])
-    k -= zaokr(KL_W - 2 * KL_SC, KL_H - 2 * KL_SC, 0.6, KL_C).extrude(BK.ZL_H + 1).translate([0, 0, KL_L - BK.ZL_H])
-    fz = m3.Manifold.batch_hull([m3.Manifold.cube([6.0, 1.4, 0.1]).translate([KL_U - 3.0, KL_V0 - 0.1, -0.1]),
-                                 m3.Manifold.cube([6.0, 0.1, 1.4]).translate([KL_U - 3.0, KL_V0 - 0.1, -0.1])])
+    """klucz-zaślepka (układ ściany: z = g, lico z = 0 równo ze ścianą): płyta lica 3 mm (zasłania też USB) + trzpień do 10 mm
+    z gniazdem na wkładkę ze złączem; na prawej krawędzi lica płytka fazka na paznokieć (wyjmowanie)"""
+    k = zaokr(KL_W, KL_H, KL_R, KL_C).extrude(GR) + zaokr(ST_W, ST_H, KL_R, ST_C).extrude(KL_L - GR + 0.01).translate([0, 0, GR - 0.01])
+    k -= zaokr(ST_W - 2 * (KL_SC + KL_POL), ST_H - 2 * (KL_SC + KL_POL), 0.6, ST_C).extrude(KL_L).translate([0, 0, KL_CAP])
+    k -= zaokr(ST_W - 2 * KL_SC, ST_H - 2 * KL_SC, 0.6, ST_C).extrude(BK.ZL_H + 1).translate([0, 0, KL_L - BK.ZL_H])
+    ue = KL_U + KL_W / 2
+    fz = m3.Manifold.batch_hull([m3.Manifold.cube([1.4, 8.0, 0.1]).translate([ue - 1.3, KL_C[1] - 4.0, -0.1]),
+                                 m3.Manifold.cube([0.1, 8.0, 1.4]).translate([ue, KL_C[1] - 4.0, -0.1])])
     return k - fz
 
 def klucz_wklad():
-    """wkładka ze złączem (połówka z polami, czołem równo z końcem klucza — jak w dekielku baterii): złącze wkłada się od tyłu,
-    uszy na półce 2 mm od czoła; za nim mostek z drutu między dwoma polami (lut); wkładka wklejona w klucz"""
+    """wkładka ze złączem (połówka z polami, czołem równo z końcem trzpienia — jak w dekielku baterii): złącze wkłada się od tyłu,
+    uszy na półce 2 mm od czoła; za nim mostek z drutu między dwoma polami (lut); wkładka wklejona w trzpień"""
     L = BK.ZL_LUZ; z0 = KL_L - BK.ZL_H
-    w = zaokr(KL_W - 2 * KL_SC - 0.2, KL_H - 2 * KL_SC - 0.2, 0.5, KL_C).extrude(BK.ZL_H).translate([0, 0, z0])
+    w = zaokr(ST_W - 2 * KL_SC - 0.2, ST_H - 2 * KL_SC - 0.2, 0.5, ST_C).extrude(BK.ZL_H).translate([0, 0, z0])
     w -= stadion_v(BK.ZL_L + 2 * L, BK.ZL_W + 2 * L).extrude(BK.ZL_H + 1).translate([0, 0, z0 - 0.5])
     w -= stadion_v(BK.ZL_UCHO_L + 2 * L, BK.ZL_UCHO_W + 2 * L + 0.4).extrude(BK.ZL_H - BK.ZL_UCHO_Z + 0.5).translate([0, 0, z0 - 0.5])
     return w
@@ -196,7 +206,6 @@ def pierscien1():
     m -= walec_sc(SC_KOGUT, 0, SRUBA_V, SRUBA_R0, -1, GR + 1)
     m -= walec_sc(SC_SRUBA, 0, SRUBA_V, SRUBA_R5, -1, GR + 1)
     m -= walec_sc(SC_KORBA, 0, KORBA_V, KORBA_R, -1, GR + 1)
-    m -= prost_sc(SC_USB, -USB[0], USB[0], USB[1], USB[2], -1, GR + 1)
     for c in KOSZ_NAR:
         k2, _, _ = koszyk_2d(c)
         for a, b in KOSZ_Z: m += pryzma(k2, a, b)
@@ -289,7 +298,6 @@ def zakazy_sciany(i, pier):
         if i == SC_KOGUT: z += [('p', -OKNO[0], OKNO[0], OKNO[1], OKNO[2]), ('k', 0.0, SRUBA_V, SRUBA_R0)]
         if i == SC_SRUBA: z.append(('k', 0.0, SRUBA_V, SRUBA_R5))
         if i == SC_KORBA: z.append(('k', 0.0, KORBA_V, KORBA_R + 3.0))      # oś korby + podkładka
-        if i == SC_USB: z.append(('p', -USB[0], USB[0], USB[1], USB[2]))
     if pier == 3 and i == 6:                                                # knykcie zawiasu klapki w narożniku 6|7
         uh = float(np.dot(KK.H, os_sciany(6)[1])); z.append(('p', uh - KK.E - 3.0, 99, -99, 999))
     return z
@@ -512,9 +520,13 @@ if __name__ == '__main__':
     KZW = na_scianie(SC_USB, KZ + KWK)
     poza = pryzma(dziesieciokat(AP + 30) - dziesieciokat(AP), -1, Z1 + 1)
     zl_pin = na_scianie(SC_USB, stadion_v(BK.ZL_L, BK.ZL_W).extrude(BK.ZL_H).translate([0, 0, KL_L + 0.01]))
+    kosz_all = m3.Manifold()
+    for c in KOSZ_NAR:
+        k2, wew, _ = koszyk_2d(c); kosz_all += pryzma(wew, 0.0, 77.0)
+    print('  uchwyt klucza / ogniwa 18650 w koszykach:', kol(klucz_uchwyt(), kosz_all), '| / bęben Ø90:', kol(klucz_uchwyt(), beben(45)))
     print('  klucz zasilania: klucz + wkładka / pierścień 1:', kol(KZW, P1), '| wkładka / klucz:', kol(KWK, KZ),
           '| uchwyt poza ścianą:', kol(klucz_uchwyt(), poza), '| złącze z pinami w gnieździe / pierścień 1:', kol(zl_pin, P1),
-          f'| białe na licu klucza {KZB.volume() / WGL:.0f} mm² z {KL_W * KL_H:.0f} | lico w ścianie: u {KL_U - KL_W / 2:.1f}…{KL_U + KL_W / 2:.1f}, v {KL_V0:.0f}–{KL_V0 + KL_H:.0f} (USB v {USB[1]}–{USB[2]})')
+          f'| białe na licu klucza {KZB.volume() / WGL:.0f} mm² z {KL_W * KL_H:.0f} | lico w ścianie: u {KL_U - KL_W / 2:.1f}…{KL_U + KL_W / 2:.1f}, v {KL_V0:.0f}–{KL_V0 + KL_H:.0f} (pod nim USB-C: u {USB_U:.1f}, v {USB[1]}–{USB[2]}, wnęka 3 mm)')
     # białe: ile warstw (0,2 mm) z białym
     def warstwy(m, obrot=False):
         b = m.bounding_box(); return int(round((b[5] - b[2]) / 0.2))
@@ -550,7 +562,7 @@ if __name__ == '__main__':
             ax.add_patch(Circle((c, SRUBA_V), SRUBA_R0, fc=CIE))
         if i == SC_SRUBA: ax.add_patch(Circle((c, SRUBA_V), 11, fc='#e2b23a', ec='#8a6a2c'))
         if i == SC_KORBA: ax.add_patch(Circle((c, KORBA_V), 9, fc='#e2b23a', ec='#8a6a2c'))
-        if i == SC_USB: ax.add_patch(Rectangle((c - USB[0], USB[1]), 2 * USB[0], USB[2] - USB[1], fc=CIE))
+        if i == SC_USB: ax.add_patch(Rectangle((c + KL_U - KL_W / 2, KL_V0), KL_W, KL_H, fc='none', ec=CIE, lw=1.0, ls='--'))
         ax.text(c, -9, f'ściana {i}', ha='center', fontsize=8.5)
     obw = 10 * BOK
     ramka = m3.CrossSection.square([obw, 300]).translate([-BOK / 2, -10])

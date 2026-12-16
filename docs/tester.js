@@ -7,11 +7,11 @@ const PINY = {
     hall_beben: 1, hall_antena: 2, hall_wieza: 4,          // SS49E prosto do ADC1
     sda: 8, scl: 9,                                          // I²C: MCP23017 w wieży + przez zawias do blatu
     serwo_beben: 11, serwo_kryptex: 12,
-    ws_pasek: 13, ws_blat: 14,                               // pasek ściany 1 / dane do blatu (rdzeń)
+    ws_pasek: 13, ws_blat: 14,                               // pasek ściany 1 / dane do blatu (rdzeń, pierścienie totemów)
     enc_clk: 15, enc_dt: 16,                                 // KY-040 korby
     df_tx: 17, df_rx: 18,                                    // DFPlayer
     lampka: 21,                                              // lampka nad kieszenią bębna
-    n_pasek: 14, n_rdzen: 16,
+    n_pasek: 14, n_rdzen: 16, n_totem: 12,
   },
   schowek: {
     slotA: [9, 10, 11, 12, 13, 14, 21], slotB: [1, 2, 4, 5, 6, 7, 8],
@@ -53,11 +53,11 @@ const kanalyStart = ['W ' + W.sda + ',' + W.scl];
 const TESTY = [
   { id: 'i2c', krok: 'wspolne', esp: 'wieza', nazwa: 'Szyna I²C wieża ↔ blat (przez zawias)',
     opis: 'Najpierw ten test: ESP wieży szuka wszystkich modułów I²C. Brak któregoś = przewód SDA/SCL, zasilanie 3,3 V albo adres (zworka ADDR).',
-    polacz: [modulI2C('MCP23017 (wieża, 0x20)', [['A0, A1, A2', 'ESP:GND', 'czarny'], ['RESET', 'ESP:3V3', 'pomaranczowy']]), adsB(), pca(),
+    polacz: [modulI2C('MCP23017 (wieża, 0x20)', [['A0, A1, A2', 'ESP:GND', 'czarny'], ['RESET', 'ESP:3V3', 'pomaranczowy']]), adsB(),
       { nazwa: 'podciąganie I²C przy ESP', piny: [['4,7 kΩ', 'ESP:GPIO' + W.sda, 'niebieski'], ['4,7 kΩ ', 'ESP:GPIO' + W.scl, 'zielony'], ['drugie końce', 'ESP:3V3', 'pomaranczowy']],
         uwaga: 'jeśli moduły mają własne rezystory podciągające — przy 3 modułach razem wystarczą te; przez 0,5 m przewodu dodaj 4,7 kΩ przy ESP' }],
     start: [...kanalyStart, 'SCAN'],
-    widok: [{ typ: 'i2c', oczekiwane: [[I2.mcp, 'MCP23017 — segmenty (wieża)'], [I2.pca, 'PCA9685 — pierścienie COB (blat)'], [I2.adsB, 'ADS1115 — Słońce, Księżyc, czytnik (blat)']] }],
+    widok: [{ typ: 'i2c', oczekiwane: [[I2.mcp, 'MCP23017 — segmenty (wieża)'], [I2.adsB, 'ADS1115 — Słońce, Księżyc, czytnik (blat)']] }],
     ster: [{ typ: 'btn', label: 'szukaj jeszcze raz', cmd: 'SCAN' }],
     uwagi: 'Na końcu przetestuj to samo przez docelowy przewód przez rurkę zawiasu (ok. 0,5 m, 6 żył).' },
 
@@ -140,16 +140,15 @@ const TESTY = [
     uwagi: 'Za korbą: na ESP wieży test „korba” z „wysyłaj do schowka”, tu „za korbą” — licznik ESP-NOW rośnie przy kręceniu.' },
 
   // ---------- AKT III ----------
-  { id: 'totemy', krok: 'totemy', esp: 'wieza', nazwa: 'Totemy — pola Słońce i Księżyc, pierścienie COB',
-    opis: 'SS49E pod polami (przez ADS1115) widzą magnes w totemie: Kogut N na Słońce, Sowa S na Księżyc. Pierścienie COB rozjaśniają się płynnie (PCA9685 → XY-MOS).',
-    polacz: [adsB(), hallAds('pole Słońce', ADS_B, 0), hallAds('pole Księżyc', ADS_B, 1), pca(),
-      { nazwa: 'XY-MOS 1 (Kogut / Słońce)', piny: [['TRIG/PWM', 'PCA9685 (0x40):PWM0', 'zolty'], ['GND', 'ESP:GND', 'czarny'], ['VIN+', 'ESP:5V', 'czerwony'], ['VIN−', 'ESP:GND', 'czarny'], ['OUT+', 'COB ciepły:+', 'czerwony'], ['OUT−', 'COB ciepły:−', 'czarny']] },
-      { nazwa: 'XY-MOS 2 (Sowa / Księżyc)', piny: [['TRIG/PWM', 'PCA9685 (0x40):PWM1', 'zolty'], ['GND', 'ESP:GND', 'czarny'], ['VIN+', 'ESP:5V', 'czerwony'], ['VIN−', 'ESP:GND', 'czarny'], ['OUT+', 'COB zimny:+', 'czerwony'], ['OUT−', 'COB zimny:−', 'czarny']] },
-      { nazwa: 'COB ciepły', piny: [['+', '', ''], ['−', '', '']] }, { nazwa: 'COB zimny', piny: [['+', '', ''], ['−', '', '']] }],
-    start: [...kanalyStart, 'ADS ' + I2.adsB, 'PCAF 1600'],
+  { id: 'totemy', krok: 'totemy', esp: 'wieza', nazwa: 'Totemy — pola Słońce i Księżyc, pierścienie LED',
+    opis: 'SS49E pod polami (przez ADS1115) widzą magnes w totemie: Kogut N na Słońce, Sowa S na Księżyc. Wokół pól pierścienie WS2812B 12 diod (od 2026-12-16 zamiast COB) — w łańcuchu danych blatu za pierścieniem rdzenia: rdzeń 0–15, Słońce 16–27, Księżyc 28–39.',
+    polacz: [adsB(), hallAds('pole Słońce', ADS_B, 0), hallAds('pole Księżyc', ADS_B, 1), wsTasma('rdzeń → Słońce → Księżyc (DOUT do DIN następnego)', W.ws_blat, W.n_rdzen + 2 * W.n_totem)],
+    start: [...kanalyStart, 'ADS ' + I2.adsB, 'WS 1 ' + W.ws_blat + ' ' + (W.n_rdzen + 2 * W.n_totem), 'WSB 1 80',
+      ...Array.from({ length: W.n_totem }, (_, i) => 'WSP 1 ' + (W.n_rdzen + i) + ' 255 150 50'),
+      ...Array.from({ length: W.n_totem }, (_, i) => 'WSP 1 ' + (W.n_rdzen + W.n_totem + i) + ' 170 200 255')],
     widok: [{ typ: 'hall', ads: I2.adsB, ch: 0, nazwa: 'Słońce' }, { typ: 'hall', ads: I2.adsB, ch: 1, nazwa: 'Księżyc', znaki: 'Kogut i Sowa muszą dać przeciwne znaki' }],
-    ster: [{ typ: 'pca', ch: 0, nazwa: 'COB ciepły (Słońce)' }, { typ: 'pca', ch: 1, nazwa: 'COB zimny (Księżyc)' }],
-    uwagi: 'Rozjaśnianie bez migania (też w telefonie przez aparat). Totem przez 1 mm blatu: odchylenie wyraźne, inny totem — znak przeciwny.' },
+    ster: [{ typ: 'ws', k: 1, kolory: [['ciepły (wszystkie)', 255, 150, 50], ['zimny (wszystkie)', 170, 200, 255], ['zgaś', 0, 0, 0]], anim: [['po kolei', 1], ['rozruch (ładowanie)', 2]] }],
+    uwagi: 'Po starcie: pierścień Słońca ciepły, Księżyca zimny (rdzeń zgaszony). „Po kolei” sprawdza kolejność w łańcuchu. Totem przez 1 mm blatu: odchylenie wyraźne, inny totem — znak przeciwny.' },
 
   { id: 'szufladka', krok: 'totemy', esp: 'schowek', nazwa: 'Szufladka z kołem-kluczem (serwo SG90)',
     opis: 'Po totemach serwo w bocznym trójkącie schowka wypycha szufladkę o ok. 18 mm.',

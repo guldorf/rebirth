@@ -24,6 +24,6 @@ Montaż:
 5. Klapka kryptexu: oś z filamentu 1,75 przez otwór w dachu (przy narożniku 6|7), koniec zalać klejem.
 6. Kielich w dach (klej), pod jego dnem od środka czujnik SS49E.
 7. Wkładki LED od środka w szczeliny ściany 1, pasek WS2812B na ich tył.
-8. Klucz zasilania (ściana 4, nad USB-C): złącze pogo z pinami wsunąć od zewnątrz przez otwór do gniazda w uchwycie (czoło równo z dnem kanału, klej), przewody przelotem do środka. Złącze z polami od tyłu we wkładkę, mostek z drutu między polami, wkładkę wkleić w klucz. Przed klejeniem sprawdzić, w którą stronę klucz wchodzi (magnesy N/S).
+8. Klucz zasilania + zaślepka USB (ściana 4): gniazdo USB-C wkleić od środka do płytki z otworem (we wnęce na dole uchwytu). złącze pogo z pinami wsunąć od zewnątrz przez otwór do gniazda w uchwycie (czoło równo z dnem kanału, klej), przewody przelotem do środka. Złącze z polami od tyłu we wkładkę, mostek z drutu między polami, wkładkę wkleić w klucz. Przed klejeniem sprawdzić, w którą stronę klucz wchodzi (magnesy N/S).
 
 Do zrobienia: nowy bęben Ø88 z 4 kieszeniami (`beben.py`), podstawa wieży, miejsce głośnika, półka elektroniki.

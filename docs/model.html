@@ -485,7 +485,7 @@ czesc('zamek', 'plansza', 'Sześciokąt z zamkiem', 'Na tym samym segmencie blat
 czesc('tyl', 'plansza', 'Sześciokąt z wieżą', 'Tylny sześciokąt (bok 100) na zawiasie przy blacie, na nim podstawa wieży; rowkiem pod spodem idzie przewód do schowka.', null);
 czesc('schowek', 'plansza', 'Schowek z trybami pod pleksą', 'Z lewej (od 2026-12-08): ścianka 5 leży płasko przy blacie, ścianka 6 podniesiona ok. 55° na zawiasie 5|6, pleksa ok. 300 × 177 × 3 mm na skos (ok. 28°) od krawędzi blatu do górnej krawędzi ścianki 6. Pod pleksą 12 kół moduł 3 (11–22 zęby, Ø39–72, miedź / mosiądz / brąz silk, każde z innym ażurem i symbolem planety lub fazy księżyca — tu uproszczone), płyta z osiami i silnik 28BYJ-48 za nią; korba w wieży kręci nimi przez ESP-NOW. Na pleksie tarcza zegara AR Ø96. Od 2026-12-14: za płytą z osiami szufladka na koło-klucz do szkatułki (cad/szufladka.py) — po totemach serwo SG90 wypycha ją z bocznej ścianki (od strony graczy) o ok. 18 mm, dalej gracze wyciągają ją ręką do ogranicznika; bez zatrzasku, zamkniętą trzymają 2 magnesy 6×3. (cad/tryby.py)', null);
 czesc('planety', 'plansza', 'Pierścień 5 planet', 'Propozycja 2026-12-13: na wierzchu sześciokąta z zamkiem z glifami — po rozłożeniu pudełka zamek leży pod spodem, a wierzch jest wolny (wpisane koło Ø183, pierścień Ø88). 5 obrotowych pierścieni (Merkury, Wenus, Mars, Jowisz, Saturn), na obrzeżu 12 znaków zodiaku (krok 14, Astronom).', null);
-czesc('totemy-pola', 'plansza', 'Pola Słońce i Księżyc', 'Pola na totemy (magnes + czujnik Halla). Wokół pola pierścień światła z COB: Słońce biały ciepły, Księżyc biały zimny (krok 12).', null);
+czesc('totemy-pola', 'plansza', 'Pola Słońce i Księżyc', 'Pola na totemy (magnes + czujnik Halla). Wokół pola pierścień LED WS2812B 12 diod (od 2026-12-16 zamiast COB): Słońce biały ciepły, Księżyc biały zimny (krok 12).', null);
 czesc('rdzen', 'plansza', 'Rdzeń z fiolką', 'Reaktor w środku blatu: kopuła, pod nią pierścień WS2812B. Autor 2026-12-15: bez 4 fragmentów i gniazd I–IV — reaktor uruchamiają baterie z pierwiastków, a „fragmentami rdzenia” okazują się gracze (4 karty na tkaninie). Na koniec rdzeń otwiera się i jest w nim fiolka.', null, true);
 czesc('zegar', 'plansza', 'Drugi zegar (sterowany przez wieżę)', 'Zegar ze wskazówkami na blacie, ruszany przez wieżę: gdy gracze kręcą korbą, przesuwa się razem ze wskazówkami w AR i pokazuje godzinę przesuniętą o x (krok 10, „Zegary, które kłamią”). Tarcza bez wskazówek (znacznik AR) jest od 2026-12-08 na pleksie schowka z trybami — z blatu zniknęła.', null, true);
 czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Klocek 64 × 40 × 12,5 z gniazdem w obrysie podstawy próbki (staje tylko w jednym ułożeniu) i znakiem promieniowania; pod gniazdem SS49E. Na telefonie Fizyka startuje analiza.', null, true);
@@ -904,7 +904,7 @@ const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
   o(w.bHall, 5, 'SS49E bęben'); o(w.hDach, 6, 'SS49E antena'); o(w.hPodst, 5, 'SS49E „wieża stoi”'); o(w.led0, 40, 'pasek WS2812B'); o(w.lampa, 5, 'LED nad oknem bębna'); }
 
 // ---------- plansza ----------
-czesc('rtg-blat', 'elektronika', 'Blat: czujniki, światła i wiązka z wieży', 'Wiązka z wieży (cad/zawias_wiezy.py) wchodzi w oś zawiasu na jednym końcu (kanałem w skrajnym knykciu sześciokąta), biegnie rurką Ø8 przez cały zawias i wychodzi na drugim końcu (kanałem w skrajnym knykciu segmentu), dalej w blacie przy tylnej krawędzi (przez zawiasy segmentów). Od 2026-12-14 (autor: przez rurkę zawiasu szło 13 żył) w blacie są moduły I²C na wspólnej szynie z MCP23017 wieży: ADS1115 (4 wejścia analogowe) czyta 3 czujniki SS49E — pod polami Słońce i Księżyc i w czytniku kapsuły (od 2026-12-15 bez 4 gniazd fragmentów rdzenia); PCA9685 daje PWM 2 modułom MOSFET, które sterują pierścieniami COB (ciepły / zimny) wokół pól totemów; czujniki i moduły zasila 3,3 V z ESP32 wieży (autor: szósty przewód zamiast stabilizatora). Przez zawias idzie tylko 6 żył: 5 V, GND (grubsze, 0,5 mm²), 3,3 V, SDA, SCL i dane pierścienia WS2812B 16 LED pod kopułą rdzenia. Drugi zegar: silnik albo wyświetlacz — do ustalenia (bez przewodów w modelu). Do schowka z trybami idzie tylko zasilanie 5 V + GND (z wieżą łączy się przez ESP-NOW).', null, true);
+czesc('rtg-blat', 'elektronika', 'Blat: czujniki, światła i wiązka z wieży', 'Wiązka z wieży (cad/zawias_wiezy.py) wchodzi w oś zawiasu na jednym końcu (kanałem w skrajnym knykciu sześciokąta), biegnie rurką Ø8 przez cały zawias i wychodzi na drugim końcu (kanałem w skrajnym knykciu segmentu), dalej w blacie przy tylnej krawędzi (przez zawiasy segmentów). Od 2026-12-14 (autor: przez rurkę zawiasu szło 13 żył) w blacie są moduły I²C na wspólnej szynie z MCP23017 wieży: ADS1115 (4 wejścia analogowe) czyta 3 czujniki SS49E — pod polami Słońce i Księżyc i w czytniku kapsuły (od 2026-12-15 bez 4 gniazd fragmentów rdzenia); pierścienie WS2812B 12 diod wokół pól totemów (ciepły / zimny, od 2026-12-16 zamiast COB z PCA9685 i MOSFET-ami) są w łańcuchu za pierścieniem rdzenia; czujniki i moduły zasila 3,3 V z ESP32 wieży (autor: szósty przewód zamiast stabilizatora). Przez zawias idzie tylko 6 żył: 5 V, GND (grubsze, 0,5 mm²), 3,3 V, SDA, SCL i dane pierścienia WS2812B 16 LED pod kopułą rdzenia. Drugi zegar: silnik albo wyświetlacz — do ustalenia (bez przewodów w modelu). Do schowka z trybami idzie tylko zasilanie 5 V + GND (z wieżą łączy się przez ESP-NOW).', null, true);
 czesc('rtg-schowek', 'elektronika', 'Schowek z trybami: ESP32-S3, silnik', 'ESP32-S3 schowka za zasłoną (zasilany z wieży), sterownik ULN2003 i silnik krokowy 28BYJ-48 (przewody niebieski, różowy, żółty, pomarańczowy, czerwony) kręcący trybami za korbą. Ten sam ESP obsługuje sloty na segmencie 1. Miejsca robocze.', null, true);
 czesc('rtg-sloty', 'elektronika', 'Sloty: płytka w segmencie 1 + taśma', 'Propozycja (pytanie autora 2026-12-13): jedna płytka 70 × 272 mm pod dnem wgłębienia segmentu 1. W płytkę wlutowane są wprost gniazda magnetycznych złącz pogo 7 slotów (pomiar baterii ADC1 + nóżka diody w baterii) i 7 diod WS2812B (świecą przez otwory w dnie); na płytce rezystory 10 kΩ do 3,3 V i kondensator 1000 µF przy pierwszej diodzie. Do ESP32-S3 schowka jedna taśma 17 żył (złącze IDC) przez zawias 1|5. Wysokość: pod dnem są 4 mm — płytka 1,6 mm + elementy SMD; gniazda pogo (4 mm) przechodzą przez dno.', null, true);
 const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
@@ -944,12 +944,10 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   nazwa('rtg-sloty', gl, new V3(-228, 4, 0), 'taśma 17 żył'); nazwa('rtg-sloty', gl, new V3(-130, 3, -128), '1000 µF');
   // blat: główna wiązka przy tylnej krawędzi
   wiazka(g, [os, new V3(HX + 45, Y, T), new V3(57, Y, T)], ['v5', 'v33', 'gnd', 'sda', 'scl', 'dane'], 1.3, 0.55);   // 6 żył przez zawias (2026-12-14)
-  // moduły I²C (2026-12-14), 3,3 V z ESP wieży: ADS1115 (Słońce, Księżyc, czytnik), PCA9685 (PWM → 2 × MOSFET); ADS A z 4 fragmentami odpadł 2026-12-15
+  // moduły I²C (2026-12-14), 3,3 V z ESP wieży: ADS1115 (Słońce, Księżyc, czytnik); ADS A z 4 fragmentami odpadł 2026-12-15
   const I2C = { adsB: new V3(128, -3.6, -127), pca: new V3(16, -3.6, -118) };
   for (const k of ['adsB']) { const m = plytka(28, 17, 0x1e3f8a, [6, 5]); m.position.copy(I2C[k]); g.add(m); }
-  { const m = plytka(62, 25, 0x1e3f8a, [10, 10]); m.position.copy(I2C.pca); m.rotation.y = Math.PI / 2; g.add(m); }
   wiazka(g, [new V3(57, Y, T), new V3(128, Y, T)], ['v33', 'gnd', 'sda', 'scl'], 1.3, 0.55);                                        // szyna I²C do ADS B
-  wiazka(g, [new V3(22, Y, T), new V3(22, -2.6, -136)], ['v33', 'gnd', 'sda', 'scl'], 1.1, 0.45);                                   // I²C → PCA9685
   wiazka(g, [new V3(124, Y, T), new V3(124, -2.6, I2C.adsB.z - 6)], ['v33', 'gnd', 'sda', 'scl'], 1.1, 0.45);
   // rdzeń: pierścień WS2812B 16 LED pod kopułą
   const RC = new V3(57, 0, -50);
@@ -957,20 +955,18 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, m = wsMod(0x63d6ff); m.scale.set(0.8, 1, 0.8); m.position.set(24 * Math.sin(a), 0, 24 * Math.cos(a)); ring.add(m); }
   ring.add(RT(mesh(new THREE.TorusGeometry(24, 1.2, 6, 48).rotateX(Math.PI / 2), mat(0x1b1b24), false)));
   wiazka(g, [new V3(57, Y, T), new V3(57, Y, -96), new V3(57, Y, -74), new V3(57, 0.5, -74)], ['v5', 'gnd', 'dane'], 1.2, 0.5);
-  // Słońce i Księżyc: SS49E pod polem + MOSFET → pierścień COB
+  // Słońce i Księżyc: SS49E pod polem + pierścień WS2812B 12 diod (łańcuch danych za rdzeniem)
   [[-110, 0xffd9a0], [-40, 0xd8ecff]].forEach(([z, sw], k) => { const h = new V3(150, -1.2, z); const m = hallMod(); m.position.copy(h); g.add(m);
     wiazka(g, [new V3(142, Y, -124 + k * 3), new V3(150, Y, -124 + k * 3), new V3(150, Y, z - 4), h], ['v33', 'gnd', 'an'], 1.1, 0.45);   // z ADS1115 B
-    const mf = plytka(20, 15, 0x153f8a, [7, 6]); mf.position.set(118, -3.6, z); g.add(mf);
-    wiazka(g, [new V3(29, Y, -113 + k * 3), new V3(104 - k * 2, Y, -113 + k * 3), new V3(104 - k * 2, Y, z - 7.5), new V3(118, -2.6, z - 7.5)], ['syg', 'v5', 'gnd'], 1.1, 0.45);   // PWM z PCA9685
-    wiazka(g, [new V3(128, -2.6, z), new V3(150 - 27, Y + 1, z), new V3(150 - 27.3, 0.3, z)], ['v5', 'gnd'], 1.1, 0.45); });
+    wiazka(g, [new V3(57, Y, -74 + k * 3), new V3(104 - k * 2, Y, -74 + k * 3), new V3(104 - k * 2, Y, z), new V3(150 - 19, 0.3, z)], ['v5', 'gnd', 'dane'], 1.1, 0.45); });   // dane z rdzenia
   // czytnik kapsuły: SS49E pod gniazdem próbki
   { const h = new V3(150, 0.8, 45); const m = hallMod(); m.position.copy(h); g.add(m);
     wiazka(g, [new V3(142, Y, -120), new V3(156, Y, -112), new V3(172, Y, -112), new V3(172, Y, 45), new V3(158, Y, 45), h], ['v33', 'gnd', 'an'], 1.1, 0.45); }
   dodaj('rtg-blat', g);
   const o = (x, y, z, t) => nazwa('rtg-blat', g, new V3(x, y, z), t);
   o(HX + 45, 6, -146, 'wiązka z wieży (wyjście z osi zawiasu)'); o(57, 9, -50, 'WS2812B ×16 (rdzeń)');
-  o(128, 4, -127, 'ADS1115 (0x49)'); o(16, 4, -100, 'PCA9685'); o(HX + 45, 6, -134, '6 żył: 5 V, 3,3 V, GND, SDA, SCL, dane');
-  o(150, 4, -110, 'SS49E Słońce'); o(150, 4, -40, 'SS49E Księżyc'); o(118, 3, -110, 'MOSFET COB ciepły'); o(118, 3, -40, 'MOSFET COB zimny'); o(150, 15, 45, 'SS49E czytnik'); }
+  o(128, 4, -127, 'ADS1115 (0x49)'); o(HX + 45, 6, -134, '6 żył: 5 V, 3,3 V, GND, SDA, SCL, dane');
+  o(150, 4, -110, 'SS49E Słońce'); o(150, 4, -40, 'SS49E Księżyc'); o(118, 3, -110, 'WS2812B ×12 Słońce'); o(118, 3, -40, 'WS2812B ×12 Księżyc'); o(150, 15, 45, 'SS49E czytnik'); }
 
 // przełącznik RTG: obudowa = przezroczysta poświata krawędzi (jak klisza), elektronika zostaje w kolorach
 const RTG_MAT = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(0x8cc8ff) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,

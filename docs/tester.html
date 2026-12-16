@@ -409,7 +409,7 @@ function demoPolecenie(c) {
   if (k === 'SLOT') D.sl = true;
   if (k === 'STEP') D.st = 0; if (k === 'STEPM') D.st += a[0];
   if (k === 'NOW' && a[0] === 2) D.now = 0;
-  if (k === 'SCAN') setTimeout(() => linia(JSON.stringify({ t: 'i2c', adr: [32, 64, 73] })), 300);
+  if (k === 'SCAN') setTimeout(() => linia(JSON.stringify({ t: 'i2c', adr: [32, 73] })), 300);
   if (k === 'DF') setTimeout(() => linia('{"t":"df","h":"7eff064800000cfeafef"}'), 300);
   setTimeout(() => linia(JSON.stringify(k === 'ZZ' ? { t: 'err', m: '' } : { t: 'ok', m: k })), 30);
 }
