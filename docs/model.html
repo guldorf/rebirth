@@ -485,7 +485,7 @@ czesc('zamek', 'plansza', 'Sześciokąt z zamkiem', 'Na tym samym segmencie blat
 czesc('tyl', 'plansza', 'Sześciokąt z wieżą', 'Tylny sześciokąt (bok 100) na zawiasie przy blacie, na nim podstawa wieży; rowkiem pod spodem idzie przewód do schowka.', null);
 czesc('schowek', 'plansza', 'Schowek z trybami pod pleksą', 'Z lewej (od 2026-12-08): ścianka 5 leży płasko przy blacie, ścianka 6 podniesiona ok. 55° na zawiasie 5|6, pleksa ok. 300 × 177 × 3 mm na skos (ok. 28°) od krawędzi blatu do górnej krawędzi ścianki 6. Pod pleksą 12 kół moduł 3 (11–22 zęby, Ø39–72, miedź / mosiądz / brąz silk, każde z innym ażurem i symbolem planety lub fazy księżyca — tu uproszczone), płyta z osiami i silnik 28BYJ-48 za nią; korba w wieży kręci nimi przez ESP-NOW. Na pleksie tarcza zegara AR Ø96. Od 2026-12-14: za płytą z osiami szufladka na koło-klucz do szkatułki (cad/szufladka.py) — po totemach serwo SG90 wypycha ją z bocznej ścianki (od strony graczy) o ok. 18 mm, dalej gracze wyciągają ją ręką do ogranicznika; bez zatrzasku, zamkniętą trzymają 2 magnesy 6×3. (cad/tryby.py)', null);
 czesc('planety', 'plansza', 'Pierścień 5 planet', 'Propozycja 2026-12-13: na wierzchu sześciokąta z zamkiem z glifami — po rozłożeniu pudełka zamek leży pod spodem, a wierzch jest wolny (wpisane koło Ø183, pierścień Ø88). 5 obrotowych pierścieni (Merkury, Wenus, Mars, Jowisz, Saturn), na obrzeżu 12 znaków zodiaku (krok 14, Astronom).', null);
-czesc('totemy-pola', 'plansza', 'Pola Słońce i Księżyc', 'Pola na totemy (magnes + czujnik Halla). Wokół pola pierścień LED WS2812B 12 diod (od 2026-12-16 zamiast COB): Słońce biały ciepły, Księżyc biały zimny (krok 12).', null);
+czesc('totemy-pola', 'plansza', 'Pola Słońce i Księżyc', 'Od 2026-12-16 na segmencie 2 (z wieżą; autor: krótsze przewody), wokół otworu śruby — pod leżącą wieżą to tylko płytkie zagłębienia. Pola na totemy (magnes + czujnik Halla). Wokół pola pierścień LED WS2812B 12 diod (od 2026-12-16 zamiast COB): Słońce biały ciepły, Księżyc biały zimny (krok 12).', null);
 czesc('rdzen', 'plansza', 'Rdzeń z fiolką', 'Reaktor w środku blatu: kopuła, pod nią pierścień WS2812B. Autor 2026-12-15: bez 4 fragmentów i gniazd I–IV — reaktor uruchamiają baterie z pierwiastków, a „fragmentami rdzenia” okazują się gracze (4 karty na tkaninie). Na koniec rdzeń otwiera się i jest w nim fiolka.', null, true);
 czesc('zegar', 'plansza', 'Drugi zegar (sterowany przez wieżę)', 'Zegar ze wskazówkami na blacie, ruszany przez wieżę: gdy gracze kręcą korbą, przesuwa się razem ze wskazówkami w AR i pokazuje godzinę przesuniętą o x (krok 10, „Zegary, które kłamią”). Tarcza bez wskazówek (znacznik AR) jest od 2026-12-08 na pleksie schowka z trybami — z blatu zniknęła.', null, true);
 czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Klocek 64 × 40 × 12,5 z gniazdem w obrysie podstawy próbki (staje tylko w jednym ułożeniu) i znakiem promieniowania; pod gniazdem SS49E. Na telefonie Fizyka startuje analiza.', null, true);
@@ -679,13 +679,14 @@ const TORY = [-22, 0, 22], POZ = [30, 46, 62, 78, 94, 110, 126];           // to
 // pola Słońce i Księżyc z pierścieniami światła
 const PIERSCIENIE = [];
 { const g = new THREE.Group(); plansza.add(g);
-  [[150, -110, '☀', 0xffd9a0, '#f3c46a'], [150, -40, '☾', 0xd8ecff, '#bcd7f2']].forEach(([x, z, sym, sw, kol]) => {
+  [[-50, -100, '☀', 0xffd9a0, '#f3c46a'], [-50, 15, '☾', 0xd8ecff, '#bcd7f2']].forEach(   // autor 2026-12-16: z segmentu 4 na segment 2 (krótsze przewody od wieży), wokół otworu śruby (z −44)
+([x, z, sym, sw, kol]) => {
     const tx = tekstura((c, W, H) => { c.fillStyle = '#2c2116'; c.fillRect(0, 0, W, H); c.fillStyle = kol; c.font = '150px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sym, W / 2, H / 2 + 6); });
     const p = cyl(24, 1.2, mat(0xffffff, { map: tx }), 40); p.position.set(x, 0.6, z); g.add(p);
     const rg = new THREE.RingGeometry(25.5, 29, 48); rg.rotateX(-Math.PI / 2);
     const r = mesh(rg, mat(0x222222, { emissive: new THREE.Color(sw), emissiveIntensity: 0.9 }), false); r.position.set(x, 0.5, z); g.add(E(r)); PIERSCIENIE.push(r);
   });
-  dodaj('totemy-pola', g); etykieta('totemy-pola', g, new THREE.Vector3(150, 10, -75), 'Słońce · Księżyc'); }
+  dodaj('totemy-pola', g); etykieta('totemy-pola', g, new THREE.Vector3(-20, 10, -70), 'Słońce · Księżyc'); }
 // tabliczki fal światła + soczewka (autor 2026-12-13: zamiast ludzików i latarni; płaskie tabliczki z nitkami jak na baterii v3);
 // bez mostu i gniazd na stole — gracze przekładają je obok stołu (autor 2026-12-13), dlatego definicja jest niżej, przy rzeczach poza planszą
 function tabliczkiFal() { const g = new THREE.Group();
@@ -945,10 +946,9 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   // blat: główna wiązka przy tylnej krawędzi
   wiazka(g, [os, new V3(HX + 45, Y, T), new V3(57, Y, T)], ['v5', 'v33', 'gnd', 'sda', 'scl', 'dane'], 1.3, 0.55);   // 6 żył przez zawias (2026-12-14)
   // moduły I²C (2026-12-14), 3,3 V z ESP wieży: ADS1115 (Słońce, Księżyc, czytnik); ADS A z 4 fragmentami odpadł 2026-12-15
-  const I2C = { adsB: new V3(128, -3.6, -127), pca: new V3(16, -3.6, -118) };
+  const I2C = { adsB: new V3(-25, -3.6, -127) };   // 2026-12-16: na segmencie 2, przy wyjściu wiązki z wieży
   for (const k of ['adsB']) { const m = plytka(28, 17, 0x1e3f8a, [6, 5]); m.position.copy(I2C[k]); g.add(m); }
-  wiazka(g, [new V3(57, Y, T), new V3(128, Y, T)], ['v33', 'gnd', 'sda', 'scl'], 1.3, 0.55);                                        // szyna I²C do ADS B
-  wiazka(g, [new V3(124, Y, T), new V3(124, -2.6, I2C.adsB.z - 6)], ['v33', 'gnd', 'sda', 'scl'], 1.1, 0.45);
+  wiazka(g, [new V3(-21, Y, T), new V3(-21, -2.6, I2C.adsB.z - 6)], ['v33', 'gnd', 'sda', 'scl'], 1.1, 0.45);                     // szyna I²C do ADS
   // rdzeń: pierścień WS2812B 16 LED pod kopułą
   const RC = new V3(57, 0, -50);
   const ring = new THREE.Group(); ring.position.set(RC.x, 1.2, RC.z); g.add(ring);
@@ -956,17 +956,17 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   ring.add(RT(mesh(new THREE.TorusGeometry(24, 1.2, 6, 48).rotateX(Math.PI / 2), mat(0x1b1b24), false)));
   wiazka(g, [new V3(57, Y, T), new V3(57, Y, -96), new V3(57, Y, -74), new V3(57, 0.5, -74)], ['v5', 'gnd', 'dane'], 1.2, 0.5);
   // Słońce i Księżyc: SS49E pod polem + pierścień WS2812B 12 diod (łańcuch danych za rdzeniem)
-  [[-110, 0xffd9a0], [-40, 0xd8ecff]].forEach(([z, sw], k) => { const h = new V3(150, -1.2, z); const m = hallMod(); m.position.copy(h); g.add(m);
-    wiazka(g, [new V3(142, Y, -124 + k * 3), new V3(150, Y, -124 + k * 3), new V3(150, Y, z - 4), h], ['v33', 'gnd', 'an'], 1.1, 0.45);   // z ADS1115 B
-    wiazka(g, [new V3(57, Y, -74 + k * 3), new V3(104 - k * 2, Y, -74 + k * 3), new V3(104 - k * 2, Y, z), new V3(150 - 19, 0.3, z)], ['v5', 'gnd', 'dane'], 1.1, 0.45); });   // dane z rdzenia
+  [[-100, 0xffd9a0], [15, 0xd8ecff]].forEach(([z, sw], k) => { const h = new V3(-50, -1.2, z); const m = hallMod(); m.position.copy(h); g.add(m);
+    wiazka(g, [new V3(-33, Y, -124 + k * 3), new V3(-84 - k * 3, Y, -124 + k * 3), new V3(-84 - k * 3, Y, z), new V3(-54, Y, z), h], ['v33', 'gnd', 'an'], 1.1, 0.45);   // z ADS1115
+    wiazka(g, [new V3(57, Y, -74 + k * 3), new V3(-8 - k * 3, Y, -74 + k * 3), new V3(-8 - k * 3, Y, z), new V3(-31, 0.3, z)], ['v5', 'gnd', 'dane'], 1.1, 0.45); });   // dane z rdzenia
   // czytnik kapsuły: SS49E pod gniazdem próbki
   { const h = new V3(150, 0.8, 45); const m = hallMod(); m.position.copy(h); g.add(m);
-    wiazka(g, [new V3(142, Y, -120), new V3(156, Y, -112), new V3(172, Y, -112), new V3(172, Y, 45), new V3(158, Y, 45), h], ['v33', 'gnd', 'an'], 1.1, 0.45); }
+    wiazka(g, [new V3(-17, Y, -118), new V3(172, Y, -118), new V3(172, Y, 45), new V3(158, Y, 45), h], ['v33', 'gnd', 'an'], 1.1, 0.45); }
   dodaj('rtg-blat', g);
   const o = (x, y, z, t) => nazwa('rtg-blat', g, new V3(x, y, z), t);
   o(HX + 45, 6, -146, 'wiązka z wieży (wyjście z osi zawiasu)'); o(57, 9, -50, 'WS2812B ×16 (rdzeń)');
-  o(128, 4, -127, 'ADS1115 (0x49)'); o(HX + 45, 6, -134, '6 żył: 5 V, 3,3 V, GND, SDA, SCL, dane');
-  o(150, 4, -110, 'SS49E Słońce'); o(150, 4, -40, 'SS49E Księżyc'); o(118, 3, -110, 'WS2812B ×12 Słońce'); o(118, 3, -40, 'WS2812B ×12 Księżyc'); o(150, 15, 45, 'SS49E czytnik'); }
+  o(-25, 4, -127, 'ADS1115 (0x49)'); o(HX + 45, 6, -134, '6 żył: 5 V, 3,3 V, GND, SDA, SCL, dane');
+  o(-50, 4, -100, 'SS49E Słońce'); o(-50, 4, 15, 'SS49E Księżyc'); o(-25, 3, -88, 'WS2812B ×12 Słońce'); o(-25, 3, 27, 'WS2812B ×12 Księżyc'); o(150, 15, 45, 'SS49E czytnik'); }
 
 // przełącznik RTG: obudowa = przezroczysta poświata krawędzi (jak klisza), elektronika zostaje w kolorach
 const RTG_MAT = new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(0x8cc8ff) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
