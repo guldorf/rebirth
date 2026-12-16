@@ -16,7 +16,7 @@ const ROZPISKA = [
     { id: 'rek-dziennik', domyslnie: true, co: 'Strona z dziennika Zegarmistrza (kryptex)', czeka: 'plik do przygotowania (błędne słowa → kod 11 10 8 …)' },
     { id: 'rek-matma', co: 'Kartka i ołówek do zagadki matematycznej (krok Zapłon reaktora; warunki są na telefonach)', czeka: 'nic — położyć przy grze' },
     { id: 'rek-atlas', co: 'Karteczka Atlas z ukrytą naklejką NFC (NTAG213/215), zapisany adres https://guldorf.github.io/rebirth/atlas.html?nfc=1', czeka: 'naklejka NFC + grafika karteczki; adres zapisać np. aplikacją NFC Tools' },
-    { id: 'rek-wiersz', co: 'Wiersz totemów (dzień i noc)', czeka: 'miejsce i forma (kartka, grawer na wieży?)' },
+    { id: 'rek-wiersz', co: 'Wiersz totemów (dzień i noc)', info: 'na stronie dziennika Zegarmistrza z kryptexu (autor 2026-12-16) — dopisać na tę stronę' },
   ] },
   { id: 'druk', nazwa: 'Wydruki 3D', opis: 'najpierw testy, potem komplety', lista: [
     { id: 'druk-zawias', co: 'Test zawiasu 60 × 40 × 2', plik: 'cad/stl/testy/test_zawiasu_60x40.stl', domyslnie: true, info: 'zrobione 2026-12-03: filament wchodzi z delikatnym luzem' },
