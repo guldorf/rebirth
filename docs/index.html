@@ -463,7 +463,7 @@ const STEP_TEXT = {
 /* ---------- Zegary, które kłamią (wersja z korbką) ---------- */
 // zegary/{t, x, logo, korbka, ok/{rola}}: t = prawdziwa godzina (minuty 0–719, co 5 min), x = przesunięcie (min).
 // Zegary A, B, C (trzej pierwsi gracze) spieszą się o 2x, 5x, 4x. Fizyczna korba w boku wieży obraca wskazówki, które czwarty gracz
-// widzi w AR (zegar.html); trzeba ustawić godzinę z logo Chronos Ekspres; wtedy w AR pod wskazówkami budzi się drugi zegar (widmowe wskazówki) i pokazuje logo + x — gracze poznają x.
+// widzi w AR (zegar.html); trzeba ustawić godzinę z logo Chronos Ekspres; wtedy w AR pod wskazówkami budzi się drugi zegar (czerwone wskazówki) i pokazuje logo + x — gracze poznają x.
 // Każdy z A–C wpisuje prawdziwą godzinę (swój zegar − k·x); krok zaliczony, gdy wszyscy trzej wpiszą dobrze.
 function zegaryInit() {
   Store.once('zegary').then(v => {
