@@ -96,7 +96,8 @@ function lockedMsg() {
 // Koła zębate kręcą się razem z korbką (przekładnia od osi minutowej), wychwyt i balans pracują cały czas.
 const W = 1200, CW = 800, K = CW / W, cv = document.createElement('canvas'); cv.width = cv.height = CW;
 const ctx = cv.getContext('2d');
-const RW = 318;                                       // promień okienka z mechanizmem
+const RW = 430;                                       // promień okienka z mechanizmem (2026-12-16: było 318 — węższa tarcza, więcej mechanizmu)
+const RC = 538;                                       // zewnętrzny brzeg nowej, wąskiej tarczy z cyframi (dalej złota obręcz z wydruku)
 const P = (r, deg) => [r * Math.sin(deg * Math.PI / 180), -r * Math.cos(deg * Math.PI / 180)];
 const off = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; };
 const BRASS = ['#f3d27a', '#c9993a', '#7d5a1c'], STEEL = ['#f2f2ee', '#a9aaa6', '#5d5f5c'], GOLDR = ['#ffe6a8', '#d9a940', '#8a6420'];
@@ -127,13 +128,13 @@ function makeGear(R, n, spokes, tone, opts = {}) {
 }
 function jewel(x, y, r) {                            // rubin w kamieniu łożyskowym
   const j = ctx.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r);
-  j.addColorStop(0, '#ff9aa0'); j.addColorStop(.45, '#c0182c'); j.addColorStop(1, '#5a0710');
+  j.addColorStop(0, '#ffb0f0'); j.addColorStop(.45, '#b42a9a'); j.addColorStop(1, '#3e0838');
   ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.fillStyle = '#d8d6cf'; ctx.fill();
   ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = j; ctx.fill();
   ctx.beginPath(); ctx.arc(x, y, r * .28, 0, 7); ctx.fillStyle = '#2a0408'; ctx.fill();
 }
 function screw(g, x, y, r, a) {
-  const s = g.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r); s.addColorStop(0, '#5b78c8'); s.addColorStop(1, '#162650');
+  const s = g.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r); s.addColorStop(0, '#8fc0ff'); s.addColorStop(.5, '#2d63c8'); s.addColorStop(1, '#0b2160');
   g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = s; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#0b1230'; g.stroke();
   g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#0b1230'; g.fillRect(-r * .8, -r * .14, r * 1.6, r * .28); g.restore();
 }
@@ -143,32 +144,62 @@ const C0 = W / 2;
 const plate = off(W); {                               // płyta mechanizmu z perlażem + złota obręcz ze śrubkami
   const g = plate.getContext('2d');
   g.save(); g.beginPath(); g.arc(C0, C0, RW, 0, 7); g.clip();
-  const bg = g.createRadialGradient(C0 - 80, C0 - 120, 30, C0, C0, RW); bg.addColorStop(0, '#4a3a28'); bg.addColorStop(1, '#16100a');
+  const bg = g.createRadialGradient(C0 - 80, C0 - 120, 30, C0, C0, RW); bg.addColorStop(0, '#d8d9d5'); bg.addColorStop(1, '#8a8b87');
   g.fillStyle = bg; g.fillRect(0, 0, W, W);
   for (let y = C0 - RW; y < C0 + RW; y += 26) for (let x = C0 - RW + ((y / 26) % 2) * 13; x < C0 + RW; x += 26) {
-    const p = g.createRadialGradient(x - 4, y - 4, 1, x, y, 15); p.addColorStop(0, 'rgba(255,230,180,.10)'); p.addColorStop(1, 'rgba(0,0,0,0)');
+    const p = g.createRadialGradient(x - 4, y - 4, 1, x, y, 15); p.addColorStop(0, 'rgba(255,255,255,.45)'); p.addColorStop(.7, 'rgba(255,255,255,.05)'); p.addColorStop(1, 'rgba(60,60,60,.18)');
     g.fillStyle = p; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill();
   }
   g.restore();
+  {                                                   // wąska tarcza z cyframi (zakrywa szeroką tarczę z wydruku)
+    g.save(); g.beginPath(); g.arc(C0, C0, RC, 0, 7); g.arc(C0, C0, RW, 0, 7, true); g.clip('evenodd');
+    const cr = g.createRadialGradient(C0 - 120, C0 - 160, 60, C0, C0, RC); cr.addColorStop(0, '#fbf4e2'); cr.addColorStop(1, '#e6d8b4');
+    g.fillStyle = cr; g.fillRect(0, 0, W, W); g.restore();
+    g.lineWidth = 3; g.strokeStyle = '#2a1d0e'; g.beginPath(); g.arc(C0, C0, RC - 2, 0, 7); g.stroke();
+    for (let i = 0; i < 60; i++) { const h = i % 5 === 0, [x0, y0] = P(RC - 8, i * 6), [x1, y1] = P(RC - (h ? 30 : 18), i * 6);
+      g.lineWidth = h ? 6 : 2.2; g.strokeStyle = '#2a1d0e'; g.beginPath(); g.moveTo(C0 + x0, C0 + y0); g.lineTo(C0 + x1, C0 + y1); g.stroke(); }
+    g.fillStyle = '#2a1d0e'; g.font = 'bold 46px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((s, k) => { const [x, y] = P(RC - 66, k * 30);
+      g.fillText(s, C0 + x, C0 + y + 2); });
+  }
   const ring = g.createLinearGradient(C0 - RW, C0 - RW, C0 + RW, C0 + RW); ring.addColorStop(0, '#f7dd8f'); ring.addColorStop(.5, '#a87a2c'); ring.addColorStop(1, '#f0cd75');
   g.lineWidth = 20; g.strokeStyle = ring; g.beginPath(); g.arc(C0, C0, RW + 6, 0, 7); g.stroke();
   g.lineWidth = 2; g.strokeStyle = '#3a2810'; g.beginPath(); g.arc(C0, C0, RW - 4, 0, 7); g.stroke(); g.beginPath(); g.arc(C0, C0, RW + 16, 0, 7); g.stroke();
   for (let i = 0; i < 8; i++) { const [x, y] = P(RW + 6, i * 45 + 22.5); screw(g, C0 + x, C0 + y, 7, i * .7); }
 }
-// przekładnia: G1 na osi minutowej, G2 i G3 za nią; wychwyt i balans osobno
+// przekładnia: G1 na osi minutowej, reszta zazębiona łańcuchem (par = koło, z którym się zazębia; dist/dir = gdzie leży względem niego);
+// k = koło bez zazębienia, kręci się k razy szybciej niż G1; esc = wychwyt (skacze sam). 2026-12-16: więcej kół, różnej wielkości.
 const T = [
-  { R: 112, n: 48, sp: 5, tone: GOLDR, pos: [0, 0] },
-  { R: 52, n: 22, sp: 4, tone: BRASS, pos: P(166, 220) },
-  { R: 80, n: 34, sp: 6, tone: GOLDR, pos: null },
-  { R: 50, n: 15, sp: 5, tone: STEEL, pos: P(204, 48), sharp: true },
-  { R: 70, n: 30, sp: 5, tone: BRASS, pos: P(182, 315) },          // G5: z G1, lewa góra
-  { R: 40, n: 16, sp: 4, tone: STEEL, pos: null },                   // G6: szybki zębnik przy G5
-  { R: 60, n: 26, sp: 6, tone: BRASS, pos: P(173, 180) },          // G7: z G1, dół
+  { R: 134, n: 48, sp: 5, tone: GOLDR, pos: [0, 0] },                              //  0 G1
+  { R: 62, n: 22, sp: 4, tone: BRASS, pos: P(199, 220), par: 0, off: .12 },       //  1
+  { R: 96, n: 34, sp: 6, tone: GOLDR, par: 1, dist: 160, dir: 300, off: .05 },    //  2
+  { R: 60, n: 15, sp: 5, tone: STEEL, pos: P(245, 48), sharp: true, esc: true },  //  3 wychwyt
+  { R: 84, n: 30, sp: 5, tone: BRASS, pos: P(218, 315), par: 0, off: .2 },        //  4
+  { R: 48, n: 17, sp: 4, tone: STEEL, par: 4, dist: 134, dir: 250 },              //  5
+  { R: 72, n: 26, sp: 6, tone: BRASS, pos: P(208, 180), par: 0, off: .07 },       //  6
+  { R: 40, n: 14, sp: 3, tone: STEEL, par: 6, dist: 114, dir: 140, off: .1 },     //  7
+  { R: 70, n: 25, sp: 7, tone: GOLDR, par: 7, dist: 112, dir: 95 },               //  8
+  { R: 56, n: 20, sp: 5, tone: BRASS, par: 0, dist: 192, dir: 0, off: .15 },      //  9
+  { R: 36, n: 13, sp: 3, tone: STEEL, par: 9, dist: 94, dir: 15 },                // 10
+  { R: 74, n: 26, sp: 8, tone: GOLDR, par: 10, dist: 112, dir: -40, off: .1 },    // 11
+  { R: 46, n: 16, sp: 4, tone: BRASS, par: 2, dist: 144, dir: 200 },              // 12
+  { R: 30, n: 11, sp: 3, tone: GOLDR, par: 6, dist: 104, dir: 215 },              // 13
+  { R: 44, n: 16, sp: 5, tone: STEEL, pos: [300, -200], k: 2.6 },                 // 14
+  { R: 30, n: 11, sp: 3, tone: BRASS, pos: [370, -20], k: -3.4 },                 // 15
+  { R: 46, n: 16, sp: 6, tone: GOLDR, pos: [-240, -290], k: 1.3 },                // 16
+  { R: 50, n: 18, sp: 7, tone: BRASS, pos: [170, -340], k: -1.8 },                // 17
+  { R: 34, n: 12, sp: 4, tone: GOLDR, pos: [315, 225], k: 2.2 },                  // 18
+  { R: 28, n: 10, sp: 3, tone: STEEL, pos: [-380, -60], k: -2.9 },                // 19
+  { R: 40, n: 14, sp: 5, tone: STEEL, pos: [-170, 330], k: 1.6 },                 // 20
 ];
-T[5].pos = [T[4].pos[0] + P(111, 250)[0], T[4].pos[1] + P(111, 250)[1]];
-T[2].pos = [T[1].pos[0] + P(134, 300)[0], T[1].pos[1] + P(134, 300)[1]];
+T.forEach(t => { if (!t.esc) { t.n = Math.round(t.R * 0.5); if (t.tone === STEEL) t.tone = BRASS; } });
+T.forEach(t => { if (!t.pos) { const p = T[t.par].pos, d = P(t.dist, t.dir); t.pos = [p[0] + d[0], p[1] + d[1]]; } });
 T.forEach(t => t.img = makeGear(t.R, t.n, t.sp, t.tone, { sharp: t.sharp }));
-const BAL = { pos: P(214, 112), R: 72 };
+const DEEP = ['#b8913f', '#7d5a1c', '#3a2a10'];        // głębsza warstwa: duże koła pod spodem, ciemniejsze — zasłaniają płytę
+const D = [[120, 20, 300, .35], [130, 70, 315, -.3], [110, 115, 300, .45], [125, 160, 320, -.25], [115, 205, 305, .4], [135, 250, 315, -.35],
+           [120, 295, 310, .3], [130, 340, 300, -.4], [95, 0, 120, .6], [90, 120, 130, -.55], [100, 240, 125, .5]]
+  .map(([R, dir, dist, k], i) => ({ R, pos: P(dist, dir), k, img: makeGear(R, Math.round(R * .5), 5 + i % 4, DEEP) }));
+const BAL = { pos: P(257, 112), R: 86 };
 const balance = off(2 * BAL.R + 20); {                // balans: obręcz z 4 ramionami i śrubkami
   const g = balance.getContext('2d'), m = BAL.R + 10; g.translate(m, m);
   const gr = g.createRadialGradient(-20, -25, 5, 0, 0, BAL.R); gr.addColorStop(0, '#ffe6a8'); gr.addColorStop(1, '#8a6420');
@@ -176,17 +207,38 @@ const balance = off(2 * BAL.R + 20); {                // balans: obręcz z 4 ram
   g.lineWidth = 6; for (let i = 0; i < 4; i++) { const [x, y] = P(BAL.R - 8, i * 90 + 45); g.beginPath(); g.moveTo(0, 0); g.lineTo(x, y); g.stroke(); }
   for (let i = 0; i < 12; i++) { const [x, y] = P(BAL.R - 1, i * 30); g.beginPath(); g.arc(x, y, 4.2, 0, 7); g.fillStyle = '#e8c56a'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#5a4012'; g.stroke(); }
 }
-const bridges = off(W); {                             // mostki ze stali z kamieniami (nad kołami G2, G3 i balansem)
-  const g = bridges.getContext('2d'); g.translate(C0, C0);
-  const bar = (a, b, w) => {
-    const gr = g.createLinearGradient(a[0], a[1] - w, b[0], b[1] + w); gr.addColorStop(0, '#e9e9e4'); gr.addColorStop(.5, '#8d8f8b'); gr.addColorStop(1, '#d7d8d3');
-    g.lineCap = 'round'; g.lineWidth = w + 4; g.strokeStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.moveTo(a[0] + 5, a[1] + 7); g.lineTo(b[0] + 5, b[1] + 7); g.stroke();
-    g.lineWidth = w; g.strokeStyle = gr; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-    g.lineWidth = 1.5; g.strokeStyle = 'rgba(40,40,40,.6)'; g.stroke();
-  };
-  bar(T[1].pos, T[2].pos, 30); bar(T[2].pos, P(RW - 20, 255), 26);
-  bar(BAL.pos, P(RW - 18, 128), 34);
-  [[P(RW - 34, 256), .3], [P(RW - 32, 128), 1.1]].forEach(([p, a]) => screw(g, p[0], p[1], 9, a));
+const bridges = off(W), bmask = off(W); {              // mostki i dźwignie: polerowana stal w paski genewskie, fazowane krawędzie, niebieskie śruby
+  const stripe = off(56); { const g = stripe.getContext('2d'), gr = g.createLinearGradient(0, 0, 56, 0);
+    gr.addColorStop(0, '#a9aaa6'); gr.addColorStop(.5, '#f6f6f3'); gr.addColorStop(1, '#a9aaa6'); g.fillStyle = gr; g.fillRect(0, 0, 56, 56); }
+  const sp = (g, pts) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) { const m = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]; g.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]); }
+    const l = pts[pts.length - 1]; g.lineTo(l[0], l[1]); };
+  const BR = [
+    { pts: [P(RW + 40, 252), T[2].pos, T[1].pos, [-30, 60]], w: 84 },
+    { pts: [P(RW + 40, 128), BAL.pos], w: 44 },
+    { pts: [P(RW + 40, 318), T[16].pos, T[11].pos, T[10].pos, T[17].pos], w: 56 },
+    { pts: [P(RW + 40, 62), T[14].pos, T[3].pos], w: 60 },
+    { pts: [P(RW + 40, 160), T[18].pos, T[8].pos, T[7].pos], w: 54 },
+    { pts: [P(RW + 40, 222), T[20].pos, T[13].pos], w: 44 },
+    { pts: [P(RW + 40, 280), T[19].pos, T[5].pos, T[4].pos], w: 50 },
+  ];
+  const draw = (cv, extra, style) => { const g = cv.getContext('2d'); g.save(); g.translate(C0, C0); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = style;
+    BR.forEach(b => { g.lineWidth = b.w + extra; sp(g, b.pts); g.stroke(); if (b.end) { g.beginPath(); g.arc(b.pts.at(-1)[0], b.pts.at(-1)[1], b.end + extra / 2, 0, 7); g.fill(); } }); g.restore(); };
+  draw(bmask, 0, '#000');
+  const edge = off(W); draw(edge, 10, '#000');
+  const body = off(W), bg = body.getContext('2d'); bg.drawImage(bmask, 0, 0); bg.globalCompositeOperation = 'source-in';
+  const pat = bg.createPattern(stripe, 'repeat'); pat.setTransform(new DOMMatrix().rotate(-35)); bg.fillStyle = pat; bg.fillRect(0, 0, W, W);
+  bg.globalCompositeOperation = 'source-atop'; const sh = bg.createLinearGradient(0, 0, W, W);
+  sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.28)'); bg.fillStyle = sh; bg.fillRect(0, 0, W, W);
+  const shine = off(W), sg = shine.getContext('2d'); sg.drawImage(edge, 0, 0); sg.globalCompositeOperation = 'source-in';   // fazka: jasna, polerowana
+  const eg = sg.createLinearGradient(0, 0, W, W); eg.addColorStop(0, '#ffffff'); eg.addColorStop(.5, '#c9cac6'); eg.addColorStop(1, '#f2f2ef'); sg.fillStyle = eg; sg.fillRect(0, 0, W, W);
+  const g = bridges.getContext('2d');
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 16; g.shadowOffsetX = 8; g.shadowOffsetY = 11; g.drawImage(shine, 0, 0); g.restore();
+  g.drawImage(body, 0, 0);
+  const md = bmask.getContext('2d').getImageData(0, 0, W, W).data, pod = (x, y) => md[((Math.round(C0 + y) * W + Math.round(C0 + x)) * 4) + 3] > 0;
+  T.forEach((t, i) => { t.jw = i > 0 && pod(t.pos[0], t.pos[1]); });
+  BR.forEach((b, i) => { const a = b.pts[0], c = b.pts[1], q = .3; screw(g, C0 + a[0] + (c[0] - a[0]) * q, C0 + a[1] + (c[1] - a[1]) * q, 15, i * .9);
+    if (b.pts.length > 3) { const u = b.pts[2], v = b.pts[3]; screw(g, C0 + (u[0] + v[0]) / 2, C0 + (u[1] + v[1]) / 2, 12, i * 1.7); } });
 }
 const glass = off(W); {                               // szkiełko: delikatny odblask
   const g = glass.getContext('2d'); g.save(); g.beginPath(); g.arc(C0, C0, RW, 0, 7); g.clip();
@@ -217,19 +269,19 @@ function frame(t) {
   ctx.setTransform(K, 0, 0, K, 0, 0); ctx.clearRect(0, 0, W, W);
   ctx.drawImage(plate, 0, 0);
   ctx.save(); ctx.beginPath(); ctx.arc(C0, C0, RW - 6, 0, 7); ctx.clip();
-  const a1 = M / 60 * 2 * Math.PI, a2 = -a1 * 48 / 22 + .12, a3 = -a2 * 22 / 34 + .05;
+  const a1 = M / 60 * 2 * Math.PI + t * 0.3, A = [];   // wszystkie koła kręcą się cały czas (autor 2026-12-16), korba je dodatkowo pcha
   const esc = (Math.floor(t * 5) + Math.min(1, (t * 5 % 1) * 6)) * 2 * Math.PI / 15;   // wychwyt: skok co 0,2 s
-  const a5 = -a1 * 48 / 30 + .2, a6 = -a5 * 30 / 16, a7 = -a1 * 48 / 26 + .07;
-  rotImg(T[4].img, T[4].pos, a5); rotImg(T[5].img, T[5].pos, a6); rotImg(T[6].img, T[6].pos, a7);
-  rotImg(T[0].img, T[0].pos, a1); rotImg(T[1].img, T[1].pos, a2); rotImg(T[2].img, T[2].pos, a3); rotImg(T[3].img, T[3].pos, esc);
+  D.forEach(d => rotImg(d.img, d.pos, a1 * d.k));
+  T.forEach((g, i) => { A[i] = i === 0 ? a1 : g.esc ? esc : g.k ? a1 * g.k : -A[g.par] * T[g.par].n / g.n + (g.off || 0); });
+  [14, 15, 16, 17, 18, 19, 20, 12, 13, 7, 8, 9, 10, 11, 4, 5, 6, 0, 1, 2, 3].forEach(i => rotImg(T[i].img, T[i].pos, A[i]));
   const osc = 1.7 * Math.sin(2 * Math.PI * 2.5 * t);    // balans: 2,5 wahnięcia na sekundę
   const [bx, by] = BAL.pos;
+  ctx.drawImage(bridges, 0, 0);
   ctx.save(); ctx.translate(C0 + bx, C0 + by);         // włos (spiralka) — oddycha razem z balansem
   ctx.beginPath(); for (let k = 0; k <= 160; k++) { const u = k / 160, r = 8 + u * 46, a = u * 7 * 2 * Math.PI * (1 + osc * .012); const x = r * Math.cos(a), y = r * Math.sin(a); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
   ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(210,215,225,.85)'; ctx.stroke(); ctx.restore();
   rotImg(balance, BAL.pos, osc);
-  ctx.drawImage(bridges, 0, 0);
-  T.slice(1).forEach(g => jewel(C0 + g.pos[0], C0 + g.pos[1], g.R > 45 ? 9 : 7)); jewel(C0 + bx, C0 + by, 11);
+  T.forEach(g => { if (g.jw) jewel(C0 + g.pos[0], C0 + g.pos[1], g.R > 45 ? 10 : 8); }); jewel(C0 + bx, C0 + by, 12);
   ctx.restore();
   ctx.drawImage(glass, 0, 0);
   ghostA += ((ghostOn ? 1 : 0) - ghostA) * 0.06; if (ghostA < 0.01) ghostA = 0;
@@ -237,10 +289,10 @@ function frame(t) {
     const g = wrap(LOGO() + X()), gMin = (g % 60) / 60 * 2 * Math.PI, gHr = g / 720 * 2 * Math.PI;
     const puls = 0.9 + 0.1 * Math.sin(t * 2.4);
     ctx.save(); ctx.globalAlpha = ghostA * puls;
-    breguet(gHr, 250, 26, 20, WIDMO, 'rgba(40,255,170,1)'); breguet(gMin, 410, 18, 15, WIDMO, 'rgba(40,255,170,1)');
+    breguet(gHr, 330, 28, 22, WIDMO, 'rgba(40,255,170,1)'); breguet(gMin, 500, 20, 16, WIDMO, 'rgba(40,255,170,1)');
     ctx.restore();
   }
-  breguet(aHr, 250, 26, 20); breguet(aMin, 410, 18, 15);
+  breguet(aHr, 330, 28, 22); breguet(aMin, 500, 20, 16);
   const cap = ctx.createRadialGradient(C0 - 8, C0 - 8, 2, C0, C0, 30); cap.addColorStop(0, '#ffe6a8'); cap.addColorStop(1, '#7d5a1c');
   ctx.beginPath(); ctx.arc(C0, C0, 28, 0, 7); ctx.fillStyle = cap; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#3a2810'; ctx.stroke();
   screw(ctx, C0, C0, 11, aMin);
