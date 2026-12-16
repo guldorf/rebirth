@@ -74,7 +74,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | 6 ścianek pudełka (300×100×6) + ukośna ścianka schowka | ok. 570 g |
 | 2 sześciokąty (zamek, podstawa wieży) | ok. 140 g |
 | Wieża dziesięciokątna 123,2 × 255 mm (segmenty, wnętrze, szufladki) | ok. 450 g |
-| Pierścienie zamka, planety, kryptex, zegar, korba, 10 tabliczek | ok. 150 g |
+| Pierścienie zamka, planety, kryptex, korba, 10 tabliczek | ok. 150 g |
 | 10 płytek pierwiastków | ok. 40 g |
 | Totemy (Kogut, Sowa) | ok. 120 g |
 | Rdzeń (kopuła) | ok. 40 g |
@@ -85,7 +85,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Kolor | Na co | Ile |
 |---|---|---|
 | **Biały** (główny) | ścianki pudełka, sześciokąty, płaszcz wieży, blat, wnętrze schowka i wieży, Sowa | ok. 1,6 kg → **2 kg** |
-| **Złoty** (akcenty) | pierścienie zamka, planety, kryptex, ramki tabliczek, zegar, korba, zawiasy, ozdoby (baterie z pierwiastków: każda w innym kolorze, najlepiej półprzezroczysty PETG) | ok. 0,4–0,5 kg → **0,5–1 kg** |
+| **Złoty** (akcenty) | pierścienie zamka, planety, kryptex, ramki tabliczek, korba, zawiasy, ozdoby (baterie z pierwiastków: każda w innym kolorze, najlepiej półprzezroczysty PETG) | ok. 0,4–0,5 kg → **0,5–1 kg** |
 | **Czarny** (kontrast) | krawędzie i listwy, napisy i symbole, tła tabliczek, wnętrza mechanizmów, uchwyty elektroniki | ok. 0,25 kg → **0,5 kg** |
 | Czerwony | Kogut | ok. 0,07 kg |
 
