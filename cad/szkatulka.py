@@ -87,7 +87,7 @@ SZ_H = KT + 0.6 + OS_H                          # szczelina (klucz przejeżdża 
 Z_MOST, MOST_T = Z_SZ + SZ_H, 3.0               # mostek 12,4–15,4
 # --- piasta z gwintem i zaczep ---
 HUB_R, HUB_TOP = 8.0, H - 2.5
-PS, GLS, LUZ_G = 2.5, 1.3, 0.35                 # skok, głębokość gwintu, luz zaczepu
+PS, GLS, LUZ_G = 2.5, 1.3, 0.2                  # skok, głębokość gwintu, luz zaczepu (autor 2026-12-16: 0,35 → 0,2, zaczep bliżej gwintu — mocniej trzyma)
 GW_Z0 = HUB_TOP - 10.5                          # gwint na piaście od tej wysokości do góry
 PODNIES = 5.5                                   # tyle wieczko unosi się przy otwieraniu (2,2 obrotu)
 ZAC_Z0 = HUB_TOP - PODNIES                      # spód wycinka gwintu zaczepu (zamknięte) 28
