@@ -119,6 +119,10 @@ Autor: zawiasy trzymające wieżę muszą być **pełne, na całej długości bo
 - Przewody: od wieży kanałem w skrajnym knykciu sześciokąta do komory przed rurką, rurką na drugą stronę, kanałem w skrajnym knykciu segmentu i rowkiem w płycie. Montaż: rurkę wsunąć od strony segmentu do oporu, przewody, zatyczka.
 - Skrypt sprawdza: obrót sześciokąta 0…95° bez kolizji z segmentem, rurka bez kolizji, wszystkie STL szczelne. Podgląd `podglad/zawias_wiezy.png`.
 
+## Cyfry-gwiazdozbiory na segmentach wieży (`segment_cyfry.py`, 2026-12-16)
+- Cyfry 1–9 jako gwiazdy połączone liniami (kanciaste, nieregularne; linie 1 mm, gwiazdy Ø1,7–3,2, kilka luźnych gwiazd tła). Wkładka w drugim kolorze 0,6 mm w licu segmentu 37 × 40.
+- Pliki `stl/wieza/segment_<n>_baza` + `segment_<n>_gwiazdy` (1 obiekt, licem do stołu). Podgląd `podglad/segment_cyfry_gwiazdozbiory.png` (widok z zewnątrz wieży; w STL rysunek odbity, bo lico patrzy na zewnątrz).
+
 ## Segmenty blatu z dwóch części (`segment_2cz.py`, 2026-12-16)
 
 Autor: dostęp do elektroniki w blacie — ścianki **2, 3, 4** (blat) z dwóch części, grubość jak dotąd **6 mm** (ścianka 1 = segment ze slotami, 5 i 6 = schowek — pojedyncze).
@@ -126,7 +130,8 @@ Autor: dostęp do elektroniki w blacie — ścianki **2, 3, 4** (blat) z dwóch 
 - **Wewnętrzna (wierzch = blat)**: płyta 1,6 (od góry biała warstwa ze ścieżkami) wchodzi w tackę jak wieko (luz 0,15), od spodu 4 klocki przy końcach i 6 słupków Ø6 opartych na dnie tacki.
 - **Wnęka 2,8 mm** (ok. 70 cm³) na przewody, SS49E na płasko itp. **4 wkręty M2 × 8 stożkowe** — po 2 na krótkim końcu, poziomo przez ściankę tacki w klocek wierzchu (Ø1,6).
 - Pliki `stl/pudelko_wzor/segment_<n>_zewn_baza` + `_zewn_sciezki` + `_zewn_bialy` (1 obiekt, spodem do stołu) i `segment_<n>_wewn_baza` + `_wewn_bialy` (1 obiekt, blatem do stołu — plik obrócony). Podgląd `podglad/segment_2cz.png`. Kontrole: tacka / wierzch 0, wierzch w obrysie ścianki, wkręty współosiowe.
-- Do zrobienia: na segmencie z zawiasami sześciokątów (krótkie końce) wkręty trzeba będzie przenieść; kieszenie pod pierścienie WS2812B pól totemów (ok. 3,2 mm > wnęka 2,8) i przejścia przewodów przez zawiasy między segmentami.
+- **Segment 2 (z wieżą, autor 2026-12-16)**: 3 pierścienie WS2812B 12 diod (Słońce y 250, Księżyc y 135, próbka y 60 od przodu) leżą na dnie tacki, diody w kieszeni w spodzie wierzchu aż do białej warstwy (0,6 mm nad diodami — światło prześwituje; na blacie nic nie jest zaznaczone). SS49E płasko w środku pierścienia (2,9 mm pod wierzchem), przewody rowkiem 2,5 × 0,8 w dnie. Otwór Ø11,6 na śrubę wieży (y 194) z tulejką. Kontrole: pierścienie i SS49E / tacka, wierzch 0. Pierścienie przyjęte Ø37 / Ø23 × 3,2 — zmierzyć.
+- Do zrobienia: na segmencie z zawiasami sześciokątów (krótkie końce) wkręty trzeba będzie przenieść; przejścia przewodów przez zawiasy między segmentami.
 
 ## Klapka slotów z zamkiem na pokrętło — `klapka_slotow.py` (2026-12-13)
 Segment 1 (sloty na baterie). Autor: **na środku klapki pokrętło**; gdy 3 suwaki stoją na dobrych fazach Księżyca, obrót pokrętła zwalnia **2 rygle — po jednym na długich bokach** (najpierw krótkie, potem autor: „na długie boki, będzie chyba łatwiej”); segment wolno pogrubić.

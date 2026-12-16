@@ -7,6 +7,7 @@
 #                       od spodu 4 klocki przy końcach (w nie wkręty) i 6 słupków opartych na dnie tacki.
 # Między nimi wnęka 2,8 mm na przewody, czujniki SS49E na płasko itp. Wkręty M2 × 8 (łeb stożkowy) — 2 na każdym krótkim
 # końcu, poziomo przez ściankę końca tacki w klocek wierzchu (Ø1,6 pod wkręt).
+# Segment 2 (z wieżą): 3 pierścienie WS2812B pod wierzchem (Słońce, Księżyc, próbka — bez oznaczeń na blacie), otwór śruby wieży.
 # Dotyczy ścianek 2, 3, 4 (blat). Ścianka 1 = segment ze slotami (klapka_slotow.py), 5 i 6 = schowek — bez zmian (autor).
 # Pliki: cad/stl/pudelko_wzor/segment_<n>_zewn_baza / _zewn_sciezki / _zewn_bialy (1 obiekt, spodem do stołu)
 #        i segment_<n>_wewn_baza / _wewn_bialy (1 obiekt, blatem do stołu — plik już obrócony).
@@ -14,7 +15,7 @@
 import os, sys, math
 import numpy as np, manifold3d as m3, trimesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scianka_wzor import wczytaj, L, W, T, E, OUT
+from scianka_wzor import wczytaj, L, W, T, E, OUT, WGL
 
 SEGMENTY = (2, 3, 4)
 DNO, WIE = 1.6, 1.6                      # dno tacki, płyta wierzchu
@@ -27,6 +28,15 @@ WKR_Z = (DNO + T) / 2                    # oś wkrętów (z) = środek klocka
 WKR_D, WKR_PIL, WKR_LEB = 2.3, 1.6, 4.0  # przelot w tacce, otwór pod wkręt w klocku, łeb stożkowy
 SLUPKI = [(x, y) for x in (30.0, 70.0) for y in (75.0, 150.0, 225.0)]
 SL_D = 6.0
+# --- segment 2 (z wieżą; autor 2026-12-16): totemy i próbka bez oznaczeń na blacie — miejsce wskazuje światło pierścieni ---
+# 3 pierścienie WS2812B 12 diod (ok. Ø37 / Ø23 × 3,2 z diodami — zmierzyć) leżą na dnie tacki, diody wchodzą w kieszeń
+# w spodzie wierzchu (do białej warstwy 0,6 — światło przez nią prześwituje, z wierzchu blat bez zmian); SS49E płasko w środku
+# pierścienia, przewody rowkiem w dnie pod pierścieniem. Otwór Ø11,6 na śrubę wieży (leżąca wieża, autor 2026-12-11) z tulejką.
+# y = 150 − z z docs/model.html (tył pudełka, wieża, y = 300); x = 50 = środek segmentu.
+S2_PIER = {'Słońce': 250.0, 'Księżyc': 135.0, 'próbka': 60.0}
+PR_OD, PR_ID, PR_H = 37.0, 23.0, 3.2
+S2_SRUBA = (50.0, 194.0, 11.6 / 2)
+ROWEK_W, ROWEK_G = 2.5, 0.8
 
 
 def pudlo(x0, x1, y0, y1, z0, z1):
@@ -65,6 +75,13 @@ def segment(n):
     calosc = baza + sz + sw
     kiesz = pudlo(PAS, W - PAS, KON, L - KON, DNO, T + 1)          # w tacce: miejsce na wierzch i wnękę
     tacka = calosc - kiesz - wkrety(True)
+    dod = m3.Manifold()                                             # segment 2: rowki pod pierścieniami, otwór śruby
+    if n == 2:
+        for y in S2_PIER.values():
+            dod += pudlo(50.0 - ROWEK_W / 2, 50.0 + PR_OD / 2 + 4.0, y - ROWEK_W / 2, y + ROWEK_W / 2, DNO - ROWEK_G, DNO + 0.01)
+        xs, ys, rs = S2_SRUBA
+        dod += m3.Manifold.cylinder(T + 2, rs, rs, 48).translate([xs, ys, -1])
+        tacka -= dod
     # wierzch: płyta + klocki przy końcach + słupki do dna tacki
     o = (PAS + LUZ, W - PAS - LUZ, KON + LUZ, L - KON - LUZ)
     wz = pudlo(o[0], o[1], o[2], o[3], T - WIE, T)
@@ -74,8 +91,15 @@ def segment(n):
     for x, y in SLUPKI:
         wz += m3.Manifold.cylinder(T - DNO - 0.1, SL_D / 2, SL_D / 2, 32).translate([x, y, DNO + 0.1])
     wz -= wkrety(False)
+    if n == 2:
+        xs, ys, rs = S2_SRUBA
+        wz += m3.Manifold.cylinder(T - DNO - 0.1, rs + 1.6, rs + 1.6, 48).translate([xs, ys, DNO + 0.1])     # tulejka śruby do dna
+        for y in S2_PIER.values():
+            kiesz_pr = (m3.CrossSection.circle(PR_OD / 2 + 1.0, 64) - m3.CrossSection.circle(PR_ID / 2 - 1.0, 64)).translate([50.0, y])
+            wz -= kiesz_pr.extrude(WIE - WGL + 0.01).translate([0, 0, T - WIE - 0.01])
     # kolory: tacka = baza + ścieżki zewn. + biel na pasach przy zawiasach; wierzch = baza + biała warstwa
-    tz_b, tz_s, tz_w = baza - kiesz - wkrety(True), sz - kiesz, sw - kiesz
+    if n == 2: wz -= m3.Manifold.cylinder(T + 2, S2_SRUBA[2], S2_SRUBA[2], 48).translate([S2_SRUBA[0], S2_SRUBA[1], -1])
+    tz_b, tz_s, tz_w = baza - kiesz - wkrety(True) - dod, sz - kiesz - dod, sw - kiesz - dod
     wz_w = sw ^ wz
     wz_b = wz - wz_w
     return tacka, wz, (tz_b, tz_s, tz_w), (wz_b, wz_w), calosc
@@ -101,6 +125,15 @@ if __name__ == '__main__':
               f'| wierzch na dnie tacki (styk słupków) {kol(wz.translate([0, 0, -0.2]), tacka) > 0} '
               f'| wnęka {wn.volume() / 1000:.0f} cm³ (wys. {T - WIE - DNO:.1f} mm) | tacka {tacka.volume() / 1000:.0f} cm³, wierzch {wz.volume() / 1000:.0f} cm³ '
               f'| szczelne {all(ok)}')
+    # segment 2: pierścienie i SS49E we wnęce, śruba wieży
+    tacka2, wz2, *_ = segment(2)
+    for nazwa, y in S2_PIER.items():
+        pr = (m3.CrossSection.circle(PR_OD / 2, 64) - m3.CrossSection.circle(PR_ID / 2, 64)).translate([50.0, y]).extrude(PR_H).translate([0, 0, DNO + 0.01])
+        ss = pudlo(48.0, 52.0, y - 1.5, y + 1.5, DNO + 0.01, DNO + 1.5)
+        print(f'segment 2 — pierścień {nazwa} (y {y:.0f}) / tacka, wierzch: {kol(pr, tacka2)} {kol(pr, wz2)} | SS49E / tacka, wierzch: {kol(ss, tacka2)} {kol(ss, wz2)}'
+              f' | nad diodami do białej warstwy {T - WGL - DNO - PR_H:.1f} mm | SS49E do wierzchu blatu {T - DNO - 1.5:.1f} mm')
+    sr = m3.Manifold.cylinder(5.0, S2_SRUBA[2] - 0.2, S2_SRUBA[2] - 0.2, 48).translate([S2_SRUBA[0], S2_SRUBA[1], T - 5.0])
+    print('segment 2 — śruba wieży Ø11,2 na 5 mm / tacka, wierzch:', kol(sr, tacka2), kol(sr, wz2))
     # wkręt w otworach: przelot w tacce współosiowy z otworem w klocku
     tacka, wz, *_ = segment(SEGMENTY[0])
     sruba = m3.Manifold()

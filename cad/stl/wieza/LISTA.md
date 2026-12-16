@@ -8,7 +8,7 @@ Najpierw **test prowadnicy**, potem pierścienie.
 | `wieza_1_dol_baza.stl` + `wieza_1_dol_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | stojąco, dołem do stołu |
 | `wieza_2_srodek.stl` | 1 | srebrno-złoty | stojąco |
 | `wieza_3_gora_baza.stl` + `wieza_3_gora_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | dachem do stołu (plik już obrócony) |
-| `segment.stl` | 9 | jak naklejki gwiazdozbiorów / ciemny | licem do stołu |
+| `segment_<n>_baza.stl` + `segment_<n>_gwiazdy.stl` (n = 1–9, `cad/segment_cyfry.py`) | po 1 | ciemny + jasny (cyfra-gwiazdozbiór, wkładka 0,6) | licem do stołu, obie części jako 1 obiekt; `segment.stl` = gładki, do prób |
 | `slizg_P.stl` | 7 | dowolny | płasko (garbem do góry) |
 | `slizg_L.stl` | 2 | dowolny | płasko — na ściany 3 i 5 |
 | `wkladka_led_1/2/3.stl` | po 1 | mleczny / naturalny PETG | licem do stołu |
