@@ -67,7 +67,6 @@ const TRANSMISJE = {
     'Wieża przemówi znakami, których nie znacie. Ktoś je jednak odczyta.',
     'Dzień i noc muszą wrócić na swoje miejsca. Ogień i mądrość — każde w swoim czasie.',
     'A na końcu niebo. Pięciu wędrowców musi stanąć tak, jak stali tamtej nocy.',
-    'Rdzeń ma cztery fragmenty. Szukałem ich latami i wciąż nie wiem, gdzie są.',
     'Każde z was ma w sobie coś, czego reszta nie ma. Ja to wiem. Wy jeszcze nie.',
     'Ale najpierw dziennik. Wieża właśnie otworzyła przed wami swój panel. Za nim czeka strona z mojego dziennika i pięć pierścieni.',
     'Czytajcie uważnie — nie każde słowo jest tym, czym się wydaje.' ] },
