@@ -723,7 +723,7 @@ function tabliczkiFal() { const g = new THREE.Group();
   const fi = cyl(5, 30, mat(0x6fffb0, { emissive: new THREE.Color(0x2fdf7a), emissiveIntensity: 0.6, transparent: true, opacity: 0.85 }), 16); fi.position.y = 21; g.add(fi);
   const kor = cyl(5.5, 6, MOSIADZ(), 16); kor.position.y = 38; g.add(kor);
   dodaj('rdzen', g); etykieta('rdzen', g, new THREE.Vector3(0, 46, 0), 'rdzeń + fiolka'); }
-// drugi zegar — od 2026-12-16 tylko w AR (widmowe wskazówki w zegar.html), z segmentu 3 zniknął
+// drugi zegar — od 2026-12-16 tylko w AR (czerwone wskazówki w zegar.html), z segmentu 3 zniknął
 // czytnik kapsuły — od 2026-12-16 bez klocka: trzeci pierścień WS2812B pod wierzchem segmentu 2 (miejsce próbki pokazuje światło)
 { const g = new THREE.Group(); g.position.set(-50, 0, 90); plansza.add(g);
   const rg = new THREE.RingGeometry(12, 18, 48); rg.rotateX(-Math.PI / 2);
