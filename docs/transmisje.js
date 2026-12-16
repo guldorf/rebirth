@@ -55,8 +55,9 @@ const TRANSMISJE = {
     '— SŁABY ZASIĘG. TRANSMISJA PRZERWANA —' ] },
   labirynt: { video: null, after: 'antena', img: 'img/trans/dziennik.svg', audio: 'audio/06_labirynt.wav', lines: [
     'Teraz was słyszę! Wieża stoi. Pierwszy raz od lat ktoś ją podniósł.',
-    'Słyszeliście wieżę? Przesłałem wam coś na próbę. Bez deflektora przejdą tylko drobiazgi — ale przeszły.',
-    'Nie pytajcie jeszcze, do czego służą. Schowajcie je dobrze.',
+    'Słyszeliście wieżę? Przesłałem wam paczkę na próbę. Bez deflektora przejdą tylko drobiazgi.',
+    'Przeszła tylko jedna bateria. Reszta paczki rozszczepiła się w zakłóceniach — coś na falach ją ściągnęło.',
+    'Nie pytajcie jeszcze, do czego służy. Schowajcie ją dobrze.',
     'Posłuchajcie mnie teraz uważnie, bo sygnał długo nie wytrzyma.',
     'Ta maszyna to nie jedno urządzenie. To dziesiątki zamków, a każdy pilnuje innej chwili.',
     'Będziecie przeprowadzać światło przez portal, zanim się zamknie — tylko tym nasyci się mój deflektor.',
