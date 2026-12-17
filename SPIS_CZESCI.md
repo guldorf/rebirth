@@ -43,6 +43,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie |
 |---|---|---|
 | Taśma WS2812B 60 LED/m, 5 V | 2 m | pasek na boku wieży (dzień i noc, ok. 15 LED), krawędzie wieży (rozświetlenie), podświetlenia segmentów |
+| **Profil aluminiowy LED 14,4 × 8,2 mm z mlecznym dyfuzorem** (autor ma, 2026-12-17) | 1 × 243 mm | pasek LED wieży na ścianie 1, wklejany w kanał z listwą (zamiast drukowanych wkładek) |
 | Pierścień WS2812B 16 LED | 1 | rdzeń finału (reaktor fuzyjny) |
 | **Pierścień LED WS2812B 12 diod** (czarny, autor kupił 2026-12-16 — zamiast COB) | 2 | **pierścienie światła wokół pól Słońce (ciepły) i Księżyc (zimny)** w blacie, pod pierścieniem z półprzezroczystego filamentu; w łańcuchu danych blatu za rdzeniem (diody 16–27, 28–39); PCA9685 i MOSFET-y odpadają |
 | Pojedyncze diody WS2812B (moduły) | 6 | oczy / okienka / akcenty |

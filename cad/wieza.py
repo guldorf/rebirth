@@ -12,7 +12,9 @@
 # białe ścieżki idą PIONOWO jak na ściankach pudełka (scianka_wzor: tory co 4,6 wzdłuż wysokości, skoki pod 45° na sąsiedni
 # tor, pola lutownicze na końcach) — na każdej ścianie pierścienia 1 i na ścianach 1–6 pierścienia 3 (7, 8, 9, 0 = klapka),
 # omijają okno, otwory, szczelinę LED i zawias klapki; wtopione 0,6 w lico (przechodzą też przez klucz-zaślepkę USB na ścianie 4). Ścieżki na dachu bez zmian (3 warstwy).
-# Pasek LED (ściana 1) za mlecznymi wkładkami (osobne paski, druk płasko).
+# Pasek LED (ściana 1) w aluminiowym profilu 14,4 × 8,2 na całą wysokość (autor 2026-12-17): profil wpuszczony w ścianę
+# na 4,7 mm (do środka wchodzi 1,7 — dalej nie pozwala bęben Ø90, luz 2 mm), na zewnątrz wystaje 3,5 → obudowany listwą
+# (policzki 1,6 mm równo z dyfuzorem, zaślepka u dołu) — nieforemna wieża. Profil wklejany od zewnątrz; przewody wychodzą dołem do środka.
 # Pliki: cad/stl/wieza/ — pierścienie (baza srebrno-złota + białe części wczytać RAZEM jako 1 obiekt), segment, ślizgi,
 #   wkładki LED, kielich anteny, test prowadnicy segmentu.
 # Uruchom: python cad/wieza.py → STL + kontrole kolizji + podgląd cad/podglad/wieza.png
@@ -51,7 +53,11 @@ ST_V0, ST_W, ST_H = 15.0, 10.0, 24.0                # trzpień ze złączem (dł
 KL_L, KL_LUZ, KL_R = 10.0, 0.15, 1.5                 # długość klucza (lico → czoło złącza), luz na stronę, promień narożników
 KL_CAP, KL_SC, KL_POL = 1.6, 1.2, 0.6                # lico nad wnęką, ścianka trzpienia, półka pod wkładkę
 USB_PL = (GR + 0.1, GR + 1.3)                        # płytka z otworem USB za licem (g)
-LED_U, LED_V0, LED_V1, LED_WREB, LED_UREB = 7.0, 6.0, 249.0, 1.0, 8.5   # szczelina ±7, wpust od środka ±8,5 × 1
+PROF_W, PROF_G = 14.4, 8.2                           # profil aluminiowy LED: szerokość × głębokość (autor 2026-12-17)
+LED_U, LED_V0, LED_V1 = PROF_W / 2 + 0.2, 6.0, 249.0  # kanał ±7,4 (luz 0,2 na stronę), od 6 do 249
+PROF_GIN = 4.7                                       # dno profilu 4,7 od lica (ściana 3 → 1,7 do środka; bęben Ø90 mija o 2 mm)
+PROF_OUT = PROF_GIN - PROF_G                         # dyfuzor 3,5 przed licem ściany
+LED_UK, LED_ZASL = LED_U + 1.6, 1.6                  # listwa: policzki 1,6 mm (±9,0), zaślepka u dołu 1,6
 # --- segmenty (tor 111–183 jak w modelu) ---
 TOR_U, TOR_V0, TOR_V1, TOR_G = 19.0, 111.0, 183.0, 1.5
 SEG_W, SEG_H, SEG_T = 37.0, 40.0, 1.5
@@ -142,10 +148,23 @@ def koszyk_2d(c_kat):
     return (rect(wt / 2, wr / 2) - wew) ^ dziesieciokat(AIN + 0.5), wew, C
 
 def otwory_wspolne(i, z0, z1):
-    """szczelina paska LED w ścianie 1 (przelot ±7 + wpust ±8,5 od środka) w zakresie pierścienia"""
+    """kanał profilu LED w ścianie 1 (±7,4, od dyfuzora do dna profilu) w zakresie pierścienia"""
     v0, v1 = max(LED_V0, z0 - 1), min(LED_V1, z1 + 1)
     if v1 <= v0: return m3.Manifold()
-    return prost_sc(SC_LED, -LED_U, LED_U, v0, v1, -1, GR + 1) + prost_sc(SC_LED, -LED_UREB, LED_UREB, v0, v1, GR - LED_WREB, GR + 1)
+    return prost_sc(SC_LED, -LED_U, LED_U, v0, v1, PROF_OUT - 1, PROF_GIN)
+
+def listwa_led(z0, z1):
+    """obudowa profilu: policzki ±9,0 od dyfuzora (3,5 przed licem) do dna profilu (1,7 za ścianą), od dołu zaślepka
+    (tylko część zewnętrzna — od środka przewody wychodzą dołem); u góry kanał kończy się w ścianie (do 249, korpus do 255)"""
+    va, vb = max(LED_V0 - LED_ZASL, z0), min(LED_V1 + 2.0, z1)
+    if vb <= va: return m3.Manifold()
+    m = prost_sc(SC_LED, -LED_UK, LED_UK, va, vb, PROF_OUT, PROF_GIN)
+    if va < LED_V0: m -= prost_sc(SC_LED, -LED_U, LED_U, LED_V0 - LED_ZASL - 1, LED_V0, 0, PROF_GIN + 1)   # od środka otwarte na przewody
+    return m
+
+def profil_led():
+    """sam profil (do kontroli kolizji): 14,4 × 8,2, od 6 do 249"""
+    return prost_sc(SC_LED, -PROF_W / 2, PROF_W / 2, LED_V0, LED_V1, PROF_OUT, PROF_GIN - 0.01)
 
 def zaokr(w, h, r, c=(0.0, 0.0)):
     return m3.CrossSection.square([w - 2 * r, h - 2 * r], True).offset(r, m3.JoinType.Round, 2.0, 24).translate(list(c))
@@ -211,6 +230,7 @@ def pierscien1():
         for a, b in KOSZ_Z: m += pryzma(k2, a, b)
     for c in USZY[0]: m += ucho(c, 0.0, False, 'przelot')
     for c in USZY[Z1]: m += ucho(c, Z1, True, 'przelot')
+    m += listwa_led(0, Z1)
     m -= otwory_wspolne(SC_LED, 0, Z1)
     m += klucz_uchwyt()
     m -= klucz_otwor()
@@ -240,6 +260,7 @@ def pierscien2():
     m += poleczka(SC_LED)
     for c in USZY[Z1]: m += ucho(c, Z1, False, 'pilot')
     for c in USZY[Z2]: m += ucho(c, Z2, True, 'przelot')
+    m += listwa_led(Z1, Z2)
     m -= otwory_wspolne(SC_LED, Z1, Z2)
     return m
 
@@ -254,6 +275,7 @@ def pierscien3():
     m -= pryzma(kolo(KK.PIN / 2, KK.H, 24), KK.KL_Z0 + KK.ZASL, KORP + DACH + 1)       # oś zawiasu: filament od góry, przez dach
     m -= pryzma(kolo(KIEL_D / 2, (0, 0), 48), KORP - 1, KORP + DACH + 1)              # gniazdo kielicha anteny
     for c in USZY[Z2]: m += ucho(c, Z2, False, 'pilot')
+    m += listwa_led(Z2, KORP)
     m -= otwory_wspolne(SC_LED, Z2, KORP)
     return m
 
@@ -293,7 +315,7 @@ def sciezki_gen(s0, s1, tory, ziarno, n_prob=10, dl_min=25, dl_max=200, okres=No
 def zakazy_sciany(i, pier):
     """strefy bez ścieżek na ścianie i (układ u, v): ('p', u0, u1, v0, v1) albo ('k', u, v, r) — z odstępem 2,5 + pół ścieżki"""
     z = []
-    if i == SC_LED: z.append(('p', -LED_U, LED_U, -99, 999))
+    if i == SC_LED: z.append(('p', -LED_UK, LED_UK, -99, 999))
     if pier == 1:
         if i == SC_KOGUT: z += [('p', -OKNO[0], OKNO[0], OKNO[1], OKNO[2]), ('k', 0.0, SRUBA_V, SRUBA_R0)]
         if i == SC_SRUBA: z.append(('k', 0.0, SRUBA_V, SRUBA_R5))
@@ -386,12 +408,6 @@ def segment_w_wiezy(i, gora):
     v = SEG_V_DOL + (SKOK if gora else 0)
     return na_scianie(i, segment().translate([0, v, 0])), na_scianie(i, slizg(KK.STRONA_MIKRO[i]).translate([0, v, 0]))
 
-def wkladka_led(z0, z1):
-    """mleczna wkładka paska LED (lico do stołu): ±6,85 przez ścianę + kołnierz ±8,35 × 1 od środka"""
-    v0, v1 = max(LED_V0, z0) + 0.15, min(LED_V1, z1) - 0.15
-    w = m3.Manifold.cube([2 * (LED_U - 0.15), v1 - v0, GR - LED_WREB]).translate([-(LED_U - 0.15), 0, 0])
-    w += m3.Manifold.cube([2 * (LED_UREB - 0.15), v1 - v0, LED_WREB - 0.1]).translate([-(LED_UREB - 0.15), 0, GR - LED_WREB])
-    return w, v0
 
 
 # ---------------- zapis ----------------
@@ -436,8 +452,8 @@ if __name__ == '__main__':
     zapisz(KIEL, 'kielich_anteny.stl', obrot=True)
     zapisz(segment(), 'segment.stl')
     zapisz(slizg(1), 'slizg_P.stl'); zapisz(slizg(-1), 'slizg_L.stl')
-    for k, (a, b) in enumerate(((0, Z1), (Z1, Z2), (Z2, KORP)), 1):
-        w, _ = wkladka_led(a, b); zapisz(w, f'wkladka_led_{k}.stl')
+    for k in (1, 2, 3):                                   # mleczne wkładki zastąpił profil aluminiowy (2026-12-17)
+        if os.path.exists(os.path.join(OUT, f'wkladka_led_{k}.stl')): os.remove(os.path.join(OUT, f'wkladka_led_{k}.stl'))
     # test prowadnicy: wycinek pierścienia 2 przy ścianie 4 (mikroprzełącznik po stronie +u) + segment i ślizg_P
     klin = wiel([(0, 0), 75 * kat(D(144 - 26)), 75 * kat(D(144)), 75 * kat(D(144 + 26))])
     TEST = P2 ^ pryzma(klin, Z1 - 1, Z2 + 1)
@@ -510,10 +526,9 @@ if __name__ == '__main__':
     # korba (mostek enkodera, cad/korba_enkoder.py): obwiednia u ±18,5 (stopki 5 mm), 41 mm w głąb, z 73–97
     KOR = prost_sc(SC_KORBA, -18.5, 18.5, 73, 97, GR + 0.01, GR + 38)
     print('  korba z mostkiem / pierścień 1:', kol(KOR, P1))
-    # pasek LED: wkładki w szczelinach
-    for k, (a, b) in enumerate(((0, Z1), (Z1, Z2), (Z2, KORP)), 1):
-        w, v0 = wkladka_led(a, b)
-        print(f'  wkładka LED {k} / pierścień:', kol(na_scianie(SC_LED, w.translate([0, v0, 0])), (P1, P2, P3)[k - 1]))
+    # pasek LED: profil aluminiowy w kanale (cała wysokość)
+    PR = profil_led()
+    print('  profil LED 14,4 × 8,2 / pierścienie 1, 2, 3:', kol(PR, P1), kol(PR, P2), kol(PR, P3))
     # łączenia: uszy niższego i wyższego pierścienia się stykają, otwory współosiowe
     print('  pierścień 1 / 2:', kol(P1, P2), '| 2 / 3:', kol(P2, P3))
     # klucz zasilania w ścianie 4
