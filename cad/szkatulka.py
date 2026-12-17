@@ -527,7 +527,7 @@ def kolo():
     k += walec(HUB_R, GW_Z0 - Z_SZ - 0.01, 0, 0, Z_SZ + 0.01)
     k += gwint(HUB_R, HUB_TOP) ^ pudlo(-HUB_R - 1, HUB_R + 1, -HUB_R - 1, HUB_R + 1, GW_Z0 - 0.02, HUB_TOP)
     k -= m3.Manifold.cylinder(1.2, HUB_R - GLS + 1.2, HUB_R + 1, 48).translate([0, 0, HUB_TOP - 1.2])     # fazka wejścia zaczepu
-    k -= walec(OS_PIN_R + 0.3, OS_PIN_TOP + 0.6 - Z_SZ, 0, 0, Z_SZ - 0.01)                               # na trzpień
+    k -= walec(OS_PIN_R + 0.15, OS_PIN_TOP + 0.6 - Z_SZ, 0, 0, Z_SZ - 0.01)                              # na trzpień (autor 2026-12-17: luz 0,3 → 0,15 — mniej luzu w zamku)
     k = max(k.decompose(), key=lambda c: c.volume())                                                    # bez zerowych okruchów siatki
     return k.translate([KX, NY_, 0])
 
@@ -639,6 +639,50 @@ def obrot_wieka(m, kat): return m.translate([0, -ZAW_Y, -ZAW_Z]).rotate([-kat, 0
 def obrot_kola(m, kat): return m.translate([-KX, -NY_, 0]).rotate([0, 0, kat]).translate([KX, NY_, 0])
 
 
+# ---------------- zaślepka spodu (autor 2026-12-17) ----------------
+# Płyta na cały spód 1,0 mm (przyklejona, szkatułka wyżej o 1 mm), zakrywa magnes pod osią klucza. Wzór: tryby maszyny
+# (obrys zębów, piasta, ramiona) przenikające się z gwiazdozbiorami (gwiazdy + linie) — wtopiony 0,6 w spód w drugim kolorze.
+# Druk wzorem do stołu, baza + wzór jako 1 obiekt. Rysunek stały (ziarno), wzór 1,5 mm od krawędzi.
+SPOD_T, SPOD_WGL, SPOD_KR, SPOD_LIN = 1.0, 0.6, 1.5, 0.8
+SPOD_TRYBY = [(20, 2.0, 28, 30, 8), (12, 2.0, 63, 55, 0), (26, 1.6, 101, 33, 4), (10, 1.8, 123, 61, 15), (8, 2.0, 63, 13, 10)]   # z, moduł, x, y, obrót
+SPOD_GWIAZDY = [  # gwiazdozbiory w polu L × W (gwiazdy w wierzchołkach łamanych), przecinają tryby
+    [(6, 61), (16, 66), (28, 59), (40, 64), (48, 55), (44, 45)],
+    [(78, 6), (86, 15), (83, 26), (96, 35), (108, 41), (118, 36)],
+    [(46, 38), (56, 31), (71, 40), (69, 52), (82, 63)],
+    [(104, 64), (112, 54), (125, 49), (127, 35), (121, 20), (128, 7)],
+    [(6, 6), (14, 16), (9, 27), (20, 36)],
+]
+
+def _odcinek(ax, ay, bx, by, w):
+    dl = math.hypot(bx - ax, by - ay); nx, ny = -(by - ay) / dl * w / 2, (bx - ax) / dl * w / 2
+    return m3.CrossSection([[(ax + nx, ay + ny), (ax - nx, ay - ny), (bx - nx, by - ny), (bx + nx, by + ny)]])
+
+def spod_wzor_2d():
+    import random
+    cs = m3.CrossSection()
+    for z, m, x, y, ob in SPOD_TRYBY:                                   # tryby: obrys zębów + piasta + 5 ramion
+        kz = kolo_zebate(z, m, luz=0.0)
+        cs += (kz - kz.offset(-SPOD_LIN, m3.JoinType.Miter)).rotate(ob).translate([x, y])
+        r_in = m * z / 2 - 1.25 * m - SPOD_LIN
+        cs += (kolo2d(r_in) - kolo2d(r_in - SPOD_LIN)).translate([x, y])
+        cs += (kolo2d(3.2) - kolo2d(3.2 - SPOD_LIN)).translate([x, y])
+        for k in range(5):
+            a = math.radians(ob + 72 * k); cs += _odcinek(x + 2.8 * math.cos(a), y + 2.8 * math.sin(a), x + (r_in - 0.3) * math.cos(a), y + (r_in - 0.3) * math.sin(a), SPOD_LIN)
+    rnd = random.Random(1217)
+    for lin in SPOD_GWIAZDY:                                            # gwiazdozbiory: linie + gwiazdy różnej wielkości
+        for (ax, ay), (bx, by) in zip(lin[:-1], lin[1:]): cs += _odcinek(ax, ay, bx, by, SPOD_LIN)
+        for x, y in lin: cs += kolo2d(rnd.uniform(1.2, 2.1), x, y, 32)
+    for _ in range(26):                                                 # luźne gwiazdy tła
+        cs += kolo2d(rnd.uniform(0.45, 0.7), rnd.uniform(3, L - 3), rnd.uniform(3, W - 3), 16)
+    return cs ^ prost2d(SPOD_KR, L - SPOD_KR, SPOD_KR, W - SPOD_KR)
+
+def spod():
+    """zaślepka spodu: (baza, wzór) — z = 0 lico (wzorem do stołu), z = SPOD_T przyklejona do spodu szkatułki"""
+    p = pudlo(0, L, 0, W, 0, SPOD_T)
+    wz = spod_wzor_2d().extrude(SPOD_WGL + 0.01).translate([0, 0, -0.01]) ^ p
+    return p - wz, wz
+
+
 if __name__ == '__main__':
     tu = os.path.dirname(os.path.abspath(__file__))
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tu, 'stl', 'szkatulka')
@@ -665,6 +709,10 @@ if __name__ == '__main__':
     zs = m3.Manifold()
     for j in range(len(KOLA_MAG)): zs += zaslepka().translate([j * (ZASL[0] + 4.0), 0, 0])   # osobno (Ø20 co 24,3 — nie zlepione)
     raport('szkatulka_wieko_zaslepki', zs); zapisz(zs, os.path.join(out, 'szkatulka_wieko_zaslepki.stl'))
+    sb, sw = spod()
+    for n, m in (('szkatulka_spod_baza', sb), ('szkatulka_spod_wzor', sw)): raport(n, m); zapisz(m, os.path.join(out, n + '.stl'))
+    print('  zaślepka spodu / magnes pod osią klucza (zakryty):', round((pudlo(0, L, 0, W, 0, SPOD_T) ^ walec(MAG_D / 2 + 0.2, 0.2, KX, KY, 0.2)).volume(), 2) > 0,
+          '| wzór', round(sw.volume() / SPOD_WGL / (L * W) * 100, 1), '% spodu | baza / wzór', round((sb ^ sw).volume(), 3))
     raport('szkatulka_kolka_magnes', km); zapisz(km, os.path.join(out, 'szkatulka_kolka_magnes.stl'))
     raport('szkatulka_kolka_dekielki', kd); zapisz(kd, os.path.join(out, 'szkatulka_kolka_dekielki.stl'))
     oz = m3.Manifold()
