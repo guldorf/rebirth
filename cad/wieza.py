@@ -58,6 +58,7 @@ LED_U, LED_V0, LED_V1 = PROF_W / 2 + 0.2, 6.0, 249.0  # kanał ±7,4 (luz 0,2 na
 PROF_GIN = 4.7                                       # dno profilu 4,7 od lica (ściana 3 → 1,7 do środka; bęben Ø90 mija o 2 mm)
 PROF_OUT = PROF_GIN - PROF_G                         # dyfuzor 3,5 przed licem ściany
 LED_UK, LED_ZASL = LED_U + 1.6, 1.6                  # listwa: policzki 1,6 mm (±9,0), zaślepka u dołu 1,6
+LED_WARGA_V0 = 74.0                                  # warga −u (od strony bębna) zaczyna się nad bębnem
 # --- segmenty (tor 111–183 jak w modelu) ---
 TOR_U, TOR_V0, TOR_V1, TOR_G = 19.0, 111.0, 183.0, 1.5
 SEG_W, SEG_H, SEG_T = 37.0, 40.0, 1.5
@@ -165,6 +166,11 @@ def listwa_led(z0, z1):
     m = na_scianie(SC_LED, cs.extrude(vb - va).rotate([90, 0, 0]).translate([0, vb, 0]))
     ca, cb = max(va, LED_V0 - LED_ZASL), min(vb, LED_V1 + 2.0)                 # policzki od środka tylko przy profilu
     if cb > ca: m += prost_sc(SC_LED, -LED_UK, LED_UK, ca, cb, 0.5, PROF_GIN)
+    # wargi od środka (autor 2026-12-17): tył profilu opiera się o nie, więc nie wpadnie do wieży — 1,6 mm zakładki, 1,2 grubości;
+    # od strony +u na całej długości, od strony −u dopiero nad bębnem (od 74), bo niżej bęben (luz 2 mm)
+    for s, w0 in ((1, LED_V0), (-1, LED_WARGA_V0)):
+        wa, wb = max(va, w0), min(vb, LED_V1)
+        if wb > wa: m += prost_sc(SC_LED, *sorted((s * (LED_U - 1.6), s * LED_UK)), wa, wb, PROF_GIN - 0.01, PROF_GIN + 1.2)
     m -= prost_sc(SC_LED, -5.0, 5.0, 2.0, LED_V0 + 0.01, 1.0, PROF_GIN + 1)   # przewody paska: spod profilu do środka
     return m
 
