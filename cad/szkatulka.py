@@ -141,7 +141,7 @@ def dziurka(x, y):   # fałszywa dziurka od klucza (kształt)
     return kolo2d(2.6, x, y + 2.5, 32) + m3.CrossSection([[(x - 1.4, y + 2.5), (x + 1.4, y + 2.5), (x + 2.4, y - 4.5), (x - 2.4, y - 4.5)]])
 
 
-WGL_OK, GR_OK, LUZ_OK = 0.6, 1.4, 0.15             # okucia: 0,6 w gnieździe + 0,8 nad powierzchnią, luz gniazda
+WGL_OK, GR_OK, LUZ_OK = 0.6, 1.4, 0.25             # okucia: 0,6 w gnieździe + 0,8 nad powierzchnią, luz gniazda (autor 2026-12-17: 0,15 → 0,25 — okucia i logo)
 PASY_X = [(7.0, 15.0), (50.0, 57.5), (L - 15.0, L - 7.0)]   # pionowe pasy okuć (przód, wieko, tył); środkowy między logo a kółkami
 DZ = (53.75, 18.0)                              # tarcza z fałszywą dziurką (na środkowym pasie)
 
