@@ -14,7 +14,7 @@
 # omijają okno, otwory, szczelinę LED i zawias klapki; wtopione 0,6 w lico (przechodzą też przez klucz-zaślepkę USB na ścianie 4). Ścieżki na dachu bez zmian (3 warstwy).
 # Pasek LED (ściana 1) w aluminiowym profilu 14,4 × 8,2 na całą wysokość (autor 2026-12-17): profil wpuszczony w ścianę
 # na 4,7 mm (do środka wchodzi 1,7 — dalej nie pozwala bęben Ø90, luz 2 mm), na zewnątrz wystaje 3,5 → obudowany listwą
-# (policzki 1,6 mm równo z dyfuzorem, zaślepka u dołu) — nieforemna wieża. Profil wklejany od zewnątrz; przewody wychodzą dołem do środka.
+# (policzki 1,6 mm równo z dyfuzorem), od listwy ściana łagodnie schodzi do narożników (grzbiet) — nieforemna wieża. Profil wklejany od zewnątrz; przewody wychodzą dołem do środka.
 # Pliki: cad/stl/wieza/ — pierścienie (baza srebrno-złota + białe części wczytać RAZEM jako 1 obiekt), segment, ślizgi,
 #   wkładki LED, kielich anteny, test prowadnicy segmentu.
 # Uruchom: python cad/wieza.py → STL + kontrole kolizji + podgląd cad/podglad/wieza.png
@@ -154,12 +154,18 @@ def otwory_wspolne(i, z0, z1):
     return prost_sc(SC_LED, -LED_U, LED_U, v0, v1, PROF_OUT - 1, PROF_GIN)
 
 def listwa_led(z0, z1):
-    """obudowa profilu: policzki ±9,0 od dyfuzora (3,5 przed licem) do dna profilu (1,7 za ścianą), od dołu zaślepka
-    (tylko część zewnętrzna — od środka przewody wychodzą dołem); u góry kanał kończy się w ścianie (do 249, korpus do 255)"""
-    va, vb = max(LED_V0 - LED_ZASL, z0), min(LED_V1 + 2.0, z1)
+    """grzbiet ściany 1 (autor 2026-12-17, szkic): od profilu (dyfuzor 3,5 przed licem, policzki ±9,0) ściana łagodnie
+    schodzi do obu narożników (±20, równo z licem) — na całą wysokość korpusu. Od środka policzki kanału do dna profilu;
+    pod profilem przelot na przewody paska do środka wieży."""
+    va, vb = z0, z1
     if vb <= va: return m3.Manifold()
-    m = prost_sc(SC_LED, -LED_UK, LED_UK, va, vb, PROF_OUT, PROF_GIN)
-    if va < LED_V0: m -= prost_sc(SC_LED, -LED_U, LED_U, LED_V0 - LED_ZASL - 1, LED_V0, 0, PROF_GIN + 1)   # od środka otwarte na przewody
+    pol = AP * math.tan(math.pi / 10)                      # pół ściany (narożnik)
+    cs = m3.CrossSection([[(-pol, 0.8), (pol, 0.8), (LED_UK, PROF_OUT), (-LED_UK, PROF_OUT)]], m3.FillRule.NonZero)
+    cs += m3.CrossSection.square([2 * LED_UK, 0.8 - PROF_OUT]).translate([-LED_UK, PROF_OUT])
+    m = na_scianie(SC_LED, cs.extrude(vb - va).rotate([90, 0, 0]).translate([0, vb, 0]))
+    ca, cb = max(va, LED_V0 - LED_ZASL), min(vb, LED_V1 + 2.0)                 # policzki od środka tylko przy profilu
+    if cb > ca: m += prost_sc(SC_LED, -LED_UK, LED_UK, ca, cb, 0.5, PROF_GIN)
+    m -= prost_sc(SC_LED, -5.0, 5.0, 2.0, LED_V0 + 0.01, 1.0, PROF_GIN + 1)   # przewody paska: spod profilu do środka
     return m
 
 def profil_led():
@@ -315,7 +321,7 @@ def sciezki_gen(s0, s1, tory, ziarno, n_prob=10, dl_min=25, dl_max=200, okres=No
 def zakazy_sciany(i, pier):
     """strefy bez ścieżek na ścianie i (układ u, v): ('p', u0, u1, v0, v1) albo ('k', u, v, r) — z odstępem 2,5 + pół ścieżki"""
     z = []
-    if i == SC_LED: z.append(('p', -LED_UK, LED_UK, -99, 999))
+    if i == SC_LED: z.append(('p', -99, 99, -99, 999))        # ściana 1 = grzbiet z profilem LED, bez ścieżek
     if pier == 1:
         if i == SC_KOGUT: z += [('p', -OKNO[0], OKNO[0], OKNO[1], OKNO[2]), ('k', 0.0, SRUBA_V, SRUBA_R0)]
         if i == SC_SRUBA: z.append(('k', 0.0, SRUBA_V, SRUBA_R5))

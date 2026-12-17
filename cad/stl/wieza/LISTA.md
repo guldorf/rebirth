@@ -22,7 +22,7 @@ Montaż:
 4. Pierścienie 2 + 3 na pierścień 1: 4 × M3 × 12 od spodu. Pierścień 1 do podstawy: 4 × M3 od góry (podstawa jeszcze do zrobienia z tylnym sześciokątem).
 5. Klapka kryptexu: oś z filamentu 1,75 przez otwór w dachu (przy narożniku 6|7), koniec zalać klejem.
 6. Kielich w dach (klej), pod jego dnem od środka czujnik SS49E.
-7. Profil aluminiowy LED 14,4 × 8,2 (243 mm) z paskiem WS2812B wkleić od zewnątrz w kanał listwy na ścianie 1, dyfuzorem równo z policzkami; przewody paska wychodzą dołem do środka (przed klejeniem przełożyć je przez zaślepkę).
+7. Profil aluminiowy LED 14,4 × 8,2 (243 mm) z paskiem WS2812B wkleić od zewnątrz w kanał grzbietu ściany 1, dyfuzorem równo z policzkami; przewody paska przełożyć przez otwór pod profilem do środka wieży.
 8. Klucz zasilania + zaślepka USB (ściana 4): gniazdo USB-C wkleić od środka do płytki z otworem (we wnęce na dole uchwytu). złącze pogo z pinami wsunąć od zewnątrz przez otwór do gniazda w uchwycie (czoło równo z dnem kanału, klej), przewody przelotem do środka. Złącze z polami od tyłu we wkładkę, mostek z drutu między polami, wkładkę wkleić w klucz. Przed klejeniem sprawdzić, w którą stronę klucz wchodzi (magnesy N/S).
 
 Do zrobienia: nowy bęben Ø88 z 4 kieszeniami (`beben.py`), podstawa wieży, miejsce głośnika, półka elektroniki.
