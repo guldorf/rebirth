@@ -65,6 +65,11 @@
   .rz-i.ok .rz-co { color: var(--muted); text-decoration: line-through; }
   .rz-st { font-size: 11.5px; } .rz-st.tr { color: var(--ok); } .rz-st.cz { color: #f0997b; }
   .rz-in { font-size: 12px; color: var(--muted); } .rz-in a { color: var(--brass); }
+  .ts-g { margin: 12px 0 2px; color: var(--brass); font-size: 13px; letter-spacing: .08em; }
+  .ts-pod { flex: none; width: 74px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #1b150e; }
+  .wiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+  .wiz a { display: block; text-decoration: none; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+  .wiz img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -75,6 +80,8 @@
   </div>
   <div class="stats" id="stats"></div>
   <div class="chart" id="chart"><h3>POSTĘP PRAC</h3><svg id="chartSvg"></svg><div class="tip" id="chartTip"></div></div>
+  <div class="card" style="margin:0 0 18px"><h2>DO PRZETESTOWANIA</h2><p class="muted" style="font-size:12px;margin:0 0 4px">Wydruki testowe, próby i elektronika przed montażem. Zaznaczenia zapisują się w tej przeglądarce. Plik: docs/testy.js.</p><div class="rz-bar" style="margin:6px 0"><i id="ts-bar"></i></div><div class="muted" id="ts-ile" style="font-size:12px"></div><div id="testy"></div></div>
+  <div class="card" style="margin:0 0 18px"><h2>WIZUALIZACJE</h2><p class="muted" style="font-size:12px;margin:0 0 4px">Podglądy z modeli CAD (cad/podglad, z GitHuba). Kliknij, żeby otworzyć w pełnym rozmiarze. Całość w 3D: <a href="model.html" style="color:var(--brass)">model 3D</a>.</p><div class="wiz" id="wiz"></div></div>
   <div class="card" style="margin:0 0 18px"><h2>TABELA PRZEPŁYWU GRY</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Co gracze mają w ręku i skąd, co robią, co dostają i co tym steruje. <span style="color:#f0997b">Czerwone</span> = otwarta decyzja, <span style="color:#8fc9a8">zielone</span> = propozycja. Plik: docs/przeplyw.js.</p><div class="pp-wrap"><table class="pp" id="przeplyw"></table></div></div>
   <div class="card" style="margin:0 0 18px"><h2>ROZPISKA — CO MOŻNA ROBIĆ</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Zaznaczenia zapisują się w tej przeglądarce (każde urządzenie osobno). „Można teraz” = pliki i decyzje są gotowe.</p><div id="rozpiska"></div></div>
   <p class="muted" id="src" style="font-size:12px;margin:0 0 6px"></p>
@@ -86,6 +93,7 @@
 <script src="transmisje.js"></script>
 <script src="rozpiska.js"></script>
 <script src="przeplyw.js"></script>
+<script src="testy.js"></script>
 <script>
 // Make Rebirth: kroki z common.js (STEPS) + na żywo ZAGADKI.md z GitHuba (tabela kroków).
 // Obrazki: proste sceny SVG wg klucza kroku. Otwarte sprawy: krótkie linijki z tabeli przepływu (przeplyw.js).
@@ -272,6 +280,32 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
   render(parseDoc(t));
   $('src').textContent = 'Opisy kroków na żywo z ZAGADKI.md na GitHubie (wersja wypchnięta); otwarte sprawy z tabeli przepływu.';
 }).catch(() => { $('src').textContent = 'Nie udało się wczytać ZAGADKI.md z GitHuba — pokazuję tylko kroki z gry.'; });
+
+// ---------- DO PRZETESTOWANIA + WIZUALIZACJE (docs/testy.js) ----------
+(function () {
+  const POD = n => 'https://raw.githubusercontent.com/guldorf/rebirth/main/cad/podglad/' + n + (n === 'kapsula' ? '.jpg' : '.png');
+  const KL = 'rebirth-make-testy'; let ok = {}; try { ok = JSON.parse(localStorage.getItem(KL)) || {}; } catch (e) {}
+  const id = t => t.g + '|' + t.co;
+  function rysuj() {
+    let h = '', g = null;
+    TESTY.forEach((t, i) => {
+      if (t.g !== g) { g = t.g; h += '<div class="ts-g">' + esc(g).toUpperCase() + '</div><div class="rz-l">'; }
+      const zr = ok[id(t)];
+      h += '<label class="rz-i' + (zr ? ' ok' : '') + '"><input type="checkbox" data-i="' + i + '"' + (zr ? ' checked' : '') + '>'
+        + (t.pod ? '<a href="' + POD(t.pod) + '" target="_blank"><img class="ts-pod" loading="lazy" src="' + POD(t.pod) + '" alt=""></a>' : '')
+        + '<span class="rz-t"><span class="rz-co">' + esc(t.co) + '</span><span class="rz-in">' + esc(t.jak)
+        + (t.plik ? '<br>plik: ' + esc(t.plik) : '') + (t.link ? ' · <a href="' + t.link + '" target="_blank">otwórz</a>' : '') + '</span>'
+        + (zr ? '<span class="rz-st tr">sprawdzone ' + new Date(zr).toLocaleDateString('pl-PL') + '</span>' : '') + '</span></label>';
+      if (!TESTY[i + 1] || TESTY[i + 1].g !== g) h += '</div>';
+    });
+    $('testy').innerHTML = h;
+    const n = TESTY.filter(t => ok[id(t)]).length;
+    $('ts-ile').textContent = 'sprawdzone: ' + n + ' / ' + TESTY.length; $('ts-bar').style.width = (100 * n / TESTY.length) + '%';
+    $('testy').querySelectorAll('input').forEach(c => c.onchange = () => { const t = TESTY[+c.dataset.i]; if (c.checked) ok[id(t)] = Date.now(); else delete ok[id(t)]; localStorage.setItem(KL, JSON.stringify(ok)); rysuj(); });
+  }
+  rysuj();
+  $('wiz').innerHTML = WIZ.map(([n, t]) => '<a href="' + POD(n) + '" target="_blank"><img loading="lazy" src="' + POD(n) + '" alt="">' + esc(t) + '</a>').join('');
+})();
 </script>
 </body>
 </html>
