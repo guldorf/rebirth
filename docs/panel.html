@@ -67,6 +67,8 @@
           <div>🧵 <a href="tkanina.html?pokaz=1" target="_blank" style="color:var(--brass)">Tkanina (AR)</a> · <a href="ar/tkanina_test_A4.pdf" target="_blank" style="color:var(--muted)">tkanina na kartkach A4</a> · <a href="ar/karty_AR.pdf" target="_blank" style="color:var(--muted)">karty 18 cm</a></div>
           <div class="muted" style="font-size:12px;line-height:1.4;margin:-4px 0 6px 22px">Jeden telefon: link wyżej. Cztery telefony naraz (wszyscy muszą widzieć): <a href="tkanina.html?g=piaskownica&r=g1" target="_blank">g1</a> · <a href="tkanina.html?g=piaskownica&r=g2" target="_blank">g2</a> · <a href="tkanina.html?g=piaskownica&r=g3" target="_blank">g3</a> · <a href="tkanina.html?g=piaskownica&r=g4" target="_blank">g4</a>. Za pierwszym razem telefon uczy się tkaniny i kart (ok. minuty).</div>
           <div>📜 <a href="ar.html?co=list&pokaz=1" target="_blank" style="color:var(--brass)">Spalony list (AR)</a> · <a href="ar.html?co=zdjecie&pokaz=1" target="_blank" style="color:var(--brass)">Wyblakłe zdjęcie (AR)</a> · <a href="ar.html?co=dyplom&pokaz=1" target="_blank" style="color:var(--brass)">Dyplom (AR)</a></div>
+          <div>📷 <a href="zdjecie-gen.html" target="_blank" style="color:var(--brass)">Zdjęcie pokoju — wyblakła odbitka (inne mieszkanie)</a></div>
+          <div class="muted" style="font-size:12px;line-height:1.4;margin:-4px 0 6px 22px">Zrób telefonem zdjęcie pokoju, zaznacz kryjówkę i to, co rozmyć → odbitka do druku + wersja dla soczewki. Zapis w tej grze (nie w repo); reset gry go nie kasuje.</div>
           <div>✦ <a href="atlas.html?pokaz=1" target="_blank" style="color:var(--brass)">Atlas nieba 2036</a></div>
           <div>☢ <a href="analiza.html?pokaz=1" target="_blank" style="color:var(--brass)">Analizator materii (skan kapsuły)</a> · <a href="analiza.html?pokaz=1&wynik=1" target="_blank" style="color:var(--muted)">sam wynik</a></div>
           <div class="muted" style="font-size:12px;line-height:1.4;margin:-4px 0 6px 22px">Telefon Fizyka po włożeniu próbki do czytnika: „Czy rozpocząć analizę?” → animacja ok. 26 s → łańcuch 7 pierwiastków. Tu kapsuła jest „na czytniku” od razu.</div>
@@ -392,7 +394,7 @@ $('r-lobby').onclick = () => { Store.remove('meta/allJoined'); logEvent('Panel',
 $('r-all').onclick = () => {
   if (!confirm('Skasować stan gry: obecność graczy, etapy, sejf, dziennik? (imiona i kod zostają)')) return;
   const m = S.meta || {};
-  Store.set('', { meta: { names: m.names || {}, count: playerCount(m), story: m.story || null, talentMain: m.talentMain || null, talentOwner: talentOwners(m), viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: SAFE.KOD } });
+  Store.set('', { meta: { names: m.names || {}, count: playerCount(m), story: m.story || null, talentMain: m.talentMain || null, talentOwner: talentOwners(m), viewer: viewerOf(m) }, safe: { off: SAFE.newOffsets(), code: SAFE.KOD }, pliki: S.pliki || null });   // pliki (własne zdjęcie pokoju) zostają po resecie
 };
 $('logout').onclick = logout;
 
