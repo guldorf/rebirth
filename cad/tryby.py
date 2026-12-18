@@ -1,4 +1,5 @@
-# REBIRTH — tryby pod pleksą schowka (2026-12-09, decyzje autora: 12 dużych kół, każde inne, przeważnie miedziane,
+# REBIRTH — tryby pod pleksą schowka. OD 2026-12-18 (autor): mniejszy schowek (ścianka 6 pod 60°, pleksa 148 × 300), 8 kół z planetami
+# + Pluton (z11), układ z cad/tryby_przestaw.py (nie z generuj_tryby.js). Historia: (2026-12-09, decyzje autora: 12 dużych kół, każde inne, przeważnie miedziane,
 # rozsiane po pleksie, zegar AR na pleksie zasłania jak najmniej kół). Układ (środki, liczby zębów, wzór ażuru) czyta
 # z cad/tryby_uklad.json — robi go rekwizyty/generuj_tryby.js (rysunek docs/szkic-tryby.svg).
 # Części:
@@ -33,7 +34,7 @@ LUZ_ZEBA = 0.05                                 # pocienienie zęba na stronę (
 FAZA_ZEBY, FAZA_OTW = 0.8, 0.8                  # fazy 45° na przodzie koła: obrys z zębami i otwory 0,8 mm (autor 2026-12-12; wcześniej 1 i 2 mm)
 SEG = 96
 
-def glebokosc(t): return max(0.0, min((t - 12) / 2.01, (78.7 - 0.461 * t) / 0.887))
+from schowek_tryby_przekroj import glebokosc   # autor 2026-12-18: mniejszy trójkąt (ścianka 6 pod 60°, pleksa ok. 148); było: min((t − 12)/2,01, (78,7 − 0,461 t)/0,887) przy pleksie 177
 def inv(a): return math.tan(a) - a
 
 def zeby(z):
@@ -124,9 +125,10 @@ NAZWY_WZOROW = ['okna', 'łukowe szprychy', 'gwiazda', 'korona i kwiat', 'wienie
 SYMBOLE_KOL = True
 GRUBE = ('Jowisz', 'Saturn', 'Uran', 'Neptun')
 SYMBOL_DLA_Z = {22: 'Jowisz', 21: 'Saturn', 20: 'Uran', 19: 'Neptun', 18: 'Ziemia', 17: 'Wenus', 16: 'Mars', 15: 'Merkury',
-                14: 'sierp przybywający', 13: 'pierwsza kwadra', 12: 'garb przybywający', 11: 'sierp ubywający'}
+                14: 'sierp przybywający', 13: 'pierwsza kwadra', 12: 'garb przybywający', 11: 'Pluton'}
+# autor 2026-12-18: mniejszy schowek — 4 koła z fazami Księżyca (z11–z14) odpadają, nowe koło z11 = Pluton ♇ (kiedyś planeta)
 ZNAK = {'Jowisz': '♃', 'Saturn': '♄', 'Uran': '♅', 'Neptun': '♆', 'Ziemia': '⊕', 'Wenus': '♀', 'Mars': '♂', 'Merkury': '☿',
-        'sierp przybywający': '☽', 'pierwsza kwadra': '◐', 'garb przybywający': '◑', 'sierp ubywający': '☾'}
+        'sierp przybywający': '☽', 'pierwsza kwadra': '◐', 'garb przybywający': '◑', 'sierp ubywający': '☾', 'Pluton': '♇'}
 
 def _kreska(a, b, w):
     return m3.CrossSection.batch_hull([kolo2d(w / 2, 20).translate(a), kolo2d(w / 2, 20).translate(b)])
@@ -161,6 +163,8 @@ def kreski_planety(nazwa):
         return [[(-0.42, 1.1), (-0.42, -0.05)], [(0.42, 1.1), (0.42, -0.05)], [(-0.42, 0.3), (0.42, 0.3)], [(0, 0.3), (0, -0.42)],
                 _luk(0, -0.64, 0.22, 0, 360, 32),
                 [(0, -0.86), (0, -1.1)], [(-0.42, -0.05), (-1.1, -0.05)], [(0.42, -0.05), (1.1, -0.05)]]   # żebra do wieńca
+    if nazwa == 'Pluton':        # ♇ monogram PL: pion przez piastę do wieńca, brzuszek P u góry, stopka L do wieńca
+        return [[(0, 1.1), (0, -0.66)], _luk(0, 0.6, 0.3, 90, -90, 20), [(0, -0.66), (0.9, -0.66)]]
     if nazwa == 'Neptun':        # ♆: trójząb — pion przez piastę, łuk z zębami do wieńca, poprzeczka
         return [[(0, 1.1), (0, -1.1)], _luk(0, 0.35, 0.5, 180, 360, 24), [(-0.5, 0.35), (-0.5, 1.1)], [(0.5, 0.35), (0.5, 1.1)],
                 [(-1.1, -0.5), (1.1, -0.5)]]          # poprzeczka do wieńca (żebro)
@@ -188,12 +192,15 @@ def wzor_symbol(z, r):
         if nazwa == 'garb przybywający':       # piasta wypada w jasnej części — mostek do ciemnej strony (w lewo)
             otw -= _kreska((0, 0), (-R1 * 1.1, 0), MIN_MOST + 0.4)
     else:
+        if _maly_symbol(nazwa): R1 = r - 1.25 * M - MIN_MOST; Rh = OTW_D / 2 + MIN_MOST; okno = kolo2d(R1, 120)   # małe koło jak Księżyce
         w = max(MIN_MOST + 0.2, 0.12 * R1)
         if nazwa in GRUBE: w = max(3.2, 0.15 * R1)   # duże symbole bez kółka — grubsze kreski (autor 2026-12-12: mogą się wyłamać)
         kr = m3.CrossSection()
         for l in kreski_planety(nazwa): kr += _linia([(x * R1, y * R1) for x, y in l], w)
         otw = okno - kr - kolo2d(Rh, 48)
-    return zaokr(otw.mirror([0, 1]))            # y w górę → y w dół (jak P() i podgląd SVG)
+    return zaokr(otw.mirror([0, 1]))
+
+def _maly_symbol(nazwa): return nazwa == 'Pluton'            # y w górę → y w dół (jak P() i podgląd SVG)
 
 def wzor_kola(k):
     z = k['z1']; r = M * z / 2
@@ -292,7 +299,12 @@ faza = {KOLA[0]['nr']: 0.0}
 def ustaw(nr):
     k = KOLA[nr]; a = math.degrees(faza[nr])
     return profile[nr].rotate(a).translate([k['u'], k['t']])
-for k in KOLA[1:]:
+def _kolejnosc():                                   # od silnika w głąb drzewa (ojciec zawsze przed dzieckiem)
+    kol, i = [KOLA[0]['nr']], 0
+    while i < len(kol): kol += [k['nr'] for k in KOLA if k['ojciec'] == kol[i]]; i += 1
+    assert len(kol) == len(KOLA), 'koła poza drzewem'
+    return [KOLA[n] for n in kol[1:]]
+for k in _kolejnosc():
     o = KOLA[k['ojciec']]; rodzic = ustaw(o['nr'])
     best = None
     for s in range(40):
@@ -308,7 +320,8 @@ odst = min(math.hypot(a['u'] - b['u'], a['t'] - b['t']) - M * (a['z1'] + b['z1']
 print(f'najmniejszy odstęp kół niezazębionych: {odst:.2f} mm')
 
 # ---------- płyta ----------
-U0, U1, T0, T1 = 3.0, 297.0, 40.5, 143.5                   # 11–14 mm pod pleksą mieści się dla t 40…144
+U0, U1 = 3.0, 297.0
+T0, T1 = UKL.get('plyta_t', [40.5, 143.5])                   # płyta 11–14 mm pod pleksą (z tryby_przestaw.py)
 assert glebokosc(T0) >= PL_DO and glebokosc(T1) >= PL_DO
 sil = UKL['silnik']; su, st = sil['u'], sil['t']
 # korpus silnika Ø28 × 19 za płytą (14–33 mm): środek 8 mm od wałka, tak żeby cały korpus miał ≥ 33 mm głębokości
@@ -327,15 +340,19 @@ TH = PL_DO - PL_OD
 plyta = m3.Manifold.cube([U1 - U0, T1 - T0, TH]).translate([U0, -T1, 0])
 otwory = m3.CrossSection.circle(4.8, 48).translate(XY(su, st))           # wypust Ø9 wokół wałka
 for u, t in uszy: otwory += kolo2d(1.7, 32).translate(XY(u, t))
-MOC = [(9, 47), (9, 137), (291, 47), (291, 137), (75, 47), (225, 137)]  # mocowanie płyty do pudła (M3)
+MOC = [(u, t) for u in (9, 75, 150, 225, 291) for t in (T0 + 6.5, T1 - 6.5)]   # mocowanie płyty do pudła (M3) — tylko z dala od osi
+MOC = [(u, t) for u, t in MOC if all(math.hypot(u - k['u'], t - k['t']) > 9 for k in KOLA) and math.hypot(u - su, t - st) > 12]
 for u, t in MOC: otwory += kolo2d(1.7, 32).translate(XY(u, t))
 # płyta w 2 częściach na styk: miejsce podziału najbliżej środka, szew ≥ 6 mm od osi, śruby łącznika ≥ 8 mm od osi, łącznik (±15 mm) z tyłu nie
 # trafia w korpus silnika (2026-12-12, moduł 2,5: w u = 150 wypadała oś koła)
+L_GR = 2.5                                                   # łącznik płyty: tam, gdzie pod płytą ≥ 17 mm (14 + 2,5 + 0,5)
+_g17 = [x / 4 for x in range(int(T0 * 4), int(T1 * 4)) if glebokosc(x / 4) >= PL_DO + L_GR + 0.5]
+L_T0, L_T1 = _g17[0], _g17[-1]
 def _podzial():
     for d in range(0, 120):
         for u in (150 + d, 150 - d):
             osie = [(k['u'], k['t']) for k in KOLA if k['ojciec'] != -1]
-            sruby = [(u + dx, t) for dx in (-8, 8) for t in (62, 122)]
+            sruby = [(u + dx, t) for dx in (-8, 8) for t in (L_T0 + 8, L_T1 - 8)]
             if (all(abs(ou - u) > 6 for ou, _ in osie)                                   # szew nie tnie podstawy osi
                     and all(math.hypot(ou - x, ot - y) > 8 for ou, ot in osie for x, y in sruby)   # śruby łącznika z dala od osi
                     and abs(u - cu) > 15 + 14 + 2 and all(abs(u - x) > 15 + 4 for x, _ in uszy) and U0 + 60 < u < U1 - 60):
@@ -343,7 +360,7 @@ def _podzial():
     raise SystemExit('brak miejsca na podział płyty')
 PODZIAL = _podzial()
 print(f'podział płyty w u = {PODZIAL:.0f} (części {PODZIAL - U0:.0f} i {U1 - PODZIAL:.0f} mm)')
-SRUBY_LACZ = [(PODZIAL + dx, t) for dx in (-8, 8) for t in (62, 122)]   # łącznik z tyłu, 4 × M3
+SRUBY_LACZ = [(PODZIAL + dx, t) for dx in (-8, 8) for t in (L_T0 + 8, L_T1 - 8)]   # łącznik z tyłu, 4 × M3
 for u, t in SRUBY_LACZ: otwory += kolo2d(1.7, 32).translate(XY(u, t))
 plyta -= otwory.extrude(TH + 2).translate([0, 0, -1])
 for k in KOLA:
@@ -359,7 +376,6 @@ lewa = plyta ^ m3.Manifold.cube([PODZIAL - U0 + 1, duzo, 50]).translate([U0 - 1,
 prawa = plyta ^ m3.Manifold.cube([U1 - PODZIAL + 1, duzo, 50]).translate([PODZIAL, -duzo + 10, -10])
 assert abs(lewa.volume() + prawa.volume() - plyta.volume()) < 1, 'podział płyty niepełny'
 prawa = prawa.translate([-PODZIAL, 0, 0])
-L_T0, L_T1, L_GR = 54.0, 130.0, 2.5
 assert glebokosc(L_T0) >= PL_DO + L_GR + 0.5 and glebokosc(L_T1) >= PL_DO + L_GR + 0.5
 lacznik = m3.Manifold.cube([30, L_T1 - L_T0, L_GR])
 for u, t in SRUBY_LACZ: lacznik -= m3.Manifold.cylinder(L_GR + 2, 1.7, 1.7, 32).translate([u - PODZIAL + 15, L_T1 - t, -1])
@@ -371,8 +387,8 @@ for nazwa, cz in (('lewa', lewa), ('prawa', prawa)):
 # ---------- podgląd ----------
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon, Rectangle, Circle
-fig, ax = plt.subplots(figsize=(12, 7.6))
-ax.add_patch(Rectangle((0, 0), 300, 177, fc='#1b1611', ec='#2f8fd8', lw=3))
+fig, ax = plt.subplots(figsize=(12, 1.2 + 10.8 * (UKL['pleksa'][1] + 10) / 310))
+ax.add_patch(Rectangle((0, 0), 300, UKL['pleksa'][1], fc='#1b1611', ec='#2f8fd8', lw=3))
 ax.add_patch(Rectangle((U0, T0), U1 - U0, T1 - T0, fc='#2a2520', ec='#555', lw=0.8, ls='--'))
 KOL = ['#b8693a', '#a55a2e', '#c9a24a', '#b8693a', '#8c6a3a', '#a55a2e', '#b8693a', '#c9a24a', '#a55a2e', '#b8693a', '#8c6a3a', '#b8693a']
 for k in KOLA:
@@ -385,7 +401,7 @@ for k in KOLA:
     ax.text(k['u'], k['t'] + 2.5 + OTW_D, str(k['nr']), color='w', fontsize=7, ha='center', va='top', zorder=5)
 ax.add_patch(Circle((cu, ct), 14, fill=False, ec='#ddd', ls='--', zorder=4)); [ax.add_patch(Circle(p, 1.7, fill=False, ec='#ddd', zorder=4)) for p in uszy]
 zg = UKL['zegar']; ax.add_patch(Circle((zg['u'], zg['t']), zg['r'], fc='#efe3c4', ec='#4a3818', lw=2, alpha=0.55, zorder=6))
-ax.set_xlim(-5, 305); ax.set_ylim(182, -5); ax.set_aspect('equal'); ax.axis('off')
-ax.set_title('Tryby pod pleksą — koła w zazębieniu (widok przez pleksę), przerywane: płyta i silnik, półprzezroczysty: zegar', fontsize=10)
+ax.set_xlim(-5, 305); ax.set_ylim(UKL['pleksa'][1] + 5, -5); ax.set_aspect('equal'); ax.axis('off')
+ax.set_title(f"Tryby pod pleksą {UKL['pleksa'][1]:.0f} × 300 — 8 planet + Pluton (widok przez pleksę), przerywane: płyta i silnik, półprzezroczysty: zegar AR", fontsize=10)
 plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'tryby.png'), dpi=110)
 print('zapisano', OUT, 'i podglad/tryby.png')

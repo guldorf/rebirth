@@ -29,29 +29,30 @@ import numpy as np, manifold3d as m3, trimesh
 TU = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(TU, 'stl', 'szufladka'); os.makedirs(OUT, exist_ok=True)
 
-def glebokosc(t): return max(0.0, min((t - 12) / 2.01, (78.7 - 0.461 * t) / 0.887))   # jak w tryby.py
+from schowek_tryby_przekroj import glebokosc, PLEKSA_T   # jak w tryby.py (mniejszy trójkąt od 2026-12-18)
 PL_DO = 14.0                       # tył płyty z osiami
 U_SC, SCIANA = 298.0, 4.0          # wewnętrzna strona ścianki bocznej i jej grubość (do zmiany, gdy pudło będzie inne)
 LUZ, SC = 0.4, 1.2                 # luz szufladki w kasecie, ścianki kasety
 # --- szufladka ---
-T0, T1 = 70.0, 103.2               # szerokość (t)
+DT = -4.0                          # 2026-12-18: mniejszy schowek — najgłębiej w t ≈ 83 (było ≈ 93), całość 4 mm wyżej
+T0, T1 = 70.0 + DT, 103.2 + DT     # szerokość (t)
 D0, D1 = 16.1, 25.1                # góra (otwarta) i spód
 DNO, SB = 1.6, 1.6                 # dno, ścianki szufladki
 LD = 50.0                          # długość
 KIESZ = 30.0                       # kieszeń na klucz (u) — klucz Ø27,5 × 6,6
 PALEC_R = 7.0                      # wycięcia na palce (półkola) w bocznych ściankach kieszeni
-JEZ_T0, JEZ_T1, JEZ_D1 = 71.5, 75.8, 21.5   # język (pcha w niego orczyk) — nad piastą orczyka
+JEZ_T0, JEZ_T1, JEZ_D1 = 71.5 + DT, 75.8 + DT, 21.5   # język (pcha w niego orczyk) — nad piastą orczyka
 ZEB_W, ZEB_H, ZEB_L = 2.0, 1.0, 4.0         # żebro-ogranicznik pod dnem, przy tylnym końcu
 WYSUW = 36.0                       # najdalsze wysunięcie (cała kieszeń + 2 mm na zewnątrz)
 MAG = (6.3, 3.3)                   # gniazdo magnesu 6×3
-MAG_T = 96.0                       # magnesy: z boku szufladki, z dala od ucha serwa
+MAG_T = 96.0 + DT                       # magnesy: z boku szufladki, z dala od ucha serwa
 # --- serwo SG90 (leży, oś wzdłuż −t) ---
 SG_L, SG_W, SG_H = 22.8, 12.2, 22.7          # korpus
 SG_TAB_L, SG_TAB_T, SG_TAB_Z = 32.3, 2.5, 15.7   # uszy: długość całkowita, grubość, spód uszu od dna korpusu
 SG_OS = 6.1                        # oś od przedniego końca korpusu
 SG_BOSS_R, SG_BOSS_H = 5.9, 4.0    # wypukłość nad osią
 D_S = 25.6                         # głębokość osi
-T_TOP = 80.0                       # wierzch korpusu (strona osi); dno korpusu w t = T_TOP + SG_H
+T_TOP = 80.0 + DT                       # wierzch korpusu (strona osi); dno korpusu w t = T_TOP + SG_H
 R_ORC, ORC_W = 11.0, 4.0           # orczyk: promień do końca (pod pleksą 0,6 mm zapasu do płyty), szerokość ramienia
 HUB_R = 3.5                        # piasta orczyka
 ORC_T0, ORC_T1 = T_TOP - SG_BOSS_H - 2.2, T_TOP - SG_BOSS_H - 0.4   # płaszczyzna ramienia orczyka (t)
@@ -193,7 +194,7 @@ if __name__ == '__main__':
     for a in ax: a.set_facecolor('#14110d'); a.set_aspect('equal'); a.tick_params(colors='#888')
     # widok z boku (u–d), d w dół
     a = ax[0]
-    tt = np.linspace(0, 177, 200)
+    tt = np.linspace(0, PLEKSA_T, 200)
     a.axhspan(11, 14, color='#3a3028'); a.axhline(0, color='#9cc', lw=2)
     a.axvspan(U_SC, U_SC + SCIANA, color='#6e5a3a')
     rzut(a, K, 0, 2, '#8a6a35', 0.5); rzut(a, SG, 0, 2, '#3b6fb6', 0.8); rzut(a, S, 0, 2, '#c9a24a', 0.9)
@@ -208,7 +209,7 @@ if __name__ == '__main__':
     a.fill_between(tt, [glebokosc(x) for x in tt], 60, color='#2a221a'); a.plot(tt, [glebokosc(x) for x in tt], color='#6e5a3a')
     a.axhline(0, color='#9cc', lw=2); a.fill_between([40.5, 143.5], 11, 14, color='#3a3028')
     rzut(a, K, 1, 2, '#8a6a35', 0.5); rzut(a, SG, 1, 2, '#3b6fb6', 0.8); rzut(a, S, 1, 2, '#c9a24a', 0.9)
-    a.add_patch(plt.Rectangle((86.6 - 13.75, D1 - DNO - 6.6), 27.5, 6.6, fc='#e0b84a', ec='k', lw=0.5))
+    a.add_patch(plt.Rectangle((86.6 + DT - 13.75, D1 - DNO - 6.6), 27.5, 6.6, fc='#e0b84a', ec='k', lw=0.5))
     a.set_xlim(40, 140); a.set_ylim(45, -3)
     a.set_title('przekrój w poprzek schowka (t — w dół pleksy): kaseta, szufladka z kluczem, serwo SG90', color='#c9a24a', fontsize=10)
     plt.tight_layout(); fig.savefig(os.path.join(TU, 'podglad', 'szufladka.png'), dpi=110, facecolor=fig.get_facecolor())
