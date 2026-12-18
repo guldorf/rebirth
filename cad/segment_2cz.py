@@ -34,7 +34,8 @@ SL_D = 6.0
 # pierścienia, przewody rowkiem w dnie pod pierścieniem. Otwór Ø11,6 na śrubę wieży (leżąca wieża, autor 2026-12-11) z tulejką.
 # y = 150 − z z docs/model.html (tył pudełka, wieża, y = 300); x = 50 = środek segmentu.
 S2_PIER = {'Słońce': 250.0, 'Księżyc': 135.0, 'próbka': 60.0}
-PR_OD, PR_ID, PR_H = 37.0, 23.0, 3.2
+PR_OD, PR_ID, PR_H = 37.0, 23.0, 4.2          # autor 2026-12-18: z diodami i stykiem pinowym 4,2 mm
+PR_DNO = 0.6                                   # kieszeń pierścienia w dnie tacki (pod styki), dno zostaje 1,0
 S2_SRUBA = (50.0, 194.0, 11.6 / 2)
 ROWEK_W, ROWEK_G = 2.5, 0.8
 
@@ -78,6 +79,7 @@ def segment(n):
     dod = m3.Manifold()                                             # segment 2: rowki pod pierścieniami, otwór śruby
     if n == 2:
         for y in S2_PIER.values():
+            dod += (m3.CrossSection.circle(PR_OD / 2 + 1.0, 64) - m3.CrossSection.circle(PR_ID / 2 - 1.0, 64)).translate([50.0, y]).extrude(PR_DNO + 0.01).translate([0, 0, DNO - PR_DNO])
             dod += pudlo(50.0 - ROWEK_W / 2, 50.0 + PR_OD / 2 + 4.0, y - ROWEK_W / 2, y + ROWEK_W / 2, DNO - ROWEK_G, DNO + 0.01)
         xs, ys, rs = S2_SRUBA
         dod += m3.Manifold.cylinder(T + 2, rs, rs, 48).translate([xs, ys, -1])
@@ -128,10 +130,10 @@ if __name__ == '__main__':
     # segment 2: pierścienie i SS49E we wnęce, śruba wieży
     tacka2, wz2, *_ = segment(2)
     for nazwa, y in S2_PIER.items():
-        pr = (m3.CrossSection.circle(PR_OD / 2, 64) - m3.CrossSection.circle(PR_ID / 2, 64)).translate([50.0, y]).extrude(PR_H).translate([0, 0, DNO + 0.01])
+        pr = (m3.CrossSection.circle(PR_OD / 2, 64) - m3.CrossSection.circle(PR_ID / 2, 64)).translate([50.0, y]).extrude(PR_H).translate([0, 0, DNO - PR_DNO + 0.01])
         ss = pudlo(48.0, 52.0, y - 1.5, y + 1.5, DNO + 0.01, DNO + 1.5)
         print(f'segment 2 — pierścień {nazwa} (y {y:.0f}) / tacka, wierzch: {kol(pr, tacka2)} {kol(pr, wz2)} | SS49E / tacka, wierzch: {kol(ss, tacka2)} {kol(ss, wz2)}'
-              f' | nad diodami do białej warstwy {T - WGL - DNO - PR_H:.1f} mm | SS49E do wierzchu blatu {T - DNO - 1.5:.1f} mm')
+              f' | nad pierścieniem do białej warstwy {T - WGL - (DNO - PR_DNO) - PR_H:.1f} mm, dno pod nim {DNO - PR_DNO:.1f} mm | SS49E do wierzchu blatu {T - DNO - 1.5:.1f} mm')
     sr = m3.Manifold.cylinder(5.0, S2_SRUBA[2] - 0.2, S2_SRUBA[2] - 0.2, 48).translate([S2_SRUBA[0], S2_SRUBA[1], T - 5.0])
     print('segment 2 — śruba wieży Ø11,2 na 5 mm / tacka, wierzch:', kol(sr, tacka2), kol(sr, wz2))
     # wkręt w otworach: przelot w tacce współosiowy z otworem w klocku

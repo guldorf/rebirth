@@ -11,7 +11,7 @@ T    = 6;     // grubość ścianki, mm
 N    = 10;    // liczba segmentów zawiasu na długości (parzysta)
 GAP  = 0.4;   // luz między segmentami wzdłuż osi
 CLR  = 0.4;   // luz między knykciem a krawędzią sąsiedniej ścianki
-PIN  = 2.2;   // otwór na oś (2,2: filament luźno, pręt 2 mm ciasno -> sprawdź na teście)
+PIN  = 2.3;   // otwór na oś (autor 2026-12-18: 2,2 → 2,3 — filament 1,75 łatwiej przechodzi przez długą ściankę)
 ZASL = 5;     // zaślepka: ostatnie ZASL mm otworu w ostatnim knykciu (koniec y = L) bez otworu -> filament blokuje się z jednej strony (2026-12-05); 0 = na wylot
 $fn  = 48;
 
