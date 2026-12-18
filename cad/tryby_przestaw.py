@@ -17,6 +17,7 @@ TU = os.path.dirname(os.path.abspath(__file__))
 PLIK = os.path.join(TU, 'tryby_uklad.json'); STARY = os.path.join(TU, 'tryby_uklad_177.json')
 if not os.path.exists(STARY): shutil.copy(PLIK, STARY)
 U = json.load(open(STARY, encoding='utf-8')); M = U['modul']; K = U['kola']
+if os.environ.get('DODAJ'): K = K + [dict(K[-1], nr=len(K), z1=int(os.environ['DODAJ']), ojciec=0, nowe=True)]   # nowe koło (np. Pluton)
 if os.environ.get('POMIN'): _pom = {int(x) for x in os.environ['POMIN'].split(',')}; K = [dict(k, nr=i) for i, k in enumerate(k for k in K if k['nr'] not in _pom)]
 W, BOK, LUZ, ODST = 300.0, 3.0, 0.15, 1.2
 RO = lambda z: M * z / 2 + M
