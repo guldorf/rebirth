@@ -427,6 +427,16 @@ Zagadka daje **zmienną x** (przesunięcie w minutach, np. **15**), a z niej pra
 - **Rdzeń pod zamkiem**: rdzeń przenosi się z segmentu 3 na wierzch przedniego sześciokąta (po rozłożeniu zamek leży do stołu, wierzch jest wolny). Kopuła drukowana 3D, w środku diody, które ją rozświetlają; na końcu coś ją otwiera i pokazuje **fiolkę**. Mechanizm otwierania i grubość sześciokąta — do ustalenia. Fiolka zostaje u graczy i idzie do przyjaciela rodziny (jak dotąd).
 - **Praca reaktora** (od rozruchu po zapłonie, a po awarii od Gadolinu do końca gry): **tryby w schowku kręcą się 2 × szybciej** niż po „Zegarach, które kłamią” (skok co 0,5 s zamiast co 1 s, ten sam kąt), a **diody w wieży pulsują szybciej** (pasek LED i pierścień rdzenia: okres pulsu o połowę krótszy). Podczas awarii (blackout) tryby stają, po Gadolinie wracają do tempa reaktora.
 
+## Schowek pod niebem — segmenty 3 i 4 (rozpisane 2026-12-18, czeka na decyzję autora)
+
+- **Jedna sztywna płyta 200 × 300 nie wchodzi w grę**: w zamkniętym pudełku segmenty 3 i 4 to dwie sąsiednie ściany sześciokąta (kąt 120°), zawias 3|4 musi zostać.
+- **Bez szwu w obrazie**: obraz nieba (znacznik AR planet) to **jeden obraz na oba segmenty** — po rozłożeniu leżą w jednej płaszczyźnie, a zawias to tylko cienka linia przez środek; AR śledzi obraz mimo linii (do sprawdzenia na wydruku testowym). Matowy wydruk lub wkładki, bez połysku.
+- **Schowek tylko w segmencie 4** (z przeliczenia przekroju zamkniętego pudełka, wieża leży na segmencie 2): do segmentu 3 od wieży ok. **6 mm** luzu (nie da się go pogrubić), do segmentu 4 ok. **25 mm**. Segment 4 grubszy do środka: **6 → ok. 16 mm** (zostaje ok. 15 mm luzu), komora ok. **85 × 270 × 11 mm**; grubsza część kończy się ok. 10 mm przed końcami, żeby nie zahaczać o sześciokąty.
+- **Wieko = wierzch segmentu 4** (część wewnętrzna segmentu z dwóch części), na zawiasie wzdłuż szwu 3|4 — otwiera się jak okładka na segment 3; sprężynka uchyla je o kilka mm, gdy zatrzask puści.
+- **List z 30 tytułami jako wąski zwój ok. 80 × 260 mm** (A4 się nie zmieści: komora ma 85 szerokości).
+- **Otwieranie bez elektroniki (propozycje)**: (a) **nić z zawiasu + fałszywe otworki** — na krótkim boku segmentu 4 rząd ok. 9 jednakowych otworków jak gwiazdy, tylko jeden prowadzi kanałem do dźwigni zatrzasku; który — pokazuje AR planet po rozwiązaniu (gwiazda rozbłyska); na ślepo gracze trafiają rzadko i szybko się zniechęcają; (b) **magnes po ścieżce** — stalowa zasuwka pod wiekiem w torze z kilkoma zakrętami, przeciągana kółkiem z magnesem ze szkatułki po drodze, którą rysuje AR (orbita); bez drogi zasuwka nie dojedzie.
+- Przewody: segmenty 3 i 4 bez elektroniki — przez zawiasy 2|3 i 3|4 nic nie idzie.
+
 ## Zdjęcie pokoju w innym mieszkaniu (autor 2026-12-18)
 
 - **Generator w przeglądarce: `docs/zdjecie-gen.html`** (panel → Piaskownica → „Zdjęcie pokoju”, wymaga logowania mistrza gry). Zdjęcie z telefonu → przesunięcie kadru → 📍 kryjówka (figurka) + ▦ rozmycia (zdjęcia w ramkach, twarze) → „odtworzona” wersja (rysunek) z zaznaczoną kryjówką. **Autor 2026-12-18: wydruk zawsze ten sam** — jedna wyblakła odbitka (`docs/ar/zdjecie.png`, ona jest też znacznikiem AR); po skanowaniu odbudowuje się na niej **nowe** zdjęcie pokoju z nową kryjówką.
