@@ -98,10 +98,10 @@ function onRebuilt() {
   Store.set('puzzles/' + C.step, { status: 'solved', t: Date.now() }); logEvent(pname(KTO, S.meta), C.doneLog);
 }
 
-// własne zdjęcie pokoju z generatora (zdjecie-gen.html, autor 2026-12-18): games/<gra>/pliki/zdjecie — zamiast ar/zdjecie*.png z repo
+// własne zdjęcie pokoju z generatora (zdjecie-gen.html, autor 2026-12-18): games/<gra>/pliki/zdjecie. Wydruk i znacznik AR zostają zawsze
+// te same (ar/zdjecie.png — jedna wydrukowana odbitka), a po skanowaniu odbudowuje się na niej NOWE zdjęcie pokoju z nową kryjówką.
 const WLASNE = C.name === 'zdjecie' ? await Promise.race([Store.once('pliki/zdjecie'), new Promise(r => setTimeout(() => r(null), 6000))]).catch(() => null) : null;
-const WL = WLASNE && WLASNE.wyb && WLASNE.pel ? WLASNE : null;
-if (WL) { $('demoImg').src = WL.wyb; $('printLink').href = 'zdjecie-gen.html' + location.search.replace(/([?&])(co|pokaz)=[^&]*/g, '$1'); }
+const WL = WLASNE && WLASNE.pel ? WLASNE : null;
 const info = WL ? { w: WL.w, h: WL.h, spot: WL.spot, label: WL.label } : await fetch('ar/' + C.name + '.json?v=' + V).then(r => r.json());
 const full = new Image();
 if (!C.laser) { full.src = WL ? WL.pel : 'ar/' + (C.full || C.name + (C.name === 'list' ? '-pelny' : '-pelne')) + '.png?v=' + V; await full.decode(); }
@@ -273,13 +273,13 @@ const idb = (mode, fn) => new Promise((res, rej) => {
   o.onerror = () => rej(o.error);
 });
 async function targetSrc() {
-  const plik = 'ar/' + C.name + '.mind?v=' + V, r = WL ? null : await fetch(plik, { method: 'HEAD' }).catch(() => null);
+  const plik = 'ar/' + C.name + '.mind?v=' + V, r = await fetch(plik, { method: 'HEAD' }).catch(() => null);
   if (r && r.ok) return plik;
-  const KLUCZ = 'mind-' + C.name + '-' + V + (WL ? '-w' + WL.v : '');
+  const KLUCZ = 'mind-' + C.name + '-' + V;
   let buf = await idb('readonly', st => st.get(KLUCZ)).catch(() => null);
   if (!buf) {
     const { Compiler } = await import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js');
-    const im = new Image(); im.src = WL ? WL.wyb : 'ar/' + C.name + '.png?v=' + V; await im.decode();
+    const im = new Image(); im.src = 'ar/' + C.name + '.png?v=' + V; await im.decode();
     const comp = new Compiler();
     await comp.compileImageTargets([im], p => { $('err').textContent = 'Uczę się odbitki… ' + Math.round(p) + '% (tylko za pierwszym razem)'; });
     buf = await comp.exportData();

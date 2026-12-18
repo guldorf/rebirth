@@ -14,8 +14,6 @@
   @media (max-width: 700px) { .podglady { grid-template-columns: 1fr; } }
   .podglady figure { margin: 0; } .podglady figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .krok { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 4px 0 8px; }
-  #druk { display: none; }
-  @media print { body > *:not(#druk) { display: none !important; } #druk { display: block; } #druk img { width: 150mm; margin: 30mm auto 0; display: block; } @page { size: A4; margin: 0; } }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -25,9 +23,9 @@
 <div class="wrap">
   <div class="card">
     <h2>ZDJĘCIE POKOJU — wyblakła odbitka (krok „Wyblakłe zdjęcie”)</h2>
-    <p class="krok">Gdy gracie w innym mieszkaniu: zrób zdjęcie pokoju tak, żeby było widać kryjówkę (figurkę z korbą). Telefon zrobi z niego
-      wyblakłą odbitkę do druku i „odtworzoną” wersję dla soczewki AR. Zdjęcie trafia do stanu tej gry w bazie (nie do publicznego repo).
-      Bez własnego zdjęcia gra używa domyślnego.</p>
+    <p class="krok">Gdy gracie w innym mieszkaniu: zrób zdjęcie pokoju tak, żeby było widać kryjówkę (figurkę z korbą). <b>Wydruk zostaje ten sam</b>
+      (jedna wyblakła odbitka, zawsze ta sama) — po skanowaniu soczewką odbuduje się na niej <b>to nowe zdjęcie</b> z zaznaczoną kryjówką.
+      Zdjęcie trafia do stanu tej gry w bazie (nie do publicznego repo). Bez własnego zdjęcia odbudowuje się zdjęcie domyślne.</p>
     <p class="krok" id="stan">…</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <label class="small" style="display:inline-block;padding:8px 14px;border:1px solid var(--brass);border-radius:10px;cursor:pointer">📷 Zrób / wybierz zdjęcie
@@ -54,26 +52,23 @@
   </div>
 
   <div class="card" id="wynik" style="display:none">
-    <h2>2. ODBITKA I SOCZEWKA</h2>
+    <h2>2. CO POKAŻE SOCZEWKA</h2>
     <div class="podglady">
-      <figure><canvas id="c-wyb"></canvas><figcaption>do druku (15 × 10,5 cm) — bardzo wyblakła, czytelne tylko narożniki; to też znacznik AR</figcaption></figure>
-      <figure><canvas id="c-pel"></canvas><figcaption>po odtworzeniu w soczewce — rysunek z zaznaczoną kryjówką</figcaption></figure>
+      <figure><img src="ar/zdjecie.png" style="width:100%;border-radius:8px"><figcaption>wydrukowana odbitka (bez zmian — <a href="ar/zdjecie.png" target="_blank" style="color:var(--brass)">do druku</a>, 15 × 10,5 cm, matowo)</figcaption></figure>
+      <figure><canvas id="c-pel"></canvas><figcaption>po skanowaniu odbuduje się na niej to — nowe zdjęcie jako rysunek z zaznaczoną kryjówką</figcaption></figure>
     </div>
     <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
       <button id="zapisz" type="button">Zapisz do gry</button>
-      <button class="small" id="drukuj" type="button">🖨 Drukuj odbitkę (A4, 15 cm)</button>
       <a class="small" id="podglad-ar" href="#" target="_blank" style="color:var(--brass);align-self:center">soczewka AR (podgląd)</a>
       <span class="muted" id="zap-info" style="font-size:13px"></span>
     </div>
-    <p class="krok">Po zapisaniu telefony graczy za pierwszym razem uczą się nowej odbitki (kilka sekund). Wydrukuj ją matowo — bez połysku.</p>
   </div>
 </div>
-<div id="druk"><img id="druk-img" alt=""></div>
 
 <script>
 // Generator wyblakłego zdjęcia w przeglądarce (autor 2026-12-18) — odpowiednik rekwizyty/generuj_zdjecie.py, ale z dowolnego zdjęcia
-// z telefonu. Zapis: games/<gra>/pliki/zdjecie = { v, w, h, spot: [x, y, r], wyb: JPEG (data URL), pel: JPEG }.
-// Soczewka (ar.html?co=zdjecie) bierze je stamtąd zamiast ar/zdjecie*.png; brak wpisu = zdjęcie domyślne z repo.
+// z telefonu. Zapis: games/<gra>/pliki/zdjecie = { v, w, h, spot: [x, y, r], pel: JPEG (data URL) }.
+// Autor 2026-12-18: wydruk i znacznik AR zawsze ten sam (ar/zdjecie.png); soczewka odbudowuje na nim nowe zdjęcie (pel) i kryjówkę (spot).
 const $ = id => document.getElementById(id);
 const W = 1200, H = 840, B = 28, IW = W - 2 * B, IH = H - 2 * B;
 let foto = null, spot = null, rozm = [], tryb = 'spot';
@@ -126,67 +121,6 @@ $('plik').onchange = async e => {
   $('edycja').scrollIntoView({ behavior: 'smooth' });
 };
 
-// ---------- 1) wyblakła odbitka (jak w generuj_zdjecie.py) ----------
-function szary(img) {
-  const d = img.getContext('2d').getImageData(0, 0, IW, IH).data, g = new Float32Array(IW * IH);
-  for (let i = 0; i < g.length; i++) g[i] = 0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2];
-  const s = Float32Array.from(g).sort(), lo = s[Math.floor(s.length * 0.01)], hi = s[Math.floor(s.length * 0.99)];   // autokontrast (1 %)
-  for (let i = 0; i < g.length; i++) g[i] = Math.max(0, Math.min(255, (g[i] - lo) / Math.max(1, hi - lo) * 255));
-  return g;
-}
-const lerp = (a, b, t) => a + (b - a) * t;
-function sepiaKol(v) {                               // colorize: czarny (96,78,52) → środek (196,178,140) → biały (250,240,214)
-  const t = v / 255;
-  return t < 0.5 ? [lerp(96, 196, t * 2), lerp(78, 178, t * 2), lerp(52, 140, t * 2)] : [lerp(196, 250, t * 2 - 1), lerp(178, 240, t * 2 - 1), lerp(140, 214, t * 2 - 1)];
-}
-function wyblakla(img) {
-  const g = szary(img), r = los(2059);
-  const c = document.createElement('canvas'); c.width = IW; c.height = IH; const x = c.getContext('2d');
-  const id = x.createImageData(IW, IH), o = id.data;
-  const rog = (px, py) => {                           // maska narożników: elipsy 250 × 230 z miękkim brzegiem
-    let m = 0;
-    for (const [cx, cy] of [[0, 0], [IW, 0], [0, IH], [IW, IH]]) { const d = Math.hypot((px - cx) / 250, (py - cy) / 230); m = Math.max(m, Math.min(1, Math.max(0, (1.35 - d) / 0.7))); }
-    return m;
-  };
-  for (let y = 0; y < IH; y++) for (let xx = 0; xx < IW; xx++) {
-    const i = y * IW + xx, v = g[i];
-    const a = sepiaKol(118 + (236 - 118) * Math.pow(v / 255, 0.8)), b = sepiaKol(224 + (249 - 224) * Math.pow(v / 255, 0.8));
-    const m = rog(xx, y);
-    o[4 * i] = lerp(b[0], a[0], m); o[4 * i + 1] = lerp(b[1], a[1], m); o[4 * i + 2] = lerp(b[2], a[2], m); o[4 * i + 3] = 255;
-  }
-  x.putImageData(id, 0, 0);
-  for (let k = 0; k < 16; k++) {                      // plamy i przebarwienia
-    const px = ri(r, 0, IW), py = ri(r, 0, IH), rr = ri(r, 40, 180) + 45, a = ri(r, 20, 55) / 255;
-    const gr = x.createRadialGradient(px, py, 0, px, py, rr); gr.addColorStop(0, 'rgba(236,214,160,' + a + ')'); gr.addColorStop(1, 'rgba(236,214,160,0)');
-    x.fillStyle = gr; x.fillRect(px - rr, py - rr, 2 * rr, 2 * rr);
-  }
-  x.strokeStyle = 'rgb(252,248,236)'; x.lineWidth = 1;
-  for (let k = 0; k < 11; k++) { const px = ri(r, 0, IW), py = ri(r, 0, IH), a = (r() - 0.5) * 0.8 + Math.PI / 2, L = ri(r, 80, 320); x.beginPath(); x.moveTo(px, py); x.lineTo(px + L * Math.cos(a), py + L * Math.sin(a)); x.stroke(); }
-  for (let k = 0; k < 700; k++) { x.fillStyle = r() < 0.5 ? 'rgb(255,252,240)' : 'rgb(150,130,100)'; x.fillRect(ri(r, 0, IW - 1), ri(r, 0, IH - 1), 1, 1); }
-  // odbitka z marginesem i markerami dla AR
-  const w = document.createElement('canvas'); w.width = W; w.height = H; const d = w.getContext('2d');
-  d.fillStyle = 'rgb(243,236,220)'; d.fillRect(0, 0, W, H); d.drawImage(c, B, B);
-  d.fillStyle = '#fff';
-  for (let i = 0; i < W; i += 14) { tri(d, [[i, 0], [i + 7, 9], [i + 14, 0]]); tri(d, [[i, H], [i + 7, H - 9], [i + 14, H]]); }
-  for (let j = 0; j < H; j += 14) { tri(d, [[0, j], [9, j + 7], [0, j + 14]]); tri(d, [[W, j], [W - 9, j + 7], [W, j + 14]]); }
-  const NAR = 92;
-  for (const [px, py, sx, sy] of [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]]) {
-    d.fillStyle = 'rgb(58,40,26)'; tri(d, [[px + sx * 10, py + sy * 10], [px + sx * (10 + NAR), py + sy * 10], [px + sx * 10, py + sy * (10 + NAR)]]);
-    d.strokeStyle = 'rgb(140,110,70)'; d.lineWidth = 2;
-    for (let k = 1; k < 5; k++) { const o2 = 10 + k * 15; d.beginPath(); d.moveTo(px + sx * 14, py + sy * o2); d.lineTo(px + sx * o2, py + sy * 14); d.stroke(); }
-    d.fillStyle = 'rgb(190,160,110)'; for (let k = 0; k < 6; k++) { d.beginPath(); d.arc(px + sx * (18 + k * 11), py + sy * 18, 2, 0, 7); d.fill(); }
-  }
-  const pc = [W * 0.2, H * 0.7];                      // pieczątka fotografa
-  d.save(); d.translate(pc[0], pc[1]); d.rotate(12 * Math.PI / 180); d.strokeStyle = 'rgba(92,60,130,.55)'; d.fillStyle = 'rgba(92,60,130,.6)';
-  for (const [rr, lw] of [[84, 4], [74, 2], [40, 2]]) { d.lineWidth = lw; d.beginPath(); d.arc(0, 0, rr, 0, 7); d.stroke(); }
-  d.textAlign = 'center'; d.font = '15px Georgia, serif'; d.fillText('ATELIER', 0, -48); d.fillText('CHRONOS', 0, 60); d.font = 'bold 22px Georgia, serif'; d.fillText('2059', 0, 6);
-  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; d.beginPath(); d.arc(79 * Math.cos(a), 79 * Math.sin(a), 2, 0, 7); d.fill(); }
-  d.restore();
-  d.fillStyle = 'rgb(120,104,80)'; d.font = '15px Georgia, serif'; d.fillText('No 0417 · klatka 23', W - 260, H - 12);
-  return w;
-}
-function tri(d, p) { d.beginPath(); d.moveTo(p[0][0], p[0][1]); d.lineTo(p[1][0], p[1][1]); d.lineTo(p[2][0], p[2][1]); d.closePath(); d.fill(); }
-
 // ---------- 2) odtworzona: płaskie plamy koloru + kontury tuszem (zamiast OpenCV) ----------
 function rozmyj(src, w, h, r) {                       // rozmycie pudełkowe (poziomo + pionowo), na kanałach RGB
   const out = new Float32Array(src.length), tmp = new Float32Array(src.length);
@@ -234,11 +168,11 @@ $('generuj').onclick = () => {
   if (!spot) { $('ed-info').textContent = 'Najpierw zaznacz kryjówkę (📍).'; return; }
   $('ed-info').textContent = 'Robię odbitkę…';
   setTimeout(() => {
-    const k = kadr(), wyb = wyblakla(k), pel = odtworzona(k);
-    for (const [id, cv] of [['c-wyb', wyb], ['c-pel', pel]]) { const c = $(id); c.width = W; c.height = H; c.getContext('2d').drawImage(cv, 0, 0); }
+    const k = kadr(), pel = odtworzona(k);
+    { const c = $('c-pel'); c.width = W; c.height = H; c.getContext('2d').drawImage(pel, 0, 0); }
     gotowe = { v: Date.now(), w: W, h: H, spot: [Math.round(spot[0] + B), Math.round(spot[1] + B), 44], label: 'kryjówka',
-      wyb: wyb.toDataURL('image/jpeg', 0.86), pel: pel.toDataURL('image/jpeg', 0.85) };
-    $('ed-info').textContent = 'Gotowe (' + Math.round((gotowe.wyb.length + gotowe.pel.length) / 1024) + ' kB).';
+      pel: pel.toDataURL('image/jpeg', 0.85) };
+    $('ed-info').textContent = 'Gotowe (' + Math.round(gotowe.pel.length / 1024) + ' kB).';
     $('wynik').style.display = ''; $('zap-info').textContent = ''; $('wynik').scrollIntoView({ behavior: 'smooth' });
   }, 30);
 };
@@ -248,13 +182,12 @@ $('zapisz').onclick = async () => {
   catch (e) { $('zap-info').textContent = 'Nie udało się zapisać: ' + e.message; }
 };
 $('usun').onclick = async () => { await Store.remove('pliki/zdjecie'); $('stan').textContent = 'Gra używa zdjęcia domyślnego.'; };
-$('drukuj').onclick = () => { if (!gotowe) return; $('druk-img').src = gotowe.wyb; $('druk-img').decode().then(() => print()); };
 const q = new URLSearchParams(location.search); q.set('co', 'zdjecie'); q.set('pokaz', '1');
 $('podglad-ar').href = 'ar.html?' + q.toString();
 
 requireLogin(() => {
   Store.on('pliki/zdjecie', v => {
-    $('stan').innerHTML = v && v.wyb ? 'W grze jest <b>własne zdjęcie</b> z ' + new Date(v.v).toLocaleString('pl-PL') + '.' : 'W grze jest <b>zdjęcie domyślne</b> (z repo).';
+    $('stan').innerHTML = v && v.pel ? 'W grze jest <b>własne zdjęcie</b> z ' + new Date(v.v).toLocaleString('pl-PL') + '.' : 'W grze jest <b>zdjęcie domyślne</b> (z repo).';
   });
 });
 </script>

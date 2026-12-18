@@ -6,6 +6,10 @@ długością fali (czerwona najgrubsza, fioletowa najcieńsza; najcieńsza 0,8 m
 Dwa kolory (autor): TŁO (ciemne) + FALA (kolor fali) wtopiona 0,6 mm w lico, równo z powierzchnią.
 Nitki jak na bokach baterii v3: 5 splatających się rowków 0,6 × 0,4 w licu (w tle, fala je przykrywa).
 Druk: licem do stołu, `fala_<n>_tlo` + `fala_<n>_fala` jako jeden obiekt z dwóch części (n = 1, 2, 5, 10).
+
+Soczewka (autor 2026-12-18): przezroczysta, w kształcie soczewki 38 × 22 (dwa łuki), płasko-wypukła: brzeg ok. 2 mm,
+środek 4,5 mm. Drukować płaską stroną do stołu, bez podpór, przezroczysty PETG (wolno, 100 % wypełnienia, bez chłodzenia
+na pierwszych warstwach — wtedy jest najbardziej szklista); wypukłość można przeszlifować i polakierować.
 """
 import os, math
 import numpy as np, manifold3d as m3, trimesh
@@ -61,6 +65,21 @@ def tabliczka(n):
     zgubione = ob.difference(fa).area - tlo2.area
     return tlo, fala, zgubione
 
+SOCZ_L, SOCZ_W, SOCZ_BRZEG, SOCZ_SR = 38.0, 22.0, 2.0, 4.5
+
+def soczewka_2d():
+    hl, hw = SOCZ_L / 2, SOCZ_W / 2
+    s2 = (hl * hl) / hw                               # (R - d) = hw, (R - d)(R + d) = hl² → R + d = hl² / hw
+    R, d = (hw + s2) / 2, (s2 - hw) / 2
+    from shapely.geometry import Point
+    return Point(0, -d).buffer(R, resolution=128).intersection(Point(0, d).buffer(R, resolution=128))
+
+def soczewka():
+    k = 1.4; s = math.sqrt(1 - 1 / k / k)             # wysokość na brzegu (oś długa i krótka) = zc + c·s
+    c = (SOCZ_SR - SOCZ_BRZEG) / (1 - s); zc = SOCZ_SR - c
+    el = m3.Manifold.sphere(1.0, 160).scale([SOCZ_L / 2 * k, SOCZ_W / 2 * k, c]).translate([0, 0, zc])
+    return do_cs(soczewka_2d()).extrude(SOCZ_SR + 1) ^ el
+
 def podglad(wyniki):
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon as MP
@@ -88,4 +107,7 @@ if __name__ == '__main__':
         sz = zapisz(tlo, f'fala_{n}_{nazwa}_tlo.stl') and zapisz(fala, f'fala_{n}_{nazwa}_fala.stl')
         print(f'fala {n:2d} ({nazwa}): linia {w} mm | fala {fala.volume():5.1f} mm³ | tło / fala {(tlo ^ fala).volume():.3f} | '
               f'tło węższe niż 0,4 między liniami: {zg:.2f} mm² | szczelne {sz}')
+    so = soczewka(); sz = zapisz(so, 'soczewka.stl')
+    bb = so.bounding_box()
+    print(f'soczewka: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.2f} mm, {so.volume():.0f} mm³, szczelna {sz}')
     podglad(wyniki); print('podgląd: cad/podglad/fale.png')
