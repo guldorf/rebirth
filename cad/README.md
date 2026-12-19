@@ -197,11 +197,19 @@ Układ z `tryby_uklad.json` (robi go `rekwizyty/generuj_tryby.js`, rysunek `docs
 - **Płyta LED** (biała, 1,2) na półce: na niej diody WS2812B, języczki od spodu dociskają czopy, rowek nad kołami. **Klosz** z PETG (naturalny/mleczny) ok. 8 mm, pionowe narożniki ścięte 3 mm, górna krawędź 1 mm, wchodzi kołnierzem w korpus.
 - Druk: korpus dnem do stołu; bębenek stojąco (koło do stołu); koło serwa płasko; płyta płasko; klosz górą do stołu. Kontrole: obrót −90…+90° bez kolizji (bębenek, koła, fiolka), fiolka wychodzi przez okno, schowana zasłonięta. Podgląd `cad/podglad/rdzen_szkatulka.png`.
 
+## Boczne trójkąty schowka z trybami — `schowek_tryby_boki.py` (2026-12-19)
+Prośba autora (nie było ich w plikach). → `stl/schowek_tryby/` + `podglad/schowek_tryby_boki.png`. Ścianki mają 300 mm, sześciokąty są na zewnątrz ich końców, więc boki stoją w środku: **u 0…3,5 i 296,5…300**.
+- `bok_u0.stl` (koniec przy silniku, 154 × 46 × 3,5) — **przyklejony** do ścianek 5 i 6; od środka **rowek na pleksę 3,5 × 2 mm** z wargą 0,8 nad pleksą; płytkie wycięcie na koniec płyty z osiami (tam bok ma 2,7). Druk zewnętrzną stroną do stołu.
+- `bok_u300.stl` (od strony graczy, 6 mm z występem) — **zdejmowany**: trzyma go 2 × magnes 6×3 do `kostka_magnesy.stl` (klin przyklejony w narożniku 5|6, pod kasetą szufladki). Ten sam rowek, otwór na szufladkę z kołem-kluczem (34 × 9,8, szufladka czołem równo z bokiem). Zdejmujesz go (podważ za wargę nad pleksą) i **pleksa wysuwa się wzdłuż schowka** — bez klejenia.
+- **Pleksa: 296,5 × 148 × 3** (w rowkach po 1,75 mm z każdego końca, luz 0,25).
+- Kontrole = 0: koła, piasty, osie, płyta, szufladka z kasetą i serwem, pleksa w rowkach, zdejmowanie boku u300, wysuwanie szufladki przez otwór. W zamkniętym pudełku warga zostawia 1,35 mm do leżącej wieży.
+- Magnesy: w boku i w kostce przeciwnymi biegunami do siebie (sprawdź przed klejeniem).
+
 ## Szufladka z kołem-kluczem — `szufladka.py` (2026-12-14)
 **Szufladka z kołem-kluczem** — `szufladka.py` (2026-12-14) → `stl/szufladka/` + `podglad/szufladka.png`. Za płytą z osiami trybów, wysuwa się z bocznej ścianki schowka od strony graczy (u ≈ 300). **Bez zatrzasku i sprężyny** (autor): po totemach serwo SG90 (leży, oś w stronę ścianki 6) obraca orczyk 0° → 180° przez górę i jego koniec pcha **język** z tyłu szufladki — szufladka wyjeżdża o **ok. 18 mm**, dalej gracze wyciągają ją ręką do **ogranicznika (36 mm — cała kieszeń z kluczem na zewnątrz)**; po ok. 2 s serwo wraca do 0°. Zamkniętą trzymają **2 magnesy 6×3** (w tylnej ścianie szufladki i w klocku kasety), bo pudełko się składa. Reset: mistrz gry wsuwa szufladkę.
-- `szufladka.stl` 69 × 33 × 10 — kieszeń 30 × 30 na klucz Ø27,5 × 6,6, wycięcia na palce, korek 4 mm (= grubość ścianki bocznej, czoło równo ze ścianką), żebro-ogranicznik pod dnem; **druk do góry nogami** (brzeg na stole, dno = most 30 mm).
+- `szufladka.stl` 69 × 33 × 10 — kieszeń 30 × 30 na klucz Ø27,5 × 6,6, wycięcia na palce, korek 3,5 mm (= grubość boku `bok_u300`, czoło równo z bokiem; od 2026-12-19, było 4), żebro-ogranicznik pod dnem; **druk do góry nogami** (brzeg na stole, dno = most 30 mm).
 - `kaseta.stl` 81 × 40 × 19 — rura-prowadnica (luz 0,4) + ścianka mocowania serwa (2 wkręty z kompletu SG90) + klocek z magnesem; **góra (strona płyty) do stołu**, w rurze most ok. 34 mm. Przykleić górą do tyłu płyty z osiami, kołnierzem do wewnętrznej strony ścianki bocznej.
-- **Otwór w ściance bocznej: 34,0 × 9,8 mm**, od 15,7 do 25,5 mm pod spodem pleksy, w t 69,6–103,6 (t mierzone w dół pleksy od ścianki 6).
+- **Otwór na szufladkę jest już w `bok_u300.stl`** (34,0 × 9,8 mm, 15,7–25,5 mm pod pleksą).
 - Montaż: szufladkę wsunąć od tyłu kasety (żebro w szczelinę dna), potem serwo; orczyk jednoramienny skrócony do **11 mm** od osi, w 0° skierowany do tyłu.
 - Skrypt sprawdza: wszystko w przekroju schowka i za płytą (zapas do dna min. 0,3), szufladka zamknięta / po serwie / do oporu bez kolizji, ogranicznik działa, orczyk w całym obrocie bez kolizji z kasetą, płytą i szufladką.
 

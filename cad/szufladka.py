@@ -31,7 +31,7 @@ OUT = os.path.join(TU, 'stl', 'szufladka'); os.makedirs(OUT, exist_ok=True)
 
 from schowek_tryby_przekroj import glebokosc, PLEKSA_T   # jak w tryby.py (mniejszy trójkąt od 2026-12-18)
 PL_DO = 14.0                       # tył płyty z osiami
-U_SC, SCIANA = 298.0, 4.0          # wewnętrzna strona ścianki bocznej i jej grubość (do zmiany, gdy pudło będzie inne)
+U_SC, SCIANA = 296.5, 3.5          # wewnętrzna strona bocznego trójkąta schowka i jego grubość (cad/schowek_tryby_boki.py, 2026-12-19; było 298 / 4 — czoło wychodziło 2 mm poza ścianki)
 LUZ, SC = 0.4, 1.2                 # luz szufladki w kasecie, ścianki kasety
 # --- szufladka ---
 DT = -4.0                          # 2026-12-18: mniejszy schowek — najgłębiej w t ≈ 83 (było ≈ 93), całość 4 mm wyżej

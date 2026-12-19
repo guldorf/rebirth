@@ -562,8 +562,9 @@ const TRYBY = [], KOLA_TR = [[84.6, 89.15, 19, -1, 1.0], [262.57, 103.08, 20, 2,
   const S6 = 60 * D2R, G6 = new THREE.Vector3(-344.77, 80.54, 0), PA = new THREE.Vector3(-220.27, 0, 0);   // górny i dolny brzeg pleksy
   const sc5 = box(99.4, 6, 300, DREWNO()); sc5.position.set(-250, -3, 0); g.add(sc5);
   const sc6 = box(100, 6, 300, DREWNO()); sc6.rotation.z = -S6; sc6.position.set(-300 - 50 * Math.cos(S6) - 3 * Math.sin(S6), 50 * Math.sin(S6) - 3 * Math.cos(S6), 0); g.add(sc6);
-  for (const z of [-152, 148]) { const sh = new THREE.Shape([[PA.x, 0], [-298.3, 0], [G6.x, G6.y]].map(p => new THREE.Vector2(...p)));
-    const t = mesh(new THREE.ExtrudeGeometry(sh, { depth: 4, bevelEnabled: false }), DREWNO()); t.position.z = z; g.add(t); }
+  for (const z of [-150, 146.5]) {   // boki u 296,5…300 i 0…3,5 (cad/schowek_tryby_boki.py)
+    const sh = new THREE.Shape([[PA.x, 0], [-298.3, 0], [G6.x, G6.y]].map(p => new THREE.Vector2(...p)));
+    const t = mesh(new THREE.ExtrudeGeometry(sh, { depth: 3.5, bevelEnabled: false }), DREWNO()); t.position.z = z; g.add(t); }
   // układ pleksy: x = u (w stronę −z), y = −t (w górę pleksy), z = normalna na zewnątrz; początek = górny róg (u 0, t 0) pod pleksą
   const d = new THREE.Vector3(PA.x - G6.x, PA.y - G6.y, 0).normalize(), n = new THREE.Vector3(-d.y, d.x, 0);
   const pl = new THREE.Group(); pl.matrixAutoUpdate = false;
