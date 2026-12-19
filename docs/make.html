@@ -67,6 +67,24 @@
   .rz-in { font-size: 12px; color: var(--muted); } .rz-in a { color: var(--brass); }
   .ts-g { margin: 12px 0 2px; color: var(--brass); font-size: 13px; letter-spacing: .08em; }
   .ts-pod { flex: none; width: 74px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #1b150e; }
+  /* wydruki — wszystkie pliki STL */
+  table.wd { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.wd th { text-align: center; color: var(--brass); font-weight: 400; font-family: Georgia, serif; padding: 6px 4px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  table.wd th.l { text-align: left; }
+  table.wd td { border-top: 1px solid var(--line); padding: 5px 4px; vertical-align: middle; }
+  table.wd td.c { text-align: center; width: 92px; }
+  table.wd td.c input { width: 22px; height: 22px; accent-color: #3c9a5f; cursor: pointer; }
+  table.wd td.c .kd { display: block; font-size: 10.5px; color: var(--muted); }
+  table.wd img { width: 110px; height: 80px; object-fit: contain; border-radius: 6px; background: #f6f2e9; display: block; cursor: zoom-in; }
+  table.wd .fn { font-family: Consolas, monospace; font-size: 12.5px; color: var(--text); word-break: break-all; }
+  table.wd .mm { color: var(--muted); font-size: 11.5px; }
+  table.wd .tg { font-size: 10.5px; padding: 0 6px; border-radius: 99px; border: 1px solid #2f5f58; color: #9fe8d8; margin-left: 4px; }
+  table.wd tr.gr td { color: var(--brass); font-family: Georgia, serif; letter-spacing: .08em; padding-top: 14px; border-top: 0; }
+  table.wd tr.gotowe td { opacity: .55; } table.wd tr.gotowe .fn { text-decoration: line-through; }
+  table.wd tr.druk td { background: #1c2a1f; }
+  .wd-wrap { max-height: 720px; overflow: auto; margin-top: 8px; }
+  .wd-big { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .wd-big img { width: min(90vw, 660px); background: #f6f2e9; border-radius: 10px; }
   .wiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
   .wiz a { display: block; text-decoration: none; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
   .wiz img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 4px; }
@@ -80,6 +98,8 @@
   </div>
   <div class="stats" id="stats"></div>
   <div class="chart" id="chart"><h3>POSTĘP PRAC</h3><svg id="chartSvg"></svg><div class="tip" id="chartTip"></div></div>
+  <div class="card" style="margin:0 0 18px"><h2>WYDRUKI — WSZYSTKIE PLIKI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Każdy plik STL z repo (cad/stl). Zaznacz: <b>test</b> — wydruk testowy sprawdzony, <b>do wydrukowania</b> — trzeba (jeszcze raz) wydrukować, <b>gotowy wydruk</b> — masz go. Zaznaczenia zapisują się w bazie, więc widać je na każdym urządzeniu. Kliknij podgląd, żeby powiększyć; nazwa pliku pobiera STL. Miniatury: cad/wydruki_podglady.py.</p><div class="rz-fs" id="wd-f"></div><div class="muted" id="wd-ile" style="font-size:12px;margin-top:6px"></div><div class="wd-wrap"><table class="wd" id="wd"></table></div></div>
+  <div class="wd-big" id="wd-big"><img alt=""></div>
   <div class="card" style="margin:0 0 18px"><h2>DO PRZETESTOWANIA</h2><p class="muted" style="font-size:12px;margin:0 0 4px">Wydruki testowe, próby i elektronika przed montażem. Zaznaczenia zapisują się w tej przeglądarce. Plik: docs/testy.js.</p><div class="rz-bar" style="margin:6px 0"><i id="ts-bar"></i></div><div class="muted" id="ts-ile" style="font-size:12px"></div><div id="testy"></div></div>
   <div class="card" style="margin:0 0 18px"><h2>WIZUALIZACJE</h2><p class="muted" style="font-size:12px;margin:0 0 4px">Podglądy z modeli CAD (cad/podglad, z GitHuba). Kliknij, żeby otworzyć w pełnym rozmiarze. Całość w 3D: <a href="model.html" style="color:var(--brass)">model 3D</a>.</p><div class="wiz" id="wiz"></div></div>
   <div class="card" style="margin:0 0 18px"><h2>TABELA PRZEPŁYWU GRY</h2><p class="muted" style="font-size:12px;margin:0 0 8px">Co gracze mają w ręku i skąd, co robią, co dostają i co tym steruje. <span style="color:#f0997b">Czerwone</span> = otwarta decyzja, <span style="color:#8fc9a8">zielone</span> = propozycja. Plik: docs/przeplyw.js.</p><div class="pp-wrap"><table class="pp" id="przeplyw"></table></div></div>
@@ -89,11 +109,14 @@
   <div class="card" style="margin-top:18px"><h2>DŹWIĘKI I WYCINKI PO KOLEI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Co i kiedy pojawia się na telefonach. 🔊 transmisja z 2059 (lektor) · 📻 nagranie z archiwum radia (spikerka) · 📰 wycinek z gazety (bez dźwięku) · 📞 kurierka (wysyła mistrz gry) · 🌀 teleport w wieży (głośnik wieży, nie telefon). Transmisje i wycinki trafiają na jeden telefon, po kolei. Na kartach kroków kliknij 🔊 / 📻 / 🌀, żeby odsłuchać.</p><table class="media" id="media"></table></div>
   <div class="card" style="margin-top:18px"><h2>DO DOGRANIA</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Otwarte decyzje z tabeli przepływu (jedna linijka każda). Historia decyzji: ZAGADKI.md.</p><ul class="open-list" id="open"></ul></div>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="common.js"></script>
 <script src="transmisje.js"></script>
 <script src="rozpiska.js"></script>
 <script src="przeplyw.js"></script>
 <script src="testy.js"></script>
+<script src="wydruki.js"></script>
 <script>
 // Make Rebirth: kroki z common.js (STEPS) + na żywo ZAGADKI.md z GitHuba (tabela kroków).
 // Obrazki: proste sceny SVG wg klucza kroku. Otwarte sprawy: krótkie linijki z tabeli przepływu (przeplyw.js).
@@ -281,6 +304,54 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
   $('src').textContent = 'Opisy kroków na żywo z ZAGADKI.md na GitHubie (wersja wypchnięta); otwarte sprawy z tabeli przepływu.';
 }).catch(() => { $('src').textContent = 'Nie udało się wczytać ZAGADKI.md z GitHuba — pokazuję tylko kroki z gry.'; });
 
+// ---------- WYDRUKI — wszystkie pliki STL (docs/wydruki.js), zaznaczenia w bazie: games/_make/wydruki ----------
+(function () {
+  const NAZWY = { testy: 'Wydruki testowe', wieza: 'Wieża', beben: 'Bęben teleportu', antena: 'Antena-śrubokręt', korba: 'Korba i sprzęgło', kryptex: 'Kryptex',
+    zamek: 'Zamek z glifami', rdzen: 'Szkatułka rdzenia', sloty: 'Klapka slotów', baterie_kostka: 'Baterie-kostki', szkatulka: 'Szkatułka z bateriami',
+    szufladka: 'Szufladka z kołem-kluczem', tryby: 'Tryby schowka', schowek_niebo: 'Schowek pod niebem', fale: 'Tabliczki fal', kapsula: 'Kapsuła z próbką',
+    pudelko: 'Pudełko', pudelko_wzor: 'Pudełko — ścieżki wzoru' };
+  const KOL = ['testy', 'wieza', 'beben', 'antena', 'korba', 'kryptex', 'zamek', 'rdzen', 'sloty', 'baterie_kostka', 'szkatulka', 'szufladka', 'tryby', 'schowek_niebo', 'fale', 'kapsula', 'pudelko', 'pudelko_wzor'];
+  const POLA = [['t', 'test'], ['d', 'do wydrukowania'], ['g', 'gotowy wydruk']];
+  const RAWS = 'https://raw.githubusercontent.com/guldorf/rebirth/main/';
+  const klucz = p => p.replace(/^cad\/stl\//, '').replace(/[.#$\[\]\/]/g, '_');
+  const LK = 'rebirth-make-wydruki';
+  let stan = {}; try { stan = JSON.parse(localStorage.getItem(LK)) || {}; } catch (e) {}
+  let filtr = 'wszystkie';
+  const ref = (window.firebase && FIREBASE_CONFIG) ? firebase.database().ref('games/_make/wydruki') : null;
+  const testowy = w => w.g === 'testy' || /test/i.test(w.f);
+  const lista = WYDRUKI.slice().sort((a, b) => (KOL.indexOf(a.g) + 1 || 99) - (KOL.indexOf(b.g) + 1 || 99) || a.f.localeCompare(b.f));
+  const FILTRY = { 'wszystkie': () => true, 'do wydrukowania': (w, s) => s.d && !s.g, 'bez zaznaczeń': (w, s) => !s.t && !s.d && !s.g, 'testowe': w => testowy(w), 'gotowe': (w, s) => s.g };
+  const data = ts => ts ? '<span class="kd">' + new Date(ts).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' }) + '</span>' : '';
+  function rysuj() {
+    let h = '<tr><th>podgląd</th><th class="l">plik</th>' + POLA.map(p => '<th>' + p[1] + '</th>').join('') + '</tr>', g = null, ile = 0;
+    lista.forEach(w => {
+      const s = stan[klucz(w.p)] || {};
+      if (!FILTRY[filtr](w, s)) return;
+      ile++;
+      if (w.g !== g) { g = w.g; h += '<tr class="gr"><td colspan="5">' + esc((NAZWY[g] || g || 'inne').toUpperCase()) + ' <span class="muted" style="font-size:11px">cad/stl/' + esc(g) + '</span></td></tr>'; }
+      h += '<tr class="' + (s.g ? 'gotowe' : s.d ? 'druk' : '') + '"><td><img loading="lazy" src="wydruki/' + esc(w.png) + '" alt=""></td>'
+        + '<td><a class="fn" href="' + RAWS + esc(w.p) + '" download>' + esc(w.f) + '</a>' + (testowy(w) ? '<span class="tg">test</span>' : '')
+        + '<div class="mm">' + w.mm.map(x => String(x).replace('.', ',')).join(' × ') + ' mm</div></td>'
+        + POLA.map(p => '<td class="c"><input type="checkbox" data-k="' + klucz(w.p) + '" data-p="' + p[0] + '"' + (s[p[0]] ? ' checked' : '') + '>' + data(s[p[0]]) + '</td>').join('') + '</tr>';
+    });
+    $('wd').innerHTML = ile ? h : '<tr><td class="muted">Nic w tym filtrze.</td></tr>';
+    const n = k => lista.filter(w => (stan[klucz(w.p)] || {})[k]).length;
+    $('wd-ile').textContent = lista.length + ' plików · test: ' + n('t') + ' · do wydrukowania: ' + lista.filter(w => FILTRY['do wydrukowania'](w, stan[klucz(w.p)] || {})).length + ' · gotowe: ' + n('g') + (ref ? '' : ' · (bez bazy: zaznaczenia tylko w tej przeglądarce)');
+    $('wd-f').innerHTML = Object.keys(FILTRY).map(f => '<button class="rz-f' + (f === filtr ? ' on' : '') + '" data-f="' + f + '">' + f + '</button>').join('');
+  }
+  $('wd-f').onclick = e => { const f = e.target.dataset && e.target.dataset.f; if (f) { filtr = f; rysuj(); } };
+  $('wd').onchange = e => {
+    const c = e.target; if (!c.dataset || !c.dataset.k) return;
+    const v = c.checked ? Date.now() : null;
+    stan[c.dataset.k] = Object.assign({}, stan[c.dataset.k], { [c.dataset.p]: v || undefined }); localStorage.setItem(LK, JSON.stringify(stan));
+    if (ref) ref.child(c.dataset.k + '/' + c.dataset.p).set(v);
+    rysuj();
+  };
+  $('wd').onclick = e => { if (e.target.tagName === 'IMG') { const b = $('wd-big'); b.querySelector('img').src = e.target.src; b.style.display = 'flex'; } };
+  $('wd-big').onclick = () => { $('wd-big').style.display = 'none'; };
+  if (ref) ref.on('value', s => { stan = s.val() || {}; localStorage.setItem(LK, JSON.stringify(stan)); rysuj(); });
+  rysuj();
+})();
 // ---------- DO PRZETESTOWANIA + WIZUALIZACJE (docs/testy.js) ----------
 (function () {
   const POD = n => 'https://raw.githubusercontent.com/guldorf/rebirth/main/cad/podglad/' + n + (n === 'kapsula' ? '.jpg' : '.png');
