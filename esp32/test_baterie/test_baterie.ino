@@ -9,7 +9,7 @@
 //   A (plus baterii)  — PWM, świecenie diody
 //   B (minus baterii) — wejście ADC + rezystor 10 kΩ do 3V3 (osobny na każdy slot)
 // W BATERII między + i − (dwa przewody, nic więcej):
-//   gałąź świecenia:      + → LED biała 5 mm (anoda, dłuższa nóżka) → katoda → 33 Ω → −
+//   gałąź świecenia:      + → LED biała 5 mm (anoda, dłuższa nóżka) → katoda → 22 Ω → −   (33 Ω też dobre, 47 Ω ciemniej)
 //   gałąź rozpoznawania:  − → Rx (rezystor pierwiastka) → 1N4148 (anoda) → katoda (pasek) → +
 // Pomiar:   A = 0 V, B wejście → prąd z 3V3 przez 10 kΩ, Rx i 1N4148 do A; LED zatkana.  U = Ud + (3,3 − Ud)·Rx/(10k + Rx)
 // Świecenie: A = PWM, B = 0 V → świeci LED; 1N4148 zatkana, prąd nie idzie przez Rx.

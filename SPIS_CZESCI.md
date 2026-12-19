@@ -36,7 +36,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | ~~Multiplekser analogowy CD74HC4067~~ | 0 | ~~wieża~~ — od 2026-12-14 niepotrzebny: 3 SS49E wieży prosto do ADC1, 7 w blacie przez ADS1115 |
 | Przetwornik ADS1115 (moduł I²C, 4 wejścia analogowe) | 1 (+1 zapas) | **blat** (autor 2026-12-14: przez rurkę zawiasu wieży szło 13 żył): 3 czujniki SS49E (Słońce, Księżyc, czytnik; od 2026-12-15 bez 4 fragmentów rdzenia); adres 0x49 — przez zawias tylko 6 żył: 5 V, 3,3 V (z ESP32 wieży, ok. 50 mA), GND, SDA, SCL, dane WS2812B |
 | **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 7 baterii + 7 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
-| Diody LED białe 5 mm + rezystory 33 Ω + diody 1N4148 | po 7 (+ zapas) | w bateriach — mruga jak płomień; kolor daje półprzezroczysty wkład (od 2026-12-11 białe, kupione; wcześniej RGB). LED i 1N4148 są |
+| Diody LED białe 5 mm + rezystory 22 Ω (autor 2026-12-19: ma 22 i 47 Ω, 33 nie) + diody 1N4148 | po 7 (+ zapas) | w bateriach — mruga jak płomień; kolor daje półprzezroczysty wkład (od 2026-12-11 białe, kupione; wcześniej RGB). LED i 1N4148 są |
 | Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
 
 ## Światło

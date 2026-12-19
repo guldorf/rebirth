@@ -161,7 +161,7 @@ const TESTY = [
   { id: 'sloty', krok: 'kola', esp: 'schowek', nazwa: 'Baterie z pierwiastków — 7 slotów',
     opis: 'Rozpoznawanie baterii po rezystorze (ADC) i płomień w baterii (PWM). Rozpoznana bateria od razu migocze. Kolejność gry: BI HF DY PR RU na miejscach 1–5.',
     polacz: [{ nazwa: 'slot 1 (tak samo 2–7, nóżki w tabeli)', piny: [['plus baterii (A)', 'ESP:GPIO' + SCH.slotA[0], 'czerwony'], ['minus baterii (B)', 'ESP:GPIO' + SCH.slotB[0], 'czarny'], ['10 kΩ z B do 3,3 V', 'ESP:3V3', 'pomaranczowy']],
-      uwaga: 'w baterii: LED biała + 33 Ω (świecenie) i Rx + 1N4148 (rozpoznawanie) — jak w karcie TEST BATERII na stronie Make' }],
+      uwaga: 'w baterii: LED biała + 22 Ω (świecenie) i Rx + 1N4148 (rozpoznawanie) — jak w karcie TEST BATERII na stronie Make' }],
     tabela: [['slot', 1, 2, 3, 4, 5, 6, 7], ['A (+, PWM)', ...SCH.slotA], ['B (−, ADC)', ...SCH.slotB]],
     start: ['SLOT ' + SCH.slotA.join(',') + ' ' + SCH.slotB.join(',')],
     widok: [{ typ: 'sloty' }],
