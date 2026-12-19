@@ -79,6 +79,30 @@ def bok(koniec):
         for (t, d) in MAGNESY: b -= walec_u(MAG[0] / 2, t, d, u_in - 2.5 - 0.01, u_in - 2.5 + MAG[1])
     return b
 
+PODZIAL = 152.0                                            # szew płyty (tryby.py: płyta lewa 149 mm od u 3)
+def lacznik():
+    g = [x / 4 for x in range(0, int(L * 4)) if PR.glebokosc(x / 4) >= 17.0]
+    return pudlo(PODZIAL - 15, PODZIAL + 15, g[0], g[-1], 14.0, 16.5)
+
+def moc_plyty():
+    """otwory M3 płyty z osiami (jak w tryby.py: MOC) — (u, t)"""
+    UKL = json.load(open(os.path.join(TU, 'tryby_uklad.json'), encoding='utf-8'))
+    T0p, T1p = UKL.get('plyta_t', [28.0, 126.0]); su, st = UKL['silnik']['u'], UKL['silnik']['t']
+    moc = [(u, t) for u in (9, 75, 150, 225, 291) for t in (T0p + 6.5, T1p - 6.5)]
+    return [(u, t) for u, t in moc if all(math.hypot(u - k['u'], t - k['t']) > 9 for k in UKL['kola']) and math.hypot(u - su, t - st) > 12]
+
+def dystanse():
+    """słupki Ø8 pod otwory M3 płyty: od tyłu płyty (d 14) do ścianki 5 lub 6, otwór Ø2,5 pod wkręt M3 (wkręca się w słupek),
+    stopa przycięta skośnie do ścianki — klej. Zwraca listę (u, t, bryła)."""
+    wn = wyciagnij(WNETRZE, -10, 310)
+    out = []
+    for (u, t) in moc_plyty():
+        if abs(u - PODZIAL) < 15 + 4.5: continue              # przy szwie płyty jest łącznik (2,5 mm z tyłu) — tam bez dystansu
+        s = m3.Manifold.cylinder(60, 4.0, 4.0, 40).translate([u, t, PLYTA['d'][1]]) ^ wn
+        s -= m3.Manifold.cylinder(60, 1.25, 1.25, 24).translate([u, t, PLYTA['d'][1] - 1])
+        out.append((u, t, s))
+    return out
+
 def kostka():
     u1 = 300 - BT - 2.5; k = wyciagnij(KOST2D, u1 - KOST_U, u1)
     for (t, d) in MAGNESY: k -= walec_u(MAG[0] / 2, t, d, u1 - MAG[1], u1 + 0.01)
@@ -109,6 +133,7 @@ if __name__ == '__main__':
     print(f'trójkąt: pleksa {L:.1f} (t), narożnik 5|6 w t {V[0]:.1f}, głęb. {V[1]:.1f} pod pleksą; boki {BT} mm, pleksa {PL_U1 - PL_U0:.1f} × {L - 0.3:.0f} × {PL_GR:.0f}')
     print('kolizje: bok u0 / koła+osie+płyta', kol(B0, kola + osie + plyta), '| bok u300 / koła+osie+płyta', kol(B3, kola + osie + plyta),
           '| bok u300 / szufladka+kaseta+serwo', kol(B3, szuf), '| kostka / wszystko', kol(KO, inne + B3))
+    print('kaseta (podkładka) / płyta:', kol(SZ.kaseta(), plyta), '(0 = styk, klej)')
     print('pleksa / boki (w rowkach):', kol(pleksa, B0 + B3), '| pleksa / koła, osie, płyta:', kol(pleksa, kola + osie + plyta))
     print('pleksa w rowku: z każdego końca', round(ROW_G - 0.25, 2), 'mm')
     mz = max(kol(B3.translate([dx, 0, 0]), pleksa + plyta + szuf + KO) for dx in np.arange(0.5, 8.01, 0.5))
@@ -118,12 +143,20 @@ if __name__ == '__main__':
     # luz do leżącej wieży: warga wystaje nad pleksę o WARGA
     print(f'zamknięte pudełko: warga {WARGA} nad pleksą, luz pleksy do wieży {PR.LUZ_WIEZA:.2f} → zostaje {PR.LUZ_WIEZA - WARGA:.2f} mm')
     # do druku: zewnętrzną stroną do stołu (rowek i magnesy do góry)
-    def zapisz(m, nazwa, flip):
+    def zapisz(m, nazwa, flip, obrot=True):
         me = m.to_mesh(); t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
-        R = trimesh.transformations.rotation_matrix(math.radians(-90 if flip else 90), [0, 1, 0])   # u → z
-        t.apply_transform(R); t.apply_translation(-t.bounds[0]); t.export(os.path.join(OUT, nazwa))
+        if obrot: t.apply_transform(trimesh.transformations.rotation_matrix(math.radians(-90 if flip else 90), [0, 1, 0]))   # u → z; t.apply_translation(-t.bounds[0]); t.export(os.path.join(OUT, nazwa))
         e = t.extents; print(f'  {nazwa:20s} {e[0]:6.1f} × {e[1]:6.1f} × {e[2]:5.1f} mm  {t.volume / 1000:.1f} cm³  szczelny {t.is_watertight}')
     zapisz(B0, 'bok_u0.stl', True); zapisz(B3, 'bok_u300.stl', False); zapisz(KO, 'kostka_magnesy.stl', False)
+    # dystanse pod płytę z osiami: kolizje z silnikiem, łącznikiem płyty, kasetą, kostką
+    su, st = UKL['silnik']['u'], UKL['silnik']['t']
+    silnik = m3.Manifold.cylinder(19, 14, 14, 48).translate([su - 8, st, 14.0])      # korpus Ø28 × 19 (środek ok. 8 mm od wałka, w −u)
+    DY = dystanse(); dm = m3.Manifold()
+    for u, t, s in DY:
+        h = s.bounding_box(); print(f'  dystans u {u:5.0f} t {t:5.1f}: do {h[5] - PLYTA["d"][1]:.1f} mm, / silnik, kaseta+serwo, kostka:',
+              kol(s, silnik), kol(s, szuf), kol(s, KO), '| łącznik', kol(s, lacznik()))
+    for i, (u, t, s) in enumerate(DY): dm += s.translate([-u + (i % 5) * 12.0, -t + (i // 5) * 12.0, 0])
+    zapisz(dm, 'dystanse.stl', False, obrot=False)                     # płaską górą (strona płyty) do stołu
     # podgląd: przekrój i widok od środka boku u300
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     fig, axs = plt.subplots(1, 2, figsize=(15, 6.5))

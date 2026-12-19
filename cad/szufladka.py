@@ -102,8 +102,10 @@ def kaseta():
     # szczelina na żebro w dnie: otwarta od tyłu, kończy się tak, że szufladka wysuwa się najwyżej o WYSUW
     tc = (T0 + T1) / 2
     k -= pudlo(U_DB - 1, U_DB + ZEB_L + WYSUW, tc - ZEB_W / 2 - 0.3, tc + ZEB_W / 2 + 0.3, KD1 - SC - 0.5, KD1 + 1)
-    # kołnierz przy ściance bocznej (do przyklejenia)
+    # kołnierz przy boku schowka (opiera się o zdejmowany bok_u300, nie jest do niego klejony)
     k += pudlo(U_SC - 2.0, U_SC, KT0 - KOL, KT1 + KOL, KD0, KD1) - pudlo(U_SC - 3, U_SC + 1, KT0 + SC, KT1 - SC, KD0 + SC, KD1 - SC)
+    # podkładka na górze: kaseta przyklejona do tyłu płyty z osiami (d 14) — bok u300 jest zdejmowany (2026-12-19)
+    k += pudlo(U_SC - 30, U_SC, KT0, KT1, 14.0, KD0 + 0.01)
     # ścianka mocowania serwa: płyta u–d pod uszami, z otworem na korpus i 2 otworami na wkręty
     ex = (SG_TAB_L - SG_L) / 2; przod = U_S + SG_OS; tyl = przod - SG_L
     mw = pudlo(tyl - ex - 2, U_DB, MW_T0, MW_T1, KD0, D_S + SG_W / 2 + 1.5)
