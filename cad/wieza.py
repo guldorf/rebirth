@@ -475,6 +475,7 @@ if __name__ == '__main__':
     TP = P2 ^ pryzma(klin1, Z1 + 30, Z1 + 60)
     TP = sum((c for c in TP.decompose() if c.volume() > 50), m3.Manifold())      # bez okruchów sąsiednich elementów
     TP += pryzma(TP.slice(Z1 + 31).hull(), Z1 + 30, Z1 + 31.6)                   # podłoga 1,6 mm łączy obie połowy ściany (jak zaślepka)
+    TP += prost_sc(SC_LED, -LED_UK, LED_UK, Z1 + 30, Z1 + 60, PROF_GIN, PROF_GIN + 1.6)   # autor 2026-12-19: połowy złączone od środka na całej wysokości (szerokość kanału trzyma się sztywno)
     zapisz(TP, 'test_profilu_led.stl')
     klin4 = wiel([(0, 0), 75 * kat(D(144 - 20)), 75 * kat(D(144)), 75 * kat(D(144 + 20))])
     zk = klucz_uchwyt().bounding_box()[5] + 4.0
