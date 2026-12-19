@@ -25,7 +25,8 @@
 #   MECHANIZM (dowolny kolor, w środku):
 #   szkatulka_kolo.stl    — koło z20 z piastą z gwintem (płasko, piastą do góry); kręci się na trzpieniu w dnie komory
 #   szkatulka_mostek.stl  — płytka nad kołem (2 wkręty M3 × 8); szkatulka_zaczep.stl — zaczep pod wieczko, płytką do stołu
-#                           (4 wkręty M2 × 8 po bokach gwintu + klej; płytka 28 mm w gnieździe 0,8 pod wieczkiem); od 2026-12-15 wycinek gwintu ±37° (2 zwoje), za nim pełny blok do wieczka
+#                           (4 wkręty M2 × 8 po bokach gwintu + klej; płytka 28 mm w gnieździe 0,8 pod wieczkiem); od 2026-12-19 z 2 policzkami ze szczelinami
+#   szkatulka_nakretka.stl — pełna nakrętka 360° (2 zwoje, luz 0,25), płasko; wisi na 2 sworzniach z filamentu 1,75 × 4,3 (klej tylko w uszach nakrętki)
 #   MOSIĄDZ / ZŁOTY:
 #   kolo_klucz.stl + kolo_klucz_logo.stl + kolo_klucz_dekiel.stl — klucz z20 moduł 1,25, Ø27,5 × 6,6 (autor 2026-12-14: bez połówek):
 #                           koło 4,8 z gniazdem magnesu Ø9,9 × 2,9 OD SPODU (gniazdo 3,2) i logo na wierzchu — w drugim kolorze tylko
@@ -95,6 +96,17 @@ ZAC_H, ZAC_KAT = 5.0, 37.0                      # wysokość i pół-kąt wycink
 ZAC_RZ, ZAC_PX, ZAC_PY0, ZAC_GN = 13.5, 14.0, -21.0, 0.8   # blok za gwintem do r 13,5; płytka ±14 od osi, od y −21 (względem osi piasty); gniazdo w wieczku 0,8
 ZAC_WKR = ((-11.6, -17.0), (11.6, -17.0), (-11.6, -1.0), (11.6, -1.0))   # 4 × M2 po bokach gwintu (względem osi piasty)
 OS_PIN_R, OS_PIN_TOP = 3.0, GW_Z0 - 1.5                # trzpień koła w dnie komory
+# --- pływająca nakrętka (autor 2026-12-19: wycinek gwintu odpychał się od piasty i skakał → pełna nakrętka 360°) ---
+# sztywna nakrętka w wieczku klinuje się (wieczko przechyla się przy otwieraniu ok. 7°), więc nakrętka wisi na sworzniu
+# 2 krótkimi sworzniami z filamentu 1,75 w policzkach zaczepu po bokach piasty (oś wzdłuż x, 0,8 za osią piasty); w policzkach
+# podłużne szczeliny (wieko przesuwa się względem nakrętki o ok. 0,85 mm w y). Przód nakrętki ma występ-ciężarek: po zejściu z piasty
+# nakrętka przechyla się przodem w dół, aż tył oprze się o kieszeń w płytce (ogranicznik) — tył nie opada na gwint piasty.
+NAK_R, NAK_LUZ = 10.2, 0.25                     # promień zewnętrzny nakrętki, luz gwintu na stronę
+PIV_Y, PIV_Z = 0.8, ZAC_Z0 + ZAC_H / 2          # oś sworzni (względem osi piasty)
+PIN_D, SZCZ = 1.75, 1.2                         # sworzeń z filamentu; szczelina ± w y (przesuw ok. 0,85)
+UCH_X0, UCH_X1, POL_X0, POL_X1 = 9.4, 11.0, 11.3, 13.3   # uszy nakrętki ±x; policzki zaczepu od–do x
+PIN_X0, PIN_X1 = 8.7, 13.0                      # sworzeń: od dna otworu w uchu do zewnętrznej strony policzka
+KIES_R, KIES_G = 12.0, 1.6                      # kieszeń w spodzie płytki nad nakrętką = ogranicznik przechyłu (tył w górę do ok. 9,8°)
 # --- zawias ---
 ZAW_R, ZAW_Y, ZAW_Z, ZAW_N, ZAW_LUZ, PIN = 3.0, W + 3.0, H + 3.0, 7, 0.5, 2.2   # luz między knykciami 0,5 (autor 2026-12-14: +0,1, wieczko nie domykało się)
 
@@ -539,20 +551,52 @@ def zaczep_plyta_2d():
 
 
 def zaczep():
-    """autor 2026-12-15 (mało trzymał): wycinek gwintu wewnętrznego ±37° przed piastą (−y), za nim pełny blok do r 13,5
-    aż do wieczka, płytka 28 mm obejmująca piastę z boków, 4 wkręty M2 po bokach gwintu, płytka 0,8 w gnieździe wieczka.
-    Zamknięte wieko; z = jak w szkatułce."""
-    a = math.radians(ZAC_KAT)
-    klin = m3.CrossSection([[(0, 0), (-30 * math.sin(a), -30 * math.cos(a)), (30 * math.sin(a), -30 * math.cos(a))]], m3.FillRule.Positive)
-    seg = ((kolo2d(ZAC_RZ) - kolo2d(HUB_R - GLS + LUZ_G)) ^ klin).extrude(ZAC_H).translate([0, 0, ZAC_Z0])
-    seg -= gwint(HUB_R + LUZ_G, ZAC_Z0 + ZAC_H + 1)
-    pier = (kolo2d(ZAC_RZ) - kolo2d(HUB_R + 2.4)) ^ klin
-    blok = pier.extrude(H - ZAC_Z0 - ZAC_H).translate([0, 0, ZAC_Z0 + ZAC_H]) + pier.extrude(1.0).translate([0, 0, ZAC_Z0 - 1.0])
-    plytka = zaczep_plyta_2d().extrude(3.0 + ZAC_GN).translate([0, 0, H - 3.0])
-    z = seg + blok + m3.Manifold.batch_hull([blok, pudlo(-ZAC_PX, ZAC_PX, ZAC_PY0, -HUB_R - 1.5, H - 3.0, H)]) + plytka
-    z -= walec(HUB_R + 2.4, H - ZAC_Z0, 0, 0, ZAC_Z0 + ZAC_H - 0.01)                          # nad gwintem nie zachodzi na piastę
+    """płytka (obrys i 4 × M2 bez zmian — pasuje do starego gniazda w wieczku) + 2 policzki ze szczelinami na sworznie
+    pływającej nakrętki, po bokach piasty; nad nakrętką kieszeń 1,2 (ogranicznik). Zamknięte wieko; z jak w szkatułce, xy od osi piasty."""
+    z = zaczep_plyta_2d().extrude(3.0 + ZAC_GN).translate([0, 0, H - 3.0])
+    z -= walec(KIES_R, KIES_G + 0.01, 0, 0, H - 3.0 - 0.01)                                  # kieszeń nad nakrętką i piastą
+    rs = (PIN_D + 0.15) / 2
+    for s in (-1, 1):
+        x0, x1 = sorted((s * POL_X0, s * POL_X1))
+        pol = pudlo(x0, x1, PIV_Y - SZCZ - rs - 1.0, PIV_Y + SZCZ + rs + 1.0, PIV_Z - rs - 1.6, H - 3.0 + 0.01)
+        rura = lambda yy: m3.Manifold.cylinder(x1 - x0 + 2, rs, rs, 24).rotate([0, 90, 0]).translate([x0 - 1, yy, PIV_Z])
+        z += pol - m3.Manifold.batch_hull([rura(PIV_Y - SZCZ), rura(PIV_Y + SZCZ)])
     for (dx, dy) in ZAC_WKR: z -= walec(1.1, 3.0 + ZAC_GN + 1.0, dx, dy, H - 3.5)              # M2 × 8
     return z.translate([KX, NY_, 0])
+
+
+def nakretka():
+    """pełna nakrętka 360° (2 zwoje) z 2 uszami na sworznie po bokach i występem-ciężarkiem z przodu"""
+    n = walec(NAK_R, ZAC_H, 0, 0, ZAC_Z0)
+    n += pudlo(-6.5, 6.5, -15.4, -8.3, ZAC_Z0, ZAC_Z0 + ZAC_H - 0.5)                         # ciężarek z przodu
+    for s in (-1, 1):
+        x0, x1 = sorted((s * UCH_X0, s * UCH_X1))
+        n += pudlo(x0, x1, PIV_Y - 2.2, PIV_Y + 2.2, ZAC_Z0, ZAC_Z0 + ZAC_H)
+    n -= walec(HUB_R - GLS + NAK_LUZ, ZAC_H + 2, 0, 0, ZAC_Z0 - 1)
+    n -= gwint(HUB_R + NAK_LUZ, ZAC_Z0 + ZAC_H + 1) ^ walec(HUB_R + NAK_LUZ + 0.1, ZAC_H + 2, 0, 0, ZAC_Z0 - 1)
+    n -= m3.Manifold.cylinder(0.8, HUB_R + NAK_LUZ, HUB_R - GLS + NAK_LUZ, 48).translate([0, 0, ZAC_Z0 - 0.01])   # fazka wejścia od spodu
+    for s in (-1, 1):                                                                         # otwory na sworznie (klej)
+        n -= m3.Manifold.cylinder(4.0, 0.925, 0.925, 24).rotate([0, 90, 0]).translate([PIN_X0 if s > 0 else -PIN_X0 - 4.0, PIV_Y, PIV_Z])
+    return n.translate([KX, NY_, 0])
+
+
+def sworzen():
+    """2 sworznie z filamentu 1,75 × 4,3"""
+    p = m3.Manifold.cylinder(PIN_X1 - PIN_X0, PIN_D / 2, PIN_D / 2, 24).rotate([0, 90, 0])
+    return (p.translate([PIN_X0, PIV_Y, PIV_Z]) + p.translate([-PIN_X1, PIV_Y, PIV_Z])).translate([KX, NY_, 0])
+
+
+def poza_wieka(dz):
+    """kąt wieka, przy którym oś sworznia (na wieku) jest dz wyżej niż przy zamkniętym, i przesunięcie sworznia w y względem nakrętki"""
+    py, pz = NY_ + PIV_Y - ZAW_Y, PIV_Z - ZAW_Z
+    def pkt(k):
+        r = math.radians(k); return py * math.cos(r) + pz * math.sin(r), -py * math.sin(r) + pz * math.cos(r)
+    lo, hi = 0.0, 30.0
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        if pkt(mid)[1] - pz < dz: lo = mid
+        else: hi = mid
+    return lo, pkt(lo)[0] - py
 
 
 LOGO_H, LOGO_M = 3, 35                          # godzina na logo = jak w rekwizyty/generuj_wizytowke.js (ZEGARY.logo)
@@ -687,7 +731,7 @@ if __name__ == '__main__':
     tu = os.path.dirname(os.path.abspath(__file__))
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tu, 'stl', 'szkatulka')
     os.makedirs(out, exist_ok=True)
-    for f in ('szkatulka_sruba.stl', 'szkatulka_nakretka.stl', 'szkatulka_wieko_ozdoby.stl'):    # poprzednia wersja
+    for f in ('szkatulka_sruba.stl', 'szkatulka_wieko_ozdoby.stl'):    # poprzednia wersja
         if os.path.exists(os.path.join(out, f)): os.remove(os.path.join(out, f))
     K, Wk, Wo, M, N, ZC, KL = korpus(), wieko(), wieko_okucia(), mostek(), kolo(), zaczep(), klucz()
     OK = okucia_na_miejscu()
@@ -695,6 +739,7 @@ if __name__ == '__main__':
                  ('szkatulka_okucia_przod', okucia_przod_czesc()), ('szkatulka_okucie_boku', okucie_boku()),
                  ('szkatulka_kolo', N.translate([-KX, -NY_, -Z_SZ])), ('szkatulka_mostek', M.translate([0, 0, -Z_MOST])),
                  ('szkatulka_zaczep', ZC.rotate([180, 0, 0]).translate([0, 0, H]).translate([-KX, NY_, 0])),
+                 ('szkatulka_nakretka', nakretka().translate([-KX, -NY_, -ZAC_Z0])),
                  ('kolo_klucz', klucz_gora().rotate([180, 0, 0])), ('kolo_klucz_dekiel', klucz_dekiel().rotate([180, 0, 0]))]:
         raport(n, m); zapisz(m, os.path.join(out, n + '.stl'))
     kz = m3.Manifold(); x0 = 0.0
@@ -747,20 +792,29 @@ if __name__ == '__main__':
           '| zaślepki / wieko:', kol(sum((zaslepka().translate([x, y, H + ZASL[1] - ZASL_T]) for i, (z, x, y) in enumerate(KOLA_WIEKO) if i in KOLA_MAG), m3.Manifold()), Wk))
     bb = KL.bounding_box(); print(f'  zęby wystają przed ścianę o {-bb[1]:.1f} mm (przed płytę okucia o {-bb[1] - 0.8:.1f})')
     # zamek: zamknięte — zaczep w gwincie; otwieranie: wieko podnosi się o PODNIES, koło obraca się o PODNIES/PS obrotów
-    r_zac = math.hypot(ZAW_Y - NY_, ZAW_Z - (ZAC_Z0 + ZAC_H / 2))
-    najg = 0.0
+    NK, SW = nakretka(), sworzen()
+    najg = [0.0, 0.0, 0.0]; przes = 0.0
     for dz in np.arange(0, PODNIES + 0.01, 0.5):
-        th = math.degrees(dz / r_zac)
-        zc = obrot_wieka(ZC, th)
-        best = min(kol(obrot_kola(N, a), zc) for a in np.arange(0, 360, 2.0))
-        najg = max(najg, best)
-    print(f'  otwieranie zamka: wieko w górę o {PODNIES} mm ({PODNIES / PS:.1f} obrotu koła) — zaczep / koło przy dopasowanym obrocie, najgorzej: {najg}')
-    trzyma = kol(obrot_wieka(ZC, 1.5), N)
-    print(f'  zamknięte, bez kręcenia: wieko podniesione o 1,5° zahacza o gwint: {trzyma} mm³ (> 0 = trzyma)')
-    th0 = math.degrees(PODNIES / r_zac) + 0.5
+        k, dy = poza_wieka(dz); przes = max(przes, abs(dy))
+        zc = obrot_wieka(ZC + Wk, k); nk = NK.translate([0, 0, dz]); sw = SW.translate([0, dy, dz])
+        najg[0] = max(najg[0], min(kol(obrot_kola(N, a), nk) for a in np.arange(0, 360, 3.0)))
+        najg[1] = max(najg[1], kol(nk, zc)); najg[2] = max(najg[2], kol(sw, zc))
+    print(f'  otwieranie (nakrętka pływająca, {PODNIES} mm = {PODNIES / PS:.1f} obrotu): nakrętka / koło {najg[0]} | nakrętka / zaczep+wieko {najg[1]} | sworzeń / szczelina {najg[2]} (przesuw {przes:.2f} z ±{SZCZ})')
+    print('  zamknięte: nakrętka / koło, zaczep, wieko, korpus, mostek:', kol(NK, N), kol(NK, ZC), kol(NK, Wk), kol(NK, K), kol(NK, M), '| sworzeń / nakrętka (klej):', kol(SW, NK))
+    trzyma = kol(obrot_wieka(ZC, 1.0), SW)
+    print(f'  zamknięte, bez kręcenia: wieko podniesione o 1° — szczelina naciska na sworzeń: {trzyma} mm³ (> 0 = trzyma)')
+    th0, dy0 = poza_wieka(PODNIES)
     N_k = obrot_kola(N, 360 * PODNIES / PS)
-    mo = max(kol(obrot_wieka(Wk + Wo + ZC, th0 + a), K + N_k + M) for a in range(0, 106, 5))
-    print(f'  po wyjściu zaczepu: wieko {th0:.1f}° → {th0 + 105:.0f}° / korpus, koło, mostek: {mo}')
+    piv = (NY_ + PIV_Y + dy0, PIV_Z + PODNIES)
+    def przechyl(m, e): return m.translate([0, -piv[0], -piv[1]]).rotate([e, 0, 0]).translate([0, piv[0], piv[1]])   # tył w górę o e°
+    e_max = math.degrees(math.asin(KIES_G / (NAK_R - PIV_Y))) - th0
+    nr = NK.translate([0, 0, PODNIES]); sr = SW.translate([0, dy0, PODNIES])
+    mp = max(kol(przechyl(nr, e), K + N_k + M) for e in np.arange(0, e_max + 0.01, 0.5))
+    print(f'  zejście nakrętki: wieko {th0:.1f}°, nakrętka przechyla się przodem w dół do {e_max:.1f}° (ogranicznik) / piasta, korpus, mostek: {mp}')
+    lid = Wk + Wo + ZC
+    mo = max(kol(obrot_wieka(lid, th0 + a) + obrot_wieka(przechyl(nr + sr, e_max), a), K + N_k + M) for a in range(0, 106, 5))
+    mo = max(mo, kol(obrot_wieka(lid, th0), K + N_k + M))
+    print(f'  po zejściu: wieko {th0:.1f}° → {th0 + 105:.0f}° z wiszącą nakrętką / korpus, koło, mostek: {mo}')
     print('  okucia przodu i boków / korpus:', kol(OK, K), '| wystają ponad ścianę:', round(-OK.bounding_box()[1] - 1.3, 2), 'mm (bez nitów)')
     print('  kostki / korpus:', kol(kostki(), K), '| zamknięte wieko / korpus:', kol(Wk, K), '| okucia / wieko:', kol(Wo, Wk))
     # kółka ozdobne: zazębienie przy obrocie, kolizje z okuciami, nitami, korpusem i wiekiem
@@ -847,6 +901,7 @@ if __name__ == '__main__':
     rys(ax, logo_2d(LOGO_KL_R)[2].translate([KX, KY]), fc='#f4f2ea', ec='none')
     rys(ax, N.slice(Z_SZ + 2.5), fc='#d8b15a', ec='#7a5c20', lw=0.5)
     rys(ax, ZC.slice(ZAC_Z0 + 2), fc=ZE, ec='#888', lw=0.5)
+    rys(ax, nakretka().slice(ZAC_Z0 + 2), fc='#b9b6ae', ec='#666', lw=0.5)
     ax.plot([KX, KX], [-3, KY], color='#f4f2ea', lw=1, ls='--')
     BI = '#f4f2ea'
     ax.text(T + 1, -6, f'wnętrze {MAG_X0 - T:.0f} × {W - 2 * T - PRZ:.1f} × {H - DNO:.1f} mm — 6 kostek luzem (przednia ścianka pogrubiona), pod nimi płytka z podpowiedzią', color=BI, fontsize=8)

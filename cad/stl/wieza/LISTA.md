@@ -14,7 +14,7 @@ Najpierw **test prowadnicy**, potem pierścienie.
 | `slizg_P.stl` | 7 | dowolny | płasko (garbem do góry) |
 | `slizg_L.stl` | 2 | dowolny | płasko — na ściany 3 i 5 |
 | `kielich_anteny.stl` | 1 | złoty | kołnierzem do stołu (plik obrócony) |
-| `klucz_zasilania_baza.stl` + `klucz_zasilania_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | licem do stołu (v2 2026-12-19: węższy o 0,1 na stronę, rowek na paznokieć) |
+| `klucz_zasilania_baza.stl` + `klucz_zasilania_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | licem do stołu (v3 2026-12-19: węższy o 0,35 na stronę, razem ok. 0,5 luzu — trzyma tylko na magnesach; rowek na paznokieć) |
 | `klucz_zasilania_wklad.stl` | 1 | dowolny | czołem do stołu (plik obrócony) |
 
 Montaż:
