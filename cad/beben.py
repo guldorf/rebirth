@@ -53,6 +53,7 @@ SER_START = 17.0                               # kąt serwa dla pozycji 0° (pus
 SG_L, SG_W, SG_WAL, SG_UCHO = 22.8, 12.4, 5.9, 27.5 / 2
 SG_H = 22.7                                    # od lica (strona wałka) do góry korpusu
 SG_LICO_UCHO, SG_LICO_ORCZ, ORCZ_ZAGL = 4.3, 4.5, 1.5
+LUZ_ORCZ = 0.20                                          # luz gniazda orczyka na stronę (autor 2026-12-19: było 0,15, za ciasno)
 LICO_Z = KOLO_Z0 + KOLO_H - ORCZ_ZAGL + SG_LICO_ORCZ     # lico serwa 74
 PG_Z1 = LICO_Z + SG_LICO_UCHO                            # góra płyty górnej = spód uszu 78,3
 PG_Z0 = PG_Z1 - 3.0
@@ -137,7 +138,7 @@ def beben():
 
 def kolo_serwa():
     k = kolo_zebate(Z_SER).extrude(KOLO_H)
-    orcz = kolo2d(3.75 + 0.15, n=48) + prost2d(-2.9 - 0.15, 2.9 + 0.15, 0, 17.5 + 0.15)   # orczyk jednoramienny + luz
+    orcz = kolo2d(3.75 + LUZ_ORCZ, n=48) + prost2d(-2.9 - LUZ_ORCZ, 2.9 + LUZ_ORCZ, 0, 17.5 + LUZ_ORCZ)   # orczyk jednoramienny + luz
     k -= orcz.extrude(ORCZ_ZAGL + 0.01).translate([0, 0, KOLO_H - ORCZ_ZAGL])
     k -= walec(2.3, KOLO_H + 1, z=-0.5)                                                   # przelot na wkręt wałka
     for y in (8.0, 13.0): k -= walec(0.8, KOLO_H + 1, y=y, z=-0.5)                       # 2 wkręty M2 w ramię orczyka

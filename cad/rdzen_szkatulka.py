@@ -96,7 +96,7 @@ def fiolka(kat=SCHOW):
 def kolo_serwa(kat_beb=SCHOW):
     """koło na orczyku serwa (orczyk jednoramienny wklejony od strony serwa); kręci się przeciwnie do bębenka"""
     k = kolo_zebate(ZEBY).rotate(180 / ZEBY).extrude(KOL_H).rotate([90, 0, 0])                        # y −3 … 0 (w lokalnym)
-    orcz = (kolo(3.75 + 0.15, n=48) + prost(-2.9 - 0.15, 2.9 + 0.15, 0, 14.0)).extrude(1.6 + 0.01).rotate([90, 0, 0]).translate([0, 0.01, 0])
+    orcz = (kolo(3.75 + 0.20, n=48) + prost(-2.9 - 0.20, 2.9 + 0.20, 0, 14.0)).extrude(1.6 + 0.01).rotate([90, 0, 0]).translate([0, 0.01, 0])
     k -= orcz
     k -= m3.Manifold.cylinder(KOL_H + 2, 1.2, 1.2, 24).rotate([90, 0, 0]).translate([0, 1, 0])        # wkręt orczyka
     k = k.translate([SG_X, B_Y0, OS_Z])
