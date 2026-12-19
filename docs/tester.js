@@ -26,7 +26,7 @@ const us180 = a => Math.round(500 + a / 180 * 2000);
 const us270 = a => Math.round(500 + a / 270 * 2000);
 
 // baterie: Rx → napięcie przy 10 kΩ do 3,3 V i 1N4148 (jak test_baterie.ino)
-const BATERIE = [['RU', 1000], ['PR', 3300], ['DY', 4700], ['HF', 10000], ['BI', 15000], ['SM', 22000], ['GD', 33000]]
+const BATERIE = [['RU', 1000], ['PR', 3300], ['DY', 4700], ['HF', 10000], ['BI', 20000], ['SM', 6800], ['GD', 2200]]   // 2026-12-19: z zestawu autora (wcześniej 15 k / 22 k / 33 k)
   .map(([s, r]) => ({ s, r, mv: Math.round(500 + 2800 * r / (10000 + r)) }));
 const KOLEJNOSC = ['BI', 'HF', 'DY', 'PR', 'RU'];
 

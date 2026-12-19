@@ -31,7 +31,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Mini mikroprzełącznik z dźwignią i rolką (ok. 12,8 × 5,8 × 6,5, jak autora) | 9 + 1 zapas | 9 segmentów wieży (od 2026-12-06; wcześniej 10 tabliczek) (która podniesiona): klin z tyłu tabliczki najeżdża na rolkę; COM–GND, NO na wejście (decyzja 2026-12-04) |
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
 | Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
-| Rezystory 1/4 W, 5 %: 1 k, 2,2 k, 3,3 k, 4,7 k, 6,8 k, 10 k, 15 k, 22 k, 33 k, 68 k | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość; od 2026-12-07 7 baterii — 7 wartości, reszta zapas) |
+| Rezystory 1/4 W (autor ma zestaw 600 szt. 1 %, 10 Ω–1 MΩ): w bateriach RU 1 k, PR 3,3 k, DY 4,7 k, HF 10 k, BI 20 k, SM 6,8 k, GD 2,2 k (2026-12-19; wcześniej 15 k / 22 k / 33 k — ich w zestawie nie ma) + 10 k do 3V3 | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość; od 2026-12-07 7 baterii — 7 wartości, reszta zapas) |
 | Rezystor 10 kΩ | 7 | dzielnik w schowku — po jednym na każde miejsce baterii (B do 3V3) |
 | ~~Multiplekser analogowy CD74HC4067~~ | 0 | ~~wieża~~ — od 2026-12-14 niepotrzebny: 3 SS49E wieży prosto do ADC1, 7 w blacie przez ADS1115 |
 | Przetwornik ADS1115 (moduł I²C, 4 wejścia analogowe) | 1 (+1 zapas) | **blat** (autor 2026-12-14: przez rurkę zawiasu wieży szło 13 żył): 3 czujniki SS49E (Słońce, Księżyc, czytnik; od 2026-12-15 bez 4 fragmentów rdzenia); adres 0x49 — przez zawias tylko 6 żył: 5 V, 3,3 V (z ESP32 wieży, ok. 50 mA), GND, SDA, SCL, dane WS2812B |

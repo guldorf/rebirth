@@ -97,7 +97,7 @@ const ROZPISKA = [
     { id: 'el-ws-slot', co: 'Diody WS2812B przy slotach baterii — 7 (+2) + kondensator 470–1000 µF + rezystor 330 Ω', info: 'schowek: jeden łańcuch na jednej nóżce ESP' },
     { id: 'el-cob', co: 'Pierścień LED WS2812B 12 diod × 2 — wokół pól totemów (Słońce, Księżyc), w blacie', domyslnie: true, info: 'autor 2026-12-16 kupił (zamiast COB): w łańcuchu danych blatu za rdzeniem (16–27 Słońce, 28–39 Księżyc); 5 V, do ok. 0,7 A na pierścień przy pełnej bieli — w grze jasność ograniczona; zmierzyć średnice' },
     { id: 'el-bat-led', co: 'Do baterii: LED biała 5 mm + rezystor 22 Ω (autor ma 22 i 47; 33 Ω niepotrzebny) + 1N4148 — po 7', info: '2026-12-11: białe LED kupione (zamiast RGB), 1N4148 są; kolor daje półprzezroczysty wkład' },
-    { id: 'el-rezystory', co: 'Rezystory do rozpoznawania baterii (1 k, 3,3 k, 4,7 k, 10 k, 15 k, 22 k, 33 k) + 7 × 10 k do 3V3 (po jednym na miejsce)' },
+    { id: 'el-rezystory', co: 'Rezystory do rozpoznawania baterii: RU 1 k, PR 3,3 k, DY 4,7 k, HF 10 k, BI 20 k, SM 6,8 k, GD 2,2 k + 7 × 10 k do 3V3 (po jednym na miejsce)', domyslnie: true, info: '2026-12-19: autor ma zestaw 600 szt. 1/4 W 1 % (10 Ω–1 MΩ) — nie ma 15 k, 22 k ani 33 k, więc BI 20 k, SM 6,8 k, GD 2,2 k (każda bateria jednym rezystorem; najbliższe napięcia różnią się o 0,19 V przy oknie ±0,09 V)' },
     { id: 'el-kostki', co: 'Magnetyczne złącza pogo 2-pin z uszami — 7 do baterii + 7 do planszy', info: 'decyzja 2026-12-04 zamiast kostek / Wago; zamówione — po przyjściu zmierzyć' },
     { id: 'el-przewody', co: 'Przewód 0,5 mm² czerwony / czarny + tulejki 0,5 mm²' },
     { id: 'el-silikon', co: 'Przewód silikonowy 0,25 mm², taśma płaska, JST, termokurczki' },

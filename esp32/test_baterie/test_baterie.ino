@@ -47,9 +47,9 @@ Pierwiastek P[] = {
   { "PR", "Prazeodym", 3300,  0 },
   { "DY", "Dysproz",   4700,  0 },
   { "HF", "Hafn",      10000, 0 },
-  { "BI", "Bizmut",    15000, 0 },
-  { "SM", "Samar",     22000, 0 },
-  { "GD", "Gadolin",   33000, 0 },
+  { "BI", "Bizmut",    20000, 0 },   // 2026-12-19: wartości z zestawu autora (600 szt., 1 %): BI 20 k, SM 6,8 k, GD 2,2 k
+  { "SM", "Samar",      6800, 0 },   // (wcześniej 15 k / 22 k / 33 k — ich w zestawie nie ma)
+  { "GD", "Gadolin",    2200, 0 },
 };
 const int NP = sizeof(P) / sizeof(P[0]);
 const char* CEL1[N] = { "BI", "HF", "DY", "PR", "RU", "", "" };
