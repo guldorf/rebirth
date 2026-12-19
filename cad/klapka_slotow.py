@@ -41,6 +41,9 @@ Y_R = 75.0                               # rygle w połowie każdej płyty (pły
 RC, KAT = 6.0, 120.0                     # promień czopów tarczy; czop 1 zamknięte 120°, otwarte 60° (obrót 60° w prawo)
 TORY = (-22.0, 0.0, 22.0)                # x torów
 POZ = [30.0 + 16.0 * k for k in range(7)] # y pozycji suwaka (nów … pełnia)
+KW = 7.6                                 # pół szerokości toru (autor 2026-12-19: zatrzaski — tor szerszy pod ramiona suwaka)
+ZAB_R, ZAB_X, ZAB_Y = 0.6, 7.4, 1.5      # guzek ramienia (r, środek x, y od środka suwaka) — wchodzi 0,4 w ściankę toru
+WYC_R = 0.75                             # wycięcie w ściance toru przy każdej fazie (środek na ściance)
 SLUP = [(sx * 32.0, sy * 134.5) for sx in (-1, 1) for sy in (-1, 1)]
 SEGN = 96
 
@@ -109,13 +112,23 @@ def pokretlo(kat=KAT):
     return p.rotate([0, 0, kat - KAT])
 
 
-def suwak(x, y):
+def suwak(x, y, zab=True):
+    """zatrzaski (autor 2026-12-19): po bokach sprężyste ramiona 0,8 mm (przy −y złączone z korpusem) z guzkiem r 0,6;
+    w ściankach toru wycięcia przy każdej fazie — guzek w wycięciu = suwak stoi dokładnie na fazie (czuć lekki klik)"""
     s = ext(prost(-6, 6, -6, 6), SUW0, SUW1) - ext(kolo(5.05), SUW1 - 3.0, SUW1 + 1)
     s += ext(kolo(1.75, 0, 0, 32), 1.5, SUW0 + 0.01)
+    for sx in (-1, 1):
+        ram = prost(*sorted((sx * 6.6, sx * 7.4)), -6.0, 5.0) + prost(*sorted((sx * 5.9, sx * 7.4)), -6.0, -4.6)
+        if zab: ram += kolo(ZAB_R, sx * ZAB_X, ZAB_Y, 24)
+        s += ext(ram, SUW0, SUW1)
     return s.translate([x, y, 0])
 
 
-def kanaly_2d(): return [prost(x - 6.3, x + 6.3, POZ[0] - 6.3, POZ[-1] + 6.3) for x in TORY]
+def kanaly_2d(): return [prost(x - KW, x + KW, POZ[0] - 6.3, POZ[-1] + 6.3) for x in TORY]
+
+
+def wyciecia_2d():
+    return [kolo(WYC_R, x + sx * KW, y + ZAB_Y, 24) for x in TORY for sx in (-1, 1) for y in POZ]
 
 
 def faza_2d(k, r, lw=0.6):
@@ -144,7 +157,7 @@ def znaki_2d():
 
 def pokrywa():
     w = ext(prost(-FX, FX, -FY, FY), C0, FT) + ext(prost(-IX + 0.2, IX - 0.2, -IY + 0.2, IY - 0.2), B0, C0 + 0.01)
-    for c in kanaly_2d(): w -= ext(c, B0 - 1, C0)
+    for c in kanaly_2d() + wyciecia_2d(): w -= ext(c, B0 - 1, C0)
     w -= ext(kolo(10.2), B0 - 1, C0) + ext(kolo(2.7), B0 - 1, FT + 1)
     for (x, y) in SLUP: w -= ext(kolo(1.2, x, y, 24), B0 - 1, FT + 1) + ext(kolo(2.2, x, y, 24), FT - 1.2, FT + 1)
     for i in range(5):                                                       # odciążenie połowy S (żebra 2 mm)
@@ -197,7 +210,10 @@ def kontrole():
           f' | najmniejszy opór złej pozycji: {min(pr[i][k] for i in range(3) for k in range(7) if k != KSIEZYC[i]):.2f} mm³')
     # 3) suwaki jeżdżą po torach przy zamkniętym ryglu
     n, s = rygle(0, 0)
-    mjazda = max(max(kol(suwak(x, y), n), kol(suwak(x, y), fix)) for x in TORY for y in np.linspace(POZ[0], POZ[-1], 25))
+    mjazda = max(max(kol(suwak(x, y, False), n), kol(suwak(x, y, False), fix)) for x in TORY for y in np.linspace(POZ[0], POZ[-1], 25))
+    na_fazie = max(kol(suwak(x, y), P) for x in TORY for y in POZ)
+    miedzy = min(kol(suwak(x, y + 8.0), P) for x in TORY for y in POZ[:-1])
+    print(f'  zatrzaski: guzki na fazie / pokrywa {na_fazie:.3f} (0 = siedzą w wycięciach) | między fazami {miedzy:.2f} mm³ (> 0 = ramiona się uginają o 0,4)')
     print(f'  suwaki: jazda po torach (zamknięte) / rygiel, pokrywa: {mjazda:.3f} | pokrętło w lewo z zamkniętego: rygiel / obudowa '
           f'{kol(rygle(-0.8, -0.8)[0], O) + kol(rygle(-0.8, -0.8)[1], O):.2f} (> 0 = stoi)')
     # 4) segment: zamknięta klapka w ramce, rygle w kieszeniach; podniesienie
