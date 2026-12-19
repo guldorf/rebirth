@@ -52,6 +52,7 @@ KL_U, KL_V0, KL_W, KL_H = -9.5, 2.5, 16.0, 37.5     # lico: środek u, dół v, 
 ST_V0, ST_W, ST_H = 15.0, 10.0, 24.0                # trzpień ze złączem (dłuższy bok pionowo)
 KL_L, KL_LUZ, KL_R = 10.0, 0.15, 1.5                 # długość klucza (lico → czoło złącza), luz na stronę, promień narożników
 KL_CAP, KL_SC, KL_POL = 1.6, 1.2, 0.6                # lico nad wnęką, ścianka trzpienia, półka pod wkładkę
+KL_OFF = 0.1                                         # klucz węższy o 0,1 na stronę (autor 2026-12-19: wchodził bardzo ciasno)
 USB_PL = (GR + 0.1, GR + 1.3)                        # płytka z otworem USB za licem (g)
 PROF_W, PROF_G = 14.4, 8.2                           # profil aluminiowy LED: szerokość × głębokość (autor 2026-12-17)
 LED_U, LED_V0, LED_V1 = PROF_W / 2 + 0.2, 6.0, 249.0  # kanał ±7,4 (luz 0,2 na stronę), od 6 do 249
@@ -197,7 +198,8 @@ def klucz_otwor():
 def klucz_uchwyt():
     """blok od środka ściany 4, od dołu pierścienia (druk stojąco bez podpór): na dole płytka z otworem USB i wnęka na gniazdo
     USB-C (otwarta do środka wieży, gniazdo przyklejone do płytki), nad nią kanał trzpienia, w jego dnie gniazdo połówki złącza
-    z pinami (jak bateria_kostka.gniazdo_test, wkładana od strony kanału, klej), przelot na nóżki i przewody"""
+    z pinami — od 2026-12-19 (autor) WKŁADANA OD ŚRODKA WIEŻY: korpus złącza przechodzi przez otwór do kanału (czoło równo
+    z dnem kanału), uszy opierają się o półkę 2 mm za czołem; za uszami otwarte do środka wieży (przewody, klej)"""
     L = KL_LUZ
     u0, u1 = KL_U - KL_W / 2 - L - 2.0, KL_U + KL_W / 2 + L + 2.0
     v1 = ST_V0 + ST_H + L + 2.0
@@ -207,19 +209,21 @@ def klucz_uchwyt():
     m -= prost_sc(SC_USB, USB_U - USB[0], USB_U + USB[0], USB[1], USB[2], -1, USB_PL[1] + 0.5)   # otwór USB w płytce
     Z = KL_L
     kor = stadion_v(BK.ZL_L + 2 * BK.ZL_LUZ, BK.ZL_W + 2 * BK.ZL_LUZ).extrude(BK.ZL_H + 0.01).translate([0, 0, Z])
-    ucho = stadion_v(BK.ZL_UCHO_L + 2 * BK.ZL_LUZ, BK.ZL_UCHO_W + 2 * BK.ZL_LUZ + 0.4).extrude(BK.ZL_UCHO_Z + BK.ZL_UCHO_T).translate([0, 0, Z])
-    prz = stadion_v(BK.ZL_L - 2, 2.4).extrude(g1 - Z - BK.ZL_H + 2).translate([0, 0, Z + BK.ZL_H - 0.5])
-    return m - na_scianie(SC_USB, kor + ucho + prz)
+    ucho = stadion_v(BK.ZL_UCHO_L + 2 * BK.ZL_LUZ, BK.ZL_UCHO_W + 2 * BK.ZL_LUZ + 0.4).extrude(g1 - Z - BK.ZL_UCHO_Z + 1).translate([0, 0, Z + BK.ZL_UCHO_Z])
+    return m - na_scianie(SC_USB, kor + ucho)
 
 def klucz_zasilania():
     """klucz-zaślepka (układ ściany: z = g, lico z = 0 równo ze ścianą): płyta lica 3 mm (zasłania też USB) + trzpień do 10 mm
-    z gniazdem na wkładkę ze złączem; na prawej krawędzi lica płytka fazka na paznokieć (wyjmowanie)"""
-    k = zaokr(KL_W, KL_H, KL_R, KL_C).extrude(GR) + zaokr(ST_W, ST_H, KL_R, ST_C).extrude(KL_L - GR + 0.01).translate([0, 0, GR - 0.01])
+    z gniazdem na wkładkę ze złączem; przy prawej krawędzi lica skośny rowek na paznokieć (zaczep do podważenia)"""
+    o = KL_OFF
+    k = zaokr(KL_W - 2 * o, KL_H - 2 * o, KL_R - o, KL_C).extrude(GR) + zaokr(ST_W - 2 * o, ST_H - 2 * o, KL_R - o, ST_C).extrude(KL_L - GR + 0.01).translate([0, 0, GR - 0.01])
     k -= zaokr(ST_W - 2 * (KL_SC + KL_POL), ST_H - 2 * (KL_SC + KL_POL), 0.6, ST_C).extrude(KL_L).translate([0, 0, KL_CAP])
     k -= zaokr(ST_W - 2 * KL_SC, ST_H - 2 * KL_SC, 0.6, ST_C).extrude(BK.ZL_H + 1).translate([0, 0, KL_L - BK.ZL_H])
-    ue = KL_U + KL_W / 2
-    fz = m3.Manifold.batch_hull([m3.Manifold.cube([1.4, 8.0, 0.1]).translate([ue - 1.3, KL_C[1] - 4.0, -0.1]),
-                                 m3.Manifold.cube([0.1, 8.0, 1.4]).translate([ue, KL_C[1] - 4.0, -0.1])])
+    ue = KL_U + KL_W / 2 - o
+    # rowek na paznokieć: 1,2 szer., 12 dł., wchodzi skośnie (45°) pod lico w stronę krawędzi — paznokieć zahacza o nawis i wyciąga klucz
+    vr = KL_C[1] - 6.0
+    fz = m3.Manifold.batch_hull([m3.Manifold.cube([1.4, 12.0, 0.1]).translate([ue - 3.6, vr, -0.1]),
+                                 m3.Manifold.cube([1.2, 12.0, 0.1]).translate([ue - 2.0, vr, 1.5])])
     return k - fz
 
 def klucz_wklad():

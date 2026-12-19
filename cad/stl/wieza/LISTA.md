@@ -6,7 +6,7 @@ Najpierw **test prowadnicy**, potem pierścienie.
 |---|---|---|---|
 | `test_prowadnicy.stl` + `segment.stl` + `slizg_P.stl` | 1 | dowolny | wycinek stojąco; segment licem do stołu; ślizg płasko |
 | `test_profilu_led.stl` (2026-12-19) | 1 | dowolny | stojąco (podłogą do stołu): 30 mm ściany 1 z kanałem, wargami i grzbietem — wcisnąć kawałek profilu 14,4 × 8,2 od zewnątrz |
-| `test_klucza_usb.stl` (2026-12-19) | 1 | dowolny | stojąco: dół ściany 4 z uchwytem (płytka USB, kanał trzpienia, gniazdo złącza) — do niego `klucz_zasilania_*` i `klucz_zasilania_wklad` |
+| `test_klucza_usb.stl` (2026-12-19) | 1 | dowolny | stojąco: dół ściany 4 z uchwytem (płytka USB, kanał trzpienia, gniazdo złącza wkładanego od środka wieży — v2 2026-12-19) — do niego `klucz_zasilania_*` i `klucz_zasilania_wklad` |
 | `wieza_1_dol_baza.stl` + `wieza_1_dol_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | stojąco, dołem do stołu |
 | `wieza_2_srodek.stl` | 1 | srebrno-złoty | stojąco |
 | `wieza_3_gora_baza.stl` + `wieza_3_gora_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | dachem do stołu (plik już obrócony) |
@@ -14,7 +14,7 @@ Najpierw **test prowadnicy**, potem pierścienie.
 | `slizg_P.stl` | 7 | dowolny | płasko (garbem do góry) |
 | `slizg_L.stl` | 2 | dowolny | płasko — na ściany 3 i 5 |
 | `kielich_anteny.stl` | 1 | złoty | kołnierzem do stołu (plik obrócony) |
-| `klucz_zasilania_baza.stl` + `klucz_zasilania_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | licem do stołu |
+| `klucz_zasilania_baza.stl` + `klucz_zasilania_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | licem do stołu (v2 2026-12-19: węższy o 0,1 na stronę, rowek na paznokieć) |
 | `klucz_zasilania_wklad.stl` | 1 | dowolny | czołem do stołu (plik obrócony) |
 
 Montaż:
