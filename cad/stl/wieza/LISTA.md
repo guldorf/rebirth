@@ -5,6 +5,8 @@ Najpierw **test prowadnicy**, potem pierścienie.
 | Plik | Ile | Filament | Jak drukować |
 |---|---|---|---|
 | `test_prowadnicy.stl` + `segment.stl` + `slizg_P.stl` | 1 | dowolny | wycinek stojąco; segment licem do stołu; ślizg płasko |
+| `test_profilu_led.stl` (2026-12-19) | 1 | dowolny | stojąco (podłogą do stołu): 30 mm ściany 1 z kanałem, wargami i grzbietem — wcisnąć kawałek profilu 14,4 × 8,2 od zewnątrz |
+| `test_klucza_usb.stl` (2026-12-19) | 1 | dowolny | stojąco: dół ściany 4 z uchwytem (płytka USB, kanał trzpienia, gniazdo złącza) — do niego `klucz_zasilania_*` i `klucz_zasilania_wklad` |
 | `wieza_1_dol_baza.stl` + `wieza_1_dol_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | stojąco, dołem do stołu |
 | `wieza_2_srodek.stl` | 1 | srebrno-złoty | stojąco |
 | `wieza_3_gora_baza.stl` + `wieza_3_gora_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | dachem do stołu (plik już obrócony) |

@@ -470,6 +470,15 @@ if __name__ == '__main__':
     klin = wiel([(0, 0), 75 * kat(D(144 - 26)), 75 * kat(D(144)), 75 * kat(D(144 + 26))])
     TEST = P2 ^ pryzma(klin, Z1 - 1, Z2 + 1)
     zapisz(TEST, 'test_prowadnicy.stl')
+    # testy (autor 2026-12-19): wycinek ściany 1 z kanałem profilu LED (30 mm, z wargami) i wycinek ściany 4 z uchwytem klucza zasilania
+    klin1 = wiel([(0, 0), 75 * kat(D(36 - 20)), 75 * kat(D(36)), 75 * kat(D(36 + 20))])
+    TP = P2 ^ pryzma(klin1, Z1 + 30, Z1 + 60)
+    TP = sum((c for c in TP.decompose() if c.volume() > 50), m3.Manifold())      # bez okruchów sąsiednich elementów
+    TP += pryzma(TP.slice(Z1 + 31).hull(), Z1 + 30, Z1 + 31.6)                   # podłoga 1,6 mm łączy obie połowy ściany (jak zaślepka)
+    zapisz(TP, 'test_profilu_led.stl')
+    klin4 = wiel([(0, 0), 75 * kat(D(144 - 20)), 75 * kat(D(144)), 75 * kat(D(144 + 20))])
+    zk = klucz_uchwyt().bounding_box()[5] + 4.0
+    zapisz((P1b + B1) ^ pryzma(klin4, -1, zk), 'test_klucza_usb.stl')
     # klucz zasilania: skorupa (srebrno-złota) + białe ścieżki ściany 4 przechodzące przez lico (licem do stołu), wkładka ze złączem
     KZ, KWK = klucz_zasilania(), klucz_wklad()
     KZB = sciezki_2d(LS[(1, SC_USB)]).extrude(WGL + 0.01).translate([0, 0, -0.01]) ^ KZ

@@ -5,7 +5,10 @@ liczba grzbietów = minuty przejścia przez portal: czerwona 1, żółta 2, ziel
 długością fali (czerwona najgrubsza, fioletowa najcieńsza; najcieńsza 0,8 mm — jeszcze 2 linie dyszy 0,4).
 Dwa kolory (autor): TŁO (ciemne) + FALA (kolor fali) wtopiona 0,6 mm w lico, równo z powierzchnią.
 Nitki jak na bokach baterii v3: 5 splatających się rowków 0,6 × 0,4 w licu (w tle, fala je przykrywa).
-Druk: licem do stołu, `fala_<n>_tlo` + `fala_<n>_fala` jako jeden obiekt z dwóch części (n = 1, 2, 5, 10).
+Dwustronne (autor 2026-12-19): fala i nitki na OBU stronach (lico i spód) — tabliczka wygląda tak samo z każdej strony;
+fala na spodzie odbita lustrzanie, żeby po odwróceniu przez lewą-prawą krawędź wyglądała identycznie.
+Druk: licem do stołu, `fala_<n>_tlo` + `fala_<n>_fala` jako jeden obiekt z dwóch części (n = 1, 2, 5, 10); kolor fali
+drukarka wstawia dwa razy (pierwsze i ostatnie 0,6 mm).
 
 Soczewka (autor 2026-12-18): przezroczysta, w kształcie soczewki 38 × 22 (dwa łuki), płasko-wypukła: brzeg ok. 2 mm,
 środek 4,5 mm. Drukować płaską stroną do stołu, bez podpór, przezroczysty PETG (wolno, 100 % wypełnienia, bez chłodzenia
@@ -57,8 +60,9 @@ def tabliczka(n):
     _, w, _ = FALE[n]
     ob = obrys(); fa = fala_2d(n, w) & ob
     plyta = do_cs(ob).extrude(T)
-    fala = do_cs(fa).extrude(WGL + 0.01).translate([0, 0, -0.01]) ^ plyta
-    rowki = do_cs(nitki_2d() & ob).extrude(NIT_G + 0.01).translate([0, 0, -0.01])
+    fcs, ncs = do_cs(fa), do_cs(nitki_2d() & ob)
+    fala = (fcs.extrude(WGL + 0.01).translate([0, 0, -0.01]) + fcs.mirror([1, 0]).extrude(WGL + 0.01).translate([0, 0, T - WGL])) ^ plyta
+    rowki = ncs.extrude(NIT_G + 0.01).translate([0, 0, -0.01]) + ncs.mirror([1, 0]).extrude(NIT_G + 0.01).translate([0, 0, T - NIT_G])
     tlo = plyta - fala - rowki
     # najwęższa przerwa tła między liniami fali (czy dysza 0,4 ją wydrukuje)
     tlo2 = ob.difference(fa).buffer(-0.2).buffer(0.2)
@@ -97,7 +101,7 @@ def podglad(wyniki):
         rys(nitki_2d() & ob, '#3a2c1c'); rys(fala_2d(n, w) & ob, kol)
         ax.set_xlim(-17, 17); ax.set_ylim(-17, 19); ax.set_aspect('equal'); ax.axis('off')
         ax.text(0, 16.5, f'{n} grzb. — {nazwa} (linia {w} mm)', color='#e9d9a6', ha='center', fontsize=10)
-    fig.suptitle('REBIRTH — tabliczki fal światła 30 × 30 × 4, narożniki ścięte 3 mm (tło + fala, nitki rowkami)', color='#c9a24a')
+    fig.suptitle('REBIRTH — tabliczki fal światła 30 × 30 × 4, narożniki ścięte 3 mm (tło + fala, nitki rowkami) — wzór na obu stronach', color='#c9a24a')
     plt.savefig(os.path.join(TU, 'podglad', 'fale.png'), dpi=110, facecolor='#14100b', bbox_inches='tight')
 
 if __name__ == '__main__':
