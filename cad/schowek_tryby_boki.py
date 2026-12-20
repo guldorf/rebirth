@@ -4,9 +4,9 @@
 #
 # Części (cad/stl/schowek_tryby/):
 #   bok_u0.stl       — koniec przy silniku (u = 0): przyklejony do ścianek 5 i 6; rowek na pleksę 3,5 × 2 od środka.
-#   bok_u300.stl     — koniec od strony graczy (u = 300): ZDEJMOWANY (2 magnesy 6×3) — po zdjęciu pleksa wysuwa się
+#   bok_u300.stl     — koniec od strony graczy (u = 300): ZDEJMOWANY (2 magnesy Ø6,9 × 2,3) — po zdjęciu pleksa wysuwa się
 #                      wzdłuż schowka; ten sam rowek 3,5 × 2, otwór na szufladkę z kołem-kluczem, od środka występ z 2 gniazdami magnesów.
-#   kostka_magnesy.stl — klin w narożniku 5|6 (przyklejony do obu ścianek, pod kasetą szufladki), 2 gniazda magnesów 6×3.
+#   kostka_magnesy.stl — klin w narożniku 5|6 (przyklejony do obu ścianek, pod kasetą szufladki), 2 gniazda magnesów Ø6,9 × 2,3.
 # Pleksa: 296,5 × 148 × 3 (w rowkach 2 mm z każdego końca, luz 0,25 na końcach). Płyta z osiami (u 3…297) wchodzi w płytkie
 # wycięcie boków (tam bok ma 2,7 mm). Rowek ma od zewnątrz wargę 0,8 mm (w zamkniętym pudełku zostaje ok. 1,2 mm do wieży).
 # Sprawdza: koła, piasty, osie, płyta, silnik, szufladka z kasetą i serwem, pleksa / boki i kostka; zdejmowanie boku u300
@@ -31,8 +31,8 @@ PL_U0, PL_U1 = BT - ROW_G + 0.25, 300 - BT + ROW_G - 0.25 # pleksa wzdłuż (296
 PLYTA = dict(u=(3.0, 297.0), d=(11.0, 14.0))              # płyta z osiami (tryby.py PL_OD/PL_DO, U0/U1)
 WC_LUZ = 0.3                                              # wycięcie na płytę: luz
 KOST_U = 8.0                                              # kostka magnesów (u)
-KOST_D0 = 29.5                                            # kostka od tej głębokości w dół do narożnika (pod kasetą d ≤ 26,7)
-MAG = (6.4, 3.3)                                          # gniazdo magnesu 6×3
+KOST_D0 = 27.5                                            # kostka od tej głębokości w dół do narożnika (pod kasetą d ≤ 26,7; 2026-12-20 wyżej, było 29,5)
+MAG = (7.2, 2.5)                                          # gniazdo magnesu autora Ø6,9 × 2,3 (2026-12-20; było 6×3)
 LUZ = 0.25
 
 def cs(pts): return m3.CrossSection([pts], m3.FillRule.EvenOdd)
@@ -53,7 +53,7 @@ ROWEK2D = prost(-5, L + 20, -(PL_GR + 0.25), 0.25)       # rowek 3,5 (pleksa 3 �
 PLYTA2D = prost(28.0 - WC_LUZ - 0.5, 126.0 + WC_LUZ + 0.5, PLYTA['d'][0] - WC_LUZ, PLYTA['d'][1] + WC_LUZ)
 KOST2D = (TROJ ^ prost(-50, 300, KOST_D0, 200) ^ WNETRZE) - ZAWIAS
 KOST2D = KOST2D.offset(-LUZ / 2, m3.JoinType.Miter)
-MAGNESY = [(V[0] - 9.0, KOST_D0 + 4.6), (V[0] + 9.0, KOST_D0 + 4.6)]
+MAGNESY = [(82.0 - 4.25, 33.3), (82.0 + 4.25, 33.3)]   # bliżej siebie, ok. 2 mm ścianki od każdej krawędzi (wcześniej gniazda wychodziły na brzeg)
 
 def wyciagnij(c, u0, u1):                                  # (t, d) × u → bryła w układzie (u, t, d)
     m = c.extrude(u1 - u0)                                 # x = t, y = d, z = u
@@ -135,8 +135,11 @@ if __name__ == '__main__':
     print('pleksa w rowku: z każdego końca', round(ROW_G - 0.25, 2), 'mm')
     mz = max(kol(B3.translate([dx, 0, 0]), pleksa + plyta + szuf + KO) for dx in np.arange(0.5, 8.01, 0.5))
     print('zdejmowanie boku u300 (+u do 8 mm) / pleksa, płyta, szufladka, kostka:', mz)
-    ms = max(kol(SZ.szufladka().translate([dx, 0, 0]), B3) for dx in np.arange(0, SZ.WYSUW + 0.01, 1.0))
-    print('szufladka wysuwana przez otwór / bok u300:', ms)
+    ms = max(kol(SZ.szufladka().translate([dx, 0, 0]), B3 + KO) for dx in np.arange(0, SZ.WYSUW + 0.01, 1.0))
+    print('szufladka wysuwana przez otwór / bok u300 + kostka:', ms)
+    from shapely.geometry import Polygon as _P, Point as _Pt
+    _k = _P([p for p in KOST2D.to_polygons()[0]])
+    print('gniazda magnesów: ścianka do krawędzi kostki min.', round(min(_k.exterior.distance(_Pt(p)) for p in MAGNESY) - MAG[0] / 2, 2), 'mm, między gniazdami', round(MAGNESY[1][0] - MAGNESY[0][0] - MAG[0], 2), 'mm')
     # luz do leżącej wieży: warga wystaje nad pleksę o WARGA
     print(f'zamknięte pudełko: warga {WARGA} nad pleksą, luz pleksy do wieży {PR.LUZ_WIEZA:.2f} → zostaje {PR.LUZ_WIEZA - WARGA:.2f} mm')
     # do druku: zewnętrzną stroną do stołu (rowek i magnesy do góry)
@@ -170,7 +173,7 @@ if __name__ == '__main__':
             rys(ax, przek(SZ.szufladka(), 299), fc='#d9b25a', ec='#333', lw=0.4, alpha=0.7)
         rys(ax, prost(0, L, -PL_GR, 0), fc='#9fd0ff', alpha=0.5)
         rys(ax, PLYTA2D, fc='none', ec='#2a2', lw=0.8)
-        for (t, d) in (MAGNESY if u > 150 else []): ax.add_patch(plt.Circle((t, d), 3.2, fc='#888', ec='k'))
+        for (t, d) in (MAGNESY if u > 150 else []): ax.add_patch(plt.Circle((t, d), MAG[0] / 2, fc='#888', ec='k'))
         ax.plot([0, V[0], L], [0, V[1], 0], color='#444', lw=0.5, ls='--')
         ax.set_aspect('equal'); ax.invert_yaxis(); ax.set_title(nm + ' — t wzdłuż pleksy, d w głąb', fontsize=10)
     fig.suptitle('Boczne trójkąty schowka z trybami: niebieskie — pleksa w rowku, zielone — wycięcie na płytę z osiami, złote — szufladka, szare — magnesy', fontsize=10)

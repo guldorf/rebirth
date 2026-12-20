@@ -83,11 +83,11 @@ for m, c in ((PLYTA, BLACK), (DY, HL), (KAS, '#d08a5a'), (SZU, GOLD)): wyp(ax, p
 for m, c in ((PLYTA, BLACK), (DY, HL), (KAS, '#d08a5a'), (SZU, GOLD)): wyp(ax, przekroj_t(m, 291), c)
 strz(ax, (74, -22), (74, -4)); opis(ax, (10, 25), 'klej na stopy', '#c0392b')
 # 5 — kostka: przekrój u = 292 + bok jako przymiar
-ax = pan(4, 'Kostka z magnesami → klej w narożnik 5|6', 'Wklej po 2 magnesy 6×3 w kostkę i w bok_u300, przeciwnymi biegunami (mają się przyciągać).\nPrzyczep kostkę magnesami do boku, załóż bok na koniec schowka i wklej kostkę — bok służy za przymiar.', xl=(20, 135), yl=(-6, 48))
+ax = pan(4, 'Kostka z magnesami → klej w narożnik 5|6', 'Wklej po 2 magnesy Ø6,9 × 2,3 w kostkę i w bok_u300, przeciwnymi biegunami (mają się przyciągać).\nPrzyczep kostkę magnesami do boku, załóż bok na koniec schowka i wklej kostkę — bok służy za przymiar.', xl=(20, 135), yl=(-6, 48))
 wyp(ax, przekroj_t(SC_T, 292), GREY); wyp(ax, przekroj_t(PLYTA, 292), BLACK); wyp(ax, przekroj_t(KAS, 292), '#d08a5a'); wyp(ax, przekroj_t(SZU, 292), GOLD)
 wyp(ax, przekroj_t(KO, 292), HL)
 for (t, d) in S.MAGNESY: ax.add_patch(plt.Circle((t, d), 3.0, fc='#777', ec='k', zorder=6))
-opis(ax, (100, 36), '2 magnesy 6×3', '#444')
+opis(ax, (100, 36), '2 magnesy Ø6,9 × 2,3', '#444')
 # 6 — koła z góry
 ax = pan(5, 'Koła na osie', 'Widok z góry (pod pleksą). Każde koło na swoją oś według układu (cad/podglad/tryby.png),\nkoło z19 wciśnij na wałek silnika. Sprawdź, czy wszystkie kręcą się lekko od silnika.', d=False, xl=(-5, 305), yl=(-5, 155))
 wyp(ax, rzut(PLYTA), BLACK)
