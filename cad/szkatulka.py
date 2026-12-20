@@ -149,8 +149,9 @@ def czterolist(r):   # gotycki czterolist w kole
     return c - c.offset(-1.4, m3.JoinType.Round)
 
 
-def dziurka(x, y):   # fałszywa dziurka od klucza (kształt)
-    return kolo2d(2.6, x, y + 2.5, 32) + m3.CrossSection([[(x - 1.4, y + 2.5), (x + 1.4, y + 2.5), (x + 2.4, y - 4.5), (x - 2.4, y - 4.5)]])
+DZ_R = 2.6                                      # fałszywa dziurka: okrągła Ø5,2 na środku tarczy (autor 2026-12-20)
+def dziurka(x, y):   # fałszywa dziurka od klucza — okrągły otworek (imitacja, że tu wchodzi klucz)
+    return kolo2d(DZ_R, x, y, 48)
 
 
 WGL_OK, GR_OK, LUZ_OK = 0.6, 1.4, 0.25             # okucia: 0,6 w gnieździe + 0,8 nad powierzchnią, luz gniazda (autor 2026-12-17: 0,15 → 0,25 — okucia i logo)
@@ -163,8 +164,9 @@ def okucia_przod():
     o = m3.CrossSection()
     for (a, b) in PASY_X: o += prost2d(a, b, 0, H)
     o += prost2d(KX - RT - 4.5, KX + RT + 4.5, 2.0, Z_SZ + SZ_H + 3.2)              # żelazna płyta mechanizmu
-    o += kolo2d(9.5, *DZ, 48) - dziurka(*DZ)                          # tarcza z fałszywą dziurką
-    return o ^ prost2d(0, L, 0, H)
+    o += kolo2d(9.5, *DZ, 48)                                         # tarcza z fałszywą dziurką
+    # dziurkę wycinamy NA KOŃCU — wcześniej środkowy pas (dodany przed tarczą) zakrywał ją i na wydruku jej nie było (2026-12-20)
+    return (o ^ prost2d(0, L, 0, H)) - dziurka(*DZ)
 
 
 def pas_bok(): return prost2d(W / 2 - 4, W / 2 + 4, 0, H)
