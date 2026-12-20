@@ -91,50 +91,20 @@ def moc_plyty():
     moc = [(u, t) for u in (9, 75, 150, 225, 291) for t in (T0p + 6.5, T1p - 6.5)]
     return [(u, t) for u, t in moc if all(math.hypot(u - k['u'], t - k['t']) > 9 for k in UKL['kola']) and math.hypot(u - su, t - st) > 12]
 
+DYS_R6, DYS_R5 = 4.0, 4.5                                  # Ø8 przy ściance 6, Ø9 przy ściance 5
 def dystanse():
-    """słupki Ø8 pod otwory M3 płyty: od tyłu płyty (d 14) do ścianki 5 lub 6, otwór Ø2,5 pod wkręt M3 (wkręca się w słupek),
-    stopa przycięta skośnie do ścianki — klej. Zwraca listę (u, t, bryła)."""
+    """słupki pod otwory M3 płyty: od tyłu płyty (d 14) do ścianki 5 lub 6, otwór Ø2,5 pod wkręt M3 (wkręca się w słupek),
+    stopa przycięta skośnie do ścianki — klej. Przy ściance 6: Ø8 (5,7 mm), przy ściance 5: Ø9 (7,2 mm) — grubsze, żeby
+    nie pomylić rzędów (autor 2026-12-20, zamiast koszyczka z numerami). Zwraca listę (u, t, bryła)."""
     wn = wyciagnij(WNETRZE, -10, 310)
     out = []
     for (u, t) in moc_plyty():
         if abs(u - PODZIAL) < 15 + 4.5: continue              # przy szwie płyty jest łącznik (2,5 mm z tyłu) — tam bez dystansu
-        s = m3.Manifold.cylinder(60, 4.0, 4.0, 40).translate([u, t, PLYTA['d'][1]]) ^ wn
+        r = DYS_R5 if t > L / 2 else DYS_R6
+        s = m3.Manifold.cylinder(60, r, r, 40).translate([u, t, PLYTA['d'][1]]) ^ wn
         s -= m3.Manifold.cylinder(60, 1.25, 1.25, 24).translate([u, t, PLYTA['d'][1] - 1])
         out.append((u, t, s))
     return out
-
-def numeruj(dy):
-    """numery dystansów: 1–4 przy ściance 6 (mniejsze t), 5–8 przy ściance 5, w każdym rzędzie od końca przy silniku (u = 0)"""
-    return sorted(dy, key=lambda x: (x[1] > L / 2, x[0]))
-
-def napis(txt, h, lustro=False):
-    """CrossSection z tekstu (wycentrowany w 0, 0), wysokość cyfr h"""
-    from matplotlib.textpath import TextPath
-    from matplotlib.font_manager import FontProperties
-    tp = TextPath((0, 0), txt, size=h * 1.37, prop=FontProperties(family='DejaVu Sans', weight='bold'))
-    pol = [np.asarray(p) for p in tp.to_polygons() if len(p) > 2]
-    c = m3.CrossSection([p.tolist() for p in pol], m3.FillRule.EvenOdd)
-    b = c.bounds(); c = c.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
-    return c.mirror([1, 0]) if lustro else c
-
-KOSZ_PX, KOSZ_PY, KOSZ_LUZ = 17.0, 24.0, 0.7                # rozstaw gniazd, luz dystans–koszyczek
-def koszyk(dy):
-    """koszyczek do druku: płytka 1 mm z otworami (dystanse stoją w nich na stole, osobno — luz 0,7), numery 1–8 wypukłe obok,
-    niska ranta. Na każdym dystansie numer wklęsły w płaskiej stronie (od płyty), lustrzanie — czyta się patrząc na tę stronę."""
-    out = m3.Manifold(); W, H = 4 * KOSZ_PX + 4, 2 * KOSZ_PY + 4
-    plyt = m3.Manifold.cube([W, H, 1.0])
-    plyt -= m3.Manifold.cube([W - 2.4, H - 2.4, 5]).translate([1.2, 1.2, 1.0])
-    rama = m3.Manifold.cube([W, H, 3.0]) - m3.Manifold.cube([W - 2.4, H - 2.4, 5]).translate([1.2, 1.2, -1])
-    kosz = plyt + rama
-    for i, (u, t, s) in enumerate(numeruj(dy)):
-        cx, cy = 2 + KOSZ_PX * (i % 4) + KOSZ_PX / 2, 2 + KOSZ_PY * (1 - i // 4) + KOSZ_PY / 2 + 3.0
-        kosz -= m3.Manifold.cylinder(5, 4.0 + KOSZ_LUZ, 4.0 + KOSZ_LUZ, 48).translate([cx, cy, -1])
-        kosz += napis(str(i + 1), 6.0).extrude(0.8).translate([cx, cy - 9.3, 1.0])
-        # dystans: (u, t, d) → x, y wokół gniazda, z = d − 14 (strona płyty na stole); numer wklęsły 0,4 od spodu
-        d = s.translate([-u, -t, -PLYTA['d'][1]])
-        d -= napis(str(i + 1), 2.4, lustro=True).extrude(0.41).translate([0, 2.65, -0.01])
-        out += d.translate([cx, cy, 0])
-    return kosz + out
 
 def kostka():
     u1 = 300 - BT - 2.5; k = wyciagnij(KOST2D, u1 - KOST_U, u1)
@@ -189,7 +159,9 @@ if __name__ == '__main__':
     for u, t, s in DY:
         h = s.bounding_box(); print(f'  dystans u {u:5.0f} t {t:5.1f}: do {h[5] - PLYTA["d"][1]:.1f} mm, / silnik, kaseta+serwo, kostka:',
               kol(s, silnik), kol(s, szuf), kol(s, KO), '| łącznik', kol(s, lacznik()))
-    zapisz(koszyk(DY), 'dystanse.stl', False, obrot=False)            # koszyczek z numerami + 8 dystansów płaską górą (strona płyty) do stołu
+    dm = m3.Manifold()
+    for i, (u, t, s) in enumerate(sorted(DY, key=lambda x: (x[1], x[0]))): dm += s.translate([-u + (i % 4) * 13.0, -t + (i // 4) * 13.0, -PLYTA['d'][1]])
+    zapisz(dm, 'dystanse.stl', False, obrot=False)                     # 4 × Ø8 + 4 × Ø9, płaską górą (strona płyty) do stołu
     # podgląd: przekrój i widok od środka boku u300
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     fig, axs = plt.subplots(1, 2, figsize=(15, 6.5))

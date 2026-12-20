@@ -66,14 +66,13 @@ wyp(ax, przekroj_t(SC_T, 1.0), GREY); wyp(ax, przekroj_t(B0, 0.5), HL)
 wyp(ax, przekroj_t(PLEKSA, 2.5), PLEX, alpha=0.7); wyp(ax, przekroj_t(PLYTA, 4.0), 'none', ec='#2a2', ls='--')
 opis(ax, (60, 8), 'rowek na pleksę ↑', '#c0392b'); opis(ax, (40, 20.5), 'wycięcie na płytę', '#2a2'); opis(ax, (128, 32), 'ścianka 5'); opis(ax, (8, 30), 'ścianka 6')
 # 2 — płyta z góry
-ax = pan(1, 'Płyta z osiami: łącznik, silnik, 8 dystansów', 'Widok od tyłu płyty (strona silnika). Płyta lewa + prawa na styk, łącznik 4 × M3.\nSilnik 2 × M3 (łeb od przodu).\nDystanse 1–8 z koszyczka (numer też na płaskiej stronie): wkręt M3 × 10 od przodu przez płytę w słupek,\nskosem stopy do ścianki. 1–4 są jednakowe (5,7 mm), 5–8 też (7,2 mm).', d=False, xl=(-5, 305), yl=(12, 140))
+ax = pan(1, 'Płyta z osiami: łącznik, silnik, 8 dystansów', 'Widok od tyłu płyty (strona silnika). Płyta lewa + prawa na styk, łącznik 4 × M3.\nSilnik 2 × M3 (łeb od przodu).\nDystanse: wkręt M3 × 10 od przodu przez płytę w słupek, skosem stopy do ścianki.\nCieńsze Ø8 (5,7 mm) przy ściance 6, grubsze Ø9 (7,5 mm) przy ściance 5.', d=False, xl=(-5, 305), yl=(12, 140))
 wyp(ax, rzut(PLYTA), BLACK); wyp(ax, rzut(OSIE), '#888', lw=0.2)
 ax.plot([152, 152], [T0p, T1p], color='w', lw=1, ls='--')
 wyp(ax, rzut(LACZ), HL); wyp(ax, rzut(SIL), '#6f8fb0'); wyp(ax, rzut(DY), HL)
 opis(ax, (152, 18), 'szew + łącznik', ha='center', va='top'); opis(ax, (su - 8, st - 22), 'silnik 28BYJ', 'w', ha='center')
-for i, (u, t, s) in enumerate(S.numeruj(S.dystanse())):
-    ax.add_patch(plt.Circle((u, t), 5.2, fc='w', ec='#e8743b', lw=1.5, zorder=8)); opis(ax, (u, t), str(i + 1), '#c0392b', ha='center', va='center', fontweight='bold', fontsize=10)
-opis(ax, (300, 20.5), 'ścianka 6 → numery 1–4', '#666', ha='right', va='top'); opis(ax, (300, 133), 'ścianka 5 → numery 5–8', '#666', ha='right', va='bottom')
+for u, t, s in S.dystanse(): opis(ax, (u + (7 if u < 280 else -7), t), 'Ø9' if t > 80 else 'Ø8', 'w', ha='left' if u < 280 else 'right', va='center', fontweight='bold', fontsize=9.5)
+opis(ax, (300, 20.5), 'przy ściance 6: cieńsze Ø8', '#666', ha='right', va='top'); opis(ax, (300, 133), 'przy ściance 5: grubsze Ø9', '#666', ha='right', va='bottom')
 # 3 — kaseta: przekrój u = 280
 ax = pan(2, 'Kaseta szufladki → klej do tyłu płyty', 'Przekrój przy u = 280. Najpierw szufladka do kasety (żebro w szczelinę dna), potem serwo SG90,\norczyk 11 mm w 0° do tyłu. Kasetę podkładką (u góry) przyklej do tyłu płyty, kołnierzem przy końcu płyty (u = 296,5).', xl=(20, 135), yl=(-6, 48))
 wyp(ax, przekroj_t(SC_T, 280), GREY); wyp(ax, przekroj_t(PLYTA, 280), BLACK)
