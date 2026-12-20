@@ -148,6 +148,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"szkatulka","f":"szkatulka_zaczep.stl","p":"cad/stl/szkatulka/szkatulka_zaczep.stl","png":"szkatulka__szkatulka_zaczep.png","mm":[28.0,25.0,8.9]},
 {"g":"szufladka","f":"kaseta.stl","p":"cad/stl/szufladka/kaseta.stl","png":"szufladka__kaseta.png","mm":[81.3,40.4,19.2]},
 {"g":"szufladka","f":"szufladka.stl","p":"cad/stl/szufladka/szufladka.stl","png":"szufladka__szufladka.png","mm":[69.2,33.2,10.0]},
+{"g":"szufladka","f":"uchwyt_magnesu.stl","p":"cad/stl/szufladka/uchwyt_magnesu.stl","png":"szufladka__uchwyt_magnesu.png","mm":[18.0,10.0,11.6]},
 {"g":"testy","f":"test_magnesy.stl","p":"cad/stl/testy/test_magnesy.stl","png":"testy__test_magnesy.png","mm":[100.0,62.0,6.0]},
 {"g":"testy","f":"test_stopa_totemu.stl","p":"cad/stl/testy/test_stopa_totemu.stl","png":"testy__test_stopa_totemu.png","mm":[75.0,60.0,5.0]},
 {"g":"testy","f":"test_zawiasu_60x40.stl","p":"cad/stl/testy/test_zawiasu_60x40.stl","png":"testy__test_zawiasu_60x40.png","mm":[46.0,60.0,6.0]},

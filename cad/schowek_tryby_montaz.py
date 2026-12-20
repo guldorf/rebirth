@@ -25,7 +25,7 @@ for k in UKL['kola']:
     ra = UKL['modul'] * (k['z1'] / 2 + 1)
     KOLA += cyl_d(ra, k['u'], k['t'], 2.0, 6.0, 72) - cyl_d(ra * 0.55, k['u'], k['t'], 1.9, 6.1, 48) + cyl_d(4.5, k['u'], k['t'], 2.0, 10.6, 24)
     OSIE += cyl_d(2.0, k['u'], k['t'], 2.5, 11.0, 16)
-KAS = SZ.kaseta() + SZ.sg_korpus(); SZU = SZ.szufladka()
+KAS = SZ.kaseta() + SZ.sg_korpus() + SZ.uchwyt_magnesu(); SZU = SZ.szufladka()
 PLEKSA = pudlo(S.PL_U0, S.PL_U1, 0.0, L - 0.3, -3.0, 0.0)
 def sciana(p, q, gr=3.0):                      # ścianka 5 / 6: pas z wewnętrznej krawędzi p–q, grubość na zewnątrz trójkąta
     dx, dy = q[0] - p[0], q[1] - p[1]; ln = math.hypot(dx, dy); nx, ny = dy / ln, -dx / ln
@@ -72,7 +72,7 @@ opis(ax, (79.6, 82.9 - 22), 'silnik 28BYJ', 'w', ha='center')
 for u, t, s in S.dystanse(): opis(ax, (u + (7 if u < 280 else -7), t), 'Ø9' if t > 80 else 'Ø8', 'w', ha='left' if u < 280 else 'right', va='center', fontweight='bold', fontsize=9.5)
 opis(ax, (300, 20.5), 'przy ściance 6: cieńsze Ø8', '#666', ha='right', va='top'); opis(ax, (300, 133), 'przy ściance 5: grubsze Ø9', '#666', ha='right', va='bottom')
 # 3 — kaseta: przekrój u = 280
-ax = pan(2, 'Kaseta szufladki → klej do tyłu płyty', 'Przekrój przy u = 280. Najpierw szufladka do kasety (żebro w szczelinę dna), potem serwo SG90,\norczyk 11 mm w 0° do tyłu. Kasetę podkładką (u góry) przyklej do tyłu płyty, kołnierzem przy końcu płyty (u = 296,5).', xl=(20, 135), yl=(-6, 48))
+ax = pan(2, 'Kaseta szufladki → klej do tyłu płyty', 'Przekrój przy u = 280. Szufladka do kasety od tyłu (żebro w szczelinę dna), serwo SG90, orczyk 11 mm w 0° do tyłu.\nKasetę podkładką (u góry) przyklej do tyłu płyty, kołnierzem przy końcu płyty (u = 296,5).\nPotem uchwyt magnesu: magnes złapie magnes szufladki, stopkę przyklej do płyty za szufladką.', xl=(20, 135), yl=(-6, 48))
 wyp(ax, przekroj_t(SC_T, 280), GREY); wyp(ax, przekroj_t(PLYTA, 280), BLACK)
 wyp(ax, przekroj_t(KAS, 280), HL); wyp(ax, przekroj_t(SZU, 280), GOLD)
 opis(ax, (104, 12.5), '← podkładka = klej', '#c0392b'); opis(ax, (30, 12.8), 'płyta', 'w'); opis(ax, (83, 22), 'szufladka', ha='center')
