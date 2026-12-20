@@ -2,7 +2,7 @@
 # klucz nie przychodzi teleportem; po totemach serwo SG90 WYPYCHA szufladkę z bocznej ścianki schowka (od strony graczy,
 # koniec schowka bez silnika, u ≈ 300). Bez zatrzasku i bez sprężyny: orczyk pcha szufladkę o ok. 17 mm, dalej gracze
 # wyciągają ją ręką (orczyk nie jest z nią połączony), ogranicznik zatrzymuje ją, gdy cała kieszeń z kluczem jest na zewnątrz.
-# Zamkniętą trzymają 2 magnesy 6×3 (pudełko się składa — szufladka nie wyjedzie sama). Reset: mistrz gry wsuwa ją ręką.
+# Zamkniętą trzymają 2 magnesy 6×3 z boku (przez ściankę rury; pudełko się składa — szufladka nie wyjedzie sama). Reset: mistrz gry wsuwa ją ręką.
 #
 # Gdzie: za płytą z osiami trybów (płyta 11–14 mm pod pleksą) — w pasie t ≈ 68–105 jest tam ponad 26 mm głębokości.
 # Układ współrzędnych (jak w cad/tryby.py): u wzdłuż schowka (0…300, + ku ściance od strony graczy), t w dół pleksy
@@ -10,15 +10,14 @@
 #
 # Części (cad/stl/szufladka/):
 #   szufladka.stl — szufladka z kieszenią 30 × 30 na klucz (Ø27,5 × 6,6), wycięcia na palce, z tyłu JĘZYK, w który pcha orczyk,
-#                   pod dnem żebro-ogranicznik, w tylnej ścianie gniazdo na magnes 6×3. Druk do góry nogami (brzeg na stole).
+#                   pod dnem żebro-ogranicznik, w boku ogona (strona +t) gniazdo na magnes 6×3. Druk do góry nogami (brzeg na stole).
 #   kaseta.stl    — rura-prowadnica (góra przyklejona do tyłu płyty z osiami, czoło do wewnętrznej strony ścianki bocznej)
-#                   + ścianka mocowania serwa (SG90 leży, oś w stronę ścianki 6, 2 wkręty z kompletu serwa).
+#                   + ścianka mocowania serwa (SG90 leży, oś w stronę ścianki 6, 2 wkręty z kompletu serwa) + blok
+#                   z gniazdem na drugi magnes 6×3 na zewnętrznej ściance rury (od 2026-12-20; magnesy trzymają się przez ściankę).
 #                   Druk górą (stroną płyty) do stołu, w rurze most ok. 34 mm.
-#   uchwyt_magnesu.stl — (od 2026-12-20 osobno) słupek z gniazdem na drugi magnes 6×3 za tyłem szufladki + stopka na klej
-#                   do tyłu płyty z osiami. Druk stopką do stołu.
 # W ściance bocznej schowka wyciąć prostokątny otwór na szufladkę (wymiary drukuje skrypt).
-# Montaż: szufladkę wsunąć do kasety od tyłu (żebro w szczelinę), potem uchwyt magnesu (magnesy się złapią) — stopką
-# na klej do płyty, gdy kaseta jest już przyklejona; serwo w ściankę mocowania, orczyk jednoramienny
+# Montaż: magnesy wkleić (w szufladce i w bloku kasety przeciwnymi biegunami), szufladkę wsunąć do kasety od tyłu
+# (żebro w szczelinę), potem serwo w ściankę mocowania, orczyk jednoramienny
 # skrócony do 11 mm (od osi do końca), w pozycji 0° skierowany do tyłu (od szufladki) — po komendzie 0° → 180° przez górę
 # (w stronę płyty), po ok. 2 s z powrotem 0°.
 #
@@ -74,6 +73,7 @@ def walec_d(r, u, t, d0, d1, n=SEG):   # oś wzdłuż d
     return m3.Manifold.cylinder(d1 - d0, r, r, n).translate([u, t, d0])
 
 # ---------------- szufladka (pozycja zamknięta) ----------------
+MS_U, MS_D = U_DB + 8.0, (D0 + D1) / 2                     # magnesy z boku: u (szufladka zamknięta), d
 def szufladka():
     s = pudlo(U_DB, U_FRONT, T0, T1, D0, D1)
     k0 = U_FRONT - SCIANA - KIESZ                          # kieszeń za korkiem (korek = grubość ścianki bocznej)
@@ -84,7 +84,9 @@ def szufladka():
     s -= pudlo(U_DB + SB, k0 - SB, T0 + SB, T1 - SB, D0 - 1, D1 - DNO)
     s += pudlo(U_JEZ, U_DB + 0.5, JEZ_T0, JEZ_T1, D0, JEZ_D1)                     # język
     s += pudlo(U_DB, U_DB + ZEB_L, (T0 + T1) / 2 - ZEB_W / 2, (T0 + T1) / 2 + ZEB_W / 2, D1 - 0.01, D1 + ZEB_H)   # żebro
-    s -= walec_u(MAG[0] / 2, MAG_T, (D0 + D1) / 2, U_DB - 0.01, U_DB + MAG[1])   # magnes w tylnej ścianie
+    # magnes w boku ogona (strona +t), twarzą na zewnątrz — naprzeciw magnesu w boku kasety (od 2026-12-20; był w tylnej ścianie)
+    s += pudlo(MS_U - 4.5, MS_U + 4.5, T1 - MAG[1] - 0.8, T1 - SB + 0.01, D0, D1 - DNO + 0.01)
+    s -= walec_t(MAG[0] / 2, MS_U, MS_D, T1 - MAG[1], T1 + 0.01)
     return s
 
 # ---------------- kaseta ----------------
@@ -117,20 +119,11 @@ def kaseta():
     k += mw
     # łącznik ścianki mocowania z rurą (żebro wzdłuż góry) i gniazdo magnesu naprzeciw magnesu szufladki
     k += pudlo(tyl - ex - 2, U_DB + 0.01, MW_T0, MW_T1, KD0, KD0 + SC)
+    # gniazdo drugiego magnesu: blok na zewnętrznej ściance rury (+t), na całej jej wysokości — magnes wklejony od zewnątrz,
+    # przez ściankę 1,2 + luz 0,4 trzyma magnes w boku szufladki (2026-12-20, autor: klocek na szyjce był za delikatny,
+    # a do tego zasłaniał tył rury — szufladki nie dało się wsunąć; teraz jedna część, bez klejenia osobnego uchwytu)
+    k += pudlo(MS_U - 6, MS_U + 6, KT1 - 0.01, KT1 + MAG[1], KD0, KD1) - walec_t(MAG[0] / 2, MS_U, MS_D, KT1, KT1 + MAG[1] + 0.01)
     return k
-
-# ---------------- uchwyt magnesu (osobno, klejony do tyłu płyty z osiami) ----------------
-# 2026-12-20 (autor: „bardzo delikatny element”): wcześniej klocek z magnesem wisiał na kasecie na szyjce 1,2 mm, a do tego
-# zasłaniał tył rury, więc szufladki nie dało się wsunąć. Teraz osobna część: słupek od płyty (d 14) do klocka + stopka na klej.
-UM_U0 = U_S + SG_OS + 0.6                                  # słupek tuż przed korpusem serwa (serwo kończy się w u ≈ 244,8)
-UM_U1 = U_DB - 0.5                                         # 0,5 mm za tyłem zamkniętej szufladki
-UM_T0, UM_T1 = MAG_T - 5, MAG_T + 5                        # t 87–97 (ucho serwa i ścianka mocowania kończą się na t ≈ 85,5)
-UM_STOPA_U0 = UM_U1 - 18.0                                 # stopka nad serwem (serwo od d 19,5), na klej do płyty
-def uchwyt_magnesu():
-    dm = (D0 + D1) / 2
-    k = pudlo(UM_U0, UM_U1, UM_T0, UM_T1, PL_DO, dm + 5)                 # słupek od płyty do dołu klocka
-    k += pudlo(UM_STOPA_U0, UM_U1, UM_T0, UM_T1, PL_DO, PL_DO + 2.0)      # stopka 18 × 10 × 2 na klej
-    return k - walec_u(MAG[0] / 2, MAG_T, dm, UM_U1 - MAG[1], UM_U1 + 0.01)
 
 def orczyk(phi):   # phi: 0 = do tyłu (−u), 90° = w stronę płyty (−d), 180° = do przodu (+u)
     tip_u, tip_d = U_S - R_ORC * math.cos(phi), D_S - R_ORC * math.sin(phi)
@@ -173,11 +166,8 @@ if __name__ == '__main__':
     s = S.translate([WYSUW + 0.6, 0, 0]); print(f'za oporem (+0,6): kolizja żebra {(s ^ K).volume():.2f} mm³ (> 0 = ogranicznik działa)')
     assert (s ^ K).volume() > 0.1
     print(f'kaseta/serwo: {(K ^ SG).volume():.3f} mm³'); assert (K ^ SG).volume() < 0.01
-    UM = uchwyt_magnesu()
-    um_kol = max((UM ^ S.translate([du, 0, 0])).volume() for du in np.arange(0, WYSUW + 0.01, 1.0))
-    print(f'uchwyt magnesu: / kaseta {(UM ^ K).volume():.3f}, / serwo {(UM ^ SG).volume():.3f}, / szufladka (0…{WYSUW:.0f}) {um_kol:.3f} mm³; '
-          f'ścianka za magnesem {MAG[1] and (UM_U1 - MAG[1] - UM_U0):.1f} mm, słupek {UM_U1 - UM_U0:.1f} × {UM_T1 - UM_T0:.0f} mm')
-    assert (UM ^ K).volume() < 0.01 and (UM ^ SG).volume() < 0.01 and um_kol < 0.01
+    print(f'magnesy z boku: odstęp {LUZ + SC:.1f} mm (luz + ścianka rury), blok na rurze {12:.0f} × {KD1 - KD0:.1f} × {MAG[1]:.1f} mm, '
+          f'do ścianki 5 schowka zostaje {min(glebokosc(KT1 + MAG[1]) - KD1, 99):.1f} mm (w głąb)')
     kiesz_out = U_FRONT + WYSUW - (U_FRONT - SCIANA)       # ile kieszeni (od korka) jest na zewnątrz przy oporze
     print(f'do oporu na zewnątrz: {WYSUW:.0f} mm (kieszeń {KIESZ:.0f} mm za korkiem {SCIANA:.0f} mm → wolna cała, zapas {WYSUW - SCIANA - KIESZ:.1f})')
     assert WYSUW >= SCIANA + KIESZ
@@ -186,7 +176,6 @@ if __name__ == '__main__':
     for st in range(0, 181, 2):
         phi = math.radians(st); o, (tu, td) = orczyk(phi)
         assert (o ^ K).volume() < 0.01, f'orczyk zahacza o kasetę przy {st}°'
-        assert (o ^ UM).volume() < 0.01, f'orczyk zahacza o uchwyt magnesu przy {st}°'
         assert o.bounding_box()[2] >= PL_DO, f'orczyk zahacza o płytę przy {st}°'
         if ZAS[st] is not None: pchniecie = max(pchniecie, ZAS[st] - U_JEZ)
         s = S.translate([max(0.0, pchniecie), 0, 0])
@@ -204,7 +193,6 @@ if __name__ == '__main__':
         b = m.bounding_box(); print(f'  {plik}: {b[3] - b[0]:.1f} × {b[4] - b[1]:.1f} × {b[5] - b[2]:.1f} mm, {m.volume() / 1000:.1f} cm³, genus {m.genus()}')
     stl(S, 'szufladka.stl')    # d rośnie w głąb = z w górę → brzeg (d0) na stole, dno u góry: do góry nogami, jak trzeba
     stl(K, 'kaseta.stl')       # góra kasety (d0, strona płyty) na stole
-    stl(UM, 'uchwyt_magnesu.stl')   # stopką (strona płyty) do stołu
     # 6) podgląd
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon as Pg
@@ -220,7 +208,7 @@ if __name__ == '__main__':
     a.axhspan(11, 14, color='#3a3028'); a.axhline(0, color='#9cc', lw=2)
     a.axvspan(U_SC, U_SC + SCIANA, color='#6e5a3a')
     rzut(a, K, 0, 2, '#8a6a35', 0.5); rzut(a, SG, 0, 2, '#3b6fb6', 0.8); rzut(a, S, 0, 2, '#c9a24a', 0.9)
-    rzut(a, UM, 0, 2, '#d0704a', 0.9); rzut(a, S, 0, 2, '#c9a24a', 0.25, du=WYSUW)
+    rzut(a, S, 0, 2, '#c9a24a', 0.25, du=WYSUW)
     for st in (0, 90, 180):
         o, (tu, td) = orczyk(math.radians(st)); rzut(a, o, 0, 2, '#ffffff', 0.6)
     a.set_xlim(205, U_FRONT + WYSUW + 4); a.set_ylim(36, -3)

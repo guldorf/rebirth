@@ -125,7 +125,7 @@ if __name__ == '__main__':
     T0p, T1p = UKL.get('plyta_t', [28.0, 126.0])
     plyta = pudlo(*PLYTA['u'], T0p, T1p, *PLYTA['d'])
     pleksa = pudlo(PL_U0, PL_U1, 0.0, L, -PL_GR, 0.0)
-    szuf = SZ.szufladka() + SZ.kaseta() + SZ.sg_korpus() + SZ.uchwyt_magnesu()
+    szuf = SZ.szufladka() + SZ.kaseta() + SZ.sg_korpus()
     inne = kola + osie + plyta + szuf
     print(f'trójkąt: pleksa {L:.1f} (t), narożnik 5|6 w t {V[0]:.1f}, głęb. {V[1]:.1f} pod pleksą; boki {BT} mm, pleksa {PL_U1 - PL_U0:.1f} × {L - 0.3:.0f} × {PL_GR:.0f}')
     print('kolizje: bok u0 / koła+osie+płyta', kol(B0, kola + osie + plyta), '| bok u300 / koła+osie+płyta', kol(B3, kola + osie + plyta),
