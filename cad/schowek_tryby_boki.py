@@ -103,6 +103,39 @@ def dystanse():
         out.append((u, t, s))
     return out
 
+def numeruj(dy):
+    """numery dystansów: 1–4 przy ściance 6 (mniejsze t), 5–8 przy ściance 5, w każdym rzędzie od końca przy silniku (u = 0)"""
+    return sorted(dy, key=lambda x: (x[1] > L / 2, x[0]))
+
+def napis(txt, h, lustro=False):
+    """CrossSection z tekstu (wycentrowany w 0, 0), wysokość cyfr h"""
+    from matplotlib.textpath import TextPath
+    from matplotlib.font_manager import FontProperties
+    tp = TextPath((0, 0), txt, size=h * 1.37, prop=FontProperties(family='DejaVu Sans', weight='bold'))
+    pol = [np.asarray(p) for p in tp.to_polygons() if len(p) > 2]
+    c = m3.CrossSection([p.tolist() for p in pol], m3.FillRule.EvenOdd)
+    b = c.bounds(); c = c.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
+    return c.mirror([1, 0]) if lustro else c
+
+KOSZ_PX, KOSZ_PY, KOSZ_LUZ = 17.0, 24.0, 0.7                # rozstaw gniazd, luz dystans–koszyczek
+def koszyk(dy):
+    """koszyczek do druku: płytka 1 mm z otworami (dystanse stoją w nich na stole, osobno — luz 0,7), numery 1–8 wypukłe obok,
+    niska ranta. Na każdym dystansie numer wklęsły w płaskiej stronie (od płyty), lustrzanie — czyta się patrząc na tę stronę."""
+    out = m3.Manifold(); W, H = 4 * KOSZ_PX + 4, 2 * KOSZ_PY + 4
+    plyt = m3.Manifold.cube([W, H, 1.0])
+    plyt -= m3.Manifold.cube([W - 2.4, H - 2.4, 5]).translate([1.2, 1.2, 1.0])
+    rama = m3.Manifold.cube([W, H, 3.0]) - m3.Manifold.cube([W - 2.4, H - 2.4, 5]).translate([1.2, 1.2, -1])
+    kosz = plyt + rama
+    for i, (u, t, s) in enumerate(numeruj(dy)):
+        cx, cy = 2 + KOSZ_PX * (i % 4) + KOSZ_PX / 2, 2 + KOSZ_PY * (1 - i // 4) + KOSZ_PY / 2 + 3.0
+        kosz -= m3.Manifold.cylinder(5, 4.0 + KOSZ_LUZ, 4.0 + KOSZ_LUZ, 48).translate([cx, cy, -1])
+        kosz += napis(str(i + 1), 6.0).extrude(0.8).translate([cx, cy - 9.3, 1.0])
+        # dystans: (u, t, d) → x, y wokół gniazda, z = d − 14 (strona płyty na stole); numer wklęsły 0,4 od spodu
+        d = s.translate([-u, -t, -PLYTA['d'][1]])
+        d -= napis(str(i + 1), 2.4, lustro=True).extrude(0.41).translate([0, 2.65, -0.01])
+        out += d.translate([cx, cy, 0])
+    return kosz + out
+
 def kostka():
     u1 = 300 - BT - 2.5; k = wyciagnij(KOST2D, u1 - KOST_U, u1)
     for (t, d) in MAGNESY: k -= walec_u(MAG[0] / 2, t, d, u1 - MAG[1], u1 + 0.01)
@@ -145,7 +178,8 @@ if __name__ == '__main__':
     # do druku: zewnętrzną stroną do stołu (rowek i magnesy do góry)
     def zapisz(m, nazwa, flip, obrot=True):
         me = m.to_mesh(); t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
-        if obrot: t.apply_transform(trimesh.transformations.rotation_matrix(math.radians(-90 if flip else 90), [0, 1, 0]))   # u → z; t.apply_translation(-t.bounds[0]); t.export(os.path.join(OUT, nazwa))
+        if obrot: t.apply_transform(trimesh.transformations.rotation_matrix(math.radians(-90 if flip else 90), [0, 1, 0]))   # u → z
+        t.apply_translation(-t.bounds[0]); t.export(os.path.join(OUT, nazwa))
         e = t.extents; print(f'  {nazwa:20s} {e[0]:6.1f} × {e[1]:6.1f} × {e[2]:5.1f} mm  {t.volume / 1000:.1f} cm³  szczelny {t.is_watertight}')
     zapisz(B0, 'bok_u0.stl', True); zapisz(B3, 'bok_u300.stl', False); zapisz(KO, 'kostka_magnesy.stl', False)
     # dystanse pod płytę z osiami: kolizje z silnikiem, łącznikiem płyty, kasetą, kostką
@@ -155,8 +189,7 @@ if __name__ == '__main__':
     for u, t, s in DY:
         h = s.bounding_box(); print(f'  dystans u {u:5.0f} t {t:5.1f}: do {h[5] - PLYTA["d"][1]:.1f} mm, / silnik, kaseta+serwo, kostka:',
               kol(s, silnik), kol(s, szuf), kol(s, KO), '| łącznik', kol(s, lacznik()))
-    for i, (u, t, s) in enumerate(DY): dm += s.translate([-u + (i % 5) * 12.0, -t + (i // 5) * 12.0, 0])
-    zapisz(dm, 'dystanse.stl', False, obrot=False)                     # płaską górą (strona płyty) do stołu
+    zapisz(koszyk(DY), 'dystanse.stl', False, obrot=False)            # koszyczek z numerami + 8 dystansów płaską górą (strona płyty) do stołu
     # podgląd: przekrój i widok od środka boku u300
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     fig, axs = plt.subplots(1, 2, figsize=(15, 6.5))

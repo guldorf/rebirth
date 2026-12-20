@@ -48,7 +48,7 @@ def wyp(ax, c, fc, ec='#333', lw=0.6, alpha=1.0, dx=0.0, dy=0.0, ls='-', z=1):
 def strz(ax, a, b, txt=None, kol='#c0392b'):
     ax.add_patch(FancyArrowPatch(a, b, arrowstyle='-|>', mutation_scale=14, color=kol, lw=1.6, zorder=9))
     if txt: ax.text(a[0], a[1], txt, color=kol, fontsize=8.5, ha='center', va='bottom' if b[1] > a[1] else 'top', zorder=9)
-def opis(ax, xy, txt, kol='#222', **kw): ax.text(*xy, txt, fontsize=8.3, color=kol, zorder=10, **kw)
+def opis(ax, xy, txt, kol='#222', **kw): ax.text(*xy, txt, color=kol, zorder=10, **{'fontsize': 8.3, **kw})
 WOOD, GREY, BLACK, GOLD, PLEX, HL = '#c9a880', '#9a9a9a', '#2e2e2e', '#d6b04a', '#9fd0ff', '#e8743b'
 SC_T = SCIANY
 fig, axs = plt.subplots(4, 2, figsize=(17, 21)); axs = axs.ravel()
@@ -66,12 +66,14 @@ wyp(ax, przekroj_t(SC_T, 1.0), GREY); wyp(ax, przekroj_t(B0, 0.5), HL)
 wyp(ax, przekroj_t(PLEKSA, 2.5), PLEX, alpha=0.7); wyp(ax, przekroj_t(PLYTA, 4.0), 'none', ec='#2a2', ls='--')
 opis(ax, (60, 8), 'rowek na pleksę ↑', '#c0392b'); opis(ax, (40, 20.5), 'wycięcie na płytę', '#2a2'); opis(ax, (128, 32), 'ścianka 5'); opis(ax, (8, 30), 'ścianka 6')
 # 2 — płyta z góry
-ax = pan(1, 'Płyta z osiami: łącznik, silnik, 8 dystansów', 'Widok od tyłu płyty (strona silnika). Płyta lewa + prawa na styk, łącznik 4 × M3.\nSilnik 2 × M3 (łeb od przodu). Dystanse: wkręt M3 × 10 od przodu przez płytę, wkręca się w słupek.', d=False, xl=(-5, 305), yl=(20, 135))
+ax = pan(1, 'Płyta z osiami: łącznik, silnik, 8 dystansów', 'Widok od tyłu płyty (strona silnika). Płyta lewa + prawa na styk, łącznik 4 × M3.\nSilnik 2 × M3 (łeb od przodu).\nDystanse 1–8 z koszyczka (numer też na płaskiej stronie): wkręt M3 × 10 od przodu przez płytę w słupek,\nskosem stopy do ścianki. 1–4 są jednakowe (5,7 mm), 5–8 też (7,2 mm).', d=False, xl=(-5, 305), yl=(12, 140))
 wyp(ax, rzut(PLYTA), BLACK); wyp(ax, rzut(OSIE), '#888', lw=0.2)
 ax.plot([152, 152], [T0p, T1p], color='w', lw=1, ls='--')
 wyp(ax, rzut(LACZ), HL); wyp(ax, rzut(SIL), '#6f8fb0'); wyp(ax, rzut(DY), HL)
 opis(ax, (152, 18), 'szew + łącznik', ha='center', va='top'); opis(ax, (su - 8, st - 22), 'silnik 28BYJ', 'w', ha='center')
-for u, t, s in S.dystanse(): opis(ax, (u, t + (6 if t > 80 else -9)), 'dystans', '#e8743b', ha='center')
+for i, (u, t, s) in enumerate(S.numeruj(S.dystanse())):
+    ax.add_patch(plt.Circle((u, t), 5.2, fc='w', ec='#e8743b', lw=1.5, zorder=8)); opis(ax, (u, t), str(i + 1), '#c0392b', ha='center', va='center', fontweight='bold', fontsize=10)
+opis(ax, (300, 20.5), 'ścianka 6 → numery 1–4', '#666', ha='right', va='top'); opis(ax, (300, 133), 'ścianka 5 → numery 5–8', '#666', ha='right', va='bottom')
 # 3 — kaseta: przekrój u = 280
 ax = pan(2, 'Kaseta szufladki → klej do tyłu płyty', 'Przekrój przy u = 280. Najpierw szufladka do kasety (żebro w szczelinę dna), potem serwo SG90,\norczyk 11 mm w 0° do tyłu. Kasetę podkładką (u góry) przyklej do tyłu płyty, kołnierzem przy końcu płyty (u = 296,5).', xl=(20, 135), yl=(-6, 48))
 wyp(ax, przekroj_t(SC_T, 280), GREY); wyp(ax, przekroj_t(PLYTA, 280), BLACK)

@@ -112,7 +112,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"schowek_niebo","f":"zaslepki.stl","p":"cad/stl/schowek_niebo/zaslepki.stl","png":"schowek_niebo__zaslepki.png","mm":[82.2,73.7,296.0]},
 {"g":"schowek_tryby","f":"bok_u0.stl","p":"cad/stl/schowek_tryby/bok_u0.stl","png":"schowek_tryby__bok_u0.png","mm":[45.9,154.0,3.5]},
 {"g":"schowek_tryby","f":"bok_u300.stl","p":"cad/stl/schowek_tryby/bok_u300.stl","png":"schowek_tryby__bok_u300.png","mm":[45.9,154.0,6.0]},
-{"g":"schowek_tryby","f":"dystanse.stl","p":"cad/stl/schowek_tryby/dystanse.stl","png":"schowek_tryby__dystanse.png","mm":[7.2,8.0,116.0]},
+{"g":"schowek_tryby","f":"dystanse.stl","p":"cad/stl/schowek_tryby/dystanse.stl","png":"schowek_tryby__dystanse.png","mm":[72.0,52.0,7.2]},
 {"g":"schowek_tryby","f":"kostka_magnesy.stl","p":"cad/stl/schowek_tryby/kostka_magnesy.stl","png":"schowek_tryby__kostka_magnesy.png","mm":[12.3,44.1,8.0]},
 {"g":"sloty","f":"klapka_obudowa.stl","p":"cad/stl/sloty/klapka_obudowa.stl","png":"sloty__klapka_obudowa.png","mm":[83.4,279.4,7.4]},
 {"g":"sloty","f":"klapka_pokretlo.stl","p":"cad/stl/sloty/klapka_pokretlo.stl","png":"sloty__klapka_pokretlo.png","mm":[21.9,21.9,10.4]},
