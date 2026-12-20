@@ -18,9 +18,8 @@ DY = m3.Manifold()
 for u, t, s in S.dystanse(): DY += s
 T0p, T1p = UKL.get('plyta_t', [28.0, 126.0])
 PLYTA = pudlo(3.0, 297.0, T0p, T1p, 11.0, 14.0)
-LACZ = S.lacznik()
 su, st = UKL['silnik']['u'], UKL['silnik']['t']
-SIL = cyl_d(14, su - 8, st, 14.0, 33.0) + cyl_d(4.5, su, st, 10.0, 14.0)
+SIL = cyl_d(14, 79.6, 82.9, 14.0, 33.0) + cyl_d(4.5, su, st, 10.0, 14.0)
 KOLA = m3.Manifold(); OSIE = m3.Manifold()
 for k in UKL['kola']:
     ra = UKL['modul'] * (k['z1'] / 2 + 1)
@@ -66,11 +65,10 @@ wyp(ax, przekroj_t(SC_T, 1.0), GREY); wyp(ax, przekroj_t(B0, 0.5), HL)
 wyp(ax, przekroj_t(PLEKSA, 2.5), PLEX, alpha=0.7); wyp(ax, przekroj_t(PLYTA, 4.0), 'none', ec='#2a2', ls='--')
 opis(ax, (60, 8), 'rowek na pleksę ↑', '#c0392b'); opis(ax, (40, 20.5), 'wycięcie na płytę', '#2a2'); opis(ax, (128, 32), 'ścianka 5'); opis(ax, (8, 30), 'ścianka 6')
 # 2 — płyta z góry
-ax = pan(1, 'Płyta z osiami: łącznik, silnik, 8 dystansów', 'Widok od tyłu płyty (strona silnika). Płyta lewa + prawa na styk, łącznik 4 × M3.\nSilnik 2 × M3 (łeb od przodu).\nDystanse: wkręt M3 × 10 od przodu przez płytę w słupek, skosem stopy do ścianki.\nCieńsze Ø8 (5,7 mm) przy ściance 6, grubsze Ø9 (7,5 mm) przy ściance 5.', d=False, xl=(-5, 305), yl=(12, 140))
+ax = pan(1, 'Płyta z osiami: silnik, 10 dystansów', 'Widok od tyłu płyty (strona silnika). Płyta w jednym kawałku.\nSilnik 2 × M3 (łeb od przodu).\nDystanse: wkręt M3 × 10 od przodu przez płytę w słupek, skosem stopy do ścianki.\nCieńsze Ø8 (5,7 mm) przy ściance 6, grubsze Ø9 (7,5 mm) przy ściance 5.', d=False, xl=(-5, 305), yl=(12, 140))
 wyp(ax, rzut(PLYTA), BLACK); wyp(ax, rzut(OSIE), '#888', lw=0.2)
-ax.plot([152, 152], [T0p, T1p], color='w', lw=1, ls='--')
-wyp(ax, rzut(LACZ), HL); wyp(ax, rzut(SIL), '#6f8fb0'); wyp(ax, rzut(DY), HL)
-opis(ax, (152, 18), 'szew + łącznik', ha='center', va='top'); opis(ax, (su - 8, st - 22), 'silnik 28BYJ', 'w', ha='center')
+wyp(ax, rzut(SIL), '#6f8fb0'); wyp(ax, rzut(DY), HL)
+opis(ax, (79.6, 82.9 - 22), 'silnik 28BYJ', 'w', ha='center')
 for u, t, s in S.dystanse(): opis(ax, (u + (7 if u < 280 else -7), t), 'Ø9' if t > 80 else 'Ø8', 'w', ha='left' if u < 280 else 'right', va='center', fontweight='bold', fontsize=9.5)
 opis(ax, (300, 20.5), 'przy ściance 6: cieńsze Ø8', '#666', ha='right', va='top'); opis(ax, (300, 133), 'przy ściance 5: grubsze Ø9', '#666', ha='right', va='bottom')
 # 3 — kaseta: przekrój u = 280

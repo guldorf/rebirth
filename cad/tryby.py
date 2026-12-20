@@ -343,46 +343,16 @@ for u, t in uszy: otwory += kolo2d(1.7, 32).translate(XY(u, t))
 MOC = [(u, t) for u in (9, 75, 150, 225, 291) for t in (T0 + 6.5, T1 - 6.5)]   # mocowanie płyty do pudła (M3) — tylko z dala od osi
 MOC = [(u, t) for u, t in MOC if all(math.hypot(u - k['u'], t - k['t']) > 9 for k in KOLA) and math.hypot(u - su, t - st) > 12]
 for u, t in MOC: otwory += kolo2d(1.7, 32).translate(XY(u, t))
-# płyta w 2 częściach na styk: miejsce podziału najbliżej środka, szew ≥ 6 mm od osi, śruby łącznika ≥ 8 mm od osi, łącznik (±15 mm) z tyłu nie
-# trafia w korpus silnika (2026-12-12, moduł 2,5: w u = 150 wypadała oś koła)
-L_GR = 2.5                                                   # łącznik płyty: tam, gdzie pod płytą ≥ 17 mm (14 + 2,5 + 0,5)
-_g17 = [x / 4 for x in range(int(T0 * 4), int(T1 * 4)) if glebokosc(x / 4) >= PL_DO + L_GR + 0.5]
-L_T0, L_T1 = _g17[0], _g17[-1]
-def _podzial():
-    for d in range(0, 120):
-        for u in (150 + d, 150 - d):
-            osie = [(k['u'], k['t']) for k in KOLA if k['ojciec'] != -1]
-            sruby = [(u + dx, t) for dx in (-8, 8) for t in (L_T0 + 8, L_T1 - 8)]
-            if (all(abs(ou - u) > 6 for ou, _ in osie)                                   # szew nie tnie podstawy osi
-                    and all(math.hypot(ou - x, ot - y) > 8 for ou, ot in osie for x, y in sruby)   # śruby łącznika z dala od osi
-                    and abs(u - cu) > 15 + 14 + 2 and all(abs(u - x) > 15 + 4 for x, _ in uszy) and U0 + 60 < u < U1 - 60):
-                return float(u)
-    raise SystemExit('brak miejsca na podział płyty')
-PODZIAL = _podzial()
-print(f'podział płyty w u = {PODZIAL:.0f} (części {PODZIAL - U0:.0f} i {U1 - PODZIAL:.0f} mm)')
-SRUBY_LACZ = [(PODZIAL + dx, t) for dx in (-8, 8) for t in (L_T0 + 8, L_T1 - 8)]   # łącznik z tyłu, 4 × M3
-for u, t in SRUBY_LACZ: otwory += kolo2d(1.7, 32).translate(XY(u, t))
+# płyta w jednym kawałku (autor 2026-12-20: drukarka H2D ma stół 350 × 320, płyta 294 × 98 się mieści; wcześniej 2 części + łącznik)
 plyta -= otwory.extrude(TH + 2).translate([0, 0, -1])
 for k in KOLA:
     if k['ojciec'] == -1: continue
-    assert U0 + 3.5 < k['u'] < U1 - 3.5 and T0 + 3.5 < k['t'] < T1 - 3.5 and abs(k['u'] - PODZIAL) > 6
+    assert U0 + 3.5 < k['u'] < U1 - 3.5 and T0 + 3.5 < k['t'] < T1 - 3.5
     h = PL_OD - OS_DO
     plyta += m3.Manifold.cylinder(h, OS_D / 2, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])
     plyta += m3.Manifold.cylinder(0.8, OS_D / 2 + 0.8, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])   # wzmocnienie u nasady
-# podział na 2 części na styk w u = PODZIAL; z tyłu (od strony silnika) łącznik 30 × 76 × 2,5 na 4 śruby M3 —
-# tam, gdzie pod płytą jest ≥ 17 mm głębokości (t 57…127), więc łącznik mieści się w pudle
-duzo = 400
-lewa = plyta ^ m3.Manifold.cube([PODZIAL - U0 + 1, duzo, 50]).translate([U0 - 1, -duzo + 10, -10])
-prawa = plyta ^ m3.Manifold.cube([U1 - PODZIAL + 1, duzo, 50]).translate([PODZIAL, -duzo + 10, -10])
-assert abs(lewa.volume() + prawa.volume() - plyta.volume()) < 1, 'podział płyty niepełny'
-prawa = prawa.translate([-PODZIAL, 0, 0])
-assert glebokosc(L_T0) >= PL_DO + L_GR + 0.5 and glebokosc(L_T1) >= PL_DO + L_GR + 0.5
-lacznik = m3.Manifold.cube([30, L_T1 - L_T0, L_GR])
-for u, t in SRUBY_LACZ: lacznik -= m3.Manifold.cylinder(L_GR + 2, 1.7, 1.7, 32).translate([u - PODZIAL + 15, L_T1 - t, -1])
-stl(lacznik, 'plyta_lacznik.stl')
-stl(lewa, 'plyta_lewa.stl'); stl(prawa, 'plyta_prawa.stl')
-for nazwa, cz in (('lewa', lewa), ('prawa', prawa)):
-    b = cz.bounding_box(); print(f'płyta {nazwa}: {b[3] - b[0]:.0f} × {b[4] - b[1]:.0f} × {b[5] - b[2]:.1f} mm, {cz.volume() / 1000:.0f} cm³')
+stl(plyta, 'plyta.stl')
+b = plyta.bounding_box(); print(f'płyta: {b[3] - b[0]:.0f} × {b[4] - b[1]:.0f} × {b[5] - b[2]:.1f} mm, {plyta.volume() / 1000:.0f} cm³')
 
 # ---------- podgląd ----------
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
