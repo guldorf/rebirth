@@ -21,7 +21,8 @@
 #
 # Części (cad/stl/sloty/): klapka_obudowa, klapka_rygiel_n (z bramkami — inny dla innej kombinacji), klapka_rygiel_s,
 #   klapka_tarcza, klapka_pokretlo, klapka_suwak (×3), klapka_wierzch + klapka_wierzch_znaki (wierzchem do stołu, 2 kolory
-#   jako 1 obiekt), segment1_sloty (ścianka z nadstawką; otwory na wtyki i diody dojdą z mapą pinów).
+#   jako 1 obiekt), segment1_sloty (ścianka z nadstawką; od 2026-12-21 w dnie 7 gniazd złącza pogo wciskanego od spodu,
+#   okienka diod WS2812B i rowek na taśmę pod spodem — sloty_dno()).
 # Uruchom: python cad/klapka_slotow.py [folder]  + podgląd cad/podglad/klapka_slotow.png
 import os, sys, math
 import numpy as np, manifold3d as m3
@@ -176,7 +177,35 @@ def segment1():
     s -= ext(prost(8, 92, 10, 290), 4, 20)
     for x0, x1, yr in ((50 - FX - WYS_R - 0.3, 9.0, 150 + Y_R), (91.0, 50 + FX + WYS_R + 0.3, 150 - Y_R)):
         s -= ext(prost(x0, x1, yr - 8.6, yr + 8.6), 4 + A0 - 0.3, 4 + A1 + 0.3)
+    s -= sloty_dno()
     return s
+
+
+# ---------- 7 slotów baterii w dnie (autor 2026-12-21: „sloty do wciśnięcia w podstawie segmentu 1”) ----------
+# Dno pod wgłębieniem ma 4 mm (z 0 … 4, z = 0 spód segmentu). Połówka złącza pogo z pinami (jak w kostce: korpus 13,1 × 4 × 4,
+# uszy 19 × 4 × 0,8, 2 mm pod czołem) wciskana OD SPODU: czoło równo z dnem wgłębienia, uszy opierają się o półkę 2 mm pod
+# czołem, pod nimi otwarte do spodu (lut, przewody). Złącze po przekątnej 45° — jak w dekielku kostki, więc kostka postawiona
+# prosto (bokami wzdłuż segmentu) trafia od razu; magnesy złącza dociągają ją na miejsce.
+# Obok każdej baterii dioda WS2812B (moduł 5050 na kawałku taśmy) od spodu, świeci przez okienko Ø3,5 w dnie.
+# Przewody: rowek 2 mm pod spodem wzdłuż slotów (taśma płaska 17 żył + łańcuch diod) i w poprzek do zawiasu 1|5 przy końcu y = 300.
+import bateria_kostka as _BK
+SLOT_X, SLOT_DY = 50.0, 38.0
+SLOTY_Y = [150.0 + (k - 3) * SLOT_DY for k in range(7)]
+LED_DX = 19.5                                   # dioda obok kostki (kostka 30 → do 15 od środka)
+ROW_X, ROW_W, ROW_G = SLOT_X + LED_DX, 11.0, 2.0 # rowek pod spodem: pod diodami, szer. 11 (taśma 10 mm), gł. 2
+def sloty_dno():
+    L = _BK.ZL_LUZ
+    st = lambda l, w: _BK.stadion(l, w).rotate(45)
+    m = m3.Manifold()
+    for y in SLOTY_Y:
+        kor = st(_BK.ZL_L + 2 * L, _BK.ZL_W + 2 * L).extrude(4.2).translate([SLOT_X, y, -0.1])                       # korpus — na wylot
+        ucho = st(_BK.ZL_UCHO_L + 2 * L, _BK.ZL_UCHO_W + 2 * L + 0.4).extrude(4 - _BK.ZL_UCHO_Z + 0.1).translate([SLOT_X, y, -0.1])   # uszy: od spodu do półki
+        led = ext(prost(ROW_X - 2.9, ROW_X + 2.9, y - 2.9, y + 2.9), -0.1, 4 - 0.8) + ext(kolo(1.75, ROW_X, y, 32), -0.1, 4.1)        # 5050 od spodu + okienko
+        odn = ext(prost(SLOT_X, ROW_X, y - 2.0, y + 2.0), -0.1, ROW_G)                                                    # przewody złącza → rowek
+        m += kor + ucho + led + odn
+    m += ext(prost(ROW_X - ROW_W / 2, ROW_X + ROW_W / 2, SLOTY_Y[0] - 6, 296.0), -0.1, ROW_G)                            # rowek wzdłuż
+    m += ext(prost(4.5, ROW_X + ROW_W / 2, 284.0, 296.0), -0.1, ROW_G)                                                    # w poprzek do zawiasu 1|5 (x = 0)
+    return m
 
 
 def w_segmencie(m, dz=0.0): return m.translate([50, 150, 4 + dz])
@@ -271,7 +300,8 @@ if __name__ == '__main__':
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
               ('klapka_suwak', obr(suwak(0, 0)), None),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
-              ('segment1_sloty', segment1(), None)]
+              ('segment1_sloty', segment1(), None),
+              ('test_slotu_pogo', (ext(prost(SLOT_X - 25, SLOT_X + 25, SLOTY_Y[3] - 25, SLOTY_Y[3] + 25), 0, 4) - sloty_dno()), None)]   # próbka 1 slotu: dno 4 mm z gniazdem, okienkiem diody i rowkiem
     for nazwa, m, dz in czesci: raport(nazwa, m); zapisz(m, os.path.join(out, nazwa + '.stl'), dz=dz)
     kontrole()
     podglad(os.path.join(tu, 'podglad', 'klapka_slotow.png'))

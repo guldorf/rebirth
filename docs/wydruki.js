@@ -123,6 +123,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"sloty","f":"klapka_wierzch.stl","p":"cad/stl/sloty/klapka_wierzch.stl","png":"sloty__klapka_wierzch.png","mm":[83.4,279.4,4.8]},
 {"g":"sloty","f":"klapka_wierzch_znaki.stl","p":"cad/stl/sloty/klapka_wierzch_znaki.stl","png":"sloty__klapka_wierzch_znaki.png","mm":[59.5,144.5,0.6]},
 {"g":"sloty","f":"segment1_sloty.stl","p":"cad/stl/sloty/segment1_sloty.stl","png":"sloty__segment1_sloty.png","mm":[106.0,300.0,12.6]},
+{"g":"sloty","f":"test_slotu_pogo.stl","p":"cad/stl/sloty/test_slotu_pogo.stl","png":"sloty__test_slotu_pogo.png","mm":[50.0,50.0,4.0]},
 {"g":"szkatulka","f":"kolo_klucz.stl","p":"cad/stl/szkatulka/kolo_klucz.stl","png":"szkatulka__kolo_klucz.png","mm":[27.5,27.5,4.8]},
 {"g":"szkatulka","f":"kolo_klucz_dekiel.stl","p":"cad/stl/szkatulka/kolo_klucz_dekiel.stl","png":"szkatulka__kolo_klucz_dekiel.png","mm":[27.5,27.5,1.8]},
 {"g":"szkatulka","f":"kolo_klucz_logo.stl","p":"cad/stl/szkatulka/kolo_klucz_logo.stl","png":"szkatulka__kolo_klucz_logo.png","mm":[20.0,20.0,0.6]},
