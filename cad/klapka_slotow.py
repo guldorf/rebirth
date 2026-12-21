@@ -200,11 +200,12 @@ ROW_X, ROW_W, ROW_G = SLOT_X + LED_DX, 11.0, 2.0 # rowek pod spodem: szer. 11 (t
 # Bez diody przy slocie (autor 2026-12-21: wystarczy, że zaświeci się bateria). Spód bez otworów.
 DNO_P, LUT_H, SKORA = 7.5, 2.5, 1.0             # dno, komora pod złączem, pełny spód (autor: +1 mm na przewody — zawsze brakuje miejsca)
 KAN_H = 3.0                                     # kanał przewodów w środku dna
-def slot_pelny(xc, yc, kanal_do=None):
-    L = _BK.ZL_LUZ; H = DNO_P
+def slot_pelny(xc, yc, kanal_do=None, luz=None):
+    L = _BK.ZL_LUZ if luz is None else luz; H = DNO_P
+    UW = 0.4 if luz is None else 0.0          # dodatkowy luz na szerokość uszu (przy własnym luzie — bez dodatku: „na wszystko”)
     st = lambda l, w: _BK.stadion(l, w).rotate(45)
     kor = st(_BK.ZL_L + 2 * L, _BK.ZL_W + 2 * L).extrude(_BK.ZL_H + 0.1).translate([xc, yc, H - _BK.ZL_H])          # korpus przez półkę do czoła
-    ucho = st(_BK.ZL_UCHO_L + 2 * L, _BK.ZL_UCHO_W + 2 * L + 0.4).extrude(H - _BK.ZL_UCHO_Z - SKORA + 0.01).translate([xc, yc, SKORA - 0.01])   # uszy: od spodu do półki
+    ucho = st(_BK.ZL_UCHO_L + 2 * L, _BK.ZL_UCHO_W + 2 * L + UW).extrude(H - _BK.ZL_UCHO_Z - SKORA + 0.01).translate([xc, yc, SKORA - 0.01])   # uszy: od spodu do półki
     kan = ext(prost(xc, (kanal_do if kanal_do is not None else xc + LED_DX) + 2.0, yc - 2.5, yc + 2.5), SKORA, SKORA + KAN_H)   # kanał 5 × 3 w środku dna
     return kor + ucho + kan
 
@@ -220,11 +221,11 @@ def podporki_uszu(xc, yc):
     return m
 
 
-def proba_pelna():
+def proba_pelna(luz=None):
     """próbka slotu z pełnym spodem w 2 częściach (autor 2026-12-21: w całości podpory zostają w wąskim kanale):
     GÓRA = dno od SKORA w górę — drukowana wierzchem do stołu, wtedy komora i kanał są otwartymi rowkami (bez podpór);
     SPÓD = płytka SKORA mm (pełna); 2 kołki Ø3 ustawiają górę, klej. Zwraca (góra do druku, spód do druku)."""
-    cala = ext(prost(-25, 25, -25, 25), 0, DNO_P) - slot_pelny(-6.0, 0.0, kanal_do=26.0)
+    cala = ext(prost(-25, 25, -25, 25), 0, DNO_P) - slot_pelny(-6.0, 0.0, kanal_do=26.0, luz=luz)
     KOLKI = [(-19.0, 19.0), (19.0, -19.0)]
     gora = cala ^ ext(prost(-30, 30, -30, 30), SKORA, DNO_P + 1)
     for x, y in KOLKI: gora -= ext(kolo(1.7, x, y, 32), SKORA - 0.1, SKORA + 2.2)
@@ -342,7 +343,9 @@ if __name__ == '__main__':
               ('segment1_sloty', segment1(), None),
               ('test_slotu_pogo', (ext(prost(SLOT_X - 25, SLOT_X + 25, SLOTY_Y[3] - 25, SLOTY_Y[3] + 25), 0, 4) - sloty_dno()), None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),
-              ('test_slotu_pogo_pelny_spod', proba_pelna()[1], None)]   # próbka 1 slotu: dno 4 mm z gniazdem, okienkiem diody i rowkiem
+              ('test_slotu_pogo_pelny_spod', proba_pelna()[1], None),
+              ('test_slotu_pogo_pelny_luz002_gora', proba_pelna(0.02)[0], None),   # autor 2026-12-21: luz 0,02 na wszystko (korpus i uszy)
+              ('test_slotu_pogo_pelny_luz002_spod', proba_pelna(0.02)[1], None)]   # próbka 1 slotu: dno 4 mm z gniazdem, okienkiem diody i rowkiem
     for nazwa, m, dz in czesci: raport(nazwa, m); zapisz(m, os.path.join(out, nazwa + '.stl'), dz=dz)
     kontrole()
     podglad(os.path.join(tu, 'podglad', 'klapka_slotow.png'))

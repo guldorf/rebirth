@@ -5,7 +5,9 @@
 #   doom_zakretka_luz035.stl — luz 0,35 (razem 0,65), 1 kropka w środku (na dnie kubeczka)
 #   doom_zakretka_luz042.stl — luz 0,42 (razem 0,72), 2 kropki w środku
 #   doom_zakretka_luz025.stl — luz 0,25 (razem 0,55), 3 kropki — ciaśniej (autor 2026-12-21)
-#   doom_zakretka_luz018.stl — luz 0,18 (razem 0,48), 4 kropki — najciaśniej
+#   doom_zakretka_luz018.stl — luz 0,18 (razem 0,48), 4 kropki
+#   doom_zakretka_luz013.stl — luz 0,13 (razem 0,43), 5 kropek
+#   doom_zakretka_luz008.stl — luz 0,08 (razem 0,38), 6 kropek — najciaśniej
 # Skrypt nie potrzebuje modelu figurki (zakrętka jest nasza). Uruchom: python cad/doom_zakretka_test.py → cad/stl/testy/
 import os, math
 import numpy as np, manifold3d as m3, trimesh
@@ -16,7 +18,7 @@ D_OTW, L_GW = 38.0, 8.0
 H_ZAK, DNO_ZAK = (L_GW - 0.4) / 2, 2.4
 SZCZ = (11.0, 1.2)
 SEG = 160
-WARIANTY = [(0.35, 1), (0.42, 2), (0.25, 3), (0.18, 4)]   # luz zakrętki, liczba kropek (0,25 i 0,18 — autor 2026-12-21)
+WARIANTY = [(0.35, 1), (0.42, 2), (0.25, 3), (0.18, 4), (0.13, 5), (0.08, 6)]   # luz zakrętki, liczba kropek (0,25 … 0,08 — autor 2026-12-21)
 
 
 def profil(s, rmin, rmax):
@@ -44,7 +46,7 @@ def zakretka(luz, kropki):
     z -= walec(r_gw - GL - luz - 1.6, L_GW).translate([0, 0, DNO_ZAK])                                              # kubeczek
     z -= m3.Manifold.cube([SZCZ[0], SZCZ[1], 2 * (DNO_ZAK + 1)], True)                                              # szczelina na monetę (na wylot)
     for k in range(kropki):                                                                                          # oznaczenie: kropki W ŚRODKU, na dnie kubeczka (autor 2026-12-21)
-        z -= m3.Manifold.sphere(0.9, 24).translate([(k - (kropki - 1) / 2) * 5.0, 9.0, DNO_ZAK])
+        z -= m3.Manifold.sphere(0.9, 24).translate([(k - (kropki - 1) / 2) * (5.0 if kropki <= 4 else 4.0), 9.0, DNO_ZAK])
     return z
 
 
