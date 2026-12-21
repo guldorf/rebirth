@@ -31,6 +31,12 @@ const us270 = a => Math.round(500 + a / 270 * 2000);
 const BATERIE = [['RU', 1000], ['PR', 3300], ['DY', 4700], ['HF', 10000], ['BI', 20000], ['SM', 6800], ['GD', 2200]]   // 2026-12-19: z zestawu autora (wcześniej 15 k / 22 k / 33 k)
   .map(([s, r]) => ({ s, r, mv: Math.round(500 + 2800 * r / (10000 + r)) }));
 const KOLEJNOSC = ['BI', 'HF', 'DY', 'PR', 'RU'];
+const NAZWA_PIERW = { RU: 'Ruten', PR: 'Prazeodym', DY: 'Dysproz', HF: 'Hafn', BI: 'Bizmut', SM: 'Samar (zmyłka)', GD: 'Gadolin' };
+const kOhm = r => r >= 1000 ? String(r / 1000).replace('.', ',') + ' kΩ' : r + ' Ω';
+// rezystory w każdej baterii (karta „sloty”, prośba autora 2026-12-21)
+const TAB_REZ = [['bateria', 'Rx (rozpoznawanie)', '+ dioda', 'LED', 'napięcie na B', 'miejsce w grze'],
+  ...BATERIE.map(b => [b.s + ' ' + NAZWA_PIERW[b.s], '<b>' + kOhm(b.r) + '</b>', '1N4148', 'biała + 22 Ω', (b.mv / 1000).toFixed(2).replace('.', ',') + ' V',
+    KOLEJNOSC.includes(b.s) ? String(KOLEJNOSC.indexOf(b.s) + 1) : b.s === 'GD' ? '6 (po awarii)' : '—'])];
 
 // ---- wspólne kawałki schematów ----
 const z = (kolor) => kolor;   // kolory przewodów: czerwony 5 V, pomarańczowy 3,3 V, czarny GND, żółty sygnał, niebieski SDA, zielony SCL
@@ -173,6 +179,7 @@ const TESTY = [
     polacz: [{ nazwa: 'slot 1 (tak samo 2–7, nóżki w tabeli)', piny: [['plus baterii (A)', 'ESP:GPIO' + SCH.slotA[0], 'czerwony'], ['minus baterii (B)', 'ESP:GPIO' + SCH.slotB[0], 'czarny'], ['10 kΩ z B do 3,3 V', 'ESP:3V3', 'pomaranczowy']],
       uwaga: 'w baterii: LED biała + 22 Ω (świecenie) i Rx + 1N4148 (rozpoznawanie) — jak w karcie TEST BATERII na stronie Make' }],
     tabela: [['slot', 1, 2, 3, 4, 5, 6, 7], ['A (+, PWM)', ...SCH.slotA], ['B (−, ADC)', ...SCH.slotB]],
+    tabele: [TAB_REZ],
     start: ['SLOT ' + SCH.slotA.join(',') + ' ' + SCH.slotB.join(',')],
     widok: [{ typ: 'sloty' }],
     ster: [],

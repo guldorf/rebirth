@@ -174,7 +174,7 @@ function tabelaPolaczen(t) {
     h += '<tr><td>' + esc(k.nazwa) + '</td><td>' + esc(p[0]) + '</td><td>' + esc(p[1].replace('ESP:', 'ESP ')) + (p[3] ? ' <span class="szary">(przez ' + esc(p[3]) + ')</span>' : '') + '</td><td><span class="kr-k" style="background:' + (KOL[p[2]] || '#ccc') + '"></span>' + (KOL_N[p[2]] || '') + '</td></tr>'; }));
   h += '</table>';
   t.polacz.forEach(k => { if (k.uwaga) h += '<div class="uwaga">• ' + esc(k.nazwa) + ': ' + esc(k.uwaga) + '</div>'; });
-  if (t.tabela) { h += '<table class="tp">'; t.tabela.forEach((r, i) => h += '<tr>' + r.map(c => i ? '<td>' + c + '</td>' : '<th>' + c + '</th>').join('') + '</tr>'); h += '</table>'; }
+  [t.tabela, ...(t.tabele || [])].filter(Boolean).forEach(tb => { h += '<table class="tp">'; tb.forEach((r, i) => h += '<tr>' + r.map(c => i ? '<td>' + c + '</td>' : '<th>' + c + '</th>').join('') + '</tr>'); h += '</table>'; });
   return h;
 }
 
