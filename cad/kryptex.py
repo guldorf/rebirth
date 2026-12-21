@@ -14,6 +14,7 @@
 #   SZUFLADA (biała) — rura w obudowie z 5 zębami w szczelinie; każdy ząb siedzi w rowku swojego pierścienia.
 #     Wysuwa się do góry tylko, gdy wszystkie bramki stoją przy szczelinie (kod na linii odczytu).
 #   TARCZA GÓRNA (złota) — Ø80 × 3, przyklejona na szufladę (gniazdo), znacznik nad szczeliną; za nią się ciągnie.
+#   Od 2026-12-21 szuflada ma OKNO 30 mm naprzeciw zębów (w obudowie zasłonięte) — przez nie wkłada się i wyjmuje zdjęcie.
 # Montaż: szuflada w obudowę (zęby w szczelinie) → pierścienie od dołu, od 1 (góra) do 5, bramkami do szczeliny
 #   (zęby przechodzą przez bramki do rowków) → tarcza dolna na klej. Tarcza górna na klej na szufladę.
 # Druk: obudowa kołnierzem do stołu (plik już obrócony), reszta tak jak w pliku; bez podpór.
@@ -37,6 +38,7 @@ ROWEK_H = 4.0                         # wysokość prostej części rowka (nad n
 BRAMKA_W = 5.0                        # szerokość bramki (ząb 4 + luz)
 R_SZUF, GR_SZUF = 27.1, 1.6           # szuflada: zew. r (luz 0,3 do obudowy), ścianka
 DNO_SZUF = 1.2
+OKNO_W = 30.0                         # okno w szufladzie (szerokość cięciwy), naprzeciw zębów
 ZAB_W, ZAB_H, R_ZAB = 4.0, 3.0, 31.6  # ząb: szerokość, wysokość, zasięg
 SZCZ_W = 4.6                          # szczelina obudowy
 H_PIER, ODST = 10.2, 0.3               # pierścień, odstęp
@@ -106,6 +108,12 @@ def szuflada():
     for k in range(1, 6):
         zc = z_pier(k) + H_PIER / 2
         s += pudlo(R_SZUF - GR_SZUF / 2, R_ZAB, -ZAB_W / 2, ZAB_W / 2, zc - ZAB_H / 2, zc + ZAB_H / 2)
+    # okno w ściance naprzeciw zębów (autor 2026-12-21: po przyklejeniu tarczy górnej nic nie dało się włożyć do środka).
+    # W obudowie zasłonięte; po wysunięciu szuflady przez okno wkłada się i wyjmuje zwinięte zdjęcie. Góra okna w szpic 45°
+    # (druk bez podpór).
+    z0, z1, w = Z_SZUF_DOL + DNO_SZUF + 2.0, Z_SZUF_GORA - TG_GN - 3.0 - OKNO_W / 2, OKNO_W
+    okno = m3.CrossSection([[(-w / 2, z0), (w / 2, z0), (w / 2, z1), (0, z1 + w / 2), (-w / 2, z1)]])
+    s -= okno.extrude(R_SZUF - 12).rotate([90, 0, 90]).translate([-R_SZUF - 1, 0, 0])
     return s
 
 def liczby(kod, z0):
