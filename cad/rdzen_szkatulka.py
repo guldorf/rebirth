@@ -130,10 +130,16 @@ def korpus():
     k += kostka(xw0, xw1, B_Y0 + 0.4, SG_YF - 0.4, DNO - 0.01, PL_Z0 - 0.01)
     k += kostka(xw0, xw1, SG_YF + SG_H + 0.4, B_Y0 + BL + 0.4, DNO - 0.01, PL_Z0 - 0.01)
     # uchwyt serwa: poprzeczna ścianka za uszami, otwarta od strony bębenka; 1 wkręt M2 w ucho
+    # autor 2026-12-21: ścianka była za cienka (2,5 mm, nad serwem pasek 0,7) — teraz 4 mm, szerszy słupek z wkrętem (9 mm)
+    # i żebro do dna po stronie korpusu serwa; góra jak dotąd tuż pod płytą LED
     yu = SG_YF + 6.8
-    u = kostka(SG_X - (SG_L - SG_WAL) - 6.5, SG_X + SG_WAL + 0.3, yu, yu + 2.5, DNO - 0.01, OS_Z + SG_W / 2 + 1.0)
-    u -= kostka(SG_X - (SG_L - SG_WAL) - 0.3, SG_X + SG_WAL + 1, yu - 1, yu + 3.5, OS_Z - SG_W / 2 - 0.3, OS_Z + SG_W / 2 + 0.3)
-    u -= m3.Manifold.cylinder(4, 0.8, 0.8, 24).rotate([-90, 0, 0]).translate([SG_X - (SG_L - SG_WAL) - 2.4, yu - 0.5, OS_Z])
+    US_T, US_X = 4.0, SG_X - (SG_L - SG_WAL) - 9.0                                                       # grubość, lewy brzeg słupka
+    u = kostka(US_X, SG_X + SG_WAL + 0.3, yu, yu + US_T, DNO - 0.01, min(OS_Z + SG_W / 2 + 1.0, PL_Z0 - 0.2))
+    u -= kostka(SG_X - (SG_L - SG_WAL) - 0.3, SG_X + SG_WAL + 1, yu - 1, yu + US_T + 1, OS_Z - SG_W / 2 - 0.3, OS_Z + SG_W / 2 + 0.3)
+    u -= m3.Manifold.cylinder(US_T + 2, 0.8, 0.8, 24).rotate([-90, 0, 0]).translate([SG_X - (SG_L - SG_WAL) - 2.4, yu - 0.5, OS_Z])
+    zg = min(OS_Z + SG_W / 2 + 1.0, PL_Z0 - 0.2)
+    u += m3.Manifold.batch_hull([kostka(US_X, US_X + 5.5, yu + US_T - 0.01, yu + US_T + 9.0, DNO - 0.01, DNO + 0.6),       # żebro: trójkąt od dna do góry słupka
+                                 kostka(US_X, US_X + 5.5, yu + US_T - 0.01, yu + US_T + 0.5, DNO - 0.01, zg)])
     k += u
     k += kostka(SG_X - (SG_L - SG_WAL) + 1, SG_X + SG_WAL - 1, yu + 3.5, SG_YF + SG_H - 1, DNO - 0.01, OS_Z - SG_W / 2 - 0.2)   # podkładka
     k = k ^ ext(obrys(BOK), -1, KOR_Z + 1)
