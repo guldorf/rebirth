@@ -210,6 +210,19 @@ def slot_pelny(xc, yc, kanal_do=None):
     return kor + ucho + lut + led + kan
 
 
+def proba_pelna():
+    """próbka slotu z pełnym spodem w 2 częściach (autor 2026-12-21: w całości podpory zostają w wąskim kanale):
+    GÓRA = dno od SKORA w górę — drukowana wierzchem do stołu, wtedy komora i kanał są otwartymi rowkami (bez podpór);
+    SPÓD = płytka SKORA mm (pełna); 2 kołki Ø3 ustawiają górę, klej. Zwraca (góra do druku, spód do druku)."""
+    cala = ext(prost(-25, 25, -25, 25), 0, DNO_P) - slot_pelny(-6.0, 0.0, kanal_do=26.0)
+    KOLKI = [(-19.0, 19.0), (19.0, -19.0)]
+    gora = cala ^ ext(prost(-30, 30, -30, 30), SKORA, DNO_P + 1)
+    for x, y in KOLKI: gora -= ext(kolo(1.7, x, y, 32), SKORA - 0.1, SKORA + 2.2)
+    spod = ext(prost(-25, 25, -25, 25), 0, SKORA)
+    for x, y in KOLKI: spod += ext(kolo(1.45, x, y, 32), SKORA - 0.01, SKORA + 1.8)
+    return gora.rotate([180, 0, 0]).translate([0, 0, DNO_P]), spod
+
+
 def sloty_dno():
     L = _BK.ZL_LUZ
     st = lambda l, w: _BK.stadion(l, w).rotate(45)
@@ -319,7 +332,8 @@ if __name__ == '__main__':
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
               ('segment1_sloty', segment1(), None),
               ('test_slotu_pogo', (ext(prost(SLOT_X - 25, SLOT_X + 25, SLOTY_Y[3] - 25, SLOTY_Y[3] + 25), 0, 4) - sloty_dno()), None),
-              ('test_slotu_pogo_pelny', ext(prost(-25, 25, -25, 25), 0, DNO_P) - slot_pelny(-6.0, 0.0, kanal_do=26.0), None)]   # pełny spód: dno 7,5, kanał 5 × 3 wychodzi z boku próbki   # próbka 1 slotu: dno 4 mm z gniazdem, okienkiem diody i rowkiem
+              ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),
+              ('test_slotu_pogo_pelny_spod', proba_pelna()[1], None)]   # próbka 1 slotu: dno 4 mm z gniazdem, okienkiem diody i rowkiem
     for nazwa, m, dz in czesci: raport(nazwa, m); zapisz(m, os.path.join(out, nazwa + '.stl'), dz=dz)
     kontrole()
     podglad(os.path.join(tu, 'podglad', 'klapka_slotow.png'))
