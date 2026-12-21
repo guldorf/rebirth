@@ -1,0 +1,134 @@
+{
+ "grupa": "rdzen",
+ "tytul": "Szkatułka rdzenia (schowek pod zamkiem)",
+ "skrypt": "cad/rdzen_szkatulka.py",
+ "opis": "Na wierzchu przedniego sześciokąta (zamek pod spodem). Bębenek z fiolką schowany (rynna do środka); serwo obraca go o 180° przez 2 koła 1:1 — rynna wychodzi w okno. Nad bębenkiem płyta LED, na górze klosz z PETG.",
+ "czesci": [
+  {
+   "id": "korpus",
+   "nazwa": "korpus (klejony do sześciokąta)",
+   "kolor": "#c9b48a",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "rdzen_korpus.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    107.4,
+    124.0,
+    17.3
+   ]
+  },
+  {
+   "id": "serwo",
+   "nazwa": "serwo SG90 (na boku)",
+   "kolor": "#3b5a8a",
+   "wybuch": [
+    0.0,
+    -18.0,
+    20.0
+   ],
+   "plik": null,
+   "kupione": true,
+   "przezr": 1.0,
+   "mm": [
+    27.7,
+    25.6,
+    12.4
+   ]
+  },
+  {
+   "id": "kolo_serwa",
+   "nazwa": "koło na orczyku serwa",
+   "kolor": "#b07a3a",
+   "wybuch": [
+    0.0,
+    -32.0,
+    12.0
+   ],
+   "plik": "rdzen_kolo_serwa.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    14.9,
+    3.0,
+    14.9
+   ]
+  },
+  {
+   "id": "bebenek",
+   "nazwa": "bębenek z kołem (rynna na fiolkę)",
+   "kolor": "#e0c06a",
+   "wybuch": [
+    0.0,
+    -10.0,
+    32.0
+   ],
+   "plik": "rdzen_bebenek.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    15.0,
+    55.0,
+    15.0
+   ]
+  },
+  {
+   "id": "fiolka",
+   "nazwa": "fiolka Ø10 × 36",
+   "kolor": "#7fd3c8",
+   "wybuch": [
+    30.0,
+    0.0,
+    26.0
+   ],
+   "plik": null,
+   "kupione": true,
+   "przezr": 0.75,
+   "mm": [
+    10.0,
+    36.0,
+    10.0
+   ]
+  },
+  {
+   "id": "plyta",
+   "nazwa": "płyta LED (diody na wierzchu)",
+   "kolor": "#f2efe6",
+   "wybuch": [
+    0.0,
+    0.0,
+    52.0
+   ],
+   "plik": "rdzen_plyta_led.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    99.8,
+    115.2,
+    6.7
+   ]
+  },
+  {
+   "id": "klosz",
+   "nazwa": "klosz PETG (mleczny)",
+   "kolor": "#fff3c4",
+   "wybuch": [
+    0.0,
+    0.0,
+    75.0
+   ],
+   "plik": "rdzen_klosz.stl",
+   "kupione": false,
+   "przezr": 0.55,
+   "mm": [
+    107.4,
+    118.8,
+    8.7
+   ]
+  }
+ ]
+}

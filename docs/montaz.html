@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>REBIRTH — złożenie 3D</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  #v { position: fixed; inset: 0; }
+  #pan { position: fixed; left: 10px; top: 10px; bottom: 10px; width: 300px; overflow-y: auto; background: rgba(22,17,11,.92); border: 1px solid var(--line); border-radius: 12px; padding: 12px; z-index: 2; font-size: 13px; }
+  #pan h1 { font-size: 17px; text-align: left; margin: 0 0 4px; letter-spacing: .08em; }
+  #pan select { width: 100%; margin: 6px 0; }
+  .cz { display: flex; align-items: center; gap: 6px; padding: 4px 2px; border-top: 1px solid var(--line); cursor: pointer; }
+  .cz .k { width: 12px; height: 12px; border-radius: 3px; flex: none; border: 1px solid #0006; }
+  .cz.on { background: rgba(217,180,90,.15); }
+  .cz small { color: var(--muted); }
+  .tg { font-size: 10px; padding: 1px 5px; border-radius: 6px; background: #3b5a8a; color: #fff; }
+  #tip { position: fixed; pointer-events: none; background: rgba(13,10,7,.85); color: #f0d58a; padding: 4px 8px; border-radius: 6px; font-size: 12px; display: none; z-index: 3; }
+  .row2 { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  @media (max-width: 700px) { #pan { top: auto; height: 42%; width: auto; right: 10px; } }
+</style>
+<script src="wydruki.js"></script>
+<script src="montaz/index.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="v"></div>
+<div id="tip"></div>
+<div id="pan">
+  <div class="row" style="justify-content:space-between"><h1>ZŁOŻENIE 3D</h1><a class="btn mal" href="make.html">← Make</a></div>
+  <select id="gr"></select>
+  <div id="op" class="muted" style="line-height:1.45"></div>
+  <div style="margin-top:8px"><b>Rozstrzelenie</b> <span id="wv" class="muted">0 %</span></div>
+  <input type="range" id="wy" min="0" max="100" value="0" style="width:100%">
+  <div class="row2"><button class="btn mal" id="b0">złóż</button><button class="btn mal" id="b1">rozstrzel</button><button class="btn mal" id="ob">⟳ obracaj</button><button class="btn mal" id="rs">widok od nowa</button></div>
+  <div class="muted" style="font-size:12px;margin:4px 0 6px">Myszka: lewy — obrót, kółko — przybliżenie, prawy — przesuwanie. Kliknij część na liście albo w modelu, żeby ją podświetlić; kwadracik — pokaż / ukryj.</div>
+  <div id="lista"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const RAWS = 'https://raw.githubusercontent.com/guldorf/rebirth/main/';
+const NAZWY = { testy: 'Wydruki testowe', wieza: 'Wieża', beben: 'Bęben teleportu', antena: 'Antena-śrubokręt', korba: 'Korba i sprzęgło', kryptex: 'Kryptex',
+  zamek: 'Zamek z glifami', rdzen: 'Szkatułka rdzenia', sloty: 'Klapka slotów', baterie_kostka: 'Baterie-kostki', szkatulka: 'Szkatułka z bateriami',
+  szufladka: 'Szufladka z kołem-kluczem', tryby: 'Tryby schowka', schowek_tryby: 'Boki schowka z trybami', schowek_niebo: 'Schowek pod niebem', fale: 'Tabliczki fal', kapsula: 'Kapsuła z próbką',
+  pudelko: 'Pudełko', pudelko_wzor: 'Pudełko — ścieżki wzoru' };
+const GRUPY = [...new Set(WYDRUKI.map(w => w.g))];
+const qs = new URLSearchParams(location.search); let G = qs.get('g') || Object.keys(MONTAZ)[0] || GRUPY[0];
+$('gr').innerHTML = GRUPY.map(g => '<option value="' + g + '"' + (g === G ? ' selected' : '') + '>' + esc(NAZWY[g] || g) + (MONTAZ[g] ? ' — złożenie' : ' — części obok siebie') + '</option>').join('');
+$('gr').onchange = () => { qs.set('g', $('gr').value); location.search = qs.toString(); };
+
+// ---------- scena ----------
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); $('v').appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x15110c);
+const kam = new THREE.PerspectiveCamera(35, 1, 0.5, 5000);
+const ster = new OrbitControls(kam, r.domElement); ster.enableDamping = true;
+sc.add(new THREE.HemisphereLight(0xfff4e0, 0x2a2018, 1.1));
+const sw = new THREE.DirectionalLight(0xffffff, 1.6); sw.position.set(1, 2, 1.5); sc.add(sw);
+const sw2 = new THREE.DirectionalLight(0xffe6c0, 0.5); sw2.position.set(-1.5, 0.5, -1); sc.add(sw2);
+const swiat = new THREE.Group(); swiat.rotation.x = -Math.PI / 2; sc.add(swiat);   // modele CAD: z w górę → three.js: y w górę
+function rozmiar() { const w = innerWidth, h = innerHeight; r.setSize(w, h); kam.aspect = w / h; kam.updateProjectionMatrix(); }
+addEventListener('resize', rozmiar); rozmiar();
+
+let CZ = [], rozpietosc = 100, wybrana = null;
+function dopasuj() {
+  const bb = new THREE.Box3().setFromObject(swiat), c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3()).length();
+  rozpietosc = s; ster.target.copy(c); kam.position.copy(c).add(new THREE.Vector3(0.75, 0.55, 0.95).multiplyScalar(s * 1.7)); kam.near = s / 200; kam.far = s * 20; kam.updateProjectionMatrix(); ster.update();
+}
+function material(kol, przezr) {
+  return new THREE.MeshStandardMaterial({ color: new THREE.Color(kol), roughness: 0.55, metalness: 0.15, transparent: przezr < 1, opacity: przezr, depthWrite: przezr >= 1, side: THREE.DoubleSide });
+}
+function rozstrzel(f) {
+  $('wv').textContent = Math.round(f * 100) + ' %';
+  CZ.forEach(c => c.obj.position.set(c.p0.x + c.w[0] * f, c.p0.y + c.w[1] * f, c.p0.z + c.w[2] * f));
+}
+$('wy').oninput = () => rozstrzel($('wy').value / 100);
+let anim = null;
+function plynnie(do_) { const od = $('wy').value / 100, t0 = performance.now(); anim = t => { const k = Math.min(1, (t - t0) / 700), e = k * k * (3 - 2 * k), v = od + (do_ - od) * e; $('wy').value = v * 100; rozstrzel(v); if (k >= 1) anim = null; }; }
+$('b0').onclick = () => plynnie(0); $('b1').onclick = () => plynnie(1);
+$('ob').onclick = () => { ster.autoRotate = !ster.autoRotate; $('ob').classList.toggle('on', ster.autoRotate); };
+$('rs').onclick = dopasuj;
+
+function lista(info) {
+  $('lista').innerHTML = CZ.map((c, i) => '<div class="cz" data-i="' + i + '"><input type="checkbox" checked data-i="' + i + '"><span class="k" style="background:' + c.kol + '"></span><span>' + esc(c.nazwa)
+    + (c.kupione ? ' <span class="tg">kupione</span>' : '') + '<br><small>' + (c.plik ? esc(c.plik) + ' · ' : '') + (c.mm ? c.mm.join(' × ') + ' mm' : '') + '</small></span></div>').join('');
+  $('lista').onclick = e => { const d = e.target.closest('.cz'); if (!d) return; const c = CZ[+d.dataset.i];
+    if (e.target.tagName === 'INPUT') { c.obj.visible = e.target.checked; return; } podswietl(c); };
+}
+function podswietl(c) {
+  CZ.forEach(x => x.obj.traverse(m => { if (m.material) m.material.emissive && m.material.emissive.setHex(x === c && wybrana !== c ? 0x5a4010 : 0); }));
+  wybrana = wybrana === c ? null : c;
+  document.querySelectorAll('.cz').forEach(d => d.classList.toggle('on', wybrana && CZ[+d.dataset.i] === wybrana));
+}
+
+// ---------- wczytanie: złożenie (docs/montaz/<g>.glb + .json) albo części obok siebie (STL z repo) ----------
+async function zlozenie() {
+  const info = await fetch('montaz/' + G + '.json?v=' + Date.now()).then(r => r.json());
+  $('op').innerHTML = '<b style="color:var(--glow)">' + esc(info.tytul) + '</b><br>' + esc(info.opis) + '<br><span style="font-size:11px">model: ' + esc(info.skrypt) + '</span>';
+  const gl = await new GLTFLoader().loadAsync('montaz/' + G + '.glb?v=' + Date.now());
+  const korzen = gl.scene;                                              // trimesh zapisuje współrzędne CAD bez zmian (z w górę) — świat obraca całość
+  const grupa = new THREE.Group(); grupa.add(korzen); swiat.add(grupa);
+  korzen.updateMatrixWorld(true);
+  info.czesci.forEach(c => {
+    const obj = korzen.getObjectByName(c.id); if (!obj) return;
+    obj.traverse(m => { if (m.isMesh) { if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); m.material = material(c.kolor, c.przezr); m.userData.cz = c.id; m.renderOrder = c.przezr < 1 ? 2 : 1; } });
+    CZ.push({ ...c, obj, p0: obj.position.clone(), w: c.wybuch });     // kierunek rozstrzelenia w mm, układ CAD
+  });
+  lista(info);
+}
+async function obokSiebie() {
+  const pliki = WYDRUKI.filter(w => w.g === G);
+  $('op').innerHTML = '<b style="color:var(--glow)">' + esc(NAZWY[G] || G) + '</b><br>Złożenie tej grupy nie jest jeszcze opisane — części stoją obok siebie tak, jak się je drukuje (' + pliki.length + ' plików). Rozstrzelenie rozsuwa je szerzej.';
+  const L = new STLLoader(), KOL = ['#c9a24a', '#b8693a', '#8c6a3a', '#e0c06a', '#a55a2e', '#d8c27a'];
+  const geo = await Promise.all(pliki.map(w => L.loadAsync(RAWS + w.p).catch(() => null)));
+  let x = 0; const krok = [];
+  geo.forEach((g, i) => { if (!g) return; g.computeBoundingBox(); const b = g.boundingBox; g.translate(-b.min.x, -(b.min.y + b.max.y) / 2, -b.min.z);
+    const m = new THREE.Mesh(g, material(KOL[i % KOL.length], 1)); const w = b.max.x - b.min.x; m.position.x = x; swiat.add(m);
+    CZ.push({ nazwa: pliki[i].f, plik: pliki[i].p, kol: KOL[i % KOL.length], mm: pliki[i].mm, obj: m, p0: m.position.clone(), w: [i * 15, 0, 0] }); x += w + 8; });
+  lista({});
+}
+(MONTAZ[G] ? zlozenie() : obokSiebie()).then(() => { CZ.forEach(c => c.kol = c.kol || c.kolor); lista({}); dopasuj(); })
+  .catch(e => { $('op').textContent = 'Nie udało się wczytać: ' + e.message; });
+
+// ---------- podpowiedź i klik w model ----------
+const ray = new THREE.Raycaster(), mysz = new THREE.Vector2();
+function trafiona(e) { mysz.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mysz, kam);
+  const h = ray.intersectObjects(CZ.filter(c => c.obj.visible).map(c => c.obj), true)[0]; return h ? CZ.find(c => { let o = h.object; while (o) { if (o === c.obj) return true; o = o.parent; } return false; }) : null; }
+r.domElement.addEventListener('pointermove', e => { const c = trafiona(e), t = $('tip'); if (c) { t.style.display = 'block'; t.style.left = e.clientX + 14 + 'px'; t.style.top = e.clientY + 10 + 'px'; t.textContent = c.nazwa + (c.kupione ? ' (kupione)' : ''); } else t.style.display = 'none'; });
+let klik0 = null; r.domElement.addEventListener('pointerdown', e => { klik0 = [e.clientX, e.clientY]; });
+r.domElement.addEventListener('pointerup', e => { if (klik0 && Math.hypot(e.clientX - klik0[0], e.clientY - klik0[1]) < 4) { const c = trafiona(e); if (c) podswietl(c); } });
+r.setAnimationLoop(t => { if (anim) anim(t); ster.update(); r.render(sc, kam); });
+</script>
+</body>
+</html>

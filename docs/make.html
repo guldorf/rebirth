@@ -98,7 +98,7 @@
   </div>
   <div class="stats" id="stats"></div>
   <div class="chart" id="chart"><h3>POSTĘP PRAC</h3><svg id="chartSvg"></svg><div class="tip" id="chartTip"></div></div>
-  <div class="card" style="margin:0 0 18px"><h2>WYDRUKI — WSZYSTKIE PLIKI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Każdy plik STL z repo (cad/stl). Zaznacz: <b>test</b> — wydruk testowy sprawdzony, <b>do wydrukowania</b> — trzeba (jeszcze raz) wydrukować, <b>gotowy wydruk</b> — masz go. Zaznaczenia zapisują się w bazie, więc widać je na każdym urządzeniu. Kliknij podgląd, żeby powiększyć; nazwa pliku pobiera STL. Miniatury: cad/wydruki_podglady.py.</p><div class="rz-fs" id="wd-f"></div><div class="muted" id="wd-ile" style="font-size:12px;margin-top:6px"></div><div class="wd-wrap"><table class="wd" id="wd"></table></div></div>
+  <div class="card" style="margin:0 0 18px"><h2>WYDRUKI — WSZYSTKIE PLIKI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Każdy plik STL z repo (cad/stl). Zaznacz: <b>test</b> — wydruk testowy sprawdzony, <b>do wydrukowania</b> — trzeba (jeszcze raz) wydrukować, <b>gotowy wydruk</b> — masz go. Zaznaczenia zapisują się w bazie, więc widać je na każdym urządzeniu. Kliknij podgląd, żeby powiększyć; nazwa pliku pobiera STL. Przy każdej grupie: <b>🧩 złożenie 3D</b> (obrót, rozstrzelenie) albo <b>◇ części w 3D</b>, gdy złożenie nie jest jeszcze opisane. Miniatury: cad/wydruki_podglady.py.</p><div class="rz-fs" id="wd-f"></div><div class="muted" id="wd-ile" style="font-size:12px;margin-top:6px"></div><div class="wd-wrap"><table class="wd" id="wd"></table></div></div>
   <div class="wd-big" id="wd-big"><img alt=""></div>
   <div class="card" style="margin:0 0 18px"><h2>DO PRZETESTOWANIA</h2><p class="muted" style="font-size:12px;margin:0 0 4px">Wydruki testowe, próby i elektronika przed montażem. Zaznaczenia zapisują się w tej przeglądarce. Plik: docs/testy.js.</p><div class="rz-bar" style="margin:6px 0"><i id="ts-bar"></i></div><div class="muted" id="ts-ile" style="font-size:12px"></div><div id="testy"></div></div>
   <div class="card" style="margin:0 0 18px"><h2>WIZUALIZACJE</h2><p class="muted" style="font-size:12px;margin:0 0 4px">Podglądy z modeli CAD (cad/podglad, z GitHuba). Kliknij, żeby otworzyć w pełnym rozmiarze. Całość w 3D: <a href="model.html" style="color:var(--brass)">model 3D</a>.</p><div class="wiz" id="wiz"></div></div>
@@ -116,6 +116,7 @@
 <script src="rozpiska.js"></script>
 <script src="przeplyw.js"></script>
 <script src="testy.js"></script>
+<script src="montaz/index.js"></script>
 <script src="wydruki.js"></script>
 <script>
 // Make Rebirth: kroki z common.js (STEPS) + na żywo ZAGADKI.md z GitHuba (tabela kroków).
@@ -328,7 +329,9 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
       const s = stan[klucz(w.p)] || {};
       if (!FILTRY[filtr](w, s)) return;
       ile++;
-      if (w.g !== g) { g = w.g; h += '<tr class="gr"><td colspan="5">' + esc((NAZWY[g] || g || 'inne').toUpperCase()) + ' <span class="muted" style="font-size:11px">cad/stl/' + esc(g) + '</span></td></tr>'; }
+      if (w.g !== g) { g = w.g; const zl = typeof MONTAZ !== 'undefined' && MONTAZ[g];
+        h += '<tr class="gr"><td colspan="5">' + esc((NAZWY[g] || g || 'inne').toUpperCase()) + ' <span class="muted" style="font-size:11px">cad/stl/' + esc(g) + '</span>'
+          + ' <a class="btn mal" style="margin-left:10px" href="montaz.html?g=' + encodeURIComponent(g) + '" target="_blank">' + (zl ? '🧩 złożenie 3D' : '◇ części w 3D') + '</a></td></tr>'; }
       h += '<tr class="' + (s.g ? 'gotowe' : s.d ? 'druk' : '') + '"><td><img loading="lazy" src="wydruki/' + esc(w.png) + '" alt=""></td>'
         + '<td><a class="fn" href="' + RAWS + esc(w.p) + '" download>' + esc(w.f) + '</a>' + (testowy(w) ? '<span class="tg">test</span>' : '')
         + '<div class="mm">' + w.mm.map(x => String(x).replace('.', ',')).join(' × ') + ' mm</div></td>'
