@@ -146,12 +146,12 @@ const TESTY = [
     uwagi: 'Jeden klik = 4 zmiany stanu (EC11). Jeśli kierunek odwrotny — zamień CLK i DT.' },
 
   { id: 'tryby', krok: 'zegary', esp: 'schowek', nazwa: 'Tryby w schowku — silnik 28BYJ-48',
-    opis: 'Za korbą do końca „Zegarów”, potem tryby kręcą się same: co 1 s mały skok jak wskazówka sekundowa; gdy reaktor pracuje — co 0,5 s (2× szybciej), w czasie awarii stoją. Od 2026-12-18 pod pleksą 9 kół (8 planet + Pluton).',
+    opis: 'Od zalogowania do „Zegarów” tryby się ZACINAJĄ (autor 2026-12-21): szarpną trochę do przodu, cofną, czasem zadrżą w miejscu i stoją — jakby coś w maszynie trzymało. Za korbą do końca „Zegarów”, potem tryby kręcą się same: co 1 s mały skok jak wskazówka sekundowa; gdy reaktor pracuje — co 0,5 s (2× szybciej), w czasie awarii stoją. Od 2026-12-18 pod pleksą 9 kół (8 planet + Pluton).',
     polacz: [{ nazwa: 'ULN2003 (sterownik)', piny: [['IN1', 'ESP:GPIO' + SCH.step[0], 'zolty'], ['IN2', 'ESP:GPIO' + SCH.step[1], 'bialy'], ['IN3', 'ESP:GPIO' + SCH.step[2], 'niebieski'], ['IN4', 'ESP:GPIO' + SCH.step[3], 'zielony'], ['+ (5–12 V)', 'ESP:5V', 'czerwony'], ['−', 'ESP:GND', 'czarny']],
       uwaga: 'silnik 28BYJ-48 we wtyczkę ULN2003 (5 żył)' }],
     start: ['STEP ' + SCH.step.join(',')],
     widok: [{ typ: 'st' }, { typ: 'now' }],
-    ster: [{ typ: 'btn', label: '¼ obrotu →', cmd: 'STEPM 1024 2' }, { typ: 'btn', label: '¼ obrotu ←', cmd: 'STEPM -1024 2' }, { typ: 'btn', label: 'skokowo co 1 s', cmd: 'STEPT 1' }, { typ: 'btn', label: 'reaktor: co 0,5 s', cmd: 'STEPT 500' }, { typ: 'btn', label: 'stop skoków', cmd: 'STEPT 0' },
+    ster: [{ typ: 'btn', label: '¼ obrotu →', cmd: 'STEPM 1024 2' }, { typ: 'btn', label: '¼ obrotu ←', cmd: 'STEPM -1024 2' }, { typ: 'btn', label: 'skokowo co 1 s', cmd: 'STEPT 1' }, { typ: 'btn', label: 'reaktor: co 0,5 s', cmd: 'STEPT 500' }, { typ: 'btn', label: 'zgrzyt (po zalogowaniu)', cmd: 'STEPZ 1' }, { typ: 'btn', label: 'stop zgrzytu', cmd: 'STEPZ 0' }, { typ: 'btn', label: 'stop skoków', cmd: 'STEPT 0' },
       { typ: 'btn', label: 'za korbą (odbieraj ESP-NOW)', cmd: ['NOW 2', 'STEPK 64'] }, { typ: 'btn', label: 'nie za korbą', cmd: ['STEPK 0', 'NOW 0'] }],
     uwagi: 'Za korbą: na ESP wieży test „korba” z „wysyłaj do schowka”, tu „za korbą” — licznik ESP-NOW rośnie przy kręceniu.' },
 
