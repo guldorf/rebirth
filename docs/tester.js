@@ -185,13 +185,7 @@ const TESTY = [
     ster: [],
     uwagi: 'Odczyt daleko od tabeli (> 90 mV) = zły rezystor albo odwrotnie wpięta bateria.' },
 
-  { id: 'diody-slotow', krok: 'kola', esp: 'schowek', nazwa: 'Diody przy slotach (WS2812B ×7)',
-    opis: 'Diody na płytce slotów świecą przez otwory w dnie segmentu 1.',
-    polacz: [wsTasma('diody slotów', SCH.ws_sloty, SCH.n_sloty)],
-    start: ['WS 0 ' + SCH.ws_sloty + ' ' + SCH.n_sloty, 'WSB 0 80', 'WSF 0 255 160 60'],
-    widok: [],
-    ster: [{ typ: 'ws', k: 0, kolory: [['ciepły', 255, 160, 60], ['czerwony', 255, 0, 0], ['zgaś', 0, 0, 0]], anim: [['po kolei', 1], ['awaria (mruganie)', 5]], piksele: SCH.n_sloty }],
-    uwagi: 'Sygnał 3,3 V na pierwszej diodzie — jeśli mruga przypadkowo, dodaj 330 Ω i krótki przewód danych.' },
+  // ~~diody przy slotach~~ — od 2026-12-21 (autor) nie ma: wystarczy, że zaświeci się bateria
 
   { id: 'czytnik', krok: 'kola', esp: 'wieza', nazwa: 'Czytnik kapsuły (SS49E + pierścień LED)',
     opis: 'Od 2026-12-16 bez klocka: trzeci pierścień WS2812B 12 diod pod wierzchem segmentu 2 (diody 40–51 łańcucha blatu, za Księżycem), SS49E w środku. Na blacie nic nie jest zaznaczone — gdzie położyć kapsułę, pokazuje światło. Zawsze ten sam biegun.',
@@ -228,11 +222,11 @@ const TESTY = [
     ster: [{ typ: 'ws', k: 1, kolory: [['biały', 255, 255, 255], ['złoty', 255, 170, 40], ['zgaś', 0, 0, 0]], anim: [['rozruch (ładowanie)', 2], ['tęcza', 4], ['awaria', 5]] }],
     uwagi: 'Wszystkie 16 diod świeci równo; „awaria” mruga wolno i gaśnie (bez stroboskopu).' },
   { id: 'awaria', krok: 'awaria', esp: 'schowek', nazwa: 'Awaria reaktora — mruganie i GD',
-    opis: 'Wszystko mruga i gaśnie; potem GD na miejsce 6. Test: diody slotów mrugają, sloty rozpoznają GD na 6.',
-    polacz: [wsTasma('diody slotów', SCH.ws_sloty, SCH.n_sloty)],
-    start: ['WS 0 ' + SCH.ws_sloty + ' ' + SCH.n_sloty, 'WSB 0 80', 'WSA 0 5', 'SLOT ' + SCH.slotA.join(',') + ' ' + SCH.slotB.join(',')],
+    opis: 'Wszystko mruga i gaśnie; potem GD na miejsce 6. Test: sloty rozpoznają GD na 6 (od 2026-12-21 bez diod przy slotach — świecą same baterie).',
+    polacz: [],
+    start: ['SLOT ' + SCH.slotA.join(',') + ' ' + SCH.slotB.join(',')],
     widok: [{ typ: 'sloty', awaria: true }],
-    ster: [{ typ: 'btn', label: 'mruganie', cmd: 'WSA 0 5' }, { typ: 'btn', label: 'zgaś', cmd: 'WSA 0 0' }] },
+    ster: [] },
   { id: 'reaktor', krok: 'reaktor', esp: null, lista: ['Tkanina na podłodze, 4 karty na polach ze znakami', 'Wszyscy naraz przez telefony — brama czasu się otwiera'] },
   { id: 'final', krok: 'final', esp: null, lista: ['Wiadomość z 2059 z imionami graczy na wszystkich telefonach'] },
 ];

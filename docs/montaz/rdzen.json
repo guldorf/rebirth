@@ -2,7 +2,7 @@
  "grupa": "rdzen",
  "tytul": "Szkatułka rdzenia (schowek pod zamkiem)",
  "skrypt": "cad/rdzen_szkatulka.py",
- "opis": "Na wierzchu przedniego sześciokąta (zamek pod spodem). Bębenek z fiolką schowany (rynna do środka); serwo obraca go o 180° przez 2 koła 1:1 — rynna wychodzi w okno. Nad bębenkiem płyta LED, na górze klosz z PETG.",
+ "opis": "Na wierzchu przedniego sześciokąta (zamek pod spodem). W każdym boku taki sam otwór; fiolka z magnesem leży w rynnie za jednym z nich, przyczepiona do popychacza. Serwo SG90 z dźwignią przesuwa popychacz o 15 mm — fiolka wychodzi z otworu. Na górze przegroda (płyta LED) i klosz z PETG, przykręcone 6 wkrętami M2 w narożnikach.",
  "czesci": [
   {
    "id": "korpus",
@@ -19,7 +19,7 @@
    "mm": [
     107.4,
     124.0,
-    17.3
+    16.4
    ]
   },
   {
@@ -35,50 +35,50 @@
    "kupione": true,
    "przezr": 1.0,
    "mm": [
-    27.7,
+    32.5,
     25.6,
     12.4
    ]
   },
   {
-   "id": "kolo_serwa",
-   "nazwa": "koło na orczyku serwa",
-   "kolor": "#b07a3a",
-   "wybuch": [
-    0.0,
-    -32.0,
-    12.0
-   ],
-   "plik": "rdzen_kolo_serwa.stl",
-   "kupione": false,
-   "przezr": 1.0,
-   "mm": [
-    14.9,
-    3.0,
-    14.9
-   ]
-  },
-  {
-   "id": "bebenek",
-   "nazwa": "bębenek z kołem (rynna na fiolkę)",
+   "id": "dzwignia",
+   "nazwa": "dźwignia na orczyku (sworzeń w rowku popychacza)",
    "kolor": "#e0c06a",
    "wybuch": [
     0.0,
-    -10.0,
-    32.0
+    -12.0,
+    34.0
    ],
-   "plik": "rdzen_bebenek.stl",
+   "plik": "rdzen_dzwignia.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    15.0,
-    55.0,
-    15.0
+    15.5,
+    6.9,
+    11.0
+   ]
+  },
+  {
+   "id": "popychacz",
+   "nazwa": "popychacz z magnesem 6×3",
+   "kolor": "#d08a4a",
+   "wybuch": [
+    0.0,
+    0.0,
+    30.0
+   ],
+   "plik": "rdzen_popychacz.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    7.0,
+    10.3,
+    14.4
    ]
   },
   {
    "id": "fiolka",
-   "nazwa": "fiolka Ø10 × 36",
+   "nazwa": "fiolka Ø10 × 36 + magnes",
    "kolor": "#7fd3c8",
    "wybuch": [
     30.0,
@@ -89,14 +89,14 @@
    "kupione": true,
    "przezr": 0.75,
    "mm": [
+    39.0,
     10.0,
-    36.0,
     10.0
    ]
   },
   {
    "id": "plyta",
-   "nazwa": "płyta LED (diody na wierzchu)",
+   "nazwa": "przegroda — płyta LED (diody na wierzchu)",
    "kolor": "#f2efe6",
    "wybuch": [
     0.0,
@@ -107,14 +107,14 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    99.8,
-    115.2,
-    6.7
+    107.4,
+    124.0,
+    1.2
    ]
   },
   {
    "id": "klosz",
-   "nazwa": "klosz PETG (mleczny)",
+   "nazwa": "klosz PETG z kołnierzem (mleczny)",
    "kolor": "#fff3c4",
    "wybuch": [
     0.0,
@@ -126,8 +126,8 @@
    "przezr": 0.55,
    "mm": [
     107.4,
-    118.8,
-    7.7
+    124.0,
+    7.4
    ]
   }
  ]

@@ -21,15 +21,15 @@ def rdzen():
     import rdzen_szkatulka as R
     K = R.korpus()
     return dict(tytul='Szkatułka rdzenia (schowek pod zamkiem)', skrypt='cad/rdzen_szkatulka.py',
-                opis='Na wierzchu przedniego sześciokąta (zamek pod spodem). Bębenek z fiolką schowany (rynna do środka); serwo obraca go o 180° przez 2 koła 1:1 — rynna wychodzi w okno. Nad bębenkiem płyta LED, na górze klosz z PETG.',
+                opis='Na wierzchu przedniego sześciokąta (zamek pod spodem). W każdym boku taki sam otwór; fiolka z magnesem leży w rynnie za jednym z nich, przyczepiona do popychacza. Serwo SG90 z dźwignią przesuwa popychacz o 15 mm — fiolka wychodzi z otworu. Na górze przegroda (płyta LED) i klosz z PETG, przykręcone 6 wkrętami M2 w narożnikach.',
                 czesci=[
         czesc('korpus', K, 'korpus (klejony do sześciokąta)', '#c9b48a', (0, 0, 0), 'rdzen_korpus.stl'),
         czesc('serwo', R.serwo(), 'serwo SG90 (na boku)', '#3b5a8a', (0, -18, 20), kupione=True),
-        czesc('kolo_serwa', R.kolo_serwa(R.SCHOW), 'koło na orczyku serwa', '#b07a3a', (0, -32, 12), 'rdzen_kolo_serwa.stl'),
-        czesc('bebenek', R.bebenek(R.SCHOW), 'bębenek z kołem (rynna na fiolkę)', '#e0c06a', (0, -10, 32), 'rdzen_bebenek.stl'),
-        czesc('fiolka', R.fiolka(R.SCHOW), 'fiolka Ø10 × 36', '#7fd3c8', (30, 0, 26), kupione=True, przezr=0.75),
-        czesc('plyta', R.plyta(), 'płyta LED (diody na wierzchu)', '#f2efe6', (0, 0, 52), 'rdzen_plyta_led.stl'),
-        czesc('klosz', R.klosz(), 'klosz PETG (mleczny)', '#fff3c4', (0, 0, 75), 'rdzen_klosz.stl', przezr=0.55),
+        czesc('dzwignia', R.dzwignia(-R.KAT), 'dźwignia na orczyku (sworzeń w rowku popychacza)', '#e0c06a', (0, -12, 34), 'rdzen_dzwignia.stl'),
+        czesc('popychacz', R.popychacz(), 'popychacz z magnesem 6×3', '#d08a4a', (0, 0, 30), 'rdzen_popychacz.stl'),
+        czesc('fiolka', R.fiolka(), 'fiolka Ø10 × 36 + magnes', '#7fd3c8', (30, 0, 26), kupione=True, przezr=0.75),
+        czesc('plyta', R.plyta(), 'przegroda — płyta LED (diody na wierzchu)', '#f2efe6', (0, 0, 52), 'rdzen_plyta_led.stl'),
+        czesc('klosz', R.klosz(), 'klosz PETG z kołnierzem (mleczny)', '#fff3c4', (0, 0, 75), 'rdzen_klosz.stl', przezr=0.55),
     ])
 
 

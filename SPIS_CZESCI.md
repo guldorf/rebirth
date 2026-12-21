@@ -47,7 +47,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Pierścień WS2812B 16 LED | 1 | rdzeń finału (reaktor fuzyjny) |
 | **Pierścień LED WS2812B 12 diod** (czarny, autor kupił 2026-12-16 — zamiast COB) | 2 | **pierścienie światła wokół pól Słońce (ciepły) i Księżyc (zimny)** w blacie, pod pierścieniem z półprzezroczystego filamentu; w łańcuchu danych blatu za rdzeniem (diody 16–27, 28–39); PCA9685 i MOSFET-y odpadają |
 | Pojedyncze diody WS2812B (moduły) | 6 | oczy / okienka / akcenty |
-| Diody WS2812B przy slotach baterii (5 mm „F5” 4 nóżki albo okrągły moduł) | 7 (+2 zapas) | **schowek** (2026-12-07): przy każdym gnieździe baterii, zapala się po przyłożeniu baterii, mruga przy działającym reaktorze; wszystkie 7 w jednym łańcuchu na jednej nóżce ESP32-S3 |
+| ~~Diody WS2812B przy slotach baterii~~ — **od 2026-12-21 niepotrzebne** (autor: wystarczy, że zaświeci się bateria) | 0 | **schowek** (2026-12-07): przy każdym gnieździe baterii, zapala się po przyłożeniu baterii, mruga przy działającym reaktorze; wszystkie 7 w jednym łańcuchu na jednej nóżce ESP32-S3 |
 | Kondensator 470–1000 µF / 10 V + rezystor 330 Ω | po 1 na łańcuch WS2812B | kondensator przy pierwszej diodzie, rezystor w linii danych przy ESP (schowek i wieża) |
 | Konwerter poziomów 74AHCT125 (opcjonalnie) | 1–2 | tylko gdy pierwsza dioda WS2812B nie łapie sygnału 3,3 V z ESP |
 
@@ -57,13 +57,13 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie |
 |---|---|---|
 | Magnes Ø9,9 × 2,9 mm | 13 + zapas | totemy Kogut (N w dół) i Sowa (S w dół) — 2, gniazdo Ø10,33 × 4,48 od spodu podstawy; szkatułka — 8 (klucz 1 + pod osią w dnie 1, 3 kółka wieczka + 3 pod nimi w wieczku); klapka slotów — 3 suwaki (stan 2026-12-17) |
-| Magnes neodymowy 6×3 mm | 32 | zatrzaski, czujniki, przytrzymanie wieży, korba na osi (1 w ramieniu + 1 w czole osi), **szufladka z kołem-kluczem: 2 (trzymają ją zamkniętą, 2026-12-14)**, zdejmowany bok schowka z trybami — **od 2026-12-20 magnesy autora Ø6,9 × 2,3 (4 szt.), nie 6×3** |
+| Magnes neodymowy 6×3 mm | 34 | **fiolka rdzenia: 2 (1 przyklejony z tyłu fiolki, 1 w popychaczu; 2026-12-21)**, zatrzaski, czujniki, przytrzymanie wieży, korba na osi (1 w ramieniu + 1 w czole osi), **szufladka z kołem-kluczem: 2 (trzymają ją zamkniętą, 2026-12-14)**, zdejmowany bok schowka z trybami — **od 2026-12-20 magnesy autora Ø6,9 × 2,3 (4 szt.), nie 6×3** |
 | Pręt mosiężny Ø 2 mm albo filament 1,75 | ok. 3 m | osie zawiasów |
 | Sprężynki, kulki stalowe Ø 3–4 mm | kilkanaście | zatrzaski (wieża, trzpienie), kryptex |
 | Magnes neodymowy **Ø2,9 × 3,9 mm** (antena, wariant B — decyzja 2026-12-04) | 4 na segment + 2 na klucz (np. 4 segmenty + klucz = 18) + zapas | w każdej kieszeni 2 jeden na drugim; w segmencie oba stosy tym samym biegunem w stronę czopa |
 | Magnesy w gniazdach końcówek na dachu wieży (co druga ścianka dziesięciokąta) | 5 | rozmiar do ustalenia przy modelu wieży |
 | Przewód silikonowy 0,25 mm², 2–3 żyły + taśma płaska | 5 m + 1 m | przez zawiasy do schowka i blatu |
-| Złącza JST-PH / XH, termokurczki, śrubki M2/M3, wkładki gwintowane M3 | zestaw | w tym zamek z glifami: 7 wkładek M3, 5× M3×6, 2× M3×10 |
+| Złącza JST-PH / XH, termokurczki, śrubki M2/M3, wkładki gwintowane M3 | zestaw | w tym zamek z glifami: 7 wkładek M3, 5× M3×6, 2× M3×10; szkatułka rdzenia: 6× M2×8 (klosz + przegroda), 2× M2 w uszy serwa |
 | Sprężyna Ø4 × ok. 14 mm | 1 | zasuwka zamka z glifami |
 | Zatrzask push-push — **click** (korpus 7,8 × 15 mm, całość 19,8 mm, płytka zaczepu 21 mm) | 0 (na razie) | od 2026-12-02 bez zastosowania: wieżę blokuje śruba, a kryptex odsłania serwo |
 | Śruba blokująca wieżę (np. M5 × 30) z łbem pod kwadratowy śrubokręt z segmentów + wkładka gwintowana | 1 | wykręcona złożonym śrubokrętem z anteny zwalnia wieżę (krok 5) |
