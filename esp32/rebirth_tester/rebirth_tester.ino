@@ -1,4 +1,4 @@
-// REBIRTH — PROGRAM TESTOWY (ESP32-S3) — 2026-12-15
+// REBIRTH — PROGRAM TESTOWY (ESP32-S3) — 2026-12-15, aktualizacja 2026-12-21
 // Jeden program do sprawdzania elektroniki wszystkich zagadek PRZED montażem. Steruje nim strona
 // Make Rebirth → „Tester zagadek” (docs/tester.html) przez kabel USB (Web Serial, Chrome / Edge na komputerze).
 // Strona wybiera test, pokazuje schemat podłączenia i na żywo, czy sygnał dochodzi. Przydział nóżek jest
@@ -19,6 +19,8 @@
 //   PCAF 1600             PCA9685: start, częstotliwość PWM (Hz)
 //   PCA 0 2048            PCA9685: kanał 0–15, wypełnienie 0–4095
 //   S 11 1500             serwo na nóżce 11: impuls w µs (500–2500); S 11 0 = puść
+//   SRODEK 10,11,12       serwa na środek (1500 µs = 90° dla SG90, 135° dla bębna 270°) — do zakładania orczyków; trzymają
+//                         pozycję, aż X albo S pin 0. Bez strony: wpisz w monitorze portu (115200, „Nowa linia”).
 //   L 21 512              PWM 5 kHz na nóżce (dioda): 0–1023
 //   O 21 1                wyjście cyfrowe 0 / 1
 //   WS 0 13 30            taśma WS2812B nr 0 (lub 1) na nóżce 13, 30 diod
@@ -29,6 +31,7 @@
 //   DF 17 18              DFPlayer: TX, RX (9600)      DFV 20   głośność 0–30     DFP 1   graj utwór 1    DFS  stop
 //   STEP 38,39,40,41      silnik 28BYJ-48 przez ULN2003 (IN1–IN4)
 //   STEPM 2048 8          obróć o kroki (półkroki; 4096 = obrót), prędkość ms/krok     STEPT 1   skokowo co 1 s (0 = stop)
+//                         STEPT 500 = skok co 500 ms (reaktor pracuje — tryby 2× szybciej); liczby 1–10 = sekundy
 //   STEPK 64              tryby za korbą: tyle półkroków na klik enkodera (z ESP-NOW)
 //   SLOT 9,10,11,12,13,14,21 1,2,4,5,6,7,8   sloty baterii: nóżki A (plus, PWM) i B (minus, ADC + 10 kΩ do 3,3 V)
 //   SLOTF 31              płomień w slotach z maski (bit 0 = slot 1)       SLOT -  koniec
@@ -40,7 +43,7 @@
 #include <esp_now.h>
 #include <Adafruit_NeoPixel.h>
 
-#define WERSJA "2026-12-15"
+#define WERSJA "2026-12-21"
 
 // ---------- wyjście na oba porty USB ----------
 #if ARDUINO_USB_MODE && !ARDUINO_USB_CDC_ON_BOOT
@@ -236,8 +239,8 @@ void stopWszystko() {
 
 void pomoc() {
   const char* t[] = { "X stop | A 1,2 ADC mV | D 15,16 wejścia | W 8,9 I2C | SCAN | ADS 72 | MCP 32 | PCAF 1600 | PCA 0 2048",
-                      "S pin us (0=puść) | L pin 0-1023 | O pin 0/1 | WS k pin n | WSF k r g b | WSP k i r g b | WSB k jasn | WSA k anim",
-                      "ENC clk dt | DF tx rx | DFV 0-30 | DFP n | DFS | STEP a,b,c,d | STEPM kroki ms | STEPT 0/1 | STEPK n",
+                      "S pin us (0=puść) | SRODEK 10,11,12 serwa na 1500 us | L pin 0-1023 | O pin 0/1 | WS k pin n | WSF k r g b | WSP k i r g b | WSB k jasn | WSA k anim",
+                      "ENC clk dt | DF tx rx | DFV 0-30 | DFP n | DFS | STEP a,b,c,d | STEPM kroki ms | STEPT s lub ms (500 = reaktor) | STEPK n",
                       "SLOT a1..a7 b1..b7 | SLOTF maska | NOW 0/1/2 | I info" };
   for (auto s : t) wyslij(String("{\"t\":\"pomoc\",\"m\":\"") + s + "\"}");
 }
@@ -287,6 +290,16 @@ void polecenie(String s) {
     if (a[1] == 0) { pwmPisz(p, 0); pwmStop(p); trybPwm[p] = 0; ok("serwo puszczone"); return; }
     if (trybPwm[p] != 1) { if (!pwmStart(p, 50, 14)) { blad("brak kanału PWM"); return; } trybPwm[p] = 1; }
     pwmPisz(p, (uint32_t)constrain(a[1], 400, 2600) * 16384UL / 20000UL); ok("serwo");
+  }
+  else if (c == "SRODEK") {                          // serwa na środek (1500 µs) — do zakładania orczyków
+    if (!na) { blad("SRODEK pin,pin"); return; }
+    String co = "środek:";
+    for (int i = 0; i < na; i++) {
+      int p = a[i]; if (!dozwolona(p)) { blad("nóżka " + String(p)); continue; }
+      if (trybPwm[p] != 1) { if (!pwmStart(p, 50, 14)) { blad("brak kanału PWM " + String(p)); continue; } trybPwm[p] = 1; }
+      pwmPisz(p, 1500UL * 16384UL / 20000UL); co += " " + String(p);
+    }
+    ok(co);
   }
   else if (c == "L") {
     if (na < 2 || !dozwolona(a[0])) { blad("L pin 0-1023"); return; }
@@ -387,7 +400,8 @@ void loop() {
   for (int k = 0; k < 2; k++) if (wsAnim[k] && wsPin[k] >= 0) { static uint32_t ost[2]; if (t - ost[k] >= 30) { ost[k] = t; wsKlatka(k); } }
   // silnik: ruch o zadaną liczbę kroków, takt co 1 s, za korbą
   if (stPin[0] >= 0) {
-    if (stTakt && t - stTaktOst >= 1000) { stTaktOst = t; stDoZrobienia += 34; }       // skok jak wskazówka sekundowa
+    uint32_t okres = stTakt <= 10 ? (uint32_t)stTakt * 1000UL : (uint32_t)stTakt;    // 1–10 = sekundy, więcej = ms (500 = reaktor)
+    if (stTakt && t - stTaktOst >= okres) { stTaktOst = t; stDoZrobienia += 34; }       // skok jak wskazówka sekundowa
     if (stNaKlik && nowKliki) { noInterrupts(); long k = nowKliki; nowKliki = 0; interrupts(); stDoZrobienia += k * stNaKlik; }
     if (stDoZrobienia && t - stOst >= (uint32_t)stMs) {
       stOst = t; int kier = stDoZrobienia > 0 ? 1 : -1; stFaza = (stFaza + kier + 8) % 8; stPisz(stFaza); stDoZrobienia -= kier;

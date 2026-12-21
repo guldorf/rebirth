@@ -309,6 +309,13 @@ function budujSter(t) {
       const ust = us => { if (us) { r.value = us; wv.textContent = us + ' µs'; } else wv.textContent = 'puszczone'; wyslijDl('s' + d.pin, 'S ' + d.pin + ' ' + us); };
       r.oninput = () => ust(+r.value); e.querySelectorAll('button').forEach(b => b.onclick = () => ust(+b.dataset.us));
     }
+    if (d.typ === 'srodek') {                // serwo na środek (1500 µs) — wybór nóżki, ±45°, puść
+      e.innerHTML = '<b>Nóżka serwa</b> <select class="pin">' + d.piny.map(p => '<option value="' + p[0] + '">GPIO' + p[0] + ' — ' + esc(p[1]) + '</option>').join('') + '</select> albo GPIO <input class="inny" type="number" min="1" max="48" style="width:64px"> — <span class="wv">nie ustawione</span>'
+        + '<div class="rz"><button class="btn" data-us="1500">środek 90°</button><button class="btn mal" data-us="1000">−45°</button><button class="btn mal" data-us="2000">+45°</button><button class="btn mal" data-us="0">puść</button><button class="btn mal" data-wsz="1">wszystkie z listy na środek</button></div>';
+      const pin = () => +(e.querySelector('.inny').value || e.querySelector('.pin').value), wv = e.querySelector('.wv');
+      e.querySelectorAll('button[data-us]').forEach(b => b.onclick = () => { const us = +b.dataset.us; wyslij('S ' + pin() + ' ' + us); wv.textContent = us ? 'GPIO' + pin() + ': ' + us + ' µs' + (us === 1500 ? ' (środek)' : '') : 'GPIO' + pin() + ' puszczone'; });
+      e.querySelector('button[data-wsz]').onclick = () => { wyslij('SRODEK ' + d.piny.map(p => p[0]).join(',')); wv.textContent = 'wszystkie na środku: ' + d.piny.map(p => 'GPIO' + p[0]).join(', '); };
+    }
     if (d.typ === 'pwm') {
       e.innerHTML = '<b>' + esc(d.nazwa) + '</b> <span class="szary">(PWM GPIO' + d.pin + ')</span><div class="rz"><input type="range" min="0" max="1023" value="0"><button class="btn mal" data-v="1023">pełna</button><button class="btn mal" data-v="0">zgaś</button></div>';
       const r = e.querySelector('input'); r.oninput = () => wyslijDl('l' + d.pin, 'L ' + d.pin + ' ' + r.value);

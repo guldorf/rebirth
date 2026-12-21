@@ -1,4 +1,5 @@
-// REBIRTH — Tester zagadek: przydział nóżek i definicje testów (2026-12-15).
+// REBIRTH — Tester zagadek: przydział nóżek i definicje testów (2026-12-15, aktualizacja 2026-12-21: serwo schowka pod niebem,
+// test „serwo na środek”, tryby 2× szybciej przy pracy reaktora, rdzeń na przednim sześciokącie).
 // JEDYNE miejsce z przydziałem nóżek ESP32-S3 — program esp32/rebirth_tester wykonuje tylko polecenia ze strony.
 // Gdy zmienisz nóżkę tutaj, zmień ją też w programach gry (wieża, schowek), kiedy powstaną.
 
@@ -7,6 +8,7 @@ const PINY = {
     hall_beben: 1, hall_antena: 2, hall_wieza: 4,          // SS49E prosto do ADC1
     sda: 8, scl: 9,                                          // I²C: MCP23017 w wieży + przez zawias do blatu
     serwo_beben: 11, serwo_kryptex: 12,
+    serwo_niebo: 10,                                         // 2026-12-18: zamek klapy schowka pod niebem (segmenty 3+4), przez zawias 2|3 — 7. żyła do potwierdzenia
     ws_pasek: 13, ws_blat: 14,                               // pasek ściany 1 / dane do blatu (rdzeń, pierścienie totemów)
     enc_clk: 15, enc_dt: 16,                                 // KY-040 korby
     df_tx: 17, df_rx: 18,                                    // DFPlayer
@@ -79,6 +81,14 @@ const TESTY = [
     ster: [{ typ: 'df' }],
     uwagi: 'Sprawdź głośność w zamkniętym pudełku (rozpiska: tel-df). Brak odpowiedzi i brak dźwięku = zamienione RX/TX albo brak karty.' },
 
+  { id: 'srodek', krok: 'wspolne', esp: 'wieza', nazwa: 'Serwo na środek (90°) — przed założeniem orczyka',
+    opis: 'Ustawia serwo w połowie zakresu (1500 µs: 90° dla SG90, 135° dla serwa bębna 270°) i trzyma je tam. Wtedy zakładasz orczyk w położeniu z instrukcji montażu i wkręcasz śrubkę — każde serwo ma potem tyle samo ruchu w obie strony. Działa tak samo na ESP schowka (szufladka GPIO' + SCH.serwo_szufladka + ').',
+    polacz: [serwo('dowolne (nóżka do wyboru niżej)', W.serwo_beben)],
+    start: [],
+    widok: [],
+    ster: [{ typ: 'srodek', piny: [[W.serwo_beben, 'bęben (270°)'], [W.serwo_kryptex, 'klapka kryptexu'], [W.serwo_niebo, 'schowek pod niebem'], [SCH.serwo_szufladka, 'szufladka (ESP schowka)']] }],
+    uwagi: 'Bez strony: w monitorze portu Arduino (115200, „Nowa linia”) wpisz SRODEK 11 albo kilka naraz: SRODEK 10,11,12. „X” albo „puść” zwalnia serwo. Serwo bez orczyka może się chwilę ustawiać — to normalne.' },
+
   { id: 'zasilanie', krok: 'wspolne', esp: null, nazwa: 'Zasilanie 18650 + IP5328P',
     lista: ['Ładowanie przez USB-C z tyłu wieży (dioda modułu świeci)', 'Miernik: 5 V na wyjściu bez obciążenia (4,9–5,2 V)', 'Pod obciążeniem: pasek LED na biało + 2 serwa ruszają naraz → napięcie nie spada poniżej 4,7 V, ESP się nie resetuje', 'Klucz zasilania (pogo w ścianie 4): po wyjęciu wszystko gaśnie, po włożeniu wraca (moduł sam się budzi? jeśli nie — przycisk modułu)', 'Czas pracy: 2 h zabawy (pasek, dźwięk) na pełnych ogniwach'] },
 
@@ -130,12 +140,12 @@ const TESTY = [
     uwagi: 'Jeden klik = 4 zmiany stanu (EC11). Jeśli kierunek odwrotny — zamień CLK i DT.' },
 
   { id: 'tryby', krok: 'zegary', esp: 'schowek', nazwa: 'Tryby w schowku — silnik 28BYJ-48',
-    opis: 'Za korbą do końca „Zegarów”, potem tryby kręcą się same: co 1 s mały skok jak wskazówka sekundowa.',
+    opis: 'Za korbą do końca „Zegarów”, potem tryby kręcą się same: co 1 s mały skok jak wskazówka sekundowa; gdy reaktor pracuje — co 0,5 s (2× szybciej), w czasie awarii stoją. Od 2026-12-18 pod pleksą 9 kół (8 planet + Pluton).',
     polacz: [{ nazwa: 'ULN2003 (sterownik)', piny: [['IN1', 'ESP:GPIO' + SCH.step[0], 'zolty'], ['IN2', 'ESP:GPIO' + SCH.step[1], 'bialy'], ['IN3', 'ESP:GPIO' + SCH.step[2], 'niebieski'], ['IN4', 'ESP:GPIO' + SCH.step[3], 'zielony'], ['+ (5–12 V)', 'ESP:5V', 'czerwony'], ['−', 'ESP:GND', 'czarny']],
       uwaga: 'silnik 28BYJ-48 we wtyczkę ULN2003 (5 żył)' }],
     start: ['STEP ' + SCH.step.join(',')],
     widok: [{ typ: 'st' }, { typ: 'now' }],
-    ster: [{ typ: 'btn', label: '¼ obrotu →', cmd: 'STEPM 1024 2' }, { typ: 'btn', label: '¼ obrotu ←', cmd: 'STEPM -1024 2' }, { typ: 'btn', label: 'skokowo co 1 s', cmd: 'STEPT 1' }, { typ: 'btn', label: 'stop skoków', cmd: 'STEPT 0' },
+    ster: [{ typ: 'btn', label: '¼ obrotu →', cmd: 'STEPM 1024 2' }, { typ: 'btn', label: '¼ obrotu ←', cmd: 'STEPM -1024 2' }, { typ: 'btn', label: 'skokowo co 1 s', cmd: 'STEPT 1' }, { typ: 'btn', label: 'reaktor: co 0,5 s', cmd: 'STEPT 500' }, { typ: 'btn', label: 'stop skoków', cmd: 'STEPT 0' },
       { typ: 'btn', label: 'za korbą (odbieraj ESP-NOW)', cmd: ['NOW 2', 'STEPK 64'] }, { typ: 'btn', label: 'nie za korbą', cmd: ['STEPK 0', 'NOW 0'] }],
     uwagi: 'Za korbą: na ESP wieży test „korba” z „wysyłaj do schowka”, tu „za korbą” — licznik ESP-NOW rośnie przy kręceniu.' },
 
@@ -195,9 +205,16 @@ const TESTY = [
     uwagi: 'Każdy segment: w dole „puszczony”, w górze „wciśnięty”, bez drgań przy lekkim stuknięciu.' },
 
   // ---------- AKT IV ----------
-  { id: 'planety', krok: 'planety', esp: null, lista: ['Karteczka Atlas przyłożona do telefonu Astronoma otwiera Atlas nieba', 'Inny telefon nie otwiera'] },
+  { id: 'planety', krok: 'planety', esp: null, lista: ['Karteczka Atlas przyłożona do telefonu Astronoma otwiera Atlas nieba', 'Inny telefon nie otwiera', 'AR planet trzyma się obrazu nieba na klapie (segmenty 3+4, pod kątem ok. 42°)'] },
+  { id: 'niebo', krok: 'planety', esp: 'wieza', nazwa: 'Schowek pod niebem — zamek klapy (serwo SG90)',
+    opis: 'Klapa z obrazem nieba na segmentach 3+4. Krótkie ramię orczyka (ok. 10 mm) wchodzi pod wargę haka klapy: 0° = zamknięte, ok. 120° = otwarte — sprężynki z długopisu uchylają klapę. Pod klapą list z 30 tytułami.',
+    polacz: [serwo('zamek klapy nieba', W.serwo_niebo)],
+    start: [],
+    widok: [],
+    ster: [{ typ: 'serwo', pin: W.serwo_niebo, nazwa: 'zamek klapy', pozycje: [['zamknięte 0°', us180(0)], ['środek 90°', us180(90)], ['otwarte 120°', us180(120)]] }],
+    uwagi: 'Montaż orczyka: serwo na 0°, orczyk pod wargą haka (zamknięta klapa nie daje się podnieść palcem). Potem 120° — klapa uchyla się sama. Przewód serwa wnęką segmentu 3 przez zawias 2|3 do wieży.' },
   { id: 'rdzen', krok: 'zaplon', esp: 'wieza', nazwa: 'Rdzeń — pierścień LED (rozruch reaktora)',
-    opis: 'Po zapłonie reaktor rusza: pierścień WS2812B pod kopułą rdzenia rozświetla się i gaśnie (awaria). Dane z wieży przez zawias do blatu. Od 2026-12-15 bez 4 gniazd fragmentów.',
+    opis: 'Po zapłonie reaktor rusza: pierścień WS2812B pod kopułą rdzenia rozświetla się i gaśnie (awaria); przy pracy reaktora pasek wieży pulsuje 2× szybciej. Od 2026-12-18 rdzeń z kopułą i fiolką stoi na przednim sześciokącie (zamek pod spodem); dane z wieży przez zawias do blatu.',
     polacz: [wsTasma('pierścień rdzenia', W.ws_blat, W.n_rdzen)],
     start: ['WS 1 ' + W.ws_blat + ' ' + W.n_rdzen, 'WSB 1 60', 'WSA 1 2'],
     widok: [],
