@@ -1,0 +1,62 @@
+{
+ "grupa": "szufladka",
+ "tytul": "Szufladka z kołem-kluczem",
+ "skrypt": "cad/szufladka.py",
+ "opis": "W bocznym trójkącie schowka z trybami, za płytą z osiami: kaseta (rura-prowadnica), w niej szufladka; serwo SG90 wypycha ją orczykiem przez otwór w ściance bocznej.",
+ "czesci": [
+  {
+   "id": "kaseta",
+   "nazwa": "kaseta (prowadnica + uchwyt serwa)",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kaseta.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    81.3,
+    41.7,
+    19.2
+   ]
+  },
+  {
+   "id": "szufladka",
+   "nazwa": "szufladka (kieszeń na koło-klucz)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    60.0,
+    0.0,
+    0.0
+   ],
+   "plik": "szufladka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    69.2,
+    33.2,
+    10.0
+   ]
+  },
+  {
+   "id": "serwo",
+   "nazwa": "serwo SG90",
+   "kolor": "#3b5a8a",
+   "wybuch": [
+    -30.0,
+    0.0,
+    25.0
+   ],
+   "plik": null,
+   "kupione": true,
+   "przezr": 1.0,
+   "mm": [
+    32.3,
+    26.7,
+    12.2
+   ]
+  }
+ ]
+}

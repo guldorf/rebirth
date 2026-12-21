@@ -1,0 +1,206 @@
+{
+ "grupa": "sloty",
+ "tytul": "Klapka slotów (segment 1)",
+ "skrypt": "cad/klapka_slotow.py",
+ "opis": "Klapka nad 7 slotami baterii: 3 suwaki z magnesami przesuwa się kółkami z wieczka szkatułki na fazy Księżyca, potem pokrętło chowa rygle.",
+ "czesci": [
+  {
+   "id": "segment1",
+   "nazwa": "segment 1 (pogrubiony, wgłębienie na sloty)",
+   "kolor": "#6b5236",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "segment1_sloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    106.0,
+    300.0,
+    12.6
+   ]
+  },
+  {
+   "id": "obudowa",
+   "nazwa": "obudowa zamka",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    0.0,
+    0.0,
+    20.0
+   ],
+   "plik": "klapka_obudowa.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    83.4,
+    279.4,
+    7.4
+   ]
+  },
+  {
+   "id": "rygiel_n",
+   "nazwa": "rygiel N",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    35.0,
+    35.0
+   ],
+   "plik": "klapka_rygiel_n.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    78.1,
+    135.4,
+    2.4
+   ]
+  },
+  {
+   "id": "rygiel_s",
+   "nazwa": "rygiel S",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    -35.0,
+    35.0
+   ],
+   "plik": "klapka_rygiel_s.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    78.1,
+    135.4,
+    2.4
+   ]
+  },
+  {
+   "id": "tarcza",
+   "nazwa": "tarcza",
+   "kolor": "#b8693a",
+   "wybuch": [
+    0.0,
+    0.0,
+    50.0
+   ],
+   "plik": "klapka_tarcza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    19.0,
+    19.0,
+    6.7
+   ]
+  },
+  {
+   "id": "pokretlo",
+   "nazwa": "pokrętło",
+   "kolor": "#e0c06a",
+   "wybuch": [
+    0.0,
+    0.0,
+    65.0
+   ],
+   "plik": "klapka_pokretlo.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    21.9,
+    21.9,
+    10.4
+   ]
+  },
+  {
+   "id": "suwak_1",
+   "nazwa": "suwak 1 (magnes)",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    0.0,
+    0.0,
+    80.0
+   ],
+   "plik": "klapka_suwak.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    16.0,
+    12.0,
+    5.6
+   ]
+  },
+  {
+   "id": "suwak_2",
+   "nazwa": "suwak 2 (magnes)",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    0.0,
+    0.0,
+    80.0
+   ],
+   "plik": "klapka_suwak.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    16.0,
+    12.0,
+    5.6
+   ]
+  },
+  {
+   "id": "suwak_3",
+   "nazwa": "suwak 3 (magnes)",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    0.0,
+    0.0,
+    80.0
+   ],
+   "plik": "klapka_suwak.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    16.0,
+    12.0,
+    5.6
+   ]
+  },
+  {
+   "id": "wierzch",
+   "nazwa": "klapka — wierzch",
+   "kolor": "#d9c48a",
+   "wybuch": [
+    0.0,
+    0.0,
+    100.0
+   ],
+   "plik": "klapka_wierzch.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    83.4,
+    279.4,
+    4.8
+   ]
+  },
+  {
+   "id": "znaki",
+   "nazwa": "klapka — znaki faz",
+   "kolor": "#2a1d10",
+   "wybuch": [
+    0.0,
+    0.0,
+    100.0
+   ],
+   "plik": "klapka_wierzch_znaki.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    59.5,
+    144.5,
+    0.6
+   ]
+  }
+ ]
+}

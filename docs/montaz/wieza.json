@@ -1,0 +1,458 @@
+{
+ "grupa": "wieza",
+ "tytul": "Wieża",
+ "skrypt": "cad/wieza.py",
+ "opis": "Dziesięciokątna wieża z 3 pierścieni ze ścieżkami; w środkowym 9 przesuwanych segmentów (tu w górze), na dachu kielich anteny, w ścianie 4 klucz zasilania.",
+ "czesci": [
+  {
+   "id": "p1",
+   "nazwa": "pierścień 1 (dół) — baza",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "wieza_1_dol_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    129.5,
+    123.2,
+    109.0
+   ]
+  },
+  {
+   "id": "p1b",
+   "nazwa": "pierścień 1 — białe ścieżki",
+   "kolor": "#f4f1ea",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "wieza_1_dol_bialy.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    128.3,
+    123.2,
+    102.8
+   ]
+  },
+  {
+   "id": "p2",
+   "nazwa": "pierścień 2 (środek, segmenty)",
+   "kolor": "#b8a06a",
+   "wybuch": [
+    0.0,
+    0.0,
+    70.0
+   ],
+   "plik": "wieza_2_srodek.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    129.5,
+    123.2,
+    77.0
+   ]
+  },
+  {
+   "id": "p3",
+   "nazwa": "pierścień 3 (góra z dachem) — baza",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    140.0
+   ],
+   "plik": "wieza_3_gora_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    129.6,
+    123.2,
+    73.0
+   ]
+  },
+  {
+   "id": "p3b",
+   "nazwa": "pierścień 3 — białe ścieżki",
+   "kolor": "#f4f1ea",
+   "wybuch": [
+    0.0,
+    0.0,
+    140.0
+   ],
+   "plik": "wieza_3_gora_bialy.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    107.5,
+    104.9,
+    69.9
+   ]
+  },
+  {
+   "id": "kielich",
+   "nazwa": "kielich anteny",
+   "kolor": "#e0c06a",
+   "wybuch": [
+    0.0,
+    0.0,
+    190.0
+   ],
+   "plik": "kielich_anteny.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    22.0,
+    22.0,
+    10.0
+   ]
+  },
+  {
+   "id": "klucz",
+   "nazwa": "klucz zasilania (zaślepka USB)",
+   "kolor": "#d9b45a",
+   "wybuch": [
+    42.97302440480841,
+    -41.87265424479013,
+    0.0
+   ],
+   "plik": "klucz_zasilania_*",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    15.8,
+    15.3,
+    36.8
+   ]
+  },
+  {
+   "id": "segment_0",
+   "nazwa": "segment ściany 0",
+   "kolor": "#2b2b2b",
+   "wybuch": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "plik": "segment.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    37.0,
+    4.3,
+    40.0
+   ]
+  },
+  {
+   "id": "slizg_0",
+   "nazwa": "ślizg ściany 0",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    0.7606249687884397,
+    29.990355944150703,
+    0.0
+   ],
+   "plik": "slizg_P.stl / slizg_L.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    14.8,
+    6.2,
+    36.0
+   ]
+  },
+  {
+   "id": "segment_2",
+   "nazwa": "segment ściany 2",
+   "kolor": "#2b2b2b",
+   "wybuch": [
+    42.79754323328191,
+    13.905764746872634,
+    0.0
+   ],
+   "plik": "segment.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.9,
+    35.7,
+    40.0
+   ]
+  },
+  {
+   "id": "slizg_2",
+   "nazwa": "ślizg ściany 2",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    28.800696800974414,
+    8.397610599351589,
+    0.0
+   ],
+   "plik": "slizg_P.stl / slizg_L.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    8.5,
+    16.0,
+    36.0
+   ]
+  },
+  {
+   "id": "segment_3",
+   "nazwa": "segment ściany 3",
+   "kolor": "#2b2b2b",
+   "wybuch": [
+    42.797543233281914,
+    -13.90576474687263,
+    0.0
+   ],
+   "plik": "segment.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.9,
+    35.7,
+    40.0
+   ]
+  },
+  {
+   "id": "slizg_3",
+   "nazwa": "ślizg ściany 3",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    28.800696800974414,
+    -8.397610599351587,
+    0.0
+   ],
+   "plik": "slizg_P.stl / slizg_L.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    8.5,
+    16.0,
+    36.0
+   ]
+  },
+  {
+   "id": "segment_4",
+   "nazwa": "segment ściany 4",
+   "kolor": "#2b2b2b",
+   "wybuch": [
+    26.450336353161298,
+    -36.40576474687263,
+    0.0
+   ],
+   "plik": "segment.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    30.8,
+    23.0,
+    40.0
+   ]
+  },
+  {
+   "id": "slizg_4",
+   "nazwa": "ślizg ściany 4",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    16.639133176068267,
+    -24.962757202461916,
+    0.0
+   ],
+   "plik": "slizg_P.stl / slizg_L.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    15.6,
+    10.7,
+    36.0
+   ]
+  },
+  {
+   "id": "segment_5",
+   "nazwa": "segment ściany 5",
+   "kolor": "#2b2b2b",
+   "wybuch": [
+    5.377919957817595e-15,
+    -45.0,
+    0.0
+   ],
+   "plik": "segment.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    37.0,
+    4.3,
+    40.0
+   ]
+  },
+  {
+   "id": "slizg_5",
+   "nazwa": "ślizg ściany 5",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    0.7606249687884433,
+    -29.990355944150703,
+    0.0
+   ],
+   "plik": "slizg_P.stl / slizg_L.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    14.8,
+    6.2,
+    36.0
+   ]
+  },
+  {
+   "id": "segment_6",
+   "nazwa": "segment ściany 6",
+   "kolor": "#2b2b2b",
+   "wybuch": [
+    -26.450336353161287,
+    -36.40576474687264,
+    0.0
+   ],
+   "plik": "segment.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    30.8,
+    23.0,
+    40.0
+   ]
+  },
+  {
+   "id": "slizg_6",
+   "nazwa": "ślizg ściany 6",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    -18.60893941961293,
+    -23.53098752022906,
+    0.0
+   ],
+   "plik": "slizg_P.stl / slizg_L.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    13.4,
+    13.7,
+    36.0
+   ]
+  },
+  {
+   "id": "segment_7",
+   "nazwa": "segment ściany 7",
+   "kolor": "#2b2b2b",
+   "wybuch": [
+    -42.79754323328191,
+    -13.90576474687264,
+    0.0
+   ],
+   "plik": "segment.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.9,
+    35.7,
+    40.0
+   ]
+  },
+  {
+   "id": "slizg_7",
+   "nazwa": "ślizg ściany 7",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    -28.800696800974414,
+    -8.39761059935159,
+    0.0
+   ],
+   "plik": "slizg_P.stl / slizg_L.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    8.5,
+    16.0,
+    36.0
+   ]
+  },
+  {
+   "id": "segment_8",
+   "nazwa": "segment ściany 8",
+   "kolor": "#2b2b2b",
+   "wybuch": [
+    -42.797543233281914,
+    13.905764746872626,
+    0.0
+   ],
+   "plik": "segment.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.9,
+    35.7,
+    40.0
+   ]
+  },
+  {
+   "id": "slizg_8",
+   "nazwa": "ślizg ściany 8",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    -28.188944998880423,
+    10.265640742306067,
+    0.0
+   ],
+   "plik": "slizg_P.stl / slizg_L.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    10.5,
+    14.8,
+    36.0
+   ]
+  },
+  {
+   "id": "segment_9",
+   "nazwa": "segment ściany 9",
+   "kolor": "#2b2b2b",
+   "wybuch": [
+    -26.4503363531613,
+    36.40576474687263,
+    0.0
+   ],
+   "plik": "segment.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    30.8,
+    23.0,
+    40.0
+   ]
+  },
+  {
+   "id": "slizg_9",
+   "nazwa": "ślizg ściany 9",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    -16.63913317606827,
+    24.962757202461916,
+    0.0
+   ],
+   "plik": "slizg_P.stl / slizg_L.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    15.6,
+    10.7,
+    36.0
+   ]
+  }
+ ]
+}

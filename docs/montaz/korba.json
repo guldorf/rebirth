@@ -1,0 +1,62 @@
+{
+ "grupa": "korba",
+ "tytul": "Korba i sprzęgło z enkoderem",
+ "skrypt": "cad/korba_enkoder.py",
+ "opis": "Uchwyt z enkoderem KY-040 od środka ściany; sprzęgło na osi enkodera wystaje kołnierzem; korba z figurki wchodzi czopem w sprzęgło.",
+ "czesci": [
+  {
+   "id": "uchwyt",
+   "nazwa": "uchwyt enkodera",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "korba_uchwyt.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    37.0,
+    24.0,
+    27.6
+   ]
+  },
+  {
+   "id": "sprzeglo",
+   "nazwa": "sprzęgło na osi enkodera",
+   "kolor": "#e0c06a",
+   "wybuch": [
+    0.0,
+    0.0,
+    25.0
+   ],
+   "plik": "korba_sprzeglo.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    18.0,
+    18.0,
+    21.6
+   ]
+  },
+  {
+   "id": "korba",
+   "nazwa": "korba (2 części w figurce)",
+   "kolor": "#b8693a",
+   "wybuch": [
+    0.0,
+    0.0,
+    60.0
+   ],
+   "plik": "korba.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    26.5,
+    8.4,
+    22.5
+   ]
+  }
+ ]
+}

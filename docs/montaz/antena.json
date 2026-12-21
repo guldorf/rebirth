@@ -1,0 +1,170 @@
+{
+ "grupa": "antena",
+ "tytul": "Antena = śrubokręt",
+ "skrypt": "cad/antena.py",
+ "opis": "Złożony śrubokręt w leżącej wieży: 5 segmentów z dachu na trzpieniu śruby, przez złoty kołnierz w ścianie 5 i rurę-prowadnicę; śruba w nakrętce w ścianie 0 trzyma wieżę w blacie.",
+ "czesci": [
+  {
+   "id": "sruba",
+   "nazwa": "śruba blokująca wieżę",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    0.0,
+    0.0,
+    -40.0
+   ],
+   "plik": "sruba.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    10.8,
+    10.8,
+    25.5
+   ]
+  },
+  {
+   "id": "nakretka",
+   "nazwa": "nakrętka (w ścianie 0)",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    0.0,
+    0.0,
+    -15.0
+   ],
+   "plik": "nakretka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    32.0,
+    32.0,
+    38.0
+   ]
+  },
+  {
+   "id": "rura",
+   "nazwa": "rura-prowadnica",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    45.0,
+    0.0,
+    0.0
+   ],
+   "plik": "rura.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    16.0,
+    16.0,
+    85.2
+   ]
+  },
+  {
+   "id": "kolnierz",
+   "nazwa": "złoty kołnierz (ściana 5)",
+   "kolor": "#e0c06a",
+   "wybuch": [
+    -45.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kolnierz.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    22.0,
+    22.0,
+    10.5
+   ]
+  },
+  {
+   "id": "segment_1",
+   "nazwa": "segment 1 (2 połówki na magnesach)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    30.0
+   ],
+   "plik": "segment_polowka_1.stl + _2",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.0,
+    12.0,
+    32.1
+   ]
+  },
+  {
+   "id": "segment_2",
+   "nazwa": "segment 2 (2 połówki na magnesach)",
+   "kolor": "#b8693a",
+   "wybuch": [
+    0.0,
+    0.0,
+    52.0
+   ],
+   "plik": "segment_polowka_1.stl + _2",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.0,
+    12.0,
+    32.1
+   ]
+  },
+  {
+   "id": "segment_3",
+   "nazwa": "segment 3 (2 połówki na magnesach)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    74.0
+   ],
+   "plik": "segment_polowka_1.stl + _2",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.0,
+    12.0,
+    32.1
+   ]
+  },
+  {
+   "id": "segment_4",
+   "nazwa": "segment 4 (2 połówki na magnesach)",
+   "kolor": "#b8693a",
+   "wybuch": [
+    0.0,
+    0.0,
+    96.0
+   ],
+   "plik": "segment_polowka_1.stl + _2",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.0,
+    12.0,
+    32.1
+   ]
+  },
+  {
+   "id": "segment_5",
+   "nazwa": "segment 5 (2 połówki na magnesach)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    118.0
+   ],
+   "plik": "segment_polowka_1.stl + _2",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.0,
+    12.0,
+    32.1
+   ]
+  }
+ ]
+}

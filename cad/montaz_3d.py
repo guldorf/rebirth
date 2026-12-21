@@ -33,10 +33,208 @@ def rdzen():
     ])
 
 
-GRUPY = {'rdzen': rdzen}
+def _rad(m, c, dl):
+    """kierunek rozstrzelenia promieniowo od punktu c (x, y) o dl mm"""
+    b = m.bounding_box(); x, y = (b[0] + b[3]) / 2 - c[0], (b[1] + b[4]) / 2 - c[1]; d = math.hypot(x, y) or 1
+    return (x / d * dl, y / d * dl, 0)
+
+
+# ---------------- bęben teleportu (cad/beben.py) ----------------
+def beben():
+    import beben as B
+    return dict(tytul='Bęben teleportu', skrypt='cad/beben.py',
+                opis='W pierścieniu 1 wieży. Płyta dolna leży na podstawie wieży (oś Ø6, słupki); bęben Ø90 z 4 kieszeniami kręci się na osi; serwo 270° wisi na płycie górnej wałkiem w dół i kręci bęben przez 2 koła zębate (z20 → z16).',
+                czesci=[
+        czesc('dol', B.dol(), 'płyta dolna (oś, słupki, gniazdo SS49E)', '#a55a2e', (0, 0, 0), 'beben_dol.stl'),
+        czesc('beben', B.beben(), 'bęben z kołem z16 (4 kieszenie)', '#c9a24a', (0, 0, 45), 'beben.stl'),
+        czesc('kolo_serwa', B.kolo_serwa().translate([B.SER_XY[0], B.SER_XY[1], B.KOLO_Z0]), 'koło z20 na orczyku serwa', '#e0c06a', (30, 0, 95), 'beben_kolo_serwa.stl'),
+        czesc('gora', B.gora(), 'płyta górna (serwo, trzpień, LED)', '#8c6a3a', (0, 0, 125), 'beben_gora.stl'),
+        czesc('serwo', B.serwo_obrys(), 'serwo 270° (MG90S)', '#3b5a8a', (0, 0, 165), kupione=True),
+    ])
+
+
+# ---------------- antena = śrubokręt (cad/antena.py) ----------------
+def antena():
+    import antena as A
+    seg = A.segment()
+    cz = [czesc('sruba', A.sruba().rotate([0, 0, 240]).translate([0, 0, A.GW_DOL]), 'śruba blokująca wieżę', '#8a8f96', (0, 0, -40), 'sruba.stl'),
+          czesc('nakretka', A.nakretka().translate([0, 0, A.NAKR_Z]), 'nakrętka (w ścianie 0)', '#a55a2e', (0, 0, -15), 'nakretka.stl'),
+          czesc('rura', A.rura().translate([0, 0, A.LEJEK_H]), 'rura-prowadnica', '#8c6a3a', (45, 0, 0), 'rura.stl'),
+          czesc('kolnierz', A.kolnierz().translate([0, 0, A.SZER - A.GR]), 'złoty kołnierz (ściana 5)', '#e0c06a', (-45, 0, 0), 'kolnierz.stl')]
+    for k in range(5):
+        cz.append(czesc(f'segment_{k + 1}', seg.translate([0, 0, A.KLUCZ_DOL + A.L * k]), f'segment {k + 1} (2 połówki na magnesach)', ['#c9a24a', '#b8693a'][k % 2], (0, 0, 30 + 22 * k), 'segment_polowka_1.stl + _2'))
+    return dict(tytul='Antena = śrubokręt', skrypt='cad/antena.py',
+                opis='Złożony śrubokręt w leżącej wieży: 5 segmentów z dachu na trzpieniu śruby, przez złoty kołnierz w ścianie 5 i rurę-prowadnicę; śruba w nakrętce w ścianie 0 trzyma wieżę w blacie.', czesci=cz)
+
+
+# ---------------- korba i sprzęgło z enkoderem (cad/korba.py, korba_enkoder.py) ----------------
+def korba():
+    import korba_enkoder as E
+    _, korb = E.kontrola()
+    return dict(tytul='Korba i sprzęgło z enkoderem', skrypt='cad/korba_enkoder.py',
+                opis='Uchwyt z enkoderem KY-040 od środka ściany; sprzęgło na osi enkodera wystaje kołnierzem; korba z figurki wchodzi czopem w sprzęgło.',
+                czesci=[czesc('uchwyt', E.uchwyt(), 'uchwyt enkodera', '#8c6a3a', (0, 0, 0), 'korba_uchwyt.stl'),
+                        czesc('sprzeglo', E.sprzeglo().translate([0, 0, E.Z_KOLN]), 'sprzęgło na osi enkodera', '#e0c06a', (0, 0, 25), 'korba_sprzeglo.stl'),
+                        czesc('korba', korb, 'korba (2 części w figurce)', '#b8693a', (0, 0, 60), 'korba.stl')])
+
+
+# ---------------- kryptex (cad/kryptex.py) ----------------
+def kryptex():
+    import kryptex as K
+    cz = [czesc('obudowa', K.obudowa(), 'obudowa (rura z kołnierzem)', '#8c6a3a', (0, 0, 0), 'kryptex_obudowa.stl'),
+          czesc('tarcza_dol', K.tarcza_dol(), 'tarcza dolna (magnes)', '#a55a2e', (0, 0, -35), 'kryptex_tarcza_dol.stl'),
+          czesc('szuflada', K.szuflada(), 'szuflada', '#e0c06a', (0, 0, 70), 'kryptex_szuflada.stl'),
+          czesc('tarcza_gora', K.tarcza_gora(), 'tarcza górna (przyklejona do szuflady)', '#c9a24a', (0, 0, 95), 'kryptex_tarcza_gora.stl')]
+    for k in range(1, 6):
+        b, l = K.pierscien(k)
+        sx = 75 if k % 2 else -75
+        cz.append(czesc(f'pierscien_{k}', b, f'pierścień {k} (1–20)', '#c9a24a', (sx, 0, 0), f'kryptex_pierscien_{k}_baza.stl'))
+        cz.append(czesc(f'pierscien_{k}_liczby', l, f'pierścień {k} — liczby', '#2a1d10', (sx, 0, 0), f'kryptex_pierscien_{k}_liczby.stl'))
+    return dict(tytul='Kryptex', skrypt='cad/kryptex.py', opis='Cylindryczny kryptex w wieży: 5 pierścieni z liczbami 1–20 na obudowie; po ustawieniu kodu szuflada z tarczą górną wysuwa się do góry.', czesci=cz)
+
+
+# ---------------- zamek z glifami (cad/zamek.py) ----------------
+def zamek():
+    import zamek as Z
+    ring = [Z.ring_part(k) for k in range(3)]
+    cap, capin = Z.cap_part(); body, mark = Z.body_part()
+    cz = [czesc('korpus', body, 'korpus zamka (sześciokąt)', '#efe5cc', (0, 0, 0), 'zamek_korpus.stl'),
+          czesc('znacznik', mark, 'znacznik na korpusie', '#2a1d10', (0, 0, 0), 'zamek_korpus_znacznik.stl'),
+          czesc('pokrywa', Z.back_part(), 'pokrywa tylna', '#d9d0b8', (0, 0, -95), 'zamek_pokrywa_tylna.stl'),
+          czesc('zasuwka', Z.slider_part(), 'zasuwka', '#c9a24a', (125, -40, -40), 'zamek_zasuwka.stl'),
+          czesc('zawleczka', Z.pin_part(), 'zawleczka', '#3b3a38', (150, -40, -40), 'zamek_zawleczka.stl')]
+    for k, nm in enumerate(['zew', 'srod', 'wewn']):
+        cz.append(czesc(f'pierscien_{nm}', ring[k][0], f'pierścień {["zewnętrzny", "środkowy", "wewnętrzny"][k]}', ['#c9a24a', '#b8693a', '#e0c06a'][k], (0, 0, 30 + 24 * k), f'zamek_pierscien_{nm}.stl'))
+        cz.append(czesc(f'glify_{nm}', ring[k][1], f'glify — pierścień {nm}', '#2a1d10', (0, 0, 30 + 24 * k), f'zamek_pierscien_{nm}_glify.stl'))
+    cz += [czesc('srodek', cap, 'środek', '#2a1d10', (0, 0, 110), 'zamek_srodek.stl'), czesc('srodek_wpust', capin, 'wpust środka', '#c9a24a', (0, 0, 110), 'zamek_srodek_wpust.stl')]
+    return dict(tytul='Zamek z glifami (przedni sześciokąt)', skrypt='cad/zamek.py',
+                opis='3 pierścienie z glifami na korpusie; ustawione glify otwierają bramki, zasuwka cofa się i zawleczka wychodzi — pudełko się rozkłada.', czesci=cz)
+
+
+# ---------------- klapka slotów (cad/klapka_slotow.py) ----------------
+def sloty():
+    import klapka_slotow as S
+    W_, Z_ = S.pokrywa(); n, s = S.rygle(0, 0); ws = S.w_segmencie
+    cz = [czesc('segment1', S.segment1(), 'segment 1 (pogrubiony, wgłębienie na sloty)', '#6b5236', (0, 0, 0), 'segment1_sloty.stl'),
+          czesc('obudowa', ws(S.obudowa()), 'obudowa zamka', '#8c6a3a', (0, 0, 20), 'klapka_obudowa.stl'),
+          czesc('rygiel_n', ws(n), 'rygiel N', '#c9a24a', (0, 35, 35), 'klapka_rygiel_n.stl'),
+          czesc('rygiel_s', ws(s), 'rygiel S', '#c9a24a', (0, -35, 35), 'klapka_rygiel_s.stl'),
+          czesc('tarcza', ws(S.tarcza(S.KAT)), 'tarcza', '#b8693a', (0, 0, 50), 'klapka_tarcza.stl'),
+          czesc('pokretlo', ws(S.pokretlo()), 'pokrętło', '#e0c06a', (0, 0, 65), 'klapka_pokretlo.stl')]
+    for i, (x, k) in enumerate(zip(S.TORY, S.KSIEZYC)):
+        cz.append(czesc(f'suwak_{i + 1}', ws(S.suwak(x, S.POZ[k])), f'suwak {i + 1} (magnes)', '#a55a2e', (0, 0, 80), 'klapka_suwak.stl'))
+    cz += [czesc('wierzch', ws(W_), 'klapka — wierzch', '#d9c48a', (0, 0, 100), 'klapka_wierzch.stl'), czesc('znaki', ws(Z_), 'klapka — znaki faz', '#2a1d10', (0, 0, 100), 'klapka_wierzch_znaki.stl')]
+    return dict(tytul='Klapka slotów (segment 1)', skrypt='cad/klapka_slotow.py',
+                opis='Klapka nad 7 slotami baterii: 3 suwaki z magnesami przesuwa się kółkami z wieczka szkatułki na fazy Księżyca, potem pokrętło chowa rygle.', czesci=cz)
+
+
+# ---------------- szkatułka z bateriami (cad/szkatulka.py) ----------------
+def szkatulka():
+    import szkatulka as S
+    sb, sw = S.spod()
+    cz = [czesc('korpus', S.korpus(), 'korpus', '#8c6a3a', (0, 0, 0), 'szkatulka_korpus.stl'),
+          czesc('okucia', S.okucia_na_miejscu(), 'okucia (przód i boki)', '#c9a24a', (0, -25, 0), 'szkatulka_okucia_przod.stl + okucie_boku'),
+          czesc('kolka_przodu', S.kolka_przodu(), 'kółka ozdobne z przodu', '#b8693a', (0, -45, 0), 'szkatulka_kola_ozdobne.stl'),
+          czesc('podpowiedz', S.podpowiedz_na_miejscu(), 'płytka z podpowiedzią (na dnie)', '#efe5cc', (0, 0, 35), 'szkatulka_podpowiedz.stl'),
+          czesc('baterie', S.kostki(), 'baterie-kostki (luzem)', '#7f8fa6', (0, 0, 65), kupione=False),
+          czesc('mostek', S.mostek(), 'mostek mechanizmu', '#a55a2e', (0, 0, 20), 'szkatulka_mostek.stl'),
+          czesc('kolo', S.kolo(), 'koło z gwintem', '#e0c06a', (0, 0, 45), 'szkatulka_kolo.stl'),
+          czesc('nakretka', S.nakretka(), 'pływająca nakrętka', '#8a8f96', (0, 0, 55), 'szkatulka_nakretka.stl'),
+          czesc('zaczep', S.zaczep(), 'zaczep wieczka', '#c9a24a', (0, 0, 85), 'szkatulka_zaczep.stl'),
+          czesc('wieko', S.wieko(), 'wieczko', '#8c6a3a', (0, 0, 110), 'szkatulka_wieko.stl'),
+          czesc('wieko_okucia', S.wieko_okucia(), 'okucia wieczka', '#c9a24a', (0, 0, 115), 'szkatulka_wieko_okucia.stl'),
+          czesc('kolka_wieka', S.kolka_wieka(), 'kółka na wieczku (3 z magnesem)', '#b8693a', (0, 0, 135), 'szkatulka_kolka_magnes.stl'),
+          czesc('klucz', S.klucz(), 'koło-klucz z logo', '#e0c06a', (0, 0, 160), 'kolo_klucz.stl'),
+          czesc('spod', sb + sw, 'zaślepka spodu (tryby i gwiazdozbiory)', '#5a4a2a', (0, 0, -30), 'szkatulka_spod_baza.stl + _wzor')]
+    return dict(tytul='Szkatułka z bateriami', skrypt='cad/szkatulka.py',
+                opis='Koło-klucz w szczelinie wieczka kręci kołem z gwintem — pływająca nakrętka zwalnia zaczep i wieczko się unosi. W środku baterie-kostki na płytce z podpowiedzią.', czesci=cz)
+
+
+# ---------------- szufladka z kołem-kluczem (cad/szufladka.py) ----------------
+def szufladka():
+    import szufladka as S
+    obr = lambda m: m.rotate([180, 0, 0])                                  # (u, t, d w głąb) → z w górę
+    return dict(tytul='Szufladka z kołem-kluczem', skrypt='cad/szufladka.py',
+                opis='W bocznym trójkącie schowka z trybami, za płytą z osiami: kaseta (rura-prowadnica), w niej szufladka; serwo SG90 wypycha ją orczykiem przez otwór w ściance bocznej.',
+                czesci=[czesc('kaseta', obr(S.kaseta()), 'kaseta (prowadnica + uchwyt serwa)', '#8c6a3a', (0, 0, 0), 'kaseta.stl'),
+                        czesc('szufladka', obr(S.szufladka()), 'szufladka (kieszeń na koło-klucz)', '#c9a24a', (60, 0, 0), 'szufladka.stl'),
+                        czesc('serwo', obr(S.sg_korpus()), 'serwo SG90', '#3b5a8a', (-30, 0, 25), kupione=True)])
+
+
+# ---------------- schowek pod niebem (cad/schowek_niebo.py) ----------------
+def schowek_niebo():
+    import schowek_niebo as N
+    from shapely.geometry import Polygon as SP
+    b = N.bryly()
+    def ext2(poly, z0, z1): return m3.CrossSection([list(poly.exterior.coords)[:-1]], m3.FillRule.EvenOdd).extrude(z1 - z0).translate([0, 0, z0])
+    rot = lambda m: m.rotate([90, 0, 0])                                   # (x, y w górę, z wzdłuż) → z w górę
+    kn = (N.KL_N[0], 0, N.KL_N[1]); n4 = (N.N4[0], 0, N.N4[1])
+    v = lambda w, d: tuple(x * d for x in w)
+    serwo = ext2(N.SERWO, N.SV_Y0, N.SV_Y0 + N.SV_H)
+    return dict(tytul='Schowek pod niebem (segmenty 3 + 4)', skrypt='cad/schowek_niebo.py',
+                opis='Segment 4 podniesiony o 60°; klapa z obrazem nieba na zawiasie przy górze segmentu 4, opiera się na zaślepkach. Serwo SG90 krótkim orczykiem trzyma hak klapy; sprężynki w zaślepkach ją uchylają.',
+                czesci=[czesc('seg3', rot(ext2(N.SEG3, 0, 300)), 'segment 3 (blat)', '#6b5236', (0, 0, 0)),
+                        czesc('seg4', rot(ext2(N.SEG4, 0, 300)), 'segment 4 (pod 60°)', '#6b5236', (0, 0, 0)),
+                        czesc('zaslepki', rot(b['zaslepki']), '2 zaślepki końców (sprężynki)', '#8c6a3a', v(kn, 25), 'zaslepki.stl'),
+                        czesc('uchwyt', rot(b['uchwyt']), 'uchwyt serwa', '#a55a2e', v(n4, 20), 'uchwyt_serwa.stl'),
+                        czesc('serwo', rot(serwo), 'serwo SG90', '#3b5a8a', v(n4, 45), kupione=True),
+                        czesc('listwa', rot(b['listwa']), 'listwa zawiasu klapy', '#c9a24a', v(kn, 50), 'listwa.stl'),
+                        czesc('klapa', rot(b['klapa']), 'klapa z obrazem nieba', '#1d2a4a', v(kn, 85), 'klapa.stl')])
+
+
+# ---------------- tabliczki fal (cad/fale.py) ----------------
+def fale():
+    import fale as F
+    cz = []
+    for i, (n, (nazwa, w, kol)) in enumerate(F.FALE.items()):
+        tlo, fala, _ = F.tabliczka(n); dx = i * 40.0
+        cz.append(czesc(f'tlo_{n}', tlo.rotate([180, 0, 0]).translate([dx, 0, F.T]), f'tabliczka {n} — tło', '#1e170f', (0, 0, 0), f'fala_{n}_{nazwa}_tlo.stl'))
+        cz.append(czesc(f'fala_{n}', fala.rotate([180, 0, 0]).translate([dx, 0, F.T]), f'tabliczka {n} — fala ({nazwa})', kol, (0, 0, 12), f'fala_{n}_{nazwa}_fala.stl'))
+    cz.append(czesc('soczewka', F.soczewka().translate([160, 0, 0]), 'soczewka 38 × 22 (PETG)', '#cfe6ff', (0, 0, 0), 'soczewka.stl', przezr=0.6))
+    return dict(tytul='Tabliczki fal i soczewka', skrypt='cad/fale.py', opis='4 tabliczki 30 × 30: ciemne tło + fala w kolorze wtopiona w lico (rozstrzelenie wyjmuje falę). Obok soczewka.', czesci=cz)
+
+
+# ---------------- wieża (cad/wieza.py) ----------------
+def wieza():
+    import wieza as W
+    P1, P2, P3 = W.pierscien1(), W.pierscien2(), W.pierscien3()
+    BS, LS = W.sciezki_scian(); B1 = BS[1] ^ P1; B3 = BS[3] ^ P3
+    BD, _ = W.sciezki_dachu(); B3 = B3 + (BD ^ P3)
+    KZ, KWK = W.klucz_zasilania(), W.klucz_wklad()
+    kl = W.na_scianie(W.SC_USB, KZ + KWK)
+    cz = [czesc('p1', P1 - B1, 'pierścień 1 (dół) — baza', '#c9a24a', (0, 0, 0), 'wieza_1_dol_baza.stl'),
+          czesc('p1b', B1, 'pierścień 1 — białe ścieżki', '#f4f1ea', (0, 0, 0), 'wieza_1_dol_bialy.stl'),
+          czesc('p2', P2, 'pierścień 2 (środek, segmenty)', '#b8a06a', (0, 0, 70), 'wieza_2_srodek.stl'),
+          czesc('p3', P3 - B3, 'pierścień 3 (góra z dachem) — baza', '#c9a24a', (0, 0, 140), 'wieza_3_gora_baza.stl'),
+          czesc('p3b', B3, 'pierścień 3 — białe ścieżki', '#f4f1ea', (0, 0, 140), 'wieza_3_gora_bialy.stl'),
+          czesc('kielich', W.kielich(), 'kielich anteny', '#e0c06a', (0, 0, 190), 'kielich_anteny.stl'),
+          czesc('klucz', kl, 'klucz zasilania (zaślepka USB)', '#d9b45a', _rad(kl, (0, 0), 60), 'klucz_zasilania_*')]
+    for i in W.SCIANY_SEG:
+        sg, sl = W.segment_w_wiezy(i, True)
+        cz.append(czesc(f'segment_{i}', sg, f'segment ściany {i}', '#2b2b2b', _rad(sg, (0, 0), 45), 'segment.stl'))
+        cz.append(czesc(f'slizg_{i}', sl, f'ślizg ściany {i}', '#8a8f96', _rad(sl, (0, 0), 30), 'slizg_P.stl / slizg_L.stl'))
+    return dict(tytul='Wieża', skrypt='cad/wieza.py', opis='Dziesięciokątna wieża z 3 pierścieni ze ścieżkami; w środkowym 9 przesuwanych segmentów (tu w górze), na dachu kielich anteny, w ścianie 4 klucz zasilania.', czesci=cz)
+
+
+# ---------------- bateria-kostka (cad/bateria_kostka.py) ----------------
+def baterie_kostka():
+    import bateria_kostka as B
+    return dict(tytul='Bateria-kostka (na przykładzie Bi)', skrypt='cad/bateria_kostka.py',
+                opis='Obudowa z symbolem pierwiastka (7 wersji, ta sama budowa); w środku wkład z mostkiem i diodą LED (płomień), od spodu dekielek ze złączem pogo.',
+                czesci=[czesc('dekielek', B.dekielek(), 'dekielek ze złączem pogo', '#8c6a3a', (0, 0, -30), 'kostka_dekielek.stl'),
+                        czesc('wklad', B.wklad(), 'wkład', '#efe5cc', (0, 0, 15), 'kostka_wklad.stl'),
+                        czesc('dioda', B.dioda(), 'dioda LED 5 mm', '#fff3c4', (0, 0, 30), kupione=True, przezr=0.8),
+                        czesc('obudowa', B.obudowa('Bi'), 'obudowa Bi (symbol pierwiastka)', '#c9a24a', (0, 0, 60), 'kostka_bi_obudowa.stl', przezr=0.85)])
+
+
+GRUPY = {'rdzen': rdzen, 'baterie_kostka': baterie_kostka, 'beben': beben, 'antena': antena, 'korba': korba, 'kryptex': kryptex, 'zamek': zamek, 'sloty': sloty,
+         'szkatulka': szkatulka, 'szufladka': szufladka, 'schowek_niebo': schowek_niebo, 'fale': fale, 'wieza': wieza}
 
 
 def do_trimesh(m):
+    if isinstance(m, (list, tuple)):                                   # trójkąty (zamek.py): [((x, y, z) × 3), …]
+        a = np.asarray(m, dtype=np.float64).reshape(-1, 3)
+        t = trimesh.Trimesh(a, np.arange(len(a)).reshape(-1, 3), process=True); return t
     me = m.to_mesh()
     return trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
 

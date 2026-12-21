@@ -1,0 +1,98 @@
+{
+ "grupa": "beben",
+ "tytul": "Bęben teleportu",
+ "skrypt": "cad/beben.py",
+ "opis": "W pierścieniu 1 wieży. Płyta dolna leży na podstawie wieży (oś Ø6, słupki); bęben Ø90 z 4 kieszeniami kręci się na osi; serwo 270° wisi na płycie górnej wałkiem w dół i kręci bęben przez 2 koła zębate (z20 → z16).",
+ "czesci": [
+  {
+   "id": "dol",
+   "nazwa": "płyta dolna (oś, słupki, gniazdo SS49E)",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "beben_dol.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    96.0,
+    93.0,
+    75.3
+   ]
+  },
+  {
+   "id": "beben",
+   "nazwa": "bęben z kołem z16 (4 kieszenie)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "plik": "beben.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    90.0,
+    90.0,
+    67.7
+   ]
+  },
+  {
+   "id": "kolo_serwa",
+   "nazwa": "koło z20 na orczyku serwa",
+   "kolor": "#e0c06a",
+   "wybuch": [
+    30.0,
+    0.0,
+    95.0
+   ],
+   "plik": "beben_kolo_serwa.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    22.0,
+    22.0,
+    5.0
+   ]
+  },
+  {
+   "id": "gora",
+   "nazwa": "płyta górna (serwo, trzpień, LED)",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    0.0,
+    0.0,
+    125.0
+   ],
+   "plik": "beben_gora.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    91.0,
+    77.2,
+    11.3
+   ]
+  },
+  {
+   "id": "serwo",
+   "nazwa": "serwo 270° (MG90S)",
+   "kolor": "#3b5a8a",
+   "wybuch": [
+    0.0,
+    0.0,
+    165.0
+   ],
+   "plik": null,
+   "kupione": true,
+   "przezr": 1.0,
+   "mm": [
+    12.4,
+    32.5,
+    22.7
+   ]
+  }
+ ]
+}

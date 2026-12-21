@@ -1,0 +1,260 @@
+{
+ "grupa": "kryptex",
+ "tytul": "Kryptex",
+ "skrypt": "cad/kryptex.py",
+ "opis": "Cylindryczny kryptex w wieży: 5 pierścieni z liczbami 1–20 na obudowie; po ustawieniu kodu szuflada z tarczą górną wysuwa się do góry.",
+ "czesci": [
+  {
+   "id": "obudowa",
+   "nazwa": "obudowa (rura z kołnierzem)",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_obudowa.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    64.9,
+    65.0,
+    56.0
+   ]
+  },
+  {
+   "id": "tarcza_dol",
+   "nazwa": "tarcza dolna (magnes)",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    0.0,
+    0.0,
+    -35.0
+   ],
+   "plik": "kryptex_tarcza_dol.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    4.0
+   ]
+  },
+  {
+   "id": "szuflada",
+   "nazwa": "szuflada",
+   "kolor": "#e0c06a",
+   "wybuch": [
+    0.0,
+    0.0,
+    70.0
+   ],
+   "plik": "kryptex_szuflada.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    58.7,
+    54.2,
+    57.0
+   ]
+  },
+  {
+   "id": "tarcza_gora",
+   "nazwa": "tarcza górna (przyklejona do szuflady)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    95.0
+   ],
+   "plik": "kryptex_tarcza_gora.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    3.0
+   ]
+  },
+  {
+   "id": "pierscien_1",
+   "nazwa": "pierścień 1 (1–20)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_1_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    10.2
+   ]
+  },
+  {
+   "id": "pierscien_1_liczby",
+   "nazwa": "pierścień 1 — liczby",
+   "kolor": "#2a1d10",
+   "wybuch": [
+    75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_1_liczby.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    6.5
+   ]
+  },
+  {
+   "id": "pierscien_2",
+   "nazwa": "pierścień 2 (1–20)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    -75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_2_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    10.2
+   ]
+  },
+  {
+   "id": "pierscien_2_liczby",
+   "nazwa": "pierścień 2 — liczby",
+   "kolor": "#2a1d10",
+   "wybuch": [
+    -75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_2_liczby.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    6.5
+   ]
+  },
+  {
+   "id": "pierscien_3",
+   "nazwa": "pierścień 3 (1–20)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_3_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    10.2
+   ]
+  },
+  {
+   "id": "pierscien_3_liczby",
+   "nazwa": "pierścień 3 — liczby",
+   "kolor": "#2a1d10",
+   "wybuch": [
+    75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_3_liczby.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    6.5
+   ]
+  },
+  {
+   "id": "pierscien_4",
+   "nazwa": "pierścień 4 (1–20)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    -75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_4_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    10.2
+   ]
+  },
+  {
+   "id": "pierscien_4_liczby",
+   "nazwa": "pierścień 4 — liczby",
+   "kolor": "#2a1d10",
+   "wybuch": [
+    -75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_4_liczby.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    6.5
+   ]
+  },
+  {
+   "id": "pierscien_5",
+   "nazwa": "pierścień 5 (1–20)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_5_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    10.2
+   ]
+  },
+  {
+   "id": "pierscien_5_liczby",
+   "nazwa": "pierścień 5 — liczby",
+   "kolor": "#2a1d10",
+   "wybuch": [
+    75.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kryptex_pierscien_5_liczby.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    80.0,
+    80.0,
+    6.5
+   ]
+  }
+ ]
+}

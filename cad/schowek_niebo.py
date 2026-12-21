@@ -121,43 +121,8 @@ d_wal = _q(WAL)
 def przekroj_klapy(kat_otw):
     return [affinity.rotate(g, -kat_otw, origin=OS_KL) for g in (KLAPA, HAK)]
 
-if __name__ == '__main__':
-    print(f'klapa {KL_LEN:.1f} × {Y1 - Y0:.0f} × {KL_T:.0f} mm, pod {math.degrees(math.atan2(KL_U[1], KL_U[0])):.0f}° do blatu; '
-          f'dolna krawędź x = {A[0]:.1f}, górna {B[1]:.1f} mm nad blatem; najgłębiej pod klapą {TROJKAT.area * 2 / KL_LEN:.1f} mm')
-    # 1) zamknięte pudełko: luz do wieży
-    luz = min(g.distance(WIEZA) for g in (KLAPA, LISTWA, HAK))
-    print(f'zamknięte pudełko — luz klapy/listwy do leżącej wieży: {luz:.1f} mm (potrzeba ≥ {ZAPAS_WIEZA})')
-    assert luz >= ZAPAS_WIEZA
-    # 2) otwieranie klapy
-    bez_knk = Point(OS_KL).buffer(KNK_R + 0.4, 48)
-    def ruchome(k): return unary_union(przekroj_klapy(k)).difference(bez_knk)
-    a1 = affinity.rotate(Point(A), -5, origin=OS_KL)
-    assert a1.distance(Point(NAR)) > Point(A).distance(Point(NAR)), 'zły kierunek otwierania'
-    def _puszcza(sg):
-        for k in range(5, 181, 5):
-            o = orczyk(KAT_ZAMK + sg * k)
-            if o.intersection(unary_union([SEG3, SEG4])).area > 0.01: continue          # orczyk jest nad korpusem serwa (inna płaszczyzna)
-            if max(ruchome(j).intersection(orczyk(KAT_ZAMK + sg * kk)).area for j in range(0, 76, 3) for kk in (k, k + 20)) < 0.05: return k
-        return 999
-    ODSUN, SGN = min((_puszcza(1), 1), (_puszcza(-1), -1))
-    assert ODSUN < 180, 'zamek nie puszcza'
-    stale = unary_union([SEG3, SEG4, LISTWA.difference(bez_knk), SERWO])
-    kol = max(max(ruchome(k).intersection(stale).area, ruchome(k).intersection(orczyk(KAT_ZAMK + SGN * (ODSUN + 20))).area) for k in range(1, 76))
-    print(f'otwieranie klapy 1–75° (orczyk odsunięty o {ODSUN + 20}°): kolizja {kol:.2f} mm²')
-    assert kol < 0.05
-    # 3) zamek: zamknięty trzyma (hak zahacza o orczyk przy uchyleniu 1–3°), w położeniu zamkniętym nic się nie dotyka
-    z0 = przekroj_klapy(0)[1].intersection(orczyk(KAT_ZAMK)).area
-    z3 = max(przekroj_klapy(k / 2)[1].intersection(orczyk(KAT_ZAMK)).area for k in range(1, 7))
-    print(f'zamek: zamknięta klapa / orczyk {z0:.2f} mm², przy uchyleniu do 3° {z3:.1f} mm² (> 0 = trzyma)')
-    assert z0 < 0.05 and z3 > 1.0
-    obrot = ODSUN
-    print(f'zamek puszcza po obrocie orczyka o {obrot}° (serwo: 0° zamknięte, {obrot + 20}° otwarte)')
-    print(f'serwo: korpus od {SV_S0:.1f} mm od narożnika, wałek {"przy narożniku" if WAL_PRZY_NAR else "od strony zawiasu klapy"}, orczyk {FI}° od prostopadłej; '
-          f'wałek {d_wal:.1f} mm pod klapą, koniec orczyka {Q_TIP:.1f} mm pod klapą; luz serwa do klapy '
-          f'{SERWO.distance(KLAPA):.1f} mm, do segm. 3 {SERWO.distance(SEG3):.1f}')
-    assert SERWO.intersection(unary_union([SEG3, SEG4, KLAPA, HAK])).area < 0.01
-
-    # ---------- bryły (y wzdłuż pudełka) ----------
+def bryly():
+    """bryły w układzie przekroju: x, y = przekrój (y w górę w grze), z = wzdłuż pudełka; klapa zamknięta"""
     def ext(poly, y0, y1):
         m = m3.Manifold()
         for pp in ([poly] if poly.geom_type == 'Polygon' else poly.geoms):
@@ -202,6 +167,47 @@ if __name__ == '__main__':
         c = SH(SV_S0 + SV_L / 2 + ds * (SV_UCHO_L / 2 - 2.4), KOL + SV_W / 2)
         uchwyt -= m3.Manifold.cylinder(6, 0.8, 0.8, 16).translate([c[0], c[1], SV_Y0 + SV_UCHO_Z - 4])
 
+    return dict(klapa=klapa, listwa=listwa, zaslepki=zas, uchwyt=uchwyt)
+
+
+if __name__ == '__main__':
+    print(f'klapa {KL_LEN:.1f} × {Y1 - Y0:.0f} × {KL_T:.0f} mm, pod {math.degrees(math.atan2(KL_U[1], KL_U[0])):.0f}° do blatu; '
+          f'dolna krawędź x = {A[0]:.1f}, górna {B[1]:.1f} mm nad blatem; najgłębiej pod klapą {TROJKAT.area * 2 / KL_LEN:.1f} mm')
+    # 1) zamknięte pudełko: luz do wieży
+    luz = min(g.distance(WIEZA) for g in (KLAPA, LISTWA, HAK))
+    print(f'zamknięte pudełko — luz klapy/listwy do leżącej wieży: {luz:.1f} mm (potrzeba ≥ {ZAPAS_WIEZA})')
+    assert luz >= ZAPAS_WIEZA
+    # 2) otwieranie klapy
+    bez_knk = Point(OS_KL).buffer(KNK_R + 0.4, 48)
+    def ruchome(k): return unary_union(przekroj_klapy(k)).difference(bez_knk)
+    a1 = affinity.rotate(Point(A), -5, origin=OS_KL)
+    assert a1.distance(Point(NAR)) > Point(A).distance(Point(NAR)), 'zły kierunek otwierania'
+    def _puszcza(sg):
+        for k in range(5, 181, 5):
+            o = orczyk(KAT_ZAMK + sg * k)
+            if o.intersection(unary_union([SEG3, SEG4])).area > 0.01: continue          # orczyk jest nad korpusem serwa (inna płaszczyzna)
+            if max(ruchome(j).intersection(orczyk(KAT_ZAMK + sg * kk)).area for j in range(0, 76, 3) for kk in (k, k + 20)) < 0.05: return k
+        return 999
+    ODSUN, SGN = min((_puszcza(1), 1), (_puszcza(-1), -1))
+    assert ODSUN < 180, 'zamek nie puszcza'
+    stale = unary_union([SEG3, SEG4, LISTWA.difference(bez_knk), SERWO])
+    kol = max(max(ruchome(k).intersection(stale).area, ruchome(k).intersection(orczyk(KAT_ZAMK + SGN * (ODSUN + 20))).area) for k in range(1, 76))
+    print(f'otwieranie klapy 1–75° (orczyk odsunięty o {ODSUN + 20}°): kolizja {kol:.2f} mm²')
+    assert kol < 0.05
+    # 3) zamek: zamknięty trzyma (hak zahacza o orczyk przy uchyleniu 1–3°), w położeniu zamkniętym nic się nie dotyka
+    z0 = przekroj_klapy(0)[1].intersection(orczyk(KAT_ZAMK)).area
+    z3 = max(przekroj_klapy(k / 2)[1].intersection(orczyk(KAT_ZAMK)).area for k in range(1, 7))
+    print(f'zamek: zamknięta klapa / orczyk {z0:.2f} mm², przy uchyleniu do 3° {z3:.1f} mm² (> 0 = trzyma)')
+    assert z0 < 0.05 and z3 > 1.0
+    obrot = ODSUN
+    print(f'zamek puszcza po obrocie orczyka o {obrot}° (serwo: 0° zamknięte, {obrot + 20}° otwarte)')
+    print(f'serwo: korpus od {SV_S0:.1f} mm od narożnika, wałek {"przy narożniku" if WAL_PRZY_NAR else "od strony zawiasu klapy"}, orczyk {FI}° od prostopadłej; '
+          f'wałek {d_wal:.1f} mm pod klapą, koniec orczyka {Q_TIP:.1f} mm pod klapą; luz serwa do klapy '
+          f'{SERWO.distance(KLAPA):.1f} mm, do segm. 3 {SERWO.distance(SEG3):.1f}')
+    assert SERWO.intersection(unary_union([SEG3, SEG4, KLAPA, HAK])).area < 0.01
+
+    # ---------- bryły (y wzdłuż pudełka) ----------
+    _b = bryly(); klapa, listwa, zas, uchwyt = _b['klapa'], _b['listwa'], _b['zaslepki'], _b['uchwyt']
     def zapisz(m, nazwa, obr=None):
         me = m.to_mesh(); t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
         if obr is not None: t.apply_transform(obr)

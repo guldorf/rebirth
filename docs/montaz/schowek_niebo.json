@@ -1,0 +1,134 @@
+{
+ "grupa": "schowek_niebo",
+ "tytul": "Schowek pod niebem (segmenty 3 + 4)",
+ "skrypt": "cad/schowek_niebo.py",
+ "opis": "Segment 4 podniesiony o 60°; klapa z obrazem nieba na zawiasie przy górze segmentu 4, opiera się na zaślepkach. Serwo SG90 krótkim orczykiem trzyma hak klapy; sprężynki w zaślepkach ją uchylają.",
+ "czesci": [
+  {
+   "id": "seg3",
+   "nazwa": "segment 3 (blat)",
+   "kolor": "#6b5236",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": null,
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    93.2,
+    300.0,
+    6.0
+   ]
+  },
+  {
+   "id": "seg4",
+   "nazwa": "segment 4 (pod 60°)",
+   "kolor": "#6b5236",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": null,
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    51.8,
+    300.0,
+    83.7
+   ]
+  },
+  {
+   "id": "zaslepki",
+   "nazwa": "2 zaślepki końców (sprężynki)",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    -16.696626604817546,
+    0.0,
+    18.607059413547827
+   ],
+   "plik": "zaslepki.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    82.2,
+    296.0,
+    73.7
+   ]
+  },
+  {
+   "id": "uchwyt",
+   "nazwa": "uchwyt serwa",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    -17.32050807568877,
+    0.0,
+    10.000000000000002
+   ],
+   "plik": "uchwyt_serwa.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    30.1,
+    17.9,
+    37.6
+   ]
+  },
+  {
+   "id": "serwo",
+   "nazwa": "serwo SG90",
+   "kolor": "#3b5a8a",
+   "wybuch": [
+    -38.97114317029974,
+    0.0,
+    22.500000000000004
+   ],
+   "plik": null,
+   "kupione": true,
+   "przezr": 1.0,
+   "mm": [
+    21.8,
+    22.7,
+    25.6
+   ]
+  },
+  {
+   "id": "listwa",
+   "nazwa": "listwa zawiasu klapy",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    -33.39325320963509,
+    0.0,
+    37.21411882709565
+   ],
+   "plik": "listwa.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    15.6,
+    296.0,
+    16.0
+   ]
+  },
+  {
+   "id": "klapa",
+   "nazwa": "klapa z obrazem nieba",
+   "kolor": "#1d2a4a",
+   "wybuch": [
+    -56.76853045637966,
+    0.0,
+    63.26400200606261
+   ],
+   "plik": "klapa.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    82.0,
+    296.0,
+    74.2
+   ]
+  }
+ ]
+}

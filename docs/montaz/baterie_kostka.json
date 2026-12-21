@@ -1,0 +1,80 @@
+{
+ "grupa": "baterie_kostka",
+ "tytul": "Bateria-kostka (na przykładzie Bi)",
+ "skrypt": "cad/bateria_kostka.py",
+ "opis": "Obudowa z symbolem pierwiastka (7 wersji, ta sama budowa); w środku wkład z mostkiem i diodą LED (płomień), od spodu dekielek ze złączem pogo.",
+ "czesci": [
+  {
+   "id": "dekielek",
+   "nazwa": "dekielek ze złączem pogo",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    0.0,
+    0.0,
+    -30.0
+   ],
+   "plik": "kostka_dekielek.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    27.4,
+    27.4,
+    12.4
+   ]
+  },
+  {
+   "id": "wklad",
+   "nazwa": "wkład",
+   "kolor": "#efe5cc",
+   "wybuch": [
+    0.0,
+    0.0,
+    15.0
+   ],
+   "plik": "kostka_wklad.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    27.4,
+    27.4,
+    27.6
+   ]
+  },
+  {
+   "id": "dioda",
+   "nazwa": "dioda LED 5 mm",
+   "kolor": "#fff3c4",
+   "wybuch": [
+    0.0,
+    0.0,
+    30.0
+   ],
+   "plik": null,
+   "kupione": true,
+   "przezr": 0.8,
+   "mm": [
+    5.8,
+    5.8,
+    8.6
+   ]
+  },
+  {
+   "id": "obudowa",
+   "nazwa": "obudowa Bi (symbol pierwiastka)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    60.0
+   ],
+   "plik": "kostka_bi_obudowa.stl",
+   "kupione": false,
+   "przezr": 0.85,
+   "mm": [
+    30.0,
+    30.0,
+    30.0
+   ]
+  }
+ ]
+}

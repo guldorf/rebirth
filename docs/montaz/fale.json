@@ -1,0 +1,170 @@
+{
+ "grupa": "fale",
+ "tytul": "Tabliczki fal i soczewka",
+ "skrypt": "cad/fale.py",
+ "opis": "4 tabliczki 30 × 30: ciemne tło + fala w kolorze wtopiona w lico (rozstrzelenie wyjmuje falę). Obok soczewka.",
+ "czesci": [
+  {
+   "id": "tlo_1",
+   "nazwa": "tabliczka 1 — tło",
+   "kolor": "#1e170f",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "fala_1_czerwona_tlo.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    30.0,
+    30.0,
+    4.0
+   ]
+  },
+  {
+   "id": "fala_1",
+   "nazwa": "tabliczka 1 — fala (czerwona)",
+   "kolor": "#e0452f",
+   "wybuch": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "plik": "fala_1_czerwona_fala.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    26.0,
+    10.0,
+    4.0
+   ]
+  },
+  {
+   "id": "tlo_2",
+   "nazwa": "tabliczka 2 — tło",
+   "kolor": "#1e170f",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "fala_2_zolta_tlo.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    30.0,
+    30.0,
+    4.0
+   ]
+  },
+  {
+   "id": "fala_2",
+   "nazwa": "tabliczka 2 — fala (zolta)",
+   "kolor": "#f2c230",
+   "wybuch": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "plik": "fala_2_zolta_fala.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    25.6,
+    9.6,
+    4.0
+   ]
+  },
+  {
+   "id": "tlo_5",
+   "nazwa": "tabliczka 5 — tło",
+   "kolor": "#1e170f",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "fala_5_zielona_tlo.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    30.0,
+    30.0,
+    4.0
+   ]
+  },
+  {
+   "id": "fala_5",
+   "nazwa": "tabliczka 5 — fala (zielona)",
+   "kolor": "#3fae5a",
+   "wybuch": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "plik": "fala_5_zielona_fala.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    25.1,
+    9.1,
+    4.0
+   ]
+  },
+  {
+   "id": "tlo_10",
+   "nazwa": "tabliczka 10 — tło",
+   "kolor": "#1e170f",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "fala_10_fioletowa_tlo.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    30.0,
+    30.0,
+    4.0
+   ]
+  },
+  {
+   "id": "fala_10",
+   "nazwa": "tabliczka 10 — fala (fioletowa)",
+   "kolor": "#8a4fd0",
+   "wybuch": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "plik": "fala_10_fioletowa_fala.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    24.8,
+    8.8,
+    4.0
+   ]
+  },
+  {
+   "id": "soczewka",
+   "nazwa": "soczewka 38 × 22 (PETG)",
+   "kolor": "#cfe6ff",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "soczewka.stl",
+   "kupione": false,
+   "przezr": 0.6,
+   "mm": [
+    38.0,
+    22.0,
+    4.5
+   ]
+  }
+ ]
+}
