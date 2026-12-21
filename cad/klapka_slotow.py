@@ -202,7 +202,7 @@ DNO_P, LUT_H, SKORA = 7.5, 2.5, 1.0             # dno, komora pod złączem, pe�
 KAN_H = 3.0                                     # kanał przewodów w środku dna
 def slot_pelny(xc, yc, kanal_do=None, luz=None):
     L = _BK.ZL_LUZ if luz is None else luz; H = DNO_P
-    UW = 0.4 if luz is None else 0.0          # dodatkowy luz na szerokość uszu (przy własnym luzie — bez dodatku: „na wszystko”)
+    UW = 0.4                                   # dodatkowy luz na szerokość uszu
     st = lambda l, w: _BK.stadion(l, w).rotate(45)
     kor = st(_BK.ZL_L + 2 * L, _BK.ZL_W + 2 * L).extrude(_BK.ZL_H + 0.1).translate([xc, yc, H - _BK.ZL_H])          # korpus przez półkę do czoła
     ucho = st(_BK.ZL_UCHO_L + 2 * L, _BK.ZL_UCHO_W + 2 * L + UW).extrude(H - _BK.ZL_UCHO_Z - SKORA + 0.01).translate([xc, yc, SKORA - 0.01])   # uszy: od spodu do półki
@@ -344,8 +344,8 @@ if __name__ == '__main__':
               ('test_slotu_pogo', (ext(prost(SLOT_X - 25, SLOT_X + 25, SLOTY_Y[3] - 25, SLOTY_Y[3] + 25), 0, 4) - sloty_dno()), None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),
               ('test_slotu_pogo_pelny_spod', proba_pelna()[1], None),
-              ('test_slotu_pogo_pelny_luz002_gora', proba_pelna(0.02)[0], None),   # autor 2026-12-21: luz 0,02 na wszystko (korpus i uszy)
-              ('test_slotu_pogo_pelny_luz002_spod', proba_pelna(0.02)[1], None)]   # próbka 1 slotu: dno 4 mm z gniazdem, okienkiem diody i rowkiem
+              ('test_slotu_pogo_pelny_luz017_gora', proba_pelna(_BK.ZL_LUZ + 0.02)[0], None),   # autor 2026-12-21: o 0,02 luźniej niż poprzednia (0,15 → 0,17, uszy też)
+              ('test_slotu_pogo_pelny_luz017_spod', proba_pelna(_BK.ZL_LUZ + 0.02)[1], None)]   # próbka 1 slotu: dno 4 mm z gniazdem, okienkiem diody i rowkiem
     for nazwa, m, dz in czesci: raport(nazwa, m); zapisz(m, os.path.join(out, nazwa + '.stl'), dz=dz)
     kontrole()
     podglad(os.path.join(tu, 'podglad', 'klapka_slotow.png'))
