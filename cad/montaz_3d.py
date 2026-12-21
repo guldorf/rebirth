@@ -227,11 +227,117 @@ def baterie_kostka():
                         czesc('obudowa', B.obudowa('Bi'), 'obudowa Bi (symbol pierwiastka)', '#c9a24a', (0, 0, 60), 'kostka_bi_obudowa.stl', przezr=0.85)])
 
 
-GRUPY = {'rdzen': rdzen, 'baterie_kostka': baterie_kostka, 'beben': beben, 'antena': antena, 'korba': korba, 'kryptex': kryptex, 'zamek': zamek, 'sloty': sloty,
+def _stl(sciezka, M=None):
+    """część z gotowego pliku STL (cad/stl/…), opcjonalnie przekształcona macierzą 4 × 4 do położenia po złożeniu"""
+    t = trimesh.load(os.path.join(TU, 'stl', sciezka), process=False)
+    if M is not None: t.apply_transform(M)
+    return t
+
+
+def _M(R, T=(0, 0, 0)):
+    M = np.eye(4); M[:3, :3] = np.asarray(R, float); M[:3, 3] = T; return M
+
+
+# ---------------- schowek z trybami (cad/tryby.py, schowek_tryby_boki.py, szufladka.py) ----------------
+SYMBOL_Z = {22: 'Jowisz ♃', 21: 'Saturn ♄', 20: 'Uran ♅', 19: 'Neptun ♆ (silnik)', 18: 'Ziemia ⊕', 17: 'Wenus ♀', 16: 'Mars ♂', 15: 'Merkury ☿', 11: 'Pluton ♇'}
+def schowek_tryby():
+    import io, contextlib
+    with contextlib.redirect_stdout(io.StringIO()):
+        import schowek_tryby_boki as S, szufladka as SZ
+    UKL = json.load(open(os.path.join(TU, 'tryby_uklad.json'), encoding='utf-8'))
+    obr = lambda m: m.rotate([180, 0, 0])                                  # (u, t w dół pleksy, d w głąb) → widok przez pleksę z góry
+    R180 = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]
+    def sciana(p, q, gr=3.0):                                              # ścianka 5 / 6 (jak w schowek_tryby_montaz.py)
+        dx, dy = q[0] - p[0], q[1] - p[1]; ln = math.hypot(dx, dy); nx, ny = dy / ln, -dx / ln
+        c = ((S.V[0] + S.L / 2) / 2, S.V[1] / 3)
+        if (c[0] - p[0]) * nx + (c[1] - p[1]) * ny > 0: nx, ny = -nx, -ny
+        pts = [p, q, (q[0] + nx * gr, q[1] + ny * gr), (p[0] + nx * gr, p[1] + ny * gr)]
+        return S.wyciagnij(m3.CrossSection([pts], m3.FillRule.EvenOdd), 0.0, 300.0)
+    DY = m3.Manifold()
+    for u, t, sl in S.dystanse(): DY += sl
+    cz = [czesc('scianki', obr(sciana((-2.0, -1.0), S.V) + sciana(S.V, (S.L + 12, -8.0))), 'ścianki 5 i 6 pudełka (trójkąt)', '#6b5236', (0, 0, -60)),
+          czesc('bok_u0', obr(S.bok(0)), 'bok przy u = 0 (klejony)', '#8c6a3a', (-60, 0, 0), 'bok_u0.stl'),
+          czesc('bok_u300', obr(S.bok(300)), 'bok przy u = 300 (zdejmowany, otwór szufladki)', '#8c6a3a', (60, 0, 0), 'bok_u300.stl'),
+          czesc('kostka', obr(S.kostka()), 'kostka z magnesami', '#a55a2e', (90, 0, 0), 'kostka_magnesy.stl'),
+          czesc('dystanse', obr(DY), 'dystanse pod płytę z osiami', '#d9c48a', (0, 0, -30), 'dystanse.stl'),
+          czesc('kaseta', obr(SZ.kaseta()), 'kaseta szufladki', '#8c6a3a', (40, 0, -20), 'cad/stl/szufladka/kaseta.stl'),
+          czesc('szufladka', obr(SZ.szufladka()), 'szufladka z kołem-kluczem', '#c9a24a', (110, 0, -20), 'cad/stl/szufladka/szufladka.stl'),
+          czesc('serwo', obr(SZ.sg_korpus()), 'serwo SG90 szufladki', '#3b5a8a', (40, 0, -45), kupione=True),
+          czesc('plyta', _stl('tryby/plyta.stl', _M([[1, 0, 0], [0, 1, 0], [0, 0, 1]], (0, 0, -14))), 'płyta z osiami (czarna)', '#1a140e', (0, 0, 15), 'plyta.stl'),
+          czesc('silnik', obr(m3.Manifold.cylinder(19, 14, 14, 48).translate([79.6, 82.9, 14.0])), 'silnik 28BYJ-48', '#8a8f96', (0, 0, -20), kupione=True)]
+    for k in UKL['kola']:
+        z = k['z1']; plik = f"kolo_{k['nr']:02d}_z{z}" + ('_silnik' if k['ojciec'] == -1 else '') + '.stl'
+        cz.append(czesc(f'kolo_{k["nr"]}', _stl('tryby/' + plik, _M(R180, (k['u'], -k['t'], -2.0))), f'koło z{z} — {SYMBOL_Z.get(z, "")}',
+                        ['#b8693a', '#a55a2e', '#c9a24a', '#8c6a3a'][k['nr'] % 4], (0, 0, 40), plik))
+    cz.append(czesc('pleksa', obr(S.pudlo(S.PL_U0, S.PL_U1, 0.0, S.L - 0.3, -3.0, 0.0)), f'pleksa 3 mm (zegar AR na niej)', '#cfe6ff', (0, 0, 75), przezr=0.25))
+    return dict(tytul='Schowek z trybami', skrypt='cad/tryby.py + schowek_tryby_boki.py + szufladka.py',
+                opis='Widok przez pleksę: pod nią 8 kół z planetami + Pluton na osiach płyty, za płytą silnik i dystanse; z boku (u = 300) zdejmowany bok z otworem, przez który serwo wypycha szufladkę z kołem-kluczem.',
+                czesci=cz)
+
+
+# ---------------- kapsuła z próbką (cad/kapsula.py — skrypt liczy wszystko przy imporcie, zapisuje te same STL) ----------------
+def kapsula():
+    import io, contextlib
+    with contextlib.redirect_stdout(io.StringIO()):
+        import kapsula as K
+    return dict(tytul='Kapsuła z próbką i czytnik', skrypt='cad/kapsula.py',
+                opis='Pigułka zakręcana: korpus z 3 polami ze znakiem promieniowania, w luźnej komorze próbka (krzywy stożek z magnesem w podstawie pod dekielkiem). Obok czytnik z gniazdem w kształcie podstawy próbki i SS49E pod spodem.',
+                czesci=[czesc('korpus', K.korpus, 'korpus kapsuły', '#c9a24a', (0, 0, 0), 'kapsula_korpus.stl', przezr=0.55),
+                        czesc('znaki', K.znaki_w, 'znaki promieniowania (wkładki)', '#2a1d10', (0, 0, 0), 'kapsula_korpus_znak.stl'),
+                        czesc('probka', K.pr_w, 'próbka (w komorze)', '#7fd3c8', (0, 0, 75), 'probka.stl + probka_dekielek.stl'),
+                        czesc('zakretka', K.zakr.translate([0, 0, K.Z2]), 'zakrętka', '#b8693a', (0, 0, 40), 'kapsula_zakretka.stl'),
+                        czesc('czytnik', K.plyta.translate([70, 0, 0]), 'czytnik (klocek na stole)', '#8c6a3a', (20, 0, 0), 'czytnik.stl'),
+                        czesc('czytnik_znak', K.zn_cz_w.translate([70, 0, 0]), 'czytnik — znak', '#2a1d10', (20, 0, 0), 'czytnik_znak.stl')])
+
+
+# ---------------- pudełko (cad/scianka.scad, scianka_wzor.py, segment_2cz.py, szesciokaty_wzor.py) ----------------
+def _pudelko(wzor):
+    # zamknięte pudełko: sześciokątna rura, osie zawiasów w wierzchołkach sześciokąta o boku 100 (wierzchołek u góry i u dołu),
+    # oś pudełka wzdłuż X (0…300); ścianka w swoim układzie: x 0…100 między osiami, y 0…300, z 0 (zewn.) … 6 (wewn.), osie z = 3
+    R = 100.0; ksz = [math.radians(90 + 60 * k) for k in range(6)]
+    V = [(R * math.cos(a), R * math.sin(a)) for a in ksz]
+    KOLEJ = [3, 4, 6, 5, 1, 2]                                            # ścianka między wierzchołkami k i k+1 (6|4 = szew zamykający)
+    cz = []
+    for k, nr in enumerate(KOLEJ):
+        A, B = V[k], V[(k + 1) % 6]; u = ((B[0] - A[0]) / R, (B[1] - A[1]) / R); n = (-u[1], -u[0]) if False else (u[1] * -1, u[0])
+        if n[0] * (-A[0] - B[0]) + n[1] * (-A[1] - B[1]) < 0: n = (-n[0], -n[1])          # normalna do środka
+        # układ ściany → świat: X = y_w, (Y, Z) = A + x_w·u + (z_w − 3)·n
+        Mw = _M([[0, 1, 0], [u[0], 0, n[0]], [u[1], 0, n[1]]], (0, A[0] - 3 * n[0], A[1] - 3 * n[1]))
+        if np.linalg.det(Mw[:3, :3]) < 0: Mw = _M([[0, -1, 0], [u[0], 0, n[0]], [u[1], 0, n[1]]], (300, A[0] - 3 * n[0], A[1] - 3 * n[1]))   # bez lustra: y ściany od drugiego końca
+        cen = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); d = math.hypot(*cen); w = (0, cen[0] / d * 55, cen[1] / d * 55)
+        if not wzor:
+            cz.append(czesc(f's{nr}', _stl('pudelko/scianka_300x100.stl', Mw), f'ścianka {nr}', '#c9a24a', w, 'scianka_300x100.stl'))
+        elif nr in (2, 3, 4):
+            Mwew = Mw @ _M([[1, 0, 0], [0, -1, 0], [0, 0, -1]], (0, 300, 6))            # wierzch zapisany blatem do stołu
+            cz += [czesc(f's{nr}z', _stl(f'pudelko_wzor/segment_{nr}_zewn_baza.stl', Mw), f'segment {nr} — tacka', '#c9a24a', w, f'segment_{nr}_zewn_baza.stl'),
+                   czesc(f's{nr}zb', _stl(f'pudelko_wzor/segment_{nr}_zewn_sciezki.stl', Mw), f'segment {nr} — ścieżki', '#f4f1ea', w, f'segment_{nr}_zewn_sciezki.stl'),
+                   czesc(f's{nr}w', _stl(f'pudelko_wzor/segment_{nr}_wewn_baza.stl', Mwew), f'segment {nr} — wierzch (blat)', '#b8a06a', tuple(x * 0.55 for x in w), f'segment_{nr}_wewn_baza.stl'),
+                   czesc(f's{nr}wb', _stl(f'pudelko_wzor/segment_{nr}_wewn_bialy.stl', Mwew), f'segment {nr} — biała warstwa wierzchu', '#f4f1ea', tuple(x * 0.55 for x in w), f'segment_{nr}_wewn_bialy.stl')]
+        else:
+            cz += [czesc(f's{nr}', _stl(f'pudelko_wzor/scianka_{nr}_baza.stl', Mw), f'ścianka {nr}', '#c9a24a', w, f'scianka_{nr}_baza.stl'),
+                   czesc(f's{nr}b', _stl(f'pudelko_wzor/scianka_{nr}_sciezki_zewn.stl', Mw), f'ścianka {nr} — ścieżki', '#f4f1ea', w, f'scianka_{nr}_sciezki_zewn.stl'),
+                   czesc(f's{nr}w', _stl(f'pudelko_wzor/scianka_{nr}_bialy_wewn.stl', Mw), f'ścianka {nr} — biała warstwa od środka', '#f4f1ea', w, f'scianka_{nr}_bialy_wewn.stl')]
+    if wzor:
+        Mp = _M([[0, 0, -1], [-1, 0, 0], [0, 1, 0]], (0, 0, 0))                     # przód: z → −X (zamek na zewnątrz)
+        Mt = _M([[0, 0, 1], [1, 0, 0], [0, 1, 0]], (300, 0, 0))                      # tył: z → +X
+        cz += [czesc('pk', _stl('pudelko_wzor/szesciokat_przod_korpus_baza.stl', Mp), 'sześciokąt przedni — korpus zamka', '#c9a24a', (-70, 0, 0), 'szesciokat_przod_korpus_baza.stl'),
+               czesc('pks', _stl('pudelko_wzor/szesciokat_przod_korpus_sciezki_zewn.stl', Mp), 'sześciokąt przedni — ścieżki', '#f4f1ea', (-70, 0, 0), 'szesciokat_przod_korpus_sciezki_zewn.stl'),
+               czesc('pp', _stl('pudelko_wzor/szesciokat_przod_pokrywa_baza.stl', Mp), 'sześciokąt przedni — pokrywa', '#b8a06a', (-45, 0, 0), 'szesciokat_przod_pokrywa_baza.stl'),
+               czesc('t', _stl('pudelko_wzor/szesciokat_tyl_plyta_baza.stl', Mt), 'sześciokąt tylny (z wieżą)', '#c9a24a', (70, 0, 0), 'szesciokat_tyl_plyta_baza.stl'),
+               czesc('ts', _stl('pudelko_wzor/szesciokat_tyl_plyta_sciezki_zewn.stl', Mt), 'sześciokąt tylny — ścieżki', '#f4f1ea', (70, 0, 0), 'szesciokat_tyl_plyta_sciezki_zewn.stl')]
+    return dict(tytul='Pudełko zamknięte' + (' — ze ścieżkami' if wzor else ' (gołe ścianki)'), skrypt='cad/scianka.scad, scianka_wzor.py, segment_2cz.py, szesciokaty_wzor.py',
+                opis='Zamknięte pudełko: 6 ścianek na zawiasach tworzy sześciokątną rurę (szew 4|6 u góry), z przodu sześciokąt z zamkiem, z tyłu sześciokąt z wieżą. Rozstrzelenie odsuwa ścianki od środka. W grze ścianki rozkładają się na blat.',
+                czesci=cz)
+def pudelko(): return _pudelko(False)
+def pudelko_wzor(): return _pudelko(True)
+
+
+GRUPY = {'rdzen': rdzen, 'baterie_kostka': baterie_kostka, 'tryby': schowek_tryby, 'kapsula': kapsula, 'pudelko': pudelko, 'pudelko_wzor': pudelko_wzor, 'beben': beben, 'antena': antena, 'korba': korba, 'kryptex': kryptex, 'zamek': zamek, 'sloty': sloty,
          'szkatulka': szkatulka, 'szufladka': szufladka, 'schowek_niebo': schowek_niebo, 'fale': fale, 'wieza': wieza}
 
 
 def do_trimesh(m):
+    if isinstance(m, trimesh.Trimesh): return m
     if isinstance(m, (list, tuple)):                                   # trójkąty (zamek.py): [((x, y, z) × 3), …]
         a = np.asarray(m, dtype=np.float64).reshape(-1, 3)
         t = trimesh.Trimesh(a, np.arange(len(a)).reshape(-1, 3), process=True); return t
@@ -256,6 +362,9 @@ def eksport(g):
 if __name__ == '__main__':
     wybrane = sys.argv[1:] or list(GRUPY)
     for g in wybrane: eksport(g)
+    if 'tryby' in wybrane:                                  # boki schowka z trybami — to samo złożenie co tryby
+        o = json.load(open(os.path.join(OUT, 'tryby.json'), encoding='utf-8')); o['grupa'] = 'schowek_tryby'; o['glb'] = 'tryby'
+        json.dump(o, open(os.path.join(OUT, 'schowek_tryby.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # spis grup ze złożeniem (dla Make): wszystkie pliki .json w docs/montaz
     spis = {}
     for f in sorted(os.listdir(OUT)):

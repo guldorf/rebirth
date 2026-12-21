@@ -1,0 +1,116 @@
+{
+ "grupa": "pudelko",
+ "tytul": "Pudełko zamknięte (gołe ścianki)",
+ "skrypt": "cad/scianka.scad, scianka_wzor.py, segment_2cz.py, szesciokaty_wzor.py",
+ "opis": "Zamknięte pudełko: 6 ścianek na zawiasach tworzy sześciokątną rurę (szew 4|6 u góry), z przodu sześciokąt z zamkiem, z tyłu sześciokąt z wieżą. Rozstrzelenie odsuwa ścianki od środka. W grze ścianki rozkładają się na blat.",
+ "czesci": [
+  {
+   "id": "s3",
+   "nazwa": "ścianka 3",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    -27.500000000000007,
+    47.63139720814413
+   ],
+   "plik": "scianka_300x100.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    300.0,
+    92.6,
+    56.0
+   ]
+  },
+  {
+   "id": "s4",
+   "nazwa": "ścianka 4",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    -55.0,
+    -6.768828656070144e-15
+   ],
+   "plik": "scianka_300x100.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    300.0,
+    6.0,
+    106.0
+   ]
+  },
+  {
+   "id": "s6",
+   "nazwa": "ścianka 6",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    -27.500000000000007,
+    -47.63139720814413
+   ],
+   "plik": "scianka_300x100.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    300.0,
+    92.6,
+    56.0
+   ]
+  },
+  {
+   "id": "s5",
+   "nazwa": "ścianka 5",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    27.499999999999982,
+    -47.631397208144136
+   ],
+   "plik": "scianka_300x100.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    300.0,
+    92.6,
+    56.0
+   ]
+  },
+  {
+   "id": "s1",
+   "nazwa": "ścianka 1",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    55.0,
+    -1.3537657312140292e-14
+   ],
+   "plik": "scianka_300x100.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    300.0,
+    6.0,
+    106.0
+   ]
+  },
+  {
+   "id": "s2",
+   "nazwa": "ścianka 2",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    27.5,
+    47.63139720814413
+   ],
+   "plik": "scianka_300x100.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    300.0,
+    92.6,
+    56.0
+   ]
+  }
+ ]
+}

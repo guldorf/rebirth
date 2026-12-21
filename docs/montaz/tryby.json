@@ -1,0 +1,368 @@
+{
+ "grupa": "tryby",
+ "tytul": "Schowek z trybami",
+ "skrypt": "cad/tryby.py + schowek_tryby_boki.py + szufladka.py",
+ "opis": "Widok przez pleksę: pod nią 8 kół z planetami + Pluton na osiach płyty, za płytą silnik i dystanse; z boku (u = 300) zdejmowany bok z otworem, przez który serwo wypycha szufladkę z kołem-kluczem.",
+ "czesci": [
+  {
+   "id": "scianki",
+   "nazwa": "ścianki 5 i 6 pudełka (trójkąt)",
+   "kolor": "#6b5236",
+   "wybuch": [
+    0.0,
+    0.0,
+    -60.0
+   ],
+   "plik": null,
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    300.0,
+    165.3,
+    53.0
+   ]
+  },
+  {
+   "id": "bok_u0",
+   "nazwa": "bok przy u = 0 (klejony)",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    -60.0,
+    0.0,
+    0.0
+   ],
+   "plik": "bok_u0.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    3.5,
+    154.0,
+    45.9
+   ]
+  },
+  {
+   "id": "bok_u300",
+   "nazwa": "bok przy u = 300 (zdejmowany, otwór szufladki)",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    60.0,
+    0.0,
+    0.0
+   ],
+   "plik": "bok_u300.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    6.0,
+    154.0,
+    45.9
+   ]
+  },
+  {
+   "id": "kostka",
+   "nazwa": "kostka z magnesami",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    90.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kostka_magnesy.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    8.0,
+    51.1,
+    14.3
+   ]
+  },
+  {
+   "id": "dystanse",
+   "nazwa": "dystanse pod płytę z osiami",
+   "kolor": "#d9c48a",
+   "wybuch": [
+    0.0,
+    0.0,
+    -30.0
+   ],
+   "plik": "dystanse.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    291.0,
+    93.5,
+    7.5
+   ]
+  },
+  {
+   "id": "kaseta",
+   "nazwa": "kaseta szufladki",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    40.0,
+    0.0,
+    -20.0
+   ],
+   "plik": "cad/stl/szufladka/kaseta.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    81.3,
+    41.7,
+    19.2
+   ]
+  },
+  {
+   "id": "szufladka",
+   "nazwa": "szufladka z kołem-kluczem",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    110.0,
+    0.0,
+    -20.0
+   ],
+   "plik": "cad/stl/szufladka/szufladka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    69.2,
+    33.2,
+    10.0
+   ]
+  },
+  {
+   "id": "serwo",
+   "nazwa": "serwo SG90 szufladki",
+   "kolor": "#3b5a8a",
+   "wybuch": [
+    40.0,
+    0.0,
+    -45.0
+   ],
+   "plik": null,
+   "kupione": true,
+   "przezr": 1.0,
+   "mm": [
+    32.3,
+    26.7,
+    12.2
+   ]
+  },
+  {
+   "id": "plyta",
+   "nazwa": "płyta z osiami (czarna)",
+   "kolor": "#1a140e",
+   "wybuch": [
+    0.0,
+    0.0,
+    15.0
+   ],
+   "plik": "plyta.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    294.0,
+    98.0,
+    11.5
+   ]
+  },
+  {
+   "id": "silnik",
+   "nazwa": "silnik 28BYJ-48",
+   "kolor": "#8a8f96",
+   "wybuch": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "plik": null,
+   "kupione": true,
+   "przezr": 1.0,
+   "mm": [
+    28.0,
+    28.0,
+    19.0
+   ]
+  },
+  {
+   "id": "kolo_0",
+   "nazwa": "koło z19 — Neptun ♆ (silnik)",
+   "kolor": "#b8693a",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kolo_00_z19_silnik.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    62.9,
+    62.7,
+    8.6
+   ]
+  },
+  {
+   "id": "kolo_1",
+   "nazwa": "koło z20 — Uran ♅",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kolo_01_z20.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    66.0,
+    66.0,
+    8.6
+   ]
+  },
+  {
+   "id": "kolo_2",
+   "nazwa": "koło z18 — Ziemia ⊕",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kolo_02_z18.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    59.4,
+    60.0,
+    8.6
+   ]
+  },
+  {
+   "id": "kolo_3",
+   "nazwa": "koło z16 — Mars ♂",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kolo_03_z16.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    54.0,
+    54.0,
+    8.6
+   ]
+  },
+  {
+   "id": "kolo_4",
+   "nazwa": "koło z15 — Merkury ☿",
+   "kolor": "#b8693a",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kolo_04_z15.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    50.9,
+    50.6,
+    8.6
+   ]
+  },
+  {
+   "id": "kolo_5",
+   "nazwa": "koło z17 — Wenus ♀",
+   "kolor": "#a55a2e",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kolo_05_z17.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    56.9,
+    56.7,
+    8.6
+   ]
+  },
+  {
+   "id": "kolo_6",
+   "nazwa": "koło z21 — Saturn ♄",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kolo_06_z21.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    68.9,
+    68.7,
+    8.6
+   ]
+  },
+  {
+   "id": "kolo_7",
+   "nazwa": "koło z22 — Jowisz ♃",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kolo_07_z22.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    71.5,
+    72.0,
+    8.6
+   ]
+  },
+  {
+   "id": "kolo_8",
+   "nazwa": "koło z11 — Pluton ♇",
+   "kolor": "#b8693a",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kolo_08_z11.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    38.8,
+    38.4,
+    8.6
+   ]
+  },
+  {
+   "id": "pleksa",
+   "nazwa": "pleksa 3 mm (zegar AR na niej)",
+   "kolor": "#cfe6ff",
+   "wybuch": [
+    0.0,
+    0.0,
+    75.0
+   ],
+   "plik": null,
+   "kupione": false,
+   "przezr": 0.25,
+   "mm": [
+    296.5,
+    148.0,
+    3.0
+   ]
+  }
+ ]
+}

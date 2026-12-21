@@ -1,0 +1,116 @@
+{
+ "grupa": "kapsula",
+ "tytul": "Kapsuła z próbką i czytnik",
+ "skrypt": "cad/kapsula.py",
+ "opis": "Pigułka zakręcana: korpus z 3 polami ze znakiem promieniowania, w luźnej komorze próbka (krzywy stożek z magnesem w podstawie pod dekielkiem). Obok czytnik z gniazdem w kształcie podstawy próbki i SS49E pod spodem.",
+ "czesci": [
+  {
+   "id": "korpus",
+   "nazwa": "korpus kapsuły",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kapsula_korpus.stl",
+   "kupione": false,
+   "przezr": 0.55,
+   "mm": [
+    25.2,
+    25.2,
+    35.1
+   ]
+  },
+  {
+   "id": "znaki",
+   "nazwa": "znaki promieniowania (wkładki)",
+   "kolor": "#2a1d10",
+   "wybuch": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plik": "kapsula_korpus_znak.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    23.9,
+    20.7,
+    9.3
+   ]
+  },
+  {
+   "id": "probka",
+   "nazwa": "próbka (w komorze)",
+   "kolor": "#7fd3c8",
+   "wybuch": [
+    0.0,
+    0.0,
+    75.0
+   ],
+   "plik": "probka.stl + probka_dekielek.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    13.5,
+    13.1,
+    24.4
+   ]
+  },
+  {
+   "id": "zakretka",
+   "nazwa": "zakrętka",
+   "kolor": "#b8693a",
+   "wybuch": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "plik": "kapsula_zakretka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    25.2,
+    25.2,
+    19.1
+   ]
+  },
+  {
+   "id": "czytnik",
+   "nazwa": "czytnik (klocek na stole)",
+   "kolor": "#8c6a3a",
+   "wybuch": [
+    20.0,
+    0.0,
+    0.0
+   ],
+   "plik": "czytnik.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    64.0,
+    40.0,
+    10.6
+   ]
+  },
+  {
+   "id": "czytnik_znak",
+   "nazwa": "czytnik — znak",
+   "kolor": "#2a1d10",
+   "wybuch": [
+    20.0,
+    0.0,
+    0.0
+   ],
+   "plik": "czytnik_znak.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    22.0,
+    20.5,
+    0.6
+   ]
+  }
+ ]
+}

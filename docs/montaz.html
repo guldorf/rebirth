@@ -108,7 +108,7 @@ function podswietl(c) {
 async function zlozenie() {
   const info = await fetch('montaz/' + G + '.json?v=' + Date.now()).then(r => r.json());
   $('op').innerHTML = '<b style="color:var(--glow)">' + esc(info.tytul) + '</b><br>' + esc(info.opis) + '<br><span style="font-size:11px">model: ' + esc(info.skrypt) + '</span>';
-  const gl = await new GLTFLoader().loadAsync('montaz/' + G + '.glb?v=' + Date.now());
+  const gl = await new GLTFLoader().loadAsync('montaz/' + (info.glb || G) + '.glb?v=' + Date.now());
   const korzen = gl.scene;                                              // trimesh zapisuje współrzędne CAD bez zmian (z w górę) — świat obraca całość
   const grupa = new THREE.Group(); grupa.add(korzen); swiat.add(grupa);
   korzen.updateMatrixWorld(true);
