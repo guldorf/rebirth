@@ -57,17 +57,17 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Część | Ilość | Gdzie |
 |---|---|---|
 | Magnes Ø9,9 × 2,9 mm | 13 + zapas | totemy Kogut (N w dół) i Sowa (S w dół) — 2, gniazdo Ø10,33 × 4,48 od spodu podstawy; szkatułka — 8 (klucz 1 + pod osią w dnie 1, 3 kółka wieczka + 3 pod nimi w wieczku); klapka slotów — 3 suwaki (stan 2026-12-17) |
-| Magnes neodymowy 6×3 mm | 34 | **fiolka rdzenia: 2 (1 przyklejony z tyłu fiolki, 1 w popychaczu; 2026-12-21)**, zatrzaski, czujniki, przytrzymanie wieży, korba na osi (1 w ramieniu + 1 w czole osi), **szufladka z kołem-kluczem: 2 (trzymają ją zamkniętą, 2026-12-14)**, zdejmowany bok schowka z trybami — **od 2026-12-20 magnesy autora Ø6,9 × 2,3 (4 szt.), nie 6×3** |
+| Magnes neodymowy 6×3 mm | 33 | **popychacz fiolki rdzenia: 1 (fiolka ma swój cienki magnes ok. 1 mm z tyłu; 2026-12-21)**, zatrzaski, czujniki, przytrzymanie wieży, korba na osi (1 w ramieniu + 1 w czole osi), **szufladka z kołem-kluczem: 2 (trzymają ją zamkniętą, 2026-12-14)**, zdejmowany bok schowka z trybami — **od 2026-12-20 magnesy autora Ø6,9 × 2,3 (4 szt.), nie 6×3** |
 | Pręt mosiężny Ø 2 mm albo filament 1,75 | ok. 3 m | osie zawiasów |
 | Sprężynki, kulki stalowe Ø 3–4 mm | kilkanaście | zatrzaski (wieża, trzpienie), kryptex |
 | Magnes neodymowy **Ø2,9 × 3,9 mm** (antena, wariant B — decyzja 2026-12-04) | 4 na segment + 2 na klucz (np. 4 segmenty + klucz = 18) + zapas | w każdej kieszeni 2 jeden na drugim; w segmencie oba stosy tym samym biegunem w stronę czopa |
 | Magnesy w gniazdach końcówek na dachu wieży (co druga ścianka dziesięciokąta) | 5 | rozmiar do ustalenia przy modelu wieży |
 | Przewód silikonowy 0,25 mm², 2–3 żyły + taśma płaska | 5 m + 1 m | przez zawiasy do schowka i blatu |
-| Złącza JST-PH / XH, termokurczki, śrubki M2/M3, wkładki gwintowane M3 | zestaw | w tym zamek z glifami: 7 wkładek M3, 5× M3×6, 2× M3×10; szkatułka rdzenia: 6× M2×8 (klosz + przegroda), 2× M2 w uszy serwa |
+| Złącza JST-PH / XH, termokurczki, śrubki M2/M3, wkładki gwintowane M3 | zestaw | w tym zamek z glifami: 7 wkładek M3, 5× M3×6, 2× M3×10; szkatułka rdzenia: 6× M2×12 (z góry przez klosz i przegrodę), 2× M2 w uszy serwa |
 | Sprężyna Ø4 × ok. 14 mm | 1 | zasuwka zamka z glifami |
 | Zatrzask push-push — **click** (korpus 7,8 × 15 mm, całość 19,8 mm, płytka zaczepu 21 mm) | 0 (na razie) | od 2026-12-02 bez zastosowania: wieżę blokuje śruba, a kryptex odsłania serwo |
 | Śruba blokująca wieżę (np. M5 × 30) z łbem pod kwadratowy śrubokręt z segmentów + wkładka gwintowana | 1 | wykręcona złożonym śrubokrętem z anteny zwalnia wieżę (krok 5) |
-| Fiolka szklana z korkiem (rekwizyt antidotum) | 1 | rdzeń finału |
+| Fiolka szklana z korkiem (rekwizyt antidotum) | 1 | rdzeń finału — **fiolka autora 41 × Ø7,5** + cienki magnes (ok. 1 mm) przyklejony z tyłu |
 
 ## Filament (szacunek, PLA/PETG, z zapasem ok. 25 %)
 | Element | Masa |

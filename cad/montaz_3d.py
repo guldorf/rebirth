@@ -27,9 +27,9 @@ def rdzen():
         czesc('serwo', R.serwo(), 'serwo SG90 (na boku)', '#3b5a8a', (0, -18, 20), kupione=True),
         czesc('dzwignia', R.dzwignia(-R.KAT), 'dźwignia na orczyku (sworzeń w rowku popychacza)', '#e0c06a', (0, -12, 34), 'rdzen_dzwignia.stl'),
         czesc('popychacz', R.popychacz(), 'popychacz z magnesem 6×3', '#d08a4a', (0, 0, 30), 'rdzen_popychacz.stl'),
-        czesc('fiolka', R.fiolka(), 'fiolka Ø10 × 36 + magnes', '#7fd3c8', (30, 0, 26), kupione=True, przezr=0.75),
+        czesc('fiolka', R.fiolka(), 'fiolka 41 × Ø7,5 + magnes', '#7fd3c8', (30, 0, 26), kupione=True, przezr=0.75),
         czesc('plyta', R.plyta(), 'przegroda — płyta LED (diody na wierzchu)', '#f2efe6', (0, 0, 52), 'rdzen_plyta_led.stl'),
-        czesc('klosz', R.klosz(), 'klosz PETG z kołnierzem (mleczny)', '#fff3c4', (0, 0, 75), 'rdzen_klosz.stl', przezr=0.55),
+        czesc('klosz', R.klosz(), 'klosz PETG (mleczny), wkręty M2 przez klosz', '#fff3c4', (0, 0, 75), 'rdzen_klosz.stl', przezr=0.55),
     ])
 
 

@@ -7,18 +7,18 @@
 # Od 2026-12-21 (autor): zamiast bębenka z kołami — MECHANIZM NA DŹWIGNI, większy i prostszy; w KAŻDYM z 6 boków taki sam
 # okrągły otwór (nie widać, którym wyjdzie fiolka); fiolka ma z tyłu przyklejony magnes (sama się nie wysunie).
 # Budowa (sześciokąt o boku 62, wierzchołek u góry jak zamek; z = 0 na wierzchu przedniego sześciokąta; fiolka wzdłuż +x):
-#   - korpus: dno 1,2 + ścianki 2,4 do z 16,4; w każdym boku otwór Ø11 — 5 z nich zaślepionych kubeczkiem (ta sama głębokość
-#     co schowana fiolka), szósty prowadzi do rynny z fiolką; 6 słupków w narożnikach na wkręty M2 (płyta + klosz);
+#   - korpus: dno 1,2 + ścianki 2,4 do z 16,4; w każdym boku otwór Ø9 — 5 z nich zaślepionych kubeczkiem (ta sama głębokość
+#     co schowana fiolka), szósty prowadzi do rynny z fiolką; 6 słupków w narożnikach na wkręty M2 (przez klosz i przegrodę);
 #     pod serwem i dźwignią dno wycięte (serwo stoi na sześciokącie), uchwyt serwa: ścianka za uszami, 2 wkręty M2.
 #   - popychacz: klocek w rynnie za fiolką, w czole gniazdo na magnes 6×3 (fiolka przyklejonym magnesem trzyma się popychacza),
 #     z boku pionowy rowek na sworzeń dźwigni.
 #   - dźwignia: na orczyku SG90 (orczyk jednoramienny przycięty do 8 mm, wklejony w gniazdo + wkręt), sworzeń Ø3 w rowku
 #     popychacza. Serwo leży na boku (wałek poziomo, w poprzek rynny); obrót −85…+85° (sworzeń w górze przy 0°) przesuwa
 #     popychacz o 15 mm → fiolka wychodzi z otworu na ok. 11,6 mm, gracz ją zdejmuje z magnesu.
-#   - płyta LED (przegroda, biała): na całej górze korpusu, przykręcona razem z kloszem 6 wkrętami M2 × 8 w narożnikach.
-#   - klosz: PETG (mleczny), ścianki i góra 1,2, pionowe narożniki ścięte (5 mm w głąb — miejsce na łeb wkrętu), u dołu
-#     kołnierz na pełny sześciokąt z otworami w narożnikach.
-# Fiolka: Ø10 × 36 + magnes z tyłu (np. 6 × 3) — parametry FIOLKA_*.
+#   - płyta LED (przegroda, biała): na całej górze korpusu.
+#   - klosz: PETG (mleczny), ścianki i góra 1,2, pionowe narożniki ścięte 3 mm; w 6 narożnikach kominki — wkręty M2 × 12
+#     z góry przechodzą przez klosz i przegrodę i wkręcają się w słupki korpusu (autor 2026-12-21; łeb w gnieździe w kloszu).
+# Fiolka autora: 41 × Ø7,5 + magnes ok. 1 mm przyklejony z tyłu — parametry FIOLKA_*; otwory Ø9.
 # Uruchom: python cad/rdzen_szkatulka.py  → cad/stl/rdzen/*.stl + cad/podglad/rdzen_szkatulka.png
 import os, sys, math
 import numpy as np, manifold3d as m3
@@ -31,8 +31,8 @@ PRZES = 29.0                                # środek szkatułki 29 mm od środk
 SC, DNO = 2.4, 1.2                          # ścianka, dno
 AP = BOK * math.sqrt(3) / 2                 # odległość środka od ścianki (zewn.) 53,7
 WEW_X = AP - SC                             # wewnętrzna strona ścianki
-FIOLKA_D, FIOLKA_L, FMAG_L = 10.0, 36.0, 3.0   # fiolka + magnes przyklejony z tyłu
-OTW_R = 5.5                                 # otwory Ø11 w bokach
+FIOLKA_D, FIOLKA_L, FMAG_L = 7.5, 41.0, 1.0    # fiolka autora 41 × Ø7,5 + magnes ok. 1 mm przyklejony z tyłu (2026-12-21)
+OTW_R = 4.5                                 # otwory Ø9 w bokach (fiolka Ø7,5)
 ZV = DNO + 0.2 + FIOLKA_D / 2               # oś fiolki 6,4 nad spodem
 GLEB = 1.0                                  # schowana fiolka (i dno zaślepek) 1 mm za wewnętrzną stroną ścianki
 # serwo SG90 na boku: wałek poziomo wzdłuż y (w poprzek rynny), lico w stronę rynny (+y); korpus 22,8 (x) × 22,7 (y) × 12,4 (z)
@@ -44,15 +44,16 @@ DZ_Y0, DZ_Y1 = -9.5, -7.0                   # dźwignia (tył z gniazdem orczyka
 SG_YF = DZ_Y0 - (SG_ORCZ - 1.6)             # lico serwa −12,4
 SKOK = 2 * DZ_L * math.sin(math.radians(KAT))   # 14,9
 FX0 = WEW_X - GLEB - FIOLKA_L               # tył szklanej fiolki (schowana) 14,3
-PO_L = 7.0                                  # popychacz (x)
+PO_L = 10.0                                 # popychacz (x): rowek na sworzeń z tyłu, gniazdo magnesu z przodu
 PO_X0 = FX0 - FMAG_L - PO_L                 # popychacz schowany 4,3 … 11,3
-RW_X = PO_X0 + PO_L / 2                     # rowek na sworzeń (środek)
+RW_X = PO_X0 + 3.5                          # rowek na sworzeń (środek)
 XP = RW_X + DZ_L * math.sin(math.radians(KAT))   # wałek serwa
 PL_Z0, PL_T = 16.4, 1.2                     # płyta LED = przegroda na górze korpusu
 KOR_Z = PL_Z0
 KL_Z0 = PL_Z0 + PL_T
-KL_H, KL_SC, KL_FAZA = 25.0 - KL_Z0, 1.2, 5.0 * 2 / math.sqrt(3)   # narożniki klosza ścięte 5 mm w głąb
-WK_R = BOK - 2.6                            # wkręty M2 w narożnikach: 2,6 mm od wierzchołka (poza ścianką klosza)
+KL_H, KL_SC, KL_FAZA = 25.0 - KL_Z0, 1.2, 3.0                      # narożniki klosza ścięte jak na początku (3)
+WK_R = 55.5                                 # wkręty M2 × 12 w narożnikach: z góry przez klosz (kominki) i przegrodę w słupki korpusu (autor 2026-12-21)
+KOM_R, LEB_R, LEB_H = 2.9, 2.2, 1.6         # kominek w kloszu, gniazdo łba M2 (Ø4,4 × 1,6)
 RYN_W = FIOLKA_D / 2 + 0.4                  # rynna: ścianki ±5,4
 
 
@@ -86,19 +87,19 @@ def dzwignia(kat=-KAT):
     orcz = (kolo(3.75 + 0.2, n=48) + prost(-2.9 - 0.2, 2.9 + 0.2, 0, 8.3)).extrude(1.6 + 0.01).rotate([90, 0, 0]).translate([0, DZ_Y0 + 1.6, 0])
     d -= orcz                                                                          # gniazdo orczyka (ramię przycięte do 8 mm)
     d -= m3.Manifold.cylinder(10, 2.25, 2.25, 32).rotate([90, 0, 0]).translate([0, DZ_Y1 + 1, 0])   # dojście do wkrętu orczyka
-    d += m3.Manifold.cylinder(-2.6 - DZ_Y1 + 0.01, SW_R, SW_R, 32).rotate([-90, 0, 0]).translate([0, DZ_Y1 - 0.01, DZ_L])   # sworzeń
+    d += m3.Manifold.cylinder(-1.2 - DZ_Y1 + 0.01, SW_R, SW_R, 32).rotate([-90, 0, 0]).translate([0, DZ_Y1 - 0.01, DZ_L])   # sworzeń
     return obrot_y(d.translate([XP, 0, ZP]), kat, XP, ZP)
 
 
 def popychacz(kat=-KAT):
     p = kostka(PO_X0, PO_X0 + PO_L, -RYN_W + 0.25, RYN_W - 0.25, DNO + 0.2, 15.8)
-    p -= kostka(RW_X - SW_R - 0.3, RW_X + SW_R + 0.3, -RYN_W - 1, -2.3, ZP + DZ_L * math.cos(math.radians(KAT)) - SW_R - 0.6, 20)   # rowek na sworzeń
+    p -= kostka(RW_X - SW_R - 0.3, RW_X + SW_R + 0.3, -RYN_W - 1, -0.9, ZP + DZ_L * math.cos(math.radians(KAT)) - SW_R - 0.6, 20)   # rowek na sworzeń
     p -= wal_x(PO_X0 + PO_L - 3.3, PO_X0 + PO_L + 0.1, 3.15)                                       # gniazdo magnesu 6×3
     return p.translate([przesuw(kat), 0, 0])
 
 
 def fiolka(kat=-KAT):
-    f = wal_x(FX0, FX0 + FIOLKA_L, FIOLKA_D / 2) + wal_x(FX0 - FMAG_L, FX0 + 0.01, 3.0)                # szkło + magnes z tyłu
+    f = wal_x(FX0, FX0 + FIOLKA_L, FIOLKA_D / 2) + wal_x(FX0 - FMAG_L, FX0 + 0.01, 3.0)                # fiolka + magnes ok. Ø6 × 1 z tyłu
     return f.translate([przesuw(kat), 0, 0])
 
 
@@ -118,7 +119,7 @@ def korpus():
     # słupki na wkręty w narożnikach
     for a in NAROZ:
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        k += (ext(kolo(3.3, WK_R * c, WK_R * s, 32), DNO - 0.01, KOR_Z) ^ ext(obrys(BOK), -1, KOR_Z + 1))
+        k += (ext(kolo(3.9, WK_R * c, WK_R * s, 32), DNO - 0.01, KOR_Z) ^ ext(obrys(BOK), -1, KOR_Z + 1))
     # zaślepki (kubeczki) za 5 otworami — ta sama głębokość co schowana fiolka
     for a in BOKI[1:]:
         k += wokol(wal_x(WEW_X - GLEB - 1.2, WEW_X + 0.01, OTW_R + 1.2), a)
@@ -168,13 +169,16 @@ def r_sc():
     return d / math.cos(math.radians(30))
 
 
-KL_KOL = 1.5                                 # kołnierz klosza
 def klosz():
+    """klosz stoi ścianką na przegrodzie; w narożnikach kominki — wkręty M2 z góry przez klosz i przegrodę w korpus"""
     zew = obrys(BOK) ^ m3.CrossSection([[(r_sc() * math.cos(math.radians(60 * k)), r_sc() * math.sin(math.radians(60 * k))) for k in range(6)]], m3.FillRule.NonZero)
     ob = m3.Manifold.batch_hull([ext(zew, KL_Z0, KL_Z0 + KL_H - 1.0), ext(zew.offset(-1.0, m3.JoinType.Miter), KL_Z0 + KL_H - 0.01, KL_Z0 + KL_H)])
     k = ob - ext(zew.offset(-KL_SC, m3.JoinType.Miter), KL_Z0 - 1, KL_Z0 + KL_H - KL_SC)
-    k += ext(obrys(BOK) - zew.offset(-KL_SC, m3.JoinType.Miter), KL_Z0, KL_Z0 + KL_KOL)                # kołnierz (narożniki pełne)
-    return k - otwory_wkretow(KL_Z0 - 1, KL_Z0 + KL_KOL + 1)
+    for a in NAROZ:
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        k += ext(kolo(KOM_R, WK_R * c, WK_R * s, 32), KL_Z0, KL_Z0 + KL_H - 0.5) ^ ob                   # kominek
+        k -= ext(kolo(LEB_R, WK_R * c, WK_R * s, 32), KL_Z0 + KL_H - LEB_H, KL_Z0 + KL_H + 1)            # gniazdo łba
+    return k - otwory_wkretow(KL_Z0 - 1, KL_Z0 + KL_H + 1)
 
 
 # ---------------- kontrole ----------------
@@ -192,8 +196,7 @@ def kontrole():
     print(f'  serwo / korpus: {kol(S, K)} | płyta / korpus: {kol(P, K)} | klosz / płyta, korpus: {kol(KL, P)} {kol(KL, K)}')
     wysun = FX0 + FIOLKA_L + SKOK - AP
     print(f'  skok {SKOK:.1f} mm, fiolka wychodzi {wysun:.1f} mm poza ściankę; schowana {GLEB + SC:.1f} mm w głębi otworu (jak zaślepki)')
-    gl = WK_R - (BOK - KL_FAZA * math.sqrt(3) / 2)
-    print(f'  wkręty: od ścianki klosza {gl - 1.9:.2f} mm (łeb Ø3,8) | ścianka słupka wokół otworu {(BOK - WK_R) * math.sin(math.radians(60)) - 0.8:.2f} mm')
+    print(f'  wkręty M2 z góry: klosz {KL_H - LEB_H:.1f} + przegroda {PL_T} + słupek 9 → M2 × 12 (wchodzi {12 - (KL_H - LEB_H) - PL_T:.1f} mm w słupek)')
     bb = (K + P + KL).bounding_box()
     print(f'  wysokość całości {bb[5]:.1f} mm (korpus {KOR_Z:.1f} + płyta {PL_T} + klosz {KL_H:.1f}), {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f}')
     return K, P, S
@@ -228,7 +231,7 @@ def podglad(K, P, S, plik):
         ax.set_xlim(-8, AP + 18); ax.set_ylim(-2, 27); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tyt, loc='left')
         ax.text(-7, KL_Z0 + KL_H / 2, 'klosz PETG (diody)', fontsize=8, va='center')
         ax.text(XP, -1.5, 'dźwignia na orczyku (żółta, za rynną)', fontsize=7, ha='center')
-    fig.suptitle(f'REBIRTH — szkatułka rdzenia: bok {BOK:.0f}, wysokość 25 mm, fiolka Ø{FIOLKA_D:.0f} × {FIOLKA_L:.0f} + magnes; dźwignia na SG90, 6 otworów', x=0.02, ha='left')
+    fig.suptitle(f'REBIRTH — szkatułka rdzenia: bok {BOK:.0f}, wysokość 25 mm, fiolka Ø{FIOLKA_D:.1f} × {FIOLKA_L:.0f} + magnes; dźwignia na SG90, 6 otworów', x=0.02, ha='left')
     plt.tight_layout(rect=(0, 0, 1, 0.94)); fig.savefig(plik, dpi=90)
 
 

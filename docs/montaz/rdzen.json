@@ -54,7 +54,7 @@
    "przezr": 1.0,
    "mm": [
     15.5,
-    6.9,
+    8.3,
     11.0
    ]
   },
@@ -71,14 +71,14 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    7.0,
-    10.3,
+    10.0,
+    7.8,
     14.4
    ]
   },
   {
    "id": "fiolka",
-   "nazwa": "fiolka Ø10 × 36 + magnes",
+   "nazwa": "fiolka 41 × Ø7,5 + magnes",
    "kolor": "#7fd3c8",
    "wybuch": [
     30.0,
@@ -89,9 +89,9 @@
    "kupione": true,
    "przezr": 0.75,
    "mm": [
-    39.0,
-    10.0,
-    10.0
+    42.0,
+    7.5,
+    7.5
    ]
   },
   {
@@ -114,7 +114,7 @@
   },
   {
    "id": "klosz",
-   "nazwa": "klosz PETG z kołnierzem (mleczny)",
+   "nazwa": "klosz PETG (mleczny), wkręty M2 przez klosz",
    "kolor": "#fff3c4",
    "wybuch": [
     0.0,
@@ -126,7 +126,7 @@
    "przezr": 0.55,
    "mm": [
     107.4,
-    124.0,
+    118.8,
     7.4
    ]
   }
