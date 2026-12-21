@@ -2,8 +2,8 @@
 # Ta sama zakrętka co w cad/doom_schowek.py (gwint 2 mm, w drugą stronę, pierścień 3,8 mm, kubeczek, szczelina na monetę),
 # tylko z mniejszym luzem gwintu. Figurka ma luz 0,3; zakrętka v3 miała 0,5 (razem 0,8 — zazębienie tylko 0,3 mm, za luźno),
 # v1 miała 0,3 (razem 0,6 — za ciasno). Testy pomiędzy:
-#   doom_zakretka_luz035.stl — luz 0,35 (razem 0,65), 1 kropka na spodzie
-#   doom_zakretka_luz042.stl — luz 0,42 (razem 0,72), 2 kropki na spodzie
+#   doom_zakretka_luz035.stl — luz 0,35 (razem 0,65), 1 kropka w środku (na dnie kubeczka)
+#   doom_zakretka_luz042.stl — luz 0,42 (razem 0,72), 2 kropki w środku
 # Skrypt nie potrzebuje modelu figurki (zakrętka jest nasza). Uruchom: python cad/doom_zakretka_test.py → cad/stl/testy/
 import os, math
 import numpy as np, manifold3d as m3, trimesh
@@ -41,8 +41,8 @@ def zakretka(luz, kropki):
     z = z ^ (walec(r_gw + 2, H_ZAK - 0.9) + walec(r_gw + 2, 0.9, r_gw - GL - 0.5).translate([0, 0, H_ZAK - 0.9]))   # fazka na wejściu
     z -= walec(r_gw - GL - luz - 1.6, L_GW).translate([0, 0, DNO_ZAK])                                              # kubeczek
     z -= m3.Manifold.cube([SZCZ[0], SZCZ[1], 2 * (DNO_ZAK + 1)], True)                                              # szczelina na monetę (na wylot)
-    for k in range(kropki):                                                                                          # oznaczenie: kropki na spodzie
-        z -= m3.Manifold.sphere(0.9, 24).translate([-2.5 + 5.0 * k if kropki > 1 else 0.0, 9.0, 0.0])
+    for k in range(kropki):                                                                                          # oznaczenie: kropki W ŚRODKU, na dnie kubeczka (autor 2026-12-21)
+        z -= m3.Manifold.sphere(0.9, 24).translate([-2.5 + 5.0 * k if kropki > 1 else 0.0, 9.0, DNO_ZAK])
     return z
 
 
