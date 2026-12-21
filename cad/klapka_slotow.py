@@ -193,6 +193,23 @@ SLOT_X, SLOT_DY = 50.0, 38.0
 SLOTY_Y = [150.0 + (k - 3) * SLOT_DY for k in range(7)]
 LED_DX = 19.5                                   # dioda obok kostki (kostka 30 → do 15 od środka)
 ROW_X, ROW_W, ROW_G = SLOT_X + LED_DX, 11.0, 2.0 # rowek pod spodem: pod diodami, szer. 11 (taśma 10 mm), gł. 2
+# ---------- wersja z PEŁNYM spodem (autor 2026-12-21: „dół segmentu musi być pełny, bo od zewnątrz widoczny”) ----------
+# Dno grubsze (DNO_P), złącze wkładane OD GÓRY: korpus w gnieździe, uszy na półce 2,8 mm pod czołem (szczelina uszu zakryta
+# przez kostkę), pod korpusem zamknięta komora 2,5 mm na lut pinów, z niej kanał przewodów W ŚRODKU dna do krawędzi;
+# dioda 5050 w kieszeni od góry obok kostki (przewody otworem w dół do kanału). Spód bez otworów.
+DNO_P, LUT_H, SKORA = 7.5, 2.5, 1.0             # dno, komora pod złączem, pełny spód (autor: +1 mm na przewody — zawsze brakuje miejsca)
+KAN_H = 3.0                                     # kanał przewodów w środku dna
+def slot_pelny(xc, yc, kanal_do=None):
+    L = _BK.ZL_LUZ; H = DNO_P
+    st = lambda l, w: _BK.stadion(l, w).rotate(45)
+    kor = st(_BK.ZL_L + 2 * L, _BK.ZL_W + 2 * L).extrude(_BK.ZL_H + 0.1).translate([xc, yc, H - _BK.ZL_H])
+    ucho = st(_BK.ZL_UCHO_L + 2 * L, _BK.ZL_UCHO_W + 2 * L + 0.4).extrude(_BK.ZL_UCHO_Z + _BK.ZL_UCHO_T + 0.1).translate([xc, yc, H - _BK.ZL_UCHO_Z - _BK.ZL_UCHO_T])
+    lut = st(_BK.ZL_L + 1.5, _BK.ZL_W + 1.5).extrude(LUT_H + 0.01).translate([xc, yc, SKORA])
+    led = ext(prost(xc + LED_DX - 2.7, xc + LED_DX + 2.7, yc - 2.7, yc + 2.7), H - 1.9, H + 0.1) + ext(kolo(1.0, xc + LED_DX, yc, 24), SKORA, H)
+    kan = ext(prost(xc, (kanal_do if kanal_do is not None else xc + LED_DX) + 2.0, yc - 2.5, yc + 2.5), SKORA, SKORA + KAN_H)   # kanał 5 × 3 w środku dna
+    return kor + ucho + lut + led + kan
+
+
 def sloty_dno():
     L = _BK.ZL_LUZ
     st = lambda l, w: _BK.stadion(l, w).rotate(45)
@@ -301,7 +318,8 @@ if __name__ == '__main__':
               ('klapka_suwak', obr(suwak(0, 0)), None),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
               ('segment1_sloty', segment1(), None),
-              ('test_slotu_pogo', (ext(prost(SLOT_X - 25, SLOT_X + 25, SLOTY_Y[3] - 25, SLOTY_Y[3] + 25), 0, 4) - sloty_dno()), None)]   # próbka 1 slotu: dno 4 mm z gniazdem, okienkiem diody i rowkiem
+              ('test_slotu_pogo', (ext(prost(SLOT_X - 25, SLOT_X + 25, SLOTY_Y[3] - 25, SLOTY_Y[3] + 25), 0, 4) - sloty_dno()), None),
+              ('test_slotu_pogo_pelny', ext(prost(-25, 25, -25, 25), 0, DNO_P) - slot_pelny(-6.0, 0.0, kanal_do=26.0), None)]   # pełny spód: dno 7,5, kanał 5 × 3 wychodzi z boku próbki   # próbka 1 slotu: dno 4 mm z gniazdem, okienkiem diody i rowkiem
     for nazwa, m, dz in czesci: raport(nazwa, m); zapisz(m, os.path.join(out, nazwa + '.stl'), dz=dz)
     kontrole()
     podglad(os.path.join(tu, 'podglad', 'klapka_slotow.png'))
