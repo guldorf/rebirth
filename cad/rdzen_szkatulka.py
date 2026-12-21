@@ -14,7 +14,7 @@
 #     drugi koniec: czop Ø3 w łożu z wycięciem od góry, dociśnięty języczkiem płyty LED.
 #   - płyta LED (biała) na półce pod klosz: na niej diody WS2812B (pasek lub pierścień), otwór na przewody.
 #   - klosz: PETG (mleczny/naturalny), pusty w środku, ścianki i góra 1,2, pionowe narożniki ścięte 3 mm, górna krawędź 1 mm;
-#     wchodzi kołnierzem w korpus.
+#     stoi na górnej krawędzi korpusu (klej; od 2026-12-21 bez kołnierza).
 # Fiolka: Ø10 × 40 (np. szklana 1–2 ml albo wydruk) — parametry FIOLKA_*.
 # Uruchom: python cad/rdzen_szkatulka.py  → cad/stl/rdzen/*.stl + cad/podglad/rdzen_szkatulka.png
 import os, sys, math
@@ -162,9 +162,8 @@ def klosz():
     zew = zew ^ m3.CrossSection([[(r_sc() * math.cos(math.radians(60 * k)), r_sc() * math.sin(math.radians(60 * k))) for k in range(6)]], m3.FillRule.NonZero)
     k = ext(zew, KOR_Z, KOR_Z + KL_H)
     k -= ext(zew.offset(-KL_SC, m3.JoinType.Miter), KOR_Z - 1, KOR_Z + KL_H - KL_SC)
-    # kołnierz w korpus (1,5 mm w dół, między ścianką a płytą)
-    kol_ = obrys(BOK - (SC + 0.25) * 2 / math.sqrt(3)) - obrys(BOK - (SC + 1.2) * 2 / math.sqrt(3))
-    k += ext(kol_, KOR_Z - 1.0, KOR_Z + 0.01)
+    # autor 2026-12-21: bez kołnierza w korpus — wisiał jako osobny cienki pasek (nie stykał się ze ścianką klosza 1,2 mm);
+    # klosz stoi ścianką na górnej krawędzi korpusu (ścianka 2,4) i jest do niej przyklejony
     # ścięcie górnej krawędzi 1 mm
     ob = m3.Manifold.batch_hull([ext(zew, KOR_Z - 2, KOR_Z + KL_H - 1.0), ext(zew.offset(-1.0, m3.JoinType.Miter), KOR_Z + KL_H - 0.01, KOR_Z + KL_H)])
     return k ^ ob

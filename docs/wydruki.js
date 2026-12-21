@@ -102,7 +102,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"pudelko_wzor","f":"szesciokat_tyl_plyta_bialy_wewn.stl","p":"cad/stl/pudelko_wzor/szesciokat_tyl_plyta_bialy_wewn.stl","png":"pudelko_wzor__szesciokat_tyl_plyta_bialy_wewn.png","mm":[180.6,208.5,0.6]},
 {"g":"pudelko_wzor","f":"szesciokat_tyl_plyta_sciezki_zewn.stl","p":"cad/stl/pudelko_wzor/szesciokat_tyl_plyta_sciezki_zewn.stl","png":"pudelko_wzor__szesciokat_tyl_plyta_sciezki_zewn.png","mm":[169.4,176.2,0.6]},
 {"g":"rdzen","f":"rdzen_bebenek.stl","p":"cad/stl/rdzen/rdzen_bebenek.stl","png":"rdzen__rdzen_bebenek.png","mm":[15.0,15.0,55.0]},
-{"g":"rdzen","f":"rdzen_klosz.stl","p":"cad/stl/rdzen/rdzen_klosz.stl","png":"rdzen__rdzen_klosz.png","mm":[107.4,118.8,8.7]},
+{"g":"rdzen","f":"rdzen_klosz.stl","p":"cad/stl/rdzen/rdzen_klosz.stl","png":"rdzen__rdzen_klosz.png","mm":[107.4,118.8,7.7]},
 {"g":"rdzen","f":"rdzen_kolo_serwa.stl","p":"cad/stl/rdzen/rdzen_kolo_serwa.stl","png":"rdzen__rdzen_kolo_serwa.png","mm":[14.9,14.9,3.0]},
 {"g":"rdzen","f":"rdzen_korpus.stl","p":"cad/stl/rdzen/rdzen_korpus.stl","png":"rdzen__rdzen_korpus.png","mm":[107.4,124.0,17.3]},
 {"g":"rdzen","f":"rdzen_plyta_led.stl","p":"cad/stl/rdzen/rdzen_plyta_led.stl","png":"rdzen__rdzen_plyta_led.png","mm":[99.8,115.2,6.7]},
