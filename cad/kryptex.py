@@ -15,6 +15,10 @@
 #     Wysuwa się do góry tylko, gdy wszystkie bramki stoją przy szczelinie (kod na linii odczytu).
 #   TARCZA GÓRNA (złota) — Ø80 × 3, przyklejona na szufladę (gniazdo), znacznik nad szczeliną; za nią się ciągnie.
 #   Od 2026-12-21 szuflada ma OKNO 30 mm naprzeciw zębów (w obudowie zasłonięte) — przez nie wkłada się i wyjmuje zdjęcie.
+#   Wersja 3 (2026-12-22): między liczbami złote trójkąty (od góry i od dołu); KLIK co liczbę — w rurze pod każdym pierścieniem
+#   sprężysty języczek z garbem (naprzeciw szczeliny), w otworze pierścienia 20 rowków; zęby szuflady zaokrąglone; markery:
+#   klin w gnieździe tarczy dolnej / wycięcie w dole rury (180°) i klin tarczy górnej / wycięcie szuflady nad zębami (0°) —
+#   tarcze wchodzą tylko w jednym położeniu; numer 1–5 na spodzie każdego pierścienia (kolejność, 1 = góra).
 # Montaż: szuflada w obudowę (zęby w szczelinie) → pierścienie od dołu, od 1 (góra) do 5, bramkami do szczeliny
 #   (zęby przechodzą przez bramki do rowków) → tarcza dolna na klej. Tarcza górna na klej na szufladę.
 # Druk: obudowa kołnierzem do stołu (plik już obrócony), reszta tak jak w pliku; bez podpór.
@@ -47,6 +51,16 @@ TG_H, TG_GN = 3.0, 1.0                # tarcza górna: grubość, gniazdo na szu
 KOL_R, KOL_H = 32.5, 2.0              # kołnierz obudowy
 LICZ_H, LICZ_MAXL, LICZ_GL = 6.5, 9.5, 0.6
 MAG_D, MAG_H = 6.3, 3.2               # magnes 6×3 w tarczy dolnej (od spodu) nad słupkiem z czujnikiem Halla
+# --- wersja 3 (autor 2026-12-22, po wydruku i sklejeniu): trójkąty między liczbami, klik co pozycję, zaokrąglone zęby,
+#     markery do klejenia (wpusty tarcz, numery pierścieni) ---
+TROJ_W, TROJ_H, TROJ_M = 2.2, 3.0, 0.4   # trójkąty między liczbami: podstawa, wysokość, odstęp od krawędzi pierścienia
+KLIK_KAT = 180.0                       # języczek zatrzasku w obudowie naprzeciw szczeliny (szczelina = 0°)
+KLIK_Z0, KLIK_Z1 = 0.4, 2.9            # pas języczka i rowków od spodu pierścienia (pod rowkiem na ząb)
+KLIK_GR, KLIK_SL = 1.2, 0.6            # grubość języczka, szczelina wokół
+KLIK_A0, KLIK_A1 = -15.7, 4.3          # łuk języczka wokół KLIK_KAT (nasada przy −16°, wolny koniec +4°), garb na 0°
+GARB_R, GARB_C = 0.6, R_RURA - 0.15    # garb: walec r 0,6, środek tak, że wystaje 0,25 ponad rurę (do 30,25)
+ROW_KL = (0.7, 0.45)                   # rowki zatrzasku w otworze pierścienia: pół szerokości, głębokość (20 co 18°)
+WPUST_W, WPUST_H = 1.6, 1.0            # wpusty do klejenia: szerokość, wysokość (wycięcie w rurze/szufladzie, klin w tarczy)
 # Słupki półki w układzie wieży (cad/kryptex_klapka.py): (promień, kąt jak w docs/model.html — 0° = ściana 0, w prawo).
 # Dobrane tak, żeby nie wchodziły w drogę dźwigni i popychaczowi; kryptex stoi linią odczytu na kąt KAT_ODCZYT.
 KAT_ODCZYT = 315.0                    # linia odczytu (szczelina, znaczniki) patrzy w otwór klapki (między ścianami 8 i 9)
@@ -85,11 +99,31 @@ def obudowa():
     o -= walec(R_RURA - GR_RURA, Z_RURA_GORA - Z_RURA_DOL + 2, Z_RURA_DOL - 1)
     z_sz = z_pier(5) + H_PIER / 2 - ZAB_H / 2 - 0.5
     o -= pudlo(R_RURA - GR_RURA - 1, KOL_R + 1, -SZCZ_W / 2, SZCZ_W / 2, z_sz, Z_RURA_GORA + 1)
+    # klik: pod każdym pierścieniem języczek (łuk w ściance rury, wycięty szczeliną w kształcie U) z garbem na KLIK_KAT
+    for k in range(1, 6):
+        z0, z1 = z_pier(k) + KLIK_Z0, z_pier(k) + KLIK_Z1
+        a0, a1 = KLIK_KAT + KLIK_A0, KLIK_KAT + KLIK_A1
+        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, a0, a1 + 1.2, z1, z1 + KLIK_SL)                 # szczelina nad
+        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, a0, a1 + 1.2, z0 - KLIK_SL, z0)                 # szczelina pod
+        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, a1, a1 + 1.2, z0 - KLIK_SL, z1 + KLIK_SL)       # wolny koniec
+        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA - KLIK_GR, a0 + 2.0, a1 + 0.1, z0 - 0.01, z1 + 0.01)   # cieńszy od środka (ugięcie)
+        g = m3.Manifold.cylinder(z1 - z0 - 0.4, GARB_R, GARB_R, 24).translate([GARB_C, 0, z0 + 0.2]).rotate([0, 0, KLIK_KAT])
+        o += g
+    o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, KLIK_KAT - WPUST_W / R_RURA * 90 / math.pi, KLIK_KAT + WPUST_W / R_RURA * 90 / math.pi, Z_RURA_DOL - 1, Z_RURA_DOL + WPUST_H)   # wpust: wycięcie w dole rury
     return o
+
+def sektor(r0, r1, a0, a1, z0, z1, n=None):
+    """wycinek pierścienia r0…r1 między kątami a0…a1 (stopnie), z0…z1"""
+    n = n or max(4, int(abs(a1 - a0) / 1.0))
+    zew = [(r1 * math.cos(math.radians(a0 + (a1 - a0) * i / n)), r1 * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+    wew = [(r0 * math.cos(math.radians(a1 - (a1 - a0) * i / n)), r0 * math.sin(math.radians(a1 - (a1 - a0) * i / n))) for i in range(n + 1)]
+    return m3.CrossSection([zew + wew], m3.FillRule.NonZero).extrude(z1 - z0).translate([0, 0, z0])
 
 def tarcza_dol():
     t = walec(R_ZEW, TD_H)
     t -= walec(R_RURA + 0.15, TD_GN + 0.1, TD_H - TD_GN)                       # gniazdo na rurę (klej)
+    dw = (WPUST_W - 0.4) / R_RURA * 90 / math.pi
+    t += sektor(R_RURA - GR_RURA + 0.3, R_RURA + 0.2, KLIK_KAT - dw, KLIK_KAT + dw, TD_H - TD_GN - 0.01, TD_H - TD_GN + WPUST_H - 0.25)   # klin: tarcza tylko w jednym położeniu
     t -= walec(MAG_D / 2, MAG_H, -0.01, n=40).translate([*w_kryptex(*SLUPEK_HALL), 0])   # magnes od spodu
     for r, a in SLUPKI:                                                           # dołki na czopy słupków
         t -= walec(CZOP_R0 + 0.3, CZOP_H + 0.3, -0.01, r2=CZOP_R1 + 0.3, n=40).translate([*w_kryptex(r, a), 0])
@@ -99,6 +133,8 @@ def tarcza_dol():
 def tarcza_gora():
     t = walec(R_ZEW, TG_H, Z_TG)
     t -= walec(R_SZUF + 0.15, TG_GN + 0.01, Z_TG - 0.01)                         # gniazdo na szufladę (klej)
+    dw = (WPUST_W - 0.4) / R_SZUF * 90 / math.pi
+    t += sektor(R_SZUF - GR_SZUF + 0.3, R_SZUF + 0.2, -dw, dw, Z_TG + TG_GN - (WPUST_H - 0.25), Z_TG + TG_GN + 0.01)   # klin z sufitu gniazda, nad zębami (0°)
     t -= znacznik(Z_TG, TG_H)
     return t
 
@@ -107,13 +143,17 @@ def szuflada():
     s -= walec(R_SZUF - GR_SZUF, Z_SZUF_GORA - Z_SZUF_DOL, Z_SZUF_DOL + DNO_SZUF)
     for k in range(1, 6):
         zc = z_pier(k) + H_PIER / 2
-        s += pudlo(R_SZUF - GR_SZUF / 2, R_ZAB, -ZAB_W / 2, ZAB_W / 2, zc - ZAB_H / 2, zc + ZAB_H / 2)
+        rz = ZAB_H / 2                                                    # zęby zaokrąglone ze wszystkich stron (autor 2026-12-22: haczyły)
+        kule = [m3.Manifold.sphere(rz, 24).translate([x, y, zc]) for x in (R_SZUF - GR_SZUF / 2, R_ZAB - rz) for y in (-ZAB_W / 2 + rz, ZAB_W / 2 - rz)]
+        s += m3.Manifold.batch_hull(kule)
     # okno w ściance naprzeciw zębów (autor 2026-12-21: po przyklejeniu tarczy górnej nic nie dało się włożyć do środka).
     # W obudowie zasłonięte; po wysunięciu szuflady przez okno wkłada się i wyjmuje zwinięte zdjęcie. Góra okna w szpic 45°
     # (druk bez podpór).
     z0, z1, w = Z_SZUF_DOL + DNO_SZUF + 2.0, Z_SZUF_GORA - TG_GN - 3.0 - OKNO_W / 2, OKNO_W
     okno = m3.CrossSection([[(-w / 2, z0), (w / 2, z0), (w / 2, z1), (0, z1 + w / 2), (-w / 2, z1)]])
     s -= okno.extrude(R_SZUF - 12).rotate([90, 0, 90]).translate([-R_SZUF - 1, 0, 0])
+    dw = WPUST_W / R_SZUF * 90 / math.pi
+    s -= sektor(R_SZUF - GR_SZUF - 0.5, R_SZUF + 0.5, -dw, dw, Z_SZUF_GORA - WPUST_H, Z_SZUF_GORA + 1)           # wpust nad zębami (pod klin tarczy górnej)
     return s
 
 def liczby(kod, z0):
@@ -131,6 +171,18 @@ def liczby(kod, z0):
             a = a0 + x / R_ZEW
             return np.column_stack([r * np.cos(a), r * np.sin(a), zc + y])
         w += b.warp_batch(zawin)
+    # trójkąty między liczbami (autor 2026-12-22): od góry i od dołu, czubkami do środka — złote jak liczby
+    yk = H_PIER / 2 - TROJ_M
+    tr = m3.CrossSection([[(-TROJ_W / 2, yk), (TROJ_W / 2, yk), (0, yk - TROJ_H)]], m3.FillRule.NonZero) + m3.CrossSection([[(-TROJ_W / 2, -yk), (0, -yk + TROJ_H), (TROJ_W / 2, -yk)]], m3.FillRule.NonZero)
+    for n in range(1, 21):
+        a0 = math.radians((n - kod) * 18 + 9)
+        b = tr.extrude(LICZ_GL + 0.4).refine_to_length(0.35)
+        def zawin(v, a0=a0):
+            x, y, e = v[:, 0], v[:, 1], v[:, 2]
+            r = R_ZEW - LICZ_GL - 0.01 + e
+            a = a0 + x / R_ZEW
+            return np.column_stack([r * np.cos(a), r * np.sin(a), zc + y])
+        w += b.warp_batch(zawin)
     return w
 
 def pierscien(k):
@@ -139,6 +191,12 @@ def pierscien(k):
     p -= walec(R_ROWEK, ROWEK_H, zc - ROWEK_H / 2)                                          # rowek na ząb
     p -= walec(R_ROWEK, R_ROWEK - R_OTW + 0.01, zc + ROWEK_H / 2 - 0.01, r2=R_OTW - 0.01)   # faza 45° nad rowkiem
     p -= pudlo(R_OTW - 1, R_ROWEK, -BRAMKA_W / 2, BRAMKA_W / 2, z0 - 1, z0 + H_PIER + 1)    # bramka
+    # klik: 20 rowków V w otworze (pas pod rowkiem na ząb), co 18° — garb języczka obudowy wskakuje przy każdej liczbie
+    v = m3.CrossSection([[(R_OTW - 0.1, -ROW_KL[0]), (R_OTW + ROW_KL[1], 0.0), (R_OTW - 0.1, ROW_KL[0])]], m3.FillRule.NonZero).extrude(KLIK_Z1 + 1.0).translate([0, 0, z0 - 1.0])
+    for m in range(20): p -= v.rotate([0, 0, m * 18])
+    # numer pierścienia (kolejność składania, 1 = góra) wklęsły 0,4 na spodzie, przy bramce (bramka = 0°)
+    nr = napis(str(k), 3.2, 3.0).rotate(-90).translate([(R_OTW + R_ZEW) / 2 + 0.5, 0]).rotate(25)
+    p -= nr.extrude(0.41).translate([0, 0, z0 - 0.01])
     l = liczby(KOD[k - 1], z0)
     return p - l, l ^ p
 
