@@ -334,6 +334,17 @@ function budujSter(t) {
       e.querySelectorAll('button[data-us]').forEach(b => b.onclick = () => { const us = +b.dataset.us; wyslij('S ' + pin() + ' ' + us); wv.textContent = us ? 'GPIO' + pin() + ': ' + us + ' µs' + (us === 1500 ? ' (środek)' : '') : 'GPIO' + pin() + ' puszczone'; });
       e.querySelector('button[data-wsz]').onclick = () => { wyslij('SRODEK ' + d.piny.map(p => p[0]).join(',')); wv.textContent = 'wszystkie na środku: ' + d.piny.map(p => 'GPIO' + p[0]).join(', '); };
     }
+    if (d.typ === 'wifi') {                  // zdalne wgrywanie: sieć zapisana w ESP (Preferences), nie w repo
+      e.innerHTML = '<b>Sieć Wi-Fi płytki</b> <span class="szary" id="wifiStan">—</span>'
+        + '<div class="rz"><input id="wSsid" placeholder="nazwa sieci" style="width:170px"> <input id="wHaslo" type="password" placeholder="hasło sieci" style="width:150px"> '
+        + '<select id="wNazwa"><option value="wieza">wieża</option><option value="schowek">schowek</option></select> <input id="wOta" type="password" placeholder="hasło wgrywania (opcja)" style="width:170px"></div>'
+        + '<div class="rz"><button class="btn mal" id="wZap">zapisz w ESP i połącz</button><button class="btn mal" id="wStan">stan sieci</button>'
+        + '<button class="btn mal" id="wAkt">wgraj najnowszy z GitHuba</button><button class="btn mal" id="wRes">restart</button><button class="btn mal" id="wZap0">zapomnij sieć</button></div>';
+      const v = id => e.querySelector('#' + id).value.trim();
+      e.querySelector('#wZap').onclick = () => { if (!v('wSsid')) return; wyslij('NAZWA ' + v('wNazwa')); wyslij('OTAHASLO ' + (v('wOta') || '-')); wyslij('WIFI ' + v('wSsid') + '|' + e.querySelector('#wHaslo').value); setTimeout(() => wyslij('SIEC'), 8000); };
+      e.querySelector('#wStan').onclick = () => wyslij('SIEC'); e.querySelector('#wAkt').onclick = () => { if (confirm('Pobrać najnowszy program z GitHuba i uruchomić ESP ponownie?')) wyslij('AKTUALIZUJ'); };
+      e.querySelector('#wRes').onclick = () => wyslij('RESTART'); e.querySelector('#wZap0').onclick = () => { if (confirm('Zapomnieć sieć w ESP?')) wyslij('WIFI -'); };
+    }
     if (d.typ === 'pwm') {
       e.innerHTML = '<b>' + esc(d.nazwa) + '</b> <span class="szary">(PWM GPIO' + d.pin + ')</span><div class="rz"><input type="range" min="0" max="1023" value="0"><button class="btn mal" data-v="1023">pełna</button><button class="btn mal" data-v="0">zgaś</button></div>';
       const r = e.querySelector('input'); r.oninput = () => wyslijDl('l' + d.pin, 'L ' + d.pin + ' ' + r.value);
@@ -417,6 +428,7 @@ function linia(l) {
   let m; try { m = JSON.parse(l); } catch (e) { log(l); return; }
   if (m.t === 'ok' && m.m === 'SLOTF' && ciche > 0) { ciche--; return; }
   if (m.t === 's') { odczyt(m); if (Date.now() - ostS > 3000) { ostS = Date.now(); } return; }
+  if (m.t === 'siec') { const w = document.getElementById('wifiStan'); if (w) w.textContent = m.polaczono ? ('połączono z ' + m.ssid + ' · ' + m.ip + ' · ' + m.nazwa + '.local') : (m.ssid ? 'łączę z ' + m.ssid + '…' : 'brak zapisanej sieci'); }
   if (m.t === 'info') { stan('<b>połączono</b> — program testowy ' + esc(m.wersja) + ' · ' + esc(m.chip || '') + (DEMO ? ' (pokaz)' : '')); log(l); return; }
   if (m.t === 'i2c') wynikI2C(m.adr);
   if (m.t === 'df') wynikDF(m.h);

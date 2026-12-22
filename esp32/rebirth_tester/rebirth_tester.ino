@@ -37,6 +37,7 @@
 //   SLOT 9,10,11,12,13,14,21 1,2,4,5,6,7,8   sloty baterii: nóżki A (plus, PWM) i B (minus, ADC + 10 kΩ do 3,3 V)
 //   SLOTF 31              płomień w slotach z maski (bit 0 = slot 1)       SLOT -  koniec
 //   NOW 1                 ESP-NOW: 1 = wysyłaj kliki enkodera (wieża), 2 = odbieraj (schowek), 0 = wył.
+//   WIFI sieć|hasło · NAZWA wieza · OTAHASLO x · AKTUALIZUJ [adres] · SIEC · RESTART — wgrywanie przez Wi-Fi (opis w zdalnie.h)
 // Wynik: co ok. 100 ms linijka JSON {"t":"s", …} z tym, co jest czytane; odpowiedzi {"t":"ok"|"err"|"i2c"|"df"|"now"|…}.
 
 #include <Wire.h>
@@ -45,6 +46,7 @@
 #include <Adafruit_NeoPixel.h>
 
 #define WERSJA "2026-12-22"
+#include "zdalnie.h"                 // wgrywanie przez Wi-Fi (OTA, strona, pobieranie z GitHuba)
 
 // ---------- wyjście na oba porty USB ----------
 #if ARDUINO_USB_MODE && !ARDUINO_USB_CDC_ON_BOOT
@@ -217,7 +219,7 @@ void nowOdbior(const uint8_t*, const uint8_t* d, int n)
 #endif
 { if (n == 5 && d[0] == 'K') { int32_t v; memcpy(&v, d + 1, 4); nowKliki += v; nowOdebrane++; } }
 bool nowStart() {
-  WiFi.mode(WIFI_STA); WiFi.disconnect();
+  WiFi.mode(WIFI_STA); if (!zdMaSiec()) WiFi.disconnect();          // z zapisaną siecią zostaje połączenie (ESP-NOW na jej kanale)
   if (esp_now_init() != ESP_OK) return false;
   esp_now_peer_info_t p = {}; memcpy(p.peer_addr, BROAD, 6); p.channel = 0; p.encrypt = false;
   if (!esp_now_is_peer_exist(BROAD)) esp_now_add_peer(&p);
@@ -243,6 +245,7 @@ void pomoc() {
   const char* t[] = { "X stop | A 1,2 ADC mV | D 15,16 wejścia | W 8,9 I2C | SCAN | ADS 72 | MCP 32 | PCAF 1600 | PCA 0 2048",
                       "S pin us (0=puść) | SRODEK 10,11,12 serwa na 1500 us | L pin 0-1023 | O pin 0/1 | WS k pin n | WSF k r g b | WSP k i r g b | WSB k jasn | WSA k anim",
                       "ENC clk dt | DF tx rx | DFV 0-30 | DFP n | DFS | STEP a,b,c,d | STEPM kroki ms | STEPT s lub ms (500 = reaktor) | STEPK n | STEPZ 1 zgrzyt",
+                      "WIFI sieć|hasło | NAZWA wieza | OTAHASLO x | AKTUALIZUJ [adres] | SIEC | RESTART",
                       "SLOT a1..a7 b1..b7 | SLOTF maska | NOW 0/1/2 | I info" };
   for (auto s : t) wyslij(String("{\"t\":\"pomoc\",\"m\":\"") + s + "\"}");
 }
@@ -355,6 +358,7 @@ void polecenie(String s) {
     if (t && !nowStart()) { blad("ESP-NOW nie wystartował"); return; }
     nowTryb = t; ok("NOW " + String(t));
   }
+  else if (zdPolecenie(c, r)) {}
   else blad("nie znam: " + c);
 }
 
@@ -399,10 +403,12 @@ void setup() {
   analogReadResolution(12);
   delay(300);
   wyslij(String("{\"t\":\"info\",\"wersja\":\"") + WERSJA + "\",\"chip\":\"" + ESP.getChipModel() + "\"}");
+  zdSetup();
 }
 
 uint32_t ostRaport = 0;
 void loop() {
+  zdPetla();                                                        // Wi-Fi: wgrywanie przez sieć
   // polecenia z obu portów
   while (Serial.available()) { char z = Serial.read(); if (z == '\n') { polecenie(linia); linia = ""; } else if (z != '\r' && linia.length() < 200) linia += z; }
 #if MA_USBSERIAL

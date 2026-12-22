@@ -95,6 +95,12 @@ const TESTY = [
     ster: [{ typ: 'srodek', piny: [[W.serwo_beben, 'bęben (270°)'], [W.serwo_kryptex, 'klapka kryptexu'], [W.serwo_niebo, 'schowek pod niebem'], [SCH.serwo_szufladka, 'szufladka (ESP schowka)']] }],
     uwagi: 'Bez strony: w monitorze portu Arduino (115200, „Nowa linia”) wpisz SRODEK 11 albo kilka naraz: SRODEK 10,11,12. „X” albo „puść” zwalnia serwo. Serwo bez orczyka może się chwilę ustawiać — to normalne.' },
 
+  { id: 'zdalnie', krok: 'wspolne', esp: 'wieza', nazwa: 'Wgrywanie przez Wi-Fi (zdalnie)',
+    opis: 'Raz przez USB zapisujesz w ESP sieć Wi-Fi i nazwę płytki (wieza / schowek). Potem nowy program wgrywasz bez kabla: Arduino IDE → Narzędzia → Port → port sieciowy „rebirth-wieza”, albo strona http://rebirth-wieza.local (plik .bin), albo jednym przyciskiem „najnowszy z GitHuba”. Hasło sieci zostaje tylko w ESP (nie w repo).',
+    polacz: [], start: ['SIEC'], widok: [],
+    ster: [{ typ: 'wifi' }],
+    uwagi: 'Działa w tej samej sieci co komputer albo telefon (dom albo hotspot Chronos_Ekspres). „Najnowszy z GitHuba” pobiera docs/firmware/rebirth_tester.bin z GitHub Pages — potrzebny internet. ESP-NOW (korba → tryby) działa dalej, gdy obie płytki są w tej samej sieci.' },
+
   { id: 'zasilanie', krok: 'wspolne', esp: null, nazwa: 'Zasilanie 18650 + IP5328P',
     lista: ['Ładowanie przez USB-C z tyłu wieży (dioda modułu świeci)', 'Miernik: 5 V na wyjściu bez obciążenia (4,9–5,2 V)', 'Pod obciążeniem: pasek LED na biało + 2 serwa ruszają naraz → napięcie nie spada poniżej 4,7 V, ESP się nie resetuje', 'Klucz zasilania (pogo w ścianie 4): po wyjęciu wszystko gaśnie, po włożeniu wraca (moduł sam się budzi? jeśli nie — przycisk modułu)', 'Czas pracy: 2 h zabawy (pasek, dźwięk) na pełnych ogniwach'] },
 
