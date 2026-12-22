@@ -23,7 +23,7 @@ P, GL = 2.0, 1.1                                        # skok i głębokość g
 D_OTW = 38.0                                            # gwint w cokole: średnica zewnętrzna
 LUZ = 0.3                                               # luz promieniowy gwintu (figurka)
 L_GW = 8.0                                              # długość gwintu (4 zwoje)
-LUZ_ZAK = LUZ + 0.2                                     # zakrętka v2: +0,2 mm (wydruk próbny był za ciasny)
+LUZ_ZAK = 0.13                                          # wybrane przez autora po próbach 2026-12-22 (zakrętka z 5 kropkami); v2/v3 miała 0,5 — za luźno
 H_ZAK = (L_GW - 0.4) / 2                                # zakrętka v2: gwintowany pierścień o połowę niższy (3,8 mm)
 DNO_ZAK = 2.4                                           # dno kubeczka 2,4
 SZCZ = (11.0, 1.2)                                      # v3: szczelina pod spodem 11 × 1,2 mm (było 22 × 2,4), na wylot
@@ -66,7 +66,7 @@ for nazwa, obj in [('bryla', bryla), ('zakretka', zak)]:
     print(nazwa, 'status', obj.status(), 'objętość cm3 %.1f' % (obj.volume() / 1000), 'genus', obj.genus())
 kom = w(walec(R_KOM, 5.0), zb + L_GW) + w(walec(R_KOM, 4.8, R_KOM - 4.8), zb + L_GW + 5.0) + w(walec(r_gw - GL + LUZ, L_GW - H_ZAK), zb + H_ZAK) + w(walec(r_gw - GL - LUZ_ZAK - 1.6, H_ZAK - DNO_ZAK), zb + DNO_ZAK)
 print('miejsce w schowku ok. %.1f cm3; komora Ø%.0f mm, wysokość wnętrza %.1f mm (od dna kubeczka); otwór kubeczka Ø%.1f mm' % (kom.volume() / 1000, 2 * R_KOM, L_GW + 9.8 - DNO_ZAK, 2 * (r_gw - GL - LUZ_ZAK - 1.6)))
-print('zakrętka: gwint %.1f mm (%.1f zwoju), luz promieniowy %.1f + %.1f mm, zazębienie ok. %.1f mm' % (H_ZAK, H_ZAK / P, LUZ, LUZ_ZAK, GL - LUZ - LUZ_ZAK))
+print('zakrętka: gwint %.1f mm (%.1f zwoju), luz promieniowy %.2f + %.2f mm, zazębienie ok. %.2f mm' % (H_ZAK, H_ZAK / P, LUZ, LUZ_ZAK, GL - LUZ - LUZ_ZAK))
 if '--tylko-zakretka' in sys.argv: bryla = None
 for nazwa, obj in [('Doom_schowek_figurka', bryla), ('Doom_schowek_zakretka', zak)]:
     if obj is None: continue

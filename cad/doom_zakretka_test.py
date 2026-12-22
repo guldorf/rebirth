@@ -6,7 +6,7 @@
 #   doom_zakretka_luz042.stl — luz 0,42 (razem 0,72), 2 kropki w środku
 #   doom_zakretka_luz025.stl — luz 0,25 (razem 0,55), 3 kropki — ciaśniej (autor 2026-12-21)
 #   doom_zakretka_luz018.stl — luz 0,18 (razem 0,48), 4 kropki
-#   doom_zakretka_luz013.stl — luz 0,13 (razem 0,43), 5 kropek
+#   doom_zakretka_luz013.stl — luz 0,13 (razem 0,43), 5 kropek ← WYBRANA (autor 2026-12-22)
 #   doom_zakretka_luz008.stl — luz 0,08 (razem 0,38), 6 kropek — najciaśniej
 # Skrypt nie potrzebuje modelu figurki (zakrętka jest nasza). Uruchom: python cad/doom_zakretka_test.py → cad/stl/testy/
 import os, math
