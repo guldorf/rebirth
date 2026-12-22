@@ -289,7 +289,10 @@ function odczyt(m) {
         x.querySelector('.sym').textContent = s || '·'; x.querySelector('.mv').textContent = mv + ' mV';
         const dg = x.querySelector('.diag'); dg.textContent = diag; dg.className = 'diag' + (diag ? ' zle' : '');
         x.classList.toggle('pal', !!(maska & (1 << i))); });
-      if (maska !== w.maska) { w.maska = maska; wyslij('SLOTF ' + maska); }
+      // 2026-12-22: SLOTF także co 2 s — ESP zeruje diody po restarcie i po każdym SLOT, a strona wysyłała tylko przy zmianie
+      const teraz = Date.now();
+      if (maska !== w.maska) { w.maska = maska; w.maskaT = teraz; wyslij('SLOTF ' + maska); }
+      else if (teraz - (w.maskaT || 0) > 2000) { w.maskaT = teraz; wyslij('SLOTF ' + maska, true); }   // przypomnienie bez wpisu w log
       const kol = KOLEJNOSC.every((s, i) => sym[i] === s), gd = sym[5] === 'GD';
       e.querySelector('.s').innerHTML = kol ? (gd ? '<span class="dobrze">REAKTOR (po awarii): BI HF DY PR RU + GD</span>' : '<span class="dobrze">REAKTOR DZIAŁA: BI HF DY PR RU</span>') : '<span class="szary">kolejność gry: BI HF DY PR RU na 1–5' + (d.awaria ? ', po awarii GD na 6' : '') + '</span>';
     }
@@ -401,9 +404,10 @@ async function rozlacz() {
   czytnik = pisarz = port = null; $('bPolacz').style.display = ''; $('bRozlacz').style.display = 'none';
   if (!$('stan').classList.contains('zle')) stan('niepołączony');
 }
-function wyslij(cmd) {
+let ciche = 0;
+function wyslij(cmd, cicho) {
   cmd = (cmd || '').trim(); if (!cmd) return;
-  log(cmd, true);
+  if (cicho) ciche++; else log(cmd, true);
   if (DEMO) { demoPolecenie(cmd); return; }
   if (!pisarz) { stan('<b>niepołączony</b> — kliknij „połącz z ESP32”', true); return; }
   pisarz.write(new TextEncoder().encode(cmd + '\n'));
@@ -411,6 +415,7 @@ function wyslij(cmd) {
 let ostS = 0;
 function linia(l) {
   let m; try { m = JSON.parse(l); } catch (e) { log(l); return; }
+  if (m.t === 'ok' && m.m === 'SLOTF' && ciche > 0) { ciche--; return; }
   if (m.t === 's') { odczyt(m); if (Date.now() - ostS > 3000) { ostS = Date.now(); } return; }
   if (m.t === 'info') { stan('<b>połączono</b> — program testowy ' + esc(m.wersja) + ' · ' + esc(m.chip || '') + (DEMO ? ' (pokaz)' : '')); log(l); return; }
   if (m.t === 'i2c') wynikI2C(m.adr);
