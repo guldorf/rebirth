@@ -908,7 +908,7 @@ const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
 // ---------- plansza ----------
 czesc('rtg-blat', 'elektronika', 'Blat: czujniki, światła i wiązka z wieży', 'Wiązka z wieży (cad/zawias_wiezy.py) wchodzi w oś zawiasu na jednym końcu (kanałem w skrajnym knykciu sześciokąta), biegnie rurką Ø8 przez cały zawias i wychodzi na drugim końcu (kanałem w skrajnym knykciu segmentu), dalej w blacie przy tylnej krawędzi (przez zawiasy segmentów). Od 2026-12-14 (autor: przez rurkę zawiasu szło 13 żył) w blacie są moduły I²C na wspólnej szynie z MCP23017 wieży: ADS1115 (4 wejścia analogowe) czyta 3 czujniki SS49E — pod polami Słońce i Księżyc i w czytniku kapsuły (od 2026-12-15 bez 4 gniazd fragmentów rdzenia); pierścienie WS2812B 12 diod wokół pól totemów (ciepły / zimny, od 2026-12-16 zamiast COB z PCA9685 i MOSFET-ami) są w łańcuchu za pierścieniem rdzenia; czujniki i moduły zasila 3,3 V z ESP32 wieży (autor: szósty przewód zamiast stabilizatora). Przez zawias idzie tylko 6 żył: 5 V, GND (grubsze, 0,5 mm²), 3,3 V, SDA, SCL i dane pierścienia WS2812B 16 LED pod kopułą rdzenia. Drugi zegar: silnik albo wyświetlacz — do ustalenia (bez przewodów w modelu). Do schowka z trybami idzie tylko zasilanie 5 V + GND (z wieżą łączy się przez ESP-NOW).', null, true);
 czesc('rtg-schowek', 'elektronika', 'Schowek z trybami: ESP32-S3, silnik', 'ESP32-S3 schowka za zasłoną (zasilany z wieży), sterownik ULN2003 i silnik krokowy 28BYJ-48 (przewody niebieski, różowy, żółty, pomarańczowy, czerwony) kręcący trybami za korbą. Ten sam ESP obsługuje sloty na segmencie 1. Miejsca robocze.', null, true);
-czesc('rtg-sloty', 'elektronika', 'Sloty: płytka w segmencie 1 + taśma', 'Propozycja (pytanie autora 2026-12-13): jedna płytka 70 × 272 mm pod dnem wgłębienia segmentu 1. W płytkę wlutowane są wprost gniazda magnetycznych złącz pogo 7 slotów (pomiar baterii ADC1 + nóżka diody w baterii) i 7 diod WS2812B (świecą przez otwory w dnie); na płytce rezystory 10 kΩ do 3,3 V i kondensator 1000 µF przy pierwszej diodzie. Do ESP32-S3 schowka jedna taśma 17 żył (złącze IDC) przez zawias 1|5. Wysokość: pod dnem są 4 mm — płytka 1,6 mm + elementy SMD; gniazda pogo (4 mm) przechodzą przez dno.', null, true);
+czesc('rtg-sloty', 'elektronika', 'Sloty: gniazda pogo w segmencie 1 + taśma', 'Pod dnem slotów w segmencie 1 tylko gniazda magnetycznych złącz pogo 7 slotów (wkładane od środka, autor 2026-12-21). Diody przy slotach usunięte (2026-12-21 — świecą same baterie). Rezystory 10 kΩ (7 szt., każdy z nóżki B swojego slotu do 3,3 V) są w schowku przy ESP32-S3 (autor 2026-12-22), nie w segmencie 1. Do ESP schowka taśma 14 żył (7 × plus baterii A, 7 × minus B) przez zawias 1|5.', null, true);
 const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
 { const g = new THREE.Group(), gs = new THREE.Group(), gl = new THREE.Group(); GP.add(g, gs, gl);
   const Y = -3.2, os = new V3(HX + 45, -3, ZAW_Z), T = -141;   // os = wyjście z rurki na końcu zawiasu (knykieć segmentu)
@@ -921,8 +921,8 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   wiazka(gs, [new V3(-272, 2, -56), new V3(-272, 6, -70), new V3(sil.x, sil.y - 12, sil.z - 10), sil], [0x1e88e5, 0xf48fb1, 0xffd600, 0xff9800, 0xe53935], 1.2, 0.55);   // ULN2003 → 28BYJ-48
   dodaj('rtg-schowek', gs); nazwa('rtg-schowek', gs, new V3(-276, 7, 30), 'ESP32-S3 (schowek)'); nazwa('rtg-schowek', gs, new V3(-272, 7, -40), 'ULN2003');
   nazwa('rtg-schowek', gs, sil.clone().add(new V3(0, 18, 0)), '28BYJ-48');
-  // płytka slotów (pytanie autora 2026-12-13): jedna płytka pod dnem wgłębienia segmentu 1 — gniazda pogo i diody WS2812B wlutowane
-  // prosto w nią (bez przewodów do każdego slotu), rezystory 10 kΩ i kondensator na płytce, do ESP schowka JEDNA taśma przez zawias 1|5
+  // płytka slotów pod dnem segmentu 1 — same gniazda pogo (diody przy slotach usunięte 2026-12-21; rezystory 10 kΩ w schowku przy ESP,
+  // autor 2026-12-22), do ESP schowka JEDNA taśma 14 żył przez zawias 1|5
   const pb = plytka(70, 272, 0x1e6b3a); pb.position.set(-152, -5.2, 0); gl.add(pb);
   const ZL = mat(0xd9a441, { metalness: 0.8, roughness: 0.3, emissive: new THREE.Color(0x6a4a10), emissiveIntensity: 0.6 });
   const sc = (p, q) => { const d = q.clone().sub(p), m = RT(box(Math.max(0.1, d.length()), 0.12, 0.7, ZL)); m.position.copy(p).add(q).multiplyScalar(0.5); m.rotation.y = -Math.atan2(d.z, d.x); gl.add(m); };
@@ -931,19 +931,13 @@ const GP = new THREE.Group(); GP.visible = false; plansza.add(GP);
   const zl = RT(box(6, 3, 30, mat(0x202020))); zl.position.set(ZX - 1, -3.0, 0); gl.add(zl);          // złącze IDC taśmy na lewym brzegu płytki
   PKT.piny.forEach((p, k) => { const a = PKT_L(p, plansza), zz = -12 + k * 1.6, xk = -158 - k * 1.5;
     const po = RT(cyl(1.4, 2.4, mat(0xfff1c0, { metalness: 0.9, roughness: 0.2 }), 12)); po.position.set(a.x, -3.2, a.z); gl.add(po);   // gniazdo pogo w płytce
-    sciezka([new V3(a.x, YP, a.z), new V3(xk, YP, a.z), new V3(xk, YP, zz), new V3(ZX + 2, YP, zz)]);
-    const r10 = RT(box(2, 0.6, 1.2, mat(0x1c1c1c))); r10.position.set(xk + 0.75, YP + 0.3, a.z + (k % 2 ? 4 : -4)); gl.add(r10); });   // 10 kΩ do 3,3 V
-  const ws = PKT.ledy.map(l => PKT_L(l, plansza));
-  ws.forEach(p => { const m = wsMod(0x7ad7ff); m.position.set(p.x, -3.5, p.z); gl.add(m); });
-  for (let k = 0; k < 6; k++) sciezka([new V3(ws[k].x, YP, ws[k].z + 3), new V3(ws[k + 1].x, YP, ws[k + 1].z - 3)]);
-  sciezka([new V3(ws[0].x, YP, ws[0].z - 3), new V3(ws[0].x, YP, -130), new V3(-180, YP, -130), new V3(-180, YP, 13), new V3(ZX + 2, YP, 13)]);
-  const kon = RT(box(7, 2.6, 4.3, mat(0x2a2a2a))); kon.position.set(-130, -3.1, -128); gl.add(kon);   // kondensator 1000 µF (niski, SMD) przy pierwszej diodzie
-  // taśma: 17 żył (7 × pomiar, 7 × dioda baterii, 5 V, GND, dane WS2812B) — przez zawias 1|5 do ESP32-S3 schowka
+    sciezka([new V3(a.x, YP, a.z), new V3(xk, YP, a.z), new V3(xk, YP, zz), new V3(ZX + 2, YP, zz)]); });
+  // taśma: 14 żył (7 × plus baterii A, 7 × minus B) — przez zawias 1|5 do ESP32-S3 schowka (tam 7 × 10 kΩ do 3,3 V)
   const TECZA = [0x8d6e63, 0xe53935, 0xff9800, 0xffd600, 0x43a047, 0x1e88e5, 0x8e44ad, 0x9e9e9e, 0xf2f2f2, 0x333333];
-  wiazka(gl, [new V3(ZX - 4, -3.0, 0), new V3(-199, -3.4, 0), new V3(-240, -3.4, 0), new V3(-258, -3.4, 18), new V3(-262, 1.2, 22)], Array.from({ length: 17 }, (_, i) => TECZA[i % 10]), 0.95, 0.42);
+  wiazka(gl, [new V3(ZX - 4, -3.0, 0), new V3(-199, -3.4, 0), new V3(-240, -3.4, 0), new V3(-258, -3.4, 18), new V3(-262, 1.2, 22)], Array.from({ length: 14 }, (_, i) => TECZA[i % 10]), 0.95, 0.42);
   dodaj('rtg-sloty', gl); nazwa('rtg-sloty', gl, new V3(-152, 4, 40), 'płytka slotów'); nazwa('rtg-sloty', gl, new V3(-186, 4, 0), 'złącze IDC');
-  nazwa('rtg-sloty', gl, PKT_L(PKT.piny[13], plansza).add(new V3(0, 4, 0)), 'gniazda pogo ×14'); nazwa('rtg-sloty', gl, ws[6].clone().setY(3), 'WS2812B ×7');
-  nazwa('rtg-sloty', gl, new V3(-228, 4, 0), 'taśma 17 żył'); nazwa('rtg-sloty', gl, new V3(-130, 3, -128), '1000 µF');
+  nazwa('rtg-sloty', gl, PKT_L(PKT.piny[13], plansza).add(new V3(0, 4, 0)), 'gniazda pogo ×14');
+  nazwa('rtg-sloty', gl, new V3(-228, 4, 0), 'taśma 14 żył');
   // blat: główna wiązka przy tylnej krawędzi
   wiazka(g, [os, new V3(HX + 45, Y, T), new V3(57, Y, T)], ['v5', 'v33', 'gnd', 'sda', 'scl', 'dane'], 1.3, 0.55);   // 6 żył przez zawias (2026-12-14)
   // moduły I²C (2026-12-14), 3,3 V z ESP wieży: ADS1115 (Słońce, Księżyc, czytnik); ADS A z 4 fragmentami odpadł 2026-12-15

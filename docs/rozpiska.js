@@ -81,7 +81,7 @@ const ROZPISKA = [
   { id: 'el', nazwa: 'Elementy elektryczne', opis: 'zaznacz, co już masz', lista: [
     { id: 'el-esp-wieza', co: 'ESP32-S3 DevKit — wieża', domyslnie: true },
     { id: 'el-esp-schowek', co: 'ESP32-S3 DevKit — schowek z trybami (sloty baterii na segmencie 1, diody, silnik trybów)' },
-    { id: 'el-plytka-slotow', co: 'Płytka slotów pod dnem segmentu 1 (ok. 70 × 272 mm, elementy SMD) + taśma 17 żył ze złączem IDC przez zawias 1|5', czeka: 'decyzja: płytka zamawiana czy uniwersalna', info: 'propozycja 2026-12-13: gniazda pogo i diody WS2812B wlutowane w płytkę, rezystory 10 kΩ i kondensator na niej; pod dnem są tylko 4 mm — w modelu 3D tryb RTG' },
+    { id: 'el-plytka-slotow', co: 'Gniazda pogo 7 slotów pod dnem segmentu 1 + taśma 14 żył (7 × A, 7 × B) przez zawias 1|5 do ESP schowka', czeka: 'decyzja: płytka zamawiana czy uniwersalna', info: 'od 2026-12-21 bez diod przy slotach; rezystory 10 kΩ (7 szt.) w schowku przy ESP32-S3, nie w segmencie 1 (autor 2026-12-22)' },
     { id: 'el-18650', co: 'Ogniwa 18650 × 2 (np. MJ1) + koszyk równoległy' },
     { id: 'el-ip5328', co: 'Moduł powerbank 5 V min. 3 A z USB-C (IP5328P)' },
     { id: 'el-usbc', co: 'Gniazdo USB-C (wklejane za płytką w ścianie 4) + klucz zasilania-zaślepka USB (złącze pogo 2-pin)', plik: 'cad/stl/wieza/klucz_zasilania_*.stl', info: 'od 2026-12-16 zamiast włącznika: klucz zlicowany ze ścianą (białe ścieżki przechodzą przez lico) zwiera 2 piny = włącza 5 V; pogo znosi szczyty 2–3 A? jeśli nie — klucz steruje tranzystorem' },
