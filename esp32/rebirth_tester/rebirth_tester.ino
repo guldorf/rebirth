@@ -44,7 +44,7 @@
 #include <esp_now.h>
 #include <Adafruit_NeoPixel.h>
 
-#define WERSJA "2026-12-21b"
+#define WERSJA "2026-12-22"
 
 // ---------- wyjście na oba porty USB ----------
 #if ARDUINO_USB_MODE && !ARDUINO_USB_CDC_ON_BOOT
@@ -366,10 +366,20 @@ void slotyPetla() {
     slOst = t;
     for (int i = 0; i < nSl; i++) {
       if (trybPwm[slA[i]]) { pwmPisz(slA[i], 0); pwmStop(slA[i]); trybPwm[slA[i]] = 0; }
-      pinMode(slA[i], OUTPUT); digitalWrite(slA[i], 0); pinMode(slB[i], INPUT);
+      pinMode(slA[i], OUTPUT); digitalWrite(slA[i], 0); pinMode(slB[i], INPUT_PULLUP);
     }
+    // 2026-12-22: najpierw z wewnętrznym podciąganiem — niepodłączone („pływające”) B idzie wtedy pod 3,3 V i liczy się
+    // jako pusty slot (wcześniej czytało przypadkowe 0–1000 mV i udawało baterie). Bateria ściąga B nisko (≤ 2,5 V),
+    // więc dopiero wtedy właściwy pomiar bez podciągania (tabela liczona dla samego 10 kΩ).
+    delayMicroseconds(300);
+    bool pusty[7];
+    for (int i = 0; i < nSl; i++) pusty[i] = analogReadMilliVolts(slB[i]) > 2950;
+    for (int i = 0; i < nSl; i++) pinMode(slB[i], INPUT);
     delayMicroseconds(800);
-    for (int i = 0; i < nSl; i++) { long s = 0; for (int k = 0; k < 4; k++) s += analogReadMilliVolts(slB[i]); slMv[i] = s / 4; }
+    for (int i = 0; i < nSl; i++) {
+      if (pusty[i]) { slMv[i] = 3300; continue; }
+      long s = 0; for (int k = 0; k < 4; k++) s += analogReadMilliVolts(slB[i]); slMv[i] = s / 4;
+    }
     for (int i = 0; i < nSl; i++)                  // świecenie: B = 0 V, A = PWM
       if (slMaska & (1 << i)) { pinMode(slB[i], OUTPUT); digitalWrite(slB[i], 0); if (pwmStart(slA[i], 5000, 10)) trybPwm[slA[i]] = 2; }
   }

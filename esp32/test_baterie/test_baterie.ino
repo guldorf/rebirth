@@ -83,6 +83,9 @@ const char* fazaNazwa() {
 // ---------------- POMIAR ----------------
 int zmierz(int i) {
   PWM(i, 0);                             // A = 0 V
+  pinMode(PIN_B[i], INPUT_PULLUP);       // 2026-12-22: najpierw z wewn. podciąganiem — niepodłączone B idzie pod 3,3 V = pusto
+  delayMicroseconds(300);
+  if (analogReadMilliVolts(PIN_B[i]) > PUSTO) { pinMode(PIN_B[i], OUTPUT); digitalWrite(PIN_B[i], LOW); return 3300; }
   pinMode(PIN_B[i], INPUT);              // B swobodne — ciągnie je 10 kΩ
   delayMicroseconds(300);
   analogReadMilliVolts(PIN_B[i]);        // pierwszy odczyt po przełączeniu odrzucamy
