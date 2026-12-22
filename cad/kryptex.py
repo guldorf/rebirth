@@ -56,7 +56,8 @@ MAG_D, MAG_H = 6.3, 3.2               # magnes 6×3 w tarczy dolnej (od spodu) n
 TROJ_W, TROJ_H, TROJ_M = 2.2, 3.0, 0.4   # trójkąty między liczbami: podstawa, wysokość, odstęp od krawędzi pierścienia
 KLIK_KAT = 180.0                       # języczek zatrzasku w obudowie naprzeciw szczeliny (szczelina = 0°)
 KLIK_Z0, KLIK_Z1 = 0.4, 2.9            # pas języczka i rowków od spodu pierścienia (pod rowkiem na ząb)
-KLIK_GR, KLIK_SL = 1.2, 0.6            # grubość języczka, szczelina wokół
+KLIK_GR, KLIK_SL = 1.2, 0.6            # grubość języczka, (dawna) szczelina wokół
+KLIK_SL_G, KLIK_SL_D, KLIK_SL_K = 1.4, 1.0, 1.4   # autor 2026-12-22: szersze szczeliny (łatwiej wyjąć podpory) — nad, pod, na wolnym końcu (mm)
 KLIK_A0, KLIK_A1 = -15.7, 4.3          # łuk języczka wokół KLIK_KAT (nasada przy −16°, wolny koniec +4°), garb na 0°
 GARB_R, GARB_C = 0.6, R_RURA - 0.15    # garb: walec r 0,6, środek tak, że wystaje 0,25 ponad rurę (do 30,25)
 ROW_KL = (0.7, 0.45)                   # rowki zatrzasku w otworze pierścienia: pół szerokości, głębokość (20 co 18°)
@@ -103,9 +104,10 @@ def obudowa():
     for k in range(1, 6):
         z0, z1 = z_pier(k) + KLIK_Z0, z_pier(k) + KLIK_Z1
         a0, a1 = KLIK_KAT + KLIK_A0, KLIK_KAT + KLIK_A1
-        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, a0, a1 + 1.2, z1, z1 + KLIK_SL)                 # szczelina nad
-        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, a0, a1 + 1.2, z0 - KLIK_SL, z0)                 # szczelina pod
-        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, a1, a1 + 1.2, z0 - KLIK_SL, z1 + KLIK_SL)       # wolny koniec
+        ak = KLIK_SL_K / R_RURA * 180 / math.pi                                                            # szczelina końca (stopnie)
+        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, a0, a1 + ak, z1, z1 + KLIK_SL_G)                # szczelina nad
+        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, a0, a1 + ak, z0 - KLIK_SL_D, z0)                # szczelina pod
+        o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA + 0.5, a1, a1 + ak, z0 - KLIK_SL_D, z1 + KLIK_SL_G)    # wolny koniec
         o -= sektor(R_RURA - GR_RURA - 0.5, R_RURA - KLIK_GR, a0 + 2.0, a1 + 0.1, z0 - 0.01, z1 + 0.01)   # cieńszy od środka (ugięcie)
         g = m3.Manifold.cylinder(z1 - z0 - 0.4, GARB_R, GARB_R, 24).translate([GARB_C, 0, z0 + 0.2]).rotate([0, 0, KLIK_KAT])
         o += g
