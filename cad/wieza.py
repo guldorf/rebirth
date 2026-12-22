@@ -9,9 +9,10 @@
 # Najpierw 3 + 2 (wkręty od spodu pierścienia 2), potem całość na pierścień 1, potem 1 do podstawy (wkręty od góry).
 # Wysokości z = od dołu korpusu (jak w docs/model.html). Kąt 0° = ściana 0 (patrzy na planszę), dalej w prawo.
 # Wygląd (autor): srebrno-złota z dodatkiem białego jak zewnętrzna strona stołu. Od 2026-12-14 (autor: H2D, dwie dysze)
-# białe ścieżki idą PIONOWO jak na ściankach pudełka (scianka_wzor: tory co 4,6 wzdłuż wysokości, skoki pod 45° na sąsiedni
-# tor, pola lutownicze na końcach) — na każdej ścianie pierścienia 1 i na ścianach 1–6 pierścienia 3 (7, 8, 9, 0 = klapka),
-# omijają okno, otwory, szczelinę LED i zawias klapki; wtopione 0,6 w lico (przechodzą też przez klucz-zaślepkę USB na ścianie 4). Ścieżki na dachu bez zmian (3 warstwy).
+# białe paski idą PO SKOSIE 30° od pionu (autor 2026-12-22; wcześniej pionowo): 1 mm, dwa razy mniej, kropki na końcach +10 %,
+# skoki pod 45° na sąsiedni tor; przechodzą przez krawędzie ścian (niektóre przez 2–3), 4 biegną w jednej linii z pierścienia 1 do 3.
+# Pierścień 1 — ściany 0, 2–9; pierścień 3 — ściany 2–6; klapka kryptexu — 7, 8, 9, 0 (zapisuje ją kryptex_klapka.py). Omijają okno, otwory, ścianę LED i zawias klapki;
+# wtopione 0,6 w lico (przechodzą też przez klucz-zaślepkę USB na ścianie 4). Na dachu te same cieńsze paski, dwa razy mniej.
 # Pasek LED (ściana 1) w aluminiowym profilu 14,4 × 8,2 na całą wysokość (autor 2026-12-17): profil wpuszczony w ścianę
 # na 4,7 mm (do środka wchodzi 1,7 — dalej nie pozwala bęben Ø90, luz 2 mm), na zewnątrz wystaje 3,5 → obudowany listwą
 # (policzki 1,6 mm równo z dyfuzorem), od listwy ściana łagodnie schodzi do narożników (grzbiet) — nieforemna wieża. Profil wklejany od zewnątrz; przewody wychodzą dołem do środka.
@@ -23,9 +24,10 @@ import numpy as np, manifold3d as m3, trimesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kryptex_klapka as KK
 import kryptex as KX
+import functools
 import antena as AN
 import bateria_kostka as BK
-from scianka_wzor import sciezki_2d, _odl_odc
+from scianka_wzor import _odl_odc
 
 TU = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(TU, 'stl', 'wieza')
@@ -85,9 +87,13 @@ KOSZ_NAR = (162, 198)
 KIEL_D, KIEL_DW, KIEL_H, KIEL_DNO = 14.2, 12.4, 6.0, 0.8   # otwór w dachu Ø14,2; kielich: Ø zewn. 22 nad dachem 6 mm
 # --- białe ---
 WGL = 0.6
-TORY_U = [(k - 3.5) * 4.6 for k in range(8)]          # 8 pionowych torów na ścianie (u ±16,1; narożnik 20)
 SC_P3 = (1, 2, 3, 4, 5, 6)                           # ściany pierścienia 3 ze ścieżkami (reszta = klapka kryptexu)
-SZER, KROK = 2.0, 4.6
+SZER, KROK = 1.0, 4.6                                 # pasek 1 mm (autor 2026-12-22: o połowę cieńsze; było 2,0)
+KROPKA = 0.95 * 1.1                                  # promień kropki na końcu = KROPKA · SZER (autor 2026-12-22: +10 %)
+SKOS = 30.0                                          # odchylenie pasków od pionu (autor 2026-12-22); „/” patrząc od zewnątrz
+# obszar: (ile pasków, łączna długość mm, zgięć) — autor 2026-12-22: +10 % gęściej i +30 % zgięć względem pierwszej skośnej wersji
+# (48 / 2465 / 44 i 20 / 690 / 8); 'K' = klapka kryptexu (ściany 7, 8, 9, 0), ta sama gęstość co pierścień 3
+CEL = {1: (53, 2710, 64), 3: (22, 760, 12), 'K': (17, 590, 12)}
 SEG = 64
 
 
@@ -338,54 +344,140 @@ def zakazy_sciany(i, pier):
         if i == SC_KORBA: z.append(('k', 0.0, KORBA_V, KORBA_R + 3.0))      # oś korby + podkładka
     if pier == 3 and i == 6:                                                # knykcie zawiasu klapki w narożniku 6|7
         uh = float(np.dot(KK.H, os_sciany(6)[1])); z.append(('p', uh - KK.E - 3.0, 99, -99, 999))
+    if pier == 3 and i == 7:                                                # ten sam zawias od strony klapki
+        uh = float(np.dot(KK.H, os_sciany(7)[1])); z.append(('p', -99, uh + KK.E + 3.0, -99, 999))
     return z
 
-def w_zakazie(z, u, v, odst=2.5 + SZER / 2):
-    for q in z:
-        if q[0] == 'p' and q[1] - odst < u < q[2] + odst and q[3] - odst < v < q[4] + odst: return True
-        if q[0] == 'k' and math.hypot(u - q[1], v - q[2]) < q[3] + odst: return True
-    return False
-
-def sciezki_pion(i, pier, v0, v1, ziarno, n_prob=10):
-    """pionowe ścieżki na ścianie i (jak scianka_wzor.sciezki: tory wzdłuż v, skoki 45° o jeden tor), poza strefami zakazu"""
-    zak = zakazy_sciany(i, pier); tory = TORY_U
-    def wolny(p, q):
-        n = max(2, int(math.dist(p, q) / 0.8))
-        return not any(w_zakazie(zak, p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n) for k in range(n + 1))
-    najl, najd = [], -1
-    for proba in range(n_prob):
-        rnd = random.Random(ziarno * 1000 + proba); linie = []
-        for _ in range(300):
-            t = rnd.randrange(len(tory))
-            a = v0 if rnd.random() < 0.25 else rnd.uniform(v0, v1 - 15)
-            b = v1 if rnd.random() < 0.25 else rnd.uniform(a + 15, min(v1, a + 80))
-            pts = [(tory[t], a)]; v = a
-            for _ in range(rnd.choice([0, 1, 1, 2, 2, 3])):
-                if b - v - KROK - 8 <= 0: break
-                vj = rnd.uniform(v + 4, b - KROK - 4); kier = rnd.choice([-1, 1])
-                if not 0 <= t + kier < len(tory): break
-                pts += [(tory[t], vj), (tory[t + kier], vj + KROK)]; t += kier; v = vj + KROK
-            pts.append((tory[t], b))
-            seg = list(zip(pts[:-1], pts[1:]))
-            if not all(wolny(p, q) for p, q in seg): continue
-            if all(_odl_odc(p, q, c, d) >= KROK - 0.05 for (p, q) in seg for l in linie for (c, d) in zip(l[:-1], l[1:])):
-                linie.append(pts)
-        dl = sum(math.dist(p, q) for l in linie for p, q in zip(l[:-1], l[1:]))
-        if dl > najd: najd, najl = dl, linie
-    return najl
-
 ZAKRESY_V = {1: (5.0, Z1 - 5.0), 3: (Z2 + 5.0, KORP - 5.0)}
+S_ZAKR = {1: (1.5 * BOK, 10.5 * BOK), 3: (1.5 * BOK, 6.5 * BOK), 'K': (6.5 * BOK, 10.5 * BOK)}   # obwód rozwinięty: s = i·BOK + u, ściany 2…9, 0 (= 10); szew na ścianie 1 (LED)
+SC_KL = (7, 8, 9, 0)
+
+def sciezki_2d(linie):
+    """paski (listy punktów albo (punkty, kropka na początku, kropka na końcu)) → rzut 2D"""
+    cs = []
+    for l in linie:
+        pts, k0, k1 = l if isinstance(l[1], bool) else (l, True, True)
+        for a, b in zip(pts[:-1], pts[1:]):
+            cs.append(m3.CrossSection.batch_hull([m3.CrossSection.circle(SZER / 2, 24).translate(a), m3.CrossSection.circle(SZER / 2, 24).translate(b)]))
+        for p, k in ((pts[0], k0), (pts[-1], k1)):
+            if k: cs.append(m3.CrossSection.circle(SZER * KROPKA, 24).translate(p))
+    return m3.CrossSection.batch_boolean(cs, m3.OpType.Add)
+
+ZIARNO = 25                                          # wybrane z 60 losowań: najbliżej CEL
+
+@functools.lru_cache(None)
+def siatka():
+    """siatka 1 mm na rozwiniętym obwodzie (s, v): współrzędne i maska wolnych miejsc (poza strefami zakazu, odstęp 2,5 + pół paska)"""
+    S, V = np.meshgrid(np.arange(0, 12 * BOK, 1.0), np.arange(0, KORP + 1, 1.0), indexing='ij')
+    o = 2.5 + SZER / 2; wolne = (S > 1.5 * BOK + 3) & (S < 10.5 * BOK - 3)
+    for ii in range(2, 11):
+        for pier, maska in ((1, V < Z1 + 1), (3, V > Z2 - 1)):
+            for q in zakazy_sciany(ii % 10, pier):
+                if q[0] == 'p': zle = (S > ii * BOK + max(q[1], -BOK / 2) - o) & (S < ii * BOK + min(q[2], BOK / 2) + o) & (V > q[3] - o) & (V < q[4] + o)
+                else: zle = np.hypot(S - ii * BOK - q[1], V - q[2]) < q[3] + o
+                wolne &= ~(zle & maska)
+    return S, V, wolne
+
+def dlugosc(pts): return sum(math.dist(a, b) for a, b in zip(pts[:-1], pts[1:]))
+
+def _losuj(ziarno):
+    rnd = random.Random(ziarno); S, V, wolne = siatka()
+    d = np.array([-math.sin(D(SKOS)), math.cos(D(SKOS))]); w = np.array([d[1], -d[0]])
+    wyn = {1: [], 3: [], 'K': []}; stan = {'odl': np.full(S.shape, 999.0)}
+    probki = lambda pts: np.concatenate([np.linspace(a, b, max(2, int(math.dist(a, b)) + 1)) for a, b in zip(pts[:-1], pts[1:])])
+    def pasuje(ob, pts, k0, k1, odst):
+        z0, z1 = ZAKRESY_V[1 if ob == 1 else 3]; P = probki(pts)
+        if P[:, 1].min() < (z0 if k0 else 0) - 0.01 or P[:, 1].max() > (z1 if k1 else KORP) + 0.01: return False
+        if P[:, 0].min() < S_ZAKR[ob][0] or P[:, 0].max() > S_ZAKR[ob][1]: return False
+        i, j = np.rint(P[:, 0]).astype(int), np.rint(P[:, 1]).astype(int)
+        return bool(wolne[i, j].all() and stan['odl'][i, j].min() >= odst)
+    def dodaj(ob, pts, k0, k1):
+        wyn[ob].append(([tuple(map(float, p)) for p in pts], k0, k1)); o = stan['odl']
+        for a, b in zip(pts[:-1], pts[1:]):
+            ab = b - a; k = np.clip(((S - a[0]) * ab[0] + (V - a[1]) * ab[1]) / (ab @ ab), 0, 1)
+            o = np.minimum(o, np.hypot(a[0] + k * ab[0] - S, a[1] + k * ab[1] - V))
+        stan['odl'] = o
+    def pasek(p0, dl, skoki, kierunki=(-1, 1)):
+        """łamana od p0 wzdłuż skosu, długość dl, tyle skoków o jeden tor w bok (każdy skok = 2 zgięcia)"""
+        pts, a, b = [np.array(p0, float)], 0.0, 0.0
+        for k in range(skoki):
+            zost = skoki - k - 1; do = dl - 5 - KROK - zost * (KROK + 5)
+            if do < a + 5: break
+            aj = rnd.uniform(a + 5, a + 5 + (do - a - 5) / (zost + 1) * 1.3 if zost else do); kier = rnd.choice(kierunki)
+            pts.append(pts[0] + aj * d + b * w); b += kier * KROK; a = aj + KROK; pts.append(pts[0] + a * d + b * w)
+        pts.append(pts[0] + dl * d + b * w); return pts
+    # 1. w jednej linii przez pierścień 1 i 3 albo klapkę (na łączeniach bez kropek — wyglądają, jakby szły pod segmentami)
+    for ob, ile in ((3, 3), ('K', 2)):
+        for _ in range(3000):
+            if not ile: break
+            dol = np.array([rnd.uniform(*S_ZAKR[ob]), Z2 - 0.05]); gora = dol - d * ((Z2 - Z1 - 0.1) / d[1])
+            if not S_ZAKR[1][0] < gora[0] < S_ZAKR[1][1]: continue
+            a = pasek(gora - rnd.uniform(45, 105) * d, 0, 0)[:1]; a = [a[0], gora]; b = [dol, dol + rnd.uniform(28, 66) * d]
+            if pasuje(1, a, True, False, 24.0) and pasuje(ob, b, False, True, 24.0): dodaj(1, a, True, False); dodaj(ob, b, False, True); ile -= 1
+    # 2. przez 3 ściany (pierścień 1), 3. długie, 4. krótkie
+    v0, v1 = ZAKRESY_V[1]; pelna1 = (v1 - v0) / d[1]; ile = 6
+    for _ in range(3000):
+        if not ile: break
+        dl = rnd.uniform(0.9, 1.0) * pelna1
+        pts = pasek((rnd.uniform(*S_ZAKR[1]), v0 if rnd.random() < 0.5 else rnd.uniform(v0, v1 - dl * d[1])), dl, rnd.choice([1, 2, 3]), (-1,))
+        if ile_scian((pts,)) >= 3 and pasuje(1, pts, True, True, 11.0): dodaj(1, pts, True, True); ile -= 1
+    for ob in (1, 3, 'K'):
+        v0, v1 = ZAKRESY_V[1 if ob == 1 else 3]; pelna = (v1 - v0) / d[1]; n = CEL[ob][0]
+        for cel, zakr, skoki, odstepy in ((round((0.3 if ob == 1 else 0.4) * n), (0.65 * pelna, 0.95 * pelna), (1, 1, 2, 2) if ob == 1 else (0, 1, 1, 2), (12.0, 10.0, 8.5)), (n, (15.5, 0.4 * pelna), (0, 0, 1), (9.0, 7.5, 6.5, 5.6))):
+            for odst in odstepy:
+                for _ in range(900):
+                    if len(wyn[ob]) >= cel: break
+                    dl = rnd.uniform(*zakr); p0 = (rnd.uniform(*S_ZAKR[ob]), v0 if rnd.random() < 0.3 else rnd.uniform(v0, v1 - dl * d[1])); pts = pasek(p0, dl, rnd.choice(skoki))
+                    if pasuje(ob, pts, True, True, odst): dodaj(ob, pts, True, True)
+    # 5. przedłużanie w wolne miejsca (prosto albo ze zgięciem), aż będzie długość i liczba zgięć z CEL
+    for ob in (1, 3, 'K'):
+        for _ in range(500):
+            n, dl, zg = miara(wyn[ob])
+            if dl >= CEL[ob][1] and zg >= CEL[ob][2]: break
+            k = rnd.randrange(n); pts, k0, k1 = wyn[ob][k]; koniec = rnd.random() < 0.5
+            if not (k1 if koniec else k0): continue
+            zn = 1 if koniec else -1; p = np.array(pts[-1 if koniec else 0])
+            if zg < CEL[ob][2]: q = p + zn * KROK * d + rnd.choice([-1, 1]) * KROK * w; nowe = [q, q + zn * rnd.uniform(5, 9) * d]
+            else: nowe = [p + zn * rnd.uniform(3, 8) * d]
+            seg = [p] + nowe
+            if not pasuje(ob, seg, True, True, 0): continue
+            inne = np.concatenate([probki([np.array(x) for x in l[0]]) for o in wyn for m, l in enumerate(wyn[o]) if (o, m) != (ob, k)])
+            if ((probki(seg)[:, None] - inne[None]) ** 2).sum(-1).min() < 5.6 ** 2: continue
+            nowe = [tuple(map(float, x)) for x in nowe]
+            if len(nowe) == 1: pts = pts[:-1] + nowe if koniec else nowe + pts[1:]
+            else: pts = pts + nowe if koniec else nowe[::-1] + pts
+            wyn[ob][k] = (pts, k0, k1)
+    return wyn
+
+def miara(L): return len(L), round(sum(dlugosc(l[0]) for l in L)), sum(len(l[0]) - 2 for l in L)
+
+def blad(w):
+    """odległość układu od celów CEL (liczba, długość, zgięcia)"""
+    e = 0.0
+    for ob, c in CEL.items():
+        m = miara(w[ob]); e += 8 * abs(m[0] - c[0]) / c[0] + abs(m[1] - c[1]) / c[1] + 2 * max(0, c[2] - m[2]) / c[2] + 0.5 * max(0, m[2] - c[2]) / c[2]
+    return e
+
+@functools.lru_cache(None)
+def sciezki_skos():
+    """skośne paski na całym obwodzie naraz: przechodzą przez krawędzie ścian (część przez 2–3 ściany).
+    Zwraca {obszar: [(punkty, kropka na początku, kropka na końcu)]}"""
+    return _losuj(ZIARNO)
+
+def ile_scian(l): return int(round(max(p[0] for p in l[0]) / BOK) - round(min(p[0] for p in l[0]) / BOK)) + 1
 
 def sciezki_scian():
-    """białe pionowe ścieżki: {(pierścień, ściana): linie} i bryły dla pierścieni 1 i 3"""
-    wszystkie, bryly = {}, {1: m3.Manifold(), 3: m3.Manifold()}
-    for pier, sciany in ((1, range(10)), (3, SC_P3)):
-        v0, v1 = ZAKRESY_V[pier]
+    """białe skośne paski: bryły dla pierścieni 1, 3 i klapki ('K') oraz rzuty {(pierścień, ściana): CrossSection w układzie (u, v) ściany}"""
+    LIN = sciezki_skos(); rzuty, bryly = {}, {1: m3.Manifold(), 3: m3.Manifold(), 'K': m3.Manifold()}
+    for ob, sciany, z0, z1 in ((1, (0, 2, 3, 4, 5, 6, 7, 8, 9), 0.0, Z1), (3, (2, 3, 4, 5, 6), Z2, KORP), ('K', SC_KL, Z2, KORP)):
+        cs = sciezki_2d(LIN[ob])
         for i in sciany:
-            l = sciezki_pion(i, pier, v0, v1, 50 + 10 * pier + i)
-            wszystkie[(pier, i)] = l
-            if l: bryly[pier] += na_scianie(i, sciezki_2d(l).extrude(WGL + 0.01).translate([0, 0, -0.01]))
-    return bryly, wszystkie
+            ii = i if i > 1 else i + 10
+            r = (cs ^ m3.CrossSection.square([BOK + 0.4, z1 - z0]).translate([(ii - 0.5) * BOK - 0.2, z0])).translate([-ii * BOK, 0])   # 0,2 za narożnik — bez listków na krawędzi
+            if ii % 2: r = r.offset(0.005)              # co druga ściana 5 µm grubiej: na narożniku punkty dwóch ścian nie zlewają się po zapisie do STL
+            rzuty[(1 if ob == 1 else 3, i)] = r
+            if r.area() > 0: bryly[ob] += na_scianie(i, r.extrude(WGL + 0.4).translate([0, 0, -0.4]))
+    return bryly, rzuty
 
 def sciezki_dachu():
     R = AP - 4.0; tory = [k * KROK for k in range(-12, 13)]
@@ -398,7 +490,8 @@ def sciezki_dachu():
                 if math.hypot(x, y) < 14.5 or math.hypot(x - KK.H[0], y - KK.H[1]) < 5.0: return False
                 if any(abs(x * math.sin(D(36 * i)) + y * math.cos(D(36 * i))) > AP - 6.0 for i in range(10)): return False
         return True
-    linie = [l for l in linie if dobra(l)]
+    linie = [l for l in linie if dobra(l)]                         # dwa razy mniej, potem +10 % i więcej zgięć (autor 2026-12-22):
+    linie = linie[::2] + sorted(linie[1::2], key=len)[-1:]         # co drugi + najbardziej pogięty z pominiętych
     cs = sciezki_2d(linie) ^ pole
     return pryzma(cs, KORP + DACH - WGL, KORP + DACH + 0.01), linie
 
@@ -449,6 +542,11 @@ if __name__ == '__main__':
     BD, linie_d = sciezki_dachu(); BD = BD ^ P3
     B3 = B3 + BD
     P1b, P3b = P1 - B1, P3 - B3
+    okr = lambda m: [c for c in m.decompose() if c.volume() < 1.0]
+    print('okruchy bazy odrzucone (mm³):', [round(c.volume(), 3) for m in (P1b, P3b) for c in okr(m)])
+    P1b, P3b = (m3.Manifold.compose([c for c in m.decompose() if c.volume() >= 1.0]) for m in (P1b, P3b))
+    print('baza / biały, część wspólna (mm³): pierścień 1', round((P1b ^ B1).volume(), 3), '| pierścień 3', round((P3b ^ B3).volume(), 3),
+          '| braki względem pełnego kształtu', round((P1 - P1b - B1).volume(), 3), round((P3 - P3b - B3).volume(), 3))
     KIEL = kielich()
 
     print('pliki (cad/stl/wieza):')
@@ -461,7 +559,7 @@ if __name__ == '__main__':
             me = mm.to_mesh()
             t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
             t.export(os.path.join(OUT, n)); b = mm.bounding_box()
-            print(f'  {n:30s} {b[3]-b[0]:6.1f} × {b[4]-b[1]:6.1f} × {b[5]-b[2]:6.1f} mm  {mm.volume()/1000:6.1f} cm³  szczelny {t.is_watertight}')
+            print(f'  {n:30s} {b[3]-b[0]:6.1f} × {b[4]-b[1]:6.1f} × {b[5]-b[2]:6.1f} mm  {mm.volume()/1000:6.1f} cm³  szczelny {t.is_watertight}, po wczytaniu z pliku {trimesh.load(os.path.join(OUT, n)).is_watertight}')
     para(P1b, B1, 'wieza_1_dol', False)
     zapisz(P2, 'wieza_2_srodek.stl')
     para(P3b, B3, 'wieza_3_gora', True)
@@ -486,7 +584,7 @@ if __name__ == '__main__':
     zapisz((P1b + B1) ^ pryzma(klin4, -1, zk), 'test_klucza_usb.stl')
     # klucz zasilania: skorupa (srebrno-złota) + białe ścieżki ściany 4 przechodzące przez lico (licem do stołu), wkładka ze złączem
     KZ, KWK = klucz_zasilania(), klucz_wklad()
-    KZB = sciezki_2d(LS[(1, SC_USB)]).extrude(WGL + 0.01).translate([0, 0, -0.01]) ^ KZ
+    KZB = LS[(1, SC_USB)].extrude(WGL + 0.01).translate([0, 0, -0.01]) ^ KZ
     para(KZ - KZB, KZB, 'klucz_zasilania', False)
     zapisz(KWK, 'klucz_zasilania_wklad.stl', obrot=True)
 
@@ -571,9 +669,10 @@ if __name__ == '__main__':
     # białe: ile warstw (0,2 mm) z białym
     def warstwy(m, obrot=False):
         b = m.bounding_box(); return int(round((b[5] - b[2]) / 0.2))
-    n1 = sum(len(l) for (p, _), l in LS.items() if p == 1); n3 = sum(len(l) for (p, _), l in LS.items() if p == 3)
-    print(f'  białe pionowe: pierścień 1 v {B1.bounding_box()[2]:.1f}–{B1.bounding_box()[5]:.1f} ({n1} ścieżek, '
-          f'na ścianach {[len(LS[(1, i)]) for i in range(10)]}), pierścień 3 ({n3}, {[len(LS[(3, i)]) for i in SC_P3]}), dach {len(linie_d)}')
+    LIN = sciezki_skos()
+    for p, n_ in ((1, 'pierścień 1'), (3, 'pierścień 3'), ('K', 'klapka kryptexu')):
+        m_ = miara(LIN[p]); print(f'  białe skośne ({SKOS:.0f}° od pionu, {SZER} mm), {n_}: {m_[0]} pasków, {m_[1]} mm, {m_[2]} zgięć; przez 1/2/3 ściany: {[sum(ile_scian(l) == k for l in LIN[p]) for k in (1, 2, 3)]}')
+    print(f'  dach: {len(linie_d)} pasków, zgięcia {[len(l) - 2 for l in linie_d]}')
 
     # ---------------- podgląd ----------------
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
@@ -590,8 +689,8 @@ if __name__ == '__main__':
         if i in KK.SCIANY_KL:
             ax.add_patch(Rectangle((s0, Z2 + 0.4), BOK, KORP - Z2 - 0.8, fc='#d9c48a', ec='#6b5420', lw=0.6, hatch='//', alpha=0.8))
         for (pier, j), l in LS.items():
-            if j == i and l:
-                for poly in sciezki_2d(l).translate([i * BOK, 0]).to_polygons(): ax.add_patch(Pg(np.asarray(poly), closed=True, fc=BI, ec='none'))
+            if j == i:
+                for poly in l.translate([i * BOK, 0]).to_polygons(): ax.add_patch(Pg(np.asarray(poly), closed=True, fc=BI, ec='none'))
         c = s0 + BOK / 2
         if i in SCIANY_SEG:
             ax.add_patch(Rectangle((c - TOR_U, TOR_V0), 2 * TOR_U, TOR_V1 - TOR_V0, fc='#8a8a8e', ec='none'))
@@ -617,7 +716,7 @@ if __name__ == '__main__':
     ax.text(P_ - 8, (Z2 + KORP) / 2, '3 GÓRNY\nkryptex za klapką\n(ściany 7, 8, 9, 0\n= klapka, kreski)', va='center', ha='left', fontsize=10)
     ax.set_xlim(L_ + 30, P_ - 75); ax.set_ylim(-16, KORP + 10); ax.set_aspect('equal'); ax.axis('off')
     ax.set_title('rozwinięte ściany OD ZEWNĄTRZ — srebrno-złote pierścienie 1 i 3, pierścień 2 = tory segmentów;\n'
-                 'białe: pionowe ścieżki jak na ściankach pudełka (pierścień 1 i 3), mleczny pasek LED (ściana 1)', fontsize=11)
+                 'białe: skośne paski 30° od pionu (pierścień 1 i 3), pasek LED w profilu (ściana 1)', fontsize=11)
 
     def rys_przekroj(axx, z, czesci, tytul, dodatki=()):
         for m, kol in czesci:

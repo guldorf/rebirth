@@ -1,6 +1,7 @@
 # REBIRTH — miniatury wszystkich plików STL do listy wydruków w Make Rebirth (2026-12-19).
 # Dla każdego pliku z cad/stl/**/*.stl (tylko te w gicie) rysuje mały podgląd (rzut ukośny, cieniowanie płaskie,
 # malarski algorytm) do docs/wydruki/<folder>__<plik>.png i zapisuje listę docs/wydruki.js (folder, plik, wymiary).
+# Szybciej, tylko zmienione:  python cad/wydruki_podglady.py wieza/ klapka_kryptexu   (fragmenty ścieżek; reszta zostaje z poprzedniej listy)
 # Uruchom po każdej zmianie STL:  python cad/wydruki_podglady.py   (wymaga: trimesh, numpy, pillow)
 import os, sys, subprocess, json, math
 import numpy as np, trimesh
@@ -52,10 +53,14 @@ def rysuj(sciezka, png):
 
 
 if __name__ == '__main__':
-    lista = []
+    lista = []; tylko = sys.argv[1:]; stare = {}
+    if tylko:
+        js = open(os.path.join(REPO, 'docs', 'wydruki.js'), encoding='utf-8').read()
+        stare = {x['p']: x for x in json.loads(js[js.index('['):js.rindex(']') + 1])}
     for p in pliki():
         cz = p.split('/'); folder = cz[2] if len(cz) > 3 else ''; plik = cz[-1]
         nazwa_png = (folder + '__' if folder else '') + plik[:-4] + '.png'
+        if tylko and p in stare and not any(k in p for k in tylko): lista.append(stare[p]); continue
         try:
             wym = rysuj(os.path.join(REPO, p), os.path.join(OUT, nazwa_png))
         except Exception as e:

@@ -12,7 +12,7 @@
 # Układ jak w docs/model.html: widok z góry, kąt 0° = ściana 0 (patrzy na planszę), dalej w prawo; punkt (r, kąt) =
 # (r·sin, r·cos). Wysokość z = od dołu korpusu wieży.
 # Części (cad/stl/kryptex/, druk bez podpór):
-#   klapka_kryptexu.stl (+ _linie.stl złote linie 0,6 mm) — druk GÓRNĄ krawędzią do stołu (plik obrócony),
+#   klapka_kryptexu.stl (+ _linie.stl białe skośne paski 0,6 mm) — druk GÓRNĄ krawędzią do stołu (plik obrócony),
 #   polka_kryptexu.stl — płasko, słupki do góry; dzwignia_kryptexu.stl — wierzchem do stołu (zagłębienie na orczyk u góry);
 #   popychacz_kryptexu.stl — płasko; test_zawiasu_sciana6.stl + test_zawiasu_klapka.stl — 30 mm wycinek zawiasu.
 # Uruchom: python cad/kryptex_klapka.py → STL + kontrole + podglądy cad/podglad/kryptex_w_wiezy_gora.png, kryptex_klapka.png
@@ -128,14 +128,9 @@ def ucho_2d():
     return t ^ dziesieciokat(AIN + 0.5)
 
 def linie_surowe(z0, z1):
-    out = m3.Manifold()
-    for i in SCIANY_KL:
-        n = kat(D(36 * i)); t = np.array([n[1], -n[0]])
-        pts = [(AP - 0.6) * n - 16 * t, (AP - 0.6) * n + 16 * t, (AP + 0.4) * n + 16 * t, (AP + 0.4) * n - 16 * t]
-        cs = wielokat(pts) if wielokat(pts).area() > 0 else wielokat(pts[::-1])
-        for v0 in (6.0, z1 - z0 - 8.0):
-            out += cs.extrude(2.0).translate([0, 0, z0 + v0])
-    return out
+    """białe skośne paski jak na wieży (autor 2026-12-22; wcześniej 2 złote poziome linie na ścianę) — wzór wspólny z cad/wieza.py"""
+    import wieza                                  # dopiero tutaj: wieza importuje ten plik na początku
+    return wieza.sciezki_scian()[0]['K']
 
 def klapka():
     k = klapka_2d().extrude(KL_Z1 - KL_Z0).translate([0, 0, KL_Z0])
