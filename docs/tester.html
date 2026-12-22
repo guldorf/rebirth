@@ -57,6 +57,8 @@
   .slot { background: #1d1812; border: 1px solid var(--line); border-radius: 8px; padding: 6px; text-align: center; }
   .slot .sym { font-family: Georgia, serif; font-size: 20px; }
   .slot.pal { border-color: #e8902c; box-shadow: 0 0 10px #e8902c66; }
+  .slot .diag { font-size: 11px; min-height: 13px; }
+  .slot .diag.zle { color: #e06a4a; }
   .mcp { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; }
   .mcp div { border: 1px solid var(--line); border-radius: 8px; padding: 6px; text-align: center; font-size: 12px; }
   .mcp div.on { background: #2f6b45; color: #fff; }
@@ -230,7 +232,9 @@ function budujWidoki(t) {
     if (d.typ === 'st') e.innerHTML = '<div class="n">silnik: kroki do zrobienia</div><div class="v">—</div>';
     if (d.typ === 'now') e.innerHTML = '<div class="n">ESP-NOW: odebrane od wieży</div><div class="v">—</div><div class="s szary">tylko w trybie „za korbą”</div>';
     if (d.typ === 'mcp') { e.style.gridColumn = '1/-1'; e.innerHTML = '<div class="n">segmenty (MCP23017 0x' + d.adr.toString(16) + ')</div><div class="mcp">' + d.bity.map(b => '<div data-b="' + b[0] + '">' + esc(b[1]) + '<br><span>—</span></div>').join('') + '</div><div class="s szary"></div>'; }
-    if (d.typ === 'sloty') { e.style.gridColumn = '1/-1'; e.innerHTML = '<div class="n">sloty 1–7 (napięcie na B, rozpoznana bateria)</div><div class="sloty">' + [1, 2, 3, 4, 5, 6, 7].map(i => '<div class="slot"><div class="szary">' + i + '</div><div class="sym">—</div><div class="mv szary"></div></div>').join('') + '</div><div class="s"></div>'; w.maska = -1; }
+    if (d.typ === 'sloty') { e.style.gridColumn = '1/-1'; e.innerHTML = '<div class="n">sloty 1–7 (napięcie na B, rozpoznana bateria)</div><div class="sloty">' + [1, 2, 3, 4, 5, 6, 7].map(i => '<div class="slot"><div class="szary">' + i + '</div><div class="sym">—</div><div class="mv szary"></div><div class="diag"></div></div>').join('') + '</div><div class="s"></div>'
+      + '<label class="szary" style="display:block;margin-top:6px"><input type="checkbox" class="swiec"> świeć we wszystkich slotach (test diod — bez rozpoznawania)</label>';
+      w.maska = -1; w.hist = [[], [], [], [], [], [], []]; w.mvh = [[], [], [], [], [], [], []]; w.stan = ['', '', '', '', '', '', '']; }
   });
 }
 function rozpoznaj(mv) {
@@ -270,10 +274,21 @@ function odczyt(m) {
       e.querySelectorAll('.mcp div').forEach(x => { const on = !((v >> x.dataset.b) & 1); x.classList.toggle('on', on); x.querySelector('span').textContent = on ? 'wciśnięty (góra)' : 'puszczony'; });
     }
     if (d.typ === 'sloty' && m.slot) {
-      let maska = 0; const sym = [];
-      e.querySelectorAll('.slot').forEach((x, i) => { const mv = m.slot[i]; if (mv === undefined) return; const r = rozpoznaj(mv); sym[i] = r.s;
-        if (r.s && r.s !== '?') maska |= 1 << i;
-        x.querySelector('.sym').textContent = r.s || '·'; x.querySelector('.mv').textContent = mv + ' mV'; x.classList.toggle('pal', !!(maska & (1 << i))); });
+      // 2026-12-22: bateria liczy się dopiero po 3 takich samych odczytach z rzędu (wcześniej każdy pojedynczy odczyt
+      // zmieniał SLOTF i diody migały); diagnoza: odczyt < 600 mV = B ściągnięte do masy / brak 10 kΩ do 3,3 V,
+      // rozrzut > 150 mV = B „pływa” (niepodłączone albo brak 10 kΩ).
+      let maska = 0; const sym = []; const wszystkie = e.querySelector('.swiec').checked;
+      e.querySelectorAll('.slot').forEach((x, i) => { const mv = m.slot[i]; if (mv === undefined) return; const r = rozpoznaj(mv);
+        const h = w.hist[i]; h.push(r.s); if (h.length > 3) h.shift();
+        const mh = w.mvh[i]; mh.push(mv); if (mh.length > 5) mh.shift();
+        if (h.length === 3 && h.every(s => s === h[0])) w.stan[i] = h[0];
+        const s = w.stan[i]; sym[i] = s;
+        if (wszystkie || (s && s !== '?')) maska |= 1 << i;
+        const rozrzut = Math.max(...mh) - Math.min(...mh);
+        const diag = mh.length >= 3 && rozrzut > 150 ? 'pływa ±' + Math.round(rozrzut / 2) + ' — brak 10 kΩ do 3,3 V?' : mv < 600 ? 'za nisko — B do masy?' : '';
+        x.querySelector('.sym').textContent = s || '·'; x.querySelector('.mv').textContent = mv + ' mV';
+        const dg = x.querySelector('.diag'); dg.textContent = diag; dg.className = 'diag' + (diag ? ' zle' : '');
+        x.classList.toggle('pal', !!(maska & (1 << i))); });
       if (maska !== w.maska) { w.maska = maska; wyslij('SLOTF ' + maska); }
       const kol = KOLEJNOSC.every((s, i) => sym[i] === s), gd = sym[5] === 'GD';
       e.querySelector('.s').innerHTML = kol ? (gd ? '<span class="dobrze">REAKTOR (po awarii): BI HF DY PR RU + GD</span>' : '<span class="dobrze">REAKTOR DZIAŁA: BI HF DY PR RU</span>') : '<span class="szary">kolejność gry: BI HF DY PR RU na 1–5' + (d.awaria ? ', po awarii GD na 6' : '') + '</span>';
