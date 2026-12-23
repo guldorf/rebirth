@@ -38,11 +38,11 @@
   <p>Włącz aparat i skieruj go na tarczę zegara na planszy. Wskazówki przestawia korba w boku wieży.</p>
   <button id="go">Włącz aparat</button>
   <p id="err" style="color:#e07a5a"></p>
-  <p style="font-size:13px" id="tools"><a href="ar/zegar-test.pdf" target="_blank">Tarcza testowa do druku</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
+  <p style="font-size:13px" id="tools"><a href="ar/zegar.pdf" target="_blank">Tarcza do druku (120 mm)</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
 </div>
 <div id="demoBox" class="hidden" style="position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:60px;background:#3a3026">
   <div style="position:relative;width:min(92vw,58vh);aspect-ratio:1">
-    <img src="ar/zegar-test.png" style="position:absolute;inset:0;width:100%;height:100%">
+    <img src="ar/zegar.png" style="position:absolute;inset:0;width:100%;height:100%">
     <div id="demoCv" style="position:absolute;inset:0"></div>
   </div>
 </div>
@@ -63,16 +63,16 @@ import { MindARThree } from 'mindar-image-three';
 
 // Zegar na planszy (krok „Zegary, które kłamią”). Kto: ?r=g1..g4 (link z ekranu gry) — tylko gracz od wskazówek, gdy krok jest otwarty.
 // Korba jest FIZYCZNA (bok wieży): wieża liczy obroty i zapisuje zegary/korbka, a ta strona tylko przesuwa za nią wskazówki w AR.
-// Korbka na ekranie = symulacja korby z wieży: ?pokaz=1 (piaskownica w panelu: bez blokad, bez zapisu do bazy, x = 15),
+// Korbka na ekranie = symulacja korby z wieży: ?pokaz=1 (piaskownica w Make Rebirth: bez blokad, bez zapisu do bazy, x = 15),
 // gry „piaskownica” / „test” i ?sym=1 (wtedy korbka na ekranie zapisuje zegary/korbka zamiast wieży).
 // Korba w wieży: enkoder KY-040 / EC11 (od 2026-12-13; wcześniej AS5600, a jeszcze wcześniej krzywka + mikrostyk); stuk z głośnika wieży.
 // DRUGI ZEGAR jest w AR (autor 2026-12-16; wcześniej osobny zegar na segmencie 3): gdy wskazówki postoją 1,5 s na godzinie z logo,
 // pod nimi wyłaniają się czerwone wskazówki drugiego zegara — pokazują logo + x. Gdy korba ruszy dalej, gasną.
-// Znacznik AR: ar/zegar.mind, a jeśli go nie ma — telefon sam uczy się obrazu ar/zegar-test.png (kilka–kilkanaście sekund, wynik zapamiętuje).
+// Znacznik AR: ar/zegar.mind, a jeśli go nie ma — telefon sam uczy się obrazu ar/zegar.png (kilka–kilkanaście sekund, wynik zapamiętuje).
 const $ = id => document.getElementById(id);
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
 const SIM = POKAZ || QS.has('sym') || GAME_ID === 'piaskownica' || GAME_ID === 'test';   // korbka na ekranie zamiast korby z wieży
-const FACE = 'ar/zegar-test.png', MIND = 'ar/zegar.mind', CACHE = 'rebirth-zegar-mind-v1';
+const FACE = 'ar/zegar.png', MIND = 'ar/zegar.mind', CACHE = 'rebirth-zegar-mind-v2';   // wydruk: ar/zegar.pdf (rekwizyty/generuj_tarcze.js — po zmianie rysunku mechanizmu wygenerować od nowa)
 const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
 if (!POKAZ) $('tools').style.display = 'none';
 
@@ -152,15 +152,15 @@ const plate = off(W); {                               // płyta mechanizmu z per
   }
   g.restore();
   {                                                   // wąska tarcza z cyframi (zakrywa szeroką tarczę z wydruku)
-    g.save(); g.beginPath(); g.arc(C0, C0, RC, 0, 7); g.arc(C0, C0, RW, 0, 7, true); g.clip('evenodd');
+    g.save(); g.beginPath(); g.arc(C0, C0, RC, 0, 2 * Math.PI); g.closePath(); g.moveTo(C0 + RW, C0); g.arc(C0, C0, RW, 0, 2 * Math.PI, true); g.closePath(); g.clip('evenodd');
     const cr = g.createRadialGradient(C0 - 120, C0 - 160, 60, C0, C0, RC); cr.addColorStop(0, '#fbf4e2'); cr.addColorStop(1, '#e6d8b4');
     g.fillStyle = cr; g.fillRect(0, 0, W, W); g.restore();
     g.lineWidth = 3; g.strokeStyle = '#2a1d0e'; g.beginPath(); g.arc(C0, C0, RC - 2, 0, 7); g.stroke();
     for (let i = 0; i < 60; i++) { const h = i % 5 === 0, [x0, y0] = P(RC - 8, i * 6), [x1, y1] = P(RC - (h ? 30 : 18), i * 6);
       g.lineWidth = h ? 6 : 2.2; g.strokeStyle = '#2a1d0e'; g.beginPath(); g.moveTo(C0 + x0, C0 + y0); g.lineTo(C0 + x1, C0 + y1); g.stroke(); }
-    g.fillStyle = '#2a1d0e'; g.font = 'bold 46px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((s, k) => { const [x, y] = P(RC - 66, k * 30);
-      g.fillText(s, C0 + x, C0 + y + 2); });
+    g.fillStyle = '#2a1d0e'; g.font = 'bold 44px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((s, k) => { const [x, y] = P(RC - 59, k * 30);   // cyfry promieniście, jak na dawnych zegarach — mieszczą się między obręczami
+      g.save(); g.translate(C0 + x, C0 + y); g.rotate(k * Math.PI / 6); g.fillText(s, 0, 2); g.restore(); });
   }
   const ring = g.createLinearGradient(C0 - RW, C0 - RW, C0 + RW, C0 + RW); ring.addColorStop(0, '#f7dd8f'); ring.addColorStop(.5, '#a87a2c'); ring.addColorStop(1, '#f0cd75');
   g.lineWidth = 20; g.strokeStyle = ring; g.beginPath(); g.arc(C0, C0, RW + 6, 0, 7); g.stroke();

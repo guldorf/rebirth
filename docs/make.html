@@ -85,6 +85,10 @@
   .wd-wrap { max-height: 720px; overflow: auto; margin-top: 8px; }
   .wd-big { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; z-index: 50; }
   .wd-big img { width: min(90vw, 660px); background: #f6f2e9; border-radius: 10px; }
+  .zakl { display: flex; gap: 6px; margin: 16px 0 18px; border-bottom: 1px solid var(--line); }
+  .zakl button { background: transparent; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; color: var(--muted); font-family: Georgia, serif; font-size: 16px; padding: 10px 18px; margin-bottom: -1px; cursor: pointer; }
+  .zakl button.on { background: var(--panel); border-color: var(--line); color: var(--glow); }
+  .pias { max-width: 760px; } .pias a { color: var(--brass); }
   .wiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
   .wiz a { display: block; text-decoration: none; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
   .wiz img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 4px; }
@@ -96,6 +100,29 @@
     <div><h1 style="text-align:left;font-size:26px">MAKE REBIRTH</h1><div class="muted">plan gry w obrazkach i co jeszcze zostało do dogrania</div></div>
     <div class="row" style="gap:8px"><a class="btn" href="tester.html">tester zagadek</a><a class="btn" href="model.html">model 3D</a><a class="btn" href="panel.html">← panel</a></div>
   </div>
+  <div class="zakl" id="zakl"><button data-z="plan" type="button">Plan i wydruki</button><button data-z="piaskownica" type="button">Piaskownica</button></div>
+  <div id="z-piaskownica" hidden>
+  <div class="card pias"><h2>PIASKOWNICA</h2>
+        <p class="muted" style="font-size:13px;line-height:1.5;margin-top:0">Testowanie rzeczy bez wpływu na grę (nic nie zapisuje się w bazie).</p>
+        <div style="font-size:15px;line-height:2">
+          <div class="row" style="gap:6px;margin:0 0 4px"><select id="sb-k" style="flex:1"></select><button class="small" id="sb-go">Uruchom zagadkę</button></div>
+          <div class="muted" style="font-size:13px;line-height:1.45;margin:0 0 8px">Otwiera panel testowy (4 telefony + mistrz gry) na osobnej grze „piaskownica”, od razu na wybranej zagadce: wcześniejsze kroki zaliczone, ich transmisje pominięte. Transmisje w piaskownicy można przerwać przyciskiem „Pomiń”.</div>
+          <div>⏱ <a href="zegar.html?pokaz=1" target="_blank" style="color:var(--brass)">Zegar na planszy (AR)</a> · <a href="ar/zegar.pdf" target="_blank" style="color:var(--muted)">tarcza do druku</a></div>
+          <div class="muted" style="font-size:13px;line-height:1.45;margin:-4px 0 6px 22px">Wydrukuj tarczę (120 mm), otwórz link na telefonie i „Włącz aparat”. Korbka na ekranie zastępuje tu fizyczną korbę z wieży. Na komputerze: „Podgląd bez aparatu”. Ustaw godzinę z logo — pod wskazówkami pojawi się drugi zegar (x = 15).</div>
+          <div>🧵 <a href="tkanina.html?pokaz=1" target="_blank" style="color:var(--brass)">Tkanina (AR)</a> · <a href="ar/tkanina_test_A4.pdf" target="_blank" style="color:var(--muted)">tkanina na kartkach A4</a> · <a href="ar/karty_AR.pdf" target="_blank" style="color:var(--muted)">karty 18 cm</a></div>
+          <div class="muted" style="font-size:13px;line-height:1.45;margin:-4px 0 6px 22px">Jeden telefon: link wyżej. Cztery telefony naraz (wszyscy muszą widzieć): <a href="tkanina.html?g=piaskownica&r=g1" target="_blank">g1</a> · <a href="tkanina.html?g=piaskownica&r=g2" target="_blank">g2</a> · <a href="tkanina.html?g=piaskownica&r=g3" target="_blank">g3</a> · <a href="tkanina.html?g=piaskownica&r=g4" target="_blank">g4</a>. Za pierwszym razem telefon uczy się tkaniny i kart (ok. minuty).</div>
+          <div>📜 <a href="ar.html?co=list&pokaz=1" target="_blank" style="color:var(--brass)">Spalony list (AR)</a> · <a href="ar.html?co=zdjecie&pokaz=1" target="_blank" style="color:var(--brass)">Wyblakłe zdjęcie (AR)</a> · <a href="ar.html?co=dyplom&pokaz=1" target="_blank" style="color:var(--brass)">Dyplom (AR)</a></div>
+          <div>📷 <a href="zdjecie-gen.html" target="_blank" style="color:var(--brass)">Zdjęcie pokoju — wyblakła odbitka (inne mieszkanie)</a></div>
+          <div class="muted" style="font-size:13px;line-height:1.45;margin:-4px 0 6px 22px">Zrób telefonem zdjęcie pokoju, zaznacz kryjówkę i to, co rozmyć → odbitka do druku + wersja dla soczewki. Zapis w tej grze (nie w repo); reset gry go nie kasuje.</div>
+          <div>✦ <a href="atlas.html?pokaz=1" target="_blank" style="color:var(--brass)">Atlas nieba 2036</a></div>
+          <div>☢ <a href="analiza.html?pokaz=1" target="_blank" style="color:var(--brass)">Analizator materii (skan kapsuły)</a> · <a href="analiza.html?pokaz=1&wynik=1" target="_blank" style="color:var(--muted)">sam wynik</a></div>
+          <div class="muted" style="font-size:13px;line-height:1.45;margin:-4px 0 6px 22px">Telefon Fizyka po włożeniu próbki do czytnika: „Czy rozpocząć analizę?” → animacja ok. 26 s → łańcuch 7 pierwiastków. Tu kapsuła jest „na czytniku” od razu.</div>
+          <div>📚 <a href="#" id="sb-ks" target="_blank" style="color:var(--brass)">Lista książek — laser (AR)</a> · <a href="ar/ksiazki_A4.pdf" target="_blank" style="color:var(--muted)">list do druku A4</a></div>
+          <div class="muted" style="font-size:13px;line-height:1.45;margin:-4px 0 6px 22px">Tytuły do testu (puste = te z PRZED STARTEM, a bez nich przykładowe):</div>
+          <div class="row" style="gap:4px;flex-wrap:wrap;margin:0 0 6px 22px"><input id="sb-ks1" maxlength="60" placeholder="tytuł 1" style="max-width:160px;font-size:12px"><input id="sb-ks2" maxlength="60" placeholder="tytuł 2" style="max-width:160px;font-size:12px"><input id="sb-ks3" maxlength="60" placeholder="tytuł 3" style="max-width:160px;font-size:12px"><input id="sb-ks4" maxlength="60" placeholder="tytuł 4" style="max-width:160px;font-size:12px"></div>
+        </div></div>
+  </div>
+  <div id="z-plan">
   <div class="stats" id="stats"></div>
   <div class="chart" id="chart"><h3>POSTĘP PRAC</h3><svg id="chartSvg"></svg><div class="tip" id="chartTip"></div></div>
   <div class="card" style="margin:0 0 18px"><h2>WYDRUKI — WSZYSTKIE PLIKI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Każdy plik STL z repo (cad/stl). Zaznacz: <b>test</b> — wydruk testowy sprawdzony, <b>do wydrukowania</b> — trzeba (jeszcze raz) wydrukować, <b>gotowy wydruk</b> — masz go. Zaznaczenia zapisują się w bazie, więc widać je na każdym urządzeniu. Kliknij podgląd, żeby powiększyć; nazwa pliku pobiera STL. Przy każdej grupie: <b>🧩 złożenie 3D</b> (obrót, rozstrzelenie) albo <b>◇ części w 3D</b>, gdy złożenie nie jest jeszcze opisane. Miniatury: cad/wydruki_podglady.py.</p><div class="rz-fs" id="wd-f"></div><div class="muted" id="wd-ile" style="font-size:12px;margin-top:6px"></div><div class="wd-wrap"><table class="wd" id="wd"></table></div></div>
@@ -108,6 +135,7 @@
   <div class="grid" id="grid"></div>
   <div class="card" style="margin-top:18px"><h2>DŹWIĘKI I WYCINKI PO KOLEI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Co i kiedy pojawia się na telefonach. 🔊 transmisja z 2059 (lektor) · 📻 nagranie z archiwum radia (spikerka) · 📰 wycinek z gazety (bez dźwięku) · 📞 kurierka (wysyła mistrz gry) · 🌀 teleport w wieży (głośnik wieży, nie telefon). Transmisje i wycinki trafiają na jeden telefon, po kolei. Na kartach kroków kliknij 🔊 / 📻 / 🌀, żeby odsłuchać.</p><table class="media" id="media"></table></div>
   <div class="card" style="margin-top:18px"><h2>DO DOGRANIA</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Otwarte decyzje z tabeli przepływu (jedna linijka każda). Historia decyzji: ZAGADKI.md.</p><ul class="open-list" id="open"></ul></div>
+  </div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -305,6 +333,23 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
   $('src').textContent = 'Opisy kroków na żywo z ZAGADKI.md na GitHubie (wersja wypchnięta); otwarte sprawy z tabeli przepływu.';
 }).catch(() => { $('src').textContent = 'Nie udało się wczytać ZAGADKI.md z GitHuba — pokazuję tylko kroki z gry.'; });
 
+// ---------- zakładki strony: plan / piaskownica (make.html#piaskownica) ----------
+(function () {
+  const pokaz = z => { ['plan', 'piaskownica'].forEach(k => { $('z-' + k).hidden = k !== z; }); $('zakl').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.z === z)); };
+  const zHash = () => pokaz(location.hash === '#piaskownica' ? 'piaskownica' : 'plan');
+  $('zakl').onclick = e => { const z = e.target.dataset && e.target.dataset.z; if (z) { history.replaceState(null, '', z === 'plan' ? location.pathname + location.search : '#' + z); pokaz(z); } };
+  addEventListener('hashchange', zHash); zHash();
+  // PIASKOWNICA (do 2026-12-23 w panelu mistrza gry): skok do wybranej zagadki na osobnej grze testowej
+  $('sb-k').innerHTML = STEPS.map((s, i) => '<option value="' + s.key + '">' + (i + 1) + '. ' + esc(s.name) + '</option>').join('');
+  $('sb-go').onclick = () => window.open('test.html?g=piaskownica&skok=' + $('sb-k').value, '_blank');
+  // laser na liście książek: tytuły z pól testowych, a bez nich z panelu (PRZED STARTEM)
+  let zPanelu = [];
+  if (window.firebase && FIREBASE_CONFIG) firebase.database().ref('games/' + GAME_ID + '/meta/story/ksiazki').once('value').then(s => { zPanelu = (s.val() || []).filter(Boolean); }).catch(() => {});
+  $('sb-ks').onclick = () => {
+    const wl = [1, 2, 3, 4].map(i => $('sb-ks' + i).value.trim()).filter(Boolean), ks = wl.length ? wl : zPanelu;
+    $('sb-ks').href = 'ar.html?co=ksiazki&pokaz=1' + (ks.length ? '&ks=' + encodeURIComponent(ks.join('|')) : '');
+  };
+})();
 // ---------- WYDRUKI — wszystkie pliki STL (docs/wydruki.js), zaznaczenia w bazie: games/_make/wydruki ----------
 (function () {
   const NAZWY = { testy: 'Wydruki testowe', wieza: 'Wieża', beben: 'Bęben teleportu', antena: 'Antena-śrubokręt', korba: 'Korba i sprzęgło', kryptex: 'Kryptex',

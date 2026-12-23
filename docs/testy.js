@@ -28,7 +28,7 @@ const TESTY = [
   { g: 'Elektronika (tester)', co: 'Pierścienie WS2812B totemów i próbki (diody 16–51)', jak: 'Tester → „Totemy” i „Czytnik kapsuły”: Słońce ciepłe, Księżyc zimne, próbka zielona; SS49E reaguje na magnes.', link: 'tester.html' },
   { g: 'Elektronika (tester)', co: 'DFPlayer + głośnik', jak: 'Tester → „Dźwięk”: karta widziana, pliki grają.', link: 'tester.html' },
   { g: 'Elektronika (tester)', co: 'Serwa: bęben, klapka kryptexu, szufladka, schowek pod niebem', jak: 'Tester: pozycje serw; schowek pod niebem 0° ↔ 120°.', link: 'tester.html' },
-  { g: 'AR i telefony', co: 'Zdjęcie pokoju z generatora', jak: 'Panel → Piaskownica → „Zdjęcie pokoju”: zdjęcie z telefonu, kryjówka, zapis; soczewka na starym wydruku odbudowuje nowe zdjęcie.', link: 'zdjecie-gen.html' },
+  { g: 'AR i telefony', co: 'Zdjęcie pokoju z generatora', jak: 'Make Rebirth → Piaskownica → „Zdjęcie pokoju”: zdjęcie z telefonu, kryjówka, zapis; soczewka na starym wydruku odbudowuje nowe zdjęcie.', link: 'zdjecie-gen.html' },
   { g: 'AR i telefony', co: 'Soczewka czasu na liście, zdjęciu i dyplomie', jak: 'Telefon uczy się wydruku za pierwszym razem i trzyma obraz bez drżenia.', link: 'ar.html?co=zdjecie&pokaz=1' },
 ];
 const WIZ = [
