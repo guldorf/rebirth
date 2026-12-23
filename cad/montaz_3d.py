@@ -116,7 +116,10 @@ def zamek():
 def sloty():
     import klapka_slotow as S
     W_, Z_ = S.pokrywa(); n, s = S.rygle(0, 0); ws = S.w_segmencie
-    cz = [czesc('segment1', S.segment1(), 'segment 1 (pogrubiony, wgłębienie na sloty)', '#6b5236', (0, 0, 0), 'segment1_sloty.stl'),
+    tb, ts = S.segment1_zewn()
+    cz = [czesc('segment1', S.segment1_wewn(), 'segment 1 — wierzch ze slotami', '#8a6f48', (0, 0, 0), 'segment1_wewn.stl'),
+          czesc('segment1_zewn', tb, 'segment 1 — spód z zawiasami', '#6b5236', (0, 0, -25), 'segment1_zewn_baza.stl'),
+          czesc('segment1_sciezki', ts, 'segment 1 — białe ścieżki od spodu', '#efe5cc', (0, 0, -25), 'segment1_zewn_sciezki.stl'),
           czesc('obudowa', ws(S.obudowa()), 'obudowa zamka', '#8c6a3a', (0, 0, 20), 'klapka_obudowa.stl'),
           czesc('rygiel_n', ws(n), 'rygiel N', '#c9a24a', (0, 35, 35), 'klapka_rygiel_n.stl'),
           czesc('rygiel_s', ws(s), 'rygiel S', '#c9a24a', (0, -35, 35), 'klapka_rygiel_s.stl'),

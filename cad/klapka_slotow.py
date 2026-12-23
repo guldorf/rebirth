@@ -4,25 +4,28 @@
 # Segment wolno pogrubić, jeśli trzeba.
 # Kombinacja z płytki w szkatułce (KSIEZYC w szkatulka.py): sierp · garbaty przed pełnią · pierwsza kwadra; tory bez numerów.
 #
-# Budowa (klapka 83,4 × 279,4 × 8,6, cała w sobie — pod dnem segmentu nic nie trzeba):
-#   - obudowa: dno 1,2 + ścianki 2; w długich ściankach okienka na rygle; 4 słupki na wkręty M2 w narożnikach; listwy prowadzące
-#   - warstwa rygli (2,4): płyta N (połowa klapki z torami) i płyta S przesuwają się W POPRZEK o 6 mm, w przeciwne strony;
+# Od 2026-12-23 (autor: „przerób”): segment 1 ma PEŁNY spód (dno 7,5 mm jak w próbce slotu), więc klapka jest cieńsza: 5,6 mm (było 8,6).
+#
+# Budowa (klapka 83,4 × 279,4 × 5,6, cała w sobie):
+#   - obudowa: dno 1,0 + ścianki 2; w długich ściankach okienka na rygle; 4 słupki na wkręty M2 w narożnikach; listwy prowadzące
+#   - warstwa rygli (2,0): płyta N (połowa klapki z torami) i płyta S przesuwają się W POPRZEK o 6 mm, w przeciwne strony;
 #     płyta N ma rygiel w lewym długim boku, płyta S w prawym (wchodzą 3 mm w ramkę segmentu). Płyta N ma 3 kanały bramek:
-#     kołek suwaka jeździ w kanale wzdłuż klapki, a tylko przy dobrej fazie ma odnogę w poprzek — płyta ruszy się, gdy
-#     WSZYSTKIE 3 kołki stoją w odnogach.
-#   - nad nim tarcza z 2 czopami (r 6) w poprzecznych wycięciach języczków rygli (jarzmo): obrót pokrętła o 60° w prawo
+#     okrągła piasta suwaka (z magnesem w środku — dlatego klapka może być cienka) jeździ w kanale wzdłuż klapki, a tylko przy
+#     dobrej fazie ma odnogę w poprzek — płyta ruszy się, gdy WSZYSTKIE 3 piasty stoją w odnogach.
+#   - nad nią tarcza z 2 czopami (r 6) w poprzecznych wycięciach języczków rygli (jarzmo): obrót pokrętła o 60° w prawo
 #     chowa oba rygle naraz; w lewo i dalej w prawo pokrętło samo się zatrzymuje (rygiel opiera się o ściankę).
-#   - 3 suwaki w torach wzdłuż klapki (połowa N, jak rzędy na płytce), w każdym magnes jak w totemach Ø9,9 × 2,9; gracze ciągną je
-#     po wierzchu 3 kółkami z magnesem zdjętymi z wieczka szkatułki (autor 2026-12-13; szkatulka.py). 7 pozycji co 16 mm = 7 faz (nów przy pokrętle … pełnia przy końcu).
+#   - 3 suwaki w torach wzdłuż klapki (połowa N, jak rzędy na płytce), w każdym magnes jak w totemach Ø9,9 × 2,9 wkładany od
+#     spodu piasty; gracze ciągną je po wierzchu 3 kółkami z magnesem z wieczka szkatułki. 7 pozycji co 15 mm = 7 faz.
 #   - pokrywa z wypełnieniem (tory suwaków, gniazdo tarczy), na wierzchu fazy Księżyca przy każdym torze i strzałka obrotu
-#     (znaki zlicowane w drugim kolorze). Przykręcona 4 wkrętami M2 × 8 (da się rozebrać).
-# Segment 1 grubszy: na ściance 6 mm nadstawka 6,6 mm (razem 12,6), wgłębienie 84 × 280 × 8,6 nad dnem 4 mm (wtyki pogo
-# i diody jak dotąd), w długich bokach ramki kieszenie na rygle. Nadstawka 3,5 mm od osi zawiasów — składanie bez kolizji.
+#     (znaki zlicowane w drugim kolorze). Przykręcona 4 wkrętami M2 × 5 (da się rozebrać).
+#   - pokrętło tylko 3 mm wysokie: w zamkniętym pudełku nad nim leży wieża (dawne 6 mm by w nią uderzało). Wałek D wchodzi
+#     w tarczę (klej) i od spodu trzyma go piąty wkręt M2 × 5.
+# Segment 1 = 2 części (jak segmenty 2–4): segment1_zewn (tacka z zawiasami, pełny spód 1 mm ze ścieżkami) i segment1_wewn
+#   (dno ze slotami + ramka klapki, razem 13,1 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
 #
 # Części (cad/stl/sloty/): klapka_obudowa, klapka_rygiel_n (z bramkami — inny dla innej kombinacji), klapka_rygiel_s,
 #   klapka_tarcza, klapka_pokretlo, klapka_suwak (×3), klapka_wierzch + klapka_wierzch_znaki (wierzchem do stołu, 2 kolory
-#   jako 1 obiekt), segment1_sloty (ścianka z nadstawką; od 2026-12-21 w dnie 7 gniazd złącza pogo wciskanego od spodu,
-#   rowek na taśmę pod spodem; od 2026-12-21 bez diod przy slotach — sloty_dno()).
+#   jako 1 obiekt), segment1_wewn (spodem do stołu), segment1_zewn_baza + segment1_zewn_sciezki (1 obiekt, spodem do stołu).
 # Uruchom: python cad/klapka_slotow.py [folder]  + podgląd cad/podglad/klapka_slotow.png
 import os, sys, math
 import numpy as np, manifold3d as m3
@@ -30,18 +33,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bateria import zapisz, raport
 
 KSIEZYC = (2, 5, 3)                      # jak na płytce w szkatułce: rząd górny, środkowy, dolny = tor x −22, 0, +22 (0 nów … 6 pełnia)
-FX, FY, FT = 83.4 / 2, 279.4 / 2, 8.6    # połowa szerokości, połowa długości, grubość klapki
-SK, SC = 1.2, 2.0                        # dno, ścianka obudowy
+FX, FY, FT = 83.4 / 2, 279.4 / 2, 5.6    # połowa szerokości, połowa długości, grubość klapki
+SK, SC = 1.0, 2.0                        # dno, ścianka obudowy
 IX, IY = FX - SC, FY - SC                # wnętrze ±39,7 × ±137,7
-A0, A1 = SK, SK + 2.4                    # warstwa rygli
-B0, C0 = A1 + 0.2, 7.4                   # spód wypełnienia pokrywy / spód płyty pokrywy (wierzch FT)
-SUW0, SUW1 = A1 + 0.1, 7.1               # suwak (leży na ryglu, 0,3 pod pokrywą)
+A0, A1 = SK, SK + 2.0                    # warstwa rygli
+B0, C0 = A1 + 0.2, 4.6                   # spód wypełnienia pokrywy / spód płyty pokrywy (wierzch FT)
+SUW0, SUW1 = A1 + 0.1, 4.4               # górna część suwaka (w torze pokrywy, 0,2 pod nią); piasta niżej, do dna obudowy
+PIA_R, PIA_L = 5.75, 0.4                 # piasta z magnesem w warstwie rygli i jej luz w kanale
+WAL_R, WAL_D = 3.2, 2.4                  # wałek pokrętła i ścięcie D
+POK_H = 3.0                              # wysokość pokrętła (nad nim leży wieża)
 SKOK = 6.0                               # ruch rygli
 WYS_R = 3.0                              # rygiel wystaje poza klapkę w ramkę
 Y_R = 75.0                               # rygle w połowie każdej płyty (płyta N: lewy bok, S: prawy)
 RC, KAT = 6.0, 120.0                     # promień czopów tarczy; czop 1 zamknięte 120°, otwarte 60° (obrót 60° w prawo)
 TORY = (-22.0, 0.0, 22.0)                # x torów
-POZ = [30.0 + 16.0 * k for k in range(7)] # y pozycji suwaka (nów … pełnia)
+POZ = [30.0 + 15.0 * k for k in range(7)] # y pozycji suwaka (nów … pełnia)
 KW = 7.6                                 # pół szerokości toru (autor 2026-12-19: zatrzaski — tor szerszy pod ramiona suwaka)
 ZAB_R, ZAB_X, ZAB_Y = 0.6, 7.4, 1.5      # guzek ramienia (r, środek x, y od środka suwaka) — wchodzi 0,4 w ściankę toru
 WYC_R = 0.75                             # wycięcie w ściance toru przy każdej fazie (środek na ściance)
@@ -63,15 +69,15 @@ def kol(a, b): return (a ^ b).volume()
 def rygiel_2d(bramki):
     """płyta N w położeniu ZAMKNIĘTYM (rygiel wysunięty w lewo, −x); S = obrót o 180°"""
     s = prost(-IX + 0.3, IX - 0.3 - SKOK, 16.0, IY - 0.3)
-    s -= prost(-IX - 1, -28.5, 127.5, IY + 1) + prost(22.5, IX + 1, 127.5, IY + 1)   # wycięcia na słupki wkrętów
+    s -= prost(-IX - 1, -28.5, 131.0, IY + 1) + prost(22.5, IX + 1, 131.0, IY + 1)   # wycięcia na słupki wkrętów
     xc = RC * math.cos(math.radians(KAT))
-    s += prost(xc - 3.7, xc + 3.7, 2.0, 16.5)                           # języczek do tarczy
+    s += prost(xc - 3.7, xc + 3.7, 2.3, 16.5)                           # języczek do tarczy
     s -= stadion(xc, 3.5 + 1.7, xc, 7.7 - 1.7, 1.7)                    # jarzmo (czop Ø3 jeździ w y 5,2…6)
     s += prost(-FX - WYS_R, -IX + 1.0, Y_R - 8.0, Y_R + 8.0)             # rygiel przez okienko w długiej ściance
     if bramki:
         for x, k in zip(TORY, KSIEZYC):
-            s -= stadion(x, POZ[0], x, POZ[-1], 2.0)                    # kanał: kołek Ø3,5 jeździ wzdłuż
-            s -= stadion(x, POZ[k], x - SKOK - 0.6, POZ[k], 2.0)         # odnoga przy dobrej fazie (płyta otwiera się w +x)
+            s -= stadion(x, POZ[0], x, POZ[-1], PIA_R + PIA_L)          # kanał: piasta jeździ wzdłuż
+            s -= stadion(x, POZ[k], x - SKOK - 0.6, POZ[k], PIA_R + PIA_L)         # odnoga przy dobrej fazie (płyta otwiera się w +x)
     return s
 
 
@@ -88,7 +94,7 @@ def obudowa():
     o -= ext(prost(-FX - 1, -IX + 1, Y_R - 8.4, Y_R + 8.4) + prost(IX - 1, FX + 1, -Y_R - 8.4, -Y_R + 8.4), A0 - 0.2, A1 + 0.2)   # okienka na rygle
     o += ext(prost(-IX, -8.5, 13.6, 15.6) + prost(8.5, IX, 13.6, 15.6) + prost(-IX, -8.5, -15.6, -13.6) + prost(8.5, IX, -15.6, -13.6), SK, A1)   # listwy prowadzące płyty
     for (x, y) in SLUP: o += ext(kolo(3.0, x, y, 48), SK, B0) - ext(kolo(0.85, x, y, 24), 0.4, B0 + 1)
-    return o - ext(kolo(1.45, 0, 0, 32), 0.4, SK + 0.1)
+    return o
 
 
 def tarcza(kat):
@@ -98,28 +104,28 @@ def tarcza(kat):
 
 def tarcza0():
     d = ext(kolo(9.5), B0, SUW1)
-    d -= ext(kolo(2.65) - prost(1.95, 5, -5, 5), 4.2, SUW1 + 1)         # gniazdo D na wałek pokrętła
+    d -= ext(kolo(WAL_R + 0.12, n=64) - prost(WAL_D + 0.1, 5, -5, 5), B0 + 0.4, SUW1 + 1) + ext(kolo(1.2, n=32), B0 - 1, SUW1)   # gniazdo D, dno 0,4 z otworem wkrętu
     for a in (KAT, KAT + 180):
-        d += ext(kolo(1.5, RC * math.cos(math.radians(a)), RC * math.sin(math.radians(a)), 32), 1.5, B0 + 0.01)
-    d += ext(kolo(1.25, 0, 0, 32), 0.4, B0 + 0.01)                     # oś w dnie
+        d += ext(kolo(1.5, RC * math.cos(math.radians(a)), RC * math.sin(math.radians(a)), 32), SK + 0.2, B0 + 0.01)
     return d
 
 
 def pokretlo(kat=KAT):
     g = kolo(11.0)
     for i in range(16): g -= kolo(1.1, 11.3 * math.cos(i * math.pi / 8), 11.3 * math.sin(i * math.pi / 8), 24)
-    p = ext(g, FT + 0.2, FT + 6.2) - ext(stadion(3.0, 0, 9.0, 0, 0.8), FT + 5.6, FT + 6.3)   # wskaźnik (rowek)
-    p += ext(kolo(2.5) - prost(1.8, 5, -5, 5), 4.4, FT + 0.21)
+    p = ext(g, FT + 0.2, FT + 0.2 + POK_H) - ext(stadion(3.0, 0, 9.0, 0, 0.8), FT + POK_H - 0.4, FT + POK_H + 1)   # wskaźnik (rowek)
+    p += ext(kolo(WAL_R, n=64) - prost(WAL_D, 5, -5, 5), B0 + 0.45, FT + 0.21)
+    p -= ext(kolo(0.85, n=24), B0, B0 + 4.4)                             # pod wkręt M2 × 5 od spodu tarczy
     return p.rotate([0, 0, kat - KAT])
 
 
 def suwak(x, y, zab=True):
-    """zatrzaski (autor 2026-12-19): po bokach sprężyste ramiona 0,8 mm (przy −y złączone z korpusem) z guzkiem r 0,6;
+    """zatrzaski (autor 2026-12-19): po bokach sprężyste ramiona 1,0 mm (przy −y złączone z korpusem) z guzkiem r 0,6;
     w ściankach toru wycięcia przy każdej fazie — guzek w wycięciu = suwak stoi dokładnie na fazie (czuć lekki klik)"""
-    s = ext(prost(-6, 6, -6, 6), SUW0, SUW1) - ext(kolo(5.05), SUW1 - 3.0, SUW1 + 1)
-    s += ext(kolo(1.75, 0, 0, 32), 1.5, SUW0 + 0.01)
+    s = ext(prost(-5.75, 5.75, -6, 6), SUW0, SUW1) + ext(kolo(PIA_R), SK + 0.1, SUW0 + 0.01)
+    s -= ext(kolo(5.05), SK - 1, SUW1 - 0.3)                            # magnes od spodu, nad nim 0,3
     for sx in (-1, 1):
-        ram = prost(*sorted((sx * 6.6, sx * 7.4)), -6.0, 5.0) + prost(*sorted((sx * 5.9, sx * 7.4)), -6.0, -4.6)
+        ram = prost(*sorted((sx * 6.4, sx * 7.4)), -6.0, 5.0) + prost(*sorted((sx * 5.6, sx * 7.4)), -6.0, -4.6)   # grubsze (1,0), bo niższe
         if zab: ram += kolo(ZAB_R, sx * ZAB_X, ZAB_Y, 24)
         s += ext(ram, SUW0, SUW1)
     return s.translate([x, y, 0])
@@ -182,7 +188,7 @@ def znaki_2d():
 def pokrywa():
     w = ext(prost(-FX, FX, -FY, FY), C0, FT) + ext(prost(-IX + 0.2, IX - 0.2, -IY + 0.2, IY - 0.2), B0, C0 + 0.01)
     for c in kanaly_2d() + wyciecia_2d(): w -= ext(c, B0 - 1, C0)
-    w -= ext(kolo(10.2), B0 - 1, C0) + ext(kolo(2.7), B0 - 1, FT + 1)
+    w -= ext(kolo(9.75), B0 - 1, C0) + ext(kolo(WAL_R + 0.2, n=64), B0 - 1, FT + 1)
     for (x, y) in SLUP: w -= ext(kolo(1.2, x, y, 24), B0 - 1, FT + 1) + ext(kolo(2.2, x, y, 24), FT - 1.2, FT + 1)
     for i in range(5):                                                       # odciążenie połowy S (żebra 2 mm)
         for j in range(3):
@@ -192,30 +198,76 @@ def pokrywa():
 
 
 # ---------------- segment 1 ----------------
-def segment1():
-    import trimesh
-    tm = trimesh.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stl', 'pudelko', 'scianka_300x100.stl'))
-    s = m3.Manifold(m3.Mesh(np.asarray(tm.vertices, np.float32), np.asarray(tm.faces, np.uint32)))
-    s += ext(prost(3.5, 96.5, 0, 300), 5.99, 4 + FT)
-    s -= ext(prost(8, 92, 10, 290), 4, 20)
-    for x0, x1, yr in ((50 - FX - WYS_R - 0.3, 9.0, 150 + Y_R), (91.0, 50 + FX + WYS_R + 0.3, 150 - Y_R)):
-        s -= ext(prost(x0, x1, yr - 8.6, yr + 8.6), 4 + A0 - 0.3, 4 + A1 + 0.3)
-    s -= sloty_dno()
-    return s
-
-
-# ---------- 7 slotów baterii w dnie (autor 2026-12-21: „sloty do wciśnięcia w podstawie segmentu 1”) ----------
-# Dno pod wgłębieniem ma 4 mm (z 0 … 4, z = 0 spód segmentu). Połówka złącza pogo z pinami (jak w kostce: korpus 13,1 × 4 × 4,
-# uszy 19 × 4 × 0,8, 2 mm pod czołem) wciskana OD SPODU: czoło równo z dnem wgłębienia, uszy opierają się o półkę 2 mm pod
-# czołem, pod nimi otwarte do spodu (lut, przewody). Złącze po przekątnej 45° — jak w dekielku kostki, więc kostka postawiona
-# prosto (bokami wzdłuż segmentu) trafia od razu; magnesy złącza dociągają ją na miejsce.
-# ~~Obok każdej baterii dioda WS2812B~~ — od 2026-12-21 bez diod przy slotach (autor: wystarczy, że zaświeci się bateria).
-# Przewody: rowek 2 mm pod spodem wzdłuż slotów (taśma płaska 14 żył) i w poprzek do zawiasu 1|5 przy końcu y = 300.
+# 2 części jak segmenty 2–4 (autor 2026-12-21: spód pełny, bo widoczny z zewnątrz; 2026-12-23: „przerób”):
+#   TACKA (segment1_zewn): ścianka 1 ze ścieżkami od spodu; w środku skóra 1 mm, pasy z zawiasami ze skosem, ścianki końców 3 mm.
+#   WIERZCH (segment1_wewn): dno 7,5 z 7 slotami (jak próbka z luzem 0,17 — autor 2026-12-23: „złącze pogo dobrze wchodzi”) i ramka
+#   klapki. Drukowany spodem do stołu: komory i kanały są otwarte od dołu, bez podpór.
+# Złącze pogo po przekątnej 45° — jak w dekielku kostki; magnesy złącza dociągają kostkę. Przewody (14): kanał wzdłuż slotów,
+# w poprzek przy końcu y = 300 i nad zawiasem 1|5 (x = 0) szparą w boku ramki — zawiasu nie trzeba ciąć.
 import bateria_kostka as _BK
 SLOT_X, SLOT_DY = 50.0, 38.0
 SLOTY_Y = [150.0 + (k - 3) * SLOT_DY for k in range(7)]
-LED_DX = 19.5                                   # (dawniej dioda obok kostki) — dziś tylko położenie rowka na przewody
-ROW_X, ROW_W, ROW_G = SLOT_X + LED_DX, 11.0, 2.0 # rowek pod spodem: szer. 11 (taśma 10 mm), gł. 2
+LED_DX = 19.5                                   # odsunięcie kanału przewodów od slotów
+ROW_X, ROW_W = SLOT_X + LED_DX, 12.0
+SLOT_LUZ = _BK.ZL_LUZ + 0.02                    # 0,17
+PAS_X, KON_Y, WB = 6.4, 3.0, 0.15               # pas z zawiasami, ścianka końca, luz wierzchu w tacce
+WYJ = (290.6, 295.8, 10.2)                      # wyjście przewodów w boku ramki: y od–do, sufit z
+
+
+def _profil(l):                                 # przekrój (x, z) wnętrza tacki: od z 3,6 skos 45° na zewnątrz (ramka stoi szeroko bez podpór)
+    a = PAS_X + l; b = PAS_X - 2.4 + l
+    return [(a, 0), (a, 3.6), (b, 6.0), (b, 9), (100 - b, 9), (100 - b, 6.0), (100 - a, 3.6), (100 - a, 0)]
+
+
+def _wzdluz(pts, y0, y1): return m3.CrossSection([pts], m3.FillRule.NonZero).extrude(y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0]) if y1 > y0 else m3.Manifold()
+
+
+def _wkrety(tacka):
+    import segment_2cz as S2
+    return S2.wkrety(tacka)
+
+
+def wneki_wierzchu():
+    """co wyciąć w wierzchu: 7 slotów, kanał wzdłuż, w poprzek i wyjście nad zawiasem 1|5"""
+    m = m3.Manifold()
+    for y in SLOTY_Y: m += slot_pelny(SLOT_X, y, kanal_do=ROW_X, luz=SLOT_LUZ)
+    m += ext(prost(ROW_X - ROW_W / 2, ROW_X + ROW_W / 2, SLOTY_Y[0] - 6, 288.0), 0, SKORA + KAN_H)
+    m += ext(prost(9.0, ROW_X + ROW_W / 2, 276.0, 288.0), 0, SKORA + KAN_H) + ext(prost(9.0, 22.0, 276.0, WYJ[1]), 0, SKORA + KAN_H)
+    m += ext(prost(9.0, 22.0, *WYJ[:2]), SKORA, WYJ[2]) + ext(prost(3.0, 9.1, *WYJ[:2]), 6.0, WYJ[2])
+    return m
+
+
+def numery():                                   # 1–7 od spodu wierzchu, przy slotach (czytelne przy lutowaniu)
+    from bateria import napis
+    m = m3.Manifold()
+    for k, y in enumerate(SLOTY_Y):
+        m += ext(napis(str(k + 1), 9.0, 12.0).rotate(90).mirror([1, 0]).translate([28.0, y]), 0, SKORA + 0.1 + 0.6)
+    return m
+
+
+def segment1_wewn():
+    w = _wzdluz(_profil(WB), KON_Y + WB, 300 - KON_Y - WB) ^ ext(prost(0, 100, 0, 300), SKORA + 0.1, 6.0)
+    w += ext(prost(3.5, 96.5, KON_Y + WB, 300 - KON_Y - WB), 6.05, DNO_P + FT) + ext(prost(6.6, 93.4, KON_Y + WB, 300 - KON_Y - WB), 5.9, 6.1)
+    w -= ext(prost(8, 92, 10, 290), DNO_P, 30)
+    for x0, x1, yr in ((50 - FX - WYS_R - 0.3, 9.0, 150 + Y_R), (91.0, 50 + FX + WYS_R + 0.3, 150 - Y_R)):
+        w -= ext(prost(x0, x1, yr - 8.6, yr + 8.6), DNO_P + A0 - 0.3, DNO_P + A1 + 0.3)
+    return w - wneki_wierzchu() - _wkrety(False) - numery()
+
+
+def segment1_zewn():
+    """(baza, ścieżki od spodu)"""
+    from scianka_wzor import wczytaj, OUT
+    b, s, bw = (wczytaj(os.path.join(OUT, f'scianka_1_{n}.stl')) for n in ('baza', 'sciezki_zewn', 'bialy_wewn'))
+    kiesz = _wzdluz(_profil(0), KON_Y, 300 - KON_Y) ^ ext(prost(-1, 101, -1, 301), SKORA, 20)
+    b = (b + bw) - kiesz - _wkrety(True)
+    for y in SLOTY_Y: b += podporki_uszu(SLOT_X, y)
+    return b, s
+
+
+def segment1():
+    b, s = segment1_zewn(); return b + s + segment1_wewn()
+
+
 # ---------- wersja z PEŁNYM spodem (autor 2026-12-21: „dół segmentu musi być pełny, bo od zewnątrz widoczny”) ----------
 # Dno grubsze (DNO_P), od 2026-12-21 (autor) złącze wkładane OD ŚRODKA (od spodu górnej części, zanim przyklei się spód) —
 # jak w baterii: uszy pod półką 2 mm pod czołem, złącza nie da się wyciągnąć od góry; pod uszami komora na lut, kanał przewodów
@@ -239,7 +291,7 @@ def podporki_uszu(xc, yc):
     m = m3.Manifold()
     for s in (-1, 1):
         d = s * (_BK.ZL_L / 2 + _BK.ZL_LUZ + 1.6)
-        p = ext(prost(-0.8, 0.8, -1.6, 1.6), SKORA - 0.01, z1).translate([0, 0, 0])
+        p = ext(prost(-0.8, 0.8, -1.3, 1.3), SKORA - 0.01, z1).translate([0, 0, 0])
         m += p.translate([d, 0, 0]).rotate([0, 0, 45]).translate([xc, yc, 0])
     return m
 
@@ -257,21 +309,7 @@ def proba_pelna(luz=None):
     return gora.rotate([180, 0, 0]).translate([0, 0, DNO_P]), spod
 
 
-def sloty_dno():
-    L = _BK.ZL_LUZ
-    st = lambda l, w: _BK.stadion(l, w).rotate(45)
-    m = m3.Manifold()
-    for y in SLOTY_Y:
-        kor = st(_BK.ZL_L + 2 * L, _BK.ZL_W + 2 * L).extrude(4.2).translate([SLOT_X, y, -0.1])                       # korpus — na wylot
-        ucho = st(_BK.ZL_UCHO_L + 2 * L, _BK.ZL_UCHO_W + 2 * L + 0.4).extrude(4 - _BK.ZL_UCHO_Z + 0.1).translate([SLOT_X, y, -0.1])   # uszy: od spodu do półki
-        odn = ext(prost(SLOT_X, ROW_X, y - 2.0, y + 2.0), -0.1, ROW_G)                                                    # przewody złącza → rowek
-        m += kor + ucho + odn
-    m += ext(prost(ROW_X - ROW_W / 2, ROW_X + ROW_W / 2, SLOTY_Y[0] - 6, 296.0), -0.1, ROW_G)                            # rowek wzdłuż
-    m += ext(prost(4.5, ROW_X + ROW_W / 2, 284.0, 296.0), -0.1, ROW_G)                                                    # w poprzek do zawiasu 1|5 (x = 0)
-    return m
-
-
-def w_segmencie(m, dz=0.0): return m.translate([50, 150, 4 + dz])
+def w_segmencie(m, dz=0.0): return m.translate([50, 150, DNO_P + dz])
 
 
 # ---------------- kontrole ----------------
@@ -304,7 +342,7 @@ def kontrole():
     n, s = rygle(0, 0)
     mjazda = max(max(kol(suwak(x, y, False), n), kol(suwak(x, y, False), fix)) for x in TORY for y in np.linspace(POZ[0], POZ[-1], 25))
     na_fazie = max(kol(suwak(x, y), P) for x in TORY for y in POZ)
-    miedzy = min(kol(suwak(x, y + 8.0), P) for x in TORY for y in POZ[:-1])
+    miedzy = min(kol(suwak(x, y + 7.5), P) for x in TORY for y in POZ[:-1])
     print(f'  zatrzaski: guzki na fazie / pokrywa {na_fazie:.3f} (0 = siedzą w wycięciach) | między fazami {miedzy:.2f} mm³ (> 0 = ramiona się uginają o 0,4)')
     print(f'  suwaki: jazda po torach (zamknięte) / rygiel, pokrywa: {mjazda:.3f} | pokrętło w lewo z zamkniętego: rygiel / obudowa '
           f'{kol(rygle(-0.8, -0.8)[0], O) + kol(rygle(-0.8, -0.8)[1], O):.2f} (> 0 = stoi)')
@@ -316,7 +354,15 @@ def kontrole():
     a, dn = stan(1); no, so = rygle(dn, dn)
     mz = max(kol(SG, w_segmencie(KL + no + so, dz)) for dz in np.linspace(0, 12, 7))
     print(f'  otwarte (rygle schowane): wyjmowanie klapki do góry / segment: {mz:.3f}')
-    bb = SG.bounding_box(); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (było 6 mm grubości, teraz {4 + FT:.1f})')
+    # 5) segment z dwóch części, złącza pogo, zamknięte pudełko
+    zb, zs = segment1_zewn(); ww = segment1_wewn(); zl = m3.Manifold()
+    st = lambda l, w: _BK.stadion(l, w).rotate(45)
+    for y in SLOTY_Y:
+        zl += (st(_BK.ZL_L, _BK.ZL_W).extrude(_BK.ZL_H).translate([0, 0, DNO_P - _BK.ZL_H])
+               + st(_BK.ZL_UCHO_L, _BK.ZL_UCHO_W).extrude(_BK.ZL_UCHO_T).translate([0, 0, DNO_P - _BK.ZL_UCHO_Z - _BK.ZL_UCHO_T])).translate([SLOT_X, y, 0])
+    print(f'  segment: tacka / wierzch {kol(zb + zs, ww):.3f} | złącza pogo / wierzch {kol(zl, ww):.3f}, / tacka {kol(zl, zb):.3f} | części wierzchu: {len(ww.decompose())}, tacki: {len((zb + zs).decompose())}'
+          f' | złącze ruszone w górę o 0,3: {kol(zl.translate([0, 0, 0.3]), ww):.2f}, w dół: {kol(zl.translate([0, 0, -0.3]), zb):.2f} (> 0 = trzyma)')
+    bb = SG.bounding_box(); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')
 
 
 # ---------------- podgląd ----------------
@@ -363,8 +409,7 @@ if __name__ == '__main__':
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
               ('klapka_suwak', obr(suwak(0, 0)), None),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
-              ('segment1_sloty', segment1(), None),
-              ('test_slotu_pogo', (ext(prost(SLOT_X - 25, SLOT_X + 25, SLOTY_Y[3] - 25, SLOTY_Y[3] + 25), 0, 4) - sloty_dno()), None),
+              ('segment1_wewn', segment1_wewn(), -SKORA - 0.1), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),
               ('test_slotu_pogo_pelny_spod', proba_pelna()[1], None),
               ('test_slotu_pogo_pelny_luz017_gora', proba_pelna(_BK.ZL_LUZ + 0.02)[0], None),   # autor 2026-12-21: o 0,02 luźniej niż poprzednia (0,15 → 0,17, uszy też)

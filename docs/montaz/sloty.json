@@ -6,20 +6,56 @@
  "czesci": [
   {
    "id": "segment1",
-   "nazwa": "segment 1 (pogrubiony, wgłębienie na sloty)",
-   "kolor": "#6b5236",
+   "nazwa": "segment 1 — wierzch ze slotami",
+   "kolor": "#8a6f48",
    "wybuch": [
     0.0,
     0.0,
     0.0
    ],
-   "plik": "segment1_sloty.stl",
+   "plik": "segment1_wewn.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    93.0,
+    293.7,
+    12.0
+   ]
+  },
+  {
+   "id": "segment1_zewn",
+   "nazwa": "segment 1 — spód z zawiasami",
+   "kolor": "#6b5236",
+   "wybuch": [
+    0.0,
+    0.0,
+    -25.0
+   ],
+   "plik": "segment1_zewn_baza.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     106.0,
     300.0,
-    12.6
+    6.0
+   ]
+  },
+  {
+   "id": "segment1_sciezki",
+   "nazwa": "segment 1 — białe ścieżki od spodu",
+   "kolor": "#efe5cc",
+   "wybuch": [
+    0.0,
+    0.0,
+    -25.0
+   ],
+   "plik": "segment1_zewn_sciezki.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    86.6,
+    291.8,
+    0.6
    ]
   },
   {
@@ -37,7 +73,7 @@
    "mm": [
     83.4,
     279.4,
-    7.4
+    4.6
    ]
   },
   {
@@ -54,8 +90,8 @@
    "przezr": 1.0,
    "mm": [
     78.1,
-    135.4,
-    2.4
+    135.1,
+    2.0
    ]
   },
   {
@@ -72,8 +108,8 @@
    "przezr": 1.0,
    "mm": [
     78.1,
-    135.4,
-    2.4
+    135.1,
+    2.0
    ]
   },
   {
@@ -91,7 +127,7 @@
    "mm": [
     19.0,
     19.0,
-    6.7
+    3.2
    ]
   },
   {
@@ -109,7 +145,7 @@
    "mm": [
     21.9,
     21.9,
-    10.4
+    5.1
    ]
   },
   {
@@ -127,7 +163,7 @@
    "mm": [
     16.0,
     12.0,
-    5.6
+    3.3
    ]
   },
   {
@@ -145,7 +181,7 @@
    "mm": [
     16.0,
     12.0,
-    5.6
+    3.3
    ]
   },
   {
@@ -163,7 +199,7 @@
    "mm": [
     16.0,
     12.0,
-    5.6
+    3.3
    ]
   },
   {
@@ -181,7 +217,7 @@
    "mm": [
     83.4,
     279.4,
-    4.8
+    2.4
    ]
   },
   {
@@ -197,8 +233,8 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    59.5,
-    144.5,
+    70.8,
+    244.6,
     0.6
    ]
   }
