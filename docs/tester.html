@@ -79,8 +79,8 @@
     <a class="btn" href="#program">program do ESP</a>
     <a class="btn" href="make.html">← Make</a>
   </div>
-  <div class="card" id="wgBox" style="display:none;margin:0 0 14px">
-    <div id="wgTxt" style="font-size:14px;line-height:1.55"></div>
+  <div class="card" id="wgBox" style="display:none;margin:0 0 14px;position:sticky;top:8px;z-index:5;border-color:#d9b45a;box-shadow:0 6px 18px #000a">
+    <button class="btn mal" id="wgX" style="float:right;margin:-4px -4px 0 8px" title="zamknij">×</button><div id="wgTxt" style="font-size:14px;line-height:1.55"></div>
     <progress id="wgPas" max="1" value="0" style="width:100%;height:16px;margin-top:8px;accent-color:#d9b45a"></progress>
   </div>
   <p class="muted" style="font-size:12.5px;margin:-6px 0 14px" id="intro">Każdą zagadkę sprawdzasz przed montażem: wybierz test z listy, podłącz według schematu, kliknij <b>Start</b> — odczyty pokazują na żywo, czy sygnał dochodzi. Wynik („działa” / „problem” + notatka) zapisuje się w tej przeglądarce. Połączenie przez USB działa w Chrome lub Edge na komputerze; na ESP32-S3 musi być wgrany <a href="#program" style="color:var(--glow)">program testowy</a>. Bez płytki: <a href="?demo=1" style="color:var(--glow)">tryb pokazowy</a>.</p>
@@ -354,7 +354,7 @@ function budujSter(t) {
         + '<button class="btn mal" id="wAkt">wgraj najnowszy z GitHuba</button><button class="btn mal" id="wRes">restart</button><button class="btn mal" id="wZap0">zapomnij sieć</button></div>';
       const v = id => e.querySelector('#' + id).value.trim();
       e.querySelector('#wZap').onclick = () => { if (!v('wSsid')) return; wyslij('NAZWA ' + v('wNazwa')); wyslij('OTAHASLO ' + (v('wOta') || '-')); wyslij('WIFI ' + v('wSsid') + '|' + e.querySelector('#wHaslo').value); setTimeout(() => wyslij('SIEC'), 8000); };
-      e.querySelector('#wStan').onclick = () => wyslij('SIEC'); e.querySelector('#wAkt').onclick = () => { if (confirm('Pobrać najnowszy program z GitHuba i uruchomić ESP ponownie?')) wyslij('AKTUALIZUJ'); };
+      e.querySelector('#wStan').onclick = () => wyslij('SIEC'); e.querySelector('#wAkt').onclick = () => { if (confirm('Pobrać najnowszy program z GitHuba i uruchomić ESP ponownie?')) wgrajWifi(); };
       e.querySelector('#wRes').onclick = () => wyslij('RESTART'); e.querySelector('#wZap0').onclick = () => { if (confirm('Zapomnieć sieć w ESP?')) wyslij('WIFI -'); };
     }
     if (d.typ === 'pwm') {
@@ -411,10 +411,34 @@ async function otworz(p) {
     czytaj();
 }
 // ---------- wgrywanie programu kablem USB (docs/wgraj-usb.js) ----------
-let wgTrwa = false;
+let wgTrwa = false, najnowszy = '';
+function wgPokaz(h, u) {                    // u: 0–1 = pasek, -1 = pasek „pracuję” bez procentów, brak = bez paska
+  const pas = $('wgPas'); $('wgBox').style.display = ''; $('wgTxt').innerHTML = h; pas.style.display = u == null ? 'none' : '';
+  if (u == null) return; if (u < 0) pas.removeAttribute('value'); else pas.value = u;
+}
+// ---------- to samo przez Wi-Fi: ESP pobiera program sam, strona pokazuje postęp z jego komunikatów ----------
+let wgWifi = null;
+const wgKoniec = (h, u) => { clearInterval(wgWifi.zegar); wgWifi = null; wgPokaz(h, u); };
+function wgrajWifi() {
+  if (wgTrwa || wgWifi) return;
+  if (!polaczony()) { wgPokaz('Najpierw kliknij „połącz z ESP32”.'); return; }
+  wgWifi = { od: Date.now(), p: -1, zegar: setInterval(() => {
+    const s = Math.round((Date.now() - wgWifi.od) / 1000);
+    if (s > 180) wgKoniec('<b>✗ ESP nie odpowiada od 3 minut.</b> Naciśnij na płytce <b>RST</b> i spróbuj jeszcze raz albo użyj „⬆ wgraj program (USB)”.');
+    else if (wgWifi.p >= 100) wgPokaz('<b>Pobrane w całości, ESP uruchamia się ponownie…</b> ' + s + ' s', 1);
+    else wgPokaz('<b>ESP pobiera program przez Wi-Fi…</b> ' + (wgWifi.p >= 0 ? wgWifi.p + ' % · ' : '') + s + ' s — nie odłączaj zasilania', wgWifi.p >= 0 ? wgWifi.p / 100 : -1);
+  }, 250) };
+  wgPokaz('<b>ESP pobiera program przez Wi-Fi…</b>', -1); wyslij('AKTUALIZUJ');
+}
+function wgWifiLinia(m) {
+  if (m.t === 'wgr') wgWifi.p = m.p;
+  else if (m.t === 'err') wgKoniec('<b>✗ Nie wgrano:</b> ' + esc(m.m) + '<br>Na ESP działa dalej poprzedni program. Sprawdź „stan sieci” i spróbuj jeszcze raz.');
+  else if (m.t === 'info') wgKoniec(!najnowszy || m.wersja === najnowszy ? '<b>✓ Wgrane</b> — na ESP działa program ' + esc(m.wersja) + '. Możesz testować.'
+    : '<b>✗ ESP uruchomiło się ze starym programem</b> ' + esc(m.wersja) + ' (najnowszy to ' + esc(najnowszy) + '). Spróbuj jeszcze raz.', !najnowszy || m.wersja === najnowszy ? 1 : null);
+}
 async function wgrajUsb() {
-  if (wgTrwa) return;
-  const box = $('wgBox'), pas = $('wgPas'), pokaz = (h, u) => { box.style.display = ''; $('wgTxt').innerHTML = h; pas.style.display = u == null ? 'none' : ''; if (u != null) pas.value = u; };
+  if (wgTrwa || wgWifi) return;
+  const pokaz = wgPokaz;
   if (!('serial' in navigator)) { pokaz('<b>Ta przeglądarka nie potrafi wgrywać przez USB.</b> Otwórz stronę w Chrome albo Edge na komputerze.'); return; }
   let p = port;
   try { if (!p) p = await navigator.serial.requestPort(); } catch (e) { pokaz('Nie wybrano portu. Podłącz ESP kablem USB, kliknij jeszcze raz i wybierz go z listy. Jeśli lista jest pusta, użyj innego kabla: niektóre tylko ładują.'); return; }
@@ -452,6 +476,7 @@ async function czytaj() {
   rozlacz();
 }
 async function rozlacz() {
+  if (wgWifi) wgKoniec('<b>ESP uruchamia się ponownie, a połączenie USB zostało przerwane.</b><br>Odczekaj 10 sekund i kliknij „połącz z ESP32”. Jeśli obok zobaczysz „najnowszy ✓”, program jest wgrany.');
   try { if (czytnik) { await czytnik.cancel(); czytnik.releaseLock(); } } catch (e) {}
   try { if (pisarz) pisarz.releaseLock(); } catch (e) {}
   try { if (port) await port.close(); } catch (e) {}
@@ -461,7 +486,7 @@ async function rozlacz() {
 let ciche = 0;
 function wyslij(cmd, cicho) {
   cmd = (cmd || '').trim(); if (!cmd) return;
-  if (cicho) ciche++; else log(cmd, true);
+  if (cicho) ciche++; else log(cmd.replace(/^(WIFI [^|]*\|).+/, '$1••••').replace(/^(OTAHASLO ).{2,}/, '$1••••'), true);
   if (DEMO) { demoPolecenie(cmd); return; }
   if (!pisarz) { stan('<b>niepołączony</b> — kliknij „połącz z ESP32”', true); return; }
   pisarz.write(new TextEncoder().encode(cmd + '\n'));
@@ -470,9 +495,11 @@ let ostS = 0;
 function linia(l) {
   let m; try { m = JSON.parse(l); } catch (e) { log(l); return; }
   if (m.t === 'ok' && m.m === 'SLOTF' && ciche > 0) { ciche--; return; }
+  if (wgWifi) wgWifiLinia(m);
+  if (m.t === 'wgr') return;
   if (m.t === 's') { odczyt(m); if (Date.now() - ostS > 3000) { ostS = Date.now(); } return; }
   if (m.t === 'siec') { const w = document.getElementById('wifiStan'); if (w) w.textContent = m.polaczono ? ('połączono z ' + m.ssid + ' · ' + m.ip + ' · ' + m.nazwa + '.local') : (m.ssid ? 'łączę z ' + m.ssid + '…' : 'brak zapisanej sieci'); }
-  if (m.t === 'info') { stan('<b>połączono</b> — program testowy ' + esc(m.wersja) + ' · ' + esc(m.chip || '') + (DEMO ? ' (pokaz)' : '')); log(l); return; }
+  if (m.t === 'info') { stan('<b>połączono</b> — program testowy ' + esc(m.wersja) + ' · ' + esc(m.chip || '') + (DEMO ? ' (pokaz)' : !najnowszy ? '' : m.wersja === najnowszy ? ' · <b>najnowszy ✓</b>' : ' · na stronie jest inna wersja: <b>' + esc(najnowszy) + '</b>')); log(l); return; }
   if (m.t === 'i2c') wynikI2C(m.adr);
   if (m.t === 'df') wynikDF(m.h);
   if (m.t === 'err') log('BŁĄD: ' + m.m); else log(l);
@@ -517,8 +544,8 @@ fetch('https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/rebirth_test
   .then(t => $('kod').textContent = t).catch(() => $('kod').textContent = 'Nie udało się wczytać — użyj „pobierz”.');
 $('bKopiuj').onclick = () => navigator.clipboard.writeText($('kod').textContent).then(() => $('kopInfo').textContent = 'skopiowane');
 
-$('bWgraj').onclick = wgrajUsb;
-WgrajUSB.wersja().then(w => $('wgWer').textContent = 'wersja ' + w).catch(() => {});
+$('bWgraj').onclick = wgrajUsb; $('wgX').onclick = () => { if (!wgTrwa && !wgWifi) $('wgBox').style.display = 'none'; };
+WgrajUSB.wersja().then(w => { najnowszy = w; $('wgWer').textContent = 'wersja ' + w; }).catch(() => {});
 rysujListe();
 wybierz((location.hash || '#i2c').slice(1));
 </script>
