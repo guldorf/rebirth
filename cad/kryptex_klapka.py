@@ -127,11 +127,6 @@ def ucho_2d():
     t = hull(kolo(3.6, P0), wielokat([sc[0], sc[1], sc[1] + 0.5 * N8, sc[0] + 0.5 * N8]))
     return t ^ dziesieciokat(AIN + 0.5)
 
-def linie_surowe(z0, z1):
-    """białe skośne paski jak na wieży (autor 2026-12-22; wcześniej 2 złote poziome linie na ścianę) — wzór wspólny z cad/wieza.py"""
-    import wieza                                  # dopiero tutaj: wieza importuje ten plik na początku
-    return wieza.sciezki_scian()[0]['K']
-
 def klapka():
     k = klapka_2d().extrude(KL_Z1 - KL_Z0).translate([0, 0, KL_Z0])
     for z0, z1 in zakresy(ZW_N, KL_Z0, KL_Z1, 1):
@@ -145,8 +140,8 @@ def klapka():
     zeb_d = (hull(kolo(1.5, P0 + 2.5 * N8), wielokat([sc[0], sc[1], sc[1] + 0.6 * N8, sc[0] + 0.6 * N8])) ^ dziesieciokat(AIN + 0.5)).extrude(0.01)
     k += m3.Manifold.batch_hull([zeb_d.translate([0, 0, UCHO_Z0 + UCHO_T - 0.01]), zeb_g.translate([0, 0, UCHO_Z0 + UCHO_T + 6.5])])
     k -= m3.Manifold.cylinder(UCHO_T + 9, PIN_CIASNO / 2, PIN_CIASNO / 2, 24).translate([P0[0], P0[1], UCHO_Z0 - 1])
-    l = linie_surowe(KL_Z0, KL_Z1)
-    return k - l, l ^ k
+    import wieza                                  # dopiero tutaj: wieza importuje ten plik na początku
+    return wieza.zloz(k, wieza.sciezki_scian()[0]['K'])          # (baza, białe skośne paski — wypukłe i wklęsłe, wzór wspólny z wieżą)
 
 def sciana6_test(z0, z1):
     s = (pas([6]) ^ kolo(22, H)) - kolo(E, H)
@@ -301,6 +296,8 @@ if __name__ == '__main__':
     bb = KL.bounding_box(); cx, cy = (bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2
     zt = KL_Z1
     KLo = KL.translate([-cx, -cy, 0]).rotate([180, 0, 0]).translate([0, 0, zt]); LINo = LIN.translate([-cx, -cy, 0]).rotate([180, 0, 0]).translate([0, 0, zt])
+    import wieza
+    LINo = wieza.do_stl(LINo)
     wyn['klapka_kryptexu.stl'] = K.zapisz(KLo, 'klapka_kryptexu.stl', dz0=False)
     wyn['klapka_kryptexu_linie.stl'] = K.zapisz(LINo, 'klapka_kryptexu_linie.stl', dz0=False)
     wyn['polka_kryptexu.stl'] = zapisz_lok(PL.translate([0, 0, -PL_Z0]), 'polka_kryptexu.stl')

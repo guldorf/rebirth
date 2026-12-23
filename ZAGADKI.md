@@ -545,3 +545,9 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
 - **Zegary z korbką**: x, losowanie, drugi zegar w AR (2026-12-16, zamiast fizycznego na planszy), AR przy 3 graczach; w wieży: enkoder korby → `zegary/korbka`.
 - ~~**Totemy**: co poza dostrojeniem dnia i nocy (nagroda).~~ — **zamknięte (wersja 4)**: teleport przysyła 2 baterie.
 - Drobne: pasek LED przy 3 graczach; kalendarz z datą.
+- **Decyzje autora 2026-12-23**:
+  - **Schowek pod niebem** (lista 30 książek) otwiera się **zaraz po dobrym ustawieniu planet** — klapa z obrazem nieba sama odskakuje.
+  - **Sloty baterii: zwykłe przewody** lutowane do gniazd pogo, bez zamawianej płytki.
+  - **Program na ESP**: na razie tylko program testowy (`esp32/rebirth_tester`); program gry dopiero, gdy skończą się testy i wszystko będzie ustalone merytorycznie.
+  - **Wieża**: zostają białe paski (druk warstwą 0,16), ale raz lekko wypukłe, raz lekko wklęsłe, zaokrąglone, skos 30° bez zmian, bez podpór.
+  - **Tylny sześciokąt zrobiony** (`cad/szesciokat_tyl.py`): kołnierz pod wieżę, pełny zawias z przewodami w osi. 4 tabliczki fal i soczewka leżą w gniazdach w **segmencie 2**, pod leżącą wieżą (ściana wieży nie pozwala im wypaść).

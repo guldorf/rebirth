@@ -153,6 +153,7 @@ def obrys_dolu():
         k2, wew, _ = W.koszyk_2d(c); cs -= (k2 + wew).offset(0.6, m3.JoinType.Round)
     for c in W.USZY[0]:                                                                    # uszy łączenia na dole
         cs -= kolo2d(W.USZY_R + 0.8, *(AIN / W.C18 * W.kat(D(c))))
+    cs -= (W.klucz_uchwyt() ^ W.pryzma(kolo2d(80), Z_DOL - 0.3, Z_DOL + PL_T + 0.3)).project().offset(0.6, m3.JoinType.Round)   # uchwyt klucza zasilania
     return cs
 
 
@@ -163,6 +164,7 @@ def dol():
     for (x, y) in SLUPKI:
         p += walec(SLUP_D / 2, PG_Z0 - (Z_DOL + PL_T) + 0.01, x, y, Z_DOL + PL_T - 0.01)
         p -= walec(1.25, 12, x, y, PG_Z0 - 12 + 0.01)                                     # M3 samogwintujący od góry
+    p -= (W.klucz_uchwyt() ^ W.pryzma(kolo2d(80), Z_DOL + 5, PG_Z0)).project().offset(0.4, m3.JoinType.Round).extrude(PG_Z0).translate([0, 0, Z_DOL])   # słupek mija uchwyt klucza
     # SS49E (TO-92S 4 × 3 × 1,5) czołem do góry pod środkiem przedmiotu w oknie; kanał na nóżki do tyłu (w stronę osi)
     hx, hy = 0.0, OS_Y + R_OKNO
     p -= m3.Manifold.cube([4.4, 2.0, 1.7]).translate([hx - 2.2, hy - 1.0, Z_DOL + PL_T - 1.7 + 0.01])

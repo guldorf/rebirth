@@ -19,7 +19,7 @@
 # Pliki: cad/stl/wieza/ — pierścienie (baza srebrno-złota + białe części wczytać RAZEM jako 1 obiekt), segment, ślizgi,
 #   wkładki LED, kielich anteny, test prowadnicy segmentu.
 # Uruchom: python cad/wieza.py → STL + kontrole kolizji + podgląd cad/podglad/wieza.png
-import os, sys, math, random
+import io, os, sys, math, random
 import numpy as np, manifold3d as m3, trimesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kryptex_klapka as KK
@@ -77,7 +77,7 @@ MIKRO = (11.0, 17.5, 163.0, 175.8, GR + 2.0, GR + 7.8)   # obrys mikroprzełącz
 PODK = (10.0, 18.6, 160.0, 182.0, GR, GR + 2.0)          # podkładka pod mikroprzełącznik (klej na gorąco — ustawia się przy garbie)
 POLKA_Z0 = KK.PL_Z0
 # --- uszy łączeń ---
-USZY = {0: (90, 126, 234, 270), Z1: (90, 126, 234, 270), Z2: (54, 126, 198)}
+USZY = {0: (54, 90, 234, 270), Z1: (90, 126, 234, 270), Z2: (54, 126, 198)}
 USZY_R, USZY_T, USZY_OTW, USZY_PIL, USZY_KAN = 6.0, 3.0, 1.7, 1.3, 3.2
 # --- ogniwa 18650 w koszykach (pionowo, narożniki 4|5 i 5|6) ---
 KOSZ = (21.0 + 0.6, 19.5 + 0.6)                     # koszyk 1 × 18650 (ok. 77 × 21 × 19,5) + luz
@@ -466,18 +466,105 @@ def sciezki_skos():
 
 def ile_scian(l): return int(round(max(p[0] for p in l[0]) / BOK) - round(min(p[0] for p in l[0]) / BOK)) + 1
 
+# relief (autor 2026-12-23): białe paski raz lekko WYPUKŁE, raz lekko WKLĘSŁE; skos 30° bez zmian, przekrój i zgięcia
+# ZAOKRĄGLONE (wałeczek / rowek z łuku) — druk bez podpór
+REL_H = 0.3                                          # ile wystaje / ile jest zagłębione
+REL_R = 0.6                                          # pół szerokości przy licu ściany (pasek 1,2 mm)
+REL_K = 1.2                                          # kropki na końcach: promień przy licu
+REL_ZG = 2.0                                         # zaokrąglenie zgięć: ile mm przed i za załamaniem zaczyna się łuk
+_RL = (REL_R ** 2 + REL_H ** 2) / (2 * REL_H)        # promień łuku przekroju
+LUK = [(h, math.sqrt(_RL ** 2 - (_RL - REL_H + h) ** 2)) for h in (0.0, 0.08, 0.15, 0.21, 0.26, 0.29)]   # (wysokość nad licem, pół szerokości)
+
+def zaokr_zgiecia(pts):
+    """łamana z zaokrąglonymi zgięciami"""
+    out = [tuple(pts[0])]
+    for a, b, c in zip(pts[:-2], pts[1:-1], pts[2:]):
+        d1, d2 = math.dist(a, b), math.dist(b, c); t = min(REL_ZG, d1 * 0.45, d2 * 0.45)
+        p = [b[k] + (a[k] - b[k]) * t / d1 for k in (0, 1)]; q = [b[k] + (c[k] - b[k]) * t / d2 for k in (0, 1)]
+        out += [tuple((1 - s) ** 2 * p[k] + 2 * s * (1 - s) * b[k] + s * s * q[k] for k in (0, 1)) for s in (0, 0.25, 0.5, 0.75, 1)]
+    return out + [tuple(pts[-1])]
+
+@functools.lru_cache(None)
+def typy_paskow():
+    """{obszar: ['wyp' | 'wkl', …]} — na przemian z sąsiadami. Zawsze wklęsłe: na ścianie 0 (na niej wieża leży na blacie)
+    i na kluczu zasilania (druk licem do stołu). Paski w jednej linii przez pierścień 1 i 3 / klapkę mają ten sam typ."""
+    LIN = sciezki_skos(); wez = {}
+    pary = {('K', k): (1, 3 + k) for k in range(2)}; pary.update({(3, k): (1, k) for k in range(3)})
+    for ob in (1, 3, 'K'):
+        for k, l in enumerate(LIN[ob]): wez.setdefault(pary.get((ob, k), (ob, k)), []).append(l[0])
+    P = {q: np.concatenate([np.linspace(a, b, max(2, int(math.dist(a, b) / 2) + 1)) for l in ls for a, b in zip(l[:-1], l[1:])]) for q, ls in wez.items()}
+    typ, us = {}, SC_USB * BOK + KL_U
+    for q, p in P.items():
+        klucz = (np.abs(p[:, 0] - us) < KL_W / 2 + 3) & (p[:, 1] < KL_V0 + KL_H + 3)
+        if p[:, 0].max() > 9.5 * BOK - 2.5 or klucz.any(): typ[q] = -1
+    for q in sorted((q for q in P if q not in typ), key=lambda q: (P[q][:, 0].mean(), P[q][:, 1].mean())):
+        g = 0.0
+        for r, z in typ.items():
+            d = math.sqrt(((P[q][::3, None] - P[r][None, ::3]) ** 2).sum(-1).min()); g += z / max(d, 4.0) ** 2
+        typ[q] = 1 if g <= 0 else -1
+    return {ob: ['wyp' if typ[pary.get((ob, k), (ob, k))] > 0 else 'wkl' for k in range(len(LIN[ob]))] for ob in (1, 3, 'K')}
+
+def bryla_paska(l, przekroj):
+    """pasek jako bryła w układzie (s, v, g): przekroj = [(g, pół szerokości, promień kropki), …]"""
+    pts, k0, k1 = l; pts = zaokr_zgiecia(pts); cz = []
+    pl = lambda r, p, g: m3.Manifold.cylinder(0.001, r, r, 24).translate([p[0], p[1], g])
+    for a, b in zip(pts[:-1], pts[1:]): cz.append(m3.Manifold.batch_hull([pl(r, p, g) for g, r, _ in przekroj for p in (a, b)]))
+    for p, k in ((pts[0], k0), (pts[-1], k1)):
+        if k: cz.append(m3.Manifold.batch_hull([pl(r, p, g) for g, _, r in przekroj]))
+    return m3.Manifold.batch_boolean(cz, m3.OpType.Add)
+
+def przekroje(d=0.0):
+    """(wypukły, wkładka wklęsłego, rowek we wkładce)"""
+    R, K = REL_R + d, REL_K + d; k_ = REL_K - REL_R
+    return ([(WGL, R, K)] + [(-h - 0.02, r + d, r + d + k_) for h, r in LUK],      # 0,02: załamanie tuż nad licem, nie w licu (inaczej okruchy w STL)
+            [(WGL + REL_H, R, K), (-0.5, R, K)],
+            [(-0.4, R - 0.03, K - 0.03)] + [(h + 0.02, r + d - 0.03, r + d + k_ - 0.03) for h, r in LUK])
+
+@functools.lru_cache(None)
 def sciezki_scian():
-    """białe skośne paski: bryły dla pierścieni 1, 3 i klapki ('K') oraz rzuty {(pierścień, ściana): CrossSection w układzie (u, v) ściany}"""
-    LIN = sciezki_skos(); rzuty, bryly = {}, {1: m3.Manifold(), 3: m3.Manifold(), 'K': m3.Manifold()}
-    for ob, sciany, z0, z1 in ((1, (0, 2, 3, 4, 5, 6, 7, 8, 9), 0.0, Z1), (3, (2, 3, 4, 5, 6), Z2, KORP), ('K', SC_KL, Z2, KORP)):
-        cs = sciezki_2d(LIN[ob])
+    """relief pasków: bryly = {obszar: (wypukłe, wkładki wklęsłych, rowki)} dla pierścieni 1, 3 i klapki ('K'); lok = to samo w układzie ściany
+    {(pierścień, ściana): (…)}; rzuty = {(pierścień, ściana): {'wyp': CrossSection, 'wkl': …}} do rysunku"""
+    LIN, TYP = sciezki_skos(), typy_paskow(); rzuty, lok = {}, {}; bryly = {}
+    for ob, sciany, z0, z1 in ((1, (0, 2, 3, 4, 5, 6, 7, 8, 9), 0.0, Z1), (3, (2, 3, 4, 5, 6), Z2, KORP), ('K', SC_KL, KK.KL_Z0, KK.KL_Z1)):
+        suma = [[], [], []]
         for i in sciany:
-            ii = i if i > 1 else i + 10
-            r = (cs ^ m3.CrossSection.square([BOK + 0.4, z1 - z0]).translate([(ii - 0.5) * BOK - 0.2, z0])).translate([-ii * BOK, 0])   # 0,2 za narożnik — bez listków na krawędzi
-            if ii % 2: r = r.offset(0.005)              # co druga ściana 5 µm grubiej: na narożniku punkty dwóch ścian nie zlewają się po zapisie do STL
-            rzuty[(1 if ob == 1 else 3, i)] = r
-            if r.area() > 0: bryly[ob] += na_scianie(i, r.extrude(WGL + 0.4).translate([0, 0, -0.4]))
-    return bryly, rzuty
+            ii = i if i > 1 else i + 10; d = 0.005 * (ii % 2)       # co druga ściana 5 µm grubiej: na narożniku punkty dwóch ścian nie zlewają się po zapisie do STL
+            wyc = m3.Manifold.cube([BOK + 0.4, z1 - z0, 6.0]).translate([(ii - 0.5) * BOK - 0.2, z0, -3.0]); cz = [[], [], []]; rz = {'wyp': [], 'wkl': []}
+            for l, ty in zip(LIN[ob], TYP[ob]):
+                ss = [p[0] for p in l[0]]
+                if max(ss) < (ii - 0.5) * BOK - 2 or min(ss) > (ii + 0.5) * BOK + 2: continue
+                pr = przekroje(d); rz[ty].append((zaokr_zgiecia(l[0]), l[1], l[2]))
+                if ty == 'wyp': cz[0].append(bryla_paska(l, pr[0]))
+                else: cz[1].append(bryla_paska(l, pr[1])); cz[2].append(bryla_paska(l, pr[2]))
+            m = tuple((m3.Manifold.batch_boolean(c, m3.OpType.Add) ^ wyc).translate([-ii * BOK, 0, 0]) if c else m3.Manifold() for c in cz)
+            pier = 1 if ob == 1 else 3; lok[(pier, i)] = m
+            pole = m3.CrossSection.square([BOK, z1 - z0]).translate([(ii - 0.5) * BOK, z0])
+            rzuty[(pier, i)] = {k: (sciezki_2d(v) ^ pole).translate([-ii * BOK, 0]) for k, v in rz.items() if v}
+            for k in range(3):
+                if m[k].volume() > 0: suma[k].append(na_scianie(i, m[k]))
+        bryly[ob] = tuple(m3.Manifold.batch_boolean(s, m3.OpType.Add) if s else m3.Manifold() for s in suma)
+    return bryly, rzuty, lok
+
+def do_stl(m):
+    """bryła, która po zapisie do STL (float32) i wczytaniu zostaje szczelna: punkty bliższe niż siatka 1–10 µm sklejone,
+    zdegenerowane trójkąty i pary przeciwnych trójkątów usunięte; gdy się nie da — bez zmian"""
+    me = m.to_mesh(); V0, F0 = np.asarray(me.vert_properties)[:, :3].astype(np.float64), np.asarray(me.tri_verts)
+    for siatka in (0.0, 0.001, 0.002, 0.003, 0.005, 0.01):
+        V = np.round(V0 / siatka) * siatka if siatka else V0
+        V, nr = np.unique(V.astype(np.float32), axis=0, return_inverse=True); F = nr.reshape(-1)[F0]
+        F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 2] != F[:, 0])]
+        _, kl, ile = np.unique(np.sort(F, axis=1), axis=0, return_inverse=True, return_counts=True); F = F[ile[kl.reshape(-1)] == 1]
+        kr = np.sort(F[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1)
+        if (np.unique(kr, axis=0, return_counts=True)[1] == 2).all():
+            k = m3.Manifold(m3.Mesh(V.astype(np.float32), F.astype(np.uint32)))
+            if k.status() == m3.Error.NoError and abs(k.volume() - m.volume()) < 1.0: return k
+    return m
+
+def zloz(P, relief):
+    """(baza, biały) z kształtu P i reliefu (wypukłe, wkładki, rowki)"""
+    wyp, wkl, row = relief
+    baza, bialy = P - wyp - wkl, wyp + ((wkl ^ P) - row)          # rowek leży cały we wkładce, bazy nie trzeba nim ciąć drugi raz
+    return tuple(m3.Manifold.compose([c for c in m.decompose() if c.volume() >= 0.5]) for m in (baza, bialy))
 
 def sciezki_dachu():
     R = AP - 4.0; tory = [k * KROK for k in range(-12, 13)]
@@ -492,8 +579,10 @@ def sciezki_dachu():
         return True
     linie = [l for l in linie if dobra(l)]                         # dwa razy mniej, potem +10 % i więcej zgięć (autor 2026-12-22):
     linie = linie[::2] + sorted(linie[1::2], key=len)[-1:]         # co drugi + najbardziej pogięty z pominiętych
-    cs = sciezki_2d(linie) ^ pole
-    return pryzma(cs, KORP + DACH - WGL, KORP + DACH + 0.01), linie
+    # dach drukuje się na stole, więc paski tylko wklęsłe (jak na kluczu): wkładka i rowek
+    G = KORP + DACH                                                # g = 0 na dachu, w głąb w dół
+    wkl, row = (m3.Manifold.batch_boolean([bryla_paska((l, True, True), p) for l in linie], m3.OpType.Add).mirror([0, 0, 1]).translate([0, 0, G]) for p in przekroje()[1:])
+    return (m3.Manifold(), wkl, row), linie
 
 
 # ---------------- segment, ślizg, wkładki LED ----------------
@@ -537,16 +626,12 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     print('budowa pierścieni…')
     P1, P2, P3 = pierscien1(), pierscien2(), pierscien3()
-    BS, LS = sciezki_scian(); B1 = BS[1] ^ P1
-    B3 = BS[3] ^ P3
-    BD, linie_d = sciezki_dachu(); BD = BD ^ P3
-    B3 = B3 + BD
-    P1b, P3b = P1 - B1, P3 - B3
-    okr = lambda m: [c for c in m.decompose() if c.volume() < 1.0]
-    print('okruchy bazy odrzucone (mm³):', [round(c.volume(), 3) for m in (P1b, P3b) for c in okr(m)])
-    P1b, P3b = (m3.Manifold.compose([c for c in m.decompose() if c.volume() >= 1.0]) for m in (P1b, P3b))
+    BS, LS, LOK = sciezki_scian(); BD, linie_d = sciezki_dachu()
+    R3 = tuple(a + b for a, b in zip(BS[3], BD))
+    (P1b, B1), (P3b, B3) = zloz(P1, BS[1]), zloz(P3, R3)
     print('baza / biały, część wspólna (mm³): pierścień 1', round((P1b ^ B1).volume(), 3), '| pierścień 3', round((P3b ^ B3).volume(), 3),
-          '| braki względem pełnego kształtu', round((P1 - P1b - B1).volume(), 3), round((P3 - P3b - B3).volume(), 3))
+          '| braki poza rowkami', round((P1 - P1b - B1 - BS[1][2]).volume(), 3), round((P3 - P3b - B3 - R3[2]).volume(), 3),
+          '| wypukłe ponad lico', round((B1 - dziesieciokat(AP).extrude(KORP)).volume()), 'mm³')
     KIEL = kielich()
 
     print('pliki (cad/stl/wieza):')
@@ -555,7 +640,7 @@ if __name__ == '__main__':
         bb = (baza.rotate([180, 0, 0]) if obrot else baza).bounding_box()
         d = [-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2]]
         for m, n in ((baza, nazwa + '_baza.stl'), (biale, nazwa + '_bialy.stl')):
-            mm = (m.rotate([180, 0, 0]) if obrot else m).translate(d)
+            mm = do_stl((m.rotate([180, 0, 0]) if obrot else m).translate(d))
             me = mm.to_mesh()
             t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
             t.export(os.path.join(OUT, n)); b = mm.bounding_box()
@@ -584,8 +669,9 @@ if __name__ == '__main__':
     zapisz((P1b + B1) ^ pryzma(klin4, -1, zk), 'test_klucza_usb.stl')
     # klucz zasilania: skorupa (srebrno-złota) + białe ścieżki ściany 4 przechodzące przez lico (licem do stołu), wkładka ze złączem
     KZ, KWK = klucz_zasilania(), klucz_wklad()
-    KZB = LS[(1, SC_USB)].extrude(WGL + 0.01).translate([0, 0, -0.01]) ^ KZ
-    para(KZ - KZB, KZB, 'klucz_zasilania', False)
+    assert LOK[(1, SC_USB)][0].volume() == 0 or (LOK[(1, SC_USB)][0] ^ KZ).volume() == 0, 'wypukły pasek na kluczu'
+    KZb, KZB = zloz(KZ, (m3.Manifold(),) + LOK[(1, SC_USB)][1:])
+    para(KZb, KZB, 'klucz_zasilania', False)
     zapisz(KWK, 'klucz_zasilania_wklad.stl', obrot=True)
 
     # ---------------- kontrole ----------------
@@ -665,13 +751,15 @@ if __name__ == '__main__':
     print('  uchwyt klucza / ogniwa 18650 w koszykach:', kol(klucz_uchwyt(), kosz_all), '| / bęben Ø90:', kol(klucz_uchwyt(), beben(45)))
     print('  klucz zasilania: klucz + wkładka / pierścień 1:', kol(KZW, P1), '| wkładka / klucz:', kol(KWK, KZ),
           '| uchwyt poza ścianą:', kol(klucz_uchwyt(), poza), '| złącze z pinami w gnieździe / pierścień 1:', kol(zl_pin, P1),
-          f'| białe na licu klucza {KZB.volume() / WGL:.0f} mm² z {KL_W * KL_H:.0f} | lico w ścianie: u {KL_U - KL_W / 2:.1f}…{KL_U + KL_W / 2:.1f}, v {KL_V0:.0f}–{KL_V0 + KL_H:.0f} (pod nim USB-C: u {USB_U:.1f}, v {USB[1]}–{USB[2]}, wnęka 3 mm)')
+          f'| białe na licu klucza {(LS[(1, SC_USB)]['wkl'] ^ KZ.slice(0.01)).area():.0f} mm² z {KL_W * KL_H:.0f} | lico w ścianie: u {KL_U - KL_W / 2:.1f}…{KL_U + KL_W / 2:.1f}, v {KL_V0:.0f}–{KL_V0 + KL_H:.0f} (pod nim USB-C: u {USB_U:.1f}, v {USB[1]}–{USB[2]}, wnęka 3 mm)')
     # białe: ile warstw (0,2 mm) z białym
     def warstwy(m, obrot=False):
         b = m.bounding_box(); return int(round((b[5] - b[2]) / 0.2))
     LIN = sciezki_skos()
+    TYP = typy_paskow()
     for p, n_ in ((1, 'pierścień 1'), (3, 'pierścień 3'), ('K', 'klapka kryptexu')):
         m_ = miara(LIN[p]); print(f'  białe skośne ({SKOS:.0f}° od pionu, {SZER} mm), {n_}: {m_[0]} pasków, {m_[1]} mm, {m_[2]} zgięć; przez 1/2/3 ściany: {[sum(ile_scian(l) == k for l in LIN[p]) for k in (1, 2, 3)]}')
+        print(f'     wypukłe {TYP[p].count("wyp")}, wklęsłe {TYP[p].count("wkl")}')
     print(f'  dach: {len(linie_d)} pasków, zgięcia {[len(l) - 2 for l in linie_d]}')
 
     # ---------------- podgląd ----------------
@@ -690,7 +778,8 @@ if __name__ == '__main__':
             ax.add_patch(Rectangle((s0, Z2 + 0.4), BOK, KORP - Z2 - 0.8, fc='#d9c48a', ec='#6b5420', lw=0.6, hatch='//', alpha=0.8))
         for (pier, j), l in LS.items():
             if j == i:
-                for poly in l.translate([i * BOK, 0]).to_polygons(): ax.add_patch(Pg(np.asarray(poly), closed=True, fc=BI, ec='none'))
+                for ty, cs in l.items():
+                    for poly in cs.translate([i * BOK, 0]).to_polygons(): ax.add_patch(Pg(np.asarray(poly), closed=True, fc='#ffffff' if ty == 'wyp' else '#cfd6df', ec='none'))
         c = s0 + BOK / 2
         if i in SCIANY_SEG:
             ax.add_patch(Rectangle((c - TOR_U, TOR_V0), 2 * TOR_U, TOR_V1 - TOR_V0, fc='#8a8a8e', ec='none'))
@@ -716,7 +805,7 @@ if __name__ == '__main__':
     ax.text(P_ - 8, (Z2 + KORP) / 2, '3 GÓRNY\nkryptex za klapką\n(ściany 7, 8, 9, 0\n= klapka, kreski)', va='center', ha='left', fontsize=10)
     ax.set_xlim(L_ + 30, P_ - 75); ax.set_ylim(-16, KORP + 10); ax.set_aspect('equal'); ax.axis('off')
     ax.set_title('rozwinięte ściany OD ZEWNĄTRZ — srebrno-złote pierścienie 1 i 3, pierścień 2 = tory segmentów;\n'
-                 'białe: skośne paski 30° od pionu (pierścień 1 i 3), pasek LED w profilu (ściana 1)', fontsize=11)
+                 'białe paski 30° od pionu: jasne = wypukłe 0,3 mm, szaroniebieskie = wklęsłe 0,3 mm (też biały filament); pasek LED w profilu (ściana 1)', fontsize=11)
 
     def rys_przekroj(axx, z, czesci, tytul, dodatki=()):
         for m, kol in czesci:

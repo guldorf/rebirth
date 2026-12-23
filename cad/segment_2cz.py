@@ -8,6 +8,8 @@
 # Między nimi wnęka 2,8 mm na przewody, czujniki SS49E na płasko itp. Wkręty M2 × 8 (łeb stożkowy) — 2 na każdym krótkim
 # końcu, poziomo przez ściankę końca tacki w klocek wierzchu (Ø1,6 pod wkręt).
 # Segment 2 (z wieżą): 3 pierścienie WS2812B pod wierzchem (Słońce, Księżyc, próbka — bez oznaczeń na blacie), otwór śruby wieży.
+# Segment 2 od 2026-12-23: na tylnym końcu knykcie zawiasu wieży Ø14 (cad/szesciokat_tyl.py) i pełny klocek 18 mm z kanałem na przewody;
+#   wierzch wchodzi tam języczkiem w szparę, wkręty tylko z przodu. Pod leżącą wieżą 5 gniazd do dna tacki: 4 tabliczki fal i soczewka.
 # Dotyczy ścianek 2, 3, 4 (blat). Ścianka 1 = segment ze slotami (klapka_slotow.py), 5 i 6 = schowek — bez zmian (autor).
 # Pliki: cad/stl/pudelko_wzor/segment_<n>_zewn_baza / _zewn_sciezki / _zewn_bialy (1 obiekt, spodem do stołu)
 #        i segment_<n>_wewn_baza / _wewn_bialy (1 obiekt, blatem do stołu — plik już obrócony).
@@ -38,6 +40,22 @@ PR_OD, PR_ID, PR_H = 37.0, 23.0, 4.2          # autor 2026-12-18: z diodami i st
 PR_DNO = 0.6                                   # kieszeń pierścienia w dnie tacki (pod styki), dno zostaje 1,0
 S2_SRUBA = (50.0, 194.0, 11.6 / 2)
 ROWEK_W, ROWEK_G = 2.5, 0.8
+S2_KON = 273.0                                 # tu kończy się wierzch segmentu 2; dalej pełny klocek tacki pod zawiasem wieży
+JEZ_L, JEZ_Z = 2.5, (2.2, 3.6)                 # języczek wierzchu w szparze klocka: długość, wysokość od–do
+S2_TAB = [(33.3, 97.5), (66.7, 97.5), (28.0, 172.0), (72.0, 172.0)]      # środki gniazd tabliczek fal 30 × 30 × 4
+S2_SOCZ = (50.0, 215.5)                        # środek gniazda soczewki 38 × 22 (gruba 4,5)
+GN_LUZ, GN_SC = 0.3, 1.2                       # luz gniazda na stronę, ścianka gniazda (stoi na dnie tacki)
+
+
+def gniazda():
+    """(gniazda na wylot przez wierzch, ich ścianki) — obrysy 2D; doliny na palec między tabliczkami i przy soczewce"""
+    import fale as F
+    tab = F.do_cs(F.tabliczka_2d()) if hasattr(F, 'tabliczka_2d') else m3.CrossSection([[(-15 + F.FAZA, -15), (15 - F.FAZA, -15), (15, -15 + F.FAZA), (15, 15 - F.FAZA), (15 - F.FAZA, 15), (-15 + F.FAZA, 15), (-15, 15 - F.FAZA), (-15, -15 + F.FAZA)]])
+    g = m3.CrossSection()
+    for x, y in S2_TAB: g += tab.offset(GN_LUZ, m3.JoinType.Miter).translate([x, y])
+    for y in {y for _, y in S2_TAB}: g += m3.CrossSection.square([16.0, 14.0], True).translate([50.0, y])
+    g += F.do_cs(F.soczewka_2d()).offset(GN_LUZ, m3.JoinType.Round).translate(list(S2_SOCZ)) + m3.CrossSection.circle(6.0, 48).translate([S2_SOCZ[0] + 18.0, S2_SOCZ[1]])
+    return g, g.offset(GN_SC, m3.JoinType.Miter)
 
 
 def pudlo(x0, x1, y0, y1, z0, z1):
@@ -74,8 +92,17 @@ def segment(n):
     sz = wczytaj(os.path.join(OUT, f'scianka_{n}_sciezki_zewn.stl'))
     sw = wczytaj(os.path.join(OUT, f'scianka_{n}_bialy_wewn.stl'))
     calosc = baza + sz + sw
-    kiesz = pudlo(PAS, W - PAS, KON, L - KON, DNO, T + 1)          # w tacce: miejsce na wierzch i wnękę
-    tacka = calosc - kiesz - wkrety(True)
+    LK = S2_KON if n == 2 else L - KON
+    kiesz = pudlo(PAS, W - PAS, KON, LK, DNO, T + 1)                # w tacce: miejsce na wierzch i wnękę
+    wk_t, wk_w = wkrety(True), wkrety(False)
+    if n == 2:                                                      # tył segmentu 2: zawias wieży, wkręty tylko z przodu
+        import szesciokat_tyl as ST
+        przod = pudlo(-10, W + 10, -10, L / 2, -5, 20); wk_t ^= przod; wk_w ^= przod
+        kn, wyc = ST.knykcie_segmentu(); kan = ST.kanal_segmentu()
+        baza, sz, sw = (baza - wyc) + kn - kan, sz - wyc - kn - kan, sw - wyc - kn - kan
+        calosc = baza + sz + sw
+        kiesz += pudlo(PAS + 4, W - PAS - 4, LK - 0.01, LK + JEZ_L + 0.4, JEZ_Z[0] - 0.2, JEZ_Z[1] + 0.2)
+    tacka = calosc - kiesz - wk_t
     dod = m3.Manifold()                                             # segment 2: rowki pod pierścieniami, otwór śruby
     if n == 2:
         for y in S2_PIER.values():
@@ -85,14 +112,20 @@ def segment(n):
         dod += m3.Manifold.cylinder(T + 2, rs, rs, 48).translate([xs, ys, -1])
         tacka -= dod
     # wierzch: płyta + klocki przy końcach + słupki do dna tacki
-    o = (PAS + LUZ, W - PAS - LUZ, KON + LUZ, L - KON - LUZ)
+    o = (PAS + LUZ, W - PAS - LUZ, KON + LUZ, LK - LUZ)
     wz = pudlo(o[0], o[1], o[2], o[3], T - WIE, T)
     for x in WKR_X:
         wz += pudlo(x - KL_X / 2, x + KL_X / 2, o[2], o[2] + KL_Y, DNO + 0.1, T)
-        wz += pudlo(x - KL_X / 2, x + KL_X / 2, o[3] - KL_Y, o[3], DNO + 0.1, T)
+        if n != 2: wz += pudlo(x - KL_X / 2, x + KL_X / 2, o[3] - KL_Y, o[3], DNO + 0.1, T)
+    if n == 2:                                                      # języczek z belką pod wierzchem
+        wz += pudlo(24, W - PAS - 5, o[3] - 4, LK + JEZ_L, *JEZ_Z) + pudlo(24, W - PAS - 5, o[3] - 4, o[3], JEZ_Z[0], T)
+        gn, gsc = gniazda()
+        wz += gsc.extrude(T - DNO - 0.1).translate([0, 0, DNO + 0.1])
     for x, y in SLUPKI:
+        if n == 2 and y == 225.0: continue                          # tam gniazdo soczewki (jego ścianka stoi na dnie)
         wz += m3.Manifold.cylinder(T - DNO - 0.1, SL_D / 2, SL_D / 2, 32).translate([x, y, DNO + 0.1])
-    wz -= wkrety(False)
+    wz -= wk_w
+    if n == 2: wz -= gn.extrude(T + 2).translate([0, 0, -1])
     if n == 2:
         xs, ys, rs = S2_SRUBA
         wz += m3.Manifold.cylinder(T - DNO - 0.1, rs + 1.6, rs + 1.6, 48).translate([xs, ys, DNO + 0.1])     # tulejka śruby do dna
@@ -101,7 +134,11 @@ def segment(n):
             wz -= kiesz_pr.extrude(WIE - WGL + 0.01).translate([0, 0, T - WIE - 0.01])
     # kolory: tacka = baza + ścieżki zewn. + biel na pasach przy zawiasach; wierzch = baza + biała warstwa
     if n == 2: wz -= m3.Manifold.cylinder(T + 2, S2_SRUBA[2], S2_SRUBA[2], 48).translate([S2_SRUBA[0], S2_SRUBA[1], -1])
-    tz_b, tz_s, tz_w = baza - kiesz - wkrety(True) - dod, sz - kiesz - dod, sw - kiesz - dod
+    if n == 2:                                                      # soczewka 4,5 mm: 0,4 mm zagłębienia w dnie
+        import fale as F
+        zag = F.do_cs(F.soczewka_2d()).offset(GN_LUZ, m3.JoinType.Round).translate(list(S2_SOCZ)).extrude(1).translate([0, 0, DNO - 0.4])
+        dod += zag; tacka -= zag
+    tz_b, tz_s, tz_w = baza - kiesz - wk_t - dod, sz - kiesz - dod, sw - kiesz - dod
     wz_w = sw ^ wz
     wz_b = wz - wz_w
     return tacka, wz, (tz_b, tz_s, tz_w), (wz_b, wz_w), calosc
@@ -135,9 +172,16 @@ if __name__ == '__main__':
         print(f'segment 2 — pierścień {nazwa} (y {y:.0f}) / tacka, wierzch: {kol(pr, tacka2)} {kol(pr, wz2)} | SS49E / tacka, wierzch: {kol(ss, tacka2)} {kol(ss, wz2)}'
               f' | nad pierścieniem do białej warstwy {T - WGL - (DNO - PR_DNO) - PR_H:.1f} mm, dno pod nim {DNO - PR_DNO:.1f} mm | SS49E do wierzchu blatu {T - DNO - 1.5:.1f} mm')
     sr = m3.Manifold.cylinder(5.0, S2_SRUBA[2] - 0.2, S2_SRUBA[2] - 0.2, 48).translate([S2_SRUBA[0], S2_SRUBA[1], T - 5.0])
+    import fale as F
+    for k, (x, y) in enumerate(S2_TAB):
+        tb_ = pudlo(-15, 15, -15, 15, 0, 4.0).translate([x, y, DNO + 0.11]); fz = kol(tb_, wz2)
+        print(f'segment 2 — tabliczka fal {k + 1} ({x}, {y}): wchodzi w wierzch tylko ściętymi narożnikami {fz} mm³ (≤ {4 * 4.5 * 4:.0f}), pod blatem o {T - DNO - 0.11 - 4.0:.2f} mm')
+    so = (F.do_cs(F.soczewka_2d()).extrude(4.5)).translate([*S2_SOCZ, DNO - 0.39])
+    print(f'segment 2 — soczewka / tacka, wierzch: {kol(so, tacka2)} {kol(so, wz2)}, pod blatem o {T - (DNO - 0.39) - 4.5:.2f} mm; kieszenie pierścieni / gniazda:',
+          round(sum((gniazda()[1] ^ m3.CrossSection.circle(PR_OD / 2 + 1.0, 64).translate([50.0, y])).area() for y in S2_PIER.values()), 2), 'mm²')
     print('segment 2 — śruba wieży Ø11,2 na 5 mm / tacka, wierzch:', kol(sr, tacka2), kol(sr, wz2))
     # wkręt w otworach: przelot w tacce współosiowy z otworem w klocku
-    tacka, wz, *_ = segment(SEGMENTY[0])
+    tacka, wz, *_ = segment(3)
     sruba = m3.Manifold()
     for x in WKR_X:
         sruba += walec_y(x, WKR_Z, 0.75, 0.5, KON + 5.0) + walec_y(x, WKR_Z, 0.75, L - KON - 5.0, L - 0.5)

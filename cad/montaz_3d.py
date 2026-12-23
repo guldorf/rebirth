@@ -198,14 +198,14 @@ def fale():
 def wieza():
     import wieza as W
     P1, P2, P3 = W.pierscien1(), W.pierscien2(), W.pierscien3()
-    BS, LS = W.sciezki_scian(); B1 = BS[1] ^ P1; B3 = BS[3] ^ P3
-    BD, _ = W.sciezki_dachu(); B3 = B3 + (BD ^ P3)
+    BS = W.sciezki_scian()[0]; BD, _ = W.sciezki_dachu()
+    (P1b, B1), (P3b, B3) = W.zloz(P1, BS[1]), W.zloz(P3, tuple(a + b for a, b in zip(BS[3], BD)))
     KZ, KWK = W.klucz_zasilania(), W.klucz_wklad()
     kl = W.na_scianie(W.SC_USB, KZ + KWK)
-    cz = [czesc('p1', P1 - B1, 'pierścień 1 (dół) — baza', '#c9a24a', (0, 0, 0), 'wieza_1_dol_baza.stl'),
+    cz = [czesc('p1', P1b, 'pierścień 1 (dół) — baza', '#c9a24a', (0, 0, 0), 'wieza_1_dol_baza.stl'),
           czesc('p1b', B1, 'pierścień 1 — białe ścieżki', '#f4f1ea', (0, 0, 0), 'wieza_1_dol_bialy.stl'),
           czesc('p2', P2, 'pierścień 2 (środek, segmenty)', '#b8a06a', (0, 0, 70), 'wieza_2_srodek.stl'),
-          czesc('p3', P3 - B3, 'pierścień 3 (góra z dachem) — baza', '#c9a24a', (0, 0, 140), 'wieza_3_gora_baza.stl'),
+          czesc('p3', P3b, 'pierścień 3 (góra z dachem) — baza', '#c9a24a', (0, 0, 140), 'wieza_3_gora_baza.stl'),
           czesc('p3b', B3, 'pierścień 3 — białe ścieżki', '#f4f1ea', (0, 0, 140), 'wieza_3_gora_bialy.stl'),
           czesc('kielich', W.kielich(), 'kielich anteny', '#e0c06a', (0, 0, 190), 'kielich_anteny.stl'),
           czesc('klucz', kl, 'klucz zasilania (zaślepka USB)', '#d9b45a', _rad(kl, (0, 0), 60), 'klucz_zasilania_*')]
@@ -304,6 +304,7 @@ def _pudelko(wzor):
         # układ ściany → świat: X = y_w, (Y, Z) = A + x_w·u + (z_w − 3)·n
         Mw = _M([[0, 1, 0], [u[0], 0, n[0]], [u[1], 0, n[1]]], (0, A[0] - 3 * n[0], A[1] - 3 * n[1]))
         if np.linalg.det(Mw[:3, :3]) < 0: Mw = _M([[0, -1, 0], [u[0], 0, n[0]], [u[1], 0, n[1]]], (300, A[0] - 3 * n[0], A[1] - 3 * n[1]))   # bez lustra: y ściany od drugiego końca
+        if nr == 2: M2 = Mw; WT = 70 if (Mw @ np.array([50, 300, 0, 1.0]))[0] > 150 else -70
         cen = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); d = math.hypot(*cen); w = (0, cen[0] / d * 55, cen[1] / d * 55)
         if not wzor:
             cz.append(czesc(f's{nr}', _stl('pudelko/scianka_300x100.stl', Mw), f'ścianka {nr}', '#c9a24a', w, 'scianka_300x100.stl'))
@@ -318,13 +319,14 @@ def _pudelko(wzor):
                    czesc(f's{nr}b', _stl(f'pudelko_wzor/scianka_{nr}_sciezki_zewn.stl', Mw), f'ścianka {nr} — ścieżki', '#f4f1ea', w, f'scianka_{nr}_sciezki_zewn.stl'),
                    czesc(f's{nr}w', _stl(f'pudelko_wzor/scianka_{nr}_bialy_wewn.stl', Mw), f'ścianka {nr} — biała warstwa od środka', '#f4f1ea', w, f'scianka_{nr}_bialy_wewn.stl')]
     if wzor:
-        Mp = _M([[0, 0, -1], [-1, 0, 0], [0, 1, 0]], (0, 0, 0))                     # przód: z → −X (zamek na zewnątrz)
-        Mt = _M([[0, 0, 1], [1, 0, 0], [0, 1, 0]], (300, 0, 0))                      # tył: z → +X
-        cz += [czesc('pk', _stl('pudelko_wzor/szesciokat_przod_korpus_baza.stl', Mp), 'sześciokąt przedni — korpus zamka', '#c9a24a', (-70, 0, 0), 'szesciokat_przod_korpus_baza.stl'),
-               czesc('pks', _stl('pudelko_wzor/szesciokat_przod_korpus_sciezki_zewn.stl', Mp), 'sześciokąt przedni — ścieżki', '#f4f1ea', (-70, 0, 0), 'szesciokat_przod_korpus_sciezki_zewn.stl'),
-               czesc('pp', _stl('pudelko_wzor/szesciokat_przod_pokrywa_baza.stl', Mp), 'sześciokąt przedni — pokrywa', '#b8a06a', (-45, 0, 0), 'szesciokat_przod_pokrywa_baza.stl'),
-               czesc('t', _stl('pudelko_wzor/szesciokat_tyl_plyta_baza.stl', Mt), 'sześciokąt tylny (z wieżą)', '#c9a24a', (70, 0, 0), 'szesciokat_tyl_plyta_baza.stl'),
-               czesc('ts', _stl('pudelko_wzor/szesciokat_tyl_plyta_sciezki_zewn.stl', Mt), 'sześciokąt tylny — ścieżki', '#f4f1ea', (70, 0, 0), 'szesciokat_tyl_plyta_sciezki_zewn.stl')]
+        Mp = _M([[0, 0, -1], [-1, 0, 0], [0, 1, 0]], (0, 0, 0)) if WT > 0 else _M([[0, 0, 1], [1, 0, 0], [0, 1, 0]], (300, 0, 0))   # przód: naprzeciw tyłu, zamek na zewnątrz
+        Mt = M2 @ _M([[1, 0, 0], [0, 0, -1], [0, 1, 0]], (0, 299.2 + 7, 7))           # tył: na zawiasie segmentu 2 (szesciokat_tyl.na_segment, 90°)
+        cz += [czesc('pk', _stl('pudelko_wzor/szesciokat_przod_korpus_baza.stl', Mp), 'sześciokąt przedni — korpus zamka', '#c9a24a', (-WT, 0, 0), 'szesciokat_przod_korpus_baza.stl'),
+               czesc('pks', _stl('pudelko_wzor/szesciokat_przod_korpus_sciezki_zewn.stl', Mp), 'sześciokąt przedni — ścieżki', '#f4f1ea', (-WT, 0, 0), 'szesciokat_przod_korpus_sciezki_zewn.stl'),
+               czesc('pp', _stl('pudelko_wzor/szesciokat_przod_pokrywa_baza.stl', Mp), 'sześciokąt przedni — pokrywa', '#b8a06a', (-WT * 0.64, 0, 0), 'szesciokat_przod_pokrywa_baza.stl'),
+               czesc('t', _stl('pudelko_wzor/szesciokat_tyl_baza.stl', Mt), 'sześciokąt tylny — płyta z kołnierzem pod wieżę i zawiasem', '#c9a24a', (WT, 0, 0), 'szesciokat_tyl_baza.stl'),
+               czesc('ts', _stl('pudelko_wzor/szesciokat_tyl_sciezki_zewn.stl', Mt), 'sześciokąt tylny — ścieżki', '#f4f1ea', (WT, 0, 0), 'szesciokat_tyl_sciezki_zewn.stl'),
+               czesc('tw', _stl('pudelko_wzor/szesciokat_tyl_bialy_wewn.stl', Mt), 'sześciokąt tylny — biała warstwa od środka', '#f4f1ea', (WT, 0, 0), 'szesciokat_tyl_bialy_wewn.stl')]
     return dict(tytul='Pudełko zamknięte' + (' — ze ścieżkami' if wzor else ' (gołe ścianki)'), skrypt='cad/scianka.scad, scianka_wzor.py, segment_2cz.py, szesciokaty_wzor.py',
                 opis='Zamknięte pudełko: 6 ścianek na zawiasach tworzy sześciokątną rurę (szew 4|6 u góry), z przodu sześciokąt z zamkiem, z tyłu sześciokąt z wieżą. Rozstrzelenie odsuwa ścianki od środka. W grze ścianki rozkładają się na blat.',
                 czesci=cz)

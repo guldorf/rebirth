@@ -10,9 +10,7 @@
 #      pokrywa tylna (zamek_pokrywa_tylna.stl, 2 mm, strona z = 0 = wnętrze pudełka, na stole) — biała warstwa ze
 #      srebrno-złotymi ścieżkami, ścieżki omijają otwory na śruby i zawleczkę.
 #      Pozostałe części zamka bez zmian (stl/zamek/). Po zmianie zamek.py uruchomić najpierw zamek.py, potem ten skrypt.
-#  - TYLNY sześciokąt: jeszcze nie ma modelu (zawias przy blacie i połączenie z wieżą do zrobienia) — tu PŁYTA ROBOCZA
-#    bok 106 × 6 mm (jak przód), żeby zobaczyć i wydrukować wygląd: spód (na stole) = zewnątrz, białe ścieżki;
-#    wierzch = wnętrze, biała warstwa ze srebrno-złotymi ścieżkami.
+#  - TYLNY sześciokąt (z wieżą i zawiasem): od 2026-12-23 osobny skrypt cad/szesciokat_tyl.py.
 # Wynik: cad/stl/pudelko_wzor/szesciokat_*.stl (wczytać części jednej płyty RAZEM jako jeden obiekt z wieloma częściami)
 #        + podgląd cad/podglad/szesciokaty_wzor.png
 # Uruchom: python cad/szesciokaty_wzor.py
@@ -26,7 +24,6 @@ ZAMEK = os.path.join(TU, 'stl', 'zamek')
 HEX = 106.0; POCKET = 80.3; PIN_Y, PIN_R, GAP = 100.0, 2.5, 0.3   # jak w zamek.py
 SCREWS = [(90 * math.sin(math.radians(a)), 90 * math.cos(math.radians(a))) for a in (60, 120, 180, 240, 300)]
 MARG = 3.0                       # odstęp ścieżki od krawędzi i otworów
-GR_TYL = 6.0                     # grubość płyty roboczej tylnego sześciokąta
 RAMKA = 1.5                      # od środka: srebrno-złota ramka wokół białej warstwy
 
 def hexagon(s=HEX):
@@ -79,92 +76,82 @@ def usun(*nazwy):
     for n in nazwy:
         if os.path.exists(os.path.join(OUT, n)): os.remove(os.path.join(OUT, n))
 
-wyniki = {}
-# ---------- przedni sześciokąt: korpus zamka (przód u góry, z 12) ----------
-# STL z zamek.py to sklejone plastry (nie łączą się w jedną bryłę) — korpus odtworzony tu tak samo jak body_part() w zamek.py,
-# plastry na zakładkę 0,01 mm; objętość sprawdzana z oryginałem.
-RD, ZT, GLYPH_DEPTH = [76.0, 56.0, 37.5], 12.0, 0.8
-def prost(x0, y0, x1, y1): return m3.CrossSection.square([x1 - x0, y1 - y0]).translate([x0, y0])
-def plaster(cs, z0, z1, zak=0.01): return cs.extrude(z1 - z0 + zak).translate([0, 0, z0])
-def korpus_zamka():
-    hx = hexagon()
-    channel = prost(-5.0 - GAP, 14, 5.0 + GAP, PIN_Y + 1.0); pin = kolo(PIN_R + GAP, 0, PIN_Y, 48)
-    capholes = kolo(1.7, 10, 0, 24) + kolo(1.7, -10, 0, 24)
-    inserts = m3.CrossSection()
-    for x, y in SCREWS: inserts += kolo(2.0, x, y, 32)
-    fb, fs = m3.CrossSection(), m3.CrossSection()
-    for y in (-r for r in RD):
-        fb += prost(-18, y - 2.5, 3, y + 2.5); fs += prost(-18, y - 3.5, 4, y + 3.5) - prost(-19, y - 2.5, 3, y + 2.5)
-    base = hx - channel - pin - capholes - inserts
-    cz = [plaster(base - fb - fs, 2.0, 3.4), plaster(base - fs, 3.4, 5.0)]
-    for r in RD: cz += [plaster(kolo(1.1, 0, -r, 24), 5.0 - 0.01, 5.35), plaster(kolo(0.7, 0, -r, 24), 5.35, 5.7, 0)]
-    top = hx - kolo(POCKET, n=360) - pin
-    cz += [plaster(top - inserts, 5.0, 8.0), plaster(top, 8.0, ZT - GLYPH_DEPTH), plaster(top - marker, ZT - GLYPH_DEPTH, ZT, 0)]
-    return m3.Manifold.batch_boolean(cz, m3.OpType.Add)
-marker = m3.CrossSection([[(0, 80.9), (-2.3, 84.9), (2.3, 84.9)]])
-korpus = korpus_zamka()
-v_oryg = trimesh.load(os.path.join(ZAMEK, 'zamek_korpus.stl'), process=False).volume   # suma plastrów
-assert abs(korpus.volume() - v_oryg) / v_oryg < 0.003, (korpus.volume(), v_oryg)
-znacznik = wczytaj(os.path.join(ZAMEK, 'zamek_korpus_znacznik.stl'))
-zt = ZT
-# pas między kieszenią pierścieni a krawędzią jest wąski — ścieżki biegną wzdłuż każdego boku (6 wycinków po 60°)
-pas = hexagon().offset(-MARG, m3.JoinType.Miter) - kolo(POCKET + MARG, n=360) - kolo(PIN_R + GAP + MARG, 0, PIN_Y) - marker.offset(MARG)
-lk_cs = m3.CrossSection(); lk = []
-for kb_ in range(6):
-    kat = 60 * kb_                                   # normalna boku: 0° = bok prawy (pionowy)
-    klin = m3.CrossSection([[(0, 0), (200 * math.cos(math.radians(kat - 30)), 200 * math.sin(math.radians(kat - 30))),
-                              (200 * math.cos(math.radians(kat + 30)), 200 * math.sin(math.radians(kat + 30)))]]).offset(-MARG / 2, m3.JoinType.Miter)
-    wyc = (pas ^ klin).rotate(-kat)                  # bok pionowo, po prawej
-    linie = sciezki_w_obszarze(wyc, 510 + kb_, prob=6, ile=400, od_prawej=True)
-    lk += [[(x * math.cos(math.radians(kat)) - y * math.sin(math.radians(kat)), x * math.sin(math.radians(kat)) + y * math.cos(math.radians(kat))) for x, y in l] for l in linie]
-kb, kw = wkladka(korpus, sciezki_2d(lk), zt - WGL, zt)
-zapisz(kb, 'szesciokat_przod_korpus_baza.stl'); zapisz(kw, 'szesciokat_przod_korpus_sciezki_zewn.stl')
-zapisz(znacznik, 'szesciokat_przod_korpus_znacznik.stl')
-wyniki['przód — korpus zamka (zewnątrz)'] = (lk, 'zewn', [kolo(POCKET)])
-print(f'przód, korpus: ścieżek {len(lk)}, wkładka {kw.volume() / 1000:.2f} cm³')
+if __name__ == '__main__':
+    wyniki = {}
+    # ---------- przedni sześciokąt: korpus zamka (przód u góry, z 12) ----------
+    # STL z zamek.py to sklejone plastry (nie łączą się w jedną bryłę) — korpus odtworzony tu tak samo jak body_part() w zamek.py,
+    # plastry na zakładkę 0,01 mm; objętość sprawdzana z oryginałem.
+    RD, ZT, GLYPH_DEPTH = [76.0, 56.0, 37.5], 12.0, 0.8
+    def prost(x0, y0, x1, y1): return m3.CrossSection.square([x1 - x0, y1 - y0]).translate([x0, y0])
+    def plaster(cs, z0, z1, zak=0.01): return cs.extrude(z1 - z0 + zak).translate([0, 0, z0])
+    def korpus_zamka():
+        hx = hexagon()
+        channel = prost(-5.0 - GAP, 14, 5.0 + GAP, PIN_Y + 1.0); pin = kolo(PIN_R + GAP, 0, PIN_Y, 48)
+        capholes = kolo(1.7, 10, 0, 24) + kolo(1.7, -10, 0, 24)
+        inserts = m3.CrossSection()
+        for x, y in SCREWS: inserts += kolo(2.0, x, y, 32)
+        fb, fs = m3.CrossSection(), m3.CrossSection()
+        for y in (-r for r in RD):
+            fb += prost(-18, y - 2.5, 3, y + 2.5); fs += prost(-18, y - 3.5, 4, y + 3.5) - prost(-19, y - 2.5, 3, y + 2.5)
+        base = hx - channel - pin - capholes - inserts
+        cz = [plaster(base - fb - fs, 2.0, 3.4), plaster(base - fs, 3.4, 5.0)]
+        for r in RD: cz += [plaster(kolo(1.1, 0, -r, 24), 5.0 - 0.01, 5.35), plaster(kolo(0.7, 0, -r, 24), 5.35, 5.7, 0)]
+        top = hx - kolo(POCKET, n=360) - pin
+        cz += [plaster(top - inserts, 5.0, 8.0), plaster(top, 8.0, ZT - GLYPH_DEPTH), plaster(top - marker, ZT - GLYPH_DEPTH, ZT, 0)]
+        return m3.Manifold.batch_boolean(cz, m3.OpType.Add)
+    marker = m3.CrossSection([[(0, 80.9), (-2.3, 84.9), (2.3, 84.9)]])
+    korpus = korpus_zamka()
+    v_oryg = trimesh.load(os.path.join(ZAMEK, 'zamek_korpus.stl'), process=False).volume   # suma plastrów
+    assert abs(korpus.volume() - v_oryg) / v_oryg < 0.003, (korpus.volume(), v_oryg)
+    znacznik = wczytaj(os.path.join(ZAMEK, 'zamek_korpus_znacznik.stl'))
+    zt = ZT
+    # pas między kieszenią pierścieni a krawędzią jest wąski — ścieżki biegną wzdłuż każdego boku (6 wycinków po 60°)
+    pas = hexagon().offset(-MARG, m3.JoinType.Miter) - kolo(POCKET + MARG, n=360) - kolo(PIN_R + GAP + MARG, 0, PIN_Y) - marker.offset(MARG)
+    lk_cs = m3.CrossSection(); lk = []
+    for kb_ in range(6):
+        kat = 60 * kb_                                   # normalna boku: 0° = bok prawy (pionowy)
+        klin = m3.CrossSection([[(0, 0), (200 * math.cos(math.radians(kat - 30)), 200 * math.sin(math.radians(kat - 30))),
+                                  (200 * math.cos(math.radians(kat + 30)), 200 * math.sin(math.radians(kat + 30)))]]).offset(-MARG / 2, m3.JoinType.Miter)
+        wyc = (pas ^ klin).rotate(-kat)                  # bok pionowo, po prawej
+        linie = sciezki_w_obszarze(wyc, 510 + kb_, prob=6, ile=400, od_prawej=True)
+        lk += [[(x * math.cos(math.radians(kat)) - y * math.sin(math.radians(kat)), x * math.sin(math.radians(kat)) + y * math.cos(math.radians(kat))) for x, y in l] for l in linie]
+    kb, kw = wkladka(korpus, sciezki_2d(lk), zt - WGL, zt)
+    zapisz(kb, 'szesciokat_przod_korpus_baza.stl'); zapisz(kw, 'szesciokat_przod_korpus_sciezki_zewn.stl')
+    zapisz(znacznik, 'szesciokat_przod_korpus_znacznik.stl')
+    wyniki['przód — korpus zamka (zewnątrz)'] = (lk, 'zewn', [kolo(POCKET)])
+    print(f'przód, korpus: ścieżek {len(lk)}, wkładka {kw.volume() / 1000:.2f} cm³')
 
-# ---------- przedni sześciokąt: pokrywa tylna (z 0 = wnętrze pudełka, na stole) ----------
-pokrywa = scal(wczytaj(os.path.join(ZAMEK, 'zamek_pokrywa_tylna.stl')))
-otwory = kolo(PIN_R + GAP + MARG, 0, PIN_Y) + kolo(1.7 + MARG, 10, 0) + kolo(1.7 + MARG, -10, 0)
-for x, y in SCREWS: otwory += kolo(1.7 + MARG, x, y)
-obszar = hexagon().offset(-MARG, m3.JoinType.Miter) - otwory
-lp = sciezki_w_obszarze(obszar, 502)
-pb, pw = warstwa_odwrotnie(pokrywa, sciezki_2d(lp).mirror([1, 0]), 0.0, WGL)   # oglądana od środka pudełka → lustro
-zapisz(pb, 'szesciokat_przod_pokrywa_baza.stl'); zapisz(pw, 'szesciokat_przod_pokrywa_bialy_wewn.stl')
-usun('szesciokat_przod_pokrywa_sciezki_wewn.stl')
-wyniki['przód — pokrywa (od środka)'] = (lp, 'wewn', [])
-print(f'przód, pokrywa: ścieżek {len(lp)}, biała warstwa {pw.volume() / 1000:.2f} cm³')
+    # ---------- przedni sześciokąt: pokrywa tylna (z 0 = wnętrze pudełka, na stole) ----------
+    pokrywa = scal(wczytaj(os.path.join(ZAMEK, 'zamek_pokrywa_tylna.stl')))
+    otwory = kolo(PIN_R + GAP + MARG, 0, PIN_Y) + kolo(1.7 + MARG, 10, 0) + kolo(1.7 + MARG, -10, 0)
+    for x, y in SCREWS: otwory += kolo(1.7 + MARG, x, y)
+    obszar = hexagon().offset(-MARG, m3.JoinType.Miter) - otwory
+    lp = sciezki_w_obszarze(obszar, 502)
+    pb, pw = warstwa_odwrotnie(pokrywa, sciezki_2d(lp).mirror([1, 0]), 0.0, WGL)   # oglądana od środka pudełka → lustro
+    zapisz(pb, 'szesciokat_przod_pokrywa_baza.stl'); zapisz(pw, 'szesciokat_przod_pokrywa_bialy_wewn.stl')
+    usun('szesciokat_przod_pokrywa_sciezki_wewn.stl')
+    wyniki['przód — pokrywa (od środka)'] = (lp, 'wewn', [])
+    print(f'przód, pokrywa: ścieżek {len(lp)}, biała warstwa {pw.volume() / 1000:.2f} cm³')
 
-# ---------- tylny sześciokąt: płyta robocza (spód = zewnątrz) ----------
-plyta = hexagon().extrude(GR_TYL)
-obszar = hexagon().offset(-MARG - 1, m3.JoinType.Miter)
-lz, lw = sciezki_w_obszarze(obszar, 503), sciezki_w_obszarze(obszar, 504)
-tb, tz = wkladka(plyta, sciezki_2d(lz).mirror([1, 0]), 0.0, WGL)            # spód oglądany z zewnątrz → lustro
-tb, tw = warstwa_odwrotnie(tb, sciezki_2d(lw), GR_TYL - WGL, GR_TYL)
-zapisz(tb, 'szesciokat_tyl_plyta_baza.stl'); zapisz(tz, 'szesciokat_tyl_plyta_sciezki_zewn.stl'); zapisz(tw, 'szesciokat_tyl_plyta_bialy_wewn.stl')
-usun('szesciokat_tyl_plyta_sciezki_wewn.stl')
-wyniki['tył — płyta robocza (zewnątrz)'] = (lz, 'zewn', []); wyniki['tył — płyta robocza (od środka)'] = (lw, 'wewn', [])
-print(f'tył, płyta: ścieżek zewn. {len(lz)}, wewn. {len(lw)}')
+    for f in sorted(os.listdir(OUT)):
+        if f.startswith('szesciokat'):
+            t = trimesh.load(os.path.join(OUT, f)); print(f'  {f:45s} szczelne {t.is_watertight}')
 
-for f in sorted(os.listdir(OUT)):
-    if f.startswith('szesciokat'):
-        t = trimesh.load(os.path.join(OUT, f)); print(f'  {f:45s} szczelne {t.is_watertight}')
-
-# ---------- podgląd ----------
-import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-from matplotlib.patches import Polygon
-ZLOTO, BIALY = '#c9a24a', '#f2f2ec'
-fig, axs = plt.subplots(1, 4, figsize=(18, 5.4))
-def rysuj(ax, cs, fc):
-    for poly in cs.to_polygons():
-        poly = np.asarray(poly); pole = 0.5 * np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
-        ax.add_patch(Polygon(poly, closed=True, fc=fc if pole > 0 else '#ffffff', ec='none'))
-for ax, (tytul, (linie, strona, extra)) in zip(axs, wyniki.items()):
-    rysuj(ax, hexagon(), ZLOTO)
-    if strona == 'wewn': rysuj(ax, hexagon().offset(-RAMKA, m3.JoinType.Miter), BIALY)   # od środka: biała warstwa
-    for e in extra: rysuj(ax, e, '#7a6a52')                      # kieszeń na pierścienie glifów
-    rysuj(ax, sciezki_2d(linie), BIALY if strona == 'zewn' else ZLOTO)
-    ax.set_xlim(-110, 110); ax.set_ylim(-110, 110); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tytul, fontsize=10)
-plt.suptitle('REBIRTH — sześciokąty we wzorze baterii-kostki (szare koło = pierścienie zamka)', fontsize=12)
-plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'szesciokaty_wzor.png'), dpi=90)
-print('zapisano podglad/szesciokaty_wzor.png')
+    # ---------- podgląd ----------
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+    from matplotlib.patches import Polygon
+    ZLOTO, BIALY = '#c9a24a', '#f2f2ec'
+    fig, axs = plt.subplots(1, 2, figsize=(10, 5.4))
+    def rysuj(ax, cs, fc):
+        for poly in cs.to_polygons():
+            poly = np.asarray(poly); pole = 0.5 * np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])
+            ax.add_patch(Polygon(poly, closed=True, fc=fc if pole > 0 else '#ffffff', ec='none'))
+    for ax, (tytul, (linie, strona, extra)) in zip(axs, wyniki.items()):
+        rysuj(ax, hexagon(), ZLOTO)
+        if strona == 'wewn': rysuj(ax, hexagon().offset(-RAMKA, m3.JoinType.Miter), BIALY)   # od środka: biała warstwa
+        for e in extra: rysuj(ax, e, '#7a6a52')                      # kieszeń na pierścienie glifów
+        rysuj(ax, sciezki_2d(linie), BIALY if strona == 'zewn' else ZLOTO)
+        ax.set_xlim(-110, 110); ax.set_ylim(-110, 110); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tytul, fontsize=10)
+    plt.suptitle('REBIRTH — sześciokąty we wzorze baterii-kostki (szare koło = pierścienie zamka)', fontsize=12)
+    plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'szesciokaty_wzor.png'), dpi=90)
+    print('zapisano podglad/szesciokaty_wzor.png')

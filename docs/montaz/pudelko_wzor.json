@@ -323,9 +323,9 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    300.0,
+    306.2,
     92.6,
-    56.0
+    60.5
    ]
   },
   {
@@ -341,7 +341,7 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    291.8,
+    287.7,
     75.3,
     43.8
    ]
@@ -359,7 +359,7 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    293.7,
+    272.3,
     75.9,
     44.8
    ]
@@ -377,7 +377,7 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    293.7,
+    269.7,
     75.6,
     44.0
    ]
@@ -387,7 +387,7 @@
    "nazwa": "sześciokąt przedni — korpus zamka",
    "kolor": "#c9a24a",
    "wybuch": [
-    -70.0,
+    70.0,
     0.0,
     0.0
    ],
@@ -405,7 +405,7 @@
    "nazwa": "sześciokąt przedni — ścieżki",
    "kolor": "#f4f1ea",
    "wybuch": [
-    -70.0,
+    70.0,
     0.0,
     0.0
    ],
@@ -423,7 +423,7 @@
    "nazwa": "sześciokąt przedni — pokrywa",
    "kolor": "#b8a06a",
    "wybuch": [
-    -45.0,
+    44.800000000000004,
     0.0,
     0.0
    ],
@@ -438,20 +438,20 @@
   },
   {
    "id": "t",
-   "nazwa": "sześciokąt tylny (z wieżą)",
+   "nazwa": "sześciokąt tylny — płyta z kołnierzem pod wieżę i zawiasem",
    "kolor": "#c9a24a",
    "wybuch": [
-    70.0,
+    -70.0,
     0.0,
     0.0
    ],
-   "plik": "szesciokat_tyl_plyta_baza.stl",
+   "plik": "szesciokat_tyl_baza.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    6.0,
+    20.0,
     183.6,
-    212.0
+    206.6
    ]
   },
   {
@@ -459,17 +459,35 @@
    "nazwa": "sześciokąt tylny — ścieżki",
    "kolor": "#f4f1ea",
    "wybuch": [
-    70.0,
+    -70.0,
     0.0,
     0.0
    ],
-   "plik": "szesciokat_tyl_plyta_sciezki_zewn.stl",
+   "plik": "szesciokat_tyl_sciezki_zewn.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     0.6,
-    169.4,
-    176.2
+    169.1,
+    178.4
+   ]
+  },
+  {
+   "id": "tw",
+   "nazwa": "sześciokąt tylny — biała warstwa od środka",
+   "kolor": "#f4f1ea",
+   "wybuch": [
+    -70.0,
+    0.0,
+    0.0
+   ],
+   "plik": "szesciokat_tyl_bialy_wewn.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    0.6,
+    180.6,
+    197.8
    ]
   }
  ]
