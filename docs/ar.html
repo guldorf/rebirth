@@ -56,7 +56,7 @@
 import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
 
-const V = '13';   // 13: szkic wieży bez zegara, z pionowymi kreskami (2026-12-23, nowy list.mind); 12: dyplom bez inicjału „O” (2026-12-06, nowy dyplom.mind); 11: wieża z 9 segmentami i paskiem LED na liście (2026-12-06, nowy list.mind); 10: wieża dziesięciokątna na przypalonym liście (2026-12-05, nowy list.mind); 9: nowy list z książkami
+const V = '14';   // 14: list spalony na skos (2026-12-23, nowy list.mind); 13: szkic wieży bez zegara, z pionowymi kreskami (2026-12-23, nowy list.mind); 12: dyplom bez inicjału „O” (2026-12-06, nowy dyplom.mind); 11: wieża z 9 segmentami i paskiem LED na liście (2026-12-06, nowy list.mind); 10: wieża dziesięciokątna na przypalonym liście (2026-12-05, nowy list.mind); 9: nowy list z książkami
 // wcześniej 8: nowe wyblakłe zdjęcie (2026-12-05) — telefony uczą się znacznika od nowa
 const $ = id => document.getElementById(id);
 const hint = t => { $('hint').classList.toggle('hidden', !t); if (t) $('hintTxt').textContent = t; };
@@ -145,7 +145,7 @@ const AREAS = C.name === 'dyplom' ? [BURN, EXTRA] : [BURN];
 const inArea = (x, y) => AREAS.some(p => ctx.isPointInPath(p, x, y));
 function clipped(fn) { for (const p of AREAS) { ctx.save(); ctx.clip(p); fn(); ctx.restore(); } }
 const MINX = info.minX || 0;
-const SKANY = 5, PRZEJ = 2 * SKANY, CP = 1.0, KR = 10;   // naciśnięcia; przejazdy (na zmianę poziomo i pionowo); sekundy na przejazd; bok kawałka obrazu
+const SKANY = 7, PRZEJ = 2 * SKANY, CP = 1.0, KR = 10;   // naciśnięcia; przejazdy (na zmianę poziomo i pionowo); sekundy na przejazd; bok kawałka obrazu
 const POZIOM = Array.from({ length: PRZEJ + 1 }, (_, j) => Math.pow(j / PRZEJ, 1.15));   // jaka część obrazu jest po j przejazdach
 const KOLEJ = Array.from({ length: PRZEJ }, () => []);
 if (C.scan) {

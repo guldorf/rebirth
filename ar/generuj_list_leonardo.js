@@ -205,10 +205,16 @@ function ukryte() {
   return s;
 }
 /* ---------- linia spalenia ---------- */
+// 2026-12-23 (autor, czerwona linia na zrzucie): spalenie idzie na skos — od góry z prawej do dołu z lewej, przez prawy dół dużej wieży
+let slad = [[739, -37], [735, -8], [697, 20], [670, 47], [648, 101], [605, 145], [565, 194], [553, 243], [548, 319], [518, 379], [463, 412], [436, 461], [420, 504], [376, 521], [357, 570], [344, 624], [327, 657], [284, 679], [259, 728], [246, 804], [208, 826], [181, 860]];
+for (let n = 0; n < 2; n++) slad = [slad[0], ...slad.slice(1).flatMap((q, i) => { const p = slad[i]; return [[p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]]; }), slad[slad.length - 1]];
 const edge = [];
-for (let y = -20; y <= 860; y += 10) edge.push([700 - 0.08 * y + 22 * Math.sin(y / 61) + 9 * Math.sin(y / 17) + R(-9, 9), y]);
+{ let reszta = 0;                                                    // punkt co 9 px wzdłuż linii, poszarpany prostopadle do niej
+  for (let i = 1; i < slad.length; i++) { const [ax, ay] = slad[i - 1], [bx, by] = slad[i], L = Math.hypot(bx - ax, by - ay); let d = reszta;
+    for (; d < L; d += 9) { const j = R(-6.5, 6.5); edge.push([ax + (bx - ax) * d / L - (by - ay) / L * j, ay + (by - ay) * d / L + (bx - ax) / L * j]); }
+    reszta = d - L; } }
 const minX = Math.round(Math.min(...edge.map(p => p[0])));
-const poly = edge.concat([[1230, 860], [1230, -20]]);
+const poly = edge.concat([[1230, 860], [1230, -37]]);
 const kw = [PR.x - 12, PR.y - 22, (PR.n - 1) * PR.dl + 84, 44];   // prostokąt pręta (pulsuje w AR)
 
 function svg(spalony) {
