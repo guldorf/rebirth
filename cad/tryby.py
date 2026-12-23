@@ -351,6 +351,7 @@ for k in KOLA:
     h = PL_OD - OS_DO
     plyta += m3.Manifold.cylinder(h, OS_D / 2, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])
     plyta += m3.Manifold.cylinder(0.8, OS_D / 2 + 0.8, OS_D / 2, 48).translate(XY(k['u'], k['t']) + [TH])   # wzmocnienie u nasady
+if T1 > 120: plyta -= m3.Manifold.cube([9.0, 11.0, TH + 8]).translate([276.5, -T1 - 1.0, -1])   # wycięcie 9 × 10 na 14 przewodów slotów (przy słupku u 291; autor 2026-12-23)
 stl(plyta, 'plyta.stl')
 b = plyta.bounding_box(); print(f'płyta: {b[3] - b[0]:.0f} × {b[4] - b[1]:.0f} × {b[5] - b[2]:.1f} mm, {plyta.volume() / 1000:.0f} cm³')
 

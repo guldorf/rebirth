@@ -211,7 +211,7 @@ LED_DX = 19.5                                   # odsunięcie kanału przewodów
 ROW_X, ROW_W = SLOT_X + LED_DX, 12.0
 SLOT_LUZ = _BK.ZL_LUZ + 0.02                    # 0,17
 PAS_X, KON_Y, WB = 6.4, 3.0, 0.15               # pas z zawiasami, ścianka końca, luz wierzchu w tacce
-WYJ = (290.6, 295.8, 10.2)                      # wyjście przewodów w boku ramki: y od–do, sufit z
+WYJ = (290.6, 295.8, 11.2)                      # wyjście przewodów w boku ramki: y od–do, sufit z
 
 
 def _profil(l):                                 # przekrój (x, z) wnętrza tacki: od z 3,6 skos 45° na zewnątrz (ramka stoi szeroko bez podpór)
