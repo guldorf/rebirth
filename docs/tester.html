@@ -87,11 +87,12 @@
     <h2>PROGRAM TESTOWY DO ESP32-S3</h2>
     <ol style="font-size:13.5px;line-height:1.6;margin:6px 0 10px">
       <li>Arduino IDE: płytka <b>ESP32S3 Dev Module</b> (pakiet esp32 by Espressif 2.0.x albo 3.x), biblioteka <b>Adafruit NeoPixel</b> (Menedżer bibliotek).</li>
-      <li>Pobierz albo skopiuj program niżej, wgraj na ESP (ten sam program na ESP wieży i ESP schowka — test na liście mówi, którego użyć).</li>
+      <li>Pobierz <b>oba pliki</b> niżej (rebirth_tester.ino i zdalnie.h) do jednego folderu <b>rebirth_tester</b>, wgraj na ESP (ten sam program na ESP wieży i ESP schowka — test na liście mówi, którego użyć).</li>
       <li>Zamknij Monitor portu w Arduino IDE (port może mieć otwarty tylko jeden program), na tej stronie: <b>połącz z ESP32</b> → wybierz port.</li>
       <li>Działa przez oba gniazda USB płytki. Ręcznie: Monitor portu 115200, „Nowa linia”, <b>?</b> — lista poleceń.</li>
+      <li>Następnym razem bez kabla: test <a href="#zdalnie" onclick="event.preventDefault(); wybierz('zdalnie'); scrollTo(0, 0)">Wgrywanie przez Wi-Fi</a> → „wgraj najnowszy z GitHuba”.</li>
     </ol>
-    <div class="row" style="gap:8px"><button class="btn" id="bKopiuj">kopiuj program</button><a class="btn" href="https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/rebirth_tester/rebirth_tester.ino" download="rebirth_tester.ino">pobierz rebirth_tester.ino</a><span class="muted" id="kopInfo" style="font-size:12px"></span></div>
+    <div class="row" style="gap:8px"><button class="btn" id="bKopiuj">kopiuj program</button><a class="btn" href="https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/rebirth_tester/rebirth_tester.ino" download="rebirth_tester.ino">pobierz rebirth_tester.ino</a><a class="btn" href="https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/rebirth_tester/zdalnie.h" download="zdalnie.h">pobierz zdalnie.h</a><span class="muted" id="kopInfo" style="font-size:12px"></span></div>
     <pre class="kod" id="kod">Wczytuję program…</pre>
   </div>
 </div>
