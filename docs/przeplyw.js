@@ -7,7 +7,7 @@ const PRZEPLYW = {
   logowanie:   { ma: 'wizytówka', robi: 'Wi-Fi Chronos_Ekspres (hasło = numer), QR, układanka', daje: 'gra zna graczy; transmisja 1', ster: 'telefony' },
   sejf:        { ma: 'telefony', robi: 'Logik budzi się; 6 tarcz', daje: 'kod 6 cyfr = 3 liczby', ster: 'telefony' },
   pierscienie: { ma: '3 liczby + tkanina z glifami', robi: '3 pierścienie zamka na przednim sześciokącie', daje: 'pudełko się otwiera i rozkłada; widać list i leżącą wieżę', ster: 'mechanika (zamek z zasuwką)' },
-  list:        { ma: 'przypalony list na planszy', robi: 'Odtwórca budzi się; 5 × SCAN w AR odbudowuje rysunek wieży', daje: 'podpowiedź: 5 końcówek z dachu = 1 pręt', ster: 'telefon Odtwórcy' },
+  list:        { ma: 'przypalony list owinięty wokół leżącej wieży (sznurek)', robi: 'Odtwórca budzi się; 5 × SCAN w AR odbudowuje rysunek wieży', daje: 'podpowiedź: 5 końcówek z dachu = 1 pręt', ster: 'telefon Odtwórcy' },
   labirynt:    { ma: '5 złotych końcówek na dachu leżącej wieży', robi: 'składają śrubokręt, przez kołnierz w ścianie 5 odkręcają śrubę', daje: 'wieża staje z tylnym sześciokątem; pod nią w blacie (segment 2) gniazda: 4 tabliczki fal + soczewka (na krok 8)', ster: 'mechanika' },
   antena:      { ma: 'śrubokręt = antena', robi: 'wkładają antenę w środek dachu', daje: 'sygnał wraca, serwo otwiera panel (kryptex + strona dziennika); teleport 1: 1 bateria', ster: 'ESP32-S3 wieży (Hall, serwo, bęben)' },
   kryptex:     { ma: 'kryptex + strona dziennika za panelem', robi: 'kod z błędnych słów w dzienniku (11 10 8 3 15)', daje: 'wyblakłe zdjęcie, karteczka Atlas (NFC)', ster: 'mechanika' },
