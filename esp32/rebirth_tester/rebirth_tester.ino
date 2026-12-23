@@ -47,7 +47,7 @@
 #include <esp_now.h>
 #include <Adafruit_NeoPixel.h>
 
-#define WERSJA "2026-12-23"
+#define WERSJA "2026-12-23b"
 #include "zdalnie.h"                 // wgrywanie przez Wi-Fi (OTA, strona, pobieranie z GitHuba)
 
 // ---------- wyjście na oba porty USB ----------

@@ -108,6 +108,11 @@ void zdAktualizuj(const String& url) {
   WiFiClientSecure k; k.setInsecure();
   httpUpdate.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
   httpUpdate.rebootOnUpdate(true);
+  static int zdProc; zdProc = -1;                             // postęp dla strony testera (pasek), co 2 %
+  httpUpdate.onProgress([](int n, int z) {
+    int p = z > 0 ? (int)(100LL * n / z) : 0;
+    if (p / 2 != zdProc / 2 || zdProc < 0) { zdProc = p; wyslij("{\"t\":\"wgr\",\"p\":" + String(p) + "}"); }
+  });
   t_httpUpdate_return w = httpUpdate.update(k, url);
   if (w == HTTP_UPDATE_FAILED) wyslij("{\"t\":\"err\",\"m\":\"aktualizacja nieudana: " + httpUpdate.getLastErrorString() + "\"}");
   else if (w == HTTP_UPDATE_NO_UPDATES) wyslij("{\"t\":\"ok\",\"m\":\"bez zmian\"}");
