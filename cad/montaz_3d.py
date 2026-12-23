@@ -28,6 +28,7 @@ def rdzen():
         czesc('dzwignia', R.dzwignia(-R.KAT), 'dźwignia na orczyku (sworzeń w rowku popychacza)', '#e0c06a', (0, -12, 34), 'rdzen_dzwignia.stl'),
         czesc('popychacz', R.popychacz(), 'popychacz z magnesem 6×3', '#d08a4a', (0, 0, 30), 'rdzen_popychacz.stl'),
         czesc('fiolka', R.fiolka(), 'fiolka 41 × Ø7,5 + magnes', '#7fd3c8', (30, 0, 26), kupione=True, przezr=0.75),
+        *[czesc(f'zaslepka_{a}', R.zaslepka_w(a), 'zaślepka na fiolce' if a == 0 else 'zaślepka otworu', '#c0392b', (45 * math.cos(math.radians(a)), 45 * math.sin(math.radians(a)), 26 if a == 0 else 0), 'rdzen_zaslepka.stl') for a in R.BOKI],
         czesc('plyta', R.plyta(), 'przegroda — płyta LED (diody na wierzchu)', '#f2efe6', (0, 0, 52), 'rdzen_plyta_led.stl'),
         czesc('klosz', R.klosz(), 'klosz PETG (mleczny), wkręty M2 przez klosz', '#fff3c4', (0, 0, 75), 'rdzen_klosz.stl', przezr=0.55),
     ])
@@ -46,7 +47,7 @@ def beben():
                 opis='W pierścieniu 1 wieży. Płyta dolna leży na podstawie wieży (oś Ø6, słupki); bęben Ø90 z 4 kieszeniami kręci się na osi; serwo 270° wisi na płycie górnej wałkiem w dół i kręci bęben przez 2 koła zębate (z20 → z16).',
                 czesci=[
         czesc('dol', B.dol(), 'płyta dolna (oś, słupki, gniazdo SS49E)', '#a55a2e', (0, 0, 0), 'beben_dol.stl'),
-        czesc('beben', B.beben(), 'bęben z kołem z16 (4 kieszenie)', '#c9a24a', (0, 0, 45), 'beben.stl'),
+        *[czesc('beben' + s, m, o, k, (0, 0, 45), p) for s, m, o, k, p in zip(('', '_paski'), B.beben_para(), ('bęben z kołem z16 (4 kieszenie)', 'paski na pełnej ściance (pozycja 0°)'), ('#c9a24a', '#f4f2ea'), ('beben_baza.stl', 'beben_sciezki.stl'))],
         czesc('kolo_serwa', B.kolo_serwa().translate([B.SER_XY[0], B.SER_XY[1], B.KOLO_Z0]), 'koło z20 na orczyku serwa', '#e0c06a', (30, 0, 95), 'beben_kolo_serwa.stl'),
         czesc('gora', B.gora(), 'płyta górna (serwo, trzpień, LED)', '#8c6a3a', (0, 0, 125), 'beben_gora.stl'),
         czesc('serwo', B.serwo_obrys(), 'serwo 270° (MG90S)', '#3b5a8a', (0, 0, 165), kupione=True),
@@ -209,6 +210,10 @@ def wieza():
           czesc('p3b', B3, 'pierścień 3 — białe ścieżki', '#f4f1ea', (0, 0, 140), 'wieza_v2/wieza_3_gora_sciezki.stl'),
           czesc('kielich', W.kielich(), 'kielich anteny', '#e0c06a', (0, 0, 190), 'kielich_anteny.stl'),
           czesc('klucz', kl, 'klucz zasilania (zaślepka USB)', '#d9b45a', _rad(kl, (0, 0), 60), 'wieza_v2/klucz_zasilania_*')]
+    import wneki_imitacje as WI
+    for n in WI.GRUPY:
+        bz, sc = WI.para(n); r = _rad(bz, (0, 0), -30); op = 'fałszywa wnęka bębna (' + n.replace('_', ' ') + ')'
+        cz.append(czesc('wneka_' + n, bz, op, '#8a6b45', r, f'wieza_v2/wneka_imitacja_{n}_baza.stl')); cz.append(czesc('wneka_paski_' + n, sc, op + ' — paski', '#f4f2ea', r, f'wieza_v2/wneka_imitacja_{n}_sciezki.stl'))
     for i in W.SCIANY_SEG:
         sg, sl = W.segment_w_wiezy(i, True)
         cz.append(czesc(f'segment_{i}', sg, f'segment ściany {i}', '#2b2b2b', _rad(sg, (0, 0), 45), 'segment.stl'))

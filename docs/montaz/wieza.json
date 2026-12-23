@@ -35,7 +35,7 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    129.4,
+    128.6,
     123.6,
     105.0
    ]
@@ -128,6 +128,78 @@
     15.8,
     15.3,
     36.8
+   ]
+  },
+  {
+   "id": "wneka_sciana_2",
+   "nazwa": "fałszywa wnęka bębna (sciana 2)",
+   "kolor": "#8a6b45",
+   "wybuch": [
+    -28.541364780408863,
+    -9.240697834667927,
+    0.0
+   ],
+   "plik": "wieza_v2/wneka_imitacja_sciana_2_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    19.9,
+    40.3,
+    65.9
+   ]
+  },
+  {
+   "id": "wneka_paski_sciana_2",
+   "nazwa": "fałszywa wnęka bębna (sciana 2) — paski",
+   "kolor": "#f4f2ea",
+   "wybuch": [
+    -28.541364780408863,
+    -9.240697834667927,
+    0.0
+   ],
+   "plik": "wieza_v2/wneka_imitacja_sciana_2_sciezki.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    10.0,
+    28.7,
+    52.6
+   ]
+  },
+  {
+   "id": "wneka_sciany_7_8",
+   "nazwa": "fałszywa wnęka bębna (sciany 7 8)",
+   "kolor": "#8a6b45",
+   "wybuch": [
+    30.0,
+    -0.0,
+    0.0
+   ],
+   "plik": "wieza_v2/wneka_imitacja_sciany_7_8_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    19.9,
+    73.6,
+    65.9
+   ]
+  },
+  {
+   "id": "wneka_paski_sciany_7_8",
+   "nazwa": "fałszywa wnęka bębna (sciany 7 8) — paski",
+   "kolor": "#f4f2ea",
+   "wybuch": [
+    30.0,
+    -0.0,
+    0.0
+   ],
+   "plik": "wieza_v2/wneka_imitacja_sciany_7_8_sciezki.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    10.0,
+    62.1,
+    52.6
    ]
   },
   {

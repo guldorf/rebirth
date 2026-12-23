@@ -18,6 +18,8 @@
 #   - płyta LED (przegroda, biała): na całej górze korpusu.
 #   - klosz: PETG (mleczny), ścianki i góra 1,2, pionowe narożniki ścięte 3 mm; w 6 narożnikach kominki — wkręty M2 × 12
 #     z góry przechodzą przez klosz i przegrodę i wkręcają się w słupki korpusu (autor 2026-12-21; łeb w gnieździe w kloszu).
+# Zaślepki (autor 2026-12-23): 6 jednakowych krążków w innym kolorze — 5 wklejonych na dno zaślepionych otworów, szósty przyklejony
+#   na czoło fiolki. Wszystkie siedzą 0,4 mm pod licem, więc z zewnątrz nie widać, z której strony wyjdzie fiolka.
 # Fiolka autora: 41 × Ø7,5 + magnes ok. 1 mm przyklejony z tyłu — parametry FIOLKA_*; otwory Ø9.
 # Uruchom: python cad/rdzen_szkatulka.py  → cad/stl/rdzen/*.stl + cad/podglad/rdzen_szkatulka.png
 import os, sys, math
@@ -34,6 +36,7 @@ WEW_X = AP - SC                             # wewnętrzna strona ścianki
 FIOLKA_D, FIOLKA_L, FMAG_L = 7.5, 41.0, 1.0    # fiolka autora 41 × Ø7,5 + magnes ok. 1 mm przyklejony z tyłu (2026-12-21)
 OTW_R = 4.5                                 # otwory Ø9 w bokach (fiolka Ø7,5)
 ZV = DNO + 0.2 + FIOLKA_D / 2               # oś fiolki 6,4 nad spodem
+ZAS_D, ZAS_T = 8.6, 3.0                     # zaślepka: Ø8,6 w otworze Ø9, 3,0 gruba (schowana 0,4 pod licem)
 GLEB = 1.0                                  # schowana fiolka (i dno zaślepek) 1 mm za wewnętrzną stroną ścianki
 # serwo SG90 na boku: wałek poziomo wzdłuż y (w poprzek rynny), lico w stronę rynny (+y); korpus 22,8 (x) × 22,7 (y) × 12,4 (z)
 SG_L, SG_H, SG_W, SG_WAL, SG_ORCZ = 22.8, 22.7, 12.4, 5.9, 4.5
@@ -101,6 +104,18 @@ def popychacz(kat=-KAT):
 def fiolka(kat=-KAT):
     f = wal_x(FX0, FX0 + FIOLKA_L, FIOLKA_D / 2) + wal_x(FX0 - FMAG_L, FX0 + 0.01, 3.0)                # fiolka + magnes ok. Ø6 × 1 z tyłu
     return f.translate([przesuw(kat), 0, 0])
+
+
+def zaslepka():
+    """krążek z małą fazą na czole; płasko na stole, czołem do góry"""
+    r = ZAS_D / 2
+    return m3.Manifold.cylinder(ZAS_T - 0.3, r, r, SEG) + m3.Manifold.cylinder(0.3, r, r - 0.3, SEG).translate([0, 0, ZAS_T - 0.3])
+
+
+def zaslepka_w(kier, kat=-KAT):
+    """zaślepka na miejscu: leży na dole otworu; kier 0° = na fiolce (rusza się z nią)"""
+    z = zaslepka().rotate([0, 90, 0]).translate([WEW_X - GLEB, 0, ZV - (OTW_R - ZAS_D / 2) + 0.02])
+    return z.translate([przesuw(kat) if kier == 0 else 0, 0, 0]).rotate([0, 0, kier])
 
 
 def serwo():
@@ -194,6 +209,9 @@ def kontrole():
     sw_x = lambda a: XP + DZ_L * math.sin(math.radians(a))
     print(f'  sworzeń w rowku (x sworznia − x rowka): {max(abs(sw_x(a) - (RW_X + przesuw(a))) for a in katy):.3f} mm')
     print(f'  serwo / korpus: {kol(S, K)} | płyta / korpus: {kol(P, K)} | klosz / płyta, korpus: {kol(KL, P)} {kol(KL, K)}')
+    zas = [zaslepka_w(a) for a in BOKI]
+    print(f'  zaślepki / korpus: {max(kol(z, K) for z in zas)} | na fiolce w ruchu / korpus, popychacz: {max(kol(zaslepka_w(0, a), K) for a in katy)} {max(kol(zaslepka_w(0, a), popychacz(a)) for a in katy)}'
+          f' | odległość czoła od środka (6 boków): {sorted({round(z.rotate([0, 0, -a]).bounding_box()[3], 2) for z, a in zip(zas, BOKI)})}, lico {AP:.2f}; wysunięta wystaje {zaslepka_w(0, KAT).bounding_box()[3] - AP:.1f} mm')
     wysun = FX0 + FIOLKA_L + SKOK - AP
     print(f'  skok {SKOK:.1f} mm, fiolka wychodzi {wysun:.1f} mm poza ściankę; schowana {GLEB + SC:.1f} mm w głębi otworu (jak zaślepki)')
     print(f'  wkręty M2 z góry: klosz {KL_H - LEB_H:.1f} + przegroda {PL_T} + słupek 9 → M2 × 12 (wchodzi {12 - (KL_H - LEB_H) - PL_T:.1f} mm w słupek)')
@@ -215,11 +233,12 @@ def podglad(K, P, S, plik):
     poly(ax, popychacz().slice(ZV), fc='#d08a4a', ec='#6a3a1a', lw=0.6)
     poly(ax, dzwignia(0).slice(ZP + 4), fc='#e0c06a', ec='#7a5d1a', lw=0.6)
     poly(ax, fiolka().slice(ZV), fc='#7fd3c8', ec='#2a6', lw=0.6)
+    for a in BOKI: poly(ax, zaslepka_w(a).slice(ZV), fc='#c0392b', ec='#5a1510', lw=0.6)
     ax.set_xlim(-AP - 5, AP + 18); ax.set_ylim(-BOK - 5, BOK + 5); ax.set_aspect('equal'); ax.axis('off')
-    ax.set_title('Z góry (przekrój na osi fiolki): 6 jednakowych otworów', loc='left')
+    ax.set_title('Z góry (przekrój na osi fiolki): 6 jednakowych otworów z zaślepkami', loc='left')
     ax.text(XP - 6, SG_YF - SG_H / 2, 'SG90\nna boku', fontsize=9, ha='center', va='center', color='white')
     ax.text(AP + 2, 6, 'otwór\nz fiolką', fontsize=8); ax.text(-AP + 4, 17, 'przewody →', fontsize=8, va='center')
-    for ax, kat, tyt in ((axs[1], -KAT, 'Schowana (dźwignia −85°): fiolka 3,4 mm w głębi otworu'), (axs[2], KAT, f'Wysunięta (+85°): fiolka {FX0 + FIOLKA_L + SKOK - AP:.0f} mm na zewnątrz')):
+    for ax, kat, tyt in ((axs[1], -KAT, 'Schowana (dźwignia −85°): zaślepka 0,4 mm pod licem'), (axs[2], KAT, f'Wysunięta (+85°): zaślepka i fiolka {FX0 + FIOLKA_L + SKOK - AP + ZAS_T:.1f} mm na zewnątrz')):
         sl = lambda m, y: m.translate([0, -y, 0]).rotate([-90, 0, 0]).slice(0)
         poly(ax, sl(K, 0), fc='#c9b48a', ec='#5a4a2a', lw=0.6)
         poly(ax, sl(P, 0), fc='#f2efe6', ec='#888', lw=0.6)
@@ -228,6 +247,7 @@ def podglad(K, P, S, plik):
         poly(ax, sl(popychacz(kat), 0), fc='#d08a4a', ec='#6a3a1a', lw=0.6)
         poly(ax, sl(popychacz(kat), -3.5), fc='none', ec='#6a3a1a', lw=0.6, ls='--')
         poly(ax, sl(fiolka(kat), 0), fc='#7fd3c8', ec='#2a6', lw=0.6)
+        poly(ax, sl(zaslepka_w(0, kat), 0), fc='#c0392b', ec='#5a1510', lw=0.6)
         ax.set_xlim(-8, AP + 18); ax.set_ylim(-2, 27); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tyt, loc='left')
         ax.text(-7, KL_Z0 + KL_H / 2, 'klosz PETG (diody)', fontsize=8, va='center')
         ax.text(XP, -1.5, 'dźwignia na orczyku (żółta, za rynną)', fontsize=7, ha='center')
@@ -241,7 +261,7 @@ if __name__ == '__main__':
     os.makedirs(out, exist_ok=True)
     K, P, S = kontrole()
     czesci = [('rdzen_korpus', K), ('rdzen_dzwignia', dzwignia(0).rotate([90, 0, 0])), ('rdzen_popychacz', popychacz().rotate([90, 0, 0])),
-              ('rdzen_plyta_led', P), ('rdzen_klosz', klosz().rotate([180, 0, 0]))]
+              ('rdzen_plyta_led', P), ('rdzen_klosz', klosz().rotate([180, 0, 0])), ('rdzen_zaslepka', zaslepka())]
     for n, m in czesci:
         raport(n, m); zapisz(m, os.path.join(out, n + '.stl'))
     podglad(K, P, S, os.path.join(tu, 'podglad', 'rdzen_szkatulka.png'))

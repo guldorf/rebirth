@@ -95,6 +95,114 @@
    ]
   },
   {
+   "id": "zaslepka_0",
+   "nazwa": "zaślepka na fiolce",
+   "kolor": "#c0392b",
+   "wybuch": [
+    45.0,
+    0.0,
+    26.0
+   ],
+   "plik": "rdzen_zaslepka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    3.0,
+    8.6,
+    8.6
+   ]
+  },
+  {
+   "id": "zaslepka_60",
+   "nazwa": "zaślepka otworu",
+   "kolor": "#c0392b",
+   "wybuch": [
+    22.500000000000004,
+    38.97114317029974,
+    0.0
+   ],
+   "plik": "rdzen_zaslepka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    8.8,
+    6.7,
+    8.6
+   ]
+  },
+  {
+   "id": "zaslepka_120",
+   "nazwa": "zaślepka otworu",
+   "kolor": "#c0392b",
+   "wybuch": [
+    -22.49999999999999,
+    38.97114317029974,
+    0.0
+   ],
+   "plik": "rdzen_zaslepka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    8.8,
+    6.7,
+    8.6
+   ]
+  },
+  {
+   "id": "zaslepka_180",
+   "nazwa": "zaślepka otworu",
+   "kolor": "#c0392b",
+   "wybuch": [
+    -45.0,
+    5.5109105961630896e-15,
+    0.0
+   ],
+   "plik": "rdzen_zaslepka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    3.0,
+    8.6,
+    8.6
+   ]
+  },
+  {
+   "id": "zaslepka_240",
+   "nazwa": "zaślepka otworu",
+   "kolor": "#c0392b",
+   "wybuch": [
+    -22.50000000000002,
+    -38.97114317029973,
+    0.0
+   ],
+   "plik": "rdzen_zaslepka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    8.8,
+    6.7,
+    8.6
+   ]
+  },
+  {
+   "id": "zaslepka_300",
+   "nazwa": "zaślepka otworu",
+   "kolor": "#c0392b",
+   "wybuch": [
+    22.500000000000004,
+    -38.97114317029974,
+    0.0
+   ],
+   "plik": "rdzen_zaslepka.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    8.8,
+    6.7,
+    8.6
+   ]
+  },
+  {
    "id": "plyta",
    "nazwa": "przegroda — płyta LED (diody na wierzchu)",
    "kolor": "#f2efe6",

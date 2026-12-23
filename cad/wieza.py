@@ -42,6 +42,8 @@ Z1, Z2, KORP, DACH = 109.0, 186.0, 255.0, 4.0       # łączenia (pod nakrętką
 # --- ściany (jak docs/model.html) ---
 SC_KOGUT, SC_SRUBA, SC_KORBA, SC_USB, SC_LED = 0, 5, 8, 4, 1
 OKNO = (18.3, 5.5, 65.5)                            # okno bębna: ±u, v0, v1 (bęben Ø90 z 4 kieszeniami — cad/beben.py; ogon Koguta 18,1)
+OKNA_IMIT = (2, 7, 8)                               # fałszywe wnęki bębna (autor 2026-12-23): takie same okna, za nimi wkładki z cad/wneki_imitacje.py
+OKNO_SC = 3.2                                       # dolne rogi okien ścięte (zakrywają uszy łączeń w fałszywych wnękach; tak samo w prawdziwym oknie)
 KORBA_V, KORBA_R = 85.0, 6.3
 SRUBA_V, SRUBA_R0 = 92.0, AN.OTW_D / 2              # ściana 0: otwór Ø11,6 na śrubę
 SRUBA_R5 = AN.RURA_D / 2 + 2.0 + 0.15               # ściana 5: tuleja złotego kołnierza Ø20
@@ -241,9 +243,15 @@ def klucz_wklad():
     w -= stadion_v(BK.ZL_UCHO_L + 2 * L, BK.ZL_UCHO_W + 2 * L + 0.4).extrude(BK.ZL_H - BK.ZL_UCHO_Z + 0.5).translate([0, 0, z0 - 0.5])
     return w
 
+def okno_wneki(i):
+    """okno bębna: ±18,3 × 5,5–65,5 ze ściętymi dolnymi rogami — jednakowe w ścianie 0 i w fałszywych wnękach"""
+    u, v0, v1 = OKNO
+    return m3.Manifold.batch_hull([prost_sc(i, -u + OKNO_SC, u - OKNO_SC, v0, v0 + 0.01, -1, GR + 1), prost_sc(i, -u, u, v0 + OKNO_SC, v1, -1, GR + 1)])
+
+
 def pierscien1():
     m = rura(0, Z1)
-    m -= prost_sc(SC_KOGUT, -OKNO[0], OKNO[0], OKNO[1], OKNO[2], -1, GR + 1)
+    for i in (SC_KOGUT,) + OKNA_IMIT: m -= okno_wneki(i)
     m -= walec_sc(SC_KOGUT, 0, SRUBA_V, SRUBA_R0, -1, GR + 1)
     m -= walec_sc(SC_SRUBA, 0, SRUBA_V, SRUBA_R5, -1, GR + 1)
     m -= walec_sc(SC_KORBA, 0, KORBA_V, KORBA_R, -1, GR + 1)

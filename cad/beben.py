@@ -16,7 +16,7 @@
 # bęben obraca się 1,25 × szybciej. Serwo 270° (np. MG90S 270°, wymiary jak SG90): 282° bębna = 226° serwa.
 #
 # Części (cad/stl/beben/):
-#   beben.stl        — bęben Ø90 × 62,2 z kołem z16 na piaście (od góry), gniazdo osi od spodu, otwór na górny trzpień
+#   beben_baza.stl + beben_sciezki.stl (1 obiekt, od 2026-12-23) — bęben Ø90 × 62,2 z kołem z16 na piaście (od góry), gniazdo osi od spodu, otwór na górny trzpień
 #   beben_kolo_serwa.stl — koło z20 na orczyk serwa (orczyk jednoramienny wpuszczony od góry, 2 wkręty M2 od spodu)
 #   beben_dol.stl    — płyta dolna (leży na podstawie wieży): oś Ø6, podkładka, gniazdo SS49E pod kieszenią w oknie,
 #                      2 słupki Ø9 do płyty górnej
@@ -124,6 +124,32 @@ def kolo_zebate(z, m=MOD, luz=0.1, n_ew=12):
     return cs + kolo2d(rf + 0.01, n=96)
 
 
+# ---------------- wzór na pełnej ściance (pozycja 0°) ----------------
+# Autor 2026-12-23: paski w górę, w bok i w dół na fałszywych wnękach i tak samo na bębnie w pozycji zerowej — okna mają wyglądać jednakowo.
+# Wklęsłe 0,4 mm (nic nie wystaje poza Ø90), szerokość jak ścieżki wieży. (połowa szerokości po łuku, wysokość poprzeczki, ścięcie rogu 45°)
+WZOR = ((14.5, 57.0, 5.0), (9.5, 52.0, 2.07), (4.5, 34.0, 2.0))
+WZ_SZER, WZ_WKL, WZ_GR, WZ_Z0 = 2.03, 0.4, 0.8, 5.4      # paski zaczynają się tuż za dolną krawędzią okna
+
+def wzor():
+    """(rowek + wkładka, sama wkładka) na walcu R w stronę okna (ściana 0), współrzędne wieży"""
+    cs = []
+    for u, v, c in WZOR:
+        p = [(-u, WZ_Z0 - 3), (-u, v - c), (-u + c, v), (u - c, v), (u, v - c), (u, WZ_Z0 - 3)]
+        cs += [m3.CrossSection.batch_hull([kolo2d(WZ_SZER / 2, *q, 24) for q in ab]) for ab in zip(p[:-1], p[1:])]
+    cs = m3.CrossSection.batch_boolean(cs, m3.OpType.Add) ^ prost2d(-30, 30, WZ_Z0, 80)
+    def nawin(g0, g1):                                      # warstwa od g0 do g1 pod powierzchnią, nawinięta na walec
+        def w(v):
+            v = np.array(v); r = R - g1 + v[:, 2]; a = -v[:, 0] / R      # minus: bez niego bryła wychodzi wywrócona
+            return np.stack([r * np.sin(a), OS_Y + r * np.cos(a), v[:, 1]], 1)
+        return cs.extrude(g1 - g0).refine_to_length(1.2).warp_batch(w)
+    return nawin(-0.5, WZ_WKL + WZ_GR), nawin(WZ_WKL, WZ_WKL + WZ_GR)
+
+
+def beben_para():
+    """(baza, paski) — razem 1 obiekt do druku"""
+    ciec, wkl = wzor(); b = beben(); return b - ciec, wkl ^ b
+
+
 # ---------------- części ----------------
 def beben():
     b = walec(R, H, z=Z_B)
@@ -212,10 +238,12 @@ if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tu, 'stl', 'beben')
     os.makedirs(out, exist_ok=True)
     b, ks, d, g = beben(), kolo_serwa(), dol(), gora()
-    for n, m in [('beben', b.translate([0, -OS_Y, -Z_B])), ('beben_kolo_serwa', ks), ('beben_dol', d),
+    bz, bs = beben_para()
+    print('wzór: baza / paski', round((bz ^ bs).volume(), 3), '| baza + paski − bęben', round((bz + bs - b).volume(), 3), '| ubytek (rowki)', round((b - bz - bs).volume(), 1), 'mm³')
+    for n, m in [('beben_baza', W.do_stl(bz.translate([0, -OS_Y, -Z_B]))), ('beben_sciezki', W.do_stl(bs.translate([0, -OS_Y, -Z_B]))), ('beben_kolo_serwa', ks), ('beben_dol', d),
                  ('beben_gora', g.rotate([180, 0, 0]).translate([0, 0, PG_Z1]))]:
         raport(n, m); zapisz(m, os.path.join(out, n + '.stl'))
-    for f in ('beben_kolo.stl',):                      # stare nazwy
+    for f in ('beben_kolo.stl', 'beben.stl'):                      # stare nazwy
         if os.path.exists(os.path.join(out, f)): os.remove(os.path.join(out, f))
 
     def kol(a, c): return round((a ^ c).volume(), 3)

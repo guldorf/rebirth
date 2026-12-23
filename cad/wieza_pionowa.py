@@ -55,6 +55,48 @@ def sciezki_pion():
     return max((_losuj(ZIARNO * 100 + i) for i in range(PROBY)), key=lambda w: sum(W.miara(w[o])[1] for o in w))
 
 
+# Nad wnękami (autor 2026-12-23): paski wychodzą z wnęki w górę, skręcają w bok i wracają w dół. Tak samo nad prawdziwym oknem (ściana 0),
+# żeby go nie zdradzały — dlatego wszystkie wklęsłe (na ścianie 0 wieża leży na blacie). (połowa szerokości, wysokość poprzeczki)
+LUKI = ((16.0, 105.3), (12.0, 101.3), (5.0, 72.5))     # dwa większe omijają otwór śruby (ściana 0) i korby (ściana 8), mały mieści się pod nimi
+LUK_SC = (5.0, 3.35, 2.5)                              # ścięcie rogów 45° (równy odstęp 4 mm między dwoma większymi)
+WNEKI = (0,) + W.OKNA_IMIT
+
+def luki():
+    wyn = []
+    for i in WNEKI:
+        s = (i if i > 1 else i + 10) * W.BOK
+        for (u, v), c in zip(LUKI, LUK_SC):
+            wyn.append([(s - u, W.OKNO[2] - 1.5), (s - u, v - c), (s - u + c, v), (s + u - c, v), (s + u, v - c), (s + u, W.OKNO[2] - 1.5)])
+    return wyn
+
+def _przytnij(pts):
+    """fragmenty ścieżki poza ścianami z wnęką (dłuższe niż 9 mm)"""
+    out, cur = [], []
+    q = [np.array(a) + t * (np.array(b) - np.array(a)) for a, b in zip(pts[:-1], pts[1:]) for t in np.arange(0, 1, 0.1 / math.dist(a, b))] + [np.array(pts[-1])]
+    wezly = {(round(x, 3), round(y, 3)) for x, y in pts}
+    for p in q:
+        if any(abs((p[0] - i * W.BOK + 5 * W.BOK) % (10 * W.BOK) - 5 * W.BOK) < W.BOK / 2 + 1.6 for i in WNEKI): out.append(cur); cur = []
+        else: cur.append(p)
+    out.append(cur); wyn = []
+    for c in out:
+        if len(c) < 2: continue
+        k = [c[0]] + [p for p in c[1:-1] if (round(p[0], 3), round(p[1], 3)) in wezly] + [c[-1]]; k = [tuple(map(float, p)) for p in k]
+        if W.dlugosc(k) >= 9 and all(math.dist(a, b) > 0.3 for a, b in zip(k[:-1], k[1:])): wyn.append(k)
+    return wyn
+
+
+@functools.lru_cache(None)
+def ciete():
+    """(ścieżki, typy) po wymianie wzoru na ścianach z wnęką na łuki; typ wypukła / wklęsła jak w całej ścieżce"""
+    L, T = {}, {}
+    for o, linie in sciezki_pion().items():
+        L[o], T[o] = [], []
+        for l, ty in zip(linie, typy_pion()[o]):
+            for k in (_przytnij(l[0]) if o == 1 else [l[0]]): L[o].append((k, False, False)); T[o].append(ty)
+    L[1] += [(l, False, False) for l in luki()]; T[1] += ['wkl'] * len(luki())
+    return L, T
+
+
 @functools.lru_cache(None)
 def typy_pion():
     """wypukłe / wklęsłe na przemian z sąsiadami; zawsze wklęsłe na ścianie 0 (na niej wieża leży na blacie) i na kluczu zasilania;
@@ -80,7 +122,7 @@ def typy_pion():
 
 _pasek = W.bryla_paska
 W.bryla_paska = lambda l, prz: _pasek((l[0], False, False), prz)      # bez kropek także na dachu
-W.sciezki_skos, W.typy_paskow = sciezki_pion, typy_pion
+W.sciezki_skos, W.typy_paskow = (lambda: ciete()[0]), (lambda: ciete()[1])
 
 
 def zapisz_pare(baza, sc, nazwa, obrot, dz=True):
@@ -104,7 +146,7 @@ def nawis(nazwa, gladka, para, obrot):
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); os.makedirs(OUT, exist_ok=True)
-    LIN, TYP = sciezki_pion(), typy_pion()
+    LIN, TYP = ciete()
     for o, n in ((1, 'pierścień 1'), (3, 'pierścień 3'), ('K', 'klapka')):
         m = W.miara(LIN[o]); print(f'{n}: {m[0]} ścieżek, {m[1]} mm, {m[2]} zgięć, wypukłe {TYP[o].count("wyp")}, wklęsłe {TYP[o].count("wkl")}')
     P1, P2, P3 = W.pierscien1(), W.pierscien2(), W.pierscien3(); BS, LS, LOK = W.sciezki_scian(); BD, _ = W.sciezki_dachu()
@@ -116,11 +158,13 @@ if __name__ == '__main__':
         from render3d import render
         ZL, SR, BI, CZ = '#c9a24a', '#9d9da3', '#f7f5ee', '#2b2b2f'
         seg = m3.Manifold.batch_boolean([W.segment_w_wiezy(i, False)[0] for i in W.SCIANY_SEG], m3.OpType.Add)
-        cz = [(A1[0], ZL), (A1[1], BI), (P2, SR), (seg, CZ), (A3[0], ZL), (A3[1], BI), (KL[0], ZL), (KL[1], BI)]
+        import wneki_imitacje as WI, beben as BE
+        wn = [(q, k) for m in [WI.para(n) for n in WI.GRUPY] + [BE.beben_para()] for q, k in zip(m, ('#8a6b45', BI))]
+        cz = wn + [(A1[0], ZL), (A1[1], BI), (P2, SR), (seg, CZ), (A3[0], ZL), (A3[1], BI), (KL[0], ZL), (KL[1], BI)]
         ar = Image.new('RGB', (1900, 960), (246, 242, 233)); d = ImageDraw.Draw(ar); f = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
         d.text((30, 22), 'Wieża, wariant 2 — pionowe ścieżki jak na baterii: raz wypukłe, raz wklęsłe (0,4 mm), bez kropek', font=f(28, 'bd'), fill='#2a241c')
-        for x, az in ((10, 105), (560, 215)): ar.paste(render(cz, az, 16, 540, 2.95, (0, 0, 128), 860), (x, 80))
-        ar.paste(render([(A1[0], ZL), (A1[1], BI)], 205, 8, 740, 10.5, (-26, -52, 62), 780), (1130, 90)); d.text((1130, 885), 'zbliżenie dolnego pierścienia', font=f(22), fill='#5a5146')
+        for x, az in ((10, 72), (560, 252)): ar.paste(render(cz, az, 16, 540, 2.95, (0, 0, 128), 860), (x, 80))
+        ar.paste(render([(A1[0], ZL), (A1[1], BI)] + wn, 252, 10, 740, 7.4, (0, 0, 58), 780), (1130, 90)); d.text((1130, 885), 'dolny pierścień: wnęki z paskami w górę, w bok i w dół', font=f(22), fill='#5a5146')
         ar.save(os.path.join(TU, 'podglad', 'wieza_v2.png')); print('podgląd: cad/podglad/wieza_v2.png')
     if 'podglad' in sys.argv: sys.exit()
 
