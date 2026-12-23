@@ -15,7 +15,7 @@
 #
 # Uruchom: python cad/totemy.py [kogut.3mf] [sowa.3mf] [folder]   (zapisuje też cad/stl/testy/test_stopa_totemu.stl)
 #   domyślnie: Documents/_MEGA/Bambu/68_Rebirth/gallo_tribal.3mf i sowa.3mf → totem_kogut.stl, totem_sowa.stl,
-#   totem_dekielek.stl (×2, ten sam do obu) w tym samym folderze
+#   totem_dekielek.stl (Kogut) w tym samym folderze; dekielek SOWY z muszlą: python cad/totemy.py sowa-dekielek → cad/stl/totemy/
 # Wymaga: pip install manifold3d trimesh fonttools
 import os, re, sys, zipfile
 import numpy as np, manifold3d as m3
@@ -89,6 +89,43 @@ def dekielek():
     return m3.Manifold.cylinder(DEK_T, DEK_D / 2 - DEK_FAZ, DEK_D / 2, 128)
 
 
+# ---------- SOWA: dekielek z muszlą ślimaka (autor 2026-12-23) = podpowiedź Fibonacciego do kroku „tabliczki” ----------
+# Ten sam krążek Ø30 × 1 co dekielek obu totemów, ale z muszlą w drugim kolorze, zlicowaną ze spodem (0,4 mm). Drukować
+# razem (sowa_dekielek + sowa_dekielek_muszla jako 1 obiekt), spodem do stołu. Kogut zostaje ze zwykłym dekielkiem.
+# Własna geometria (bez siatek z MakerWorld), dlatego jest w repo: cad/stl/totemy/.
+MU_H, MU_R = 0.4, 12.6            # grubość wkładki, promień koła, w którym mieści się rysunek (płaski spód ma Ø28)
+
+
+def muszla():
+    obr, wz = 2.15, 3.0           # zwoje i ile razy promień rośnie na zwój; mniej komór niż w dużej wersji, żeby dysza 0,4 zdążyła
+    p = lambda o: 10.0 * wz ** (o - obr) * np.array([np.cos(2 * np.pi * o), np.sin(2 * np.pi * o)])
+    osie = [([p(o) for o in np.linspace(0.18, obr, 200)], 0.95)]
+    def przegroda(o, w):
+        a, b = p(o), p(o - 1); d = b - a; n = np.array([-d[1], d[0]])
+        osie.append(([a + d * u + n * 0.28 * np.sin(np.pi * u) for u in np.linspace(0, 1, 14)], w))
+    przegroda(obr - 0.02, 0.95)
+    k = 1.2
+    while k < obr - 0.25: przegroda(k, 0.7); k += 0.125
+    pkt = np.vstack([np.array(o) for o, _ in osie]); c = pkt.mean(0)
+    for i in range(4000): j = np.argmax(np.hypot(*(pkt - c).T)); c = c + (pkt[j] - c) / (i + 2)      # środek najmniejszego koła
+    s = (MU_R - 0.5) / np.hypot(*(pkt - c).T).max()
+    czesci = []
+    for os_, w in osie:
+        q = (np.array(os_) - c) * s
+        for a, b in zip(q, q[1:]):
+            czesci.append(m3.CrossSection.batch_hull([m3.CrossSection.circle(w / 2, 20).translate(list(a)), m3.CrossSection.circle(w / 2, 20).translate(list(b))]))
+    cs = m3.CrossSection.batch_boolean(czesci, m3.OpType.Add).simplify(0.01).mirror([1, 0])          # lustro: ogląda się od spodu
+    return m3.Manifold.extrude(cs, MU_H)
+
+
+def sowa_dekielek(out=None):
+    out = out or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stl', 'totemy'); os.makedirs(out, exist_ok=True)
+    m = muszla(); d = dekielek() - m
+    print('sowa_dekielek: bryły', len(d.decompose()), '+', len(m.decompose()), '| wspólne', round((d ^ m).volume(), 4), 'mm³ | braki',
+          round((dekielek() - d - m).volume(), 4), 'mm³ | muszla', [round(v, 1) for v in m.bounding_box()])
+    zapisz(d, os.path.join(out, 'sowa_dekielek.stl')); zapisz(m, os.path.join(out, 'sowa_dekielek_muszla.stl'))
+
+
 def zapisz(obj, plik):
     import trimesh
     me = obj.to_mesh(); v = np.asarray(me.vert_properties)[:, :3]; f = np.asarray(me.tri_verts)
@@ -96,6 +133,8 @@ def zapisz(obj, plik):
 
 
 if __name__ == '__main__':
+    sowa_dekielek()
+    if sys.argv[1:] == ['sowa-dekielek']: sys.exit()          # tylko dekielek z muszlą (nie potrzebuje modeli z MakerWorld)
     pliki = sys.argv[1:3] if len(sys.argv) > 2 else [os.path.join(BAZA, p) for _, p, _ in TOTEMY]
     out = sys.argv[3] if len(sys.argv) > 3 else os.path.dirname(pliki[0])
     for (nazwa, _, biegun), plik in zip(TOTEMY, pliki):

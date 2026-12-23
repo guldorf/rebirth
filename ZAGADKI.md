@@ -27,7 +27,7 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
   - **Wyblakłe zdjęcie** pokazuje wasz pokój, więc podpis „pracownia, jesień 2035” odpada → na odwrocie **„Nasz dom. Tu wszystko się zaczęło.”**
   - ~~**„Most w czasie” (krok 8) zastępuje fuzja pierwiastków**~~ → **od 2026-12-13 krok 8 to znów „Most w czasie”, w wersji z falami światła i soczewką** (fuzję trudno pokazać pionkami; niżej).
   - **Cyfry z sejfu** służą już tylko glifom: transmisja po sejfie mówi „Zapiszcie te cyfry. Otworzą wam drogę do maszyny.” (zamiast „wrócą do was jeszcze nie raz”).
-  - **Podpowiedź o Fibonaccim** (do tabliczek): transmisja po bateriach — „kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich — jak w muszli ślimaka albo w środku słonecznika. Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.”
+  - **Podpowiedź o Fibonaccim** (do tabliczek): transmisja po totemach (od 2026-12-23) + muszla na spodzie Sowy — „kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich — jak w muszli ślimaka albo w środku słonecznika. Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.”
   - **Fizyk budzi się przy fuzji** (krok 8), nie przy analizatorze: tylko on widzi liczby atomowe (hel 2, lit 3) i wie, że cel to węgiel 6; pozostali widzą symbole i nazwy oraz „Ktoś z Was rozumie materię”.
   - **Pudełko Atlas → karteczka z ukrytą naklejką NFC** (szczegóły w „Do zrobienia”).
   - **Kapsuła leży w schowku z trybami i wytacza się po zegarach** (decyzja autora 2026-12-08). **Próbka to odłamek wypalonego serca maszyny z 2059** — jej skład (analiza Fizyka) jest przepisem na nowe serce; mówi to transmisja po zegarach. **Próbka służy tylko analizie** (nie jest kluczem do zamka).
@@ -99,6 +99,7 @@ Skutki (rozwiązane w wersji 3): dawna nagroda za sejf (fragment 1 + 3 płytki +
 - **Zagadka matematyczna Logika → Zapłon reaktora** (autor 2026-12-15: „daj jej inny cel”; zamek płaskiego schowka odpadł, bo to już 3 suwaki na fazy Księżyca): nowy krok `zaplon` po planetach. Transmisja po planetach: „Reaktor czeka na zapłon. Zamknąłem go hasłem: jedynym słowem, którego Ikcelug nigdy by nie wpisał… Potem liczby. Ułóżcie je tak, jak każe logika, nie serce.” Logik wpisuje **IKCELUG** na telefonie → każdy telefon dostaje inne warunki (7 linijek rozdzielonych między graczy) → razem na kartce: **Os 9, Re 3, Nb 6, Ir 4** → Logik wpisuje kod zapłonu **Os Nb / Re Ir = 96 / 34** → reaktor rusza… i awaria (transmisja awaryjna = `zaplon`, `18_zaplon.wav`). Logik znów ma rolę w finale; bez nowych części (kartka i ołówek).
 
 ## Kolejność gry (wersja 4, 18 kroków, decyzja autora 2026-12-06: teleport, totemy przed bateriami)
+> **Wersja 5 (autor 2026-12-23): kroki 12 i 13 (kapsuła, baterie) są teraz PO kroku 15 (planety), przed zapłonem 15a.** Aktualna kolejność zawsze w `STEPS` w `docs/common.js`; tabela niżej jest historyczna.
 > Wersja 3 (2026-11-30, finał z mostem 2026-12-01) jest w historii gita. Zmiany: Kogut, Sowa i 4 baterie przychodzą **teleportem** w wieży, totemy przed bateriami, kapsuła z analizatorem otwiera schowek z resztą baterii, kryptex bez baterii, **szufladka niepotrzebna**.
 
 | Akt | # | Zagadka | Kto | Co daje |
@@ -554,7 +555,9 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - **Docelowa tarcza zegara** (`docs/ar/zegar.pdf`): ten sam mechanizm, który telefon rysuje w AR, nieruchomy i bez wskazówek; w aparacie ożywa.
   - **Obraz nieba**: 3 propozycje (`rekwizyty/niebo/propozycje.png`, generator `rekwizyty/generuj_niebo.py`): stara mapa, noc 2036, mosiężne planetarium. **Wybrana: stara mapa na pergaminie** (druk `docs/ar/niebo_A3.pdf`, `niebo_A4.pdf`). Planety w AR działają na niej w `docs/niebo.html`: 5 kul na 5 torach, przesuwane palcem; telefon nie mówi, które stoją źle.
   - **Finał**: po wyjęciu fiolki 5 s ciemności i ciszy, potem rdzeń bije jak serce i rusza ostatnia transmisja. Po epilogu **list z 2059**: każdy dostaje osobne podziękowanie za swój talent i czas gry, **pojedynczo, jedno po drugim**.
-  - **Podpowiedź Fibonacciego na spodzie klapki slotów: muszla ślimaka** (drugi kolor, równo z powierzchnią).
-  - **Baterie tuż przed finałem**: pytanie autora, propozycja kolejności czeka na decyzję.
+  - **Baterie przeniesione za planety, tuż przed zapłon** (wersja 5 kolejności): totemy → tabliczki → planety → **baterie → zapłon → awaria** → brama czasu → finał. Akt III „Niebo i światło” = totemy, tabliczki, planety; akt IV „Serce maszyny” = od baterii do finału.
+    - Szufladka z kołem-kluczem wysuwa się po **planetach** (nie po totemach).
+    - Transmisje od nowa: po totemach (kolejność na wieży, Fibonacci), po planetach (serce martwe, baterie, próbka), po bateriach (hasło do zapłonu). Radio z 3 listopada 2036 (data dla planet) gra po totemach.
+  - **Podpowiedź Fibonacciego: muszla ślimaka na spodzie Sowy** (dekielek Ø30 w 2 kolorach); spód klapki slotów zostaje gładki.
   - **Karteczka NFC**: zeskanować może każdy, ale Atlas otwiera się tylko na telefonie Astronoma, gdy jego talent się obudził (sprawdzone); inni widzą „Mapy nieba są zaszyfrowane”.
   - **Piaskownica** przeniesiona z panelu do Make Rebirth jako osobna zakładka; jest w niej też próba przesuwania segmentów z gwiazdozbiorami (`wieza.html?pokaz=1&przesun=1`: kolejność 1 · 2 · 3 · 5 · 8, po pomyłce 10 s ciszy i brzęczyk).

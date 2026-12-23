@@ -172,8 +172,8 @@ const TESTY = [
     ster: [{ typ: 'ws', k: 1, kolory: [['ciepły (wszystkie)', 255, 150, 50], ['zimny (wszystkie)', 170, 200, 255], ['zgaś', 0, 0, 0]], anim: [['po kolei', 1], ['rozruch (ładowanie)', 2]] }],
     uwagi: 'Po starcie: pierścień Słońca ciepły, Księżyca zimny (rdzeń zgaszony). „Po kolei” sprawdza kolejność w łańcuchu. Totem przez 1 mm blatu: odchylenie wyraźne, inny totem — znak przeciwny.' },
 
-  { id: 'szufladka', krok: 'totemy', esp: 'schowek', nazwa: 'Szufladka z kołem-kluczem (serwo SG90)',
-    opis: 'Po totemach serwo w bocznym trójkącie schowka wypycha szufladkę o ok. 18 mm.',
+  { id: 'szufladka', krok: 'planety', esp: 'schowek', nazwa: 'Szufladka z kołem-kluczem (serwo SG90)',
+    opis: 'Po planetach (od 2026-12-23) serwo w bocznym trójkącie schowka wypycha szufladkę o ok. 18 mm.',
     polacz: [serwo('szufladka', SCH.serwo_szufladka)],
     start: [],
     widok: [],

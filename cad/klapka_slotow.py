@@ -19,7 +19,7 @@
 # Segment 1 grubszy: na ściance 6 mm nadstawka 6,6 mm (razem 12,6), wgłębienie 84 × 280 × 8,6 nad dnem 4 mm (wtyki pogo
 # i diody jak dotąd), w długich bokach ramki kieszenie na rygle. Nadstawka 3,5 mm od osi zawiasów — składanie bez kolizji.
 #
-# Części (cad/stl/sloty/): klapka_obudowa + klapka_obudowa_muszla (dnem do stołu, 2 kolory jako 1 obiekt), klapka_rygiel_n (z bramkami — inny dla innej kombinacji), klapka_rygiel_s,
+# Części (cad/stl/sloty/): klapka_obudowa, klapka_rygiel_n (z bramkami — inny dla innej kombinacji), klapka_rygiel_s,
 #   klapka_tarcza, klapka_pokretlo, klapka_suwak (×3), klapka_wierzch + klapka_wierzch_znaki (wierzchem do stołu, 2 kolory
 #   jako 1 obiekt), segment1_sloty (ścianka z nadstawką; od 2026-12-21 w dnie 7 gniazd złącza pogo wciskanego od spodu,
 #   rowek na taśmę pod spodem; od 2026-12-21 bez diod przy slotach — sloty_dno()).
@@ -89,32 +89,6 @@ def obudowa():
     o += ext(prost(-IX, -8.5, 13.6, 15.6) + prost(8.5, IX, 13.6, 15.6) + prost(-IX, -8.5, -15.6, -13.6) + prost(8.5, IX, -15.6, -13.6), SK, A1)   # listwy prowadzące płyty
     for (x, y) in SLUP: o += ext(kolo(3.0, x, y, 48), SK, B0) - ext(kolo(0.85, x, y, 24), 0.4, B0 + 1)
     return o - ext(kolo(1.45, 0, 0, 32), 0.4, SK + 0.1)
-
-
-# ---------- muszla ślimaka na spodzie klapki (autor 2026-12-23) = podpowiedź Fibonacciego do kroku „tabliczki” ----------
-# Zlicowana wkładka 0,4 mm w drugim kolorze, w pierwszych warstwach obudowy (drukowanej dnem do stołu). Widać ją, gdy gracze
-# wyjmą klapkę i ją odwrócą. Komory rosną; bez cyfr — regułę („suma dwóch poprzednich”) podaje transmisja.
-MUSZLA_H, MUSZLA_R = 0.4, 54.0
-def muszla_2d():
-    obr, wz = 2.75, 2.75                         # liczba zwojów, ile razy promień rośnie na zwój
-    r = lambda o: MUSZLA_R * wz ** (o - obr)
-    p = lambda o, q=1.0: (q * r(o) * math.cos(2 * math.pi * o), q * r(o) * math.sin(2 * math.pi * o))
-    s = m3.CrossSection()
-    def lin(pts, w0, w1):
-        nonlocal s
-        for i in range(len(pts) - 1): s += stadion(*pts[i], *pts[i + 1], (w0 + (w1 - w0) * i / len(pts)) / 2)
-    lin([p(o) for o in np.linspace(0.25, obr, 260)], 0.8, 1.7)                          # zewnętrzna krawędź muszli
-    o = obr - 0.02                                                                         # ujście: łuk do poprzedniego zwoju
-    def przegroda(o, w):
-        a, b = np.array(p(o)), np.array(p(o - 1)); d = b - a; n = np.array([-d[1], d[0]])
-        lin([tuple(a + d * u + n * 0.30 * math.sin(math.pi * u)) for u in np.linspace(0, 1, 16)], w, w * 0.8)
-    przegroda(o, 1.7)
-    k = 1.26
-    while k < obr - 0.32: przegroda(k, 0.8 + 0.5 * (k - 1.26)); k += 0.083
-    b = s.bounds(); return s.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
-def muszla():
-    m = muszla_2d().mirror([1, 0]); b = m.bounds(); assert max(-b[0], b[2]) < FX - 3, b  # lustro: ogląda się ją od spodu
-    return ext(m, 0, MUSZLA_H)
 
 
 def tarcza(kat):
@@ -362,7 +336,7 @@ if __name__ == '__main__':
     W_, Z_ = pokrywa()
     n, s = rygle(0, 0)
     obr = lambda m: m.rotate([180, 0, 0])               # wierzchem do stołu
-    czesci = [('klapka_obudowa', obudowa() - muszla(), None), ('klapka_obudowa_muszla', muszla(), None), ('klapka_rygiel_n', n, None), ('klapka_rygiel_s', s, None),
+    czesci = [('klapka_obudowa', obudowa(), None), ('klapka_rygiel_n', n, None), ('klapka_rygiel_s', s, None),
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
               ('klapka_suwak', obr(suwak(0, 0)), None),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),

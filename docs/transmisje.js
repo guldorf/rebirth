@@ -133,15 +133,15 @@ const TRANSMISJE = {
     'Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.',
     'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
     'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
-  kola: { video: null, audio: 'audio/12_kola.wav', lines: [
-    'Serce maszyny bije. Słyszycie?',
-    'Tak samo biło, kiedy uruchomiłem ją pierwszy raz.',
+  totemy: { video: null, audio: 'audio/15_totemy.wav', lines: [
+    'Dzień i noc są dla mostu jak dwa brzegi rzeki.',
+    'Musieliście stanąć na obu naraz. Udało się.',
     'Czas, dzień i noc już dostroiliście. Zostało niebo.',
     'Jeden fałszywy ton i paczka znów zbłądzi.',
-    'Na wieży są znaki, których nikt z was nie zna.',
-    'Ktoś jednak umie czytać niebo. A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich — jak w muszli ślimaka albo w środku słonecznika.',
+    'Na wieży są znaki, których nikt z was nie zna. Ktoś jednak umie czytać niebo.',
+    'A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Sowa nosi taką pod sobą.',
     'Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.' ] },
-  radio_2036: { kind: 'radio', after: 'kola', paper: 'RADIO KRONIKA', date: '3 listopada 2036', title: 'Pierwsza próbka zadziałała', audio: 'audio/13_radio_2036.wav', lines: [
+  radio_2036: { kind: 'radio', after: 'totemy', paper: 'RADIO KRONIKA', date: '3 listopada 2036', title: 'Pierwsza próbka zadziałała', audio: 'audio/13_radio_2036.wav', lines: [
     'Mówi Radio Kronika. Mamy dla państwa wiadomość, na którą czekał cały świat.',
     'W nocy z drugiego na trzeciego listopada w małym laboratorium zadziałała pierwsza próbka leku na wirusa CH-36.',
     'Odkryła go młoda badaczka, która od czerwca prawie nie wychodziła z pracowni.',
@@ -170,12 +170,6 @@ const TRANSMISJE = {
     'Interpol nie wyklucza, że ukrywa się pod zmienionym nazwiskiem, gdzieś wśród zwykłych ludzi.',
     'Uroczystość odbyła się w tej samej sali, w której pięć lat temu ogłoszono stan zagrożenia.',
     'Złoty medal z rąk przewodniczącego Rady odebrała dr hab.' ] },
-  totemy: { video: null, audio: 'audio/15_totemy.wav', lines: [
-    'Dzień i noc są dla mostu jak dwa brzegi rzeki.',
-    'Musieliście stanąć na obu naraz. Udało się.',
-    'Ale serce maszyny wciąż jest martwe. Zasilą je baterie — część już macie, resztę maszyna odda sama.',
-    'Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu.',
-    'Nie wszystkie są potrzebne. Ktoś z was rozumie materię — niech zbada próbkę.' ] },
   radio_2058: { kind: 'radio', after: 'planety', paper: 'RADIO KRONIKA', date: '9 października 2058', title: 'Zegarmistrz i struny czasu', audio: 'audio/16_radio_2058.wav', lines: [
     'Radio Kronika, wiadomości ze świata nauki.',
     'W laboratorium chronofizyki na obrzeżach miasta trwają ostatnie testy urządzenia, które jego twórca nazywa Regulatorem Strun Czasu.',
@@ -187,13 +181,21 @@ const TRANSMISJE = {
     'Mówi, że nie chce zmieniać historii — chce tylko, żeby lek zdążył na czas.',
     'Pierwsza pełna próba zaplanowana jest na wiosnę przyszłego roku.',
     'Zapytany, czego się boi, odpowiedział: „Że utknę w jednym dniu na zawsze”.' ] },
-  // planety → zaplon (autor 2026-12-15, bez 4 fragmentów rdzenia): maszyna dostrojona, reaktor czeka na zapłon (hasło + zagadka Logika);
-  // po zapłonie reaktor rusza i gaśnie (telefony: rozruch i blackout) → transmisja awaryjna
+  // planety → baterie → zapłon (autor 2026-12-23: baterie tuż przed finałem): po planetach maszyna oddaje klucz do szkatułki z bateriami
   planety: { video: null, img: 'img/trans/fiolka.svg', audio: 'audio/17_planety.wav', lines: [
     'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
-    'Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra. Baterie żyją.',
-    'Reaktor czeka na zapłon. Zamknąłem go hasłem: jedynym słowem, którego Ikcelug nigdy by nie wpisał.',
+    'Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra.',
+    'Tylko serce maszyny wciąż jest martwe. Zasilą je baterie — część już macie, resztę maszyna odda sama.',
+    'Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu.',
+    'Nie wszystkie są potrzebne. Ktoś z was rozumie materię — niech zbada próbkę.' ] },
+  // baterie → zapłon (autor 2026-12-15, bez 4 fragmentów rdzenia): reaktor czeka na zapłon (hasło + zagadka Logika);
+  // po zapłonie reaktor rusza i gaśnie (telefony: rozruch i blackout) → transmisja awaryjna
+  kola: { video: null, audio: 'audio/12_kola.wav', lines: [
+    'Serce maszyny bije. Słyszycie?',
+    'Tak samo biło, kiedy uruchomiłem ją pierwszy raz.',
+    'Baterie żyją. Reaktor czeka już tylko na zapłon.',
+    'Zamknąłem go hasłem: jedynym słowem, którego Ikcelug nigdy by nie wpisał.',
     'Potem liczby. Ułóżcie je tak, jak każe logika, nie serce.' ] },
   zaplon: { video: null, audio: 'audio/18_zaplon.wav', title: 'TRANSMISJA AWARYJNA', lines: [
     'Kod przyjęty. Zapłon! Odpalam reaktor…',
