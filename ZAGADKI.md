@@ -554,4 +554,4 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - **Docelowa tarcza zegara** (`docs/ar/zegar.pdf`): ten sam mechanizm, który telefon rysuje w AR, nieruchomy i bez wskazówek; w aparacie ożywa.
   - **Obraz nieba**: 3 propozycje (`rekwizyty/niebo/propozycje.png`, generator `rekwizyty/generuj_niebo.py`): stara mapa, noc 2036, mosiężne planetarium. Do wyboru.
   - **Karteczka NFC**: zeskanować może każdy, ale Atlas otwiera się tylko na telefonie Astronoma, gdy jego talent się obudził (sprawdzone); inni widzą „Mapy nieba są zaszyfrowane”.
-  - **Piaskownica** przeniesiona z panelu do Make Rebirth jako osobna zakładka.
+  - **Piaskownica** przeniesiona z panelu do Make Rebirth jako osobna zakładka; jest w niej też próba przesuwania segmentów z gwiazdozbiorami (`wieza.html?pokaz=1&przesun=1`: kolejność 1 · 2 · 3 · 5 · 8, po pomyłce 10 s ciszy i brzęczyk).

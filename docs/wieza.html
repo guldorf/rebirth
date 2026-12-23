@@ -18,6 +18,14 @@
   #demoGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 520px; margin: 0 auto; }
   #demoGrid div { position: relative; aspect-ratio: 37 / 40; cursor: pointer; }
   #demoGrid img, #demoGrid canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* próba przesuwania segmentów (?pokaz=1&przesun=1): tor 37 × 70 mm, segment 37 × 40 idzie 30 mm w górę */
+  #tor { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: min(430px, calc((100dvh - 285px) / 1.89)); margin: 0 auto; }
+  #tor .t { position: relative; aspect-ratio: 37 / 70; border-radius: 8px; background: #17120d; box-shadow: inset 0 0 12px #000; }
+  #tor .s { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 37 / 40; cursor: grab; touch-action: none; transition: bottom .18s; border-radius: 5px; box-shadow: 0 3px 8px rgba(0,0,0,.6); user-select: none; }
+  #tor .s.reka { transition: none; cursor: grabbing; }
+  #tor .s img, #tor .s canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #tor.zle .s { box-shadow: 0 0 14px 3px rgba(220,70,40,.8); } #tor.ok .s.up { box-shadow: 0 0 16px 4px rgba(255,205,100,.9); }
+  #torOp { max-width: 430px; margin: 0 auto 14px; font-size: 14px; line-height: 1.45; color: #d9c8a4; } #torOp label { display: block; margin-top: 8px; color: #f0d58a; cursor: pointer; }
   .hidden { display: none !important; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -39,7 +47,7 @@
   <p>Włącz aparat i skieruj go z bliska (ok. 15–25 cm) na jeden segment wieży.</p>
   <button id="go">Włącz aparat</button>
   <p id="err" style="color:#e07a5a"></p>
-  <p style="font-size:13px" id="tools"><a href="ar/gwiazdozbiory/arkusz.svg" target="_blank">Arkusz segmentów</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
+  <p style="font-size:13px" id="tools"><a href="ar/gwiazdozbiory/arkusz.svg" target="_blank">Arkusz segmentów</a> · <a href="#" id="demo">Podgląd bez aparatu</a> · <a href="?pokaz=1&przesun=1">Przesuwanie segmentów</a></p>
 </div>
 <div id="demoBox" class="hidden"><div id="demoGrid"></div></div>
 <div id="hint" class="hidden"><span id="hintTxt"></span></div>
@@ -206,6 +214,45 @@ $('demo').onclick = e => {
   hint('Dotknij segmentu — tak zobaczy go Astronom przez aparat.');
   const loop = now => { for (const L of LAYERS) if (L.on) drawLayer(L, now / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 };
+// próba przesuwania (piaskownica, ?pokaz=1&przesun=1): segmenty w górę w kolejności SAFE.WIEZA; zła kolejność → 10 s ciszy, potem brzęczyk
+// i wszystkie w dół (tak ma działać wieża, decyzja autora 2026-12-08). Nic nie zapisuje się w bazie.
+if (POKAZ && QS.has('przesun')) {
+  $('start').classList.add('hidden'); $('demoBox').classList.remove('hidden');
+  const op = document.createElement('div'), tor = document.createElement('div'), DOBRZE = SAFE.WIEZA.split('').map(Number), CISZA = 10000;
+  op.id = 'torOp'; tor.id = 'tor'; $('demoBox').style.paddingTop = '14px'; $('demoGrid').remove(); $('demoBox').append(op, tor);
+  op.innerHTML = 'Przesuń segmenty w górę palcem albo myszką (albo ich dotknij) we właściwej kolejności. Po pomyłce wieża milczy 10 sekund, dopiero potem brzęczy. Wtedy opuść wszystkie i zacznij od nowa.'
+    + '<label><input type="checkbox" id="oczy"> patrz oczami Astronoma (znaki planet)</label>';
+  let ac = null, kol = [], blad = 0, brzeczal = false, gotowe = false;
+  const ton = (f, od, ile, typ, gl) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime + od, o = ac.createOscillator(), g = ac.createGain(); o.type = typ; o.frequency.value = f; g.gain.setValueAtTime(gl, t); g.gain.exponentialRampToValueAtTime(.001, t + ile); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + ile); } catch (e) {} };
+  const naDole = () => !tor.querySelector('.s.up');
+  const zmiana = (n, wGore) => {
+    if (gotowe) { if (naDole()) { gotowe = false; kol = []; tor.classList.remove('ok'); hint('Od nowa: wszystkie segmenty na dole.'); } return; }
+    ton(wGore ? 620 : 430, 0, .06, 'square', .08);
+    if (naDole()) { clearTimeout(blad); blad = 0; brzeczal = false; kol = []; tor.classList.remove('zle'); hint('Wszystkie na dole. Możesz zaczynać.'); return; }
+    if (blad) return;
+    if (wGore) kol.push(n);
+    if (wGore && DOBRZE[kol.length - 1] === n) {
+      if (kol.length === DOBRZE.length) { gotowe = true; tor.classList.add('ok'); [523, 659, 784, 1047].forEach((f, i) => ton(f, i * .14, .5, 'sine', .25)); hint('Dobra kolejność. Wieża oddaje dyplom.'); }
+      else hint('Podniesione: ' + kol.length);
+      return;
+    }
+    hint('Podniesione: ' + tor.querySelectorAll('.s.up').length);            // gracz jeszcze nie wie, że to pomyłka
+    blad = setTimeout(() => { brzeczal = true; tor.classList.add('zle'); ton(110, 0, .9, 'sawtooth', .35); ton(117, 0, .9, 'sawtooth', .3); if (navigator.vibrate) navigator.vibrate(400); hint('Bzzz! Zła kolejność. Opuść wszystkie segmenty.'); }, CISZA);
+  };
+  for (const n of [7, 3, 9, 1, 6, 2, 8, 4, 5]) {                              // na wieży segmenty nie stoją po kolei
+    const L = LAYERS.find(l => l.s.n === n), t = document.createElement('div'), s = document.createElement('div'), im = document.createElement('img');
+    t.className = 't'; s.className = 's'; s.dataset.n = n; s.title = L.s.g; im.src = 'ar/gwiazdozbiory/segment-' + n + '.svg?v=' + V; im.draggable = false; s.append(im, L.cv); t.append(s); tor.append(t);
+    let y0 = null, b0 = 0, ruch = 0; const SK = 30 / 70;
+    const ustaw = up => { const byl = s.classList.contains('up'); s.classList.toggle('up', up); s.style.bottom = up ? (SK * 100) + '%' : '0'; if (byl !== up) zmiana(n, up); };
+    s.onpointerdown = e => { s.setPointerCapture(e.pointerId); y0 = e.clientY; b0 = s.classList.contains('up') ? SK : 0; ruch = 0; s.classList.add('reka'); };
+    s.onpointermove = e => { if (y0 === null) return; const d = (y0 - e.clientY) / t.clientHeight; ruch = Math.max(ruch, Math.abs(y0 - e.clientY)); s.style.bottom = Math.min(SK, Math.max(0, b0 + d)) * 100 + '%'; };
+    s.onpointerup = () => { if (y0 === null) return; y0 = null; s.classList.remove('reka'); ustaw(ruch < 6 ? !s.classList.contains('up') : parseFloat(s.style.bottom) > SK * 50); };
+    s.onpointercancel = () => { y0 = null; s.classList.remove('reka'); ustaw(s.classList.contains('up')); };
+  }
+  $('oczy').onchange = () => { const t = performance.now() / 1000; for (const L of LAYERS) { L.on = $('oczy').checked; L.t0 = t; drawLayer(L, t); } };
+  const loop = now => { for (const L of LAYERS) if (L.on) drawLayer(L, now / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  hint('Wszystkie na dole. Możesz zaczynać.');
+}
 if (QS.has('wszystkie')) { $('demo').click(); document.querySelectorAll('#demoGrid div').forEach(d => d.click()); }
 </script>
 </body>
