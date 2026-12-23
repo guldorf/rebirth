@@ -197,6 +197,8 @@ Układ z `tryby_uklad.json` (robi go `rekwizyty/generuj_tryby.js`, rysunek `docs
 - Skrypt sprawdza: każde koło jedna bryła, zazębienia bez kolizji (koło obrócone, ząb we wrębie), koła niezazębione min. 1,7 mm od siebie, osie w płycie, korpus silnika pod pleksą.
 - Luz: 0,15 mm na rozstawie osi + ząb pocieniony 0,05 na stronę (`LUZ_ZEBA`); gdy koła chodzą ciężko — zwiększ `LUZ_ZEBA` albo `OTW_D` i wyeksportuj ponownie: `python cad/tryby.py`.
 
+- **Schemat połączeń slotów** (2026-12-23): `schemat_slotow.py` → `podglad/schemat_slotow.png` — sloty, płytka z rezystorami 10 kΩ i nóżki ESP32-S3.
+
 ## Szkatułka rdzenia — `rdzen_szkatulka.py` (2026-12-19, mechanizm na dźwigni od 2026-12-21)
 - Na wierzchu przedniego sześciokąta (po rozłożeniu zamek leży do stołu). Sześciokąt bok 62, wysokość 25 mm: w zamkniętym pudełku nad nim leży wieża (zostaje ok. 27 mm), a większa szkatułka zahaczyłaby o schowek z trybami i schowek pod niebem. Środek szkatułki **29 mm od środka zamka w stronę wierzchołka naprzeciw zawleczki**; klej + 3 wkręty.
 - **Autor 2026-12-21**: bębenek z kołami był za drobny → **dźwignia**; i ma nie być widać, którędy wyjdzie fiolka → **w każdym z 6 boków taki sam otwór Ø11**; fiolka ma z tyłu przyklejony magnes, żeby sama się nie wysunęła.
