@@ -14,10 +14,10 @@ TOR_N = 6                          # torów na ścianę (co ok. 6,8 mm; na bater
 P = W.BOK / TOR_N
 ODST = 0.68 * P                    # najmniejsza odległość osi dwóch ścieżek (równoległe skoki sąsiadów mają 0,71 · P)
 ZIARNO, PROBY = 7, 14
-W.REL_H, W.REL_R, W.REL_K = 0.4, 0.7, 0.7          # ścieżka 1,4 mm jak na baterii, 0,4 mm ponad / pod licem
+W.REL_H, W.REL_R, W.REL_K = 0.4, 0.846, 0.846      # ścieżka 1,69 mm (przy 1,68 siatka dolnego pierścienia nieszczelna po zapisie; autor 2026-12-23: +20 %, było 1,4), 0,4 mm ponad / pod licem
 _RL = (W.REL_R ** 2 + W.REL_H ** 2) / (2 * W.REL_H)
 W.LUK = [(h, math.sqrt(_RL ** 2 - (_RL - W.REL_H + h) ** 2)) for h in (0.0, 0.1, 0.2, 0.28, 0.34, 0.385)]
-W.SZER = 2 * W.REL_R
+W.SZER = 1.4                       # tylko do odstępów od otworów — układ ścieżek zostaje ten sam co przy 1,4
 
 
 def _losuj(ziarno):
