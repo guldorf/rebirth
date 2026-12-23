@@ -114,6 +114,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"schowek_tryby","f":"bok_u0.stl","p":"cad/stl/schowek_tryby/bok_u0.stl","png":"schowek_tryby__bok_u0.png","mm":[45.9,154.0,3.5]},
 {"g":"schowek_tryby","f":"bok_u300.stl","p":"cad/stl/schowek_tryby/bok_u300.stl","png":"schowek_tryby__bok_u300.png","mm":[45.9,154.0,6.0]},
 {"g":"schowek_tryby","f":"dystanse.stl","p":"cad/stl/schowek_tryby/dystanse.stl","png":"schowek_tryby__dystanse.png","mm":[61.0,21.5,7.5]},
+{"g":"schowek_tryby","f":"esp_podstawka.stl","p":"cad/stl/schowek_tryby/esp_podstawka.stl","png":"schowek_tryby__esp_podstawka.png","mm":[38.8,62.3,13.6]},
 {"g":"schowek_tryby","f":"kostka_magnesy.stl","p":"cad/stl/schowek_tryby/kostka_magnesy.stl","png":"schowek_tryby__kostka_magnesy.png","mm":[14.3,51.1,8.0]},
 {"g":"schowek_tryby","f":"rezystory_podstawka.stl","p":"cad/stl/schowek_tryby/rezystory_podstawka.stl","png":"schowek_tryby__rezystory_podstawka.png","mm":[46.0,31.5,3.8]},
 {"g":"sloty","f":"klapka_obudowa.stl","p":"cad/stl/sloty/klapka_obudowa.stl","png":"sloty__klapka_obudowa.png","mm":[83.4,279.4,4.6]},
