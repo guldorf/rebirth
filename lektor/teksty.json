@@ -25,11 +25,11 @@
   "key": "pierscienie",
   "lines": [
    "Maszyna otwarta. Pierwszy raz od dziesięciu lat ktoś zajrzał do środka.",
-   "Na planszy leży mój list. Ogień zawsze zabiera tę samą część.",
+   "Wokół wieży owinięty jest mój list. Ogień zawsze zabiera tę samą część.",
    "Nie każdy go odczyta. Tylko jedno z was potrafi zajrzeć w przeszłość — reszta zobaczy zwykły, nadpalony papier.",
    "Znajdźcie tę osobę. Bez niej wieża się nie obudzi."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+24%' pitch='+4%'>Maszyna otwarta. Pierwszy raz od dziesięciu lat ktoś zajrzał do środka.</prosody><break time='404ms'/><prosody rate='+15%' pitch='+7%'>Na planszy leży mój list. Ogień zawsze zabiera tę samą część.</prosody><break time='404ms'/><prosody rate='+18%' pitch='+6%'>Nie każdy go odczyta. Tylko jedno z was potrafi zajrzeć w przeszłość — reszta zobaczy zwykły, nadpalony papier.</prosody><break time='404ms'/><prosody rate='+20%' pitch='+4%'>Znajdźcie tę osobę. Bez niej wieża się nie o<break time='110ms'/>obudzi.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+24%' pitch='+4%'>Maszyna otwarta. Pierwszy raz od dziesięciu lat ktoś zajrzał do środka.</prosody><break time='404ms'/><prosody rate='+15%' pitch='+7%'>Wokół wieży owinięty jest mój list. Ogień zawsze zabiera tę samą część.</prosody><break time='404ms'/><prosody rate='+18%' pitch='+6%'>Nie każdy go odczyta. Tylko jedno z was potrafi zajrzeć w przeszłość — reszta zobaczy zwykły, nadpalony papier.</prosody><break time='404ms'/><prosody rate='+20%' pitch='+4%'>Znajdźcie tę osobę. Bez niej wieża się nie o<break time='110ms'/>obudzi.</prosody></speak>"
  },
  {
   "key": "list",

@@ -37,7 +37,7 @@ const TRANSMISJE = {
     'Trzy znaki, trzy pierścienie. Maszyna otworzy się tylko przed nimi.' ] },
   pierscienie: { video: null, audio: 'audio/03_pierscienie.wav', lines: [
     'Maszyna otwarta. Pierwszy raz od dziesięciu lat ktoś zajrzał do środka.',
-    'Na planszy leży mój list. Ogień zawsze zabiera tę samą część.',
+    'Wokół wieży owinięty jest mój list. Ogień zawsze zabiera tę samą część.',
     'Nie każdy go odczyta. Tylko jedno z was potrafi zajrzeć w przeszłość — reszta zobaczy zwykły, nadpalony papier.',
     'Znajdźcie tę osobę. Bez niej wieża się nie obudzi.' ] },
   list: { video: null, audio: 'audio/04_list.wav', lines: [
