@@ -175,10 +175,10 @@
    "Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.",
    "Dziewięciu na dziesięciu.",
    "Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.",
-   "Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.",
+   "Zostało niebo. Pięć planet musi stanąć tak, jak stały tej nocy, gdy zadziałała pierwsza próbka.",
    "Ktoś z was wie, jak wtedy wyglądało niebo. Karteczka z wieży pomoże mu sobie przypomnieć — wystarczy, że przyłoży ją do telefonu."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+10%' pitch='+7%'>W tamtych latach nikt nie patrzył w gwiazdy.</prosody><break time='456ms'/><prosody rate='+13%' pitch='+6%'>Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.</prosody><break time='456ms'/><prosody rate='+17%' pitch='+6%'>Dziewięciu na dziesięciu.</prosody><break time='456ms'/><prosody rate='+15%' pitch='+4%'>Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek za<break time='110ms'/>zapytać.</prosody><break time='456ms'/><prosody rate='+16%' pitch='+6%'>Zostało niebo. Pięć planet musi stanąć tak jak tamtej nocy.</prosody><break time='456ms'/><prosody rate='+23%' pitch='+4%'>Ktoś z was wie, jak wtedy wyglądało niebo. Karteczka z wieży pomoże mu sobie przypomnieć — wystarczy, że przyłoży ją do telefonu.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+10%' pitch='+7%'>W tamtych latach nikt nie patrzył w gwiazdy.</prosody><break time='456ms'/><prosody rate='+13%' pitch='+6%'>Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.</prosody><break time='456ms'/><prosody rate='+17%' pitch='+6%'>Dziewięciu na dziesięciu.</prosody><break time='456ms'/><prosody rate='+15%' pitch='+4%'>Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek za<break time='110ms'/>zapytać.</prosody><break time='456ms'/><prosody rate='+16%' pitch='+6%'>Zostało niebo. Pięć planet musi stanąć tak, jak stały tej nocy, gdy zadziałała pierwsza próbka.</prosody><break time='456ms'/><prosody rate='+23%' pitch='+4%'>Ktoś z was wie, jak wtedy wyglądało niebo. Karteczka z wieży pomoże mu sobie przypomnieć — wystarczy, że przyłoży ją do telefonu.</prosody></speak>"
  },
  {
   "key": "radio_2058",
