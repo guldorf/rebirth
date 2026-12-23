@@ -189,7 +189,7 @@ const TESTY = [
     start: ['SLOT ' + SCH.slotA.join(',') + ' ' + SCH.slotB.join(',')],
     widok: [{ typ: 'sloty' }],
     ster: [],
-    uwagi: 'Odczyt daleko od tabeli (> 90 mV) = zły rezystor albo odwrotnie wpięta bateria. Pusty slot musi pokazywać ok. 3100 mV — jeśli pokazuje 0–900 mV i skacze, B nie ma rezystora 10 kΩ do 3,3 V (wejście „pływa”). Bateria liczy się po 3 takich samych odczytach. „Świeć we wszystkich” zapala diody bez rozpoznawania (test samej diody).' },
+    uwagi: 'Odczyt daleko od tabeli (> 90 mV) = zły rezystor albo odwrotnie wpięta bateria. Pusty slot musi pokazywać ok. 3100 mV — jeśli pokazuje 0–900 mV i skacze, B nie ma rezystora 10 kΩ do 3,3 V (wejście „pływa”). Bateria liczy się po 3 takich samych odczytach. „Świeć we wszystkich” zapala diody bez rozpoznawania (test samej diody). Lista „światło” pokazuje 3 rodzaje świecenia także na jednej baterii (wymaga programu 2026-12-23).' },
 
   // ~~diody przy slotach~~ — od 2026-12-21 (autor) nie ma: wystarczy, że zaświeci się bateria
 

@@ -177,8 +177,9 @@ void swiatla(uint32_t t) {
         if (jest) plomien(i, t); else ustawJasnosc(i, 0);
         if (jest) kolorSlotu(i, 40, 22, 4); else kolorSlotu(i, 0, 0, 0);   // przyłożona (każda) = ciepłe światło
         break;
-      case REAKTOR1: case REAKTOR2: {                            // wszystkie pulsują razem
-        float f = 0.55f + 0.45f * sinf(dt / 160.0f);
+      case REAKTOR1: case REAKTOR2: {                            // autor 2026-12-23: 5 baterii pulsuje razem i gaśnie do zera, 6 pulsuje, ale nie gaśnie
+        const float okres = faza == REAKTOR1 ? 2400 : 1600, mn = faza == REAKTOR1 ? 0.0f : 0.45f;
+        float f = mn + (1 - mn) * (0.5f - 0.5f * cosf(2 * PI * fmodf(dt, okres) / okres));
         if (jest) ustawJasnosc(i, f); else ustawJasnosc(i, 0);
         kolorSlotu(i, 0, (uint8_t)(10 + 40 * f), (uint8_t)(30 + 30 * f));
         break; }

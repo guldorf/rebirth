@@ -35,7 +35,9 @@
 //   STEPK 64              tryby za korbą: tyle półkroków na klik enkodera (z ESP-NOW)
 //   STEPZ 1               tryby „zacięte” (po zalogowaniu): szarpnięcia do przodu i do tyłu, drżenie, pauzy; STEPZ 0 = stop
 //   SLOT 9,10,11,12,13,14,21 1,2,4,5,6,7,8   sloty baterii: nóżki A (plus, PWM) i B (minus, ADC + 10 kΩ do 3,3 V)
-//   SLOTF 31              płomień w slotach z maski (bit 0 = slot 1)       SLOT -  koniec
+//   SLOTF 31 0            światło w slotach z maski (bit 0 = slot 1); druga liczba = tryb (autor 2026-12-23):
+//                         0 (albo brak) każda bateria migocze sama jak płomień, 1 = 5 baterii: pulsują razem i gasną do zera,
+//                         2 = 6 baterii: pulsują razem, ale nie gasną          SLOT -  koniec
 //   NOW 1                 ESP-NOW: 1 = wysyłaj kliki enkodera (wieża), 2 = odbieraj (schowek), 0 = wył.
 //   WIFI sieć|hasło · NAZWA wieza · OTAHASLO x · AKTUALIZUJ [adres] · SIEC · RESTART — wgrywanie przez Wi-Fi (opis w zdalnie.h)
 // Wynik: co ok. 100 ms linijka JSON {"t":"s", …} z tym, co jest czytane; odpowiedzi {"t":"ok"|"err"|"i2c"|"df"|"now"|…}.
@@ -45,7 +47,7 @@
 #include <esp_now.h>
 #include <Adafruit_NeoPixel.h>
 
-#define WERSJA "2026-12-22"
+#define WERSJA "2026-12-23"
 #include "zdalnie.h"                 // wgrywanie przez Wi-Fi (OTA, strona, pobieranie z GitHuba)
 
 // ---------- wyjście na oba porty USB ----------
@@ -209,6 +211,10 @@ void stWylacz() { for (int i = 0; i < 4; i++) if (stPin[i] >= 0) digitalWrite(st
 
 // ---------- sloty baterii ----------
 int slA[7], slB[7]; int nSl = 0; uint32_t slMaska = 0; int slMv[7]; uint32_t slOst = 0, slPl[7]; float slJas[7], slCel[7];
+int slTryb = 0; uint32_t slTrybOd = 0, slOkr = 0;            // 0 płomień, 1 puls do zera (5 baterii), 2 puls bez gaśnięcia (6)
+const uint32_t PULS_MS[3] = { 0, 2400, 1600 };               // okres pulsu; po Gadolinie szybciej
+const float PULS_MIN[3] = { 0, 0.0, 0.45 };                  // najniższa jasność (przed korekcją gamma)
+float pulsJasnosc(int tryb, uint32_t dt) { return PULS_MIN[tryb] + (1 - PULS_MIN[tryb]) * (0.5f - 0.5f * cosf(2 * PI * (dt % PULS_MS[tryb]) / PULS_MS[tryb])); }
 
 // ---------- ESP-NOW ----------
 int nowTryb = 0; uint8_t BROAD[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }; volatile long nowOdebrane = 0; volatile long nowKliki = 0;
@@ -246,7 +252,7 @@ void pomoc() {
                       "S pin us (0=puść) | SRODEK 10,11,12 serwa na 1500 us | L pin 0-1023 | O pin 0/1 | WS k pin n | WSF k r g b | WSP k i r g b | WSB k jasn | WSA k anim",
                       "ENC clk dt | DF tx rx | DFV 0-30 | DFP n | DFS | STEP a,b,c,d | STEPM kroki ms | STEPT s lub ms (500 = reaktor) | STEPK n | STEPZ 1 zgrzyt",
                       "WIFI sieć|hasło | NAZWA wieza | OTAHASLO x | AKTUALIZUJ [adres] | SIEC | RESTART",
-                      "SLOT a1..a7 b1..b7 | SLOTF maska | NOW 0/1/2 | I info" };
+                      "SLOT a1..a7 b1..b7 | SLOTF maska tryb | NOW 0/1/2 | I info" };
   for (auto s : t) wyslij(String("{\"t\":\"pomoc\",\"m\":\"") + s + "\"}");
 }
 
@@ -345,14 +351,18 @@ void polecenie(String s) {
   else if (c == "STEPK") { if (stPin[0] >= 0) { stNaKlik = na ? a[0] : 0; ok("STEPK"); } else blad("najpierw STEP"); }
   else if (c == "SLOT") {
     for (int i = 0; i < nSl; i++) { pinMode(slA[i], INPUT); pinMode(slB[i], INPUT); }
-    nSl = 0; slMaska = 0; if (r == "-") { ok("SLOT koniec"); return; }
+    nSl = 0; slMaska = 0; slTryb = 0; if (r == "-") { ok("SLOT koniec"); return; }
     int sp2 = r.indexOf(' '); if (sp2 < 0) { blad("SLOT a1,.. b1,.."); return; }
     int pa[7], pb[7]; int n1 = lista(r.substring(0, sp2), pa, 7), n2 = lista(r.substring(sp2 + 1), pb, 7);
     if (n1 != n2 || !n1) { blad("SLOT: tyle samo A i B"); return; }
     for (int i = 0; i < n1; i++) { slA[i] = pa[i]; slB[i] = pb[i]; slJas[i] = slCel[i] = 0; slPl[i] = 0; pinMode(slB[i], INPUT); }
     nSl = n1; ok("SLOT " + String(nSl));
   }
-  else if (c == "SLOTF") { slMaska = na ? a[0] : 0; ok("SLOTF"); }
+  else if (c == "SLOTF") {
+    slMaska = na ? a[0] : 0; int tr = na > 1 ? constrain((int)a[1], 0, 2) : 0;
+    if (tr != slTryb) { slTryb = tr; slTrybOd = millis(); slOkr = 0; }     // przypomnienie co 2 s tym samym trybem nie przerywa pulsu
+    ok("SLOTF");
+  }
   else if (c == "NOW") {
     int t = na ? a[0] : 0;
     if (t && !nowStart()) { blad("ESP-NOW nie wystartował"); return; }
@@ -366,7 +376,11 @@ void polecenie(String s) {
 void slotyPetla() {
   if (!nSl) return;
   uint32_t t = millis();
-  if (t - slOst >= 200) {                          // pomiar: A = 0 V, B = ADC (diody gasną na ok. 3 ms)
+  // pomiar: A = 0 V, B = ADC (diody gasną na ok. 3 ms). W płomieniu co 200 ms — nie widać. W równym pulsie byłoby widać
+  // drżenie, dlatego tam mierzymy raz na okres, w najciemniejszym miejscu (początek okresu).
+  bool mierz = t - slOst >= 200;
+  if (slTryb) { uint32_t okr = (t - slTrybOd) / PULS_MS[slTryb] + 1; mierz = okr != slOkr; slOkr = okr; }
+  if (mierz) {
     slOst = t;
     for (int i = 0; i < nSl; i++) {
       if (trybPwm[slA[i]]) { pwmPisz(slA[i], 0); pwmStop(slA[i]); trybPwm[slA[i]] = 0; }
@@ -388,6 +402,7 @@ void slotyPetla() {
       if (slMaska & (1 << i)) { pinMode(slB[i], OUTPUT); digitalWrite(slB[i], 0); if (pwmStart(slA[i], 5000, 10)) trybPwm[slA[i]] = 2; }
   }
   for (int i = 0; i < nSl; i++) if ((slMaska & (1 << i)) && trybPwm[slA[i]] == 2) {
+    if (slTryb) { float j = pulsJasnosc(slTryb, t - slTrybOd); slJas[i] = j; pwmPisz(slA[i], (uint32_t)(j * j * 1023)); continue; }
     if (t >= slPl[i]) { slPl[i] = t + random(30, 80); slCel[i] = random(100) < 6 ? 0.25 : random(45, 101) / 100.0; }
     slJas[i] += (slCel[i] - slJas[i]) * 0.25;
     pwmPisz(slA[i], (uint32_t)(slJas[i] * slJas[i] * 1023));

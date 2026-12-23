@@ -233,8 +233,9 @@ function budujWidoki(t) {
     if (d.typ === 'now') e.innerHTML = '<div class="n">ESP-NOW: odebrane od wieży</div><div class="v">—</div><div class="s szary">tylko w trybie „za korbą”</div>';
     if (d.typ === 'mcp') { e.style.gridColumn = '1/-1'; e.innerHTML = '<div class="n">segmenty (MCP23017 0x' + d.adr.toString(16) + ')</div><div class="mcp">' + d.bity.map(b => '<div data-b="' + b[0] + '">' + esc(b[1]) + '<br><span>—</span></div>').join('') + '</div><div class="s szary"></div>'; }
     if (d.typ === 'sloty') { e.style.gridColumn = '1/-1'; e.innerHTML = '<div class="n">sloty 1–7 (napięcie na B, rozpoznana bateria)</div><div class="sloty">' + [1, 2, 3, 4, 5, 6, 7].map(i => '<div class="slot"><div class="szary">' + i + '</div><div class="sym">—</div><div class="mv szary"></div><div class="diag"></div></div>').join('') + '</div><div class="s"></div>'
-      + '<label class="szary" style="display:block;margin-top:6px"><input type="checkbox" class="swiec"> świeć we wszystkich slotach (test diod — bez rozpoznawania)</label>';
-      w.maska = -1; w.hist = [[], [], [], [], [], [], []]; w.mvh = [[], [], [], [], [], [], []]; w.stan = ['', '', '', '', '', '', '']; }
+      + '<label class="szary" style="display:block;margin-top:6px"><input type="checkbox" class="swiec"> świeć we wszystkich slotach (test diod — bez rozpoznawania)</label>'
+        + '<label class="szary" style="display:block;margin-top:6px">światło: <select class="tryb"><option value="">samo, z układu baterii</option><option value="0">1. po włożeniu: każda migocze sama</option><option value="1">2. pięć baterii: razem, gasną do zera</option><option value="2">3. sześć baterii: razem, nie gasną</option></select></label>';
+      w.maska = ''; w.hist = [[], [], [], [], [], [], []]; w.mvh = [[], [], [], [], [], [], []]; w.stan = ['', '', '', '', '', '', '']; }
   });
 }
 function rozpoznaj(mv) {
@@ -291,10 +292,12 @@ function odczyt(m) {
         x.classList.toggle('pal', !!(maska & (1 << i))); });
       // 2026-12-22: SLOTF także co 2 s — ESP zeruje diody po restarcie i po każdym SLOT, a strona wysyłała tylko przy zmianie
       const teraz = Date.now();
-      if (maska !== w.maska) { w.maska = maska; w.maskaT = teraz; wyslij('SLOTF ' + maska); }
-      else if (teraz - (w.maskaT || 0) > 2000) { w.maskaT = teraz; wyslij('SLOTF ' + maska, true); }   // przypomnienie bez wpisu w log
-      const kol = KOLEJNOSC.every((s, i) => sym[i] === s), gd = sym[5] === 'GD';
-      e.querySelector('.s').innerHTML = kol ? (gd ? '<span class="dobrze">REAKTOR (po awarii): BI HF DY PR RU + GD</span>' : '<span class="dobrze">REAKTOR DZIAŁA: BI HF DY PR RU</span>') : '<span class="szary">kolejność gry: BI HF DY PR RU na 1–5' + (d.awaria ? ', po awarii GD na 6' : '') + '</span>';
+      // światło (autor 2026-12-23): 0 = po włożeniu każda migocze sama, 1 = 5 dobrych: pulsują razem i gasną, 2 = z GD na 6.: pulsują, ale nie gasną
+      const gd = sym[5] === 'GD', kol = KOLEJNOSC.every((s, i) => sym[i] === s) && (gd || !sym[5]) && !sym[6];
+      const recznie = e.querySelector('.tryb').value, tryb = recznie !== '' ? +recznie : wszystkie || !kol ? 0 : gd ? 2 : 1, kom = 'SLOTF ' + maska + ' ' + tryb;
+      if (kom !== w.maska) { w.maska = kom; w.maskaT = teraz; wyslij(kom); }
+      else if (teraz - (w.maskaT || 0) > 2000) { w.maskaT = teraz; wyslij(kom, true); }   // przypomnienie bez wpisu w log
+      e.querySelector('.s').innerHTML = kol ? (gd ? '<span class="dobrze">REAKTOR (po awarii): BI HF DY PR RU + GD — pulsują razem, nie gasną</span>' : '<span class="dobrze">REAKTOR DZIAŁA: BI HF DY PR RU — pulsują razem i gasną</span>') : '<span class="szary">kolejność gry: BI HF DY PR RU na 1–5' + (d.awaria ? ', po awarii GD na 6' : '') + '</span>';
     }
   });
 }
