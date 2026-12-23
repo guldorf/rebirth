@@ -1,0 +1,140 @@
+# REBIRTH — wieża, WARIANT 2 (autor 2026-12-23): pionowe ścieżki jak na baterii pierwiastka (cad/bateria_kostka.py) — idą prosto w górę,
+# ze skokami pod 45° na sąsiedni tor, BEZ kropek na końcach, na zmianę wypukłe i wklęsłe. Wariant 1 (skos 30°, cad/wieza.py) zostaje bez zmian.
+# Kształt wieży, zawiasy, łączenia i kanał LED są wspólne (z cad/wieza.py), inny jest tylko wzór.
+# Pliki: cad/stl/wieza_v2/ (pierścienie 1 i 3, klapka kryptexu, klucz zasilania — każda para baza + ścieżki = 1 obiekt).
+# Reszta części (pierścień 2, segmenty, kielich, wkładka klucza …) z cad/stl/wieza i cad/stl/kryptex.
+# Uruchom: python cad/wieza_pionowa.py [podglad]   (podglad = tylko obrazek cad/podglad/wieza_v2.png)
+import os, sys, math, random, functools
+import numpy as np, manifold3d as m3, trimesh
+import wieza as W, kryptex_klapka as KK
+
+TU = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(TU, 'stl', 'wieza_v2')
+TOR_N = 6                          # torów na ścianę (co ok. 6,8 mm; na baterii 8 torów na 30 mm)
+P = W.BOK / TOR_N
+ODST = 0.68 * P                    # najmniejsza odległość osi dwóch ścieżek (równoległe skoki sąsiadów mają 0,71 · P)
+ZIARNO, PROBY = 7, 14
+W.REL_H, W.REL_R, W.REL_K = 0.4, 0.7, 0.7          # ścieżka 1,4 mm jak na baterii, 0,4 mm ponad / pod licem
+_RL = (W.REL_R ** 2 + W.REL_H ** 2) / (2 * W.REL_H)
+W.LUK = [(h, math.sqrt(_RL ** 2 - (_RL - W.REL_H + h) ** 2)) for h in (0.0, 0.1, 0.2, 0.28, 0.34, 0.385)]
+W.SZER = 2 * W.REL_R
+
+
+def _losuj(ziarno):
+    rnd = random.Random(ziarno); S, V, wolne = W.siatka(); odl = np.full(S.shape, 999.0); wyn = {1: [], 3: [], 'K': []}
+    X = lambda k: 1.5 * W.BOK + (k + 0.5) * P
+    for ob in (1, 3, 'K'):
+        a0, a1 = W.S_ZAKR[ob]; k0, k1 = round((a0 / W.BOK - 1.5) * TOR_N), round((a1 / W.BOK - 1.5) * TOR_N) - 1
+        z0, z1 = W.ZAKRESY_V[1 if ob == 1 else 3]; zd, zg = (z0, W.Z1) if ob == 1 else (W.Z2, z1)    # przy środkowym pierścieniu część ścieżek dochodzi do łączenia
+        for pr in range(1500):
+            k = rnd.randint(k0, k1); dlm = (0.55 * (z1 - z0) if pr < 350 else 16 if pr < 900 else 9)      # najpierw długie, potem wypełnianie
+            v0 = zd if rnd.random() < 0.45 else rnd.uniform(z0, z1 - dlm)
+            v1 = zg if rnd.random() < 0.4 else rnd.uniform(v0 + dlm, max(v0 + dlm, z1))
+            if v1 > zg or 0 < zg - v1 < 0.1: continue
+            pts = [(X(k), v0)]; v = v0
+            for _ in range(rnd.choice([0, 1, 1, 2, 2, 3])):
+                if v1 - v - P - 8 <= 0: break
+                vj = rnd.uniform(v + 4, v1 - P - 4); ki = rnd.choice([-1, 1])
+                if not k0 <= k + ki <= k1: break
+                pts += [(X(k), vj), (X(k + ki), vj + P)]; k += ki; v = vj + P
+            pts.append((X(k), v1))
+            q = np.concatenate([np.linspace(a, b, max(2, int(math.dist(a, b)) + 1)) for a, b in zip(pts[:-1], pts[1:])])
+            i, j = np.rint(q[:, 0]).astype(int), np.clip(np.rint(q[:, 1]).astype(int), 0, S.shape[1] - 1)
+            if not wolne[i, j].all() or odl[i, j].min() < ODST + 0.4: continue        # 0,4: siatka co 1 mm
+            wyn[ob].append((pts, False, False))
+            for a, b in zip(pts[:-1], pts[1:]):
+                dx, dy = b[0] - a[0], b[1] - a[1]; t = np.clip(((S - a[0]) * dx + (V - a[1]) * dy) / (dx * dx + dy * dy), 0, 1)
+                odl = np.minimum(odl, np.hypot(a[0] + t * dx - S, a[1] + t * dy - V))
+    return wyn
+
+
+@functools.lru_cache(None)
+def sciezki_pion():
+    """najgęstszy z PROBY losowań (jak na baterii)"""
+    return max((_losuj(ZIARNO * 100 + i) for i in range(PROBY)), key=lambda w: sum(W.miara(w[o])[1] for o in w))
+
+
+@functools.lru_cache(None)
+def typy_pion():
+    """wypukłe / wklęsłe na przemian z sąsiadami; zawsze wklęsłe na ścianie 0 (na niej wieża leży na blacie) i na kluczu zasilania;
+    ścieżki stykające się przez środkowy pierścień w tym samym torze mają ten sam typ"""
+    LIN = sciezki_pion(); el = [(o, k) for o in (1, 3, 'K') for k in range(len(LIN[o]))]; us = W.SC_USB * W.BOK + W.KL_U
+    doly = {round(LIN[1][k][0][-1][0], 2): (1, k) for k in range(len(LIN[1])) if LIN[1][k][0][-1][1] == W.Z1}
+    para = {(o, k): doly.get(round(LIN[o][k][0][0][0], 2)) for o, k in el if o != 1 and LIN[o][k][0][0][1] == W.Z2}
+    q = {e: np.concatenate([np.linspace(a, b, max(2, int(math.dist(a, b) / 2) + 1)) for a, b in zip(LIN[e[0]][e[1]][0][:-1], LIN[e[0]][e[1]][0][1:])]) for e in el}
+    typ = {}
+    zakaz = lambda p: p[:, 0].max() > 9.5 * W.BOK - 2.5 or ((abs(p[:, 0] - us) < W.KL_W / 2 + 3) & (p[:, 1] < W.KL_V0 + W.KL_H + 3)).any()
+    for e in el:
+        if zakaz(q[e]):
+            typ[e] = -1
+            if para.get(e): typ[para[e]] = -1
+    for e in sorted((e for e in el if e not in typ), key=lambda e: (q[e][:, 0].mean(), q[e][:, 1].mean())):
+        if e in typ: continue
+        if para.get(e) in typ: typ[e] = typ[para[e]]; continue
+        g = sum(z / max(math.sqrt(((q[e][:, None] - q[r][None]) ** 2).sum(-1).min()), 4.0) ** 2 for r, z in typ.items() if r != e)
+        typ[e] = 1 if g <= 0 else -1
+        if para.get(e): typ[para[e]] = typ[e]
+    return {o: ['wyp' if typ[(o, k)] > 0 else 'wkl' for k in range(len(LIN[o]))] for o in (1, 3, 'K')}
+
+
+_pasek = W.bryla_paska
+W.bryla_paska = lambda l, prz: _pasek((l[0], False, False), prz)      # bez kropek także na dachu
+W.sciezki_skos, W.typy_paskow = sciezki_pion, typy_pion
+
+
+def zapisz_pare(baza, sc, nazwa, obrot, dz=True):
+    bb = (baza.rotate([180, 0, 0]) if obrot else baza).bounding_box(); d = [-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2]]
+    for m, n in ((baza, nazwa + '_baza.stl'), (sc, nazwa + '_sciezki.stl')):
+        mm = W.do_stl((m.rotate([180, 0, 0]) if obrot else m).translate(d)); me = mm.to_mesh()
+        trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False).export(os.path.join(OUT, n))
+        b = mm.bounding_box(); t = trimesh.load(os.path.join(OUT, n))
+        print(f'  {n:32s} {b[3]-b[0]:6.1f} × {b[4]-b[1]:6.1f} × {b[5]-b[2]:6.1f} mm {mm.volume()/1000:7.2f} cm³  szczelny po wczytaniu: {t.is_watertight}')
+
+
+def nawis(nazwa, gladka, para, obrot):
+    """pole powierzchni licowej z nawisem > 55° dodane przez ścieżki (mm²)"""
+    w = []
+    for m in (gladka, para[0] + para[1]):
+        me = (m.rotate([180, 0, 0]) if obrot else m).to_mesh(); t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
+        c, n = t.triangles_center, t.face_normals
+        w.append(t.area_faces[(np.hypot(c[:, 0], c[:, 1]) > W.AP - 1.2) & (n[:, 2] < -math.sin(math.radians(55))) & (c[:, 2] > t.bounds[0, 2] + 0.05)].sum())
+    print(f'  nawisy > 55° na licu, {nazwa}: gładka {w[0]:.1f}, ze ścieżkami {w[1]:.1f} mm²')
+
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8'); os.makedirs(OUT, exist_ok=True)
+    LIN, TYP = sciezki_pion(), typy_pion()
+    for o, n in ((1, 'pierścień 1'), (3, 'pierścień 3'), ('K', 'klapka')):
+        m = W.miara(LIN[o]); print(f'{n}: {m[0]} ścieżek, {m[1]} mm, {m[2]} zgięć, wypukłe {TYP[o].count("wyp")}, wklęsłe {TYP[o].count("wkl")}')
+    P1, P2, P3 = W.pierscien1(), W.pierscien2(), W.pierscien3(); BS, LS, LOK = W.sciezki_scian(); BD, _ = W.sciezki_dachu()
+    A1, A3 = W.zloz(P1, BS[1]), W.zloz(P3, tuple(a + b for a, b in zip(BS[3], BD))); KL = KK.klapka()
+
+    # ---------------- podgląd (python wieza_pionowa.py pliki = bez obrazka) ----------------
+    if 'pliki' not in sys.argv:
+        from PIL import Image, ImageDraw, ImageFont
+        from render3d import render
+        ZL, SR, BI, CZ = '#c9a24a', '#9d9da3', '#f7f5ee', '#2b2b2f'
+        seg = m3.Manifold.batch_boolean([W.segment_w_wiezy(i, False)[0] for i in W.SCIANY_SEG], m3.OpType.Add)
+        cz = [(A1[0], ZL), (A1[1], BI), (P2, SR), (seg, CZ), (A3[0], ZL), (A3[1], BI), (KL[0], ZL), (KL[1], BI)]
+        ar = Image.new('RGB', (1900, 960), (246, 242, 233)); d = ImageDraw.Draw(ar); f = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
+        d.text((30, 22), 'Wieża, wariant 2 — pionowe ścieżki jak na baterii: raz wypukłe, raz wklęsłe (0,4 mm), bez kropek', font=f(28, 'bd'), fill='#2a241c')
+        for x, az in ((10, 105), (560, 215)): ar.paste(render(cz, az, 16, 540, 2.95, (0, 0, 128), 860), (x, 80))
+        ar.paste(render([(A1[0], ZL), (A1[1], BI)], 205, 8, 740, 10.5, (-26, -52, 62), 780), (1130, 90)); d.text((1130, 885), 'zbliżenie dolnego pierścienia', font=f(22), fill='#5a5146')
+        ar.save(os.path.join(TU, 'podglad', 'wieza_v2.png')); print('podgląd: cad/podglad/wieza_v2.png')
+    if 'podglad' in sys.argv: sys.exit()
+
+    # ---------------- pliki ----------------
+    print('pliki (cad/stl/wieza_v2):')
+    KZ, KWK = W.klucz_zasilania(), W.klucz_wklad(); lk = LOK[(1, W.SC_USB)]
+    assert (lk[0] ^ KZ).volume() < 1e-6, 'wypukła ścieżka na kluczu'
+    KZp = W.zloz(KZ, (m3.Manifold(),) + lk[1:])
+    zapisz_pare(*A1, 'wieza_1_dol', False); zapisz_pare(*A3, 'wieza_3_gora', True); zapisz_pare(*KL, 'klapka_kryptexu', True); zapisz_pare(*KZp, 'klucz_zasilania', False)
+
+    # ---------------- kontrole ----------------
+    kol = lambda a, b: round((a ^ b).volume(), 3); R1, R3, K_ = A1[0] + A1[1], A3[0] + A3[1], KL[0] + KL[1]
+    print('kontrole (mm³): baza / ścieżki', [kol(*x) for x in (A1, A3, KL, KZp)], '| pierścienie 1/2, 2/3', kol(R1, P2), kol(P2, R3))
+    print('  klapka zamknięta / pierścień 2, 3:', kol(K_, P2), kol(K_, R3), '| otwarta 25, 50, 75°:',
+          [(kol(o, R3), kol(o, P2)) for th in (25, 50, 75) for o in [K_.translate([-KK.H[0], -KK.H[1], 0]).rotate([0, 0, th * (1 if KK.TH[-1] > 0 else -1)]).translate([KK.H[0], KK.H[1], 0])]])
+    print('  klucz zasilania / pierścień 1:', kol(W.na_scianie(W.SC_USB, KZp[0] + KZp[1] + KWK), R1), '| profil LED / pierścienie 1, 3:', kol(W.profil_led(), R1), kol(W.profil_led(), R3))
+    y0 = max((A + B).bounding_box()[4] for A, B in (A1, A3, KL)); print(f'  ściana 0 (leży na blacie) wystaje ponad lico: {y0 - W.AP:.3f} mm')
+    nawis('pierścień 1', P1, A1, False); nawis('pierścień 3', P3, A3, True)
