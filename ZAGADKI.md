@@ -447,6 +447,7 @@ Zagadka daje **zmienną x** (przesunięcie w minutach, np. **15**), a z niej pra
 
 ## Zdjęcie pokoju w innym mieszkaniu (autor 2026-12-18)
 
+- **Skanowanie na przycisk „SCAN”** (autor 2026-12-23): wyblakłe zdjęcie, projekt wieży i dyplom nie odbudowują się już same z cząsteczek. Gracz naciska „SCAN” 5 razy; każde naciśnięcie = laser w poziomie i w pionie, obraz wraca fragmentami (16, 35, 56, 77, 100 %). Kółko na kryjówce, słowo-klucz i nazwisko dopiero przy ostatnim. List z książkami bez zmian (sam skanuje 20 razy).
 - **Generator w przeglądarce: `docs/zdjecie-gen.html`** (Make Rebirth → Piaskownica → „Zdjęcie pokoju”, wymaga logowania mistrza gry). Zdjęcie z telefonu → przesunięcie kadru → 📍 kryjówka (figurka) + ▦ rozmycia (zdjęcia w ramkach, twarze) → „odtworzona” wersja (rysunek) z zaznaczoną kryjówką. **Autor 2026-12-18: wydruk zawsze ten sam** — jedna wyblakła odbitka (`docs/ar/zdjecie.png`, ona jest też znacznikiem AR); po skanowaniu odbudowuje się na niej **nowe** zdjęcie pokoju z nową kryjówką.
 - **Zapis w stanie gry** (`games/<gra>/pliki/zdjecie`), nie w publicznym repo; reset gry go nie kasuje. Soczewka `ar.html?co=zdjecie` bierze je stamtąd, bez wpisu — zdjęcie domyślne z repo (`rekwizyty/generuj_zdjecie.py`). Znacznik się nie zmienia, więc telefony nie muszą się niczego uczyć od nowa.
 
