@@ -83,7 +83,7 @@ const ROZPISKA = [
   ] },
   { id: 'el', nazwa: 'Elementy elektryczne', opis: 'zaznacz, co już masz', lista: [
     { id: 'el-esp-wieza', co: 'ESP32-S3 DevKit — wieża', domyslnie: true },
-    { id: 'el-esp-schowek', co: 'ESP32-S3 DevKit — schowek z trybami (sloty baterii na segmencie 1, diody, silnik trybów)' },
+    { id: 'el-esp-schowek', co: 'ESP32-S3 DevKit — schowek z trybami (sloty baterii na segmencie 1, diody, silnik trybów)', domyslnie: true, info: 'autor ma dwa ESP32-S3 (2026-12-23); 19 nóżek: 7 × B (ADC1), 7 × A, serwo szufladki, 4 × silnik. Zwykłe ESP32 (DOIT) się nie nadaje: pomiar przy Wi-Fi i świecenie naraz tylko na GPIO 32 i 33' },
     { id: 'el-plytka-slotow', co: 'Gniazda pogo 7 slotów pod dnem segmentu 1 + taśma 14 żył (7 × A, 7 × B) przez zawias 1|5 do ESP schowka', czeka: 'wydruk segmentu 1 (segment1_wewn + segment1_zewn)', info: 'próbka slotu: złącze pogo dobrze wchodzi (autor 2026-12-23); schemat połączeń: cad/podglad/schemat_slotow.png. autor 2026-12-23: zwykłe przewody lutowane do gniazd, bez płytki; od 2026-12-21 bez diod przy slotach; rezystory 10 kΩ (7 szt.) w schowku przy ESP32-S3, nie w segmencie 1 (autor 2026-12-22)' },
     { id: 'el-plytka-rez', co: 'Płytka na 7 rezystorów 10 kΩ slotów (46 × 31,5 × 3,8 mm) — schowek, przy ESP32-S3', plik: 'cad/stl/schowek_tryby/rezystory_podstawka.stl', info: 'autor 2026-12-23: porządek zamiast plątaniny drutów; rezystory w gniazdach, wspólny 3,3 V u góry, na dole po 2 przewody na slot (do GPIO i od minusa slotu); rysunek: cad/podglad/rezystory_slotow.png' },
     { id: 'el-18650', co: 'Ogniwa 18650 × 2 (np. MJ1) + koszyk podwójny równoległy', info: 'miejsce w wieży za ścianą 5: 40,4 × 21,2 mm, wysokość 77 — zmierzyć koszyk przed drukiem dolnego pierścienia' },
@@ -110,7 +110,7 @@ const ROZPISKA = [
   { id: 'tel', nazwa: 'Testy elektryczne', opis: 'na stole, przed montażem', lista: [
     { id: 'tel-bat-kolejnosc', co: 'Baterie razem w 7 slotach: kolejność BI HF DY PR RU (pulsują i gasną), awaria, potem GD na 6. miejscu (pulsują bez gaśnięcia)', czeka: 'segment 1 ze slotami i przewodami' },
     { id: 'tel-bat-led', co: 'Test 7 baterii pojedynczo w podstawce (ESP32-S3): LED biała + 22 Ω, rozpoznawanie po Rx + 1N4148, płomień', domyslnie: true, plik: 'esp32/test_baterie/test_baterie.ino', info: 'SUKCES (autor 2026-12-23): wszystkie 7 baterii sprawdzone; w Samarze były zamienione 22 Ω i 6,8 kΩ (objaw: „?” i ok. 2940 mV, ciemna LED). schemat, rezystory i program: karta „TEST BATERII” na tej stronie; jeden przewód wchodzi, jeden wychodzi' },
-    { id: 'tel-adc', co: 'ESP32-S3: odczyt 10 rezystorów przez dzielnik 10 k (ADC1) — czy wartości się nie mylą', czeka: 'drugie ESP32-S3' },
+    { id: 'tel-adc', co: 'ESP32-S3: odczyt 10 rezystorów przez dzielnik 10 k (ADC1) — czy wartości się nie mylą' },
     { id: 'tel-hall', co: 'SS49E + magnes 6×3 przez 2 mm PLA: o ile napięcie odchodzi od 1,65 V (oba bieguny) — ustalić próg' },
     { id: 'tel-hall-lin', co: 'SS49E: rozpoznaje N / S magnesu Ø9,9 × 2,9 (spód totemu) przez 1 mm blatu' },
     { id: 'tel-kaps', co: 'SS49E pod gniazdem czytnika: próbka z magnesem Ø6,9 × 2,2 w podstawie, zawsze ten sam biegun (wyliczone ok. 57 mT); sprawdzić znak odczytu i próg', czeka: 'wydruk kapsuły' },
