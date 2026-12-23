@@ -10,7 +10,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | ESP32-S3 DevKit (drugi) | 1 | **schowek** (decyzja 2026-12-03): rozpoznawanie baterii z pierwiastków (7 miejsc), diody w bateriach (2 nóżki na miejsce, 10 wejść ADC1 — bez multipleksera), zatrzask; schowany w schowku za zasłoną |
 | ESP32-C3 DevKit | 0 (zapas) | dawniej schowek — zastąpiony przez ESP32-S3 (masz) |
 | Ogniwo 18650 (np. MJ1 3500 mAh) | 2 | równolegle (1S2P), dół wieży — **na 2 h gry wystarczą z zapasem ok. ×2** (zużycie ok. 0,9 A przy 5 V, ok. 11 Wh; wyliczenie w ZAGADKI.md, „Elektronika”) |
-| Koszyk 2× 18650 równolegle | 1 | |
+| Koszyk 2× 18650 równolegle | 1 | najwyżej 40 × 21 × 77 mm (miejsce za ścianą 5 wieży) |
 | Moduł „powerbank” z USB-C, 5 V **min. 3 A** (np. IP5328P; IP5306 ma tylko 2,1 A) | 1 | ładowanie + 5 V dla całości (szczyty LED + serwa 2–3 A) |
 | Gniazdo USB-C panelowe (przedłużka) | 1 | ładowanie z tyłu wieży |
 | **Klucz zasilania = magnetyczne złącze pogo 2-pin** (para, to samo co w bateriach) — zamiast włącznika (autor 2026-12-16) | 1 | klucz-zaślepka (autor 2026-12-16): ściana 4, lico 16 × 37,5 mm równo ze ścianą (białe ścieżki przechodzą przez nie), dołem zasłania gniazdo USB-C, górą trzpień z połówką złącza (z polami); połówka z pinami w uchwycie od środka. Klucz zwiera 2 piny = włącza linię 5 V z IP5328P (sprawdzić prąd złącza: szczyty 2–3 A; jeśli pin znosi mniej, klucz steruje tranzystorem). Po wyjęciu: wnęka 3 mm, w jej dnie USB-C do ładowania; w kluczu mostek z drutu między dwoma polami |

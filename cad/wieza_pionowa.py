@@ -55,18 +55,16 @@ def sciezki_pion():
     return max((_losuj(ZIARNO * 100 + i) for i in range(PROBY)), key=lambda w: sum(W.miara(w[o])[1] for o in w))
 
 
-# Nad wnękami (autor 2026-12-23): paski wychodzą z wnęki w górę, skręcają w bok i wracają w dół. Tak samo nad prawdziwym oknem (ściana 0),
-# żeby go nie zdradzały — dlatego wszystkie wklęsłe (na ścianie 0 wieża leży na blacie). (połowa szerokości, wysokość poprzeczki)
-LUKI = ((16.0, 105.3), (12.0, 101.3), (5.0, 72.5))     # dwa większe omijają otwór śruby (ściana 0) i korby (ściana 8), mały mieści się pod nimi
-LUK_SC = (5.0, 3.35, 2.5)                              # ścięcie rogów 45° (równy odstęp 4 mm między dwoma większymi)
+# Nad wnękami (autor 2026-12-23): paski idą TYLKO prosto w górę; łuki „w górę, w bok i w dół” są tylko na bębnie i wkładkach (beben.wzor).
+# Tak samo nad prawdziwym oknem (ściana 0), żeby go nie zdradzały — dlatego wszystkie wklęsłe (na ścianie 0 wieża leży na blacie).
+NAD = ((17.0, None), (11.0, None), (4.6, 73.5))        # (±u, góra; None = do łączenia); środkowe kończą się pod otworem śruby (ściana 0) i korby (ściana 8)
 WNEKI = (0,) + W.OKNA_IMIT
 
 def luki():
     wyn = []
     for i in WNEKI:
         s = (i if i > 1 else i + 10) * W.BOK
-        for (u, v), c in zip(LUKI, LUK_SC):
-            wyn.append([(s - u, W.OKNO[2] - 1.5), (s - u, v - c), (s - u + c, v), (s + u - c, v), (s + u, v - c), (s + u, W.OKNO[2] - 1.5)])
+        for u, v in NAD: wyn += [[(s + z * u, W.OKNO[2] - 1.5), (s + z * u, v or W.Z1)] for z in (-1, 1)]
     return wyn
 
 def _przytnij(pts):
@@ -164,7 +162,7 @@ if __name__ == '__main__':
         ar = Image.new('RGB', (1900, 960), (246, 242, 233)); d = ImageDraw.Draw(ar); f = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
         d.text((30, 22), 'Wieża, wariant 2 — pionowe ścieżki jak na baterii: raz wypukłe, raz wklęsłe (0,4 mm), bez kropek', font=f(28, 'bd'), fill='#2a241c')
         for x, az in ((10, 72), (560, 252)): ar.paste(render(cz, az, 16, 540, 2.95, (0, 0, 128), 860), (x, 80))
-        ar.paste(render([(A1[0], ZL), (A1[1], BI)] + wn, 252, 10, 740, 7.4, (0, 0, 58), 780), (1130, 90)); d.text((1130, 885), 'dolny pierścień: wnęki z paskami w górę, w bok i w dół', font=f(22), fill='#5a5146')
+        ar.paste(render([(A1[0], ZL), (A1[1], BI)] + wn, 252, 10, 740, 7.4, (0, 0, 58), 780), (1130, 90)); d.text((1130, 885), 'dolny pierścień: wnęki osobno, nad nimi paski prosto w górę', font=f(22), fill='#5a5146')
         ar.save(os.path.join(TU, 'podglad', 'wieza_v2.png')); print('podgląd: cad/podglad/wieza_v2.png')
     if 'podglad' in sys.argv: sys.exit()
 

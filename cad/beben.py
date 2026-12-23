@@ -290,8 +290,7 @@ if __name__ == '__main__':
         + wzdluz(AN.RURA_D / 2, W.GR, 2 * W.AP - W.GR) + wzdluz(AN.RURA_D / 2 + 2.0, 2 * W.AP - W.GR - 6, 2 * W.AP - W.GR)
     KOR = W.prost_sc(W.SC_KORBA, -18.5, 18.5, 73, 97, W.GR + 0.01, W.GR + 38)
     KOSZ = m3.Manifold()
-    for c in W.KOSZ_NAR:
-        _, wew, _ = W.koszyk_2d(c); KOSZ += W.pryzma(wew.offset(-0.3), 0.0, 79.0)
+    KOSZ += W.pryzma(W.koszyki_2d()[1].offset(-0.1), 0.0, 79.0)
     wsz = b + d + g + ks_w + S
     print('  śrubokręt / bęben, płyty, serwo:', kol(SR, wsz), '| korba z mostkiem / całość:', kol(KOR, wsz),
           '| ogniwa w koszykach / całość:', kol(KOSZ, wsz))
@@ -320,8 +319,7 @@ if __name__ == '__main__':
             pol = sr ^ kolo2d(R - 2, 0, OS_Y)
             if pol.area() > 0:
                 bx = pol.bounds(); ax.text((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, p, color='#f4f2ea', ha='center', va='center', fontsize=11)
-        for c in W.KOSZ_NAR:
-            _, wew, _ = W.koszyk_2d(c); rys(ax, wew, fc='#1f6fd1', ec='none', alpha=0.8)
+        rys(ax, W.koszyki_2d()[1], fc='#1f6fd1', ec='none', alpha=0.8)
         ax.add_patch(Circle(SER_XY, 6.0, fc='none', ec='#e8e4dc', ls='--'))
         ax.plot([-W.OKNO[0], W.OKNO[0]], [AIN + 1.5, AIN + 1.5], color='#f4f2ea', lw=4)
         ax.text(0, AIN + 6, 'okno (ściana 0)', color='#f4f2ea', ha='center', fontsize=9)

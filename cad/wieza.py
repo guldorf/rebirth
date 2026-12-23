@@ -42,7 +42,7 @@ Z1, Z2, KORP, DACH = 109.0, 186.0, 255.0, 4.0       # łączenia (pod nakrętką
 # --- ściany (jak docs/model.html) ---
 SC_KOGUT, SC_SRUBA, SC_KORBA, SC_USB, SC_LED = 0, 5, 8, 4, 1
 OKNO = (18.3, 5.5, 65.5)                            # okno bębna: ±u, v0, v1 (bęben Ø90 z 4 kieszeniami — cad/beben.py; ogon Koguta 18,1)
-OKNA_IMIT = (2, 7, 8)                               # fałszywe wnęki bębna (autor 2026-12-23): takie same okna, za nimi wkładki z cad/wneki_imitacje.py
+OKNA_IMIT = (2, 6, 8)                               # fałszywe wnęki bębna (autor 2026-12-23): takie same okna, za nimi wkładki z cad/wneki_imitacje.py
 OKNO_SC = 3.2                                       # dolne rogi okien ścięte (zakrywają uszy łączeń w fałszywych wnękach; tak samo w prawdziwym oknie)
 KORBA_V, KORBA_R = 85.0, 6.3
 SRUBA_V, SRUBA_R0 = 92.0, AN.OTW_D / 2              # ściana 0: otwór Ø11,6 na śrubę
@@ -84,7 +84,8 @@ USZY_R, USZY_T, USZY_OTW, USZY_PIL, USZY_KAN = 6.0, 3.0, 1.7, 1.3, 3.2
 # --- ogniwa 18650 w koszykach (pionowo, narożniki 4|5 i 5|6) ---
 KOSZ = (21.0 + 0.6, 19.5 + 0.6)                     # koszyk 1 × 18650 (ok. 77 × 21 × 19,5) + luz
 KOSZ_SC, KOSZ_Z = 2.0, ((2.0, 12.0), (58.0, 68.0))
-KOSZ_NAR = (162, 198)
+KOSZ_NAR = (162, 198)                                # stare miejsca w narożnikach — już tylko do wycięć w płytach bębna (beben_dol, beben_gora bez zmian)
+KOSZ2, KOSZ2_P, KOSZ2_SC, KOSZ2_H = (40.4, 21.2), (6.25, -44.25, 11.0), 1.6, 60.0   # od 2026-12-23 (autor: wnęki osobno) oba koszyki obok siebie za ścianą 5: pole, (x, y, obrót), ramka
 # --- dach ---
 KIEL_D, KIEL_DW, KIEL_H, KIEL_DNO = 14.2, 12.4, 6.0, 0.8   # otwór w dachu Ø14,2; kielich: Ø zewn. 22 nad dachem 6 mm
 # --- białe ---
@@ -156,6 +157,13 @@ def koszyk_2d(c_kat):
     rect = lambda a, b: wiel([C + sa * a * et + sb * b * er for sa, sb in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     wew = rect(KOSZ[0] / 2, KOSZ[1] / 2)
     return (rect(wt / 2, wr / 2) - wew) ^ dziesieciokat(AIN + 0.5), wew, C
+
+def koszyki_2d():
+    """(ramka, pole na 2 koszyki obok siebie) — za ścianą 5, żeby fałszywe wnęki 6 i 8 nie stały obok siebie"""
+    x, y, a = KOSZ2_P
+    wew = m3.CrossSection.square(list(KOSZ2), True).rotate(a).translate([x, y])
+    rama = wew.offset(KOSZ2_SC, m3.JoinType.Miter) - m3.CrossSection.circle(45.0 + 3.6, 128).translate([0, AIN - 1.5 - 45.0]) - wew   # bęben Ø90 i jego płyta dolna
+    return rama ^ dziesieciokat(AIN + 0.5), wew
 
 def otwory_wspolne(i, z0, z1):
     """kanał profilu LED w ścianie 1 (±7,4, od dyfuzora do dna profilu) w zakresie pierścienia"""
@@ -255,9 +263,7 @@ def pierscien1():
     m -= walec_sc(SC_KOGUT, 0, SRUBA_V, SRUBA_R0, -1, GR + 1)
     m -= walec_sc(SC_SRUBA, 0, SRUBA_V, SRUBA_R5, -1, GR + 1)
     m -= walec_sc(SC_KORBA, 0, KORBA_V, KORBA_R, -1, GR + 1)
-    for c in KOSZ_NAR:
-        k2, _, _ = koszyk_2d(c)
-        for a, b in KOSZ_Z: m += pryzma(k2, a, b)
+    m += pryzma(koszyki_2d()[0], 0.0, KOSZ2_H)
     for c in USZY[0]: m += ucho(c, 0.0, False, 'przelot')
     for c in USZY[Z1]: m += ucho(c, Z1, True, 'przelot')
     m += listwa_led(0, Z1)
@@ -731,10 +737,8 @@ if __name__ == '__main__':
         else: break
     print(f'  bęben: największy Ø bez kolizji z pierścieniem 1 (koszyki, uszy) = {2 * Rmax:.0f} mm (oś {AIN - 1.5 - Rmax:.1f} mm od środka)')
     # koszyki: koszyk 77 mm w środku ramki
-    for c in KOSZ_NAR:
-        _, wew, C = koszyk_2d(c)
-        kos = pryzma(wew.offset(-0.3), 0.0, 77.0)
-        print(f'  koszyk 18650 w narożniku {c}°: / pierścień 1 {kol(kos, P1)}, środek r {np.linalg.norm(C):.1f} | / bęben Ø90 {kol(kos, beben(45))}')
+    kos = pryzma(koszyki_2d()[1].offset(-0.1), 0.0, 77.0)
+    print(f'  2 koszyki 18650 za ścianą 5: / pierścień 1 {kol(kos, P1)} | / bęben Ø90 {kol(kos, beben(45))}')
     # śrubokręt w poprzek (nakrętka z lejkiem na ścianie 0, rura, kołnierz na ścianie 5) — obwiednia
     def wzdluz(r, g0, g1):
         return m3.Manifold.cylinder(g1 - g0, r, r, 48).rotate([90, 0, 0]).translate([0, AP - g0, SRUBA_V])
@@ -754,8 +758,7 @@ if __name__ == '__main__':
     poza = pryzma(dziesieciokat(AP + 30) - dziesieciokat(AP), -1, Z1 + 1)
     zl_pin = na_scianie(SC_USB, stadion_v(BK.ZL_L, BK.ZL_W).extrude(BK.ZL_H).translate([0, 0, KL_L + 0.01]))
     kosz_all = m3.Manifold()
-    for c in KOSZ_NAR:
-        k2, wew, _ = koszyk_2d(c); kosz_all += pryzma(wew, 0.0, 77.0)
+    kosz_all += pryzma(koszyki_2d()[1], 0.0, 77.0)
     print('  uchwyt klucza / ogniwa 18650 w koszykach:', kol(klucz_uchwyt(), kosz_all), '| / bęben Ø90:', kol(klucz_uchwyt(), beben(45)))
     print('  klucz zasilania: klucz + wkładka / pierścień 1:', kol(KZW, P1), '| wkładka / klucz:', kol(KWK, KZ),
           '| uchwyt poza ścianą:', kol(klucz_uchwyt(), poza), '| złącze z pinami w gnieździe / pierścień 1:', kol(zl_pin, P1),
@@ -829,8 +832,7 @@ if __name__ == '__main__':
     ax1 = fig.add_axes([0.63, 0.52, 0.18, 0.42]); ax2 = fig.add_axes([0.81, 0.52, 0.18, 0.42])
     ax3 = fig.add_axes([0.63, 0.04, 0.18, 0.44]); ax4 = fig.add_axes([0.81, 0.04, 0.18, 0.44])
     kosze = m3.Manifold()
-    for c in KOSZ_NAR:
-        _, wew, _ = koszyk_2d(c); kosze += pryzma(wew.offset(-0.3), 0, 77)
+    kosze += pryzma(koszyki_2d()[1].offset(-0.1), 0, 77)
     rys_przekroj(ax1, 40.0, [(P1, ZL), (kosze, '#4a90d9')], 'pierścień 1, z = 40\nbęben Ø88 (kreski), 2 × 18650 (niebieskie)',
                  [kolo_lin((0, AIN - 1.5 - 44), 44, ls='--', ec='#7a4b12', lw=1.2)])
     gor = m3.Manifold(); mk_all2 = m3.Manifold()
