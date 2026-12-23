@@ -72,11 +72,16 @@
     <h1>REBIRTH · TESTER ZAGADEK</h1>
     <button class="btn" id="bPolacz">połącz z ESP32 (USB)</button>
     <button class="btn" id="bRozlacz" style="display:none">rozłącz</button>
+    <button class="btn" id="bWgraj" title="wgrywa najnowszy program testowy kablem USB, bez Arduino IDE">⬆ wgraj program (USB)</button>
     <button class="btn" id="bStop" title="wszystko wyłącz">■ stop</button>
     <span class="stan" id="stan">niepołączony</span>
     <span style="flex:1"></span>
     <a class="btn" href="#program">program do ESP</a>
     <a class="btn" href="make.html">← Make</a>
+  </div>
+  <div class="card" id="wgBox" style="display:none;margin:0 0 14px">
+    <div id="wgTxt" style="font-size:14px;line-height:1.55"></div>
+    <progress id="wgPas" max="1" value="0" style="width:100%;height:16px;margin-top:8px;accent-color:#d9b45a"></progress>
   </div>
   <p class="muted" style="font-size:12.5px;margin:-6px 0 14px" id="intro">Każdą zagadkę sprawdzasz przed montażem: wybierz test z listy, podłącz według schematu, kliknij <b>Start</b> — odczyty pokazują na żywo, czy sygnał dochodzi. Wynik („działa” / „problem” + notatka) zapisuje się w tej przeglądarce. Połączenie przez USB działa w Chrome lub Edge na komputerze; na ESP32-S3 musi być wgrany <a href="#program" style="color:var(--glow)">program testowy</a>. Bez płytki: <a href="?demo=1" style="color:var(--glow)">tryb pokazowy</a>.</p>
   <div class="uk">
@@ -85,7 +90,9 @@
   </div>
   <div class="card" id="program" style="margin-top:18px">
     <h2>PROGRAM TESTOWY DO ESP32-S3</h2>
-    <ol style="font-size:13.5px;line-height:1.6;margin:6px 0 10px">
+    <p style="font-size:13.5px;line-height:1.6;margin:6px 0 4px"><b>Najprościej, bez Arduino IDE:</b> podłącz ESP32-S3 kablem USB i kliknij <button class="btn mal" onclick="scrollTo(0, 0); wgrajUsb()">⬆ wgraj program (USB)</button> <span class="szary" id="wgWer"></span><br>Wgrywa wszystko, czego potrzebuje także nowa, pusta płytka. Zapisana w ESP sieć Wi-Fi zostaje. Ten sam program idzie na ESP wieży i ESP schowka.</p>
+    <p class="szary" style="font-size:13px;margin:10px 0 0">Albo przez Arduino IDE:</p>
+    <ol style="font-size:13.5px;line-height:1.6;margin:2px 0 10px">
       <li>Arduino IDE: płytka <b>ESP32S3 Dev Module</b> (pakiet esp32 by Espressif 2.0.x albo 3.x), biblioteka <b>Adafruit NeoPixel</b> (Menedżer bibliotek).</li>
       <li>Pobierz <b>oba pliki</b> niżej (rebirth_tester.ino i zdalnie.h) do jednego folderu <b>rebirth_tester</b>, wgraj na ESP (ten sam program na ESP wieży i ESP schowka — test na liście mówi, którego użyć).</li>
       <li>Zamknij Monitor portu w Arduino IDE (port może mieć otwarty tylko jeden program), na tej stronie: <b>połącz z ESP32</b> → wybierz port.</li>
@@ -98,6 +105,7 @@
 </div>
 <script src="common.js"></script>
 <script src="tester.js"></script>
+<script src="wgraj-usb.js"></script>
 <script>
 const DEMO = new URLSearchParams(location.search).get('demo') === '1';
 const KOL = { czerwony: '#e0564a', pomaranczowy: '#ec9a3a', czarny: '#8a8a8a', zolty: '#e8d03c', niebieski: '#4a8fe0', zielony: '#4fbf6a', bialy: '#e8e8e8' };
@@ -391,14 +399,45 @@ async function polacz() {
   if (DEMO) return;
   if (!('serial' in navigator)) { stan('<b>ta przeglądarka nie ma Web Serial</b> — użyj Chrome lub Edge na komputerze', true); return; }
   try {
-    port = await navigator.serial.requestPort();
-    await port.open({ baudRate: 115200 });
+    await otworz(await navigator.serial.requestPort());
+  } catch (e) { stan('<b>nie połączono</b>: ' + esc(e.message), true); }
+}
+async function otworz(p) {
+    port = p; await port.open({ baudRate: 115200 });
     try { await port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (e) {}
     pisarz = port.writable.getWriter();
     stan('<b>połączono</b> — czekam na ESP…'); $('bPolacz').style.display = 'none'; $('bRozlacz').style.display = '';
     setTimeout(() => wyslij('I'), 400);
     czytaj();
-  } catch (e) { stan('<b>nie połączono</b>: ' + esc(e.message), true); }
+}
+// ---------- wgrywanie programu kablem USB (docs/wgraj-usb.js) ----------
+let wgTrwa = false;
+async function wgrajUsb() {
+  if (wgTrwa) return;
+  const box = $('wgBox'), pas = $('wgPas'), pokaz = (h, u) => { box.style.display = ''; $('wgTxt').innerHTML = h; pas.style.display = u == null ? 'none' : ''; if (u != null) pas.value = u; };
+  if (!('serial' in navigator)) { pokaz('<b>Ta przeglądarka nie potrafi wgrywać przez USB.</b> Otwórz stronę w Chrome albo Edge na komputerze.'); return; }
+  let p = port;
+  try { if (!p) p = await navigator.serial.requestPort(); } catch (e) { pokaz('Nie wybrano portu. Podłącz ESP kablem USB, kliknij jeszcze raz i wybierz go z listy. Jeśli lista jest pusta, użyj innego kabla: niektóre tylko ładują.'); return; }
+  if (!confirm('Wgrać najnowszy program testowy na to ESP? Zastąpi program, który jest na nim teraz.')) return;
+  wgTrwa = true; $('bWgraj').disabled = $('bPolacz').disabled = true; let wer = '';
+  try {
+    if (port) { await rozlacz(); await new Promise(r => setTimeout(r, 400)); }
+    stan('wgrywanie programu…');
+    wer = await WgrajUSB.wgraj(p, (t, u) => pokaz('<b>' + esc(t) + '</b>', u));
+    pokaz('<b>✓ Wgrane i sprawdzone</b> — program ' + esc(wer) + '. ESP uruchamia się ponownie…', 1);
+  } catch (e) {
+    (e.dziennik || []).slice(-8).forEach(l => log('wgrywanie: ' + l));
+    const zajety = /open|already|busy|Access/i.test(e.message || '');
+    pokaz('<b>✗ Nie wgrano:</b> ' + esc(e.message || e) + '<br>' + (zajety ? 'Port jest zajęty: zamknij Monitor portu i Arduino IDE, odłącz i podłącz kabel, potem spróbuj jeszcze raz.'
+      : e.polaczenie ? 'ESP nie weszło w tryb wgrywania. Przytrzymaj na płytce <b>BOOT</b>, naciśnij i puść <b>RST</b>, puść <b>BOOT</b> i kliknij wgrywanie jeszcze raz. Jeśli port zniknął, wybierz go z listy na nowo. Możesz też użyć drugiego gniazda USB.'
+      : e.zlyUklad ? 'Podłącz płytkę ESP32-S3 (wieża albo schowek).' : 'Spróbuj jeszcze raz, najlepiej innym kablem. Płytka nie jest uszkodzona, ale program ruszy dopiero po pełnym wgraniu.'));
+    stan('niepołączony');
+  }
+  wgTrwa = false; $('bWgraj').disabled = $('bPolacz').disabled = false;
+  if (!wer) return;
+  await new Promise(r => setTimeout(r, 1800));
+  try { await otworz(p); pokaz('<b>✓ Wgrane i sprawdzone</b> — program ' + esc(wer) + '. Możesz od razu testować: wybierz test z listy i kliknij Start.'); }
+  catch (e) { port = null; stan('niepołączony'); pokaz('<b>✓ Wgrane i sprawdzone</b> — program ' + esc(wer) + '. Naciśnij na płytce <b>RST</b> i kliknij „połącz z ESP32”.'); }
 }
 async function czytaj() {
   const dek = new TextDecoder(); let bufor = '';
@@ -478,6 +517,8 @@ fetch('https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/rebirth_test
   .then(t => $('kod').textContent = t).catch(() => $('kod').textContent = 'Nie udało się wczytać — użyj „pobierz”.');
 $('bKopiuj').onclick = () => navigator.clipboard.writeText($('kod').textContent).then(() => $('kopInfo').textContent = 'skopiowane');
 
+$('bWgraj').onclick = wgrajUsb;
+WgrajUSB.wersja().then(w => $('wgWer').textContent = 'wersja ' + w).catch(() => {});
 rysujListe();
 wybierz((location.hash || '#i2c').slice(1));
 </script>

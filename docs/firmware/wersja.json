@@ -1,0 +1,30 @@
+{
+  "wersja": "2026-12-23",
+  "chip": "ESP32-S3",
+  "pliki": [
+    {
+      "plik": "bootloader.bin",
+      "adres": 0,
+      "rozmiar": 15104,
+      "md5": "206fedd0d1037dd7130ad8daac50e10b"
+    },
+    {
+      "plik": "partitions.bin",
+      "adres": 32768,
+      "rozmiar": 3072,
+      "md5": "a039c66cd3488176037b616b7595fe72"
+    },
+    {
+      "plik": "boot_app0.bin",
+      "adres": 57344,
+      "rozmiar": 8192,
+      "md5": "e6327541e2dc394ca2c3b3280ac0f39f"
+    },
+    {
+      "plik": "rebirth_tester.bin",
+      "adres": 65536,
+      "rozmiar": 1002624,
+      "md5": "2a02fefc2ce9084263d0f6834d52d9ff"
+    }
+  ]
+}

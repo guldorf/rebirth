@@ -10,7 +10,7 @@
 //   OTAHASLO tajne            hasło do wgrywania przez sieć (IDE i strona); OTAHASLO - = bez hasła
 //   AKTUALIZUJ [adres]        pobierz program z adresu (domyślnie GitHub Pages) i uruchom ponownie
 //   SIEC                      stan: sieć, adres IP, nazwa
-// Plik .bin do pobierania: po każdej zmianie programu skompilować i skopiować do docs/firmware/rebirth_tester.bin (arduino-cli
+// Plik .bin do pobierania: po każdej zmianie programu uruchomić esp32/zbuduj.ps1 → docs/firmware (arduino-cli
 // --output-dir), inaczej AKTUALIZUJ wgra starszą wersję.
 #pragma once
 #include <Preferences.h>
