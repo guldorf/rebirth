@@ -27,7 +27,7 @@ Dokument projektowy: co jest zatwierdzone, a co jeszcze otwarte. Kod gry jest w 
   - **Wyblakłe zdjęcie** pokazuje wasz pokój, więc podpis „pracownia, jesień 2035” odpada → na odwrocie **„Nasz dom. Tu wszystko się zaczęło.”**
   - ~~**„Most w czasie” (krok 8) zastępuje fuzja pierwiastków**~~ → **od 2026-12-13 krok 8 to znów „Most w czasie”, w wersji z falami światła i soczewką** (fuzję trudno pokazać pionkami; niżej).
   - **Cyfry z sejfu** służą już tylko glifom: transmisja po sejfie mówi „Zapiszcie te cyfry. Otworzą wam drogę do maszyny.” (zamiast „wrócą do was jeszcze nie raz”).
-  - **Podpowiedź o Fibonaccim** (do tabliczek): transmisja po totemach (od 2026-12-23) + muszla na spodzie Sowy — „kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich — jak w muszli ślimaka albo w środku słonecznika. Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.”
+  - **Podpowiedź o Fibonaccim** (do tabliczek): transmisja po totemach (od 2026-12-23) + muszla na wierzchu segmentu 1 (klapka slotów) — „kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich — jak w muszli ślimaka albo w środku słonecznika. Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.”
   - **Fizyk budzi się przy fuzji** (krok 8), nie przy analizatorze: tylko on widzi liczby atomowe (hel 2, lit 3) i wie, że cel to węgiel 6; pozostali widzą symbole i nazwy oraz „Ktoś z Was rozumie materię”.
   - **Pudełko Atlas → karteczka z ukrytą naklejką NFC** (szczegóły w „Do zrobienia”).
   - **Kapsuła leży w schowku z trybami i wytacza się po zegarach** (decyzja autora 2026-12-08). **Próbka to odłamek wypalonego serca maszyny z 2059** — jej skład (analiza Fizyka) jest przepisem na nowe serce; mówi to transmisja po zegarach. **Próbka służy tylko analizie** (nie jest kluczem do zamka).
@@ -559,6 +559,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
     - Szufladka z kołem-kluczem wysuwa się po **planetach** (nie po totemach).
     - **Kapsuła z próbką przychodzi teleportem też po planetach** (dostawa 4; wcześniej zaraz po Sowie, po zegarach) — żeby nie leżała bez celu przez 3 zagadki. Bęben i jego kieszenie bez zmian. Zdania o kapsule przeszły z transmisji po zegarach do tej po planetach (obie nagrane od nowa).
     - Transmisje od nowa: po totemach (kolejność na wieży, Fibonacci), po planetach (serce martwe, baterie, próbka), po bateriach (hasło do zapłonu). Radio z 3 listopada 2036 (data dla planet) gra po totemach.
-  - **Podpowiedź Fibonacciego: muszla ślimaka na spodzie Sowy** (dekielek Ø30 w 2 kolorach); spód klapki slotów zostaje gładki.
+  - **Podpowiedź Fibonacciego: muszla ślimaka na wierzchu segmentu 1** — na pustej połowie klapki slotów, za pokrętłem, w kolorze faz Księżyca (autor: pod Sową nie pasowała). Transmisja po totemach: „Znajdziecie ją na blacie, obok faz Księżyca”. Spód klapki i Sowa bez muszli.
+  - **Aparat w AR**: gdy przeglądarka czeka na zgodę, odmówi albo aparat jest zajęty, strona mówi po polsku, co zrobić (`Aparat` w `docs/common.js`, wszystkie strony AR).
   - **Karteczka NFC**: zeskanować może każdy, ale Atlas otwiera się tylko na telefonie Astronoma, gdy jego talent się obudził (sprawdzone); inni widzą „Mapy nieba są zaszyfrowane”.
   - **Piaskownica** przeniesiona z panelu do Make Rebirth jako osobna zakładka; jest w niej też próba przesuwania segmentów z gwiazdozbiorami (`wieza.html?pokaz=1&przesun=1`: kolejność 1 · 2 · 3 · 5 · 8, po pomyłce 10 s ciszy i brzęczyk).

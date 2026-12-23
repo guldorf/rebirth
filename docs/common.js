@@ -124,8 +124,8 @@ const STEPS = [
   { key: 'most',        act: 1, name: 'Most w czasie',        how: 'autor 2026-12-13 (zamiast fuzji): 4 fale światła (płaskie tabliczki z nitkami, ikona fali: czerwona 1, żółta 2, zielona 5, fioletowa 10 grzbietów = minut) muszą przejść przez portal na brzeg 2059 w 17 min; najwyżej dwie naraz, w tempie wolniejszej, zawsze przez jedyną soczewkę, która musi wrócić; tabliczki i soczewkę gracze przekładają obok stołu, bez mostu i gniazd na planszy (autor 2026-12-13); przejścia na telefonach (wspólny stan most/); Fizyk budzi się i wie, że grzbiety = minuty; udane przejście → deflektor pełen światła → teleport w wieży: Kogut' },
   { key: 'zdjecie',     act: 1, name: 'Wyblakłe zdjęcie',     how: 'AR: zdjęcie pokoju jak rysunek, zakreślona figurka Dr Dooma na półce → w schowku od spodu (zakrętka) korba w 2 częściach: ramię + rączka', who: 'odtworca' },
   { key: 'zegary',      act: 1, name: 'Zegary, które kłamią', how: 'zegary A–C spieszą się o 2x, 5x, 4x; korba z figurki (ramię + rączka) nałożona na oś w boku wieży obraca wskazówki widoczne w AR na tarczy na pleksie schowka z trybami (telefon 4. gracza), a tryby za pleksą kręcą się razem z korbą; po rozwiązaniu tryby kręcą się same, wolno i skokowo (autor 2026-12-14) → godzina z logo: wtedy w AR budzi się drugi zegar (czerwone ozdobne wskazówki, logo + x; autor 2026-12-16, zamiast fizycznego na segmencie 3) i zdradza x; trzej wpisują prawdziwą godzinę → teleport w wieży (dostawa 3): Sowa' },
-  { key: 'totemy',      act: 2, name: 'Totemy',               how: 'Kogut (teleport po moście) i Sowa (teleport po zegarach), wiersz, pasek LED → dzień i noc dostrojone; transmisja: kolejność na wieży (Fibonacci), muszla ślimaka na spodzie Sowy' },
-  { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'na 9 segmentach gwiazdozbiory, tylko Astronom widzi w AR znak planety = miejsce od Słońca (Merkury 1 … Pluton 9, decyzja 2026-12-08); cyfry Fibonacciego 1 · 2 · 3 · 5 · 8 = Merkury, Wenus, Ziemia, Jowisz, Neptun; zła kolejność → po 10 s brzęczyk, wszystkie w dół i od nowa (podpowiedź w transmisji po totemach: każda liczba to suma dwóch poprzednich; muszla ślimaka na spodzie Sowy; zacznijcie od jedynki) → segment: dyplom', who: 'astronom', awake: true },
+  { key: 'totemy',      act: 2, name: 'Totemy',               how: 'Kogut (teleport po moście) i Sowa (teleport po zegarach), wiersz, pasek LED → dzień i noc dostrojone; transmisja: kolejność na wieży (Fibonacci), muszla ślimaka na wierzchu segmentu 1, obok faz Księżyca' },
+  { key: 'tabliczki',   act: 2, name: 'Tabliczki na wieży',   how: 'na 9 segmentach gwiazdozbiory, tylko Astronom widzi w AR znak planety = miejsce od Słońca (Merkury 1 … Pluton 9, decyzja 2026-12-08); cyfry Fibonacciego 1 · 2 · 3 · 5 · 8 = Merkury, Wenus, Ziemia, Jowisz, Neptun; zła kolejność → po 10 s brzęczyk, wszystkie w dół i od nowa (podpowiedź w transmisji po totemach: każda liczba to suma dwóch poprzednich; muszla ślimaka na wierzchu segmentu 1, obok faz Księżyca; zacznijcie od jedynki) → segment: dyplom', who: 'astronom', awake: true },
   { key: 'planety',     act: 2, name: 'Pięć planet na niebie',   how: 'karteczka Atlas z kryptexu przyłożona do telefonu (naklejka NFC z adresem atlas.html?nfc=1; otwiera Atlas tylko Astronomowi) → Atlas nieba → planety jak na niebie → maszyna dostrojona; klapa z niebem odsłania listę książek, teleport (dostawa 4) oddaje kapsułę z próbką, a z bocznego trójkąta schowka z trybami wysuwa się szufladka z kołem-kluczem do szkatułki (baterie)', who: 'astronom' },
   { key: 'kola',        act: 3, name: 'Baterie z pierwiastków', how: '5 z 7 baterii (od 2026-12-07; GD potrzebny dopiero przy awarii, SM to zmyłka; które 5 — z analizatora: próbka z kapsuły (teleport po planetach, 2026-12-23) w czytniku ze znakiem promieniowania → telefon Fizyka: analiza.html, po niej tablica Mendelejewa z liczbą i masą atomową; próbka służy tylko analizie; płaski schowek ze slotami — zamek magnetyczny, klucz do ustalenia; 1 bateria z teleportu, 6 w szkatułce w mikrofalówce — „fale ją ściągnęły” — otwiera ją koło-klucz z szufladki schowka z trybami, ok. 2 obroty): baterie-kostki wpiąć na magnetyczne złącza w schowku (7 miejsc), od największej MASY atomowej (słowo „masy” w podpowiedzi zamazane szumem — trzeba się domyślić): BI 208,98 → HF 178,49 → DY 162,50 → PR 140,91 → RU 101,07 → serce maszyny bije (płomienie w bateriach słabe — to dopiero rozruch), transmisja: hasło do zapłonu', who: 'konstruktor' },
   { key: 'zaplon',      act: 3, name: 'Zapłon reaktora',      how: 'autor 2026-12-15 (zagadka matematyczna zamiast 4 fragmentów rdzenia): transmisja po bateriach — hasło to jedyne słowo, którego Ikcelug nigdy by nie wpisał → Logik wpisuje IKCELUG na telefonie → każdy telefon dostaje inne warunki (Os, Re, Nb, Ir = 4 różne cyfry, nie liczby atomowe) → razem na kartce: Os 9, Re 3, Nb 6, Ir 4 → Logik wpisuje kod zapłonu Os Nb / Re Ir = 96 / 34 → reaktor rusza (płomienie w bateriach rosną od BI do RU, rdzeń się rozświetla)… i nagle awaria', who: 'logik' },
@@ -569,3 +569,37 @@ function Mechanism(el) {
     },
   };
 }
+
+// ---------- aparat (strony AR): zrozumiałe komunikaty zamiast wiecznego „Uruchamiam aparat…” / „undefined” (2026-12-23) ----------
+// MindAR przy błędzie aparatu odrzuca start bez treści, a gdy przeglądarka czeka na zgodę albo aparat jest zajęty — nic nie mówi.
+// Aparat.opis() = ostatnia przyczyna po polsku; podpowiedzi w trakcie czekania wpisują się same w #err.
+const Aparat = (() => {
+  let blad = '';
+  const md = typeof navigator !== 'undefined' && navigator.mediaDevices;
+  const pisz = s => { const e = document.getElementById('err'), st = document.getElementById('start'); if (e && !(st && st.classList.contains('hidden'))) e.textContent = s; };
+  const TXT = {
+    NotAllowedError: 'Przeglądarka nie dostała zgody na aparat. Dotknij kłódki (albo „aA”) obok adresu strony, zezwól na aparat i odśwież stronę.',
+    NotReadableError: 'Aparat jest zajęty. Zamknij inne programy i karty, które z niego korzystają, i spróbuj jeszcze raz.',
+    NotFoundError: 'To urządzenie nie ma aparatu. Otwórz tę stronę na telefonie.',
+  };
+  TXT.SecurityError = TXT.NotAllowedError; TXT.AbortError = TXT.NotReadableError; TXT.DevicesNotFoundError = TXT.NotFoundError;
+  if (md && md.getUserMedia) {
+    const gum = md.getUserMedia.bind(md);
+    md.getUserMedia = async c => {
+      blad = '';
+      const zgoda = setTimeout(() => pisz('Przeglądarka czeka na zgodę na aparat. Wybierz „Zezwól” w okienku przy adresie strony. Jeśli okienka nie ma, dotknij kłódki obok adresu albo otwórz stronę w Chrome lub Safari.'), 5000);
+      try {
+        let s;
+        try { s = await gum(c); }
+        catch (e) {   // aparat nie umie prosić o tę rozdzielczość → drugi raz bez wymagań
+          if (!c || typeof c.video !== 'object' || !/NotReadable|Overconstrained|Abort/.test(e.name)) throw e;
+          s = await gum({ audio: false, video: c.video.facingMode ? { facingMode: 'environment' } : true });
+        }
+        setTimeout(() => { const v = document.querySelector('video'); if (!v || v.readyState < 2) pisz('Aparat się włączył, ale nie daje obrazu. Zamknij inne programy, które z niego korzystają, i odśwież stronę.'); }, 7000);
+        return s;
+      } catch (e) { blad = TXT[e.name] || (e.name + ': ' + e.message); throw e; }
+      finally { clearTimeout(zgoda); }
+    };
+  } else blad = 'Ta przeglądarka nie daje dostępu do aparatu. Otwórz stronę w Chrome albo Safari na telefonie.';
+  return { opis: e => blad || (e && e.message ? 'Nie udało się włączyć aparatu: ' + e.message : 'Nie udało się włączyć aparatu. Odśwież stronę i spróbuj jeszcze raz.') };
+})();

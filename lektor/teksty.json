@@ -146,10 +146,10 @@
    "Czas, dzień i noc już dostroiliście. Zostało niebo.",
    "Jeden fałszywy ton i paczka znów zbłądzi.",
    "Na wieży są znaki, których nikt z was nie zna. Ktoś jednak umie czytać niebo.",
-   "A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Sowa nosi taką pod sobą.",
+   "A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Znajdziecie ją na blacie, obok faz Księżyca.",
    "Zacznijcie od jedynki i idźcie w górę, póki starczy znaków."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+17%' pitch='+4%'>Dzień i noc są dla mostu jak dwa brzegi rzeki.</prosody><break time='467ms'/><prosody rate='+11%' pitch='+5%'>Musieliście stanąć na obu naraz. Udało się.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+6%'>Cza<break time='110ms'/>Czas, dzień i noc już dostroiliście. Zostało niebo.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+6%'>Jeden fałszywy ton i paczka znów zbłądzi.</prosody><break time='467ms'/><prosody rate='+23%' pitch='+8%'>Na wieży są znaki, których nikt z was nie zna. Ktoś jednak umie czytać niebo.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+2%'>A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Sowa nosi taką pod sobą.</prosody><break time='467ms'/><prosody rate='+11%' pitch='+10%'>Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+17%' pitch='+4%'>Dzień i noc są dla mostu jak dwa brzegi rzeki.</prosody><break time='467ms'/><prosody rate='+11%' pitch='+5%'>Musieliście stanąć na obu naraz. Udało się.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+6%'>Cza<break time='110ms'/>Czas, dzień i noc już dostroiliście. Zostało niebo.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+6%'>Jeden fałszywy ton i paczka znów zbłądzi.</prosody><break time='467ms'/><prosody rate='+23%' pitch='+8%'>Na wieży są znaki, których nikt z was nie zna. Ktoś jednak umie czytać niebo.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+2%'>A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Znajdziecie ją na blacie, obok faz Księżyca.</prosody><break time='467ms'/><prosody rate='+11%' pitch='+10%'>Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.</prosody></speak>"
  },
  {
   "key": "radio_2036",

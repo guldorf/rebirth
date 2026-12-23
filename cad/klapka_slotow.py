@@ -140,6 +140,29 @@ def faza_2d(k, r, lw=0.6):
     return o + (pol - el(r * (1 - 2 * fr)) if fr < 0.5 else pol + el(r * (2 * fr - 1)))
 
 
+# ---------- muszla ślimaka na wierzchu klapki (autor 2026-12-23) = podpowiedź Fibonacciego do kroku „tabliczki” ----------
+# Na pustej połowie za pokrętłem, w kolorze faz Księżyca (ta sama wkładka klapka_wierzch_znaki). Komory rosną; bez cyfr —
+# regułę („suma dwóch poprzednich”) podaje transmisja po totemach. (Krótko była na spodzie klapki i na spodzie Sowy.)
+MUSZLA_R, MUSZLA_Y = 54.0, -77.0
+def muszla_2d():
+    obr, wz = 2.75, 2.75                         # liczba zwojów, ile razy promień rośnie na zwój
+    r = lambda o: MUSZLA_R * wz ** (o - obr)
+    p = lambda o, q=1.0: (q * r(o) * math.cos(2 * math.pi * o), q * r(o) * math.sin(2 * math.pi * o))
+    s = m3.CrossSection()
+    def lin(pts, w0, w1):
+        nonlocal s
+        for i in range(len(pts) - 1): s += stadion(*pts[i], *pts[i + 1], (w0 + (w1 - w0) * i / len(pts)) / 2)
+    lin([p(o) for o in np.linspace(0.25, obr, 260)], 0.8, 1.7)                          # zewnętrzna krawędź muszli
+    o = obr - 0.02                                                                         # ujście: łuk do poprzedniego zwoju
+    def przegroda(o, w):
+        a, b = np.array(p(o)), np.array(p(o - 1)); d = b - a; n = np.array([-d[1], d[0]])
+        lin([tuple(a + d * u + n * 0.30 * math.sin(math.pi * u)) for u in np.linspace(0, 1, 16)], w, w * 0.8)
+    przegroda(o, 1.7)
+    k = 1.26
+    while k < obr - 0.32: przegroda(k, 0.8 + 0.5 * (k - 1.26)); k += 0.083
+    b = s.bounds(); return s.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
+
+
 def znaki_2d():
     s = m3.CrossSection()
     for x in TORY:
@@ -153,7 +176,7 @@ def znaki_2d():
     t = math.radians(50); c, sn = math.cos(t), math.sin(t)
     grot = m3.CrossSection([[(12.4 * c, 12.4 * sn), (16.8 * c, 16.8 * sn), (14.6 * math.cos(t - 0.2), 14.6 * math.sin(t - 0.2))]], m3.FillRule.NonZero)
     s += luk + grot + luk.rotate(180) + grot.rotate(180)
-    return s
+    return s + muszla_2d().translate([0, MUSZLA_Y])
 
 
 def pokrywa():

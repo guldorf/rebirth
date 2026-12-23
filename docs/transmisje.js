@@ -137,7 +137,7 @@ const TRANSMISJE = {
     'Czas, dzień i noc już dostroiliście. Zostało niebo.',
     'Jeden fałszywy ton i paczka znów zbłądzi.',
     'Na wieży są znaki, których nikt z was nie zna. Ktoś jednak umie czytać niebo.',
-    'A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Sowa nosi taką pod sobą.',
+    'A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Znajdziecie ją na blacie, obok faz Księżyca.',
     'Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.' ] },
   radio_2036: { kind: 'radio', after: 'totemy', paper: 'RADIO KRONIKA', date: '3 listopada 2036', title: 'Pierwsza próbka zadziałała', audio: 'audio/13_radio_2036.wav', lines: [
     'Mówi Radio Kronika. Mamy dla państwa wiadomość, na którą czekał cały świat.',

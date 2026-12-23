@@ -159,7 +159,7 @@ $('go').onclick = async () => {
     anchor.onTargetFound = () => { window.__widzi = true; if (!gotowe) hint(OPIS); }; anchor.onTargetLost = () => { window.__widzi = false; if (!gotowe) hint('Szukam mapy nieba… (pokaż ją całą)'); };
     await mind.start(); graj(); if (!gotowe) hint('Szukam mapy nieba… (pokaż ją całą)');
     renderer.setAnimationLoop(now => { krok(now / 1000); renderer.render(scene, camera); });
-  } catch (e) { $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e); }
+  } catch (e) { $('ar').replaceChildren(); $('go').disabled = false; $('err').textContent = Aparat.opis(e); }
 };
 // bez aparatu: mapa na ekranie, te same planety
 $('demo').onclick = e => {

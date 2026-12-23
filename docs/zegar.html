@@ -423,7 +423,7 @@ $('go').onclick = async () => {
     const clk = new THREE.Clock(); let lastF = 0;
     renderer.setAnimationLoop(() => { const t = clk.getElapsedTime(); if (t - lastF > 1 / 30) { lastF = t; frame(t); } renderer.render(scene, camera); });
   } catch (e) {
-    $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e);
+    $('go').disabled = false; $('err').textContent = Aparat.opis(e);
   }
 };
 $('demo').onclick = e => {   // bez aparatu: tarcza z obrazka + wskazówki + korbka (do sprawdzenia na komputerze)

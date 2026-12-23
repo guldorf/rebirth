@@ -336,7 +336,7 @@ $('go').onclick = async () => {
       renderer.render(scene, camera);
     });
   } catch (e) {
-    $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e);
+    $('go').disabled = false; $('err').textContent = Aparat.opis(e);
   }
 };
 $('demo').onclick = e => { // ten sam efekt na wydruku listu, bez aparatu (do sprawdzenia na komputerze)
