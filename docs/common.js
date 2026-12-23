@@ -130,7 +130,7 @@ const STEPS = [
   { key: 'zaplon',      act: 3, name: 'Zapłon reaktora',      how: 'autor 2026-12-15 (zagadka matematyczna zamiast 4 fragmentów rdzenia): transmisja po planetach — hasło to jedyne słowo, którego Ikcelug nigdy by nie wpisał → Logik wpisuje IKCELUG na telefonie → każdy telefon dostaje inne warunki (Os, Re, Nb, Ir = 4 różne cyfry, nie liczby atomowe) → razem na kartce: Os 9, Re 3, Nb 6, Ir 4 → Logik wpisuje kod zapłonu Os Nb / Re Ir = 96 / 34 → reaktor rusza (płomienie w bateriach rosną od BI do RU, rdzeń się rozświetla)… i nagle awaria', who: 'logik' },
   { key: 'awaria',      act: 3, name: 'Awaria reaktora',      how: 'wszystko mruga i gaśnie; transmisja: ostatni pierwiastek ma liczbę atomową 64 (Gadolin) → bateria GD (masa 157,25) wpięta jako szósta, na pierwsze wolne miejsce za RU (decyzja 2026-12-08; siódme miejsce dalej puste) → reaktor znów buczy; rdzeń jest pusty — jego 4 fragmenty to gracze: 4 karty talentów czekają w 4 książkach (list z tytułami ze skrytki po bateriach)', who: 'konstruktor' },
   { key: 'reaktor',     act: 3, name: 'Brama czasu',          how: 'tkanina z paczki rozłożona na podłodze; 4 karty talentów (klepsydra Logik, oko Odtwórca, atom Fizyk, planeta Astronom) na pola z tymi samymi znakami; wszyscy naraz patrzą przez telefony (tkanina.html) → z tkaniny składa się maszyna, w rdzeniu cień Zegarmistrza macha na pożegnanie (ok. 30 s) → rdzeń z fiolką się otwiera' },
-  { key: 'final',       act: 3, name: 'Finał',                how: 'wiadomość z 2059 podpisana imionami graczy' },
+  { key: 'final',       act: 3, name: 'Finał',                how: 'rdzeń otwarty → fiolka („Mamy fiolkę”) → 5 s ciszy → serce → ostatnia transmisja → epilog → 4 podziękowania, jedno po drugim' },
 ];
 const PUZZLES = STEPS;
 const stepIndex = key => STEPS.findIndex(s => s.key === key);
@@ -365,6 +365,12 @@ const Snd = (() => {
     },
     deny() { const c = ac(); tone(c, c.currentTime, 95, 0.25, 0.18, 'sawtooth'); vib(80); },
     chime() { const c = ac(), t = c.currentTime; tone(c, t, 1320, 0.15, 0.9); tone(c, t + 0.12, 1760, 0.12, 1.1); vib(30); },
+    // serce maszyny: dwa głuche uderzenia (finał, po wyjęciu fiolki); moc 0…1
+    serce(moc = 1) {
+      const c = ac(), t = c.currentTime;
+      [[0, 78, 1], [0.26, 62, .75]].forEach(([d, f, a]) => { const o = c.createOscillator(); o.frequency.setValueAtTime(f, t + d); o.frequency.exponentialRampToValueAtTime(f * .55, t + d + .2); o.connect(env(c, t + d, .85 * a * moc, .3)); o.start(t + d); o.stop(t + d + .35); tone(c, t + d, f * 3, .1 * a * moc, .09, 'triangle'); });
+      vib([70, 140, 50]);
+    },
     // awaria: trzaski, potem ton maszyny opadający aż do ciszy (jak wyłączana turbina)
     powerDown() {
       const c = ac(), t = c.currentTime;

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>REBIRTH — pięć planet na niebie (AR)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0a07; color: #e8dcc0; font-family: Georgia, serif; overflow: hidden; }
+  #ar { position: fixed; inset: 0; touch-action: none; }
+  .ov { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; background: #0d0a07; z-index: 10; }
+  .ov h1 { font-weight: normal; letter-spacing: .25em; color: #d9b45a; margin: 0; font-size: 26px; }
+  .ov p { max-width: 340px; line-height: 1.5; margin: 0; color: #c9b892; }
+  button { font: inherit; font-size: 18px; padding: 12px 28px; border-radius: 10px; border: 1px solid #b08d3a; background: #2a1f12; color: #f0d58a; }
+  a { color: #c9a24c; }
+  #pasek { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 10px 10px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(13,10,7,.88) 30%); }
+  #hint { text-align: center; margin: 0 auto 10px; max-width: 92vw; color: #f0d58a; font-size: 15px; line-height: 1.35; min-height: 20px; text-shadow: 0 1px 4px #000; }
+  #plan { display: flex; gap: 6px; justify-content: center; }
+  #plan button { flex: 1; max-width: 92px; padding: 8px 2px 6px; font-size: 12px; line-height: 1.25; background: rgba(42,31,18,.85); color: #d9c8a4; border-color: #5a4626; }
+  #plan button b { display: block; font-size: 24px; font-weight: normal; line-height: 1.1; }
+  #plan button.on { border-color: #f0d58a; background: #4a3718; color: #fff2cf; box-shadow: 0 0 12px rgba(240,205,120,.45); }
+  #ruch { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 8px; }
+  #ruch button { padding: 6px 26px; font-size: 24px; } #znak { min-width: 130px; text-align: center; color: #f0d58a; font-size: 17px; }
+  #gora { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 7; display: flex; justify-content: space-between; font-size: 15px; }
+  #gora a { background: rgba(13,10,7,.7); padding: 6px 12px; border-radius: 14px; text-decoration: none; }
+  .hidden { display: none !important; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<div id="gora" class="hidden"><a id="l-atlas" href="#">‹ Atlas nieba</a><a id="l-gra" href="#">Gra ›</a></div>
+<div class="ov" id="start">
+  <h1>REBIRTH</h1>
+  <p>Pięć planet zgubiło swoje miejsca. Ustaw je tak, jak stały tamtej nocy.</p>
+  <p>Włącz aparat i obróć telefon poziomo i skieruj go na mapę nieba tak, żeby było widać całą (ok. 30 cm).</p>
+  <button id="go">Włącz aparat</button>
+  <p id="err" style="color:#e07a5a"></p>
+  <p style="font-size:13px" id="tools"><a href="ar/niebo.png" target="_blank">Mapa na ekran</a> · <a href="ar/niebo_A4.pdf" target="_blank">do druku (A4)</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
+</div>
+<div id="pasek" class="hidden"><div id="hint"></div><div id="plan"></div><div id="ruch"><button id="lewo" aria-label="W lewo">‹</button><div id="znak"></div><button id="prawo" aria-label="W prawo">›</button></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { MindARThree } from 'mindar-image-three';
+
+// Krok „planety” (autor 2026-12-18: planety tylko w AR; 2026-12-23: obraz nieba A, stara mapa; planety widzi JEDNA osoba).
+// Obraz nieba = klapa schowka 296 × 104 mm (docs/ar/niebo.png, znacznik ar/niebo.mind). Telefon Astronoma rysuje nad nim 5 planet na 5 torach;
+// każdą przesuwa się palcem albo strzałkami po 12 znakach. Położenia: niebo/{0…4} = numer znaku. Mapa nie mówi, czy coś jest dobrze —
+// dopiero komplet uspokaja niebo: puzzles/planety = solved (klapę otwiera serwo na ten sam znak).
+// Dostęp: ?r=g1..g4 (link z ekranu gry albo z Atlasu), tylko Astronom i dopiero po przyłożeniu karteczki Atlas (atlas/nfc).
+// ?pokaz=1 = bez blokad i bez zapisu (piaskownica).
+const MM = 1 / 296, X0 = 9, DX = 278 / 12, TOR = i => 27 + 11.6 * i;      // jak w rekwizyty/generuj_niebo.py (wariant a)
+const poz = (mmx, mmy) => [(mmx - 148) * MM, (52 - mmy) * MM];
+const ZOD = ['Baran', 'Byk', 'Bliźnięta', 'Rak', 'Lew', 'Panna', 'Waga', 'Skorpion', 'Strzelec', 'Koziorożec', 'Wodnik', 'Ryby'];
+const VS = '\uFE0E', PL = [
+  { n: 'Merkury', s: '☿', r: 4.4, c: ['#d9d2c2', '#8d8778', '#bfb8a6'], g: '230,220,195' },
+  { n: 'Wenus', s: '♀', r: 5.2, c: ['#fbeec2', '#d8b36a', '#f3dba0'], g: '255,230,160' },
+  { n: 'Mars', s: '♂', r: 4.8, c: ['#e98a5c', '#8f3a20', '#c9603a'], g: '255,130,80' },
+  { n: 'Jowisz', s: '♃', r: 6.6, c: ['#f0d3a4', '#a5703f', '#d9a86a'], g: '255,205,140' },
+  { n: 'Saturn', s: '♄', r: 5.0, c: ['#efdfae', '#a98f52', '#d3bd80'], g: '250,225,150' } ];
+const START = [1, 9, 11, 7, 3], CEL = [7, 6, 6, 2, 5];                     // noc 2/3 listopada 2036 (Atlas nieba)
+const $ = id => document.getElementById(id), hint = t => { $('hint').textContent = t; };
+const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
+if (!POKAZ) $('tools').style.display = 'none';
+const adr = p => p + '?g=' + encodeURIComponent(GAME_ID) + (KTO ? '&r=' + KTO : '');
+$('l-atlas').href = POKAZ ? 'atlas.html?pokaz=1' : adr('atlas.html'); $('l-gra').href = POKAZ ? 'make.html#piaskownica' : 'index.html?g=' + encodeURIComponent(GAME_ID);
+
+let S = {}, st = START.slice(), wyb = 0, gotowe = false, tGot = 0, spr = 0;
+const lockedMsg = () => {
+  if (POKAZ) return '';
+  if (!KTO) return 'Otwórz aparat z ekranu gry na swoim telefonie.';
+  const s = stepStatus(S, 'planety');
+  if (s === 'locked') return 'Niebo jeszcze śpi. Wróć, gdy przyjdzie jego czas.';
+  if (!(hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'))) return 'Mapa milczy. Czyta ją ktoś inny.';
+  if (!(S.atlas && S.atlas.nfc)) return 'Niebo jest zaszyfrowane. Obudzi je karteczka z wieży — przyłóż ją do telefonu.';
+  return '';
+};
+if (!POKAZ) Store.on('', v => { S = v || {}; if (S.niebo && !ciagnie) PL.forEach((p, i) => { if (Number.isInteger(S.niebo[i])) st[i] = S.niebo[i]; }); if (stepStatus(S, 'planety') === 'solved' && !gotowe) { st = CEL.slice(); koniec(false); } ui(); });
+
+/* ---------- planety: kule ze światłem, poświata, znak pod spodem ---------- */
+const root = new THREE.Group(), cele = [];
+const plotno = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const plama = (w, h, t, o = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w * MM, h * MM), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, ...o }));
+PL.forEach((p, i) => {
+  const G = new THREE.Group();
+  const skora = plotno(256, 128, (g, w, h) => {
+    for (let y = 0; y < h; y++) { const k = .5 + .5 * Math.sin(y * (i === 3 ? .26 : i === 4 ? .18 : .07) + Math.sin(y * .7) * .8); g.fillStyle = p.c[k > .72 ? 0 : k > .3 ? 2 : 1]; g.fillRect(0, y, w, 1); }
+    for (let k = 0; k < (i === 0 || i === 2 ? 90 : 26); k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.10)' : 'rgba(40,20,5,.16)'; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 3 + Math.random() * 16, 1.5 + Math.random() * 5, 0, 0, 7); g.fill(); }
+    if (i === 3) { g.fillStyle = '#b4512c'; g.beginPath(); g.ellipse(150, 80, 15, 8, 0, 0, 7); g.fill(); } });
+  const kula = new THREE.Mesh(new THREE.SphereGeometry(p.r * MM, 36, 24), new THREE.MeshStandardMaterial({ map: skora, roughness: .75, emissive: new THREE.Color(p.c[2]), emissiveIntensity: .16 }));
+  kula.position.z = 7 * MM; kula.rotation.x = .35; G.add(kula);
+  if (i === 4) { const ob = new THREE.Mesh(new THREE.RingGeometry(p.r * 1.35 * MM, p.r * 2.1 * MM, 64), new THREE.MeshBasicMaterial({ color: 0xe9d9a4, side: THREE.DoubleSide, transparent: true, opacity: .8 })); ob.position.z = 7 * MM; ob.rotation.x = -1.15; ob.rotation.y = .28; G.add(ob); }
+  const pos = plama(38, 38, plotno(128, 128, g => { const q = g.createRadialGradient(64, 64, 6, 64, 64, 64); q.addColorStop(0, 'rgba(' + p.g + ',.95)'); q.addColorStop(.35, 'rgba(' + p.g + ',.4)'); q.addColorStop(1, 'rgba(' + p.g + ',0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }));
+  pos.position.z = 1.2 * MM; G.add(pos);
+  const cien = plama(16, 16, plotno(64, 64, g => { const q = g.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, 'rgba(30,14,4,.75)'); q.addColorStop(1, 'rgba(30,14,4,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); })); cien.position.set(1.6 * MM, -1.8 * MM, .8 * MM); G.add(cien);
+  const ob = plama(20, 20, plotno(128, 128, g => { g.strokeStyle = '#fff0bf'; g.lineWidth = 5; g.setLineDash([16, 10]); g.beginPath(); g.arc(64, 64, 57, 0, 7); g.stroke(); })); ob.position.z = 2 * MM; ob.visible = false; G.add(ob);
+  const zn = plama(13, 13, plotno(96, 96, g => { g.font = '78px "Segoe UI Symbol", "Noto Sans Symbols", "Noto Sans Symbols 2", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 9; g.strokeStyle = 'rgba(30,14,4,.9)'; g.strokeText(p.s + VS, 48, 52); g.fillStyle = '#fff2c8'; g.fillText(p.s + VS, 48, 52); })); zn.position.set((p.r + 5) * MM, 4.4 * MM, 14 * MM); G.add(zn);
+  const tor = plama(278, 1.1, plotno(4, 4, g => { g.fillStyle = 'rgba(' + p.g + ',1)'; g.fillRect(0, 0, 4, 4); }), { opacity: .5 }); tor.position.set(...poz(148, TOR(i)), .5 * MM);
+  const y = poz(0, TOR(i))[1]; G.position.set(0, y, 0); G.x = X0 + (st[i] + .5) * DX; G.y0 = y;
+  root.add(tor, G); cele.push({ G, kula, pos, ob, tor });
+});
+root.add(new THREE.AmbientLight(0xffffff, 1.1)); const sl = new THREE.DirectionalLight(0xfff1d6, 2.6); sl.position.set(-.8, .9, 1.4); root.add(sl);
+// po ułożeniu: złota linia łącząca planety
+const linia = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(15), 3)), new THREE.LineBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0 })); linia.frustumCulled = false; root.add(linia);
+
+function krok(t) {
+  cele.forEach((c, i) => {
+    const cel = ciagnie && i === wyb ? ciagnie.x : X0 + (st[i] + .5) * DX; c.G.x += (cel - c.G.x) * (ciagnie ? .45 : .16);
+    const [x] = poz(c.G.x, 0); c.G.position.set(x, c.G.y0, (Math.sin(t * 1.3 + i * 1.7) * .8 + (i === wyb && !gotowe ? 2 : 0)) * MM);
+    c.kula.rotation.y = t * (.5 - i * .06); c.ob.visible = i === wyb && !gotowe; c.ob.rotation.z = t * .6;
+    c.tor.material.opacity = gotowe ? .75 : i === wyb ? .55 : .12; c.pos.material.opacity = gotowe ? .8 + .2 * Math.sin(t * 3) : .7;
+  });
+  if (gotowe) { const a = linia.geometry.attributes.position; cele.forEach((c, i) => a.setXYZ(i, c.G.position.x, c.G.position.y, 6 * MM)); a.needsUpdate = true; linia.material.opacity = Math.min(1, (performance.now() - tGot) / 1500); }
+}
+
+/* ---------- sterowanie ---------- */
+let ciagnie = null;
+$('plan').innerHTML = PL.map((p, i) => '<button data-i="' + i + '"><b>' + p.s + VS + '</b>' + p.n + '</button>').join('');
+function ui() { document.querySelectorAll('#plan button').forEach((b, i) => b.classList.toggle('on', i === wyb && !gotowe)); $('znak').textContent = ZOD[st[wyb]]; $('ruch').classList.toggle('hidden', gotowe); $('plan').classList.toggle('hidden', gotowe); }
+function ustaw(i, z) {
+  z = Math.max(0, Math.min(11, z)); if (gotowe) return;
+  if (st[i] !== z) { st[i] = z; if (!POKAZ) Store.set('niebo/' + i, z); try { Snd.click(); } catch (e) {} }
+  ui(); clearTimeout(spr); spr = setTimeout(() => { if (!ciagnie && st.every((v, k) => v === CEL[k])) koniec(true); }, 1500);    // dopiero gdy planety stoją chwilę spokojnie
+}
+function koniec(nowe) {
+  if (gotowe) return; gotowe = true; tGot = performance.now(); hint('Niebo pamięta tę noc.'); ui();
+  if (nowe) { try { Snd.clank(true); } catch (e) {} if (!POKAZ && stepStatus(S, 'planety') === 'active') { Store.set('puzzles/planety', { status: 'solved', t: Date.now() }); logEvent(pname(KTO, S.meta), 'Pięć planet stoi jak w nocy 2/3 listopada 2036'); } }
+}
+$('plan').onclick = e => { const b = e.target.closest('button'); if (!b) return; wyb = +b.dataset.i; Snd.unlock(); ui(); };
+$('lewo').onclick = () => ustaw(wyb, st[wyb] - 1); $('prawo').onclick = () => ustaw(wyb, st[wyb] + 1);
+// przeciąganie po obrazie z aparatu: cała szerokość ekranu = cała mapa
+$('ar').onpointerdown = e => { if (gotowe || !$('start').classList.contains('hidden')) return; ciagnie = { px: e.clientX, x0: X0 + (st[wyb] + .5) * DX, x: X0 + (st[wyb] + .5) * DX }; $('ar').setPointerCapture(e.pointerId); };
+$('ar').onpointermove = e => { if (!ciagnie) return; ciagnie.x = Math.max(X0 + DX / 2, Math.min(X0 + 11.5 * DX, ciagnie.x0 + (e.clientX - ciagnie.px) / innerWidth * 296)); $('znak').textContent = ZOD[Math.floor((ciagnie.x - X0) / DX)]; };
+$('ar').onpointerup = $('ar').onpointercancel = () => { if (!ciagnie) return; const z = Math.floor((ciagnie.x - X0) / DX); ciagnie = null; ustaw(wyb, z); };
+const graj = () => { $('start').classList.add('hidden'); $('pasek').classList.remove('hidden'); $('gora').classList.remove('hidden'); ui(); };
+const OPIS = 'Wybierz planetę i przesuń ją palcem po niebie.';
+
+$('go').onclick = async () => {
+  const lm = lockedMsg(); if (lm) { $('err').textContent = lm; return; }
+  $('go').disabled = true; $('err').textContent = 'Uruchamiam aparat…'; Snd.unlock();
+  try {
+    // mapa jest szeroka i niska — aparat w wyższej rozdzielczości niż domyślne 640 × 480; ?lekko=1 = domyślna
+    if (!QS.has('lekko') && navigator.mediaDevices && !navigator.mediaDevices.__hd) {
+      const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = c => c && c.video && typeof c.video === 'object' ? gum({ ...c, video: { ...c.video, width: { ideal: 1280 }, height: { ideal: 960 } } }) : gum(c);
+      navigator.mediaDevices.__hd = true;
+    }
+    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: 'ar/niebo.mind?v=1', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 8 });
+    const { renderer, scene, camera } = mind, anchor = mind.addAnchor(0); anchor.group.add(root);
+    anchor.onTargetFound = () => { window.__widzi = true; if (!gotowe) hint(OPIS); }; anchor.onTargetLost = () => { window.__widzi = false; if (!gotowe) hint('Szukam mapy nieba… (pokaż ją całą)'); };
+    await mind.start(); graj(); if (!gotowe) hint('Szukam mapy nieba… (pokaż ją całą)');
+    renderer.setAnimationLoop(now => { krok(now / 1000); renderer.render(scene, camera); });
+  } catch (e) { $('go').disabled = false; $('err').textContent = 'Nie udało się włączyć aparatu: ' + (e && e.message || e); }
+};
+// bez aparatu: mapa na ekranie, te same planety
+$('demo').onclick = e => {
+  e.preventDefault(); graj(); hint(OPIS);
+  const r = new THREE.WebGLRenderer({ antialias: true }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .01, 10); sc.background = new THREE.Color(0x1a130c); $('ar').appendChild(r.domElement);
+  const mapa = new THREE.TextureLoader().load('ar/niebo.png'); mapa.colorSpace = THREE.SRGBColorSpace; mapa.anisotropy = 8;
+  sc.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 104 / 296), new THREE.MeshBasicMaterial({ map: mapa })), root);
+  const roz = () => { r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; const d = .54 / Math.tan(19 * Math.PI / 180) / Math.min(cam.aspect, 2.2); cam.position.set(0, -.28 * d, .96 * d); cam.lookAt(0, -.02, 0); cam.updateProjectionMatrix(); }; roz(); addEventListener('resize', roz);
+  r.setAnimationLoop(now => { krok(now / 1000); r.render(sc, cam); });
+};
+window.__niebo = { ustaw: (i, z) => { if (POKAZ) { wyb = i; ustaw(i, z); } }, stan: () => ({ st, gotowe }) };   // do testów w ?pokaz=1
+if (POKAZ && QS.has('podglad')) $('demo').click();
+</script>
+</body>
+</html>

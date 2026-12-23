@@ -259,5 +259,45 @@
    "W końcu Ikcelug to jego nazwisko czytane wspak."
   ],
   "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+18%' pitch='+3%'><break time='260ms'/>sygnał słabnie<break time='260ms'/> jeszcze jedno<break time='260ms'/></prosody><break time='470ms'/><prosody rate='+18%' pitch='+10%'>Gratuluję wam jeszcze raz. Naprawdę. Pierwszy raz od lat wiem, że jutro będzie inne.</prosody><break time='470ms'/><prosody rate='+14%' pitch='+6%'>Cieszę się, że oddaliście fi<break time='110ms'/>fiolkę<break time='260ms'/> <break time='1500ms'/> Lepszego przyjaciela rodziny nie mogliście wybrać.</prosody><break time='470ms'/><prosody rate='+22%' pitch='+10%'>Mam tylko nadzieję, że <break time='1500ms'/> <break time='260ms'/>nigdy jej nie dostanie.</prosody><break time='470ms'/><prosody rate='+24%' pitch='+9%'>W końcu Ikcelug to jego nazwisko czytane wspak.</prosody></speak>"
+ },
+ {
+  "key": "podz_logik",
+  "lines": [
+   "Ta wiadomość jest tylko dla ciebie.",
+   "Kiedy wszyscy chcieli kręcić tarczami naraz, ktoś musiał powiedzieć: poczekajcie, po kolei.",
+   "Sejf otworzył się dzięki tobie. I zapłon, którego bałem się dziesięć lat.",
+   "Dziękuję za każdą policzoną cyfrę."
+  ],
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+20%' pitch='+2%'>Ta wiadomość jest tylko dla ciebie.</prosody><break time='354ms'/><prosody rate='+20%' pitch='+4%'>Kiedy wszyscy chcieli kręcić tarczami naraz, ktoś musiał powiedzieć: poczekajcie, po kolei.</prosody><break time='354ms'/><prosody rate='+23%' pitch='+10%'>Sejf otworzył się dzięki tobie. I zapłon, którego bałem się dziesięć lat.</prosody><break time='354ms'/><prosody rate='+15%' pitch='+9%'>Dziękuję za każdą policzoną cyfrę.</prosody></speak>"
+ },
+ {
+  "key": "podz_odtworca",
+  "lines": [
+   "Teraz ty.",
+   "Ogień zabrał mój list, a czas wyblakł na zdjęciu. Myślałem, że nikt już ich nie zobaczy.",
+   "A jednak widzisz to, czego nie ma. Mój dom, mojego małego strażnika, półkę z książkami.",
+   "Dziękuję, że przeszłość znowu ma kształt."
+  ],
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+24%' pitch='+7%'>Teraz ty.</prosody><break time='401ms'/><prosody rate='+12%' pitch='+7%'>Ogień zabrał mój list, a czas wyblakł na zdjęciu. Myślałem, że nikt już ich nie zobaczy.</prosody><break time='401ms'/><prosody rate='+17%' pitch='+9%'>A je<break time='110ms'/>je<break time='90ms'/>jednak widzisz to, czego nie ma. Mój dom, mojego małego strażnika, półkę z książkami.</prosody><break time='401ms'/><prosody rate='+22%' pitch='+9%'>Dziękuję, że przeszłość znowu ma kształt.</prosody></speak>"
+ },
+ {
+  "key": "podz_konstruktor",
+  "lines": [
+   "A to dla ciebie.",
+   "Światło przeszło przez portal na czas. Potem pierwiastki, od najcięższego. I ten ostatni, o którym zapomniałem.",
+   "Sześćdziesiąt cztery. Już nigdy go nie zapomnę.",
+   "Dziękuję, że serce maszyny bije."
+  ],
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+22%' pitch='+7%'>A to dla ciebie.</prosody><break time='359ms'/><prosody rate='+23%' pitch='+2%'>Światło przeszło przez portal na czas. Potem pierwiastki, od najcięższego. I ten ostatni, o którym zapomniałem.</prosody><break time='359ms'/><prosody rate='+20%' pitch='+6%'>Sześćdziesiąt cztery. Już nigdy go nie za<break time='110ms'/>zapomnę.</prosody><break time='359ms'/><prosody rate='+18%' pitch='+9%'>Dziękuję, że serce maszyny bije.</prosody></speak>"
+ },
+ {
+  "key": "podz_astronom",
+  "lines": [
+   "I jeszcze ty. Ostatnia wiadomość, jaką wysyłam.",
+   "W moim świecie nikt nie patrzył w gwiazdy. Zostały na wieży i czekały na kogoś, kto umie je czytać.",
+   "Pięć planet stanęło tak jak tamtej nocy. Ona też wtedy patrzyła w niebo.",
+   "Dziękuję. Kiedy dziś wieczorem wyjdziesz na dwór, spójrz w górę. Ja też popatrzę."
+  ],
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+12%' pitch='+3%'>I jeszcze ty. Ostatnia wiadomość, jaką wysyłam.</prosody><break time='384ms'/><prosody rate='+17%' pitch='+3%'>W moim świecie nikt nie patrzył w gwiazdy. Zostały na wieży i czekały na kogoś, kto umie je czytać.</prosody><break time='384ms'/><prosody rate='+11%' pitch='+9%'>Pięć planet stanęło tak jak tamtej nocy. Ona też wtedy patrzyła w niebo.</prosody><break time='384ms'/><prosody rate='+24%' pitch='+10%'>Dziękuję. Kiedy dziś wieczorem wyjdziesz na dwór, spó<break time='110ms'/>spójrz w górę. Ja też popatrzę.</prosody></speak>"
  }
 ]

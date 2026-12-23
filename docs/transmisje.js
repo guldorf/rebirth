@@ -223,7 +223,9 @@ const TRANSMISJE = {
     'Za dziesięć lat wybuchnie zaraza. Tym razem antidotum będzie gotowe wcześniej. Nie ja je wymyśliłem — ja zbudowałem tylko maszynę, żeby zdążyć.',
     'Spróbujcie jeszcze raz odczytać dyplom. Teraz zobaczycie, kto je stworzył.',
     'Fiolkę oddajcie zaufanemu przyjacielowi rodziny. Ta osoba będzie wiedziała, co z nią zrobić. Byle nie wpadła w ręce Ikceluga.',
-    'Resztę zostawiam wam. Do zobaczenia — za dziesięć lat.' ] },
+    'Resztę zostawiam wam. Do zobaczenia — za dziesięć lat.' ],
+    // autor 2026-12-23: transmisja czeka, aż gracze wyjmą fiolkę i minie cisza (final/fiolka; ekran w index.html: finalCisza)
+    czeka: st => !!(st.final && st.final.fiolka) && !(typeof finalTrwa === 'function' && finalTrwa()) },
   epilog: { video: null, audio: 'audio/20_epilog.wav', epilog: true,
     say: ['…sygnał słabnie… jeszcze jedno…', 'Gratuluję wam jeszcze raz. Naprawdę. Pierwszy raz od lat wiem, że jutro będzie inne.', 'Cieszę się, że oddaliście fiolkę… [szum] Lepszego przyjaciela rodziny nie mogliście wybrać.', 'Mam tylko nadzieję, że [szum] …nigdy jej nie dostanie.', 'W końcu Ikcelug to jego nazwisko czytane wspak.'],
     title: 'JESZCZE JEDNA TRANSMISJA', lines: [
@@ -232,6 +234,20 @@ const TRANSMISJE = {
     'Cieszę się, że oddaliście fiolkę {POWIERNIK}. Lepszego przyjaciela rodziny nie mogliście wybrać.',
     'Mam tylko nadzieję, że {PRZYJACIEL_M} nigdy jej nie dostanie.',
     'W końcu Ikcelug to jego nazwisko czytane wspak.' ] },
+  // Podziękowania z 2059 (autor 2026-12-23): po epilogu każdy dostaje własne, za swój talent — JEDNO PO DRUGIM, następny telefon rusza,
+  // gdy poprzedni zamknie swoje. Imię i czas gry są tylko na ekranie (say = wersja mówiona bez nich). Przy 3 graczach ktoś dostaje dwa.
+  podz_logik: { video: null, audio: 'audio/21_podz_logik.wav', podz: 'logik', title: 'TYLKO DLA CIEBIE',
+    say: ['Ta wiadomość jest tylko dla ciebie.', 'Kiedy wszyscy chcieli kręcić tarczami naraz, ktoś musiał powiedzieć: poczekajcie, po kolei.', 'Sejf otworzył się dzięki tobie. I zapłon, którego bałem się dziesięć lat.', 'Dziękuję za każdą policzoną cyfrę.'],
+    lines: ['{GRACZ}, ta wiadomość jest tylko dla ciebie.', 'Kiedy wszyscy chcieli kręcić tarczami naraz, ktoś musiał powiedzieć: poczekajcie, po kolei.', 'Sejf otworzył się dzięki tobie. I zapłon, którego bałem się dziesięć lat.', 'Dziękuję za każdą policzoną cyfrę.', 'Twój dar: Logik.{CZAS}'] },
+  podz_odtworca: { video: null, audio: 'audio/22_podz_odtworca.wav', podz: 'odtworca', title: 'TYLKO DLA CIEBIE',
+    say: ['Teraz ty.', 'Ogień zabrał mój list, a czas wyblakł na zdjęciu. Myślałem, że nikt już ich nie zobaczy.', 'A jednak widzisz to, czego nie ma. Mój dom, mojego małego strażnika, półkę z książkami.', 'Dziękuję, że przeszłość znowu ma kształt.'],
+    lines: ['Teraz ty, {GRACZ}.', 'Ogień zabrał mój list, a czas wyblakł na zdjęciu. Myślałem, że nikt już ich nie zobaczy.', 'A jednak widzisz to, czego nie ma. Mój dom, mojego małego strażnika, półkę z książkami.', 'Dziękuję, że przeszłość znowu ma kształt.', 'Twój dar: Odtwórca przeszłości.{CZAS}'] },
+  podz_konstruktor: { video: null, audio: 'audio/23_podz_konstruktor.wav', podz: 'konstruktor', title: 'TYLKO DLA CIEBIE',
+    say: ['A to dla ciebie.', 'Światło przeszło przez portal na czas. Potem pierwiastki, od najcięższego. I ten ostatni, o którym zapomniałem.', 'Sześćdziesiąt cztery. Już nigdy go nie zapomnę.', 'Dziękuję, że serce maszyny bije.'],
+    lines: ['A to dla ciebie, {GRACZ}.', 'Światło przeszło przez portal na czas. Potem pierwiastki, od najcięższego. I ten ostatni, o którym zapomniałem.', 'Sześćdziesiąt cztery. Już nigdy go nie zapomnę.', 'Dziękuję, że serce maszyny bije.', 'Twój dar: Fizyk.{CZAS}'] },
+  podz_astronom: { video: null, audio: 'audio/24_podz_astronom.wav', podz: 'astronom', title: 'TYLKO DLA CIEBIE',
+    say: ['I jeszcze ty. Ostatnia wiadomość, jaką wysyłam.', 'W moim świecie nikt nie patrzył w gwiazdy. Zostały na wieży i czekały na kogoś, kto umie je czytać.', 'Pięć planet stanęło tak jak tamtej nocy. Ona też wtedy patrzyła w niebo.', 'Dziękuję. Kiedy dziś wieczorem wyjdziesz na dwór, spójrz w górę. Ja też popatrzę.'],
+    lines: ['I jeszcze ty, {GRACZ}. Ostatnia wiadomość, jaką wysyłam.', 'W moim świecie nikt nie patrzył w gwiazdy. Zostały na wieży i czekały na kogoś, kto umie je czytać.', 'Pięć planet stanęło tak jak tamtej nocy. Ona też wtedy patrzyła w niebo.', 'Dziękuję. Kiedy dziś wieczorem wyjdziesz na dwór, spójrz w górę. Ja też popatrzę.', 'Twój dar: Astronom.{CZAS}'] },
 };
 
 /* ---------- ekran transmisji ---------- */
@@ -246,7 +262,8 @@ const Trans = (() => {
   const names = (t, st) => {
     const story = (st.meta && st.meta.story) || {};
     const nm = k => (k && ROLES[k] ? pname(k, st.meta) : null);
-    return t.split('{NAUKOWIEC}').join(nm(story.naukowiec) || 'Zegarmistrz').split('{ODKRYWCA}').join(nm(story.odkrywca) || 'ktoś z was').split('{POWIERNIK}').join((story.powiernik || '').trim() || 'przyjacielowi rodziny').split('{PRZYJACIEL_M}').join((story.przyjacielM || '').trim() || 'ktoś, kogo znacie').split('{PRZYJACIEL}').join((story.przyjaciel || '').trim() || 'nikomu obcemu');
+    const cz = typeof zegarGry === 'function' ? zegarGry(st) : null;
+    return t.split('{GRACZ}').join(pname(ROLE, st.meta)).split('{CZAS}').join(cz ? ' Czas gry: ' + cz.tekst + '.' : '').split('{NAUKOWIEC}').join(nm(story.naukowiec) || 'Zegarmistrz').split('{ODKRYWCA}').join(nm(story.odkrywca) || 'ktoś z was').split('{POWIERNIK}').join((story.powiernik || '').trim() || 'przyjacielowi rodziny').split('{PRZYJACIEL_M}').join((story.przyjacielM || '').trim() || 'ktoś, kogo znacie').split('{PRZYJACIEL}').join((story.przyjaciel || '').trim() || 'nikomu obcemu');
   };
   // kto dostaje transmisję: po kolei wśród grających, z pominięciem telefonów offline
   function recipient(k, st) {
@@ -254,13 +271,13 @@ const Trans = (() => {
     for (let j = 0; j < act.length; j++) { const r = act[(idx + j) % act.length]; if (isOnline(pl[r])) return r; }
     return act[idx % act.length];
   }
-  const EPI_MS = 180000, epiRole = () => ROLE_KEYS[0];   // funkcja: eksport.js czyta ten plik bez common.js
+  const epiMs = () => canSkip() ? 8000 : 180000, epiRole = () => ROLE_KEYS[0];   // funkcja: eksport.js czyta ten plik bez common.js
   // artykuły z archiwum (kind: 'gazeta' | 'radio') czekają na krok z pola after; transmisje — na swój krok
-  const pending = st => KEYS.filter(k => { const i = stepIndex(TRANSMISJE[k].after || k); return i >= 0 && stepSolved(st, i) && !(st.trans && st.trans[k]); });
+  const pending = st => KEYS.filter(k => { const i = stepIndex(TRANSMISJE[k].after || k); return i >= 0 && stepSolved(st, i) && !(st.trans && st.trans[k]) && !(TRANSMISJE[k].czeka && !TRANSMISJE[k].czeka(st)); });
   const played = st => KEYS.filter(k => st.trans && st.trans[k]);
   const TKEYS = KEYS.filter(k => !TRANSMISJE[k].kind);
   const nr = k => TKEYS.indexOf(k) + 1;
-  const label = k => { const t = TRANSMISJE[k]; return t.kind === 'gazeta' ? 'Wycinek z gazety · ' + t.date : t.kind === 'radio' ? 'Nagranie z radia · ' + t.date : 'Transmisja ' + nr(k) + (t.final ? ' (ostatnia)' : ''); };
+  const label = k => { const t = TRANSMISJE[k]; return t.podz ? 'Podziękowanie · ' + TALENTS[t.podz].name : t.epilog ? 'Jeszcze jedna transmisja' : t.kind === 'gazeta' ? 'Wycinek z gazety · ' + t.date : t.kind === 'radio' ? 'Nagranie z radia · ' + t.date : 'Transmisja ' + nr(k) + (t.final ? ' (ostatnia)' : ''); };
 
   function build() {
     el = document.createElement('div');
@@ -307,7 +324,7 @@ const Trans = (() => {
     if (navigator.vibrate) try { navigator.vibrate([80, 60, 80]); } catch (e) {}
     const t = TRANSMISJE[k];
     const head = t.kind ? '<div class="big">' + (t.kind === 'gazeta' ? 'WYCINEK Z ARCHIWUM' : 'NAGRANIE Z ARCHIWUM') + '</div><div style="color:#6fc3b2;letter-spacing:.2em;font-size:12px">' + esc(t.paper + ' · ' + t.date).toUpperCase() + '</div>'
-      : '<div class="big">NOWA TRANSMISJA</div><div style="color:#6fc3b2;letter-spacing:.2em;font-size:12px">Z 2059 · NR ' + nr(k) + '</div>';
+      : '<div class="big">NOWA TRANSMISJA</div><div style="color:#6fc3b2;letter-spacing:.2em;font-size:12px">Z 2059 · ' + (t.podz ? 'TYLKO DLA CIEBIE' : 'NR ' + nr(k)) + '</div>';
     openView(head
       + '<div class="bt"><button id="tr-go">Odtwórz</button></div>');
     el.querySelector('#tr-go').onclick = () => {
@@ -423,9 +440,16 @@ const Trans = (() => {
     // epilog-żart: 3 min po zamknięciu ostatniej transmisji, tylko u Gracza 1
     const fin = lastSt.trans && lastSt.trans.reaktor;   // ostatnia transmisja (po otwarciu mostu w czasie)
     if (ROLE === epiRole() && fin && fin.done && !(lastSt.trans && lastSt.trans.epilog)) {
-      const due = (fin.doneAt || fin.t || 0) + EPI_MS - Date.now();
+      const due = (fin.doneAt || fin.t || 0) + epiMs() - Date.now();
       clearTimeout(epiTimer);
       if (due <= 0) invite('epilog'); else epiTimer = setTimeout(() => check(lastSt), due + 500);
+    }
+    // podziękowania: po zamknięciu epilogu, jedno po drugim (nikt nie dostaje swojego, dopóki poprzednie jest otwarte — najwyżej 3 min)
+    const epi = lastSt.trans && lastSt.trans.epilog, wolne = x => x && (x.done || Date.now() - x.t > 180000);
+    if (wolne(epi)) {
+      const n = KEYS.find(q => TRANSMISJE[q].podz && !lastSt.trans[q]), poprz = KEYS.filter(q => TRANSMISJE[q].podz && lastSt.trans[q]);
+      if (n && poprz.every(q => wolne(lastSt.trans[q])) && whoHas(TRANSMISJE[n].podz, lastSt.meta) === ROLE) { invite(n); return; }
+      if (!poprz.every(q => wolne(lastSt.trans[q]))) { clearTimeout(epiTimer); epiTimer = setTimeout(() => check(lastSt), 15000); }
     }
   }
   return { check };

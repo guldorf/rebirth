@@ -95,11 +95,13 @@ async function jumpTo(key) {
   for (let n = 1; n <= playerCount(S.meta); n++) { const f = frame(n); if (f && !f.role) f.join(ORDER[n - 1]); }
   const now = Date.now(), pz = {}, tr = {};
   STEPS.forEach((s, i) => { if (i < idx && s.key !== 'logowanie') pz[s.key] = { status: 'solved', t: now - (idx - i) * 1000 }; });
-  Object.keys(TRANSMISJE).forEach(k => { const i = stepIndex(TRANSMISJE[k].after || k); if (i >= 0 && i < idx) tr[k] = { by: ORDER[0], t: now - 60000, done: true, doneAt: now - 60000 }; });
+  Object.keys(TRANSMISJE).forEach(k => { const i = stepIndex(TRANSMISJE[k].after || k); if (i >= 0 && i < idx && !(key === 'final' && k === 'reaktor')) tr[k] = { by: ORDER[0], t: now - 60000, done: true, doneAt: now - 60000 }; });
   const upd = { puzzles: pz, trans: tr, 'meta/allJoined': S.meta && S.meta.allJoined || now, 'meta/startedAt': S.meta && S.meta.startedAt || now };
   if (idx > stepIndex('sejf') && S.safe && S.safe.off) { const t = targets(S.safe.off), d = {}; t.forEach((v, i) => { d[i] = v; }); upd['safe/dials'] = d; }
   if (idx <= stepIndex('most')) upd.most = null;              // most w czasie od nowa (fale na brzegu „teraz”)
   if (idx <= stepIndex('zegary')) upd.zegary = null;          // zegary losują się od nowa, gdy do nich dojdziecie
+  if (idx <= stepIndex('planety')) upd.niebo = null;          // planety wracają na złe miejsca
+  upd.final = null;                                          // finał od nowa: fiolka jeszcze w rdzeniu
   if (idx <= stepIndex('reaktor')) upd.tkanina = null;        // most w czasie od nowa
   await Store.update('', upd);
   logEvent('Test', 'Skok do zagadki „' + STEPS[idx].name + '”');

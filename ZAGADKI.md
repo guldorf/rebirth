@@ -552,6 +552,9 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - **Wieża**: zostają białe paski (druk warstwą 0,16), ale raz lekko wypukłe, raz lekko wklęsłe, zaokrąglone, skos 30° bez zmian, bez podpór.
   - **Tylny sześciokąt zrobiony** (`cad/szesciokat_tyl.py`): kołnierz pod wieżę, pełny zawias z przewodami w osi. 4 tabliczki fal i soczewka leżą w gniazdach w **segmencie 2**, pod leżącą wieżą (ściana wieży nie pozwala im wypaść). Rysunek: `cad/podglad/pod_wieza.png`.
   - **Docelowa tarcza zegara** (`docs/ar/zegar.pdf`): ten sam mechanizm, który telefon rysuje w AR, nieruchomy i bez wskazówek; w aparacie ożywa.
-  - **Obraz nieba**: 3 propozycje (`rekwizyty/niebo/propozycje.png`, generator `rekwizyty/generuj_niebo.py`): stara mapa, noc 2036, mosiężne planetarium. Do wyboru.
+  - **Obraz nieba**: 3 propozycje (`rekwizyty/niebo/propozycje.png`, generator `rekwizyty/generuj_niebo.py`): stara mapa, noc 2036, mosiężne planetarium. **Wybrana: stara mapa na pergaminie** (druk `docs/ar/niebo_A3.pdf`, `niebo_A4.pdf`). Planety w AR działają na niej w `docs/niebo.html`: 5 kul na 5 torach, przesuwane palcem; telefon nie mówi, które stoją źle.
+  - **Finał**: po wyjęciu fiolki 5 s ciemności i ciszy, potem rdzeń bije jak serce i rusza ostatnia transmisja. Po epilogu **list z 2059**: każdy dostaje osobne podziękowanie za swój talent i czas gry, **pojedynczo, jedno po drugim**.
+  - **Podpowiedź Fibonacciego na spodzie klapki slotów: muszla ślimaka** (drugi kolor, równo z powierzchnią).
+  - **Baterie tuż przed finałem**: pytanie autora, propozycja kolejności czeka na decyzję.
   - **Karteczka NFC**: zeskanować może każdy, ale Atlas otwiera się tylko na telefonie Astronoma, gdy jego talent się obudził (sprawdzone); inni widzą „Mapy nieba są zaszyfrowane”.
   - **Piaskownica** przeniesiona z panelu do Make Rebirth jako osobna zakładka; jest w niej też próba przesuwania segmentów z gwiazdozbiorami (`wieza.html?pokaz=1&przesun=1`: kolejność 1 · 2 · 3 · 5 · 8, po pomyłce 10 s ciszy i brzęczyk).

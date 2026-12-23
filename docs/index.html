@@ -447,12 +447,14 @@ const STEP_TEXT = {
       + lensBtn('ksiazki').replace('Soczewka czasu (aparat)', 'Soczewka czasu: list z książkami')
       + (moje.length ? '<div style="margin-top:8px">Twoja karta: ' + moje.join(', ') + '.</div>' : '')
       + '<div style="margin-top:10px"><a class="btn" href="tkanina.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu: tkanina</a></div>'; },
-  final: () => 'Rdzeń się otworzył, a Zegarmistrz jest wolny. Spróbujcie jeszcze raz odczytać dyplom: ktoś, kto widzi przeszłość, zobaczy teraz, komu go wręczono.' + lensBtn('dyplom'),
+  // autor 2026-12-23: rdzeń otwarty → gracze wyjmują fiolkę → cisza 5 s → serce → ostatnia transmisja; dyplom dopiero po niej
+  final: () => !(S.final && S.final.fiolka) ? 'Rdzeń się otworzył. W środku coś czeka. Wyjmijcie to ostrożnie.<div style="margin-top:12px"><button id="fi-ok">Mamy fiolkę</button></div>'
+    : !(S.trans && S.trans.reaktor) ? 'Słuchajcie.' : 'Rdzeń się otworzył, a Zegarmistrz jest wolny. Spróbujcie jeszcze raz odczytać dyplom: ktoś, kto widzi przeszłość, zobaczy teraz, komu go wręczono.' + lensBtn('dyplom'),
   tabliczki: () => (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom')
       ? 'Na segmentach wieży świecą dla Ciebie znaki planet. Ty wiesz, która jest która i w jakiej kolejności krążą wokół Słońca.'
       : 'Na dziewięciu segmentach wieży są gwiazdozbiory. Ktoś z Was potrafi czytać niebo i przez aparat zobaczy, co naprawdę na nich świeci. Każdy może spróbować. Segmenty podnoście w dobrej kolejności, bo wieża nie lubi pomyłek.')
     + '<div style="margin-top:10px"><a class="btn" href="wieza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Niebo nad wieżą (aparat)</a></div>',
-  planety: () => 'Na skośnej ściance schowka pięć planet musi stanąć tak, jak stały na niebie tamtej nocy. Karteczkę Atlas z wieży może przyłożyć do telefonu każdy (od spodu, jak kartę do płatności), ale tylko jedno z Was odczyta z niej mapę nieba. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' : 'Ktoś z Was umie czytać niebo.'),
+  planety: () => 'Na mapie nieba pięć planet musi stanąć tak, jak stały na niebie tamtej nocy. Karteczkę Atlas z wieży może przyłożyć do telefonu każdy (od spodu, jak kartę do płatności), ale tylko jedno z Was odczyta z niej mapę nieba. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' + (S.atlas && S.atlas.nfc ? '<div style="margin-top:10px"><a class="btn" href="niebo.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Planety na mapie nieba (aparat)</a></div>' : '') : 'Ktoś z Was umie czytać niebo.'),
   kryptex: () => 'Maszyna odsłoniła w wieży pięć pierścieni z liczbami. Zegarmistrz pisał w pośpiechu i nie wszystko na stronie z jego dziennika jest takie, jakie powinno być. Każde zdanie kryje jedną liczbę.',
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na tkaninie, w którą zawinięto paczkę, każda liczba ma swój znak. Rozłóżcie ją na podłodze.',
   antena: () => 'SŁABY ZASIĘG. Transmisja z 2059 nie może się przebić — maszyna łapie tylko strzępy sygnału. Wymyślcie, jak jej pomóc.',
@@ -635,6 +637,7 @@ function renderStep() {
   if (cur.key === 'zegary') { zegaryBind(); zegaryCheckAll(); }
   if (cur.key === 'most') mostBind();
   if (cur.key === 'zaplon') zaplonBind();
+  const fi = $('fi-ok'); if (fi) fi.onclick = () => { Snd.unlock(); if (!(S.final && S.final.fiolka)) { Store.set('final/fiolka', Date.now()); logEvent(N(ROLE), 'Fiolka wyjęta z rdzenia'); } };
 }
 
 // po każdym zaliczonym kroku: uderzenie zegara na wszystkich telefonach (sejf ma własny dźwięk, który kończy się tym samym uderzeniem)
@@ -670,7 +673,30 @@ function powerUp(sek = 7) {
   setTimeout(() => d.remove(), 5400);
 }
 
+// fiolka wyjęta (final/fiolka: przycisk w telefonie albo kiedyś ESP): na wszystkich telefonach 5 s ciemności i ciszy, potem serce maszyny
+// (8 uderzeń, coraz jaśniej), na końcu rusza ostatnia transmisja (transmisje.js: reaktor.czeka). Po odświeżeniu strony bez powtórki.
+let fiolkaBylo = null, finalDo = 0;
+const FINAL = { cisza: 5000, serce: 8, co: 1050 };
+const finalTrwa = () => Date.now() < finalDo;
+function finalCisza() {
+  const f = (S.final && S.final.fiolka) || 0, nowa = fiolkaBylo === 0 && f; fiolkaBylo = f;
+  if (!nowa) return;
+  const razem = FINAL.cisza + FINAL.serce * FINAL.co + 900; finalDo = Date.now() + razem;
+  const d = document.createElement('div'); d.id = 'cisza';
+  d.style.cssText = 'position:fixed;inset:0;z-index:85;background:#000;opacity:0;transition:opacity .5s';
+  d.innerHTML = '<div style="position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,196,96,.95),rgba(190,60,20,.55) 26%,rgba(40,8,0,0) 62%)"></div>';
+  document.body.appendChild(d); requestAnimationFrame(() => { d.style.opacity = 1; });
+  const s = d.firstChild;
+  for (let i = 0; i < FINAL.serce; i++) setTimeout(() => {
+    const m = .35 + .65 * (i + 1) / FINAL.serce; try { Snd.serce(m); } catch (e) {}
+    s.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: m, transform: 'scale(1)', offset: .12 }, { opacity: m * .45, transform: 'scale(.92)', offset: .24 }, { opacity: m * .85, transform: 'scale(1.04)', offset: .36 }, { opacity: 0, transform: 'scale(.8)' }], { duration: 950, easing: 'ease-out' });
+  }, FINAL.cisza + i * FINAL.co);
+  setTimeout(() => { d.style.transition = 'opacity .8s'; d.style.opacity = 0; }, razem - 800);
+  setTimeout(() => { d.remove(); render(); }, razem + 60);
+}
+
 function renderGame() {
+  finalCisza();
   $('me-name').textContent = N(ROLE);
   stepSound();
   Trans.check(S);

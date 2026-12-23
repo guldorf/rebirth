@@ -24,6 +24,7 @@
   <div class="intro" style="padding-top:12px"><h1 style="font-size:24px">ATLAS NIEBA</h1><p class="muted serif" style="letter-spacing:.25em;margin-top:4px">2036 · dla Astronoma</p></div>
   <div id="locked" class="card lock" style="display:none"></div>
   <div id="atlas" style="display:none">
+    <p id="mapa" style="text-align:center;margin:0 0 14px;display:none"><a class="btn" href="#">Planety na mapie nieba (aparat)</a></p>
     <div class="card">
       <div class="datebar">
         <button id="prev" aria-label="Dzień wcześniej">‹</button>
@@ -151,6 +152,7 @@ function render() {
   const astro = KTO && hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'), karta = NFC || !!(S.atlas && S.atlas.nfc);
   if (astro && NFC && !(S.atlas && S.atlas.nfc) && S.meta) { Store.set('atlas/nfc', { t: Date.now(), by: KTO }); logEvent(pname(KTO, S.meta), 'Atlas nieba: karteczka przyłożona do telefonu (NFC)'); }
   const ok = POKAZ || (astro && karta);
+  $('mapa').style.display = POKAZ || (ok && stepStatus(S, 'planety') === 'active') ? '' : 'none'; $('mapa').firstElementChild.href = 'niebo.html?' + (POKAZ ? 'pokaz=1' : 'g=' + encodeURIComponent(GAME_ID) + '&r=' + KTO);
   $('atlas').style.display = ok ? '' : 'none';
   $('locked').style.display = ok ? 'none' : '';
   if (!ok) $('locked').innerHTML = !KTO ? (NFC ? 'Karteczka coś mówi, ale ten telefon nie jest w grze. Zaloguj się najpierw do gry na tym telefonie.' : 'Otwórz atlas z ekranu gry na swoim telefonie.')
