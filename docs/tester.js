@@ -173,7 +173,7 @@ const TESTY = [
     uwagi: 'Po starcie: pierścień Słońca ciepły, Księżyca zimny (rdzeń zgaszony). „Po kolei” sprawdza kolejność w łańcuchu. Totem przez 1 mm blatu: odchylenie wyraźne, inny totem — znak przeciwny.' },
 
   { id: 'szufladka', krok: 'planety', esp: 'schowek', nazwa: 'Szufladka z kołem-kluczem (serwo SG90)',
-    opis: 'Po planetach (od 2026-12-23) serwo w bocznym trójkącie schowka wypycha szufladkę o ok. 18 mm.',
+    opis: 'Po planetach (od 2026-12-23) serwo w bocznym trójkącie schowka wypycha szufladkę o ok. 18 mm (po stronie wieży).',
     polacz: [serwo('szufladka', SCH.serwo_szufladka)],
     start: [],
     widok: [],

@@ -95,7 +95,7 @@ for k in UKL['kola']: wyp(ax, rzut(cyl_d(UKL['modul'] * (k['z1'] / 2 + 1), k['u'
 for k in UKL['kola']: opis(ax, (k['u'], k['t']), f"z{k['z1']}", 'k', ha='center', va='center', fontweight='bold')
 ax.plot([0, 300, 300, 0, 0], [0, 0, L, L, 0], color='#888', lw=0.8, ls='--'); opis(ax, (2, L + 2), 'obrys pleksy', '#666')
 # 7 — pleksa: przekrój wzdłuż (u, d) przy t = 75
-ax = pan(6, 'Pleksa 296,5 × 148 × 3 → wsuń w rowek bok_u0', 'Przekrój wzdłuż schowka. Pleksę wsuwasz od strony graczy (u = 300) po wierzchu boków,\naż wejdzie 2 mm w rowek bok_u0. Tnij ją na 296,5 mm, nie 300.', xl=(-15, 345), yl=(-12, 48))
+ax = pan(6, 'Pleksa 296,5 × 148 × 3 → wsuń w rowek bok_u0', 'Przekrój wzdłuż schowka. Pleksę wsuwasz od strony wieży (u = 300) po wierzchu boków,\naż wejdzie 2 mm w rowek bok_u0. Tnij ją na 296,5 mm, nie 300.', xl=(-15, 345), yl=(-12, 48))
 wyp(ax, przekroj_u(B0, 75), WOOD); wyp(ax, przekroj_u(PLYTA, 75), BLACK); wyp(ax, przekroj_u(KOLA, 75), GOLD, lw=0.3)
 wyp(ax, przekroj_u(KAS, 75), '#d08a5a'); wyp(ax, przekroj_u(SZU, 75), GOLD); wyp(ax, przekroj_u(SIL, 89), '#6f8fb0')
 wyp(ax, przekroj_u(PLEKSA, 75), PLEX, dx=40, ec='#3a7bbf'); strz(ax, (330, -8), (290, -8), 'wsuń')

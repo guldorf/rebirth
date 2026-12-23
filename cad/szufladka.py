@@ -1,11 +1,11 @@
 # REBIRTH — szufladka z kołem-kluczem do szkatułki w bocznym trójkącie schowka z trybami (decyzje autora 2026-12-14):
-# klucz nie przychodzi teleportem; po totemach serwo SG90 WYPYCHA szufladkę z bocznej ścianki schowka (od strony graczy,
+# klucz nie przychodzi teleportem; po totemach serwo SG90 WYPYCHA szufladkę z bocznej ścianki schowka (od strony wieży,
 # koniec schowka bez silnika, u ≈ 300). Bez zatrzasku i bez sprężyny: orczyk pcha szufladkę o ok. 17 mm, dalej gracze
 # wyciągają ją ręką (orczyk nie jest z nią połączony), ogranicznik zatrzymuje ją, gdy cała kieszeń z kluczem jest na zewnątrz.
 # Zamkniętą trzymają 2 magnesy 6×3 z boku (przez ściankę rury; pudełko się składa — szufladka nie wyjedzie sama). Reset: mistrz gry wsuwa ją ręką.
 #
 # Gdzie: za płytą z osiami trybów (płyta 11–14 mm pod pleksą) — w pasie t ≈ 68–105 jest tam ponad 26 mm głębokości.
-# Układ współrzędnych (jak w cad/tryby.py): u wzdłuż schowka (0…300, + ku ściance od strony graczy), t w dół pleksy
+# Układ współrzędnych (jak w cad/tryby.py): u wzdłuż schowka (0…300, + ku ściance od strony wieży), t w dół pleksy
 # (0 przy ściance 6 … 177 przy blacie), d = głębokość pod SPODEM pleksy (pleksa 3 mm nad d = 0).
 #
 # Części (cad/stl/szufladka/):

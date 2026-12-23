@@ -93,7 +93,7 @@ const TELEPORT = { audio: 'audio/teleport.wav', dostawy: [{ po: 'antena', co: '1
 // 2026-12-13: kapsuła w teleporcie, 6 baterii w szkatułce (mikrofalówka)
 // 2026-12-14 (autor): koło-klucz szkatułki nie z teleportu — wysuwa je szufladka w bocznym trójkącie schowka z trybami (serwo); od 2026-12-23 (autor) po planetach, tuż przed bateriami.
 // ESP schowka otwiera ją, gdy puzzles/planety = solved albo na cmd/szufladka (przycisk w panelu).
-const SZUFLADKA = { po: 'planety', co: 'koło-klucz do szkatułki (szufladka w bocznym trójkącie schowka z trybami)', cmd: 'cmd/szufladka' };
+const SZUFLADKA = { po: 'planety', co: 'koło-klucz do szkatułki (szufladka w bocznym trójkącie schowka z trybami, po stronie wieży)', cmd: 'cmd/szufladka' };
 const teleportPo = key => { const i = TELEPORT.dostawy.findIndex(d => d.po === key); return i < 0 ? null : { n: i + 1, co: TELEPORT.dostawy[i].co }; };
 const OSTATNI = { z: 64, nazwa: 'Gadolin', sym: 'GD', miejsce: 6 };   // miejsce w szeregu (decyzja autora 2026-12-08: przy awarii GD wchodzi jako szósty, za RU, bez przepinania; siódme miejsce zostaje puste); symbole WIELKIMI literami (zmyłka: wyglądają jak litery do słowa)
 const ZEGARY = { logo: 3 * 60 + 35, mnoz: [2, 5, 4], xy: [10, 15, 20] };

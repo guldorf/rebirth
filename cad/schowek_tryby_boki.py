@@ -4,7 +4,7 @@
 #
 # Części (cad/stl/schowek_tryby/):
 #   bok_u0.stl       — koniec przy silniku (u = 0): przyklejony do ścianek 5 i 6; rowek na pleksę 3,5 × 2 od środka.
-#   bok_u300.stl     — koniec od strony graczy (u = 300): ZDEJMOWANY (2 magnesy Ø6,9 × 2,3) — po zdjęciu pleksa wysuwa się
+#   bok_u300.stl     — koniec od strony wieży (u = 300): ZDEJMOWANY (2 magnesy Ø6,9 × 2,3) — po zdjęciu pleksa wysuwa się
 #                      wzdłuż schowka; ten sam rowek 3,5 × 2, otwór na szufladkę z kołem-kluczem, od środka występ z 2 gniazdami magnesów.
 #   kostka_magnesy.stl — klin w narożniku 5|6 (przyklejony do obu ścianek, pod kasetą szufladki), 2 gniazda magnesów Ø6,9 × 2,3.
 # Pleksa: 296,5 × 148 × 3 (w rowkach 2 mm z każdego końca, luz 0,25 na końcach). Płyta z osiami (u 3…297) wchodzi w płytkie
