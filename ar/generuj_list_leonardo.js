@@ -3,8 +3,11 @@
 // 2026-12-05 (decyzja autora): wieża DZIESIĘCIOKĄTNA (szerokość między ścianami Ø 123,2 = środkowy pierścień zamka, ściana 40 mm),
 // na każdej z 10 ścian jedna tabliczka. Rysunek się zmienił → list_A4.pdf wydrukować na nowo i skompilować list.mind.
 // 2026-12-06 (autor, jak w docs/model.html): 9 SEGMENTÓW (kawałki ściany na całą szerokość, bez okienek) + PASEK LED na całą wysokość
-// na ścianie z prawej od przedniej (w modelu ściana 1 — rysunek jest odbiciem: ściana d na rysunku = ściana (10 − d) % 10 w modelu),
-// korba po lewej (model: ściana 8), otwór ze złotym kołnierzem tuż pod dachem na tylnej ścianie (z przodu go nie widać).
+// na ścianie 1 (od 2026-12-23 rysunek nie jest już odbiciem: patrząc na ścianę 0, pasek LED jest po lewej, korba na ścianie 8 po prawej),
+// otwór ze złotym kołnierzem tuż pod dachem na tylnej ścianie (z przodu go nie widać).
+// 2026-12-23 (autor): BEZ ZEGARA, na ścianach uproszczone pionowe kreski jak na wieży (cad/wieza_pionowa.py); do tego zgodnie z cad/wieza.py:
+// trzy pierścienie (109, 186), segmenty w dolnej pozycji ze szczelinami, 4 jednakowe wnęki (ściany 0, 2, 6, 8), klucz zasilania (ściana 4),
+// kołnierz na ścianie 5 na wysokości 92 mm, złote końcówki okrągłe i jednakowe z trójkątnym czopem. Rysunek się zmienił → nowy wydruk i nowy list.mind.
 // Część spalona (prawa) — widać ją tylko w AR: szczyt wieży z 5 ZŁOTYMI końcówkami na co drugiej ściance (klucz na przedniej), złączone w jeden pręt
 // i zachęta, żeby się jej przypatrzyć (bez labiryntu i bez zdania o antenie — decyzja 2026-12-01).
 // Wynik (docs/ar): list-pelny.png (całość, dla AR), list.png (do druku i znacznik AR, prawa część spalona), list.json
@@ -47,8 +50,28 @@ let OFF = OFF0;                                                     // obrót wi
 const kat = k => Math.PI / 2 + OFF + k * 2 * Math.PI / NB;
 const P = (k, y, s = 1) => [CX + RX * s * Math.cos(kat(k)), y + RY * s * Math.sin(kat(k))];
 const widoczna = k => Math.sin((kat(k) + kat(k + 1)) / 2) > -0.05;   // ściana k..k+1 zwrócona do patrzącego
-const LED = NB - 1;                                                  // ściana z paskiem LED (w modelu 1)
-const KORBA = 2;                                                     // ściana z gniazdem korby (w modelu 8)
+const LED = 1;                                                       // ściana z paskiem LED (numery ścian jak w cad/wieza.py)
+const KORBA = 8;                                                     // ściana z gniazdem korby
+const zy = z => BOT - z * (BOT - TOP) / 255;                         // wysokość w mm od dołu korpusu → rysunek
+const uk = u => 0.5 + u / 40;                                        // u w mm od środka ściany → ułamek szerokości
+const WNEKI = [0, 2, 6, 8];                                          // ściany z oknem bębna (jedno prawdziwe, trzy fałszywe)
+function pasek(pts, w = 3.4, op = 0.72) {                            // kreska wzoru na wieży: jedna gruba, spokojna linia
+  return `<path d="M${pts.map(p => p.map(f).join(' ')).join(' L')}" stroke="${INK}" stroke-width="${w}" opacity="${op}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+// pionowe kreski na ścianie: tory co 7,5 mm; część przeskakuje na sąsiedni tor pod 45°, jak ścieżki na wieży
+function wzor(k, lerp, z0, z1) {
+  const T = [-15, -7.5, 0, 7.5, 15], q = (u, z) => lerp(uk(u), zy(z)), L = z1 - z0; let s = '';
+  const uklad = [[[0, 0, 1], [1, .45, 1, 2, .7], [3, 0, .55], [4, .2, 1], [1, 0, .3]], [[0, .3, 1], [1, 0, .8, 0, .15], [2, .5, 1], [3, 0, 1], [4, 0, .45]], [[0, 0, .5], [1, .15, 1], [3, .1, .9, 2, .4], [4, .55, 1], [4, 0, .35]]][(k * 7 + (z0 > 150 ? 1 : 0)) % 3];
+  for (const [i, a, b, j, m] of uklad) { const za = z0 + a * L, zb = z0 + b * L;
+    if (j === undefined) s += pasek([q(T[i], za), q(T[i], zb)]);
+    else { const zm = z0 + m * L, d = 3.75; s += pasek([q(T[i], za), q(T[i], zm - d), q(T[j], zm + d), q(T[j], zb)]); } }
+  return s;
+}
+function wneka(lerp) {                                               // okno bębna: ciemniejsza wnęka i łuki z kresek
+  const q = (u, z) => lerp(uk(u), zy(z)), o = [q(-18.3, 65.5), q(18.3, 65.5), q(18.3, 8.7), q(15.1, 5.5), q(-15.1, 5.5), q(-18.3, 8.7)]; let s = kresk(o, 5, 0.38) + lam(o, 1.8, 0.9);
+  for (const [u, z] of [[13.5, 59], [8.5, 51]]) s += pasek([q(-u, 9), q(-u, z - 4), q(-u + 4, z), q(u - 4, z), q(u, z - 4), q(u, 9)], 2.6, 0.7);
+  return s;
+}
 function wieza(zKoncowkami, tyl = false) {
   let s = '';
   // podstawa: sześciokąt (płyta pudełka)
@@ -61,47 +84,44 @@ function wieza(zKoncowkami, tyl = false) {
     if (cien < 0.2) s += kresk([a, b, c, d], cien < -0.5 ? 5 : 8, cien < -0.5 ? 0.55 : 0.35);   // ściany po lewej w cieniu (światło z prawej)
     s += kreska(...a, ...d, 2.2, 0.9, 3) + kreska(...b, ...c, 2.2, 0.9, 3) + kreska(...d, ...c, 1.8, 0.85);
     // segmenty (poziome pasy) i tabliczki
-    [250, 330, 470, 560].forEach(y => { s += kreska(...P(k, y), ...P(k + 1, y), 1, 0.6); });
+    [109, 186].forEach(z => { s += kreska(...P(k, zy(z)), ...P(k + 1, zy(z)), 1.6, 0.85); });   // łączenia trzech pierścieni
     const lerp = (u, y) => { const p = P(k, y), q = P(k + 1, y); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; };
     if (k === LED) {   // pasek LED na całą wysokość ściany: wąski pas z kropkami diod
       const u0 = 0.36, u1 = 0.64;
       s += kreska(...lerp(u0, TOP + 10), ...lerp(u0, BOT - 10), 1.2, 0.8) + kreska(...lerp(u1, TOP + 10), ...lerp(u1, BOT - 10), 1.2, 0.8);
       for (let y = TOP + 22; y < BOT - 14; y += 17) { const [x, yy] = lerp(0.5, y); s += `<circle cx="${f(x)}" cy="${f(yy)}" r="2.6" fill="${INK}" opacity=".75"/>`; }
-    } else {           // segment = kawałek ściany na całą szerokość (bez okienka), przesuwany w górę
-      const u0 = 0.07, u1 = 0.93;
-      s += lam([lerp(u0, 485), lerp(u1, 485), lerp(u1, 545), lerp(u0, 545)], 1.3, 0.8);
-      s += kreska(...lerp(0.42, 478), ...lerp(0.42, 458), 0.9, 0.55, 1) + kreska(...lerp(0.58, 478), ...lerp(0.58, 458), 0.9, 0.55, 1);   // strzałki „w górę”
+    } else {           // segment = kawałek ściany na całą szerokość, przesuwany w górę; nad nim szczelina
+      const q = (u, z) => lerp(uk(u), zy(z)), seg = [q(-18.5, 151.6), q(18.5, 151.6), q(18.5, 111.6), q(-18.5, 111.6)];
+      s += kresk(seg, 5, 0.5) + lam(seg, 1.4, 0.85) + lam([q(-2, 168), q(2, 168), q(2, 157), q(-2, 157)], 1, 0.75);
+      s += wzor(k, lerp, 191, 250);
+      if (WNEKI.includes(k)) { s += wneka(lerp); [-14, -8, 8, 14].forEach(u => { s += pasek([q(u, k === KORBA && u > -10 && u < 10 ? 96 : 69), q(u, 105)]); }); }   // nad wnęką paski prosto w górę
+      else if (k === 5) s += [-15, 15].map(u => pasek([q(u, 5), q(u, 104)])).join('') + pasek([q(-7.5, 5), q(-7.5, 72)]) + pasek([q(0, 20), q(0, 76)]) + pasek([q(7.5, 5), q(7.5, 60)]);   // ściana 5: miejsce na kołnierz
+      else if (k === 4) s += lam([q(-17.5, 40), q(-1.5, 40), q(-1.5, 2.5), q(-17.5, 2.5)], 1.6, 0.85) + pasek([q(-13, 6), q(-13, 104)]) + pasek([q(-6, 6), q(-6, 80)]) + pasek([q(5, 5), q(5, 104)]) + pasek([q(13, 30), q(13, 104)]);   // ściana 4: klucz zasilania
+      else s += wzor(k, lerp, 5, 104);
     }
   }
-  // zegar na przedniej ścianie (szeroki bok), korba z boku — tylko w widoku z przodu
-  if (!tyl) { const p = P(0, 395), q = P(1, 395), c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], vx = [(q[0] - p[0]) / 2, (q[1] - p[1]) / 2];
-    const kol = r => { const pts = []; for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; pts.push([c[0] + vx[0] * r * Math.cos(a) * 0.62, c[1] + vx[1] * r * Math.cos(a) * 0.62 + 52 * r * Math.sin(a)]); } return pts; };
-    s += lam(kol(1), 1.6, 0.85) + lam(kol(0.82), 0.9, 0.6);
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, r1 = 0.7, r2 = 0.8; s += kreska(c[0] + vx[0] * r1 * Math.cos(a) * 0.62, c[1] + vx[1] * r1 * Math.cos(a) * 0.62 + 52 * r1 * Math.sin(a), c[0] + vx[0] * r2 * Math.cos(a) * 0.62, c[1] + vx[1] * r2 * Math.cos(a) * 0.62 + 52 * r2 * Math.sin(a), 0.9, 0.7, 1); }
-    s += kreska(...c, c[0] - 14, c[1] - 28, 2, 0.9) + kreska(...c, c[0] + 22, c[1] - 6, 1.6, 0.9); }
-  if (!tyl) { const p = P(KORBA, 560), q = P(KORBA + 1, 560), c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];   // korba po lewej
-    s += kreska(...c, c[0] - 58, c[1] - 6, 2.4, 0.9) + kreska(c[0] - 58, c[1] - 6, c[0] - 58, c[1] + 34, 2.2, 0.9) + `<ellipse cx="${f(c[0] - 58)}" cy="${f(c[1] + 40)}" rx="7" ry="10" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".8"/>`; }
-  // segment z kryptexem (odsłania go serwo — bez śrub, decyzja 2026-12-02)
-  for (let k = 0; k < NB; k++) if (widoczna(k)) s += kreska(...P(k, TOP + 46), ...P(k + 1, TOP + 46), 1.4, 0.8);
+  // korba z boku — tylko w widoku z przodu (zegar usunięty: od 2026-12-16 jest tylko w AR na pleksie)
+  if (!tyl) { const p = P(KORBA, zy(85)), q = P(KORBA + 1, zy(85)), c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];   
+    s += `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="6" ry="12" fill="#e8d9b8" stroke="${INK}" stroke-width="1.6" opacity=".9"/>` + kreska(...c, c[0] + 34, c[1] - 5, 2.6, 0.9) + kreska(c[0] + 34, c[1] - 5, c[0] + 34, c[1] - 38, 2.4, 0.9) + `<ellipse cx="${f(c[0] + 34)}" cy="${f(c[1] - 47)}" rx="6" ry="10" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".85"/>`;
+    const a = P(0, zy(92)), b = P(1, zy(92)); s += `<ellipse cx="${f((a[0] + b[0]) / 2)}" cy="${f((a[1] + b[1]) / 2)}" rx="12" ry="12.5" fill="#cdb88c" stroke="${INK}" stroke-width="1.8" opacity=".9"/>`; }   // otwór śruby na ścianie 0
   // wieko: pełny dziesięciokąt
   s += lam([...Array(NB).keys()].map(k => P(k, TOP)), 2, 0.9);
-  // otwór ze złotym kołnierzem: tuż pod dachem na tylnej ścianie — widać go tylko w widoku z drugiej strony
-  if (tyl) { const p = P(5, TOP + 32), q = P(6, TOP + 32), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;   // w kołnierzu łeb śruby z kwadratowym gniazdem
-    s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="${ZL}" opacity=".95"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="17" ry="19" fill="none" stroke="${INK}" stroke-width="2.4"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="7" ry="8" fill="${INK}" opacity=".85"/>`; s += `<rect x="${f(x - 4)}" y="${f(y - 4)}" width="8" height="8" fill="#e8d9b8" stroke="${INK}" stroke-width="1.4"/>`; }
+  // otwór ze złotym kołnierzem na ścianie 5, 92 mm od dołu — widać go tylko w widoku z drugiej strony
+  if (tyl) { const p = P(5, zy(92)), q = P(6, zy(92)), x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;   // w kołnierzu trójkątne gniazdo
+    s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="22" ry="23" fill="${ZL}" opacity=".95"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="22" ry="23" fill="none" stroke="${INK}" stroke-width="2.4"/><ellipse cx="${f(x)}" cy="${f(y)}" rx="11" ry="12" fill="${INK}" opacity=".85"/>`; s += `<polygon points="${f(x)},${f(y - 5)} ${f(x + 5)},${f(y + 4)} ${f(x - 5)},${f(y + 4)}" fill="#e8d9b8"/>`; }
   if (zKoncowkami) for (let k = 0; k < NB; k += 2) s += koncowka(...P(k, TOP), 1, true);
   return s;
 }
 // złota końcówka (iglica z gałką i magnesem na obu końcach); x,y = podstawa
 function koncowka(x, y, sk = 1, zloto = true, kat = 0) {
-  // segment anteny / śrubokręta (decyzja 2026-12-02): przekrój KWADRATOWY, na górze kwadratowy czop z magnesem, na dole gniazdo
-  const w = 5 * sk, h = 58 * sk, d = 4 * sk, cz = 6 * sk, wc = w * 0.45;
+  // segment anteny / śrubokręta (2026-12-12): walec Ø12 × 25,5, na górze trójkątny czop, w spodzie trójkątne gniazdo; wszystkie jednakowe
+  const w = 7 * sk, h = 44 * sk, e = 2.6 * sk, cz = 7 * sk, wc = w * 0.5;
   const tr = ([px, py]) => [x + px * Math.cos(kat) - py * Math.sin(kat), y + px * Math.sin(kat) + py * Math.cos(kat)];
+  const luk = (y0, a0, a1) => Array.from({ length: 11 }, (_, i) => { const a = a0 + (a1 - a0) * i / 10; return [w * Math.cos(a), y0 + e * Math.sin(a)]; });
   const pol = (pts, fill, op) => `<polygon points="${pts.map(tr).map(q => q.map(f).join(',')).join(' ')}" fill="${fill}" opacity="${op}"/>`;
-  const przod = [[-w, 0], [w, 0], [w, -h], [-w, -h]], bok = [[w, 0], [w + d, -d], [w + d, -h - d], [w, -h]], gora = [[-w, -h], [w, -h], [w + d, -h - d], [-w + d, -h - d]];
-  const czop = [[-wc + d / 2, -h - d / 2], [wc + d / 2, -h - d / 2], [wc + d / 2, -h - d / 2 - cz], [-wc + d / 2, -h - d / 2 - cz]];
-  let s = zloto ? pol(przod, ZL, 0.95) + pol(bok, '#b07d16', 0.95) + pol(gora, '#f1c84d', 0.95) + pol(czop, ZL, 0.95) : '';
-  s += lam(przod.map(tr), 1.3, 0.9) + lam(bok.map(tr), 1.1, 0.85) + lam(gora.map(tr), 1, 0.8) + lam(czop.map(tr), 1, 0.85);
-  const m = tr([d / 2, -h - d / 2 - cz]); s += `<circle cx="${f(m[0])}" cy="${f(m[1])}" r="${f(1.8 * sk)}" fill="${INK}" opacity=".8"/>`;   // magnes w czole czopa
+  const walec = [...luk(0, 0, Math.PI), ...luk(-h, Math.PI, 0)], gora = luk(-h, 0, 2 * Math.PI), czop = [[-wc, -h], [wc, -h], [wc, -h - cz], [-wc, -h - cz]];
+  let s = zloto ? pol(walec, ZL, 0.95) + pol([[w * .45, 0], [w, 0], [w, -h], [w * .45, -h]], '#b07d16', 0.6) + pol(gora, '#f1c84d', 0.95) + pol(czop, ZL, 0.95) : '';
+  s += lam([[-w, 0], [-w, -h]].map(tr), 1.3, 0.9, false) + lam([[w, 0], [w, -h]].map(tr), 1.3, 0.9, false) + pasek(luk(0, 0, Math.PI).map(tr), 1.3, 0.9) + pasek(gora.map(tr), 1.2, 0.85) + lam(czop.map(tr), 1, 0.85) + lam([[wc * .25, -h], [wc * .25, -h - cz]].map(tr), 0.8, 0.8, false);
   for (let i = 1; i < 4; i++) { const q1 = tr([-w * 0.7, -h * i / 4]), q2 = tr([w * 0.7, -h * i / 4]); s += kreska(...q1, ...q2, 0.6, 0.4, 1); }   // kreskowanie Leonarda
   return s;
 }
@@ -158,8 +178,8 @@ function papier() {
 /* ---------- część spalona: szczyt z końcówkami, pręt, tekst ---------- */
 const PR = { x: 735, y: 395, n: 5, dl: 84 };   // pręt złożony z 5 końcówek
 // 2026-12-05 (autor): 5 końcówek na CO DRUGIEJ ŚCIANCE dziesięciokąta (na środku górnej krawędzi ścian 0, 2, 4, 6, 8),
-// klucz (szerszy) na przedniej ścianie 0; środek dachu pusty — tam potem wchodzi cała antena.
-const SCIANY = [0, 2, 4, 6, 8], KLUCZ = 0;
+// wszystkie jednakowe (2026-12-12); środek dachu pusty — tam potem wchodzi cała antena.
+const SCIANY = [0, 2, 4, 6, 8];
 function ukryte() {
   const po = seed; seed = 2059;
   let s = '';
@@ -170,12 +190,12 @@ function ukryte() {
   const sr = k => { const a = pk(k), b = pk(k + 1), m = 0.86; return [c[0] + ((a[0] + b[0]) / 2 - c[0]) * m, c[1] + ((a[1] + b[1]) / 2 - c[1]) * m]; };   // środek górnej krawędzi ściany k (trochę do środka dachu)
   const sinS = k => Math.sin((kat(k) + kat(k + 1)) / 2);
   s += `<ellipse cx="${c[0]}" cy="${c[1]}" rx="11" ry="4" fill="none" stroke="${INK}" stroke-width="1.3" opacity=".8"/>`;   // puste gniazdo anteny na środku dachu
-  SCIANY.filter(k => sinS(k) < 0).concat(SCIANY.filter(k => sinS(k) >= 0)).forEach(k => { s += koncowka(...sr(k), k === KLUCZ ? 1.45 : 1.05, true); });   // od tyłu do przodu
+  SCIANY.filter(k => sinS(k) < 0).concat(SCIANY.filter(k => sinS(k) >= 0)).forEach(k => { s += koncowka(...sr(k), 1.05, true); });   // od tyłu do przodu
   s += `<text x="${c[0] + 150}" y="${c[1] - 70}" font-family="Ink Free" font-size="34" fill="${INK}">5</text>` + kreska(c[0] + 140, c[1] - 80, c[0] + 90, c[1] - 60, 1.2, 0.7, 1);
   // strzałka w dół: zdjąć i połączyć
   s += kreska(950, 300, 950, 352, 1.6, 0.8) + kreska(940, 340, 950, 354, 1.6, 0.8, 1) + kreska(960, 340, 950, 354, 1.6, 0.8, 1);
-  // pręt: 4 jednakowe końcówki + klucz na końcu (szerszy)
-  for (let i = 0; i < PR.n; i++) s += koncowka(PR.x + i * PR.dl, PR.y, i === PR.n - 1 ? 1.45 : 1.3, true, Math.PI / 2);
+  // pręt: 5 jednakowych końcówek
+  for (let i = 0; i < PR.n; i++) s += koncowka(PR.x + i * PR.dl, PR.y, 1.45, true, Math.PI / 2);
   for (let i = 1; i < PR.n; i++) s += `<circle cx="${PR.x + i * PR.dl}" cy="${PR.y}" r="6" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".9"/>`;
   s += `<text x="${PR.x + PR.n * PR.dl / 2 - 30}" y="${PR.y + 50}" font-family="Ink Free" font-size="30" fill="${INK}">5 → 1</text>`;
   const linie = ['Przypatrzcie się jej dobrze.'];
@@ -197,7 +217,7 @@ function svg(spalony) {
     + `<filter id="drzenie" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="turbulence" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>`;
   s += papier();
   s += `<g filter="url(#drzenie)">` + konstrukcja() + wieza(false) + '<g transform="translate(382 172) scale(.5)">' + (() => { OFF = OFF0 + Math.PI; const t = wieza(false, true); OFF = OFF0; return t; })() + '</g>' + ukryte() + '</g>';
-  s += `<text x="452" y="236" font-family="Ink Free" font-size="21" fill="${INK}" opacity=".8">z drugiej strony</text>`;
+  s += `<text x="456" y="216" font-family="Ink Free" font-size="21" fill="${INK}" opacity=".8">z drugiej strony</text>`;
   s += lustro(590, 70, ['torre del tempo', 'dieci lati, una sola anima'], 21, 0.6);
   s += lustro(420, 800, ['chi guarda bene, vede'], 19, 0.55);
   s += `<text x="40" y="58" font-family="Ink Free" font-size="30" fill="${INK}" opacity=".85">Wieża — szkic, 2059</text>`;
