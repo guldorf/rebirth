@@ -356,11 +356,11 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
 })();
 // ---------- WYDRUKI — wszystkie pliki STL (docs/wydruki.js), zaznaczenia w bazie: games/_make/wydruki ----------
 (function () {
-  const NAZWY = { testy: 'Wydruki testowe', wieza: 'Wieża — części wspólne', wieza_v2: 'Wieża — pierścienie, klapka i klucz ze ścieżkami', beben: 'Bęben teleportu', antena: 'Antena-śrubokręt', korba: 'Korba i sprzęgło', kryptex: 'Kryptex',
+  const NAZWY = { testy: 'Wydruki testowe', wieza: 'Wieża — części wspólne', wieza_v2: 'Wieża — pierścienie, klapka i klucz ze ścieżkami', segmenty_gwiazdy: 'Wieża — segmenty z gwiazdozbiorami (czarny + złoty)', beben: 'Bęben teleportu', antena: 'Antena-śrubokręt', korba: 'Korba i sprzęgło', kryptex: 'Kryptex',
     zamek: 'Zamek z glifami', rdzen: 'Szkatułka rdzenia', sloty: 'Klapka slotów', baterie_kostka: 'Baterie-kostki', szkatulka: 'Szkatułka z bateriami',
     szufladka: 'Szufladka z kołem-kluczem', tryby: 'Tryby schowka', schowek_tryby: 'Boki schowka z trybami', schowek_niebo: 'Schowek pod niebem', fale: 'Tabliczki fal', kapsula: 'Kapsuła z próbką',
     pudelko: 'Pudełko', pudelko_wzor: 'Pudełko — ścieżki wzoru' };
-  const KOL = ['testy', 'wieza', 'wieza_v2', 'beben', 'antena', 'korba', 'kryptex', 'zamek', 'rdzen', 'sloty', 'baterie_kostka', 'szkatulka', 'szufladka', 'tryby', 'schowek_niebo', 'fale', 'kapsula', 'pudelko', 'pudelko_wzor'];
+  const KOL = ['testy', 'wieza', 'wieza_v2', 'segmenty_gwiazdy', 'beben', 'antena', 'korba', 'kryptex', 'zamek', 'rdzen', 'sloty', 'baterie_kostka', 'szkatulka', 'szufladka', 'tryby', 'schowek_niebo', 'fale', 'kapsula', 'pudelko', 'pudelko_wzor'];
   const POLA = [['t', 'test'], ['d', 'do wydrukowania'], ['g', 'gotowy wydruk']];
   const RAWS = 'https://raw.githubusercontent.com/guldorf/rebirth/main/';
   const klucz = p => p.replace(/^cad\/stl\//, '').replace(/[.#$\[\]\/]/g, '_');

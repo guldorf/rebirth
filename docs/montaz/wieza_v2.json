@@ -240,20 +240,38 @@
   },
   {
    "id": "segment_0",
-   "nazwa": "segment ściany 0",
-   "kolor": "#2b2b2b",
+   "nazwa": "segment 7 — Pegaz",
+   "kolor": "#1c1c1c",
    "wybuch": [
     0.0,
     45.0,
     0.0
    ],
-   "plik": "segment.stl",
+   "plik": "segmenty_gwiazdy/segment_7_czarny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     37.0,
     4.3,
     40.0
+   ]
+  },
+  {
+   "id": "segment_zl_0",
+   "nazwa": "segment 7 — Pegaz, złoty wzór",
+   "kolor": "#d8a63a",
+   "wybuch": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "plik": "segmenty_gwiazdy/segment_7_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    33.5,
+    0.6,
+    35.7
    ]
   },
   {
@@ -276,20 +294,38 @@
   },
   {
    "id": "segment_2",
-   "nazwa": "segment ściany 2",
-   "kolor": "#2b2b2b",
+   "nazwa": "segment 3 — Orion",
+   "kolor": "#1c1c1c",
    "wybuch": [
     42.79754323328191,
     13.905764746872634,
     0.0
    ],
-   "plik": "segment.stl",
+   "plik": "segmenty_gwiazdy/segment_3_czarny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     12.9,
     35.7,
     40.0
+   ]
+  },
+  {
+   "id": "segment_zl_2",
+   "nazwa": "segment 3 — Orion, złoty wzór",
+   "kolor": "#d8a63a",
+   "wybuch": [
+    42.79754323328191,
+    13.905764746872634,
+    0.0
+   ],
+   "plik": "segmenty_gwiazdy/segment_3_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    10.5,
+    30.8,
+    35.8
    ]
   },
   {
@@ -312,20 +348,38 @@
   },
   {
    "id": "segment_3",
-   "nazwa": "segment ściany 3",
-   "kolor": "#2b2b2b",
+   "nazwa": "segment 9 — Lutnia",
+   "kolor": "#1c1c1c",
    "wybuch": [
     42.797543233281914,
     -13.90576474687263,
     0.0
    ],
-   "plik": "segment.stl",
+   "plik": "segmenty_gwiazdy/segment_9_czarny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     12.9,
     35.7,
     40.0
+   ]
+  },
+  {
+   "id": "segment_zl_3",
+   "nazwa": "segment 9 — Lutnia, złoty wzór",
+   "kolor": "#d8a63a",
+   "wybuch": [
+    42.797543233281914,
+    -13.90576474687263,
+    0.0
+   ],
+   "plik": "segmenty_gwiazdy/segment_9_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    10.3,
+    30.2,
+    36.7
    ]
   },
   {
@@ -348,20 +402,38 @@
   },
   {
    "id": "segment_4",
-   "nazwa": "segment ściany 4",
-   "kolor": "#2b2b2b",
+   "nazwa": "segment 1 — Wielki Wóz",
+   "kolor": "#1c1c1c",
    "wybuch": [
     26.450336353161298,
     -36.40576474687263,
     0.0
    ],
-   "plik": "segment.stl",
+   "plik": "segmenty_gwiazdy/segment_1_czarny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     30.8,
     23.0,
     40.0
+   ]
+  },
+  {
+   "id": "segment_zl_4",
+   "nazwa": "segment 1 — Wielki Wóz, złoty wzór",
+   "kolor": "#d8a63a",
+   "wybuch": [
+    26.450336353161298,
+    -36.40576474687263,
+    0.0
+   ],
+   "plik": "segmenty_gwiazdy/segment_1_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    26.8,
+    19.7,
+    35.0
    ]
   },
   {
@@ -384,20 +456,38 @@
   },
   {
    "id": "segment_5",
-   "nazwa": "segment ściany 5",
-   "kolor": "#2b2b2b",
+   "nazwa": "segment 6 — Skorpion",
+   "kolor": "#1c1c1c",
    "wybuch": [
     5.377919957817595e-15,
     -45.0,
     0.0
    ],
-   "plik": "segment.stl",
+   "plik": "segmenty_gwiazdy/segment_6_czarny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     37.0,
     4.3,
     40.0
+   ]
+  },
+  {
+   "id": "segment_zl_5",
+   "nazwa": "segment 6 — Skorpion, złoty wzór",
+   "kolor": "#d8a63a",
+   "wybuch": [
+    5.377919957817595e-15,
+    -45.0,
+    0.0
+   ],
+   "plik": "segmenty_gwiazdy/segment_6_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    33.9,
+    0.6,
+    36.7
    ]
   },
   {
@@ -420,20 +510,38 @@
   },
   {
    "id": "segment_6",
-   "nazwa": "segment ściany 6",
-   "kolor": "#2b2b2b",
+   "nazwa": "segment 2 — Kasjopeja",
+   "kolor": "#1c1c1c",
    "wybuch": [
     -26.450336353161287,
     -36.40576474687264,
     0.0
    ],
-   "plik": "segment.stl",
+   "plik": "segmenty_gwiazdy/segment_2_czarny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     30.8,
     23.0,
     40.0
+   ]
+  },
+  {
+   "id": "segment_zl_6",
+   "nazwa": "segment 2 — Kasjopeja, złoty wzór",
+   "kolor": "#d8a63a",
+   "wybuch": [
+    -26.450336353161287,
+    -36.40576474687264,
+    0.0
+   ],
+   "plik": "segmenty_gwiazdy/segment_2_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    25.2,
+    18.5,
+    36.6
    ]
   },
   {
@@ -456,20 +564,38 @@
   },
   {
    "id": "segment_7",
-   "nazwa": "segment ściany 7",
-   "kolor": "#2b2b2b",
+   "nazwa": "segment 8 — Bliźnięta",
+   "kolor": "#1c1c1c",
    "wybuch": [
     -42.79754323328191,
     -13.90576474687264,
     0.0
    ],
-   "plik": "segment.stl",
+   "plik": "segmenty_gwiazdy/segment_8_czarny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     12.9,
     35.7,
     40.0
+   ]
+  },
+  {
+   "id": "segment_zl_7",
+   "nazwa": "segment 8 — Bliźnięta, złoty wzór",
+   "kolor": "#d8a63a",
+   "wybuch": [
+    -42.79754323328191,
+    -13.90576474687264,
+    0.0
+   ],
+   "plik": "segmenty_gwiazdy/segment_8_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    10.2,
+    29.8,
+    36.1
    ]
   },
   {
@@ -492,20 +618,38 @@
   },
   {
    "id": "segment_8",
-   "nazwa": "segment ściany 8",
-   "kolor": "#2b2b2b",
+   "nazwa": "segment 4 — Łabędź",
+   "kolor": "#1c1c1c",
    "wybuch": [
     -42.797543233281914,
     13.905764746872626,
     0.0
    ],
-   "plik": "segment.stl",
+   "plik": "segmenty_gwiazdy/segment_4_czarny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     12.9,
     35.7,
     40.0
+   ]
+  },
+  {
+   "id": "segment_zl_8",
+   "nazwa": "segment 4 — Łabędź, złoty wzór",
+   "kolor": "#d8a63a",
+   "wybuch": [
+    -42.797543233281914,
+    13.905764746872626,
+    0.0
+   ],
+   "plik": "segmenty_gwiazdy/segment_4_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    10.7,
+    31.3,
+    33.5
    ]
   },
   {
@@ -528,20 +672,38 @@
   },
   {
    "id": "segment_9",
-   "nazwa": "segment ściany 9",
-   "kolor": "#2b2b2b",
+   "nazwa": "segment 5 — Lew",
+   "kolor": "#1c1c1c",
    "wybuch": [
     -26.4503363531613,
     36.40576474687263,
     0.0
    ],
-   "plik": "segment.stl",
+   "plik": "segmenty_gwiazdy/segment_5_czarny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     30.8,
     23.0,
     40.0
+   ]
+  },
+  {
+   "id": "segment_zl_9",
+   "nazwa": "segment 5 — Lew, złoty wzór",
+   "kolor": "#d8a63a",
+   "wybuch": [
+    -26.4503363531613,
+    36.40576474687263,
+    0.0
+   ],
+   "plik": "segmenty_gwiazdy/segment_5_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    26.1,
+    19.2,
+    35.8
    ]
   },
   {

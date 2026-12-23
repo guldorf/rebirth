@@ -12,7 +12,7 @@ Najpierw **test prowadnicy**, potem pierścienie.
 | `wieza_1_dol_baza.stl` + `wieza_1_dol_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | stojąco, dołem do stołu |
 | `wieza_2_srodek.stl` | 1 | srebrno-złoty | stojąco |
 | `wieza_3_gora_baza.stl` + `wieza_3_gora_bialy.stl` | 1 | srebrno-złoty + biały silk (1 obiekt) | dachem do stołu (plik już obrócony) |
-| `segment.stl` | 9 | jak naklejki gwiazdozbiorów / ciemny | licem do stołu |
+| `../segmenty_gwiazdy/komplet_czarny.stl` + `komplet_zloty.stl` (albo po jednym `segment_<n>_czarny` + `_zloty`) | 1 | czarny dysza 0,4 + złoty dysza 0,2 (1 obiekt) | licem do stołu; `segment.stl` (gładki) tylko do testu prowadnicy |
 | `slizg_P.stl` | 7 | dowolny | płasko (garbem do góry) |
 | `slizg_L.stl` | 2 | dowolny | płasko — na ściany 3 i 5 |
 | `kielich_anteny.stl` | 1 | złoty | kołnierzem do stołu (plik obrócony) |

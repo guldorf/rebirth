@@ -264,3 +264,8 @@ Prośba autora (nie było ich w plikach). → `stl/schowek_tryby/` + `podglad/sc
 | `stl/testy/test_zawiasu_60x40.stl` ×2 | luz i obrót zawiasu ścianek (oś: filament 1,75 albo pręt 2 mm) — **sprawdzony 2026-12-03: filament wchodzi z delikatnym luzem** |
 | `stl/testy/test_magnesy.stl` | gniazda na magnesy 4×2, 6×3, 10×3 z luzem +0,1 / +0,2 / +0,3 mm — który luz trzyma, a da się wcisnąć |
 | `stl/testy/test_stopa_totemu.stl` | podstawa totemu Ø30 × 5 z gniazdem na magnes Ø9,9 × 2,9 i wgłębieniem na dekielek + kawałek blatu z polem Ø32 × 1 — czy totem „wskakuje” na miejsce (2026-12-03, z `totemy.py`) |
+
+## Segmenty wieży z gwiazdozbiorami — `segmenty_gwiazdy.py` (2026-12-23)
+
+- Wzór: `node rekwizyty/generuj_gwiazdozbiory.js` (SVG dla AR + `segmenty_wzor.json`), potem `python cad/segmenty_gwiazdy.py <katalog>` (STL + obrazy znaczników `n1…n9.png`), na końcu `node rekwizyty/generuj_znacznik.js n1.png,…,n9.png docs/ar/wieza.mind <katalog roboczy>` i podbić `V` w `docs/wieza.html`.
+- Złoto 0,6 mm głęboko w licu, lico płaskie; czarny dysza 0,4, złoty 0,2 (H2D, Bambu Studio od 2.9.2.65). Numer wgłębiony z tyłu.

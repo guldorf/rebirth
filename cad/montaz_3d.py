@@ -217,9 +217,12 @@ def wieza():
     for n in WI.GRUPY:
         bz, sc = WI.para(n); r = _rad(bz, (0, 0), -30); op = 'fałszywa wnęka bębna (' + n.replace('_', ' ') + ')'
         cz.append(czesc('wneka_' + n, bz, op, '#8a6b45', r, f'wieza_v2/wneka_imitacja_{n}_baza.stl')); cz.append(czesc('wneka_paski_' + n, sc, op + ' — paski', '#f4f2ea', r, f'wieza_v2/wneka_imitacja_{n}_sciezki.stl'))
+    import segmenty_gwiazdy as SGW; KOLEJ = [7, 3, 9, 1, 6, 2, 8, 4, 5]   # przykładowa kolejność na ścianach (jak w piaskownicy)
     for i in W.SCIANY_SEG:
         sg, sl = W.segment_w_wiezy(i, True)
-        cz.append(czesc(f'segment_{i}', sg, f'segment ściany {i}', '#2b2b2b', _rad(sg, (0, 0), 45), 'segment.stl'))
+        s = SGW.DANE['segmenty'][KOLEJ[W.SCIANY_SEG.index(i)] - 1]; r = _rad(sg, (0, 0), 45); czr, zl = (W.na_scianie(i, q.translate([0, W.SEG_V_DOL + W.SKOK, 0])) for q in SGW.para(s)[:2])
+        cz.append(czesc(f'segment_{i}', czr, f"segment {s['n']} — {s['nazwa']}", '#1c1c1c', r, f"segmenty_gwiazdy/segment_{s['n']}_czarny.stl"))
+        cz.append(czesc(f'segment_zl_{i}', zl, f"segment {s['n']} — {s['nazwa']}, złoty wzór", '#d8a63a', r, f"segmenty_gwiazdy/segment_{s['n']}_zloty.stl"))
         cz.append(czesc(f'slizg_{i}', sl, f'ślizg ściany {i}', '#8a8f96', _rad(sl, (0, 0), 30), 'slizg_P.stl / slizg_L.stl'))
     return dict(tytul='Wieża', skrypt='cad/wieza.py + wieza_pionowa.py', opis='Dziesięciokątna wieża z 3 pierścieni ze ścieżkami; w środkowym 9 przesuwanych segmentów (tu w górze), na dachu kielich anteny, w ścianie 4 klucz zasilania.', czesci=cz)
 

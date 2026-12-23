@@ -4,12 +4,14 @@
 // Gwiazdozbiór jest też znacznikiem AR segmentu: żeby był wyraźny dla rozpoznawania, w tle są drobne gwiazdy
 // (losowane z ziarnem = za każdym razem te same, na każdym segmencie inne).
 // Kształty uproszczone (układ najjaśniejszych gwiazd), w polu 0–100.
+// 2026-12-23 (autor): druk 3D dwiema dyszami — czarne tło 0,4, złote gwiazdy i linie 0,2; najmniejszy element 0,6 mm, bez półprzezroczystości.
+// Z tych samych liczb (cad/segmenty_wzor.json) powstają STL-e (cad/segmenty_gwiazdy.py) i znaczniki AR (docs/ar/wieza.mind).
 // Wynik: docs/ar/gwiazdozbiory/segment-<n>.svg (37 × 40 mm, do druku/naklejki) + arkusz.svg (podgląd dla mistrza gry).
 // Uruchom: node rekwizyty/generuj_gwiazdozbiory.js
 const fs = require('fs'), path = require('path');
 const OUT = path.join(__dirname, '..', 'docs', 'ar', 'gwiazdozbiory');
 const PLANETY = path.join(__dirname, '..', 'docs', 'ar', 'planety');
-const TLO = '#101a2b', GW = '#f4e7bf', LIN = '#c9a24a';
+const TLO = '#121212', GW = '#d8a63a', LIN = GW;   // czarny i złoty filament
 
 // gwiazdy: [x, y, jasność 1–3]; linie: pary indeksów
 const G = [
@@ -45,23 +47,32 @@ const G = [
 function los(z) { let s = z >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const R = [0, 0.9, 1.35, 1.9];          // promień gwiazdy w mm (wg jasności)
 
-// segment 37 × 40 mm; gwiazdozbiór w polu 31 × 34 mm na środku
-function segment(g, tytul) {
-  const W = 37, H = 40, M = 3, sx = (W - 2 * M) / 100, sy = (H - 2 * M) / 100;
-  const P = ([x, y]) => [(M + x * sx).toFixed(2), (M + y * sy).toFixed(2)];
-  const r = los(g.n * 7919);
-  let tlo = '';
-  for (let i = 0; i < 46; i++) tlo += `<circle cx="${(r() * W).toFixed(2)}" cy="${(r() * H).toFixed(2)}" r="${(0.18 + r() * 0.35).toFixed(2)}" fill="${GW}" opacity="${(0.25 + r() * 0.35).toFixed(2)}"/>`;
-  const lin = g.l.map(([a, b]) => { const [x1, y1] = P(g.s[a]), [x2, y2] = P(g.s[b]); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join('');
-  const gw = g.s.map(s => { const [x, y] = P(s); return `<circle cx="${x}" cy="${y}" r="${R[s[2]]}"/>`; }).join('');
-  return `<rect width="${W}" height="${H}" rx="1.5" fill="${TLO}"/>${tlo}<g stroke="${LIN}" stroke-width="0.45" stroke-linecap="round" opacity="0.85">${lin}</g><g fill="${GW}">${gw}</g>`
-    + (tytul ? '' : '');
+// segment 37 × 40 mm; gwiazdozbiór w polu 31 × 34 mm na środku; tło: drobne gwiazdy Ø0,6–1,0 z odstępem min. 0,8 mm od wszystkiego
+const W = 37, H = 40, M = 3, SZER = 0.5, DROBNE = 24, ODST = 0.8;
+const doOdc = (x, y, [a, b, c, d]) => { const k = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - k * (c - a), y - b - k * (d - b)); };
+function wzor(g) {
+  const sx = (W - 2 * M) / 100, sy = (H - 2 * M) / 100, z = v => +v.toFixed(2);
+  const gw = g.s.map(([x, y, j]) => [z(M + x * sx), z(M + y * sy), R[j]]);
+  const lin = g.l.map(([a, b]) => [gw[a][0], gw[a][1], gw[b][0], gw[b][1]]);
+  const r = los(g.n * 7919), tlo = [];
+  for (let n = 0; n < 5000 && tlo.length < DROBNE; n++) {
+    const p = 0.3 + r() * 0.2, x = 1 + p + r() * (W - 2 - 2 * p), y = 1 + p + r() * (H - 2 - 2 * p);
+    if (gw.concat(tlo).some(q => Math.hypot(q[0] - x, q[1] - y) < q[2] + p + ODST) || lin.some(l => doOdc(x, y, l) < SZER / 2 + p + ODST)) continue;
+    tlo.push([z(x), z(y), z(p)]);
+  }
+  return { n: g.n, nazwa: g.nazwa, planeta: g.planeta, gwiazdy: gw, linie: lin, tlo };
+}
+function segment(g) {
+  const w = wzor(g), kol = ([x, y, p]) => `<circle cx="${x}" cy="${y}" r="${p}"/>`;
+  return `<rect width="${W}" height="${H}" fill="${TLO}"/><g stroke="${LIN}" stroke-width="${SZER}" stroke-linecap="round">${w.linie.map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('')}</g><g fill="${GW}">${w.gwiazdy.concat(w.tlo).map(kol).join('')}</g>`;
 }
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const g of G)
   fs.writeFileSync(path.join(OUT, `segment-${g.n}.svg`),
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 40" width="37mm" height="40mm">${segment(g)}</svg>\n`);
+
+fs.writeFileSync(path.join(__dirname, '..', 'cad', 'segmenty_wzor.json'), JSON.stringify({ szer: SZER, segmenty: G.map(wzor) }).replace(/\{"n"/g, '\n{"n"') + '\n');
 
 // arkusz dla mistrza gry: segment, nazwa, znak planety (to widzi Astronom w AR), cyfra
 const znak = k => { const s = fs.readFileSync(path.join(PLANETY, k + '.svg'), 'utf8'); return s.slice(s.indexOf('<g'), s.lastIndexOf('</svg>')); };

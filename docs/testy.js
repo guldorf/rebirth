@@ -32,6 +32,7 @@ const TESTY = [
   { g: 'Elektronika (tester)', co: 'DFPlayer + głośnik', jak: 'Tester → „Dźwięk”: karta widziana, pliki grają.', link: 'tester.html' },
   { g: 'Elektronika (tester)', co: 'Serwa: bęben, klapka kryptexu, szufladka, schowek pod niebem', jak: 'Tester: pozycje serw; schowek pod niebem 0° ↔ 120°.', link: 'tester.html' },
   { g: 'AR i telefony', co: 'Zdjęcie pokoju z generatora', jak: 'Make Rebirth → Piaskownica → „Zdjęcie pokoju”: zdjęcie z telefonu, kryjówka, zapis; soczewka na starym wydruku odbudowuje nowe zdjęcie.', link: 'zdjecie-gen.html' },
+  { g: 'AR i telefony', co: 'Wydrukowany segment z gwiazdozbiorem w AR', jak: 'Jeden segment (np. nr 1, czarny + złoty): w Piaskownicy otwórz znaki planet, „Włącz aparat”, skieruj telefon z ok. 15–25 cm. Nr 1 = Merkury. Sprawdź też pod kątem i przy słabszym świetle.', link: 'wieza.html?pokaz=1' },
   { g: 'AR i telefony', co: 'Spalony list owinięty wokół wieży', jak: 'Owiń wydruk wokół leżącej wieży rysunkiem na zewnątrz, zwiąż sznurkiem (węzeł z boku) i zamknij pudełko: nic nie może ocierać. Po godzinie rozprostuj list na stole i sprawdź, czy telefon go łapie.', link: 'ar.html?co=list&pokaz=1' },
   { g: 'AR i telefony', co: 'Soczewka czasu na liście, zdjęciu i dyplomie', jak: 'Przycisk SCAN: 7 naciśnięć, każde = laser poziomo i pionowo, pełny obraz po siódmym; gdy kartka zniknie na chwilę z kadru, postęp zostaje. Telefon uczy się wydruku za pierwszym razem i trzyma obraz bez drżenia.', link: 'ar.html?co=zdjecie&pokaz=1' },
 ];
