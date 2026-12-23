@@ -111,8 +111,6 @@ const TRANSMISJE = {
     'I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.',
     'A potem wszystko od nowa.',
     'Czas już dostroiliście. Wysłałem wam sowę — teraz macie oboje strażników.',
-    'Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.',
-    'Jego skład podpowie wam, z czego zbudować nowe serce.',
     'Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.',
     'Wiersz wam podpowie — jeśli posłuchacie światła.' ] },
   gazeta_2036: { kind: 'gazeta', after: 'zegary', paper: 'KRONIKA DNIA', date: 'sobota, 14 czerwca 2036', title: 'Tajemnicza choroba w trzech miastach', lines: [
@@ -187,8 +185,9 @@ const TRANSMISJE = {
     'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
     'Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra.',
     'Tylko serce maszyny wciąż jest martwe. Zasilą je baterie — część już macie, resztę maszyna odda sama.',
-    'Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu.',
-    'Nie wszystkie są potrzebne. Ktoś z was rozumie materię — niech zbada próbkę.' ] },
+    'Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Nie wszystkie są potrzebne.',
+    'Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.',
+    'Ktoś z was rozumie materię. Niech zbada próbkę — jej skład podpowie wam, z czego zbudować nowe serce.' ] },
   // baterie → zapłon (autor 2026-12-15, bez 4 fragmentów rdzenia): reaktor czeka na zapłon (hasło + zagadka Logika);
   // po zapłonie reaktor rusza i gaśnie (telefony: rozruch i blackout) → transmisja awaryjna
   kola: { video: null, audio: 'audio/12_kola.wav', lines: [

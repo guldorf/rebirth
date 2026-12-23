@@ -139,7 +139,7 @@ const TESTY = [
     ster: [{ typ: 'serwo', pin: W.serwo_beben, nazwa: 'bęben', min: 500, max: 2500, pozycje: [['pusto 17°', us270(17)], ['bateria 57°', us270(57)], ['Kogut 131°', us270(131)], ['Sowa 190°', us270(190)], ['kapsuła 243°', us270(243)]] },
       { typ: 'pwm', pin: W.lampka, nazwa: 'lampka' },
       { typ: 'btn', label: 'pasek: ładowanie', cmd: 'WSA 0 2' }, { typ: 'btn', label: 'pasek: zgaś', cmd: 'WSA 0 0' }],
-    uwagi: 'Bęben kręci się zawsze w jedną stronę: 17 → 57 → 131 → 190 → 243. Figurki i kapsuła muszą wychodzić przez okno.' },
+    uwagi: 'Bęben kręci się zawsze w jedną stronę: 17 → 57 → 131 → 190 → 243. W grze: bateria po antenie, Kogut po moście, Sowa po zegarach, kapsuła po planetach. Figurki i kapsuła muszą wychodzić przez okno.' },
 
   { id: 'zdjecie', krok: 'zdjecie', esp: null, lista: ['AR rozpoznaje wyblakłe zdjęcie, widać figurkę na półce', 'W figurce Dr Dooma (zakrętka od spodu) korba w 2 częściach'] },
 

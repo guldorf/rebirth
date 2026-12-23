@@ -557,6 +557,7 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - **Finał**: po wyjęciu fiolki 5 s ciemności i ciszy, potem rdzeń bije jak serce i rusza ostatnia transmisja. Po epilogu **list z 2059**: każdy dostaje osobne podziękowanie za swój talent i czas gry, **pojedynczo, jedno po drugim**.
   - **Baterie przeniesione za planety, tuż przed zapłon** (wersja 5 kolejności): totemy → tabliczki → planety → **baterie → zapłon → awaria** → brama czasu → finał. Akt III „Niebo i światło” = totemy, tabliczki, planety; akt IV „Serce maszyny” = od baterii do finału.
     - Szufladka z kołem-kluczem wysuwa się po **planetach** (nie po totemach).
+    - **Kapsuła z próbką przychodzi teleportem też po planetach** (dostawa 4; wcześniej zaraz po Sowie, po zegarach) — żeby nie leżała bez celu przez 3 zagadki. Bęben i jego kieszenie bez zmian. Zdania o kapsule przeszły z transmisji po zegarach do tej po planetach (obie nagrane od nowa).
     - Transmisje od nowa: po totemach (kolejność na wieży, Fibonacci), po planetach (serce martwe, baterie, próbka), po bateriach (hasło do zapłonu). Radio z 3 listopada 2036 (data dla planet) gra po totemach.
   - **Podpowiedź Fibonacciego: muszla ślimaka na spodzie Sowy** (dekielek Ø30 w 2 kolorach); spód klapki slotów zostaje gładki.
   - **Karteczka NFC**: zeskanować może każdy, ale Atlas otwiera się tylko na telefonie Astronoma, gdy jego talent się obudził (sprawdzone); inni widzą „Mapy nieba są zaszyfrowane”.

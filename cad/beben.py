@@ -2,7 +2,7 @@
 # jest w historii gita). Ogniwa 18650 stoją pionowo w tylnych narożnikach, więc bęben urósł do największego, jaki się mieści.
 #
 # Dostawy teleportu (decyzja autora 2026-12-13; docs/common.js, TELEPORT): 1) 2 baterie (po antenie) → 2) Kogut (po moście)
-# → 3) Sowa (po zegarach) → 4) kapsuła z próbką (też po zegarach — bęben obraca się dalej, gdy Sowę wyjęto). Pozostałe
+# → 3) Sowa (po zegarach) → 4) kapsuła z próbką (od 2026-12-23 po planetach, wcześniej zaraz po Sowie). Pozostałe
 # 5 baterii jest w osobnej szkatułce. Kieszenie leżą na obwodzie w tej kolejności i bęben obraca się zawsze w jedną stronę:
 #     pozycja bębna   0° — PUSTO (w oknie pełna ścianka; start gry)
 #                    50° — kieszeń B1: 2 baterie-kostki 30 mm jedna na drugiej
