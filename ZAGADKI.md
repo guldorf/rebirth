@@ -569,3 +569,4 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - **Wieża: zatwierdzony wariant 2** (autor 2026-12-23): pionowe ścieżki jak na baterii pierwiastka, bez kropek, raz wypukłe, raz wklęsłe — `cad/stl/wieza_v2/`. Kreski 2,03 mm. Wariant 1 (skos 30°) nieużywany.
   - **Fałszywe wnęki teleportu** (autor 2026-12-23): w dolnym pierścieniu wieży 4 jednakowe okna — bęben jest za jednym (ściana 0), za pozostałymi (2, 7, 8) wkładki udające bęben. Na wszystkich te same białe paski w górę, w bok i w dół, także na bębnie w pozycji zerowej.
   - **Zaślepki otworów rdzenia** (autor 2026-12-23): w 6 otworach szkatułki rdzenia jednakowe kolorowe zaślepki, jedna przyklejona do fiolki — nie widać, z której strony wyjdzie.
+  - **7 baterii z pierwiastkami sprawdzonych pojedynczo** (autor 2026-12-23): rozpoznawanie i światło działają. Zostaje próba wszystkich razem w slotach segmentu 1 (kolejność, pulsowanie, awaria i GD).
