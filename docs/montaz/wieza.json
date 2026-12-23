@@ -1,7 +1,7 @@
 {
  "grupa": "wieza",
  "tytul": "Wieża",
- "skrypt": "cad/wieza.py",
+ "skrypt": "cad/wieza.py + wieza_pionowa.py",
  "opis": "Dziesięciokątna wieża z 3 pierścieni ze ścieżkami; w środkowym 9 przesuwanych segmentów (tu w górze), na dachu kielich anteny, w ścianie 4 klucz zasilania.",
  "czesci": [
   {
@@ -13,7 +13,7 @@
     0.0,
     0.0
    ],
-   "plik": "wieza_1_dol_baza.stl",
+   "plik": "wieza_v2/wieza_1_dol_baza.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -31,13 +31,13 @@
     0.0,
     0.0
    ],
-   "plik": "wieza_1_dol_bialy.stl",
+   "plik": "wieza_v2/wieza_1_dol_sciezki.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    130.3,
+    129.4,
     123.6,
-    105.2
+    105.0
    ]
   },
   {
@@ -67,7 +67,7 @@
     0.0,
     140.0
    ],
-   "plik": "wieza_3_gora_baza.stl",
+   "plik": "wieza_v2/wieza_3_gora_baza.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -85,12 +85,12 @@
     0.0,
     140.0
    ],
-   "plik": "wieza_3_gora_bialy.stl",
+   "plik": "wieza_v2/wieza_3_gora_sciezki.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    109.6,
-    97.0,
+    105.0,
+    95.3,
     73.0
    ]
   },
@@ -121,7 +121,7 @@
     -41.87265424479013,
     0.0
    ],
-   "plik": "klucz_zasilania_*",
+   "plik": "wieza_v2/klucz_zasilania_*",
    "kupione": false,
    "przezr": 1.0,
    "mm": [

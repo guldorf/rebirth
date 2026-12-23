@@ -11,11 +11,14 @@ TU = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(TU)
 OUT = os.path.join(REPO, 'docs', 'wydruki'); os.makedirs(OUT, exist_ok=True)
 W, H, SS = 220, 160, 2                       # miniatura i nadpróbkowanie
 MAX_TRI = 60000
+# pliki zastąpione, zostają w repo, ale nie ma ich na liście wydruków: wieża wariant 1 (skośne paski) — autor zatwierdził wariant 2 (stl/wieza_v2) 2026-12-23
+NIEUZYWANE = {'cad/stl/wieza/' + n for n in ('wieza_1_dol_baza.stl', 'wieza_1_dol_bialy.stl', 'wieza_3_gora_baza.stl', 'wieza_3_gora_bialy.stl', 'klucz_zasilania_baza.stl', 'klucz_zasilania_bialy.stl')} \
+    | {'cad/stl/kryptex/klapka_kryptexu.stl', 'cad/stl/kryptex/klapka_kryptexu_linie.stl'}
 
 
 def pliki():
     r = subprocess.run(['git', 'ls-files', 'cad/stl'], cwd=REPO, capture_output=True, text=True, encoding='utf-8')
-    return sorted(p for p in r.stdout.splitlines() if p.lower().endswith('.stl'))
+    return sorted(p for p in r.stdout.splitlines() if p.lower().endswith('.stl') and p not in NIEUZYWANE)
 
 
 def obrot(v):

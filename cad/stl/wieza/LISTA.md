@@ -1,5 +1,7 @@
 # Wieża — pliki do druku (`cad/wieza.py`, 2026-12-13)
 
+> **2026-12-23: zatwierdzony wzór to `cad/stl/wieza_v2/`** — pierścienie 1 i 3, klapkę kryptexu i klucz zasilania (baza + ścieżki) drukować stamtąd. `*_baza` / `*_bialy` z tego folderu są nieużywane.
+
 Najpierw **test prowadnicy**, potem pierścienie.
 
 | Plik | Ile | Filament | Jak drukować |

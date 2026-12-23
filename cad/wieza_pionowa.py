@@ -1,5 +1,6 @@
 # REBIRTH — wieża, WARIANT 2 (autor 2026-12-23): pionowe ścieżki jak na baterii pierwiastka (cad/bateria_kostka.py) — idą prosto w górę,
 # ze skokami pod 45° na sąsiedni tor, BEZ kropek na końcach, na zmianę wypukłe i wklęsłe. Wariant 1 (skos 30°, cad/wieza.py) zostaje bez zmian.
+# ZATWIERDZONY przez autora 2026-12-23 — wariant 1 jest nieużywany.
 # Kształt wieży, zawiasy, łączenia i kanał LED są wspólne (z cad/wieza.py), inny jest tylko wzór.
 # Pliki: cad/stl/wieza_v2/ (pierścienie 1 i 3, klapka kryptexu, klucz zasilania — każda para baza + ścieżki = 1 obiekt).
 # Reszta części (pierścień 2, segmenty, kielich, wkładka klucza …) z cad/stl/wieza i cad/stl/kryptex.

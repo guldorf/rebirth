@@ -196,24 +196,24 @@ def fale():
 
 # ---------------- wieża (cad/wieza.py) ----------------
 def wieza():
-    import wieza as W
+    import wieza_pionowa; W = wieza_pionowa.W              # wzór: wariant 2 (zatwierdzony przez autora 2026-12-23)
     P1, P2, P3 = W.pierscien1(), W.pierscien2(), W.pierscien3()
     BS = W.sciezki_scian()[0]; BD, _ = W.sciezki_dachu()
     (P1b, B1), (P3b, B3) = W.zloz(P1, BS[1]), W.zloz(P3, tuple(a + b for a, b in zip(BS[3], BD)))
     KZ, KWK = W.klucz_zasilania(), W.klucz_wklad()
     kl = W.na_scianie(W.SC_USB, KZ + KWK)
-    cz = [czesc('p1', P1b, 'pierścień 1 (dół) — baza', '#c9a24a', (0, 0, 0), 'wieza_1_dol_baza.stl'),
-          czesc('p1b', B1, 'pierścień 1 — białe ścieżki', '#f4f1ea', (0, 0, 0), 'wieza_1_dol_bialy.stl'),
+    cz = [czesc('p1', P1b, 'pierścień 1 (dół) — baza', '#c9a24a', (0, 0, 0), 'wieza_v2/wieza_1_dol_baza.stl'),
+          czesc('p1b', B1, 'pierścień 1 — białe ścieżki', '#f4f1ea', (0, 0, 0), 'wieza_v2/wieza_1_dol_sciezki.stl'),
           czesc('p2', P2, 'pierścień 2 (środek, segmenty)', '#b8a06a', (0, 0, 70), 'wieza_2_srodek.stl'),
-          czesc('p3', P3b, 'pierścień 3 (góra z dachem) — baza', '#c9a24a', (0, 0, 140), 'wieza_3_gora_baza.stl'),
-          czesc('p3b', B3, 'pierścień 3 — białe ścieżki', '#f4f1ea', (0, 0, 140), 'wieza_3_gora_bialy.stl'),
+          czesc('p3', P3b, 'pierścień 3 (góra z dachem) — baza', '#c9a24a', (0, 0, 140), 'wieza_v2/wieza_3_gora_baza.stl'),
+          czesc('p3b', B3, 'pierścień 3 — białe ścieżki', '#f4f1ea', (0, 0, 140), 'wieza_v2/wieza_3_gora_sciezki.stl'),
           czesc('kielich', W.kielich(), 'kielich anteny', '#e0c06a', (0, 0, 190), 'kielich_anteny.stl'),
-          czesc('klucz', kl, 'klucz zasilania (zaślepka USB)', '#d9b45a', _rad(kl, (0, 0), 60), 'klucz_zasilania_*')]
+          czesc('klucz', kl, 'klucz zasilania (zaślepka USB)', '#d9b45a', _rad(kl, (0, 0), 60), 'wieza_v2/klucz_zasilania_*')]
     for i in W.SCIANY_SEG:
         sg, sl = W.segment_w_wiezy(i, True)
         cz.append(czesc(f'segment_{i}', sg, f'segment ściany {i}', '#2b2b2b', _rad(sg, (0, 0), 45), 'segment.stl'))
         cz.append(czesc(f'slizg_{i}', sl, f'ślizg ściany {i}', '#8a8f96', _rad(sl, (0, 0), 30), 'slizg_P.stl / slizg_L.stl'))
-    return dict(tytul='Wieża', skrypt='cad/wieza.py', opis='Dziesięciokątna wieża z 3 pierścieni ze ścieżkami; w środkowym 9 przesuwanych segmentów (tu w górze), na dachu kielich anteny, w ścianie 4 klucz zasilania.', czesci=cz)
+    return dict(tytul='Wieża', skrypt='cad/wieza.py + wieza_pionowa.py', opis='Dziesięciokątna wieża z 3 pierścieni ze ścieżkami; w środkowym 9 przesuwanych segmentów (tu w górze), na dachu kielich anteny, w ścianie 4 klucz zasilania.', czesci=cz)
 
 
 # ---------------- bateria-kostka (cad/bateria_kostka.py) ----------------
@@ -367,6 +367,9 @@ if __name__ == '__main__':
     if 'tryby' in wybrane:                                  # boki schowka z trybami — to samo złożenie co tryby
         o = json.load(open(os.path.join(OUT, 'tryby.json'), encoding='utf-8')); o['grupa'] = 'schowek_tryby'; o['glb'] = 'tryby'
         json.dump(o, open(os.path.join(OUT, 'schowek_tryby.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    if 'wieza' in wybrane:                                  # pliki wzoru wieży leżą w wieza_v2 — to samo złożenie
+        o = json.load(open(os.path.join(OUT, 'wieza.json'), encoding='utf-8')); o['grupa'] = 'wieza_v2'; o['glb'] = 'wieza'
+        json.dump(o, open(os.path.join(OUT, 'wieza_v2.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     # spis grup ze złożeniem (dla Make): wszystkie pliki .json w docs/montaz
     spis = {}
     for f in sorted(os.listdir(OUT)):
