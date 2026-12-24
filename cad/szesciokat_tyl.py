@@ -64,6 +64,10 @@ def szesciokat():
     k = W.rura(-KOLN - 0.01, 0)
     for V, H in slupki(): k += W.pryzma(W.dziesieciokat(W.AIN + 0.5) ^ W.kolo(SR_SL, V), -KOLN - 0.01, 0)
     for V, H in slupki(): k -= W.pryzma(W.kolo(SR_PIL, H, 24), -KOLN + 1.0, 1)
+    # róg przy pleksie trybów: dół kołnierza mija wargę boku u300 (1,05 mm nad pleksą), wyżej przechodzi skosem w ścięty róg wieży
+    d = W.sciecie(k, W.LUZ_PLEKSA + 0.9).trim_by_plane((0, 0, -1.0), 5.0)                          # z −14 … −5
+    s = [W.sciecie(k, W.LUZ_PLEKSA + 0.9 - 0.1 * (j + 1)).trim_by_plane((0, 0, 1.0), -5.0 + 0.2 * j).trim_by_plane((0, 0, -1.0), 4.8 - 0.2 * j) for j in range(8)]
+    k = m3.Manifold.batch_boolean([d] + s + [W.sciecie(k).trim_by_plane((0, 0, 1.0), -3.4)], m3.OpType.Add)
     k = z_wiezy(k) - pudlo(-50, 150, -10, 0, 0, 2 * R + 0.45)
     for x0, x1, c in knykcie():
         if c == 1: k -= walec_x(R + LUZ + 0.05, x0 - LUZ, x1 + LUZ) + pudlo(x0 - LUZ, x1 + LUZ, -10, E + 0.05, -1, ZO)

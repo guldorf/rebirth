@@ -66,6 +66,7 @@ LED_UK, LED_ZASL = LED_U + 1.6, 1.6                  # listwa: policzki 1,6 mm (
 LED_WARGA_V0 = 74.0                                  # warga −u (od strony bębna) zaczyna się nad bębnem
 # --- segmenty (tor 111–183 jak w modelu) ---
 TOR_U, TOR_V0, TOR_V1, TOR_G = 19.0, 111.0, 183.0, 1.5
+TOR_G6 = 1.9                                        # ściana 6 (przy pleksie trybów w zamkniętym pudełku): segment wchodzi 0,4 głębiej
 SEG_W, SEG_H, SEG_T = 37.0, 40.0, 1.5
 SKOK = 30.8
 SZYJ_U, SZYJ_V0, SZYJ_V1 = 1.6, 14.0, 26.0          # szyjka segmentu przez szczelinę (u ±1,6, v od dołu segmentu)
@@ -270,7 +271,17 @@ def pierscien1():
     m -= otwory_wspolne(SC_LED, 0, Z1)
     m += klucz_uchwyt()
     m -= klucz_otwor()
-    return m
+    return sciecie(m)
+
+
+# ---------------- róg przy pleksie trybów ----------------
+# W zamkniętym pudełku róg 5|6 leżącej wieży wypada 0,36 mm od pleksy 3 mm (stary wzór dawał błędnie 2,2). Autor ma pleksę 3 mm
+# (2026-12-24), więc ścinamy ten jeden róg płaszczyzną równoległą do pleksy: LUZ_PLEKSA od niej, na całej wysokości wieży.
+LUZ_PLEKSA = 1.2
+def sciecie(m, luz=LUZ_PLEKSA):
+    import schowek_tryby_przekroj as PR
+    nx, ny = PR._U['n']; B = PR._U['B']; c0 = B[0] * nx + B[1] * ny - (PR.OS_WIEZY[0] - 0.2) * nx - PR.PLEKSA_GR   # wieża 0,2 mm nad blatem
+    return m.trim_by_plane((-ny, -nx, 0.0), -(c0 - luz))
 
 
 # ---------------- pierścień 2 ----------------
@@ -289,7 +300,7 @@ def pierscien2():
     for i in range(10): m += pryzma(KK.naroze_2d(i) ^ dziesieciokat(AIN + 0.5), Z1, Z2)   # żebra w narożnikach
     for i in SCIANY_SEG:
         s = KK.STRONA_MIKRO[i]
-        m -= prost_sc(i, -TOR_U, TOR_U, TOR_V0, TOR_V1, -1, TOR_G)                       # tor 1,5 mm
+        m -= prost_sc(i, -TOR_U, TOR_U, TOR_V0, TOR_V1, -1, TOR_G6 if i == 6 else TOR_G)   # tor 1,5 mm
         m += prost_sc(i, *(PODK[:2] if s > 0 else (-PODK[1], -PODK[0])), PODK[2], PODK[3], PODK[4] - 0.2, PODK[5])
         m -= prost_sc(i, -SZCZ_U, SZCZ_U, SZCZ_V0 - 0.4, SZCZ_V1 + 0.4, -1, GR + 1)      # szczelina na szyjkę
         m += poleczka(i)
@@ -298,7 +309,7 @@ def pierscien2():
     for c in USZY[Z2]: m += ucho(c, Z2, True, 'przelot')
     m += listwa_led(Z1, Z2)
     m -= otwory_wspolne(SC_LED, Z1, Z2)
-    return m
+    return sciecie(m)
 
 
 # ---------------- pierścień 3 + dach ----------------
@@ -313,7 +324,7 @@ def pierscien3():
     for c in USZY[Z2]: m += ucho(c, Z2, False, 'pilot')
     m += listwa_led(Z2, KORP)
     m -= otwory_wspolne(SC_LED, Z2, KORP)
-    return m
+    return sciecie(m)
 
 def kielich():
     """złoty kielich anteny: tuleja w dachu (Ø14) z dnem 0,8 mm na dole, nad dachem kołnierz Ø22 × 6; antena Ø12 wchodzi 9 mm.
@@ -574,10 +585,11 @@ def do_stl(m):
             if k.status() == m3.Error.NoError and abs(k.volume() - m.volume()) < 1.0: return k
     return m
 
-def zloz(P, relief):
+def zloz(P, relief, rog=False):
     """(baza, biały) z kształtu P i reliefu (wypukłe, wkładki, rowki)"""
     wyp, wkl, row = relief
     baza, bialy = P - wyp - wkl, wyp + ((wkl ^ P) - row)          # rowek leży cały we wkładce, bazy nie trzeba nim ciąć drugi raz
+    if rog: baza, bialy = sciecie(baza), sciecie(bialy)            # pierścienie: ścięty róg 5|6
     return tuple(m3.Manifold.compose([c for c in m.decompose() if c.volume() >= 0.5]) for m in (baza, bialy))
 
 def sciezki_dachu():
@@ -648,7 +660,7 @@ if __name__ == '__main__':
     P1, P2, P3 = pierscien1(), pierscien2(), pierscien3()
     BS, LS, LOK = sciezki_scian(); BD, linie_d = sciezki_dachu()
     R3 = tuple(a + b for a, b in zip(BS[3], BD))
-    (P1b, B1), (P3b, B3) = zloz(P1, BS[1]), zloz(P3, R3)
+    (P1b, B1), (P3b, B3) = zloz(P1, BS[1], True), zloz(P3, R3, True)
     print('baza / biały, część wspólna (mm³): pierścień 1', round((P1b ^ B1).volume(), 3), '| pierścień 3', round((P3b ^ B3).volume(), 3),
           '| braki poza rowkami', round((P1 - P1b - B1 - BS[1][2]).volume(), 3), round((P3 - P3b - B3 - R3[2]).volume(), 3),
           '| wypukłe ponad lico', round((B1 - dziesieciokat(AP).extrude(KORP)).volume()), 'mm³')

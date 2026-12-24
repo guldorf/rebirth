@@ -8,7 +8,7 @@
 #                      wzdłuż schowka; ten sam rowek 3,5 × 2, otwór na szufladkę z kołem-kluczem, od środka występ z 2 gniazdami magnesów.
 #   kostka_magnesy.stl — klin w narożniku 5|6 (przyklejony do obu ścianek, pod kasetą szufladki), 2 gniazda magnesów Ø6,9 × 2,3.
 # Pleksa: 296,5 × 148 × 3 (w rowkach 2 mm z każdego końca, luz 0,25 na końcach). Płyta z osiami (u 3…297) wchodzi w płytkie
-# wycięcie boków (tam bok ma 2,7 mm). Rowek ma od zewnątrz wargę 0,8 mm (w zamkniętym pudełku zostaje ok. 1,2 mm do wieży).
+# wycięcie boków (tam bok ma 2,7 mm). Rowek ma od zewnątrz wargę 0,8 mm (w zamkniętym pudełku ok. 1,2 mm do ściętego kołnierza tylnego sześciokąta).
 # Sprawdza: koła, piasty, osie, płyta, silnik, szufladka z kasetą i serwem, pleksa / boki i kostka; zdejmowanie boku u300
 # (przesunięcie +u) nie zahacza o pleksę, płytę ani szufladkę. Uruchom: python cad/schowek_tryby_boki.py
 import os, sys, math, json
@@ -141,7 +141,7 @@ if __name__ == '__main__':
     _k = _P([p for p in KOST2D.to_polygons()[0]])
     print('gniazda magnesów: ścianka do krawędzi kostki min.', round(min(_k.exterior.distance(_Pt(p)) for p in MAGNESY) - MAG[0] / 2, 2), 'mm, między gniazdami', round(MAGNESY[1][0] - MAGNESY[0][0] - MAG[0], 2), 'mm')
     # luz do leżącej wieży: warga wystaje nad pleksę o WARGA
-    print(f'zamknięte pudełko: warga {WARGA} nad pleksą, luz pleksy do wieży {PR.LUZ_WIEZA:.2f} → zostaje {PR.LUZ_WIEZA - WARGA:.2f} mm')
+    print('zamknięte pudełko: luzy liczy cad/zamkniete_pudelko.py (z plików STL)')
     # do druku: zewnętrzną stroną do stołu (rowek i magnesy do góry)
     def zapisz(m, nazwa, flip, obrot=True):
         me = m.to_mesh(); t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)

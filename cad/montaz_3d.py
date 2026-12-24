@@ -204,7 +204,7 @@ def wieza():
     import wieza_pionowa; W = wieza_pionowa.W              # wzór: wariant 2 (zatwierdzony przez autora 2026-12-23)
     P1, P2, P3 = W.pierscien1(), W.pierscien2(), W.pierscien3()
     BS = W.sciezki_scian()[0]; BD, _ = W.sciezki_dachu()
-    (P1b, B1), (P3b, B3) = W.zloz(P1, BS[1]), W.zloz(P3, tuple(a + b for a, b in zip(BS[3], BD)))
+    (P1b, B1), (P3b, B3) = W.zloz(P1, BS[1], True), W.zloz(P3, tuple(a + b for a, b in zip(BS[3], BD)), True)
     KZ, KWK = W.klucz_zasilania(), W.klucz_wklad()
     kl = W.na_scianie(W.SC_USB, KZ + KWK)
     cz = [czesc('p1', P1b, 'pierścień 1 (dół) — baza', '#c9a24a', (0, 0, 0), 'wieza_v2/wieza_1_dol_baza.stl'),

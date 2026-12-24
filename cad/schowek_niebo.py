@@ -72,8 +72,12 @@ WIEZA = Polygon([(WOS[0] + WIEZA_RIN / math.cos(math.radians(18)) * math.cos(mat
 # ---------- części w przekroju ----------
 KLAPA = Polygon([KP(0, 0), KP(KL_OS, 0), KP(KL_OS, -KL_T), KP(0, -KL_T)]).union(Point(OS_KL).buffer(KNK_R, 48))
 # listwa: knykcie wokół osi klapy + stopka na wierzchu segm. 4 (od B w górę)
-STOPKA = Polygon([SH(B_OD - 2, 0), SH(B_OD + 8.6, 0), SH(B_OD + 8.6, 2.0), SH(B_OD - 2, 2.0)])
-LISTWA = unary_union([Point(OS_KL).buffer(KNK_R, 48), Polygon([OS_KL, SH(B_OD + 8.6, 0.5), SH(B_OD + 1.5, 0.5)]).buffer(1.6, 8), STOPKA]).difference(SEG4)
+# 2026-12-24: stopka kończy się na B_OD + 1,2 (było + 8,6 — w zamkniętym pudełku wchodziła na górny brzeg pleksy trybów);
+# powierzchnię klejenia oddaje przedłużenie do środka schowka, pod knykciami (STOPKA_W, poza kołyską serwa i zaślepkami)
+ST_K = B_OD + 1.2
+STOPKA = Polygon([SH(76.0, 0), SH(ST_K, 0), SH(ST_K, 2.0), SH(B_OD - 2.4, 2.0), SH(B_OD - 2.4, 0.8), SH(76.0, 0.8)])
+STOPKA_W = Polygon([SH(66.0, 0), SH(76.5, 0), SH(76.5, 0.8), SH(74.5, 0.8), SH(73.5, 1.6), SH(66.0, 1.6)])
+LISTWA = unary_union([Point(OS_KL).buffer(KNK_R, 48), Polygon([OS_KL, SH(ST_K - 1.6, 1.0), SH(B_OD - 2.0, 1.0)]).buffer(1.6, 8), STOPKA]).difference(SEG4)
 # zaślepka końca: trójkąt pod klapą, z dala od knykci zawiasu 3|4 i od listwy
 ZASL = TROJKAT.difference(Point(OS34).buffer(T / 2 + 0.8, 48)).difference(Point(OS_KL).buffer(KNK_R + 0.6, 48)).buffer(-LUZ / 2)
 # serwo leży na wierzchu segm. 4 (kołyska 1,6), wałek równoległy do pudełka — orczyk obraca się w płaszczyźnie przekroju.
@@ -140,7 +144,7 @@ def bryly():
         a0, a1 = Y0 + i * dl + (GAP / 2 if i else 0), Y0 + (i + 1) * dl - (GAP / 2 if i < N_K - 1 else 0)
         if i % 2 == 0: klapa += ext(unary_union([Point(OS_KL).buffer(KNK_R, 48), PLYTA.intersection(Point(OS_KL).buffer(KNK_R + 2, 48))]), a0, a1)
         else: listwa += ext(LISTWA.difference(PLYTA.buffer(0.4)), a0, a1)
-    listwa += ext(STOPKA, Y0, Y1)
+    listwa += ext(STOPKA, Y0 + ZAS_T + 0.5, Y1 - ZAS_T - 0.5) + ext(STOPKA_W, SV_Y0 + SV_UCHO_Z + 6.0, Y1 - ZAS_T - 0.5)
     klapa -= os_y(OTW_R, Y0 - 1, Y1 + 1); listwa -= os_y(OTW_R, Y0 - 1, Y1 - 5)        # zaślepka osi z jednej strony
     hak = ext(HAK, SV_Y0 + SV_H + 4.0 - 1.0, SV_Y0 + SV_H + 4.0 + 6.0)                  # na wysokości orczyka
     klapa += hak
@@ -221,7 +225,10 @@ if __name__ == '__main__':
     print('STL:', {n: zapisz(m, n + '.stl', o) for n, m, o in [('klapa', klapa, obr_klapa()), ('listwa', listwa, None),
                                                                    ('zaslepki', zas, None), ('uchwyt_serwa', uchwyt, None)]})
     print('kolizje brył: klapa/listwa', round((klapa ^ listwa).volume(), 3), '| klapa/zaślepki', round((klapa ^ zas).volume(), 3),
-          '| klapa/uchwyt', round((klapa ^ uchwyt).volume(), 3))
+          '| klapa/uchwyt', round((klapa ^ uchwyt).volume(), 3), '| listwa/zaślepki', round((listwa ^ zas).volume(), 3), '| listwa/uchwyt', round((listwa ^ uchwyt).volume(), 3), '| części listwy', len(listwa.decompose()))
+    ob = lambda k: klapa.translate([-OS_KL[0], -OS_KL[1], 0]).rotate([0, 0, s_ * k]).translate([OS_KL[0], OS_KL[1], 0])
+    s_ = -1 if affinity.rotate(Point(A), -5, origin=OS_KL).distance(Point(NAR)) > Point(A).distance(Point(NAR)) else 1
+    print('otwieranie 0–75° w bryłach: klapa/listwa', [round((ob(k) ^ listwa).volume(), 2) for k in range(0, 76, 15)])
 
     # ---------- podgląd ----------
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt

@@ -149,7 +149,7 @@ if __name__ == '__main__':
     for o, n in ((1, 'pierścień 1'), (3, 'pierścień 3'), ('K', 'klapka')):
         m = W.miara(LIN[o]); print(f'{n}: {m[0]} ścieżek, {m[1]} mm, {m[2]} zgięć, wypukłe {TYP[o].count("wyp")}, wklęsłe {TYP[o].count("wkl")}')
     P1, P2, P3 = W.pierscien1(), W.pierscien2(), W.pierscien3(); BS, LS, LOK = W.sciezki_scian(); BD, _ = W.sciezki_dachu()
-    A1, A3 = W.zloz(P1, BS[1]), W.zloz(P3, tuple(a + b for a, b in zip(BS[3], BD))); KL = KK.klapka()
+    A1, A3 = W.zloz(P1, BS[1], True), W.zloz(P3, tuple(a + b for a, b in zip(BS[3], BD)), True); KL = KK.klapka()
 
     # ---------------- podgląd (python wieza_pionowa.py pliki = bez obrazka) ----------------
     if 'pliki' not in sys.argv:

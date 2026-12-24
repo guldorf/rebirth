@@ -36,7 +36,8 @@ def uklad(a=A_OD, b=B_OD):
     nc = -(n[0] * (OS_WIEZY[0] - B[0]) + n[1] * (OS_WIEZY[1] - B[1]))
     phi = math.degrees(math.atan2(n[1], n[0]))                                  # kierunek od wieży do pleksy = n
     d = ((phi + 18) % 36) - 18
-    luz = nc - PLEKSA_GR - WIEZA_RIN / math.cos(math.radians(d))
+    # (poprawione 2026-12-24: w kierunku d od normalnej ściany najdalej sięga RÓG dziesięciokąta, nie R/cos d — wcześniej luz wychodził o 1,6 za duży)
+    luz = nc - PLEKSA_GR - WIEZA_RIN / math.cos(math.radians(18)) * math.cos(math.radians(18 - abs(d)))
     kat = math.degrees(math.acos(abs(u[0] * math.cos(math.radians(240 - 90)) + u[1] * math.sin(math.radians(240 - 90)))))
     return dict(L=L, gl=gl, luz=luz, A=A, B=B, u=u, n=n)
 

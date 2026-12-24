@@ -7,7 +7,7 @@ W, H, M, KOL = 1240, 1754, 50, 4
 F = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
 V2, PW = 'wieza_v2__', 'pudelko_wzor__'
 STRONY = [
- ('REBIRTH — co wydrukować po zmianach z 24 grudnia', 'Wieża jest odbita: pasek LED po stronie nieba, korba i klapka kryptexu po stronie trybów.', [
+ ('REBIRTH — co wydrukować po zmianach z 24 grudnia', 'Wieża jest odbita (LED po stronie nieba, korba po stronie trybów) i ma ścięty jeden róg pod pleksę 3 mm.', [
   ('1. DRUKUJ PONOWNIE — masz je wydrukowane, ale nie pasują do odbitej wieży', '#b3261e', [
    ('kryptex__polka_kryptexu', 'Półka kryptexu', 'kryptex / polka_kryptexu'),
    ('beben__beben_dol', 'Płyta dolna bębna', 'beben / beben_dol'),
@@ -26,6 +26,7 @@ STRONY = [
  ]),
  ('Zmienione wcześniej tego samego dnia', 'Paski jak na wieży, przewody przez zawias, tabliczki fal na segmencie 3, wkręty klapki od spodu.', [
   ('3. ZMIENIONE PLIKI PUDEŁKA — usuń stare, drukuj z nowych', '#b26a00', [
+   ('schowek_niebo__listwa', 'Listwa zawiasu klapy nieba', 'schowek_niebo / listwa (krótsza stopka, mija pleksę)'),
    ('sloty__klapka_obudowa', 'Klapka slotów, obudowa', 'sloty / klapka_obudowa'),
    ('sloty__klapka_wierzch', 'Klapka slotów, wierzch', 'sloty / klapka_wierzch + _znaki'),
    ('sloty__segment1_wewn_baza', 'Segment 1, wierzch', 'sloty / segment1_wewn_baza + _sciezki (po próbie klapki slotów)'),
