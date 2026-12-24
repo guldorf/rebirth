@@ -24,7 +24,7 @@
   },
   {
    "id": "segment1_kreski",
-   "nazwa": "segment 1 — wklęsłe kreski (zarysy baterii)",
+   "nazwa": "segment 1 — białe kreski (zarysy baterii)",
    "kolor": "#efe5cc",
    "wybuch": [
     0.0,
@@ -37,7 +37,7 @@
    "mm": [
     75.6,
     275.0,
-    1.0
+    0.6
    ]
   },
   {

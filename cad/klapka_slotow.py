@@ -260,10 +260,10 @@ def _do_stl(m):
 
 
 def segment1_wewn_para():
-    """(baza, białe ścieżki) — wklęsłe kreski z niepełnymi zarysami podstaw baterii (autor 2026-12-24, segment1_wzor.py)"""
+    """(baza, białe ścieżki) — zlicowane kreski z niepełnymi zarysami podstaw baterii (autor 2026-12-24, segment1_wzor.py)"""
     import segment1_wzor as Z1
     w = segment1_wewn(); do_wyc, sc = Z1.relief(DNO_P)
-    return w - do_wyc, sc ^ w
+    return w - do_wyc, sc if Z1.ZLICOWANE else sc ^ w
 
 
 def segment1_zewn():
@@ -375,7 +375,7 @@ def kontrole():
     print(f'  segment: tacka / wierzch {kol(zb + zs, ww):.3f} | złącza pogo / wierzch {kol(zl, ww):.3f}, / tacka {kol(zl, zb):.3f} | części wierzchu: {len(ww.decompose())}, tacki: {len((zb + zs).decompose())}'
           f' | złącze ruszone w górę o 0,3: {kol(zl.translate([0, 0, 0.3]), ww):.2f}, w dół: {kol(zl.translate([0, 0, -0.3]), zb):.2f} (> 0 = trzyma)')
     wa, wc = segment1_wewn_para(); pods = sum((ext(prost(35, 65, y - 15, y + 15), DNO_P - 2, DNO_P) for y in SLOTY_Y), m3.Manifold()); kr = ww - wa - wc
-    print(f'  wzór wierzchu: baza / ścieżki {kol(wa, wc):.3f} | poza dawną bryłą {(wa + wc - ww).volume():.3f} | rowki {kr.volume():.0f} mm³, spód rowka {kr.bounding_box()[2]:.2f}, spód bieli {wc.bounding_box()[2]:.2f} (kanał przewodów do {SKORA + KAN_H})'
+    print(f'  wzór wierzchu: baza / ścieżki {kol(wa, wc):.3f} | poza dawną bryłą {(wa + wc - ww).volume():.3f} | rowki {kr.volume():.2f} mm³ (0 = zlicowane), wierzch bieli {wc.bounding_box()[5]:.2f} przy licu {DNO_P}, spód bieli {wc.bounding_box()[2]:.2f} (kanał przewodów do {SKORA + KAN_H})'
           f' | wzór pod podstawami baterii {kol(wc + kr, pods):.3f} | ścieżek: {len(wc.decompose())}, części bazy: {len(wa.decompose())}')
     bb = SG.bounding_box(); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')
 

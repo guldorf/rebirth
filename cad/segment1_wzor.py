@@ -1,6 +1,7 @@
 # REBIRTH — wzór na wierzchu segmentu 1 (pod klapką slotów), autor 2026-12-24: „analogiczne kreski jak wieża, tylko same wklęsłe,
 # wzdłuż, tak żeby stworzyły niekompletny zarys podstaw pierwiastków”.
-# Kreski jak na wieży (szer. 2,03 mm, rowek 0,4 mm z białym dnem 0,6 mm). Biegną wzdłuż segmentu; przy każdym z 7 slotów
+# Tego samego dnia autor: „kreski na zero, zlicowane” → ZLICOWANE = True: białe równo z licem, grubość 0,6 mm (False = rowek 0,4 mm
+# z białym dnem 0,6 mm). Szerokość jak na wieży, 2,03 mm. Biegną wzdłuż segmentu; przy każdym z 7 slotów
 # skręcają wokół kwadratu 30 × 30 (podstawa baterii) — w każdym zarysie brakuje innych kawałków. Reszta pola: ścieżki jak na wieży.
 # ZARYSY — ręcznie, TLO — losowane (stałe ziarno). Używa: klapka_slotow.segment1_wewn_para().
 # Uruchom: python cad/segment1_wzor.py   → cad/podglad/segment1_wzor.png
@@ -15,6 +16,7 @@ C = [36.0 + 38.0 * k for k in range(7)]         # środki slotów (= klapka_slot
 TORY = [L - P * k for k in (3, 2, 1)] + [R + P * k for k in (1, 2, 3)]
 LP, RP = L - P, R + P
 ODST = 0.68 * P                                 # jak na wieży
+ZLICOWANE, GR = True, 0.6                       # kreski równo z licem; grubość bieli
 
 
 @functools.lru_cache(None)
@@ -74,7 +76,10 @@ def linie(): return zarysy() + tlo()
 
 @functools.lru_cache(None)
 def relief(z_lica):
-    """(wkładki sięgające ponad lico — do wycięcia z bazy, białe ścieżki z rowkiem 0,4 mm)"""
+    """(wkładki sięgające ponad lico — do wycięcia z bazy, białe ścieżki: zlicowane albo z rowkiem 0,4 mm)"""
+    if ZLICOWANE:                                # z czystego rzutu 2D (bryła z odcinków zostawiała okruchy)
+        s = rzut().simplify(0.005); d = lambda h: s.extrude(h).translate([0, 0, z_lica - GR])
+        return d(GR + 1.0), d(GR)
     import wieza_pionowa  # noqa: F401 — ustawia w wieza szerokość 2,03 i głębokość 0,4 zatwierdzonego wzoru
     import wieza as W
     _, wkl, row = W.przekroje()

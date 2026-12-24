@@ -146,7 +146,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"sloty","f":"klapka_wierzch.stl","p":"cad/stl/sloty/klapka_wierzch.stl","png":"sloty__klapka_wierzch.png","mm":[83.4,279.4,2.4]},
 {"g":"sloty","f":"klapka_wierzch_znaki.stl","p":"cad/stl/sloty/klapka_wierzch_znaki.stl","png":"sloty__klapka_wierzch_znaki.png","mm":[70.8,244.6,0.6]},
 {"g":"sloty","f":"segment1_wewn_baza.stl","p":"cad/stl/sloty/segment1_wewn_baza.stl","png":"sloty__segment1_wewn_baza.png","mm":[93.0,293.7,12.0]},
-{"g":"sloty","f":"segment1_wewn_sciezki.stl","p":"cad/stl/sloty/segment1_wewn_sciezki.stl","png":"sloty__segment1_wewn_sciezki.png","mm":[75.6,275.0,1.0]},
+{"g":"sloty","f":"segment1_wewn_sciezki.stl","p":"cad/stl/sloty/segment1_wewn_sciezki.stl","png":"sloty__segment1_wewn_sciezki.png","mm":[75.6,275.0,0.6]},
 {"g":"sloty","f":"segment1_zewn_baza.stl","p":"cad/stl/sloty/segment1_zewn_baza.stl","png":"sloty__segment1_zewn_baza.png","mm":[106.0,300.0,6.0]},
 {"g":"sloty","f":"segment1_zewn_sciezki.stl","p":"cad/stl/sloty/segment1_zewn_sciezki.stl","png":"sloty__segment1_zewn_sciezki.png","mm":[86.6,291.8,0.6]},
 {"g":"sloty","f":"test_slotu_pogo_pelny_gora.stl","p":"cad/stl/sloty/test_slotu_pogo_pelny_gora.stl","png":"sloty__test_slotu_pogo_pelny_gora.png","mm":[50.0,50.0,6.5]},

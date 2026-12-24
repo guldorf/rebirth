@@ -50,7 +50,7 @@ const WIZ = [
   ['szkatulka_spod', 'Szkatułka — zaślepka spodu (tryby i gwiazdozbiory)'],
   ['szkatulka_podpowiedz', 'Szkatułka — płytka z podpowiedzią'],
   ['klapka_slotow', 'Klapka slotów z zamkiem'],
-  ['segment1_wzor', 'Segment 1 pod klapką: wklęsłe kreski'],
+  ['segment1_wzor', 'Segment 1 pod klapką: białe kreski'],
   ['segment1_nowy', 'Segment 1 — sloty, przewody i cieńsza klapka'],
   ['schemat_slotow', 'Schemat połączeń slotów baterii'],
   ['kryptex_montaz', 'Kryptex w wieży'],
