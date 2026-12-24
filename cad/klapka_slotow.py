@@ -212,7 +212,10 @@ LED_DX = 19.5                                   # odsunięcie kanału przewodów
 ROW_X, ROW_W = SLOT_X + LED_DX, 12.0
 SLOT_LUZ = _BK.ZL_LUZ + 0.02                    # 0,17
 PAS_X, KON_Y, WB = 6.4, 3.0, 0.15               # pas z zawiasami, ścianka końca, luz wierzchu w tacce
-WYJ = (286.0, 297.0, 4.6)                       # wylot przewodów w stronę zawiasu 1|5: y od–do (= okno zawiasu w segment_5.py), sufit z
+KOR = (61.5, 90.0, 26.0, 274.5, 288.5, 6.1)     # korytarze (autor 2026-12-24: „zwiększ tą przestrzeń na przewody do maksimum”): x od–do wzdłuż slotów,
+                                                # y początku, y od–do w poprzek (dalej są wkręty), sufit z (nad nim 0,8 bazy + 0,6 bieli)
+ZEB = (75.0, 76.6, 11.0)                        # żebro w środku szerokiego korytarza: x od–do, pół długości (przerwy 16 mm przy slotach)
+WYJ = (283.0, 297.0, 4.6)                       # wylot przewodów w stronę zawiasu 1|5: y od–do (= okno zawiasu w segment_5.py), sufit z
 
 
 def _profil(l):                                 # przekrój (x, z) wnętrza tacki: od z 3,6 skos 45° na zewnątrz (ramka stoi szeroko bez podpór)
@@ -232,9 +235,10 @@ def wneki_wierzchu():
     """co wyciąć w wierzchu: 7 slotów, kanał wzdłuż, w poprzek i wylot do zawiasu 1|5"""
     m = m3.Manifold()
     for y in SLOTY_Y: m += slot_pelny(SLOT_X, y, kanal_do=ROW_X, luz=SLOT_LUZ)
-    m += ext(prost(ROW_X - ROW_W / 2, ROW_X + ROW_W / 2, SLOTY_Y[0] - 6, 288.0), 0, SKORA + KAN_H)
-    m += ext(prost(9.0, ROW_X + ROW_W / 2, 276.0, 288.0), 0, SKORA + KAN_H) + ext(prost(9.0, 22.0, 276.0, WYJ[1]), 0, SKORA + KAN_H)
-    m += ext(prost(3.0, 22.0, *WYJ[:2]), 0, WYJ[2])
+    x0, x1, y0, ya, yb, zs = KOR
+    m += ext(prost(x0, x1, y0, yb), 0, zs) + ext(prost(8.0, x1, ya, yb), 0, zs) + ext(prost(8.0, 26.0, ya, WYJ[1]), 0, zs) + ext(prost(3.0, 26.0, *WYJ[:2]), 0, WYJ[2])
+    for y in SLOTY_Y: m += ext(prost(SLOT_X + 5.0, x0 + 1, y - 7.0, y + 1.5), 0, 5.4)                 # szersze dojście od złącza (pod półką uszu)
+    for y in SLOTY_Y[:-1]: m -= ext(prost(*ZEB[:2], y + SLOT_DY / 2 - ZEB[2], y + SLOT_DY / 2 + ZEB[2]), -1, 20)
     return m
 
 
@@ -377,7 +381,7 @@ def kontrole():
     print(f'  segment: tacka / wierzch {kol(zb + zs, ww):.3f} | złącza pogo / wierzch {kol(zl, ww):.3f}, / tacka {kol(zl, zb):.3f} | części wierzchu: {len(ww.decompose())}, tacki: {len((zb + zs).decompose())}'
           f' | złącze ruszone w górę o 0,3: {kol(zl.translate([0, 0, 0.3]), ww):.2f}, w dół: {kol(zl.translate([0, 0, -0.3]), zb):.2f} (> 0 = trzyma)')
     wa, wc = segment1_wewn_para(); pods = sum((ext(prost(35, 65, y - 15, y + 15), DNO_P - 2, DNO_P) for y in SLOTY_Y), m3.Manifold()); kr = ww - wa - wc
-    print(f'  wzór wierzchu: baza / ścieżki {kol(wa, wc):.3f} | poza dawną bryłą {(wa + wc - ww).volume():.3f} | rowki {kr.volume():.2f} mm³ (0 = zlicowane), wierzch bieli {wc.bounding_box()[5]:.2f} przy licu {DNO_P}, spód bieli {wc.bounding_box()[2]:.2f} (kanał przewodów do {SKORA + KAN_H})'
+    print(f'  wzór wierzchu: baza / ścieżki {kol(wa, wc):.3f} | poza dawną bryłą {(wa + wc - ww).volume():.3f} | rowki {kr.volume():.2f} mm³ (0 = zlicowane), wierzch bieli {wc.bounding_box()[5]:.2f} przy licu {DNO_P}, spód bieli {wc.bounding_box()[2]:.2f} (korytarz przewodów do {KOR[5]})'
           f' | wzór pod podstawami baterii {kol(wc + kr, pods):.3f} | ścieżek: {len(wc.decompose())}, części bazy: {len(wa.decompose())}')
     bb = SG.bounding_box(); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')
 

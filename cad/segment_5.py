@@ -1,8 +1,8 @@
 # REBIRTH — segment 5 (podłoga schowka z trybami) z przewodami slotów w środku, przez zawias 1|5 (autor 2026-12-24:
 # „a te przewody nie mogą iść poprzez zawiasy?”, „jeżeli będzie ciasno to niech przewody wystają z zewnątrz”).
-#   - ostatni knykieć zawiasu (x = 100, y 270…300) ma okno y 286…297: od zewnątrz zostaje nosek 1,4 mm, w środku na wysokości osi
-#     przechodzi 14 przewodów — przy składaniu (0…60°) zginają się wokół osi i nie naciągają. Oś (filament) kończy się na y = 281.
-#   - kanał 11 × 3,1 w grubości segmentu: od zawiasu pod stopą pleksy, skosem ZA płytę z trybami; tam otwór w wierzchu (wylot do ESP).
+#   - ostatni knykieć zawiasu (x = 100, y 270…300) ma okno y 283…297: od zewnątrz zostaje nosek 1,4 mm, w środku na wysokości osi
+#     przechodzi 14 przewodów — przy składaniu (0…60°) zginają się wokół osi i nie naciągają. Oś (filament) kończy się na y = 279.
+#   - kanał 14 × 3,1 w grubości segmentu: od zawiasu pod stopą pleksy, skosem ZA płytę z trybami; tam otwór w wierzchu (wylot do ESP).
 #   - kanał zakrywa pokrywka 1,5 mm zlicowana z blatem (ten sam wzór), kilka kropel kleju. Pleksy nie trzeba ciąć.
 # Pliki (cad/stl/pudelko_wzor/): segment_5_baza + _sciezki_zewn + _bialy_wewn (1 obiekt, spodem do stołu — zamiast scianka_5_*),
 #   segment_5_pokrywka_baza + _bialy (1 obiekt, blatem do stołu — plik obrócony).
@@ -15,12 +15,12 @@ import klapka_slotow as K
 
 OKNO = K.WYJ[:2]                                 # y okna zawiasu
 KZ0, KZ1 = 1.4, 4.5                              # kanał: dno, spód pokrywki
-KW, LEDGE, LUZ = 11.0, 1.3, 0.15                 # szerokość kanału, półka pod pokrywkę, luz pokrywki
+KW, LEDGE, LUZ = 14.0, 1.3, 0.15                 # szerokość kanału, półka pod pokrywkę, luz pokrywki
 YC = sum(OKNO) / 2
 TRASA = [(101.0, YC), (72.0, YC), (44.5, 268.0)] # oś kanału
 WYLOT = (35.5, 47.5, 260.0, 276.0)               # otwór w wierzchu za płytą z trybami (x, y)
 JEZ_X = 98.5                                     # pokrywka sięga dotąd (oś zawiasu x = 100)
-OS_Y = 281.0                                     # koniec otworu na oś zawiasu
+OS_Y = 279.0                                     # koniec otworu na oś zawiasu
 
 
 def pudlo(x0, x1, y0, y1, z0, z1): return m3.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
@@ -45,8 +45,8 @@ def segment5():
     return (b - wyc, s - wyc, w - wyc), (pb, pw)
 
 
-def wiazka(kat, h=2.6, w=10.2):
-    """14 przewodów (2 warstwy po 7 × Ø1,2 = 8,4 × 2,4, tu z zapasem 10,2 × 2,6) przez zawias złożony o kąt; układ segmentu 5"""
+def wiazka(kat, h=2.6, w=13.0):
+    """14 przewodów (2 warstwy po 7 × Ø1,2 = 8,4 × 2,4, tu z zapasem 13 × 2,6) przez zawias złożony o kąt; układ segmentu 5"""
     z = (KZ0 + KZ1) / 2; o = m3.Manifold.cylinder(w, h / 2, h / 2, 32).rotate([-90, 0, 0]).translate([W, YC - w / 2, T / 2])
     kl = lambda x, zz: m3.Manifold.cylinder(w, h / 2, h / 2, 32).rotate([-90, 0, 0]).translate([x, YC - w / 2, zz])
     a = m3.Manifold.batch_hull([kl(80.0, z), kl(96.5, z)]) + m3.Manifold.batch_hull([kl(96.5, z), o])
@@ -71,7 +71,7 @@ def kontrole():
     print('  segment 1: części tacki', len((b1 + s1).decompose()), 'wierzchu', len(w1.decompose()), '| tacka / wierzch', kol(b1 + s1, w1))
     for kat in (0, 15, 30, 45, 60):
         z1 = obrot1(S1, kat); wi = wiazka(kat)
-        print(f'  zawias {kat:2d}°: segment 1 / segment 5 + pokrywka {kol(z1, S5 + P)} | wiązka 10,2 × 2,6 / segment 5 {kol(wi, S5)}, pokrywka {kol(wi, P)}, segment 1 {kol(wi, z1)} | najniżej {wi.bounding_box()[2]:.2f} mm nad stołem')
+        print(f'  zawias {kat:2d}°: segment 1 / segment 5 + pokrywka {kol(z1, S5 + P)} | wiązka 13 × 2,6 / segment 5 {kol(wi, S5)}, pokrywka {kol(wi, P)}, segment 1 {kol(wi, z1)} | najniżej {wi.bounding_box()[2]:.2f} mm nad stołem')
     import io, contextlib
     with contextlib.redirect_stdout(io.StringIO()): import schowek_tryby_boki as S, szufladka as SZ
     V, O = np.array(S.V), np.array(S.OS56); e = (np.array((S.L, 0.0)) - V); e /= np.linalg.norm(e); n = np.array((-e[1], e[0]))

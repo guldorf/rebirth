@@ -1,4 +1,5 @@
-# REBIRTH — ścianki pudełka we wzorze baterii-kostki (decyzja autora 2026-12-11).
+# REBIRTH — ścianki pudełka z paskami jak na wieży (autor 2026-12-24: „zastosuj paski z wieży” — bez kropek, zaokrąglone zgięcia,
+# szerokość 2,03 i rozstaw 6,8 jak w wieza_pionowa.py; zlicowane, bo ścianka drukuje się tą stroną do stołu). Pierwotnie wzór baterii-kostki (2026-12-11).
 # Zewnętrzna obudowa sześciokątna (6 ścianek z zawiasami, scianka.scad) wygląda jak bateria-kostka: „ścieżki” jak na płytce
 # drukowanej — odcinki wzdłuż toru i skoki pod 45° na sąsiedni tor. Filamenty (zmiana autora 2026-12-12):
 #   - NA ZEWNĄTRZ pudełka: ścianka PLA Silk Dual srebrno-złoty, ścieżki biały silk,
@@ -20,10 +21,10 @@ BAZA_STL = os.path.join(TU, 'stl', 'pudelko', 'scianka_300x100.stl')   # z scian
 L, W, T = 300.0, 100.0, 6.0
 E = T / 2 + 0.4                 # krawędź płyty przy osi zawiasu (jak w scianka.scad)
 WGL = 0.6                       # głębokość wkładki ścieżek = 3 warstwy po 0,2 mm
-SZER = 2.0                      # szerokość ścieżki (kostka 30 mm: 1,4; ścianka jest 10× większa — trochę grubiej)
-KROK = 4.6                      # odstęp torów (między ścieżkami min. 2,6 mm złota)
+SZER = 2.03                     # szerokość ścieżki = wieża (wieza_pionowa: 2 × REL_R)
+KROK = 6.8                      # odstęp torów jak na wieży
 MARG_U, MARG_V = 4.0, 6.0       # pas bez ścieżek przy zawiasach (u) i przy końcach (v)
-ODST = KROK - 0.05              # najmniejsza odległość osi dwóch ścieżek (sąsiedni tor jeszcze wolno)
+ODST = 0.68 * KROK              # najmniejsza odległość osi dwóch ścieżek, jak na wieży (równoległe skoki sąsiadów mają 0,71 · KROK)
 ZIARNA = {n: (100 + 7 * n, 300 + 11 * n) for n in range(1, 7)}       # (zewnątrz, w środku) dla ścianki n
 RAMKA = 1.5                     # od środka: srebrno-złota ramka wokół białej warstwy (od krawędzi płyty przy zawiasach i końców)
 
@@ -69,13 +70,24 @@ def sciezki(ziarno):
         if dl > najd: najd, najl = dl, linie
     return najl
 
+REL_ZG = 2.0                    # zaokrąglenie zgięć jak na wieży (wieza.REL_ZG)
+
+def zaokr_zgiecia(pts):
+    """łamana z zaokrąglonymi zgięciami"""
+    out = [tuple(pts[0])]
+    for a, b, c in zip(pts[:-2], pts[1:-1], pts[2:]):
+        d1, d2 = math.dist(a, b), math.dist(b, c); t = min(REL_ZG, d1 * 0.45, d2 * 0.45)
+        p = [b[k] + (a[k] - b[k]) * t / d1 for k in (0, 1)]; q = [b[k] + (c[k] - b[k]) * t / d2 for k in (0, 1)]
+        out += [tuple((1 - s) ** 2 * p[k] + 2 * s * (1 - s) * b[k] + s * s * q[k] for k in (0, 1)) for s in (0, 0.25, 0.5, 0.75, 1)]
+    return out + [tuple(pts[-1])]
+
 def sciezki_2d(linie):
-    r = SZER / 2; cs = m3.CrossSection()
+    """rzut pasków: zaokrąglone zgięcia i końce, bez kropek (jak na wieży)"""
+    r = SZER / 2; k = lambda p: m3.CrossSection.circle(r, 24).translate([float(p[0]), float(p[1])]); cs = m3.CrossSection()
     for l in linie:
-        for a, b in zip(l[:-1], l[1:]):
-            cs += m3.CrossSection.batch_hull([m3.CrossSection.circle(r, 24).translate(a), m3.CrossSection.circle(r, 24).translate(b)])
-        cs += m3.CrossSection.circle(SZER * 0.95, 24).translate(l[0]) + m3.CrossSection.circle(SZER * 0.95, 24).translate(l[-1])  # pola lutownicze na końcach
-    return cs
+        z = zaokr_zgiecia(l)
+        for a, b in zip(z[:-1], z[1:]): cs += m3.CrossSection.batch_hull([k(a), k(b)])
+    return cs.simplify(0.005)
 
 def wczytaj(plik):
     t = trimesh.load(plik)
@@ -126,6 +138,6 @@ if __name__ == '__main__':
         ax.set_xlim(-5, 6 * W + 5); ax.set_ylim(-25, L + 5); ax.set_aspect('equal'); ax.axis('off')
         ax.set_title('od zewnątrz (spód wydruku): srebrno-złoty + ścieżki biały silk' if strona == 'zewn'
                      else 'od środka (blat maty): biały silk + ścieżki srebrno-złote', fontsize=11)
-    plt.suptitle('REBIRTH — ścianki pudełka we wzorze baterii-kostki (ścieżki pionowe i pod 45°)', fontsize=13)
+    plt.suptitle('REBIRTH — ścianki pudełka z paskami jak na wieży', fontsize=13)
     plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'scianka_wzor.png'), dpi=90)
     print('zapisano', OUT, 'i podglad/scianka_wzor.png')

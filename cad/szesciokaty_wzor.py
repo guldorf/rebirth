@@ -1,4 +1,4 @@
-# REBIRTH — sześciokąty pudełka we wzorze baterii-kostki (decyzja autora 2026-12-11, jak ścianki: cad/scianka_wzor.py).
+# REBIRTH — sześciokąty pudełka, ten sam wzór co ścianki (cad/scianka_wzor.py): od 2026-12-24 (autor) paski jak na wieży, bez kropek.
 # Ścieżki jak na płytce drukowanej (pionowe i skoki pod 45°) jako wkładki 0,6 mm w drugim filamencie:
 #   na zewnątrz pudełka: baza Silk Dual srebrno-złoty, ścieżki biały silk; od środka odwrotnie: wierzchnia warstwa
 #   biały silk, ścieżki srebrno-złote (to baza prześwitująca przez białą warstwę), wokół srebrno-złota ramka
@@ -152,6 +152,6 @@ if __name__ == '__main__':
         for e in extra: rysuj(ax, e, '#7a6a52')                      # kieszeń na pierścienie glifów
         rysuj(ax, sciezki_2d(linie), BIALY if strona == 'zewn' else ZLOTO)
         ax.set_xlim(-110, 110); ax.set_ylim(-110, 110); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tytul, fontsize=10)
-    plt.suptitle('REBIRTH — sześciokąty we wzorze baterii-kostki (szare koło = pierścienie zamka)', fontsize=12)
+    plt.suptitle('REBIRTH — przedni sześciokąt z paskami jak na wieży (szare koło = pierścienie zamka)', fontsize=12)
     plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'szesciokaty_wzor.png'), dpi=90)
     print('zapisano podglad/szesciokaty_wzor.png')

@@ -46,7 +46,7 @@ tx(130, 735, 'segment 5', 24, INK); tx(800, 640, 'segment 1', 24, INK, 'mm'); tx
 tx(1080, 575, '4. Pudełko złożone (60°)'); przekroj(1330, 1010, 10.5, 60)
 tx(1075, 1045, 'Od zewnątrz widać najwyżej skrawek przewodów.', 21, INK, 'lm', '')
 y0 = 1110; tx(30, y0, 'Jak złożyć', 30)
-for i, t in enumerate(('1. Połącz segmenty 1 i 5 filamentem 1,75. W tym zawiasie filament ma ok. 280 mm, bo kończy się przed oknem.',
+for i, t in enumerate(('1. Połącz segmenty 1 i 5 filamentem 1,75. W tym zawiasie filament ma ok. 278 mm, bo kończy się przed oknem.',
                        '2. Przełóż 14 przewodów z segmentu 1 przez okno zawiasu, po 7 obok siebie w dwóch warstwach.',
                        '3. Ułóż je w kanale segmentu 5 i wyprowadź otworem za płytą z trybami do ESP i płytki z rezystorami.',
                        '4. Złóż i rozłóż zawias kilka razy. Przewody mają leżeć luźno, zostaw im 3–4 mm zapasu.',

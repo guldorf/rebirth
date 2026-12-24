@@ -141,12 +141,13 @@ def segment(n):
     tz_b, tz_s, tz_w = baza - kiesz - wk_t - dod, sz - kiesz - dod, sw - kiesz - dod
     wz_w = sw ^ wz
     wz_b = wz - wz_w
+    if n != 2: wz_b -= wz_w.translate([0, 0, 0.02])                 # bez błonek o zerowej grubości na licu (segment 2 ich nie ma; po zmianie wzoru sprawdzić szczelność plików)
     return tacka, wz, (tz_b, tz_s, tz_w), (wz_b, wz_w), calosc
 
 
 def zapisz(m, nazwa, obrot=False):
     if obrot: m = m.mirror([0, 0, 1]).translate([0, 0, T]).mirror([1, 0, 0]).translate([W, 0, 0])   # blatem do stołu
-    me = m.to_mesh()
+    from wieza import do_stl; me = do_stl(m).to_mesh()                # szczelne także po zapisie do STL
     t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
     t.export(os.path.join(OUT, nazwa)); return t
 
