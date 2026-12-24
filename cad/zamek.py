@@ -5,7 +5,7 @@
 #  - 3 pierścienie obracają się wokół środka, zatrzaskują się co glif (sprężysty języczek w podłodze + dołki od spodu).
 #  - Od spodu każdy pierścień ma okrągły rowek z JEDNĄ bramką (wycięciem do środka) pod właściwym glifem.
 #  - Pod pierścieniami w kanale leży zasuwka z 3 bolcami (po jednym w rowku każdego pierścienia).
-#    Sprężyna Ø4 dociska ją na zewnątrz, jej koniec siedzi w rowku zawleczki (oś przy górnym narożniku).
+#    Sprężyna Ø4 dociska ją na zewnątrz, jej klinowy nosek siedzi 3,5 mm głęboko w wycięciu zawleczki (oś przy górnym narożniku).
 #  - Gdy 3 właściwe glify stoją pod znacznikiem u góry, bramki są nad bolcami: pociągnięcie zawleczki
 #    (skos w rowku) wpycha zasuwkę do środka i zawleczka wychodzi. W innym ustawieniu bolec opiera się o rowek.
 #  - Pierścienie trzymają się nawzajem stożkowymi zakładkami 45°, a całość trzyma nakrętka-środek (2× M3 od tyłu).
@@ -40,7 +40,15 @@ RG = [71.0, 52.0, 33.0]  # promień rowka (bolce zasuwki)
 RD = [76.0, 56.0, 37.5]  # promień dołków zatrzasku
 TRAVEL = 3.5             # skok zasuwki
 PIN_Y, PIN_R = _W, 2.5   # zawleczka Ø5 na osi górnego szwu pudełka (wierzchołek sześciokąta osi o boku W)
-PIN_CORE = PIN_R - 0.6      # rdzeń w rowku (Ø3,8) — rowek 0,6 jak wcześniej
+PIN_CORE = PIN_R - 0.6      # dno wycięcia na nosek zasuwki, od osi zawleczki
+# Głęboki zaczep (autor 2026-12-24: pierścienie bez zmian, większe przesunięcie do odblokowania): zawleczka ma żebro w stronę
+# zasuwki, a nosek zasuwki poza pierścieniami jest wyższy (miejsce z poszerzenia pudełka). Zaczep 3,5 mm zamiast 0,6.
+ZAP = 3.5                   # zaczep = o tyle zasuwka musi się cofnąć (bramki w pierścieniach pozwalają na 4,2)
+ZEB_X = 3.0                 # pół szerokości żebra zawleczki
+NOS_Z0, NOS_Z1, NOS_ZS = 2.0 + GAP, 8.7, 5.5   # nosek zasuwki: spód, wierzch, czubek klina
+NOS_Y0, KAN_Y0, KAN_Z1 = 88.5, 84.0, NOS_Z1 + GAP     # początek noska; wysoka część kanału: początek i sufit
+KAN_Y1 = PIN_Y - 1.0        # koniec kanału
+KROK_Z = 0.1                # plastry skosów
 FIL_D, FIL_GL = 1.85, 11.0  # otwór od tyłu na filament 1,75 (oś szwu), głębokość — klej CA
 GLYPH_DEPTH = 0.8        # głębokość wpustu glifów (drugi kolor)
 GLYPH_GROW = 0.15        # pogrubienie kresek glifu na stronę (min. ok. 0,7 mm)
@@ -149,10 +157,12 @@ SCREWS = [polar(90, a) for a in (60, 120, 180, 240, 300)]      # narożniki (poz
 def finger(k):   # sprężysty języczek zatrzasku pod pierścieniem k (kotwica z lewej, wypustka w (0, -RD))
     y = -RD[k]; body = box(-18, y - 2.5, 3, y + 2.5); slot = box(-18, y - 3.5, 4, y + 3.5).difference(box(-19, y - 2.5, 3, y + 2.5))
     return body, slot
+def otwor_zawleczki():   # otwór Ø5,6 z rowkiem na żebro
+    return circle(PIN_R + GAP, 0, PIN_Y, 48).union(box(-ZEB_X - GAP, PIN_Y - PIN_CORE - ZAP - GAP, ZEB_X + GAP, PIN_Y))
 def body_part():
     hx = hexagon()
-    channel = box(-5.0 - GAP, 14, 5.0 + GAP, PIN_Y + 1.0)
-    pin = circle(PIN_R + GAP, 0, PIN_Y, 48)
+    channel = box(-5.0 - GAP, 14, 5.0 + GAP, KAN_Y1)
+    pin = otwor_zawleczki(); wysoki = box(-5.0 - GAP, KAN_Y0, 5.0 + GAP, KAN_Y1)
     capholes = unary_union([circle(1.7, 10, 0, 24), circle(1.7, -10, 0, 24)])
     inserts = unary_union([circle(2.0, x, y, 32) for x, y in SCREWS])
     fb = unary_union([finger(k)[0] for k in range(3)]); fs = unary_union([finger(k)[1] for k in range(3)])
@@ -164,37 +174,47 @@ def body_part():
         tris += slab(circle(1.1, 0, -RD[k], 24), 5.0, 5.35); tris += slab(circle(0.7, 0, -RD[k], 24), 5.35, 5.7)
     top = hx.difference(circle(POCKET)).difference(pin)
     marker = Polygon([(0, 80.9), (-2.3, 84.9), (2.3, 84.9)])
-    tris += slab(top.difference(inserts), 5.0, 8.0)
-    tris += slab(top, 8.0, ZT - GLYPH_DEPTH)
+    tris += slab(top.difference(inserts).difference(wysoki), 5.0, 8.0)
+    tris += slab(top.difference(wysoki), 8.0, KAN_Z1)
+    tris += slab(top, KAN_Z1, ZT - GLYPH_DEPTH)
     tris += slab(top.difference(marker), ZT - GLYPH_DEPTH, ZT)
     inlay = slab(marker.buffer(-0.02), ZT - GLYPH_DEPTH, ZT)
     return tris, inlay
 
 def back_part():
-    s = hexagon().difference(circle(PIN_R + GAP, 0, PIN_Y, 48))
+    s = hexagon().difference(otwor_zawleczki())
     s = s.difference(unary_union([circle(1.7, x, y, 24) for x, y in SCREWS] + [circle(1.7, 10, 0, 24), circle(1.7, -10, 0, 24)]))
     return slab(s, 0.0, 2.0)
 
-def slider_part():   # w pozycji zamkniętej (koniec w rowku zawleczki)
-    tip = PIN_Y - PIN_CORE
-    zd, zg = 2.0 + GAP, 5.0 - GAP                                              # kanał z = 2,0 … 5,0 → szczelina 0,3 z tyłu i z przodu
-    tris = slab(box(-5.0, 28.0, 5.0, tip - 0.5), zd, zg)
-    tris += slab(box(-5.0, tip - 0.5, 5.0, tip), 2.7, zg)                     # skos od spodu na końcu
-    tris += slab(box(-5.0, tip - 0.5, 5.0, tip - 0.25), 2.45, 2.7)
+def nos_y(z):     # koniec noska zasuwki na wysokości z: klin 45° z obu stron, czubek w dnie wycięcia zawleczki
+    return PIN_Y - PIN_CORE - max(0.0, abs(z - NOS_ZS) - 0.2)
+def zeb(z):       # jak daleko od osi sięga żebro zawleczki (w stronę zasuwki) na wysokości z
+    r = min(PIN_CORE + ZAP, PIN_CORE + max(0.0, abs(z - NOS_ZS) - 0.35))       # wycięcie V na nosek, luz 0,15 wzdłuż osi
+    dol = NOS_ZS - 0.35 - ZAP - 0.3
+    return min(r, PIN_CORE + ZAP - max(0.0, dol - z))                            # skos na tylnym końcu: wciskana sama odsuwa zasuwkę
+def slider_part():   # w pozycji zamkniętej (nosek w wycięciu zawleczki)
+    zd, zg = NOS_Z0, 5.0 - GAP                                                 # kanał z = 2,0 … 5,0 → szczelina 0,3 z tyłu i z przodu
+    tris, n = [], round((NOS_Z1 - NOS_Z0) / KROK_Z)
+    for i in range(n):
+        z0, z1 = NOS_Z0 + i * KROK_Z, NOS_Z0 + (i + 1) * KROK_Z
+        tris += slab(box(-5.0, 28.0 if z1 < zg + 1e-6 else NOS_Y0, 5.0, min(nos_y(z0), nos_y(z1))), z0, z1)
     for r in RG: tris += slab(circle(BOLT_R, 0, r, 32), zg, 6.8)                 # bolce
     tris += slab(circle(1.4, 0, 25.5, 24).union(box(-1.4, 23, 1.4, 28)), 2.6, 4.4)  # trzpień na sprężynę Ø4
     return tris
 
-def pin_part():      # zawleczka Ø5: rowek (rdzeń Ø3,8) na wysokości zasuwki, skos od spodu, uchwyt z przodu; od tyłu otwór na filament osi szwu
+def pin_part():      # zawleczka Ø5 z żebrem i wycięciem V na nosek zasuwki, uchwyt z przodu; od tyłu otwór na filament osi szwu
     t = []
-    fil = circle(FIL_D / 2, 0, PIN_Y, 24)
-    def cz(r, z0, z1): return slab(circle(r, 0, PIN_Y, 48).difference(fil) if z0 < FIL_GL else circle(r, 0, PIN_Y, 48), z0, z1)
-    t += cz(PIN_R, 0.0, 1.2)                                     # tył równo z tyłem pokrywy: dalej już tylko filament w knykciach
-    for i in range(4):
-        z0 = 1.2 + i * 0.25; t += cz(PIN_R - (i + 1) * 0.15, z0, z0 + 0.25)
-    t += cz(PIN_CORE, 2.2, 4.8)
-    t += cz(PIN_R, 4.8, FIL_GL)
-    t += cz(PIN_R, FIL_GL, ZT)
+    fil = circle(FIL_D / 2, 0, PIN_Y, 24); n = round(ZT / KROK_Z)
+    def przekroj(r):   # koło Ø5 + żebro o zasięgu r, ucięte na r (w wycięciu V także koło)
+        return circle(PIN_R, 0, PIN_Y, 48).union(box(-ZEB_X, PIN_Y - r, ZEB_X, PIN_Y)).intersection(box(-9, PIN_Y - r, 9, PIN_Y + 9))
+    poprz, od = None, 0.0
+    for i in range(n + 1):                                       # równe plastry łączone w jeden
+        r = None if i == n else round(min(zeb(i * KROK_Z), zeb((i + 1) * KROK_Z)), 4)
+        if r != poprz:
+            if poprz is not None:
+                for a, b in ((od, min(i * KROK_Z, FIL_GL)), (max(od, FIL_GL), i * KROK_Z)):
+                    if b > a + 1e-6: t += slab(przekroj(poprz).difference(fil) if b <= FIL_GL + 1e-6 else przekroj(poprz), a, b)
+            poprz, od = r, i * KROK_Z
     t += slab(box(-4.5, PIN_Y - 7.0, 4.5, PIN_Y + 1.5), ZT, ZT + 4)   # uchwyt (w dół, żeby nie wystawał za narożnik)
     return t
 

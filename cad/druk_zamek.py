@@ -23,8 +23,8 @@ WYDRUKI = [   # (plik, opis ułożenia, [(stl, slot, nazwa części)])
     ('4_pierscien_srodkowy.3mf', 'przodem do góry', [(f'{ZM}/zamek_pierscien_srod.stl', 1, 'pierścień'), (f'{ZM}/zamek_pierscien_srod_glify.stl', 4, 'glify')]),
     ('5_pierscien_wewnetrzny.3mf', 'przodem do góry', [(f'{ZM}/zamek_pierscien_wewn.stl', 1, 'pierścień'), (f'{ZM}/zamek_pierscien_wewn_glify.stl', 4, 'glify')]),
     ('6_srodek.3mf', 'przodem do góry', [(f'{ZM}/zamek_srodek.stl', 4, 'środek'), (f'{ZM}/zamek_srodek_wpust.stl', 1, 'wpust')]),
-    ('7_zasuwka.3mf', 'na płasko, bolcami do góry; jeden kolor (F1)', [(f'{ZM}/zamek_zasuwka.stl', 1, 'zasuwka')]),
-    ('8_zawleczka.3mf', 'pionowo, tyłem (otwór na filament) do stołu, podpora pod uchwytem; najlepiej PETG', [(f'{ZM}/zamek_zawleczka.stl', 1, 'zawleczka')]),
+    ('7_zasuwka.3mf', 'na płasko, bolcami do góry, bez podpór; jeden kolor (F1)', [(f'{ZM}/zamek_zasuwka.stl', 1, 'zasuwka')]),
+    ('8_zawleczka.3mf', 'pionowo, tyłem (otwór na filament) do stołu, podpora tylko pod uchwytem (wycięcie na zasuwkę ma skosy 45°); najlepiej PETG', [(f'{ZM}/zamek_zawleczka.stl', 1, 'zawleczka')]),
 ]
 
 def model_xml(czesci):
@@ -60,8 +60,16 @@ for plik, ulozenie, czesci in WYDRUKI:
         m = trimesh.load(stl)              # scala powtórzone wierzchołki STL
         if not m.is_watertight:            # STL z zamek.py to sklejone plastry — scalić w jedną bryłę
             mm = m3.Manifold(m3.Mesh(vert_properties=np.asarray(m.vertices, np.float32), tri_verts=np.asarray(m.faces, np.uint32)))
-            mm = m3.Manifold.batch_boolean(mm.decompose(), m3.OpType.Add).to_mesh()
+            pl = mm.decompose(); mm = m3.Manifold.batch_boolean(pl, m3.OpType.Add).to_mesh()
             s = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
+            if stl.endswith('zamek_zawleczka.stl'):   # dużo cienkich plastrów skosu — bryła od nowa z tych samych przekrojów, zakładka 0,004 mm
+                import zamek as Z
+                Z.REC.clear(); Z.pin_part(); br = []
+                for ks, z0, z1 in Z.REC:
+                    cs = m3.CrossSection([np.asarray(r.coords)[:-1] for r in [ks.exterior, *ks.interiors]], m3.FillRule.EvenOdd)
+                    br.append(cs.extrude(z1 - z0 + (0.004 if z1 < Z.ZT + 4 else 0)).translate([0, 0, z0]))
+                mm = m3.Manifold.batch_boolean(br, m3.OpType.Add).to_mesh()
+                s = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
             if s.is_watertight and abs(s.volume - trimesh.load(stl, process=False).volume) < 0.01 * s.volume:
                 m = s; print(f'  {os.path.basename(stl)}: plastry scalone w jedną bryłę')
             else:                          # styk plastrów na płasko — zostaje jak w STL (slicer naprawia przy wczytaniu)

@@ -51,12 +51,13 @@ Przedni sześciokąt (**bok 116 mm**, do 2026-12-24 106 — osie zawiasów pude�
 (`glyphs.pdf` → `glify_z_pdf.py` → `glify.json`): **23 / 17 / 12 glifów**. Bez prądu.
 
 - **Działanie**: od spodu każdy pierścień ma rowek z jedną bramką pod właściwym glifem. Pod pierścieniami w kanale
-  leży zasuwka z 3 bolcami; sprężyna Ø4 dociska ją do rowka w zawleczce (Ø5, w górnym narożniku, na osi górnego szwu). Gdy 3 właściwe
+  leży zasuwka z 3 bolcami; sprężyna Ø4 dociska ją do wycięcia w zawleczce (Ø5, w górnym narożniku, na osi górnego szwu). Gdy 3 właściwe
   glify stoją pod czerwonym znacznikiem, pociągnięcie zawleczki (skos w rowku) wpycha zasuwkę do środka i zawleczka wychodzi.
   Każdy inny glif blokuje (sprawdza `zamek_test.py`: brak kolizji części + blokada dla wszystkich błędnych glifów).
 - **Zawleczka otwiera pudełko (przeróbka 2026-12-03)**: zawleczka **Ø5** leży **dokładnie na osi górnego (szóstego) szwu** pudełka — w górnym narożniku zamka, 110 mm od środka (zasuwka od 2026-12-24 dłuższa o 10 mm). Oś tego szwu to **jeden kawałek filamentu 1,75, ok. 31 cm** (300 mm przez wszystkie 10 knykci + 11 mm w zawleczce): od tyłu zawleczka ma otwór **Ø1,85 × 11 mm**, filament wkleić klejem CA. Właściwe glify → zasuwka puszcza → gracz ciągnie zawleczkę do siebie, a za nią **filament wysuwa się z knykci** (ok. 31 cm przed pudełkiem) → górny szew się rozpina → ścianki się rozkładają. Ta sama oś trzyma przedni sześciokąt w pionie.
   - Filament na oś **wyprostować** (zawiesić z ciężarkiem i ogrzać suszarką) albo dać **pręt mosiężny Ø2** (gładszy; wtedy otwór w zawleczce powiększyć do 2,1 — `FIL_D` w `zamek.py`).
   - Do sprawdzenia: przeciągnięcie filamentu przez 2 testowe zawiasy ustawione w linii (opór); czy ścianki same opadają (inaczej lekka gumka / magnesy).
+- **Głęboki zaczep (autor 2026-12-24: pierścienie bez zmian, większe przesunięcie do odblokowania)**: zawleczka ma żebro w stronę zasuwki z wycięciem V, a nosek zasuwki poza pierścieniami jest wyższy (z 2,3–8,7) i klinowy. Zaczep **3,5 mm zamiast 0,6** (`ZAP`), bramki pozwalają na 4,2. Przy złym glifie zasuwka cofa się o 0,3 mm i staje. Skosy są z obu stron: przy dobrych glifach wciskana zawleczka sama odsuwa zasuwkę i zatrzaskuje się. Otwór w korpusie i pokrywie ma rowek na żebro. Rysunek `podglad/zamek_zaczep.png` (`zamek_zaczep_rysunek.py`), ruch sprawdza `zamek_test.py`.
 - **Zatrzask co glif**: 3 sprężyste języczki z wypustką w podłodze korpusu, dołki od spodu pierścieni.
 - Pierścienie trzymają się nawzajem stożkowymi zakładkami 45°, całość trzyma środek (2× M3 od tyłu).
 - **Luzy: szczelina 0,3 mm wszędzie, gdzie coś się rusza** (2026-12-03; `GAP` w `zamek.py`): między pierścieniami, pierścieniem a kieszenią i środkiem, zawleczka Ø5 w otworze Ø5,6, zasuwka w kanale (bokiem, z tyłu i z przodu), bolce zasuwki w rowkach pierścieni. Jeśli chodzi za ciasno albo za luźno — zmienić `GAP` i przedrukować.
@@ -70,9 +71,9 @@ Przedni sześciokąt (**bok 116 mm**, do 2026-12-24 106 — osie zawiasów pude�
 | `zamek_srodek.stl` + `zamek_srodek_wpust.stl` | 1 | przodem do góry, wpust złotym |
 | `zamek_zasuwka.stl` | 1 | na płasko, bolcami do góry |
 | `zamek_pokrywa_tylna.stl` | 1 | na płasko |
-| `zamek_zawleczka.stl` | 1 | pionowo, tyłem (otwór na filament) do stołu, z podporą pod uchwytem; PETG mocniejszy (ścianka wokół filamentu ok. 1 mm w rowku) |
+| `zamek_zawleczka.stl` | 1 | pionowo, tyłem (otwór na filament) do stołu, z podporą tylko pod uchwytem; PETG mocniejszy |
 
-Drobne: 7× wkładka M3 (5 w narożnikach korpusu od tyłu, 2 w środku), 5× M3×6 + 2× M3×10 **z łbem stożkowym** (pod szkatułką rdzenia), sprężyna Ø4 × ok. 14 mm.
+Drobne: 7× wkładka M3 (5 w narożnikach korpusu od tyłu, 2 w środku), 5× M3×6 + 2× M3×10 **z łbem stożkowym** (pod szkatułką rdzenia), sprężyna Ø4 × ok. 18–20 mm (np. z długopisu; na 14 mm w zamkniętym zamku, 10,5 mm przy cofniętej zasuwce — 14 mm nie dociskałaby).
 **Pliki do druku ze ścieżkami białymi (2026-12-13): `druk/zamek/*.3mf` + `druk/zamek/LISTA.md`** (`python cad/druk_zamek.py`) — jeden 3MF na wydruk, części w kolorach już na miejscach; filamenty F1 srebrno-złoty, F2 biały, F3 czerwony, F4 czarny (lista w LISTA.md).
 
 Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `zamek_mechanizm.png`, `zamek_pierscien_spod.png`

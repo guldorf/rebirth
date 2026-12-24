@@ -83,7 +83,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"pudelko_wzor","f":"segment_5_pokrywka_bialy.stl","p":"cad/stl/pudelko_wzor/segment_5_pokrywka_bialy.stl","png":"pudelko_wzor__segment_5_pokrywka_bialy.png","mm":[63.4,37.6,0.6]},
 {"g":"pudelko_wzor","f":"segment_5_sciezki_zewn.stl","p":"cad/stl/pudelko_wzor/segment_5_sciezki_zewn.stl","png":"pudelko_wzor__segment_5_sciezki_zewn.png","mm":[90.4,290.0,0.6]},
 {"g":"pudelko_wzor","f":"szesciokat_przod_korpus_baza.stl","p":"cad/stl/pudelko_wzor/szesciokat_przod_korpus_baza.stl","png":"pudelko_wzor__szesciokat_przod_korpus_baza.png","mm":[200.9,232.0,10.0]},
-{"g":"pudelko_wzor","f":"szesciokat_przod_korpus_sciezki_zewn.stl","p":"cad/stl/pudelko_wzor/szesciokat_przod_korpus_sciezki_zewn.stl","png":"pudelko_wzor__szesciokat_przod_korpus_sciezki_zewn.png","mm":[192.9,214.2,0.6]},
+{"g":"pudelko_wzor","f":"szesciokat_przod_korpus_sciezki_zewn.stl","p":"cad/stl/pudelko_wzor/szesciokat_przod_korpus_sciezki_zewn.stl","png":"pudelko_wzor__szesciokat_przod_korpus_sciezki_zewn.png","mm":[192.9,213.5,0.6]},
 {"g":"pudelko_wzor","f":"szesciokat_przod_korpus_znacznik.stl","p":"cad/stl/pudelko_wzor/szesciokat_przod_korpus_znacznik.stl","png":"pudelko_wzor__szesciokat_przod_korpus_znacznik.png","mm":[4.5,3.9,0.8]},
 {"g":"pudelko_wzor","f":"szesciokat_przod_pokrywa_baza.stl","p":"cad/stl/pudelko_wzor/szesciokat_przod_pokrywa_baza.stl","png":"pudelko_wzor__szesciokat_przod_pokrywa_baza.png","mm":[200.9,232.0,2.0]},
 {"g":"pudelko_wzor","f":"szesciokat_przod_pokrywa_bialy_wewn.stl","p":"cad/stl/pudelko_wzor/szesciokat_przod_pokrywa_bialy_wewn.stl","png":"pudelko_wzor__szesciokat_przod_pokrywa_bialy_wewn.png","mm":[197.9,228.5,0.6]},
@@ -227,5 +227,5 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"zamek","f":"zamek_pokrywa_tylna.stl","p":"cad/stl/zamek/zamek_pokrywa_tylna.stl","png":"zamek__zamek_pokrywa_tylna.png","mm":[200.9,232.0,2.0]},
 {"g":"zamek","f":"zamek_srodek.stl","p":"cad/stl/zamek/zamek_srodek.stl","png":"zamek__zamek_srodek.png","mm":[49.7,49.7,7.0]},
 {"g":"zamek","f":"zamek_srodek_wpust.stl","p":"cad/stl/zamek/zamek_srodek_wpust.stl","png":"zamek__zamek_srodek_wpust.png","mm":[28.0,28.0,0.8]},
-{"g":"zamek","f":"zamek_zasuwka.stl","p":"cad/stl/zamek/zamek_zasuwka.stl","png":"zamek__zamek_zasuwka.png","mm":[10.0,85.1,4.5]},
+{"g":"zamek","f":"zamek_zasuwka.stl","p":"cad/stl/zamek/zamek_zasuwka.stl","png":"zamek__zamek_zasuwka.png","mm":[10.0,85.1,6.4]},
 {"g":"zamek","f":"zamek_zawleczka.stl","p":"cad/stl/zamek/zamek_zawleczka.stl","png":"zamek__zamek_zawleczka.png","mm":[9.0,9.5,16.0]}];

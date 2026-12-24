@@ -28,6 +28,7 @@ SCREWS = [(90 * math.sin(math.radians(a)), 90 * math.cos(math.radians(a))) for a
 MARG = 3.0                       # odstęp ścieżki od krawędzi i otworów
 # zagłębienie na szkatułkę rdzenia (autor 2026-12-24): w pokrywie, od wnętrza pudełka, głębokie na białą warstwę (0,6)
 import rdzen_szkatulka as RS
+import zamek as ZK
 Z_GL, Z_LUZ = 0.6, 0.3           # głębokość, luz na stronę
 _v = lambda k: np.array([math.cos(math.radians(k)), math.sin(math.radians(k))])
 Z_SR = RS.PRZES * _v(300)        # układ zamka (przód do patrzącego, zawleczka u góry): segment 2 jest w kierunku 300°
@@ -94,9 +95,12 @@ if __name__ == '__main__':
     RD, ZT, GLYPH_DEPTH = [76.0, 56.0, 37.5], 12.0, 0.8
     def prost(x0, y0, x1, y1): return m3.CrossSection.square([x1 - x0, y1 - y0]).translate([x0, y0])
     def plaster(cs, z0, z1, zak=0.01): return cs.extrude(z1 - z0 + zak).translate([0, 0, z0])
+    def otw_zaw(m=0.0):     # otwór zawleczki z rowkiem na żebro (jak otwor_zawleczki() w zamek.py), m = odstęp ścieżek
+        r = ZK.PIN_CORE + ZK.ZAP + GAP + m; x = ZK.ZEB_X + GAP + m
+        return kolo(PIN_R + GAP + m, 0, PIN_Y, 48) + prost(-x, PIN_Y - r, x, PIN_Y + m)
     def korpus_zamka():
         hx = hexagon()
-        channel = prost(-5.0 - GAP, 14, 5.0 + GAP, PIN_Y + 1.0); pin = kolo(PIN_R + GAP, 0, PIN_Y, 48)
+        channel = prost(-5.0 - GAP, 14, 5.0 + GAP, ZK.KAN_Y1); pin = otw_zaw(); wysoki = prost(-5.0 - GAP, ZK.KAN_Y0, 5.0 + GAP, ZK.KAN_Y1)
         capholes = kolo(1.7, 10, 0, 24) + kolo(1.7, -10, 0, 24)
         inserts = m3.CrossSection()
         for x, y in SCREWS: inserts += kolo(2.0, x, y, 32)
@@ -110,7 +114,7 @@ if __name__ == '__main__':
         cz = [plaster(base - fb - fs - wk, 2.0, 3.4), plaster(base - fs - wk, 3.4, 4.4), plaster(base - fs, 4.4, 5.0)]
         for r in RD: cz += [plaster(kolo(1.1, 0, -r, 24), 5.0 - 0.01, 5.35), plaster(kolo(0.7, 0, -r, 24), 5.35, 5.7, 0)]
         top = hx - kolo(POCKET, n=360) - pin
-        cz += [plaster(top - inserts, 5.0, 8.0), plaster(top, 8.0, ZT - GLYPH_DEPTH), plaster(top - marker, ZT - GLYPH_DEPTH, ZT, 0)]
+        cz += [plaster(top - inserts - wysoki, 5.0, 8.0), plaster(top - wysoki, 8.0, ZK.KAN_Z1, 0), plaster(top, ZK.KAN_Z1, ZT - GLYPH_DEPTH), plaster(top - marker, ZT - GLYPH_DEPTH, ZT, 0)]
         return m3.Manifold.batch_boolean(cz, m3.OpType.Add)
     marker = m3.CrossSection([[(0, 80.9), (-2.3, 84.9), (2.3, 84.9)]])
     korpus = korpus_zamka()
@@ -119,7 +123,7 @@ if __name__ == '__main__':
     znacznik = wczytaj(os.path.join(ZAMEK, 'zamek_korpus_znacznik.stl'))
     zt = ZT
     # pas między kieszenią pierścieni a krawędzią jest wąski — ścieżki biegną wzdłuż każdego boku (6 wycinków po 60°)
-    pas = hexagon().offset(-MARG, m3.JoinType.Miter) - kolo(POCKET + MARG, n=360) - kolo(PIN_R + GAP + MARG, 0, PIN_Y) - marker.offset(MARG)
+    pas = hexagon().offset(-MARG, m3.JoinType.Miter) - kolo(POCKET + MARG, n=360) - otw_zaw(MARG) - marker.offset(MARG)
     lk_cs = m3.CrossSection(); lk = []
     for kb_ in range(6):
         kat = 60 * kb_                                   # normalna boku: 0° = bok prawy (pionowy)
@@ -138,7 +142,7 @@ if __name__ == '__main__':
     pokrywa = scal(wczytaj(os.path.join(ZAMEK, 'zamek_pokrywa_tylna.stl')))
     zagl = hexagon(RS.BOK).offset(Z_LUZ, m3.JoinType.Miter).translate(tuple(Z_SR))
     for x, y in SCREWS: assert (kolo(3.5, x, y) ^ zagl).area() < 1e-6, 'łeb śruby pod szkatułką'
-    otwory = kolo(PIN_R + GAP + MARG, 0, PIN_Y) + kolo(1.7 + MARG, 10, 0) + kolo(1.7 + MARG, -10, 0)
+    otwory = otw_zaw(MARG) + kolo(1.7 + MARG, 10, 0) + kolo(1.7 + MARG, -10, 0)
     for x, y in SCREWS: otwory += kolo(1.7 + MARG, x, y)
     obszar = hexagon().offset(-MARG, m3.JoinType.Miter) - otwory
     lp = sciezki_w_obszarze(obszar, 502)

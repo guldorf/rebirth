@@ -7,7 +7,7 @@ W, H, M, KOL = 1240, 1754, 50, 4
 F = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
 V2, PW = 'wieza_v2__', 'pudelko_wzor__'
 STRONY = [
- ('REBIRTH — co wydrukować po zmianach z 24 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100). Wieża i pleksa 296,5 × 148 × 3 mm zostają.', [
+ ('REBIRTH — co wydrukować po zmianach z 24 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek głębszy zaczep. Wieża i pleksa bez zmian.', [
   ('1. SZERSZE PUDEŁKO (110 mm) — wydrukowane wcześniej już nie pasują, usuń stare pliki', '#b3261e', [
    ('sloty__segment1_wewn_baza', 'Segment 1, wierzch', 'sloty / segment1_wewn_baza + _sciezki'),
    ('sloty__segment1_zewn_baza', 'Segment 1, tacka', 'sloty / segment1_zewn_baza + _sciezki'),
@@ -19,7 +19,8 @@ STRONY = [
    (PW + 'szesciokat_tyl_baza', 'Tylny sześciokąt', 'pudelko_wzor / szesciokat_tyl_baza + _sciezki_zewn + _bialy_wewn'),
    (PW + 'szesciokat_przod_korpus_baza', 'Zamek, korpus', 'druk / zamek / 1_korpus_przod.3mf'),
    (PW + 'szesciokat_przod_pokrywa_baza', 'Zamek, pokrywa', 'druk / zamek / 2_pokrywa_tylna.3mf'),
-   ('zamek__zamek_zasuwka', 'Zamek, zasuwka', 'druk / zamek / 7_zasuwka.3mf (dłuższa o 10 mm)')]),
+   ('zamek__zamek_zasuwka', 'Zamek, zasuwka', 'druk / zamek / 7_zasuwka.3mf (głębszy zaczep)'),
+   ('zamek__zamek_zawleczka', 'Zamek, zawleczka', 'druk / zamek / 8_zawleczka.3mf (głębszy zaczep)')]),
   ('2. DRUKUJ PONOWNIE — nie pasują do odbitej wieży', '#b3261e', [
    ('kryptex__polka_kryptexu', 'Półka kryptexu', 'kryptex / polka_kryptexu'),
    ('beben__beben_dol', 'Płyta dolna bębna', 'beben / beben_dol'),
@@ -41,7 +42,7 @@ STRONY = [
  ])]
 TEKST = [('4. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [
    'Pleksa 296,5 × 148 × 3 mm, folia chromowa, koła, płyta z trybami, boki schowka, szufladka i podstawka ESP.',
-   'Zamek: 3 pierścienie z glifami, środek i zawleczka.',
+   'Zamek: 3 pierścienie z glifami i środek.',
    'Klapa nieba, zaślepki i uchwyt serwa. Rygle, tarcza, pokrętło i suwaki klapki slotów.',
    'Rurka zawiasu wieży Ø8 × 76. Szkatułka rdzenia, szkatułka z bateriami, baterie, kapsuła.',
    'Tabliczki fal i soczewka. Segmenty z gwiazdozbiorami. Cały kryptex, dźwignia i popychacz klapki, koło serwa bębna.',

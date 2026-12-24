@@ -41,6 +41,8 @@ def blocked(rots):     # czy zasuwka cofnięta o TRAVEL zderza się z którymś 
     names = ['zew', 'srod', 'wewn']
     return [overlap(P[names[k]], P['zasuwka'], rotA=rots[k], dyB=-Z.TRAVEL) > 0.01 for k in range(3)]
 
+def blocked_o(d):       # wszystkie pierścienie o 1 glif obok: czy cofnięcie o d zderza bolce
+    return any(overlap(P[n], P['zasuwka'], rotA=ring_rot(k, (Z.SOL[k] + 1) % Z.N[k]), dyB=-d) > 0.005 for k, n in enumerate(['zew', 'srod', 'wewn']))
 good = [ring_rot(k, Z.SOL[k]) for k in range(3)]
 print('Właściwe glify → zablokowane pierścienie:', blocked(good), '(ma być [False, False, False])')
 ok &= not any(blocked(good))
@@ -51,4 +53,27 @@ for k in range(3):
         r = list(good); r[k] = ring_rot(k, idx)
         if not blocked(r)[k]: print('  BŁĄD: puszcza przy pierścieniu', k, 'glif', idx); ok = False
 print('Każdy błędny glif blokuje:', 'tak' if ok else 'NIE')
+# ruch zawleczki: ile musi się cofnąć zasuwka przy każdym położeniu (pole wspólne < 0,02 mm²) — wyciąganie i wciskanie
+def potrzeba(dz):
+    pin = [(s, a + dz, b + dz) for s, a, b in P['zawleczka']]
+    lo, hi = 0.0, 8.0
+    if overlap(pin, P['zasuwka']) <= 0.02: return 0.0
+    for _ in range(14):
+        m = (lo + hi) / 2
+        if overlap(pin, P['zasuwka'], dyB=-m) > 0.02: lo = m
+        else: hi = m
+    return hi
+MAKS = 4.2                                    # tyle zasuwka może się cofnąć w bramkach pierścieni i w kanale
+droga = [(i * 0.25, potrzeba(i * 0.25)) for i in range(0, 53)]
+naj = max(d for _, d in droga); skok = max(abs(a[1] - b[1]) for a, b in zip(droga, droga[1:]))
+w_kanale = max(overlap(P['korpus'], P['zasuwka'], dyB=-d) for d in (1.0, 2.0, 3.0, naj, MAKS))
+przelot = max(overlap([(s, a + dz, b + dz) for s, a, b in P['zawleczka']], P[c]) for dz in (1, 3, 5, 8, 11) for c in ('korpus', 'pokrywa', 'srodek'))
+dobre = [overlap(P[n], P['zasuwka'], rotA=good[k], dyB=-MAKS) for k, n in enumerate(['zew', 'srod', 'wewn'])]
+print(f'Zasuwka musi się cofnąć o {naj:.2f} mm (miejsce na {MAKS}); największy skok na 0,25 mm ruchu: {skok:.2f} (ma być ok. 0,25 — skos w obie strony)')
+print(f'Cofnięta o {MAKS}: pierścienie {[round(x, 3) for x in dobre]}, kanał {w_kanale:.3f}; zawleczka w otworach {przelot:.3f}')
+luz = 0.0                                     # przy złym glifie: o ile da się cofnąć, zanim bolec oprze się o rowek
+while not blocked_o(luz + 0.02): luz += 0.02
+puszcza = next(dz for dz, d in droga if d > luz + 1e-6)
+print(f'Zły glif: zasuwka cofa się najwyżej {luz:.2f} mm z {naj:.2f}; zawleczka rusza się o ok. {puszcza:.2f} mm i staje')
+ok &= naj <= MAKS - 0.4 and skok < 0.45 and max(dobre) < 0.01 and w_kanale < 0.01 and przelot < 0.01 and luz < 0.6
 print('WYNIK:', 'OK' if ok else 'SĄ PROBLEMY')
