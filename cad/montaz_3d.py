@@ -343,7 +343,7 @@ def _pudelko(wzor):
         Mt = M2 @ _M([[1, 0, 0], [0, 0, -1], [0, 1, 0]], (0, 299.2 + 7, 7))           # tył: na zawiasie segmentu 2 (szesciokat_tyl.na_segment, 90°)
         cz += [czesc('pk', _stl('pudelko_wzor/szesciokat_przod_korpus_baza.stl', Mp), 'sześciokąt przedni — korpus zamka', '#c9a24a', (-WT, 0, 0), 'szesciokat_przod_korpus_baza.stl'),
                czesc('pks', _stl('pudelko_wzor/szesciokat_przod_korpus_sciezki_zewn.stl', Mp), 'sześciokąt przedni — ścieżki', '#f4f1ea', (-WT, 0, 0), 'szesciokat_przod_korpus_sciezki_zewn.stl'),
-               czesc('pp', _stl('pudelko_wzor/szesciokat_przod_pokrywa_baza.stl', Mp), 'sześciokąt przedni — pokrywa', '#b8a06a', (-WT * 0.64, 0, 0), 'szesciokat_przod_pokrywa_baza.stl'),
+               czesc('pp', _stl('pudelko_wzor/szesciokat_przod_pokrywa_baza.stl', Mp @ _M([[1, 0, 0], [0, -1, 0], [0, 0, -1]], (0, 0, 2))), 'sześciokąt przedni — pokrywa', '#b8a06a', (-WT * 0.64, 0, 0), 'szesciokat_przod_pokrywa_baza.stl'),
                czesc('t', _stl('pudelko_wzor/szesciokat_tyl_baza.stl', Mt), 'sześciokąt tylny — płyta z kołnierzem pod wieżę i zawiasem', '#c9a24a', (WT, 0, 0), 'szesciokat_tyl_baza.stl'),
                czesc('ts', _stl('pudelko_wzor/szesciokat_tyl_sciezki_zewn.stl', Mt), 'sześciokąt tylny — ścieżki', '#f4f1ea', (WT, 0, 0), 'szesciokat_tyl_sciezki_zewn.stl'),
                czesc('tw', _stl('pudelko_wzor/szesciokat_tyl_bialy_wewn.stl', Mt), 'sześciokąt tylny — biała warstwa od środka', '#f4f1ea', (WT, 0, 0), 'szesciokat_tyl_bialy_wewn.stl')]

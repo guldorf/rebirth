@@ -723,7 +723,7 @@ function tabliczkiFal(poz, socz) { const g = new THREE.Group();
     c.strokeStyle = 'rgba(255,236,170,.9)'; c.lineWidth = 6; [-0.18, 0, 0.18].forEach(d => { c.beginPath(); c.moveTo(W * 0.08, H * (0.5 + d)); c.lineTo(W * 0.5, H * 0.5); c.lineTo(W * 0.92, H * (0.5 - d)); c.stroke(); }); }), { transparent: true }));
   return g; }
 // rdzeń z fiolką (bez gniazd fragmentów — autor 2026-12-15)
-{ const g = new THREE.Group(); g.position.set(-14.5, 0, 66.7); przod.add(g);   // szkatułka rdzenia (cad/rdzen_szkatulka.py): bok 62, 25 mm, 29 mm od środka zamka
+{ const g = new THREE.Group(); g.position.set(0, -0.6, 68.8); przod.add(g);   // szkatułka rdzenia (cad/rdzen_szkatulka.py): bok 62, 25 mm, w zagłębieniu 0,6 mm, na osi wieży, 23 mm od środka zamka
   const hx = (R) => wielokat(6, R, Math.PI / 2), RAP = 62 * Math.sqrt(3) / 2;
   g.add(slup(hx(62), 16.4, mat(0xc9b48a, { metalness: 0.2, roughness: 0.6 })));                       // korpus
   const pr = slup(hx(62), 1.2, mat(0xf2efe6)); pr.position.y = 16.4; g.add(pr);                       // przegroda z diodami

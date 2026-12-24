@@ -36,8 +36,8 @@ STRONY = [
    (PW + 'segment_4_wewn_baza', 'Segment 4, wierzch i tacka', 'pudelko_wzor / segment_4_wewn_*, segment_4_zewn_*'),
    (PW + 'segment_5_baza', 'Segment 5 i pokrywka kanału', 'pudelko_wzor / segment_5_*, segment_5_pokrywka_*'),
    (PW + 'scianka_6_baza', 'Ścianka 6', 'pudelko_wzor / scianka_6_baza + _sciezki_zewn + _bialy_wewn'),
-   (PW + 'szesciokat_przod_korpus_baza', 'Przedni sześciokąt, korpus', 'pudelko_wzor / szesciokat_przod_korpus_*'),
-   (PW + 'szesciokat_przod_pokrywa_baza', 'Przedni sześciokąt, pokrywa', 'pudelko_wzor / szesciokat_przod_pokrywa_*')]),
+   (PW + 'szesciokat_przod_korpus_baza', 'Przedni sześciokąt, korpus', 'pudelko_wzor / szesciokat_przod_korpus_* (3 otwory na szkatułkę rdzenia)'),
+   (PW + 'szesciokat_przod_pokrywa_baza', 'Przedni sześciokąt, pokrywa', 'pudelko_wzor / szesciokat_przod_pokrywa_* (zagłębienie na szkatułkę rdzenia)')]),
  ])]
 TEKST = [('4. SPRAWDŹ, KTÓRĄ WERSJĘ MASZ (w Make zaznaczone przed zmianą pliku)', '#1f5fa8', [
    'Pierścienie i tarcze kryptexu: nowe mają złote trójkąty między liczbami i klikają (plik z 22 grudnia).',

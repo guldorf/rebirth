@@ -22,7 +22,7 @@ def przod(q):                                                                 # 
     x, y, a = -q[0], q[1], math.radians(210); return (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))
 m = st('pudelko_wzor/szesciokat_przod_korpus_sciezki_zewn.stl'); zap('hp_z', m.slice(sr(m)), przod)
 m = st('pudelko_wzor/szesciokat_przod_korpus_znacznik.stl'); zap('hp_zn', m.slice(sr(m)), przod)
-m = st('pudelko_wzor/szesciokat_przod_pokrywa_bialy_wewn.stl'); zap('hp_w', m.slice(sr(m)), przod)
+m = st('pudelko_wzor/szesciokat_przod_pokrywa_bialy_wewn.stl').rotate([180, 0, 0]); zap('hp_w', m.slice(sr(m)), przod)   # plik leży stroną zamka do stołu
 tyl = lambda q: (q[0] - 50, q[1])
 m = st('pudelko_wzor/szesciokat_tyl_sciezki_zewn.stl'); zap('ht_z', m.slice(sr(m)), tyl)
 m = st('pudelko_wzor/szesciokat_tyl_bialy_wewn.stl'); zap('ht_w', m.slice(sr(m)), tyl)

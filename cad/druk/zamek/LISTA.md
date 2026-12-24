@@ -7,7 +7,7 @@ Wygenerowane przez `python cad/druk_zamek.py` z aktualnych STL (po zmianie zamka
 | plik | części i filamenty | ułożenie | wymiary |
 |---|---|---|---|
 | `1_korpus_przod.3mf` | F1 srebrno-złoty — korpus, F2 biały — ścieżki, F3 czerwony — znacznik | tyłem do stołu, przód (ścieżki) u góry; podpory tylko pod 3 języczkami | 184 × 212 × 10.0 mm |
-| `2_pokrywa_tylna.3mf` | F1 srebrno-złoty — pokrywa, F2 biały — biała warstwa | na płasko, strona wnętrza pudełka (biała warstwa) na stole | 184 × 212 × 2.0 mm |
+| `2_pokrywa_tylna.3mf` | F1 srebrno-złoty — pokrywa, F2 biały — biała warstwa | na płasko, stroną zamka do stołu; biała warstwa i zagłębienie na szkatułkę rdzenia u góry | 184 × 212 × 2.0 mm |
 | `3_pierscien_zewnetrzny.3mf` | F1 srebrno-złoty — pierścień, F4 czarny — glify | przodem do góry | 160 × 160 × 7.0 mm |
 | `4_pierscien_srodkowy.3mf` | F1 srebrno-złoty — pierścień, F4 czarny — glify | przodem do góry | 123 × 123 × 7.0 mm |
 | `5_pierscien_wewnetrzny.3mf` | F1 srebrno-złoty — pierścień, F4 czarny — glify | przodem do góry | 86 × 86 × 7.0 mm |

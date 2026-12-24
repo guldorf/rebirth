@@ -17,7 +17,7 @@ WYDRUKI = [   # (plik, opis ułożenia, [(stl, slot, nazwa części)])
     ('1_korpus_przod.3mf', 'tyłem do stołu, przód (ścieżki) u góry; podpory tylko pod 3 języczkami',
      [(f'{WZ}/szesciokat_przod_korpus_baza.stl', 1, 'korpus'), (f'{WZ}/szesciokat_przod_korpus_sciezki_zewn.stl', 2, 'ścieżki'),
       (f'{WZ}/szesciokat_przod_korpus_znacznik.stl', 3, 'znacznik')]),
-    ('2_pokrywa_tylna.3mf', 'na płasko, strona wnętrza pudełka (biała warstwa) na stole',
+    ('2_pokrywa_tylna.3mf', 'na płasko, stroną zamka do stołu; biała warstwa i zagłębienie na szkatułkę rdzenia u góry',
      [(f'{WZ}/szesciokat_przod_pokrywa_baza.stl', 1, 'pokrywa'), (f'{WZ}/szesciokat_przod_pokrywa_bialy_wewn.stl', 2, 'biała warstwa')]),
     ('3_pierscien_zewnetrzny.3mf', 'przodem do góry', [(f'{ZM}/zamek_pierscien_zew.stl', 1, 'pierścień'), (f'{ZM}/zamek_pierscien_zew_glify.stl', 4, 'glify')]),
     ('4_pierscien_srodkowy.3mf', 'przodem do góry', [(f'{ZM}/zamek_pierscien_srod.stl', 1, 'pierścień'), (f'{ZM}/zamek_pierscien_srod_glify.stl', 4, 'glify')]),

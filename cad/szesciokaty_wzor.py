@@ -7,7 +7,8 @@
 #  - PRZEDNI sześciokąt = zamek z glifami (cad/zamek.py):
 #      korpus (zamek_korpus.stl, druk tyłem do stołu, przód u góry) — ścieżki białe w pasie między kieszenią
 #      pierścieni a krawędzią sześciokąta (omijają zawleczkę i czerwony znacznik);
-#      pokrywa tylna (zamek_pokrywa_tylna.stl, 2 mm, strona z = 0 = wnętrze pudełka, na stole) — biała warstwa ze
+#      pokrywa tylna (zamek_pokrywa_tylna.stl, 2 mm; od 2026-12-24 z zagłębieniem 0,6 mm na szkatułkę rdzenia, więc drukowana
+#      stroną zamka do stołu, wnętrzem pudełka do góry) — biała warstwa ze
 #      srebrno-złotymi ścieżkami, ścieżki omijają otwory na śruby i zawleczkę.
 #      Pozostałe części zamka bez zmian (stl/zamek/). Po zmianie zamek.py uruchomić najpierw zamek.py, potem ten skrypt.
 #  - TYLNY sześciokąt (z wieżą i zawiasem): od 2026-12-23 osobny skrypt cad/szesciokat_tyl.py.
@@ -24,6 +25,14 @@ ZAMEK = os.path.join(TU, 'stl', 'zamek')
 HEX = 106.0; POCKET = 80.3; PIN_Y, PIN_R, GAP = 100.0, 2.5, 0.3   # jak w zamek.py
 SCREWS = [(90 * math.sin(math.radians(a)), 90 * math.cos(math.radians(a))) for a in (60, 120, 180, 240, 300)]
 MARG = 3.0                       # odstęp ścieżki od krawędzi i otworów
+# zagłębienie na szkatułkę rdzenia (autor 2026-12-24): w pokrywie, od wnętrza pudełka, głębokie na białą warstwę (0,6)
+import rdzen_szkatulka as RS
+Z_GL, Z_LUZ = 0.6, 0.3           # głębokość, luz na stronę
+_v = lambda k: np.array([math.cos(math.radians(k)), math.sin(math.radians(k))])
+Z_SR = RS.PRZES * _v(300)        # układ zamka (przód do patrzącego, zawleczka u góry): segment 2 jest w kierunku 300°
+Z_X, Z_Y = _v(120), _v(30)       # osie szkatułki: +x (fiolka) od segmentu 2 w stronę graczy, +y; z szkatułki = −z zamka
+SR_RDZ = [tuple(Z_SR + 0.65 * RS.AP * (math.cos(math.radians(a)) * Z_X + math.sin(math.radians(a)) * Z_Y)) for a in (90, 150, 210)]   # 3 wkręty M2 × 5
+SR_NAK = [(10.0, 0.0), (-10.0, 0.0)]   # 2 śruby środka zamka pod szkatułką → łeb stożkowy M3 schowany w pokrywie
 RAMKA = 1.5                      # od środka: srebrno-złota ramka wokół białej warstwy
 
 def hexagon(s=HEX):
@@ -94,7 +103,10 @@ if __name__ == '__main__':
         for y in (-r for r in RD):
             fb += prost(-18, y - 2.5, 3, y + 2.5); fs += prost(-18, y - 3.5, 4, y + 3.5) - prost(-19, y - 2.5, 3, y + 2.5)
         base = hx - channel - pin - capholes - inserts
-        cz = [plaster(base - fb - fs, 2.0, 3.4), plaster(base - fs, 3.4, 5.0)]
+        wk = m3.CrossSection()                       # otwory pod 3 wkręty M2 szkatułki rdzenia: Ø1,6 od tyłu do z 4,4
+        for x, y in SR_RDZ: wk += kolo(0.8, x, y, 24)
+        assert (wk.offset(1.0) ^ (channel + pin + capholes + inserts + fb + fs)).area() < 1e-6
+        cz = [plaster(base - fb - fs - wk, 2.0, 3.4), plaster(base - fs - wk, 3.4, 4.4), plaster(base - fs, 4.4, 5.0)]
         for r in RD: cz += [plaster(kolo(1.1, 0, -r, 24), 5.0 - 0.01, 5.35), plaster(kolo(0.7, 0, -r, 24), 5.35, 5.7, 0)]
         top = hx - kolo(POCKET, n=360) - pin
         cz += [plaster(top - inserts, 5.0, 8.0), plaster(top, 8.0, ZT - GLYPH_DEPTH), plaster(top - marker, ZT - GLYPH_DEPTH, ZT, 0)]
@@ -123,14 +135,27 @@ if __name__ == '__main__':
 
     # ---------- przedni sześciokąt: pokrywa tylna (z 0 = wnętrze pudełka, na stole) ----------
     pokrywa = scal(wczytaj(os.path.join(ZAMEK, 'zamek_pokrywa_tylna.stl')))
+    zagl = hexagon(RS.BOK).offset(Z_LUZ, m3.JoinType.Miter).translate(tuple(Z_SR))
+    for x, y in SCREWS: assert (kolo(3.5, x, y) ^ zagl).area() < 1e-6, 'łeb śruby pod szkatułką'
     otwory = kolo(PIN_R + GAP + MARG, 0, PIN_Y) + kolo(1.7 + MARG, 10, 0) + kolo(1.7 + MARG, -10, 0)
     for x, y in SCREWS: otwory += kolo(1.7 + MARG, x, y)
     obszar = hexagon().offset(-MARG, m3.JoinType.Miter) - otwory
     lp = sciezki_w_obszarze(obszar, 502)
     pb, pw = warstwa_odwrotnie(pokrywa, sciezki_2d(lp).mirror([1, 0]), 0.0, WGL)   # oglądana od środka pudełka → lustro
-    zapisz(pb, 'szesciokat_przod_pokrywa_baza.stl'); zapisz(pw, 'szesciokat_przod_pokrywa_bialy_wewn.stl')
+    wyc = zagl.extrude(Z_GL + 1).translate([0, 0, -1])
+    for x, y in SR_RDZ: wyc += m3.Manifold.cylinder(4, 0.8, 0.8, 24).translate([x, y, -1])
+    for x, y in SR_NAK: wyc += m3.Manifold.cylinder(1.5, 3.2, 1.7, 48).translate([x, y, Z_GL]) + m3.Manifold.cylinder(1.6, 3.2, 3.2, 48).translate([x, y, -1 + 0.01])
+    pb, pw = pb - wyc, pw - wyc
+    # do druku: stroną zamka (z = 2) do stołu, zagłębienie i biała warstwa u góry — bez podpór
+    na_stol = lambda m: m.rotate([180, 0, 0]).translate([0, 0, 2.0])
+    zapisz(na_stol(pb), 'szesciokat_przod_pokrywa_baza.stl'); zapisz(na_stol(pw), 'szesciokat_przod_pokrywa_bialy_wewn.stl')
+    # kontrola: szkatułka z pliku siada w zagłębieniu, 3 otwory się pokrywają
+    k = RS.korpus(); M = np.zeros((3, 4)); M[:2, 0], M[:2, 1], M[2, 2], M[:2, 3], M[2, 3] = Z_X, Z_Y, -1, Z_SR, Z_GL
+    k = k.transform(M); assert k.volume() > 0
+    print(f'zagłębienie: szkatułka / pokrywa {(k ^ (pb + pw)).volume():.3f} mm³, bez zagłębienia byłoby {(k ^ (pokrywa)).volume():.0f}; dno {min(2 - Z_GL, 9):.1f} mm')
+    print('  wkręty w korpusie:', [round((m3.Manifold.cylinder(7.3, 0.75, 0.75, 24).translate([x, y, -2.95]) ^ (k + pb + pw + korpus)).volume(), 3) for x, y in SR_RDZ], '(0 = drożne)')
     usun('szesciokat_przod_pokrywa_sciezki_wewn.stl')
-    wyniki['przód — pokrywa (od środka)'] = (lp, 'wewn', [])
+    wyniki['przód — pokrywa (od środka): zagłębienie na szkatułkę rdzenia'] = (lp, 'wewn', [])
     print(f'przód, pokrywa: ścieżek {len(lp)}, biała warstwa {pw.volume() / 1000:.2f} cm³')
 
     for f in sorted(os.listdir(OUT)):
@@ -151,6 +176,12 @@ if __name__ == '__main__':
         if strona == 'wewn': rysuj(ax, hexagon().offset(-RAMKA, m3.JoinType.Miter), BIALY)   # od środka: biała warstwa
         for e in extra: rysuj(ax, e, '#7a6a52')                      # kieszeń na pierścienie glifów
         rysuj(ax, sciezki_2d(linie), BIALY if strona == 'zewn' else ZLOTO)
+        if strona == 'wewn':                                          # widok od środka = lustro układu zamka
+            rysuj(ax, zagl.mirror([1, 0]), '#a8863a')
+            for x, y in SR_RDZ: rysuj(ax, kolo(1.4, -x, y), '#222')
+            for x, y in SR_NAK + SCREWS: rysuj(ax, kolo(3.0, -x, y), '#666')
+            a, b = Z_SR * [-1, 1], (Z_SR + 40 * Z_X) * [-1, 1]
+            ax.annotate('', b, a, arrowprops=dict(arrowstyle='-|>', lw=2, color='#b3261e')); ax.text(*(a + [0, -9]), 'fiolka wychodzi\nw tę stronę', ha='center', va='top', fontsize=8, color='#b3261e')
         ax.set_xlim(-110, 110); ax.set_ylim(-110, 110); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tytul, fontsize=10)
     plt.suptitle('REBIRTH — przedni sześciokąt z paskami jak na wieży (szare koło = pierścienie zamka)', fontsize=12)
     plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'szesciokaty_wzor.png'), dpi=90)
