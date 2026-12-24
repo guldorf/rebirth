@@ -58,7 +58,8 @@ Przedni sześciokąt (**bok 116 mm**, do 2026-12-24 106 — osie zawiasów pude�
   - Filament na oś **wyprostować** (zawiesić z ciężarkiem i ogrzać suszarką) albo dać **pręt mosiężny Ø2** (gładszy; wtedy otwór w zawleczce powiększyć do 2,1 — `FIL_D` w `zamek.py`).
   - Do sprawdzenia: przeciągnięcie filamentu przez 2 testowe zawiasy ustawione w linii (opór); czy ścianki same opadają (inaczej lekka gumka / magnesy).
 - **Głęboki zaczep (autor 2026-12-24: pierścienie bez zmian, większe przesunięcie do odblokowania)**: zawleczka ma żebro w stronę zasuwki z wycięciem V, a nosek zasuwki poza pierścieniami jest wyższy (z 2,3–8,7) i klinowy. Zaczep **3,5 mm zamiast 0,6** (`ZAP`), bramki pozwalają na 4,2. Przy złym glifie zasuwka cofa się o 0,3 mm i staje. Skosy są z obu stron: przy dobrych glifach wciskana zawleczka sama odsuwa zasuwkę i zatrzaskuje się. Otwór w korpusie i pokrywie ma rowek na żebro. Rysunek `podglad/zamek_zaczep.png` (`zamek_zaczep_rysunek.py`), ruch sprawdza `zamek_test.py`.
-- **Zatrzask co glif**: 3 sprężyste języczki z wypustką w podłodze korpusu, dołki od spodu pierścieni.
+- **Zatrzask co glif — mocniejszy od 2026-12-25 (autor: „daj większy klik niż teraz”)**: 9 sprężystych języczków w podłodze korpusu, po 3 na pierścień co ok. 120° (było po 1), grubość 1,2 (było 1,6), wypustka-stożek 1,1 mm (było 0,7), dołki stożkowe 1,3 mm od spodu pierścieni. Z wyliczeń ok. 2–2,5 × mocniej. Stare pierścienie nie pasują do nowego korpusu. Test przed drukiem korpusu: `stl/testy/zamek_klik.stl` (`zamek_klik.py`) + docelowy pierścień wewnętrzny i środek na 2 × M3 × 8; rysunek `podglad/zamek_klik.png`. Siłę zmienia `JEZ_T` w `zamek.py` (1,4 = o ok. 60 % mocniej).
+- **Przegrody między glifami (autor 2026-12-25)**: wklęsłe paski 1,0 mm szerokie, 0,4 głębokie na licu 3 pierścieni, w połowie między glifami (`PRZEG_W`, `PRZEG_H`).
 - Pierścienie trzymają się nawzajem stożkowymi zakładkami 45°, całość trzyma środek (2× M3 od tyłu).
 - **Luzy: szczelina 0,3 mm wszędzie, gdzie coś się rusza** (2026-12-03; `GAP` w `zamek.py`): między pierścieniami, pierścieniem a kieszenią i środkiem, zawleczka Ø5 w otworze Ø5,6, zasuwka w kanale (bokiem, z tyłu i z przodu), bolce zasuwki w rowkach pierścieni. Jeśli chodzi za ciasno albo za luźno — zmienić `GAP` i przedrukować.
 - **Rozwiązanie**: `SOL = [4, 9, 2]` na górze `zamek.py` (numery glifów od góry, zgodnie z zegarem, od 0).
@@ -66,7 +67,7 @@ Przedni sześciokąt (**bok 116 mm**, do 2026-12-24 106 — osie zawiasów pude�
 
 | Plik STL (w `stl/zamek/`) | Ile | Druk |
 |---|---|---|
-| `zamek_korpus.stl` (+ `zamek_korpus_znacznik.stl` — czerwony trójkąt) | 1 | tyłem do stołu; **podpory tylko pod 3 języczkami** (dostępne od tyłu) |
+| `zamek_korpus.stl` (+ `zamek_korpus_znacznik.stl` — czerwony trójkąt) | 1 | tyłem do stołu; **podpory tylko pod 9 języczkami** (dostępne od tyłu) |
 | `zamek_pierscien_zew/srod/wewn.stl` + `…_glify.stl` | po 1 | przodem do góry; glify drugim kolorem (wczytać oba pliki naraz → „jeden obiekt z wieloma częściami”) |
 | `zamek_srodek.stl` + `zamek_srodek_wpust.stl` | 1 | przodem do góry, wpust złotym |
 | `zamek_zasuwka.stl` | 1 | na płasko, bolcami do góry |

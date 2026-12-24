@@ -336,10 +336,11 @@ def _pudelko(wzor):
                    czesc('s5w', _stl('pudelko_wzor/segment_5_bialy_wewn.stl', Mw), 'segment 5 — biała warstwa od środka', '#f4f1ea', w, 'segment_5_bialy_wewn.stl'),
                    czesc('s5p', _stl('pudelko_wzor/segment_5_pokrywka_baza.stl', Mpk), 'segment 5 — pokrywka kanału', '#b8a06a', wp, 'segment_5_pokrywka_baza.stl'),
                    czesc('s5pb', _stl('pudelko_wzor/segment_5_pokrywka_bialy.stl', Mpk), 'segment 5 — biała warstwa pokrywki', '#f4f1ea', wp, 'segment_5_pokrywka_bialy.stl')]
-        else:
-            cz += [czesc(f's{nr}', _stl(f'pudelko_wzor/scianka_{nr}_baza.stl', Mw), f'ścianka {nr}', '#c9a24a', w, f'scianka_{nr}_baza.stl'),
-                   czesc(f's{nr}b', _stl(f'pudelko_wzor/scianka_{nr}_sciezki_zewn.stl', Mw), f'ścianka {nr} — ścieżki', '#f4f1ea', w, f'scianka_{nr}_sciezki_zewn.stl'),
-                   czesc(f's{nr}w', _stl(f'pudelko_wzor/scianka_{nr}_bialy_wewn.stl', Mw), f'ścianka {nr} — biała warstwa od środka', '#f4f1ea', w, f'scianka_{nr}_bialy_wewn.stl')]
+        else:                                                                              # 6 z druku; 1 poglądowo z cad/wejscie (drukuje się sloty/segment1_*)
+            kat = 'pudelko_wzor' if nr == 6 else '../wejscie'; ety = (lambda c: f'scianka_6_{c}.stl') if nr == 6 else (lambda c: 'sloty/segment1_*')
+            cz += [czesc(f's{nr}', _stl(f'{kat}/scianka_{nr}_baza.stl', Mw), f'ścianka {nr}', '#c9a24a', w, ety('baza')),
+                   czesc(f's{nr}b', _stl(f'{kat}/scianka_{nr}_sciezki_zewn.stl', Mw), f'ścianka {nr} — ścieżki', '#f4f1ea', w, ety('sciezki_zewn')),
+                   czesc(f's{nr}w', _stl(f'{kat}/scianka_{nr}_bialy_wewn.stl', Mw), f'ścianka {nr} — biała warstwa od środka', '#f4f1ea', w, ety('bialy_wewn'))]
     if wzor:
         Mp = _M([[0, 0, -1], [-1, 0, 0], [0, 1, 0]], (0, 0, 0)) if WT > 0 else _M([[0, 0, 1], [1, 0, 0], [0, 1, 0]], (300, 0, 0))   # przód: naprzeciw tyłu, zamek na zewnątrz
         Mt = M2 @ _M([[1, 0, 0], [0, 0, -1], [0, 1, 0]], (0, 299.2 + 7, 7))           # tył: na zawiasie segmentu 2 (szesciokat_tyl.na_segment, 90°)

@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 TU = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(TU)
 OUT = os.path.join(REPO, 'docs', 'wydruki'); os.makedirs(OUT, exist_ok=True)
 W, H, SS = 220, 160, 2                       # miniatura i nadpróbkowanie
-MAX_TRI = 60000
+MAX_TRI = 250000
 # pliki zastąpione usunięto z cad/stl 2026-12-25 (autor: „stare pliki usuń, żebym się nie pomylił”); ścianki 1–5 leżą w cad/wejscie (tylko dla skryptów)
 NIEUZYWANE = set()
 

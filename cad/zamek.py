@@ -2,7 +2,7 @@
 # Glify: cad/glify.json (z glyphs.pdf autora, skrypt glify_z_pdf.py). Pierścienie: 23 / 17 / 12 glifów.
 #
 # Jak działa (bez prądu):
-#  - 3 pierścienie obracają się wokół środka, zatrzaskują się co glif (sprężysty języczek w podłodze + dołki od spodu).
+#  - 3 pierścienie obracają się wokół środka, zatrzaskują się co glif (od 2026-12-25 po 3 sprężyste języczki na pierścień + dołki od spodu).
 #  - Od spodu każdy pierścień ma okrągły rowek z JEDNĄ bramką (wycięciem do środka) pod właściwym glifem.
 #  - Pod pierścieniami w kanale leży zasuwka z 3 bolcami (po jednym w rowku każdego pierścienia).
 #    Sprężyna Ø4 dociska ją na zewnątrz, jej klinowy nosek siedzi 3,5 mm głęboko w wycięciu zawleczki (oś przy górnym narożniku).
@@ -37,7 +37,13 @@ GROOVE_W = BOLT_R + GAP  # pół-szerokość rowka i bramki w pierścieniach
 DR = 2.5                 # szerokość zakładki stożkowej 45°
 Z0, ZA, ZT = 5.0, 8.0, 12.0          # spód pierścieni, początek stożka, przód
 RG = [71.0, 52.0, 33.0]  # promień rowka (bolce zasuwki)
-RD = [76.0, 56.0, 37.5]  # promień dołków zatrzasku
+RD = [76.0, 56.5, 37.7]  # promień dołków zatrzasku
+# Mocniejszy klik (autor 2026-12-25): po 3 języczki co ok. 120° zamiast jednego (pierścień nie przechyla się), wypustka 1,1 mm (było 0,7)
+JEZ_T, WYP_H, WYP_R0, WYP_R1 = 1.2, 1.1, 1.4, 0.5     # grubość języczka; wypustka: wysokość, promień u dołu i na czubku
+DOL_H, DOL_LUZ, KROK_D = 1.3, 0.15, 0.1               # dołek: głębokość, luz promieniowy, plastry stożka
+JEZ_POLA = [8, 6, 4]     # języczki boczne: o tyle pól od dolnego (23 / 17 / 12 glifów → 125°, 127°, 120°)
+# Przegrody między glifami (autor 2026-12-25): wąskie wklęsłe paski na licu pierścieni
+PRZEG_W, PRZEG_H = 1.0, 0.4
 TRAVEL = 3.5             # skok zasuwki
 PIN_Y, PIN_R = _W, 2.5   # zawleczka Ø5 na osi górnego szwu pudełka (wierzchołek sześciokąta osi o boku W)
 PIN_CORE = PIN_R - 0.6      # dno wycięcia na nosek zasuwki, od osi zawleczki
@@ -70,6 +76,10 @@ def faza(k):
     n = N[k]; a = [g['kat'] for g in glyphs[k]]
     return math.degrees(math.atan2(sum(math.sin(math.radians(x * n)) for x in a), sum(math.cos(math.radians(x * n)) for x in a))) / n
 SLOT = [[(faza(k) + i * 360 / N[k]) % 360 for i in range(N[k])] for k in range(3)]   # kąty pól (posortowane jak glify)
+def przegrody(k):   # paski w połowie między sąsiednimi glifami, na całą szerokość pierścienia
+    return unary_union([radial_slot(B[k + 1] - 5, B[k] + 2, PRZEG_W, a + 180 / N[k]) for a in SLOT[k]])
+def wyp_r(h): return WYP_R0 + (WYP_R1 - WYP_R0) * min(max(h, 0) / WYP_H, 1)   # promień wypustki na wysokości h nad podłogą
+def katy_jez(k): return [180 + j * 360 / N[k] for j in (0, JEZ_POLA[k], -JEZ_POLA[k])]   # od godziny 12, zgodnie z zegarem
 def glyph_shape(k):
     band = ring(B[k + 1] + C + 0.6, B[k] - C - 0.6)
     shp = unary_union([Polygon(p['zew'], p['dziury']) for g in glyphs[k] for p in g['poly']])
@@ -126,16 +136,20 @@ def ring_part(k):
     sol = SLOT[k][SOL[k]]
     groove = ring(RG[k] - GROOVE_W, RG[k] + GROOVE_W)
     gate = radial_slot(RG[k] - TRAVEL - GROOVE_W - 0.4, RG[k], 2 * GROOVE_W, sol)
-    dimples = unary_union([circle(1.2, *polar(RD[k], a + 180), n=24) for a in SLOT[k]])
+    def dolki(h): return unary_union([circle(wyp_r(h) + DOL_LUZ, *polar(RD[k], a + 180), n=24) for a in SLOT[k]])
+    zd = Z0 + DOL_H
     gl = glyph_shape(k)
     tris = []
     def ann(z0, z1): return ring(rin(z0, z1), rout(z0, z1))
-    tris += slab(ann(Z0, 5.8).difference(groove).difference(gate).difference(dimples), Z0, 5.8)
-    tris += slab(ann(5.8, 7.4).difference(groove).difference(gate), 5.8, 7.4)
+    for i in range(round(DOL_H / KROK_D)):
+        z0 = Z0 + i * KROK_D; tris += slab(ann(z0, z0 + KROK_D).difference(groove).difference(gate).difference(dolki(z0 - Z0)), z0, z0 + KROK_D)
+    tris += slab(ann(zd, 7.4).difference(groove).difference(gate), zd, 7.4)
     tris += slab(ann(7.4, ZA), 7.4, ZA)
     for z0, z1 in zones(): tris += slab(ann(z0, z1), z0, z1)
     tris += slab(ann(ZA + DR, ZT - GLYPH_DEPTH), ZA + DR, ZT - GLYPH_DEPTH)
-    tris += slab(ann(ZT - GLYPH_DEPTH, ZT).difference(gl), ZT - GLYPH_DEPTH, ZT)
+    lico = ann(ZT - GLYPH_DEPTH, ZT).difference(gl)
+    assert przegrody(k).distance(gl) > 0.8, 'przegroda za blisko glifu'
+    tris += slab(lico, ZT - GLYPH_DEPTH, ZT - PRZEG_H); tris += slab(lico.difference(przegrody(k)), ZT - PRZEG_H, ZT)
     inlay = slab(gl.buffer(-0.02), ZT - GLYPH_DEPTH, ZT)
     return tris, inlay
 
@@ -154,9 +168,10 @@ def cap_part():
     return tris, inlay
 
 SCREWS = [polar(90, a) for a in (60, 120, 180, 240, 300)]      # narożniki (poza górnym, tam zawleczka)
-def finger(k):   # sprężysty języczek zatrzasku pod pierścieniem k (kotwica z lewej, wypustka w (0, -RD))
+def finger(k, kat=180):   # sprężysty języczek zatrzasku pod pierścieniem k (dolny: kotwica z lewej, wypustka w (0, -RD)), obrócony na kąt
     y = -RD[k]; body = box(-18, y - 2.5, 3, y + 2.5); slot = box(-18, y - 3.5, 4, y + 3.5).difference(box(-19, y - 2.5, 3, y + 2.5))
-    return body, slot
+    return tuple(affinity.rotate(q, 180 - kat, origin=(0, 0)) for q in (body, slot))
+JEZ = [(k, a) for k in range(3) for a in katy_jez(k)]
 def otwor_zawleczki():   # otwór Ø5,6 z rowkiem na żebro
     return circle(PIN_R + GAP, 0, PIN_Y, 48).union(box(-ZEB_X - GAP, PIN_Y - PIN_CORE - ZAP - GAP, ZEB_X + GAP, PIN_Y))
 def body_part():
@@ -165,13 +180,13 @@ def body_part():
     pin = otwor_zawleczki(); wysoki = box(-5.0 - GAP, KAN_Y0, 5.0 + GAP, KAN_Y1)
     capholes = unary_union([circle(1.7, 10, 0, 24), circle(1.7, -10, 0, 24)])
     inserts = unary_union([circle(2.0, x, y, 32) for x, y in SCREWS])
-    fb = unary_union([finger(k)[0] for k in range(3)]); fs = unary_union([finger(k)[1] for k in range(3)])
+    fb = unary_union([finger(k, a)[0] for k, a in JEZ]); fs = unary_union([finger(k, a)[1] for k, a in JEZ])
     tris = []
     base = hx.difference(channel).difference(pin).difference(capholes).difference(inserts)
-    tris += slab(base.difference(fb).difference(fs), 2.0, 3.4)                  # pod języczkami pusto (mogą się ugiąć)
-    tris += slab(base.difference(fs), 3.4, 5.0)
-    for k in range(3):                                                         # wypustki zatrzasku
-        tris += slab(circle(1.1, 0, -RD[k], 24), 5.0, 5.35); tris += slab(circle(0.7, 0, -RD[k], 24), 5.35, 5.7)
+    tris += slab(base.difference(fb).difference(fs), 2.0, 5.0 - JEZ_T)                  # pod języczkami pusto (mogą się ugiąć)
+    tris += slab(base.difference(fs), 5.0 - JEZ_T, 5.0)
+    for i in range(round(WYP_H / KROK_D)):                                     # wypustki zatrzasku (stożki)
+        tris += slab(unary_union([circle(wyp_r((i + 1) * KROK_D), *polar(RD[k], a), 24) for k, a in JEZ]), 5.0 + i * KROK_D, 5.0 + (i + 1) * KROK_D)
     top = hx.difference(circle(POCKET)).difference(pin)
     marker = Polygon([(0, 80.9), (-2.3, 84.9), (2.3, 84.9)])
     tris += slab(top.difference(inserts).difference(wysoki), 5.0, 8.0)

@@ -301,7 +301,7 @@
     55.0,
     -1.4358121391663948e-14
    ],
-   "plik": "scianka_1_baza.stl",
+   "plik": "sloty/segment1_*",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -319,7 +319,7 @@
     55.0,
     -1.4358121391663948e-14
    ],
-   "plik": "scianka_1_sciezki_zewn.stl",
+   "plik": "sloty/segment1_*",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -337,7 +337,7 @@
     55.0,
     -1.4358121391663948e-14
    ],
-   "plik": "scianka_1_bialy_wewn.stl",
+   "plik": "sloty/segment1_*",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -451,7 +451,7 @@
    "mm": [
     0.6,
     192.9,
-    214.2
+    213.5
    ]
   },
   {

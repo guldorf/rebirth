@@ -14,7 +14,7 @@ OUT = os.path.join(TU, 'druk', 'zamek'); os.makedirs(OUT, exist_ok=True)
 F = {1: 'F1 srebrno-złoty', 2: 'F2 biały', 3: 'F3 czerwony', 4: 'F4 czarny'}
 
 WYDRUKI = [   # (plik, opis ułożenia, [(stl, slot, nazwa części)])
-    ('1_korpus_przod.3mf', 'tyłem do stołu, przód (ścieżki) u góry; podpory tylko pod 3 języczkami',
+    ('1_korpus_przod.3mf', 'tyłem do stołu, przód (ścieżki) u góry; podpory tylko pod 9 języczkami (od tyłu, łatwo dostępne)',
      [(f'{WZ}/szesciokat_przod_korpus_baza.stl', 1, 'korpus'), (f'{WZ}/szesciokat_przod_korpus_sciezki_zewn.stl', 2, 'ścieżki'),
       (f'{WZ}/szesciokat_przod_korpus_znacznik.stl', 3, 'znacznik')]),
     ('2_pokrywa_tylna.3mf', 'na płasko, stroną zamka do stołu; biała warstwa i zagłębienie na szkatułkę rdzenia u góry',

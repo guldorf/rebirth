@@ -92,7 +92,7 @@ if __name__ == '__main__':
     # ---------- przedni sześciokąt: korpus zamka (przód u góry, z 12) ----------
     # STL z zamek.py to sklejone plastry (nie łączą się w jedną bryłę) — korpus odtworzony tu tak samo jak body_part() w zamek.py,
     # plastry na zakładkę 0,01 mm; objętość sprawdzana z oryginałem.
-    RD, ZT, GLYPH_DEPTH = [76.0, 56.0, 37.5], 12.0, 0.8
+    RD, ZT, GLYPH_DEPTH = ZK.RD, 12.0, 0.8; ZJ = 5.0 - ZK.JEZ_T
     def prost(x0, y0, x1, y1): return m3.CrossSection.square([x1 - x0, y1 - y0]).translate([x0, y0])
     def plaster(cs, z0, z1, zak=0.01): return cs.extrude(z1 - z0 + zak).translate([0, 0, z0])
     def otw_zaw(m=0.0):     # otwór zawleczki z rowkiem na żebro (jak otwor_zawleczki() w zamek.py), m = odstęp ścieżek
@@ -105,14 +105,15 @@ if __name__ == '__main__':
         inserts = m3.CrossSection()
         for x, y in SCREWS: inserts += kolo(2.0, x, y, 32)
         fb, fs = m3.CrossSection(), m3.CrossSection()
-        for y in (-r for r in RD):
-            fb += prost(-18, y - 2.5, 3, y + 2.5); fs += prost(-18, y - 3.5, 4, y + 3.5) - prost(-19, y - 2.5, 3, y + 2.5)
+        for k, a in ZK.JEZ:                          # po 3 języczki zatrzasku na pierścień (autor 2026-12-25: mocniejszy klik)
+            y = -RD[k]; fb += prost(-18.02, y - 3.52, 4.02, y + 3.52).rotate(180 - a); fs += (prost(-18, y - 3.5, 4, y + 3.5) - prost(-19, y - 2.5, 3, y + 2.5)).rotate(180 - a)
         base = hx - channel - pin - capholes - inserts
         wk = m3.CrossSection()                       # otwory pod 3 wkręty M2 szkatułki rdzenia: Ø1,6 od tyłu do z 4,4
         for x, y in SR_RDZ: wk += kolo(0.8, x, y, 24)
         assert (wk.offset(1.0) ^ (channel + pin + capholes + inserts + fb + fs)).area() < 1e-6
-        cz = [plaster(base - fb - fs - wk, 2.0, 3.4), plaster(base - fs - wk, 3.4, 4.4), plaster(base - fs, 4.4, 5.0)]
-        for r in RD: cz += [plaster(kolo(1.1, 0, -r, 24), 5.0 - 0.01, 5.35), plaster(kolo(0.7, 0, -r, 24), 5.35, 5.7, 0)]
+        cz = [plaster(base - fb - wk, 2.0, ZJ), plaster(base - fs - wk, ZJ, 4.4), plaster(base - fs, 4.4, 5.0)]
+        for i in range(round(ZK.WYP_H / ZK.KROK_D)):
+            for k, a in ZK.JEZ: cz.append(plaster(kolo(ZK.wyp_r((i + 1) * ZK.KROK_D), *ZK.polar(RD[k], a), 24), 5.0 + i * ZK.KROK_D - 0.01, 5.0 + (i + 1) * ZK.KROK_D, 0))
         top = hx - kolo(POCKET, n=360) - pin
         cz += [plaster(top - inserts - wysoki, 5.0, 8.0), plaster(top - wysoki, 8.0, ZK.KAN_Z1, 0), plaster(top, ZK.KAN_Z1, ZT - GLYPH_DEPTH), plaster(top - marker, ZT - GLYPH_DEPTH, ZT, 0)]
         return m3.Manifold.batch_boolean(cz, m3.OpType.Add)
