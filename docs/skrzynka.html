@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>REBIRTH — Skrzynka</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .sw { max-width: 980px; margin: 0 auto; padding: 18px; }
+  .top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .top h1 { margin: 0 12px 0 0; font-size: 24px; text-align: left; }
+  .dwa { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .dwa { grid-template-columns: 1fr; } }
+  .p { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; min-width: 0; }
+  .p h2 { margin: 0 0 6px; font-size: 18px; }
+  .p p { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 4px 0 8px; }
+  .on { color: var(--ok); } .off { color: var(--danger); }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; } td { border-top: 1px solid var(--line); padding: 4px 6px; } td:first-child { color: var(--muted); }
+  .rz { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  .btn.a { border-color: #d9b45a; }
+  #kom { position: sticky; top: 8px; z-index: 5; font-size: 14px; padding: 9px 12px; border-radius: 10px; background: #2a2219; border: 1px solid #d9b45a; margin-bottom: 12px; }
+  ol { margin: 0; padding-left: 20px; } ol > li { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="sw">
+  <div class="top"><h1>REBIRTH · SKRZYNKA</h1><span style="flex:1"></span><a class="btn" href="tester.html">tester i wgrywanie</a><a class="btn" href="make.html">← Make</a></div>
+  <div id="kom">Łączę…</div>
+  <div class="dwa">
+    <div class="p"><h2>Wieża <span id="wOn"></span></h2><table id="w"></table></div>
+    <div class="p"><h2>Schowek z trybami <span id="sOn"></span></h2><table id="s"></table></div>
+  </div>
+  <div class="p"><h2>Raz, po złożeniu</h2><ol>
+    <li><b>Wyzeruj czujniki.</b> Wieża leży, antena zdjęta, pola Słońce i Księżyc oraz czytnik puste, w oknie bębna nic nie stoi.<div class="rz"><button class="btn a" data-c="wieza zeruj">wyzeruj czujniki</button></div></li>
+    <li><b>Naucz Koguta.</b> Postaw go na polu Słońce i kliknij. Wieża zapieje. Sowę rozpozna wtedy sama.<div class="rz"><button class="btn a" data-c="wieza kogut">Kogut stoi na Słońcu</button></div></li>
+    <li><b>Naucz segmenty.</b> Opuść wszystkie, kliknij, potem podnoś po jednym: 1, 2, 3 … 9 (numer planety od Słońca). Po każdym gong, po dziewiątym uderzenie zegara.<div class="rz"><button class="btn a" data-c="wieza segmenty">zacznij naukę</button><span id="nauka" style="align-self:center;font-size:13px"></span></div></li>
+    <li><b>Sprawdź kierunki.</b> Kliknij, jeśli coś działa odwrotnie.<div class="rz"><button class="btn" data-c="wieza korbaodw">odwróć korbę</button><button class="btn" data-c="schowek tryby">obróć tryby o ćwierć</button><button class="btn" data-c="schowek trybyodw">odwróć tryby</button><button class="btn" data-c="wieza fiolkaodw">odwróć fiolkę</button></div></li>
+  </ol></div>
+  <div class="p"><h2>Przed każdą grą</h2><ol>
+    <li><b>Załaduj bęben przez okno wieży.</b> Klikaj po kolei i wkładaj rzeczy do kieszeni.<div class="rz"><button class="btn" data-c="wieza beben 1">1 · bateria</button><button class="btn" data-c="wieza beben 2">2 · Kogut</button><button class="btn" data-c="wieza beben 3">3 · Sowa</button><button class="btn" data-c="wieza beben 4">4 · kapsuła</button><button class="btn" data-c="wieza beben 0">pusto (start)</button></div></li>
+    <li><b>Schowaj fiolkę, kryptex i listę z książkami.</b><div class="rz"><button class="btn" data-c="wieza fiolka 1">wysuń fiolkę</button><button class="btn" data-c="wieza fiolka 0">schowaj fiolkę</button><button class="btn" data-c="wieza klapka 1">otwórz klapkę kryptexu</button><button class="btn" data-c="wieza klapka 0">zamknij klapkę</button><button class="btn" data-c="wieza niebo 1">otwórz niebo</button><button class="btn" data-c="wieza niebo 0">zamknij niebo</button></div></li>
+    <li><b>Koło-klucz w szufladce.</b><div class="rz"><button class="btn" data-c="schowek szufladka 1">wysuń szufladkę</button><button class="btn" data-c="schowek szufladka 0">schowaj ramię</button></div></li>
+    <li><b>Wszystko na start.</b> To samo dzieje się samo, gdy w panelu skasujesz stan gry.<div class="rz"><button class="btn a" data-c="start">pozycja startowa</button></div></li>
+  </ol></div>
+  <div class="p"><h2>Próby</h2>
+    <div class="rz"><button class="btn" data-c="wieza swiatlo">pasek w górę i w dół</button><button class="btn" data-c="wieza dzwiek 1">gong</button><button class="btn" data-c="wieza dzwiek 5">głos teleportu</button><button class="btn" data-c="wieza dzwiek 8">Kogut pieje</button><button class="btn" data-c="wieza dzwiek 10">rozruch i awaria</button><button class="btn" data-c="wieza dzwiek 13">serce</button></div>
+    <div class="rz" style="align-items:center"><span style="font-size:13px">głośność</span><input type="range" id="gl" min="0" max="30" value="20"><b id="glv">20</b><button class="btn" id="glb">ustaw</button></div>
+  </div>
+</div>
+<script>
+// Strona mistrza gry do obsługi pudełka (program esp32/rebirth_gra). Baza: games/_skrzynka/{wieza, schowek} = stan z ESP,
+// games/_skrzynka/cmd = { co: 'wieza beben 2', t } — ESP wykonuje polecenie raz, po ok. 1–3 s. To osobny węzeł, telefony graczy go nie widzą.
+const DB = 'https://rebirth-dd1de-default-rtdb.europe-west1.firebasedatabase.app/games/_skrzynka';
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const HALL = ['okno bębna', 'antena', 'wieża stoi', 'Słońce', 'Księżyc', 'czytnik'];
+let wyslano = 0, blad = 0, prz = 0;                         // prz = różnica czasu serwera i tego urządzenia
+const kom = t => { $('kom').innerHTML = t; };
+async function wyslij(co, cicho) {
+  wyslano = Date.now();
+  try { const r = await fetch(DB + '/cmd.json', { method: 'PUT', body: JSON.stringify({ co, t: { '.sv': 'timestamp' } }) }); if (!r.ok) throw new Error(r.status); const j = await r.json(); if (j && j.t) prz = j.t - Date.now(); if (!cicho) kom('Wysłane: <b>' + esc(co) + '</b>. Pudełko wykona to za 1–3 sekundy.'); return true; }
+  catch (e) { kom('<b class="off">Nie wysłano</b> — sprawdź internet i kliknij jeszcze raz.'); return false; }
+}
+const wiek = d => d && d.t ? (Date.now() + prz - d.t) / 1000 : 1e9;
+function karta(d, el, on, wiersze) {
+  const w = wiek(d), jest = w < 45; $(on).innerHTML = !d ? '<small class="off">jeszcze się nie zgłosiła płytka</small>' : jest ? '<small class="on">● działa</small>' : '<small class="off">● cisza od ' + (w < 5400 ? Math.round(w / 60) + ' min' : Math.round(w / 3600) + ' h') + '</small>';
+  $(el).innerHTML = !d ? '' : [['program', esc(d.wersja) + ' · gra „' + esc(d.gra) + '”'], ['sieć', esc(d.ip) + ' · zasięg ' + d.rssi + ' dBm'], ...wiersze(d)].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
+}
+function pokaz(S) {
+  S = S || {};
+  karta(S.wieza, 'w', 'wOn', d => [...(d.hall || []).map((h, i) => [HALL[i], h[0] < -9999 ? '<span class="off">moduł ADS1115 nie odpowiada</span>' : h[0] < 150 || h[0] > 3150 ? '<span class="off">odpięty przewód (' + h[0] + ' mV)</span>' : (h[2] ? '<b class="on">magnes</b>' : 'pusto') + ' · ' + (h[1] > 0 ? '+' : '') + h[1] + ' mV']),
+    ['czujniki', d.zero ? 'wyzerowane' : '<span class="off">jeszcze nie wyzerowane</span>'], ['Kogut', d.kogut ? 'nauczony' : '<span class="off">nie nauczony (pola przyjmą każdą figurkę)</span>'],
+    ['segmenty w górze', !d.mcp ? '<span class="off">moduł MCP23017 nie odpowiada</span>' : [...d.cyfry].filter((c, i) => d.seg >> i & 1).sort().join(' · ') || 'żaden'], ['korba', d.korba + ' klików']]);
+  karta(S.schowek, 's', 'sOn', d => [...(d.sloty || []).map((s, i) => ['slot ' + (i + 1), s[0] === '' ? 'pusty' : s[0] === '?' ? '<span class="off">nieznana (' + s[1] + ' mV)</span>' : '<b class="on">' + esc(s[0]) + '</b> · ' + s[1] + ' mV']), ['szufladka', d.szufladka ? 'wysunięta' : 'schowana']]);
+  const n = S.wieza && S.wieza.nauka; $('nauka').textContent = n ? 'teraz podnieś segment ' + n : '';
+}
+async function odswiez() {
+  try {
+    const r = await fetch(DB + '.json', { cache: 'no-store' }); if (!r.ok) throw new Error(r.status);
+    const S = await r.json(); pokaz(S); if (blad || $('kom').textContent === 'Łączę…') kom('Połączono z bazą. Kliknięcia działają, gdy płytka ma napis „działa”.'); blad = 0;
+    if (Date.now() - wyslano > 60000 && document.visibilityState === 'visible') wyslij('patrz', true);      // płytki odświeżają stan co 2 s, dopóki ktoś patrzy
+  } catch (e) { if (++blad === 3) kom('<b class="off">Brak połączenia z bazą</b> — sprawdź internet.'); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) wyslij(b.dataset.c); });
+$('gl').oninput = () => { $('glv').textContent = $('gl').value; }; $('glb').onclick = () => wyslij('wieza glosnosc ' + $('gl').value);
+odswiez(); setInterval(odswiez, 2000);
+</script>
+</body>
+</html>

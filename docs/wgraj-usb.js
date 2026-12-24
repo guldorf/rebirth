@@ -1,5 +1,5 @@
 // REBIRTH — wgrywanie programu testowego na ESP32-S3 kablem USB prosto ze strony (Web Serial, Chrome/Edge na komputerze).
-// Pliki i adresy: docs/firmware/wersja.json (robi je esp32/zbuduj.ps1). Pamięć ustawień ESP (sieć Wi-Fi, nazwa płytki) zostaje.
+// Pliki i adresy: docs/firmware/wersja.json (program testowy, esp32/zbuduj.ps1) i wersja_gra.json (program gry, esp32/zbuduj_gra.ps1). Pamięć ustawień ESP (sieć Wi-Fi, nazwa płytki) zostaje.
 // Biblioteka: esptool-js 0.7.1 (Espressif, Apache-2.0) — docs/lib.
 const WgrajUSB = (() => {
   const spij = ms => new Promise(r => setTimeout(r, ms));
@@ -20,8 +20,8 @@ const WgrajUSB = (() => {
     }
     return h.map(x => [0, 8, 16, 24].map(s => (x >>> s & 255).toString(16).padStart(2, '0')).join('')).join('');
   }
-  async function pobierz() {              // wszystkie pliki najpierw — dopiero potem cokolwiek dotyka ESP
-    const j = await fetch('firmware/wersja.json', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('nie mogę pobrać firmware/wersja.json (' + r.status + ')'); return r.json(); });
+  async function pobierz(lista) {              // wszystkie pliki najpierw — dopiero potem cokolwiek dotyka ESP
+    const j = await fetch('firmware/' + lista, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('nie mogę pobrać firmware/' + lista + ' (' + r.status + ')'); return r.json(); });
     for (const p of j.pliki) {
       const r = await fetch('firmware/' + p.plik + '?v=' + p.md5, { cache: 'no-store' }); if (!r.ok) throw new Error('nie mogę pobrać ' + p.plik + ' (' + r.status + ')');
       p.dane = new Uint8Array(await r.arrayBuffer());
@@ -31,9 +31,9 @@ const WgrajUSB = (() => {
   }
   // port: SerialPort (zamknięty); naStan(tekst, ułamek 0–1 albo null). Zwraca wersję programu.
   const restart = async tr => { await tr.setDTR(false); await tr.setRTS(true); await spij(120); await tr.setRTS(false); };   // RTS = EN, bez trybu wgrywania
-  async function wgraj(port, naStan) {
+  async function wgraj(port, naStan, lista = 'wersja.json') {
     naStan('pobieram program…', 0);
-    const [{ ESPLoader, Transport }, fw] = await Promise.all([import('./lib/esptool-js-0.7.1.js'), pobierz()]);
+    const [{ ESPLoader, Transport }, fw] = await Promise.all([import('./lib/esptool-js-0.7.1.js'), pobierz(lista)]);
     const dziennik = []; const zapisz = t => { if (t && t.trim()) { dziennik.push(t.trim()); if (dziennik.length > 40) dziennik.shift(); } };
     const tr = new Transport(port, false); tr.trace = zapisz;
     try {
@@ -52,5 +52,5 @@ const WgrajUSB = (() => {
       return fw.wersja;
     } catch (e0) { const e = /MD5/.test(e0.message) ? new Error('dane w ESP nie zgadzają się z wysłanymi') : e0; e.dziennik = dziennik; throw e; } finally { try { await tr.disconnect(); } catch (e) {} }
   }
-  return { wgraj, md5, wersja: () => fetch('firmware/wersja.json', { cache: 'no-store' }).then(r => r.json()).then(j => j.wersja) };
+  return { wgraj, md5, wersja: (lista = 'wersja.json') => fetch('firmware/' + lista, { cache: 'no-store' }).then(r => r.json()).then(j => j.wersja) };
 })();

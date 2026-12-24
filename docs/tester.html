@@ -34,6 +34,7 @@
   table.tp th { color: var(--brass); font-weight: 400; }
   .kr-k { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   .sekcja { font-family: Georgia, serif; color: var(--brass); font-size: 14px; letter-spacing: .08em; margin: 14px 0 6px; }
+  #programGry a:not(.btn), #program a:not(.btn) { color: var(--glow); }
   .wid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
   .w { background: #15110c; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 13px; }
   .w .n { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
@@ -72,11 +73,13 @@
     <h1>REBIRTH · TESTER ZAGADEK</h1>
     <button class="btn" id="bPolacz">połącz z ESP32 (USB)</button>
     <button class="btn" id="bRozlacz" style="display:none">rozłącz</button>
-    <button class="btn" id="bWgraj" title="wgrywa najnowszy program testowy kablem USB, bez Arduino IDE">⬆ wgraj program (USB)</button>
+    <button class="btn" id="bWgraj" title="wgrywa najnowszy program testowy kablem USB, bez Arduino IDE">⬆ wgraj program TESTOWY (USB)</button>
+    <button class="btn" id="bWgrajGra" title="wgrywa finalny program gry kablem USB">⬆ wgraj program GRY (USB)</button>
     <button class="btn" id="bStop" title="wszystko wyłącz">■ stop</button>
     <span class="stan" id="stan">niepołączony</span>
     <span style="flex:1"></span>
     <a class="btn" href="#program">program do ESP</a>
+    <a class="btn" href="skrzynka.html">skrzynka</a>
     <a class="btn" href="make.html">← Make</a>
   </div>
   <div class="card" id="wgBox" style="display:none;margin:0 0 14px;position:sticky;top:8px;z-index:5;border-color:#d9b45a;box-shadow:0 6px 18px #000a">
@@ -87,6 +90,17 @@
   <div class="uk">
     <div class="lista" id="lista"></div>
     <div class="pan" id="pan"></div>
+  </div>
+  <div class="card" id="programGry" style="margin-top:18px">
+    <h2>PROGRAM GRY (FINALNY)</h2>
+    <p style="font-size:13.5px;line-height:1.6;margin:6px 0 4px">Osobny program: pudełko samo prowadzi grę z telefonami. Testy z tej strony z nim nie działają. Żeby wrócić do testów, wgraj program testowy. Zapisana sieć Wi-Fi i nazwa płytki zostają.</p>
+    <ol style="font-size:13.5px;line-height:1.6;margin:2px 0 10px">
+      <li>Podłącz płytkę kablem USB i kliknij <button class="btn mal" onclick="scrollTo(0, 0); wgrajUsb('gra')">⬆ wgraj program GRY (USB)</button> <span class="szary" id="wgWerGra"></span></li>
+      <li>Wybierz, która to płytka: <button class="btn mal" onclick="rola('wieza')">to jest WIEŻA</button> <button class="btn mal" onclick="rola('schowek')">to jest SCHOWEK</button></li>
+      <li>Jeśli płytka nie zna jeszcze sieci: test <a href="#zdalnie" onclick="event.preventDefault(); wybierz('zdalnie'); scrollTo(0, 0)">Wgrywanie przez Wi-Fi</a> → sieć i hasło.</li>
+      <li>Wieża: na kartę microSD (FAT32) skopiuj cały folder <a href="https://github.com/guldorf/rebirth/tree/main/rekwizyty/karta_sd" target="_blank">mp3</a>.</li>
+      <li>Dalej wszystko robi się bez kabla na stronie <a href="skrzynka.html">Skrzynka</a>: zerowanie czujników, ładowanie bębna, pozycja startowa.</li>
+    </ol>
   </div>
   <div class="card" id="program" style="margin-top:18px">
     <h2>PROGRAM TESTOWY DO ESP32-S3</h2>
@@ -411,7 +425,7 @@ async function otworz(p) {
     czytaj();
 }
 // ---------- wgrywanie programu kablem USB (docs/wgraj-usb.js) ----------
-let wgTrwa = false, najnowszy = '';
+let wgTrwa = false, najnowszy = '', najnowszaGra = '';
 function wgPokaz(h, u) {                    // u: 0–1 = pasek, -1 = pasek „pracuję” bez procentów, brak = bez paska
   const pas = $('wgPas'); $('wgBox').style.display = ''; $('wgTxt').innerHTML = h; pas.style.display = u == null ? 'none' : '';
   if (u == null) return; if (u < 0) pas.removeAttribute('value'); else pas.value = u;
@@ -431,23 +445,26 @@ function wgrajWifi() {
   wgPokaz('<b>ESP pobiera program przez Wi-Fi…</b>', -1); wyslij('AKTUALIZUJ');
 }
 function wgWifiLinia(m) {
+  const najn = m.program === 'gra' ? najnowszaGra : najnowszy;
   if (m.t === 'wgr') wgWifi.p = m.p;
   else if (m.t === 'err') wgKoniec('<b>✗ Nie wgrano:</b> ' + esc(m.m) + '<br>Na ESP działa dalej poprzedni program. Sprawdź „stan sieci” i spróbuj jeszcze raz.');
-  else if (m.t === 'info') wgKoniec(!najnowszy || m.wersja === najnowszy ? '<b>✓ Wgrane</b> — na ESP działa program ' + esc(m.wersja) + '. Możesz testować.'
-    : '<b>✗ ESP uruchomiło się ze starym programem</b> ' + esc(m.wersja) + ' (najnowszy to ' + esc(najnowszy) + '). Spróbuj jeszcze raz.', !najnowszy || m.wersja === najnowszy ? 1 : null);
+  else if (m.t === 'info') wgKoniec(!najn || m.wersja === najn ? '<b>✓ Wgrane</b> — na ESP działa program ' + esc(m.wersja) + '. Możesz testować.'
+    : '<b>✗ ESP uruchomiło się ze starym programem</b> ' + esc(m.wersja) + ' (najnowszy to ' + esc(najn) + '). Spróbuj jeszcze raz.', !najn || m.wersja === najn ? 1 : null);
 }
-async function wgrajUsb() {
+function rola(n) { if (!polaczony()) { scrollTo(0, 0); wgPokaz('Najpierw kliknij „połącz z ESP32”.'); return; } wyslij('NAZWA ' + n); setTimeout(() => wyslij('RESTART'), 400); scrollTo(0, 0); wgPokaz('<b>Zapisane: ' + (n === 'wieza' ? 'WIEŻA' : 'SCHOWEK') + '.</b> Płytka uruchamia się ponownie.'); }
+async function wgrajUsb(prog) {
+  const gra = prog === 'gra', co = gra ? 'program GRY' : 'program testowy';
   if (wgTrwa || wgWifi) return;
   const pokaz = wgPokaz;
   if (!('serial' in navigator)) { pokaz('<b>Ta przeglądarka nie potrafi wgrywać przez USB.</b> Otwórz stronę w Chrome albo Edge na komputerze.'); return; }
   let p = port;
   try { if (!p) p = await navigator.serial.requestPort(); } catch (e) { pokaz('Nie wybrano portu. Podłącz ESP kablem USB, kliknij jeszcze raz i wybierz go z listy. Jeśli lista jest pusta, użyj innego kabla: niektóre tylko ładują.'); return; }
-  if (!confirm('Wgrać najnowszy program testowy na to ESP? Zastąpi program, który jest na nim teraz.')) return;
-  wgTrwa = true; $('bWgraj').disabled = $('bPolacz').disabled = true; let wer = '';
+  if (!confirm('Wgrać najnowszy ' + co + ' na to ESP? Zastąpi program, który jest na nim teraz.')) return;
+  wgTrwa = true; $('bWgraj').disabled = $('bWgrajGra').disabled = $('bPolacz').disabled = true; let wer = '';
   try {
     if (port) { await rozlacz(); await new Promise(r => setTimeout(r, 400)); }
     stan('wgrywanie programu…');
-    wer = await WgrajUSB.wgraj(p, (t, u) => pokaz('<b>' + esc(t) + '</b>', u));
+    wer = await WgrajUSB.wgraj(p, (t, u) => pokaz('<b>' + esc(t) + '</b>', u), gra ? 'wersja_gra.json' : 'wersja.json');
     pokaz('<b>✓ Wgrane i sprawdzone</b> — program ' + esc(wer) + '. ESP uruchamia się ponownie…', 1);
   } catch (e) {
     (e.dziennik || []).slice(-8).forEach(l => log('wgrywanie: ' + l));
@@ -457,10 +474,10 @@ async function wgrajUsb() {
       : e.zlyUklad ? 'Podłącz płytkę ESP32-S3 (wieża albo schowek).' : 'Spróbuj jeszcze raz, najlepiej innym kablem. Płytka nie jest uszkodzona, ale program ruszy dopiero po pełnym wgraniu.'));
     stan('niepołączony');
   }
-  wgTrwa = false; $('bWgraj').disabled = $('bPolacz').disabled = false;
+  wgTrwa = false; $('bWgraj').disabled = $('bWgrajGra').disabled = $('bPolacz').disabled = false;
   if (!wer) return;
   await new Promise(r => setTimeout(r, 1800));
-  try { await otworz(p); pokaz('<b>✓ Wgrane i sprawdzone</b> — program ' + esc(wer) + '. Możesz od razu testować: wybierz test z listy i kliknij Start.'); }
+  try { await otworz(p); pokaz('<b>✓ Wgrane i sprawdzone</b> — program ' + esc(wer) + (gra ? '. Teraz wybierz niżej, czy to WIEŻA, czy SCHOWEK (karta „Program gry”).' : '. Możesz od razu testować: wybierz test z listy i kliknij Start.')); }
   catch (e) { port = null; stan('niepołączony'); pokaz('<b>✓ Wgrane i sprawdzone</b> — program ' + esc(wer) + '. Naciśnij na płytce <b>RST</b> i kliknij „połącz z ESP32”.'); }
 }
 async function czytaj() {
@@ -499,6 +516,7 @@ function linia(l) {
   if (m.t === 'wgr') return;
   if (m.t === 's') { odczyt(m); if (Date.now() - ostS > 3000) { ostS = Date.now(); } return; }
   if (m.t === 'siec') { const w = document.getElementById('wifiStan'); if (w) w.textContent = m.polaczono ? ('połączono z ' + m.ssid + ' · ' + m.ip + ' · ' + m.nazwa + '.local') : (m.ssid ? 'łączę z ' + m.ssid + '…' : 'brak zapisanej sieci'); }
+  if (m.t === 'info' && m.program === 'gra') { stan('<b>połączono</b> — PROGRAM GRY ' + esc(m.wersja) + ' · ' + (m.rola ? (m.rola === 'wieza' ? 'wieża' : 'schowek') : 'bez roli: wybierz WIEŻA albo SCHOWEK w karcie „Program gry”') + ' · gra „' + esc(m.gra) + '”'); log(l); return; }
   if (m.t === 'info') { stan('<b>połączono</b> — program testowy ' + esc(m.wersja) + ' · ' + esc(m.chip || '') + (DEMO ? ' (pokaz)' : !najnowszy ? '' : m.wersja === najnowszy ? ' · <b>najnowszy ✓</b>' : ' · na stronie jest inna wersja: <b>' + esc(najnowszy) + '</b>')); log(l); return; }
   if (m.t === 'i2c') wynikI2C(m.adr);
   if (m.t === 'df') wynikDF(m.h);
@@ -544,8 +562,9 @@ fetch('https://raw.githubusercontent.com/guldorf/rebirth/main/esp32/rebirth_test
   .then(t => $('kod').textContent = t).catch(() => $('kod').textContent = 'Nie udało się wczytać — użyj „pobierz”.');
 $('bKopiuj').onclick = () => navigator.clipboard.writeText($('kod').textContent).then(() => $('kopInfo').textContent = 'skopiowane');
 
-$('bWgraj').onclick = wgrajUsb; $('wgX').onclick = () => { if (!wgTrwa && !wgWifi) $('wgBox').style.display = 'none'; };
+$('bWgraj').onclick = () => wgrajUsb(); $('bWgrajGra').onclick = () => wgrajUsb('gra'); $('wgX').onclick = () => { if (!wgTrwa && !wgWifi) $('wgBox').style.display = 'none'; };
 WgrajUSB.wersja().then(w => { najnowszy = w; $('wgWer').textContent = 'wersja ' + w; }).catch(() => {});
+WgrajUSB.wersja('wersja_gra.json').then(w => { najnowszaGra = w; $('wgWerGra').textContent = 'wersja ' + w; }).catch(() => {});
 rysujListe();
 wybierz((location.hash || '#i2c').slice(1));
 </script>

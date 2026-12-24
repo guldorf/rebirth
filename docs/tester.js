@@ -13,6 +13,7 @@ const PINY = {
     enc_clk: 15, enc_dt: 16,                                 // KY-040 korby
     df_tx: 17, df_rx: 18,                                    // DFPlayer
     lampka: 21,                                              // lampka nad kieszenią bębna
+    serwo_fiolka: 7,                                         // 2026-12-24: dźwignia fiolki w szkatułce rdzenia (sygnał przez zawiasy — 8. żyła do potwierdzenia)
     n_pasek: 14, n_rdzen: 16, n_totem: 12,
   },
   schowek: {
@@ -228,11 +229,11 @@ const TESTY = [
     ster: [{ typ: 'ws', k: 1, kolory: [['biały', 255, 255, 255], ['złoty', 255, 170, 40], ['zgaś', 0, 0, 0]], anim: [['rozruch (ładowanie)', 2], ['tęcza', 4], ['awaria', 5]] }],
     uwagi: 'Wszystkie 16 diod świeci równo; „awaria” mruga wolno i gaśnie (bez stroboskopu).' },
   { id: 'fiolka', krok: 'zaplon', esp: 'wieza', nazwa: 'Rdzeń — wysuwanie fiolki (serwo SG90)',
-    opis: 'Dźwignia na serwie przesuwa popychacz o ok. 15 mm, a fiolka z zaślepką wychodzi z otworu na ok. 14,5 mm. Nóżka na próbę ta sama co bęben (GPIO' + W.serwo_beben + ') — bęben ma być odłączony.',
-    polacz: [serwo('fiolka rdzenia (na próbę)', W.serwo_beben)],
+    opis: 'Dźwignia na serwie przesuwa popychacz o ok. 15 mm, a fiolka z zaślepką wychodzi z otworu na ok. 14,5 mm. Nóżka GPIO' + W.serwo_fiolka + ', ta sama co w programie gry (od 2026-12-24).',
+    polacz: [serwo('fiolka rdzenia', W.serwo_fiolka)],
     start: [],
     widok: [],
-    ster: [{ typ: 'serwo', pin: W.serwo_beben, nazwa: 'fiolka', min: us180(5), max: us180(175), pozycje: [['środek 90°', us180(90)], ['koniec A 5°', us180(5)], ['koniec B 175°', us180(175)]] }],
+    ster: [{ typ: 'serwo', pin: W.serwo_fiolka, nazwa: 'fiolka', min: us180(5), max: us180(175), pozycje: [['środek 90°', us180(90)], ['koniec A 5°', us180(5)], ['koniec B 175°', us180(175)]] }],
     uwagi: 'Najpierw „środek”, wtedy załóż dźwignię sworzniem do góry i przykręć. Potem suwakiem powoli do końca A i B: jeden chowa fiolkę, drugi ją wysuwa. Gdy serwo buczy albo coś trze — „puść”.' },
   { id: 'awaria', krok: 'awaria', esp: 'schowek', nazwa: 'Awaria reaktora — mruganie i GD',
     opis: 'Wszystko mruga i gaśnie; potem GD na miejsce 6. Test: sloty rozpoznają GD na 6 (od 2026-12-21 bez diod przy slotach — świecą same baterie).',

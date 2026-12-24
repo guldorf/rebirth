@@ -27,7 +27,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 |---|---|---|
 | **Czujnik Halla liniowy SS49E** (TO-92, 2,7–6,5 V) — **jeden rodzaj wszędzie (decyzja autora 2026-12-09)** | 9 (+6 zapas, kupić ok. 15; od 2026-12-15 bez 4 gniazd fragmentów rdzenia) | bęben Kogut / Sowa (N albo S), antena na szczycie wieży, wieża podniesiona, kryptex otwarty, planety ustawione, zawleczka / pudełko otwarte, pola Słońce i Księżyc (totem po biegunie), czytnik kapsuły z próbką. Zasilanie 3,3 V z ESP32, wyjście na wejście analogowe (bez magnesu ok. 1,65 V, biegun S w górę, N w dół — „jest magnes” = wyraźnie inne niż 1,65 V, każdy biegun działa). Nóżki od strony napisu: +, GND, wyjście. A3144 (masz 10) — tylko do prób |
 | Magnes Ø6,9 × 2,2 mm | 2 | próbka w kapsule (oba w gnieździe pręta, jeden na drugim) |
-| Plik dźwiękowy „pianie koguta” na kartę DFPlayera | 1 | własne nagranie albo CC0 — gra, gdy Kogut zniknie z wnęki w wieży |
+| Dźwięki na kartę DFPlayera (13 plików) | 1 | gotowe w `rekwizyty/karta_sd/mp3` (2026-12-24), skopiować cały folder `mp3` na kartę FAT32. „Pianie koguta” `0008.mp3` to synteza, można podmienić na własne nagranie albo CC0 — gra, gdy Kogut zniknie z wnęki w wieży |
 | Mini mikroprzełącznik z dźwignią i rolką (ok. 12,8 × 5,8 × 6,5, jak autora) | 9 + 1 zapas | 9 segmentów wieży (od 2026-12-06; wcześniej 10 tabliczek) (która podniesiona): klin z tyłu tabliczki najeżdża na rolkę; COM–GND, NO na wejście (decyzja 2026-12-04) |
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
 | Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
