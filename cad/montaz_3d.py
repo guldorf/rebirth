@@ -127,8 +127,8 @@ def sloty():
           czesc('rygiel_s', ws(s), 'rygiel S', '#c9a24a', (0, -35, 35), 'klapka_rygiel_s.stl'),
           czesc('tarcza', ws(S.tarcza(S.KAT)), 'tarcza', '#b8693a', (0, 0, 50), 'klapka_tarcza.stl'),
           czesc('pokretlo', ws(S.pokretlo()), 'pokrętło', '#e0c06a', (0, 0, 65), 'klapka_pokretlo.stl')]
-    for i, (x, k) in enumerate(zip(S.TORY, S.KSIEZYC)):
-        cz.append(czesc(f'suwak_{i + 1}', ws(S.suwak(x, S.POZ[k])), f'suwak {i + 1} (magnes)', '#a55a2e', (0, 0, 80), 'klapka_suwak.stl'))
+    for i, k in enumerate(S.KSIEZYC):
+        cz.append(czesc(f'suwak_{i + 1}', ws(S.suwak(*S.poz(i, k))), f'suwak {i + 1} (magnes)', '#a55a2e', (0, 0, 80), 'klapka_suwak.stl'))
     cz += [czesc('wierzch', ws(W_), 'klapka — wierzch', '#d9c48a', (0, 0, 100), 'klapka_wierzch.stl'), czesc('znaki', ws(Z_), 'klapka — znaki faz', '#2a1d10', (0, 0, 100), 'klapka_wierzch_znaki.stl')]
     return dict(tytul='Klapka slotów (segment 1)', skrypt='cad/klapka_slotow.py',
                 opis='Klapka nad 7 slotami baterii: 3 suwaki z magnesami przesuwa się kółkami z wieczka szkatułki na fazy Księżyca, potem pokrętło chowa rygle.', czesci=cz)

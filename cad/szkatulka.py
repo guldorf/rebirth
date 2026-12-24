@@ -492,12 +492,12 @@ def podpowiedz_2d():
     s += ramka(sx0, sy0, sx1, sy1)
     for i in range(7):
         x = sx0 + 60 * (i + 0.5) / 7; s += ramka(x - 2.2, sy0 + 1.3, x + 2.2, sy1 - 1.3, 0.5)
-    fx0, fx1, fy0, fy1 = cx - 24, cx + 36, 45.0, 53.0                         # klapka przesunięta w górę i w prawo (zdjęta)
+    fx0, fx1, fy0, fy1 = cx - 24, cx + 36, 45.0, 55.0                         # klapka przesunięta w górę i w prawo (zdjęta)
     s += ramka(fx0, fy0, fx1, fy1)
-    kx, ky = (fx0 + fx1) / 2, (fy0 + fy1) / 2                                    # pokrętło na środku klapki + strzałka obrotu
+    kx, ky = (fx0 + fx1) / 2, fy0 + 5.6                                    # pokrętło na środku klapki + strzałka obrotu
     s += kolo2d(1.8, kx, ky, 32) + ((kolo2d(3.4, kx, ky, 48) - kolo2d(2.9, kx, ky, 48)) ^ prost2d(kx - 4, kx + 4, ky + 0.8, ky + 4))
     s += m3.CrossSection([[(kx + 2.2, ky + 1.0), (kx + 4.1, ky + 1.0), (kx + 3.15, ky - 0.4)]], m3.FillRule.NonZero)
-    for k in range(3): s += odcinek(kx + 6.0, fy0 + 2.0 + 2.0 * k, fx1 - 3, fy0 + 2.0 + 2.0 * k, 0.5)   # 3 tory wzdłuż, w połowie klapki
+    for k in (-1, 0, 1): s += odcinek(kx + 20 * k - 7.0, fy0 + 2.0, kx + 20 * k + 7.0, fy0 + 2.0, 0.5)   # 3 tory w jednym rzędzie przy brzegu (2026-12-25)
     s += strzalka([(sx0 - 3.0, sy0 + 2.0), (sx0 - 4.0, sy1 + 2.5), (fx0 - 2.0, fy1 - 1.0)])
     # 3 rzędy faz; zaznaczona faza w obwódce
     for rzad, (v, zazn) in enumerate(zip((28.0, 18.0, 8.0), KSIEZYC)):
