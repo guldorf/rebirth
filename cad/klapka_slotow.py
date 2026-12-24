@@ -21,12 +21,12 @@
 #     stożkowymi OD SPODU obudowy — wierzch bez otworów, do wkrętów jest dostęp dopiero po wyjęciu klapki.
 #   - pokrętło Ø28 × 6 z podcięciem pod palce (od 2026-12-24, pudełko 110 mm; wcześniej Ø22 × 3, bo nad nim leży wieża). Wałek D wchodzi
 #     w tarczę (klej) i od spodu trzyma go piąty wkręt M2 × 5.
-# Segment 1 = 2 części (jak segmenty 2–4): segment1_zewn (tacka z zawiasami, pełny spód 1 mm ze ścieżkami) i segment1_wewn (baza + sciezki)
+# Segment 1 = tacka segment1_zewn (z zawiasami, pełny spód 1 mm ze ścieżkami) i wierzch z 2 skręconych części: segment1_dno i segment1_ramka
 #   (dno ze slotami + ramka klapki, razem 13,5 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
 #
 # Części (cad/stl/sloty/): klapka_obudowa, klapka_rygiel_n (z bramkami — inny dla innej kombinacji), klapka_rygiel_s,
 #   klapka_tarcza, klapka_pokretlo, klapka_suwak (×3), klapka_wierzch + klapka_wierzch_znaki (wierzchem do stołu, 2 kolory
-#   jako 1 obiekt), segment1_wewn_baza + segment1_wewn_sciezki (1 obiekt, spodem do stołu), segment1_zewn_baza + segment1_zewn_sciezki (1 obiekt, spodem do stołu).
+#   jako 1 obiekt), segment1_dno_baza + segment1_dno_sciezki (1 obiekt, licem do stołu), segment1_ramka (górą do stołu), segment1_zewn_baza + segment1_zewn_sciezki (1 obiekt, spodem do stołu).
 # Uruchom: python cad/klapka_slotow.py [folder]  + podgląd cad/podglad/klapka_slotow.png
 import os, sys, math
 import numpy as np, manifold3d as m3
@@ -218,7 +218,7 @@ def pokrywa():
 # 2 części jak segmenty 2–4 (autor 2026-12-21: spód pełny, bo widoczny z zewnątrz; 2026-12-23: „przerób”):
 #   TACKA (segment1_zewn): ścianka 1 ze ścieżkami od spodu; w środku skóra 1 mm, pasy z zawiasami ze skosem, ścianki końców 3 mm.
 #   WIERZCH (segment1_wewn): dno 7,5 z 7 slotami (jak próbka z luzem 0,17 — autor 2026-12-23: „złącze pogo dobrze wchodzi”) i ramka
-#   klapki. Drukowany spodem do stołu: komory i kanały są otwarte od dołu, bez podpór.
+#   klapki. Od 2026-12-24 dzielony na dno i ramkę (niżej, SKR), bez podpór.
 # Złącze pogo po przekątnej 45° — jak w dekielku kostki; magnesy złącza dociągają kostkę. Przewody (14): kanał wzdłuż slotów,
 # w poprzek przy końcu y = 300 i od 2026-12-24 (autor) PRZEZ zawias 1|5 (x = 0): wylot dołem, na wysokości osi zawiasu, prosto w okno
 # zawiasu i kanał segmentu 5 (segment_5.py). Bok ramki jest pełny.
@@ -234,6 +234,13 @@ KOR = (61.5 + DX, SZ_W - 10.0, 26.0, 274.5, 288.5, 6.1)     # korytarze (autor 2
                                                 # y początku, y od–do w poprzek (dalej są wkręty), sufit z (nad nim 0,8 bazy + 0,6 bieli)
 ZEB = (82.5, 84.1, 11.0)                        # żebro w środku szerokiego korytarza: x od–do, pół długości (przerwy 16 mm przy slotach)
 WYJ = (283.0, 297.0, 4.6)                       # wylot przewodów w stronę zawiasu 1|5: y od–do (= okno zawiasu w segment_5.py), sufit z
+
+# Autor 2026-12-24: „rozbić na dwa elementy … wnęka cała wypełniona supportami i długo to trwa” → wierzch dzielony w z = DNO_P:
+#   DNO (segment1_dno_baza + _sciezki, licem do stołu: korytarze i komory otwarte do góry) i RAMKA (górą do stołu: kieszenie otwarte do góry).
+#   Skręcone 8 wkrętami M2 × 8 od spodu dna (łby schowane, zakrywa je tacka), 2 kołki Ø3 ustawiają ramkę. Bez podpór i bez kleju.
+SKR = [(10.0, y) for y in (18.0, 110.0, 194.0, 256.0)] + [(SZ_W - 10.0, y) for y in (44.0, 106.0, 190.0, 262.0)]   # wkręty ramki (x, y), przy zaczepach
+SKR_LEB, SKR_KON = 4.0, 12.2                    # wierzch łba (z) i koniec otworu w ramce; wkręt 8 mm sięga z 12,0
+KOLKI_R = [(SRO, 6.6), (SRO, 293.4)]            # kołki ramki
 
 
 def _profil(l):                                 # przekrój (x, z) wnętrza tacki: od z 3,6 skos 45° na zewnątrz (ramka stoi szeroko bez podpór)
@@ -256,6 +263,7 @@ def wneki_wierzchu():
     x0, x1, y0, ya, yb, zs = KOR
     m += ext(prost(x0, x1, y0, yb), 0, zs) + ext(prost(8.0, x1, ya, yb), 0, zs) + ext(prost(8.0, 26.0, ya, WYJ[1]), 0, zs) + ext(prost(3.0, 26.0, *WYJ[:2]), 0, WYJ[2])
     for y in SLOTY_Y: m += ext(prost(SLOT_X + 5.0, x0 + 1, y - 7.0, y + 1.5), 0, 5.4)                 # szersze dojście od złącza (pod półką uszu)
+    for x, y in SKR: m -= ext(prost(x - 4.5, x + 4.5, y - 4.0, y + 4.0), -1, 20)                       # słupki wkrętów ramki w korytarzu
     for y in SLOTY_Y[:-1]: m -= ext(prost(*ZEB[:2], y + SLOT_DY / 2 - ZEB[2], y + SLOT_DY / 2 + ZEB[2]), -1, 20)
     return m
 
@@ -268,13 +276,27 @@ def numery():                                   # 1–7 od spodu wierzchu, przy 
     return m
 
 
+def otwory_ramki():
+    m = m3.Manifold()
+    for x, y in SKR:
+        m += (ext(kolo(2.2, 0, 0, 40), 0, SKR_LEB) + m3.Manifold.cylinder(1.1, 2.0, 1.1, 40).translate([0, 0, SKR_LEB - 0.01])
+              + ext(kolo(1.1, 0, 0, 32), SKR_LEB, DNO_P) + ext(kolo(0.85, 0, 0, 32), DNO_P - 0.01, SKR_KON)).translate([x, y, 0])
+    return m
+
+
+def segment1_czesci():
+    """(dno baza, dno ścieżki, ramka) w położeniu złożonym"""
+    a, c = segment1_wewn_para(); D = prost(-5, SZ_W + 5, -5, 305); kk = lambda r, z0, z1: sum((ext(kolo(r, x, y, 40), z0, z1) for x, y in KOLKI_R), m3.Manifold())
+    return (a ^ ext(D, 0, DNO_P)) - kk(1.65, DNO_P - 2.2, DNO_P + 1), c, (a ^ ext(D, DNO_P, 40)) + kk(1.45, DNO_P - 1.9, DNO_P + 0.5)
+
+
 def segment1_wewn():
     w = _wzdluz(_profil(WB), KON_Y + WB, 300 - KON_Y - WB) ^ ext(prost(0, SZ_W, 0, 300), SKORA + 0.1, 6.0)
     w += ext(prost(3.5, SZ_W - 3.5, KON_Y + WB, 300 - KON_Y - WB), 6.05, DNO_P + FT) + ext(prost(6.6, SZ_W - 6.6, KON_Y + WB, 300 - KON_Y - WB), 5.9, 6.1)
     w -= ext(prost(8 + DX, 92 + DX, 10, 290), DNO_P, 30)
     for x0, x1, yr in ((SRO - FX - WYS_R - 0.3, 9.0 + DX, 150 + Y_R), (91.0 + DX, SRO + FX + WYS_R + 0.3, 150 - Y_R)):
         w -= ext(prost(x0, x1, yr - ZAC_W - 0.6, yr + ZAC_W + 0.6), DNO_P, DNO_P + A1 + 0.3)
-    return w - wneki_wierzchu() - _wkrety(False) - numery()
+    return w - wneki_wierzchu() - _wkrety(False) - numery() - otwory_ramki()
 
 
 def _do_stl(m):
@@ -405,6 +427,16 @@ def kontrole():
     wa, wc = segment1_wewn_para(); pods = sum((ext(prost(SRO - 15, SRO + 15, y - 15, y + 15), DNO_P - 2, DNO_P) for y in SLOTY_Y), m3.Manifold()); kr = ww - wa - wc
     print(f'  wzór wierzchu: baza / ścieżki {kol(wa, wc):.3f} | poza dawną bryłą {(wa + wc - ww).volume():.3f} | rowki {kr.volume():.2f} mm³ (0 = zlicowane), wierzch bieli {wc.bounding_box()[5]:.2f} przy licu {DNO_P}, spód bieli {wc.bounding_box()[2]:.2f} (korytarz przewodów do {KOR[5]})'
           f' | wzór pod podstawami baterii {kol(wc + kr, pods):.3f} | ścieżek: {len(wc.decompose())}, części bazy: {len(wa.decompose())}')
+    dn, sc, ra = segment1_czesci(); wk = sum((ext(kolo(1.0, x, y, 32), SKR_LEB, SKR_LEB + 8) + ext(kolo(1.9, x, y, 32), SKR_LEB, SKR_LEB + 0.2) for x, y in SKR), m3.Manifold())
+    print(f'  dno / ramka {kol(dn + sc, ra):.3f}, ubytek przy podziale {(wa + wc - dn - sc - ra).volume():.2f} mm³ (luz kołków), części {len(dn.decompose())} + {len(ra.decompose())} | wkręty M2 × 8 / dno {kol(wk, dn):.3f}, gwint w ramce {kol(wk, ra):.1f} mm³ (> 0), / tacka {kol(wk, zb):.3f}, / złącza {kol(wk, zl):.3f}'
+          f' | klapka / ramka i dno {kol(w_segmencie(obudowa() + pokrywa()[0]) + w_segmencie(rygle(0, 0)[0] + rygle(0, 0)[1]), dn + sc + ra):.3f}')
+    for nz, cz_ in (('dno', (dn + sc).rotate([180, 0, 0])), ('ramka', ra.rotate([180, 0, 0]))):                # nawisy w położeniu druku: strop szerszy niż 2 × r bez podparcia
+        z0, z1 = cz_.bounding_box()[2], cz_.bounding_box()[5]; naj = 0.0; gdzie = 0
+        for i in range(1, int((z1 - z0) / 0.2)):
+            z = z0 + 0.1 + 0.2 * i; nw = cz_.slice(z) - cz_.slice(z - 0.2).offset(0.25, m3.JoinType.Round); r = 0.0
+            while r < 20 and nw.offset(-(r + 0.25), m3.JoinType.Round).area() > 0.01: r += 0.25
+            if r > naj: naj, gdzie = r, z - z0
+        print(f'  druk bez podpór, {nz}: najszerszy strop w powietrzu {2 * naj:.1f} mm (na wysokości {gdzie:.1f})')
     bb = SG.bounding_box(); print(f'  zaczepy: {A1 - ZAC_Z0:.2f} × {2 * ZAC_W:.0f} mm, wchodzą {WYS_R:.0f} mm; ramka nad zaczepem {FT - A1 - 0.3:.2f} mm'); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')
 
 
@@ -450,7 +482,7 @@ if __name__ == '__main__':
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
               ('klapka_suwak', obr(suwak(0, 0)), None),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
-              *((f'segment1_wewn_{n_}', _do_stl(m_.translate([0, 0, -SKORA - 0.1])), 0) for n_, m_ in zip(('baza', 'sciezki'), segment1_wewn_para())), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
+              *((f'segment1_{n_}', _do_stl(m_.rotate([180, 0, 0]).translate([0, 300, h_])), 0) for n_, m_, h_ in zip(('dno_baza', 'dno_sciezki', 'ramka'), segment1_czesci(), (DNO_P, DNO_P, DNO_P + FT))), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),
               ('test_slotu_pogo_pelny_spod', proba_pelna()[1], None),
               ('test_slotu_pogo_pelny_luz017_gora', proba_pelna(_BK.ZL_LUZ + 0.02)[0], None),   # autor 2026-12-21: o 0,02 luźniej niż poprzednia (0,15 → 0,17, uszy też)

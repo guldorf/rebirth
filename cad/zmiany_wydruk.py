@@ -9,7 +9,7 @@ V2, PW = 'wieza_v2__', 'pudelko_wzor__'
 STRONY = [
  ('REBIRTH — co wydrukować po zmianach z 24 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek i klapka slotów grubsze zaczepy. Wieża i pleksa bez zmian.', [
   ('1. SZERSZE PUDEŁKO (110 mm) — wydrukowane wcześniej już nie pasują, usuń stare pliki', '#b3261e', [
-   ('sloty__segment1_wewn_baza', 'Segment 1, wierzch', 'sloty / segment1_wewn_baza + _sciezki'),
+   ('sloty__segment1_dno_baza', 'Segment 1, dno i ramka', 'sloty / segment1_dno_baza + _sciezki; osobno segment1_ramka'),
    ('sloty__segment1_zewn_baza', 'Segment 1, tacka', 'sloty / segment1_zewn_baza + _sciezki'),
    (PW + 'segment_2_wewn_baza', 'Segment 2, wierzch i tacka', 'pudelko_wzor / segment_2_wewn_*, segment_2_zewn_*'),
    (PW + 'segment_3_wewn_baza', 'Segment 3, wierzch i tacka', 'pudelko_wzor / segment_3_wewn_*, segment_3_zewn_*'),

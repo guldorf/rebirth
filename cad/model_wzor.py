@@ -18,7 +18,8 @@ for n in range(1, 7):
 for n in (2, 3):                                                              # blat: wierzch (plik odwrócony blatem do stołu) + białe pasy tacki
     m = st(f'pudelko_wzor/segment_{n}_wewn_bialy.stl').mirror([1, 0, 0]).translate([SZ, 0, 0]); t = st(f'pudelko_wzor/segment_{n}_zewn_bialy.stl')
     zap(f'w{n}', m.slice(0.3) + t.slice(t.bounding_box()[5] - 0.3))
-m = st('sloty/segment1_wewn_sciezki.stl'); zap('dno1', m.slice(sr(m)))
+m = st('sloty/segment1_dno_sciezki.stl').translate([0, -300, 0]).rotate([180, 0, 0])   # plik leży licem do stołu
+zap('dno1', m.slice(sr(m)))
 def przod(q):                                                                 # widok od przodu → z góry na rozłożony: lustro i obrót o 210°
     x, y, a = -q[0], q[1], math.radians(210); return (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))
 m = st('pudelko_wzor/szesciokat_przod_korpus_sciezki_zewn.stl'); zap('hp_z', m.slice(sr(m)), przod)
