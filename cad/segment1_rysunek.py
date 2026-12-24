@@ -38,7 +38,7 @@ for k_, y in enumerate(K.SLOTY_Y):
         d.line([q(px, py), q(K.SLOT_X + 7.5, y + 0.9 * s_), q(xr - 0.45 * (s_ + 1) / 2, y + 0.9 * s_), q(xr - 0.45 * (s_ + 1) / 2, ye), q(12 + 1.2 * k_, ye), q(12 + 1.2 * k_, 287.6 + 1.3 * k_), q(-5, 287.6 + 1.3 * k_)], fill=KOL[k_], width=3, joint='curve')
         d.ellipse((q(px, py)[0] - 7, q(px, py)[1] - 7, q(px, py)[0] + 7, q(px, py)[1] + 7), fill='#e6c25a', outline=INK)
 d.text((q(0, 284)[0], q(-4, 0)[1]), "przez zawias do segmentu 5", font=f(20), fill=INK, anchor='rm')
-tyt(30, 1070, '3. Założona klapka (5,6 mm) z niskim pokrętłem')
+tyt(30, 1070, '3. Założona klapka (6 mm) z pokrętłem')
 ws = K.w_segmencie
 widok([(w, SEG), (b, TAC), (ws(kl), '#8c6a3a'), (ws(P), '#6b4a2a'), (ws(Z), '#e0c57a'), (ws(K.pokretlo()), '#d0a24a')], 30, 1107, 1640, 520, 48, 4.9)
 im.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'podglad', 'segment1_nowy.png')); print('ok rys')

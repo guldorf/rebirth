@@ -39,13 +39,15 @@ import klapka_slotow as KS
 nk, tk = (np.array(q) for q in ((0.5, -math.sqrt(3) / 2), (math.sqrt(3) / 2, 0.5)))
 pok = Polygon([tuple(nk * (AP_Z - KS.DNO_P - KS.FT - 0.2 - z) + tk * x) for x, z in [(r, z) for r, z in KS.POK_PROFIL] + [(-r, z) for r, z in KS.POK_PROFIL[::-1]]]).buffer(0)
 wz = unary_union([przekroj(STL('wieza/wieza_2_srodek.stl'), z) for z in (24, 32, 40, 48, 58)])
-lp = wz.distance(pok) - 0.6; print(f'{"pokrętło klapki → wieża":26s} {lp:.2f} mm (z segmentami wieży)'); assert lp > 1.2
+lp = wz.distance(pok); print(f'{"pokrętło klapki → wieża":26s} {lp:.2f} mm (autor: min. 5)'); assert lp > 4.95
+ram = Polygon([tuple(nk * (AP_Z - z) + tk * x) for x, z in ((6.6 - SR, 6), (6.6 - SR, KS.DNO_P + KS.FT), (SR - 6.6, KS.DNO_P + KS.FT), (SR - 6.6, 6))])
+lr = wieza.distance(ram); print(f'{"ramka i klapka → wieża":26s} {lr:.2f} mm (autor: min. 5; nad segmentami z gwiazdozbiorami 0,6 mniej); → bok schowka trybów {bok.distance(ram):.2f}, pleksa {pleksa.distance(ram):.2f}'); assert lr > 4.95 and bok.distance(ram) > 1
 fig, (a, b) = plt.subplots(1, 2, figsize=(15, 8), gridspec_kw=dict(width_ratios=[1.25, 1]))
 for ax in (a, b):
     def rys(g, c, **k):
         for p in getattr(g, 'geoms', [g]): ax.add_patch(plt.Polygon(np.asarray(p.exterior.coords), fc=c, ec='#333', lw=.8, **k)); [ax.add_patch(plt.Polygon(np.asarray(i.coords), fc='white', ec='#333', lw=.6)) for i in p.interiors]
     for g in sc.values(): rys(g, '#d9c79a')
-    rys(prz[3], '#c9a24a'); rys(pleksa, '#8ec5e8'); rys(klapa, '#3c4f86'); rys(pok, '#8a5a1c'); ax.set_aspect('equal'); ax.axis('off')
+    rys(prz[3], '#c9a24a'); rys(pleksa, '#8ec5e8'); rys(klapa, '#3c4f86'); rys(ram, '#b99a5a'); rys(pok, '#8a5a1c'); ax.set_aspect('equal'); ax.axis('off')
 for k, d in SC.items(): a.text((AP_OS + 13) * math.cos(math.radians(d)), (AP_OS + 13) * math.sin(math.radians(d)), f'{"ścianka" if k == 6 else "segment"} {k}', ha='center', va='center', fontsize=12, rotation={0: -90, 180: 90, 60: -30, 240: -30, 120: 30, 300: 30}[d])
 a.text(19, 0, 'wieża', ha='center', fontsize=15); a.text(-76, -30, 'tryby', ha='center', fontsize=13); a.text(-6, 88, 'niebo', ha='center', fontsize=13, color='#3c4f86')
 a.set_xlim(-118, 118); a.set_ylim(-118, 118); a.set_title('Zamknięte pudełko od końca, segmenty 110 mm', fontsize=15)

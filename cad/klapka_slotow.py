@@ -4,12 +4,12 @@
 # Segment wolno pogrubić, jeśli trzeba.
 # Kombinacja z płytki w szkatułce (KSIEZYC w szkatulka.py): sierp · garbaty przed pełnią · pierwsza kwadra; tory bez numerów.
 #
-# Od 2026-12-23 (autor: „przerób”): segment 1 ma PEŁNY spód (dno 7,5 mm jak w próbce slotu), więc klapka jest cieńsza: 5,6 mm (było 8,6).
+# Od 2026-12-23 (autor: „przerób”): segment 1 ma PEŁNY spód (dno 7,5 mm jak w próbce slotu), więc klapka jest cieńsza: 5,6 mm (było 8,6); od 2026-12-24 6,0 mm (grubsze zaczepy).
 #
-# Budowa (klapka 83,4 × 279,4 × 5,6, cała w sobie):
+# Budowa (klapka 83,4 × 279,4 × 6,0, cała w sobie):
 #   - obudowa: dno 1,0 + ścianki 2; w długich ściankach okienka na rygle; 4 słupki na wkręty M2 w narożnikach; listwy prowadzące
-#   - warstwa rygli (2,0): płyta N (połowa klapki z torami) i płyta S przesuwają się W POPRZEK o 6 mm, w przeciwne strony;
-#     płyta N ma rygiel w lewym długim boku, płyta S w prawym (wchodzą 3 mm w ramkę segmentu). Płyta N ma 3 kanały bramek:
+#   - warstwa rygli (2,4): płyta N (połowa klapki z torami) i płyta S przesuwają się W POPRZEK o 6 mm, w przeciwne strony;
+#     płyta N ma rygiel w lewym długim boku, płyta S w prawym (wchodzą 4 mm w ramkę segmentu). Płyta N ma 3 kanały bramek:
 #     okrągła piasta suwaka (z magnesem w środku — dlatego klapka może być cienka) jeździ w kanale wzdłuż klapki, a tylko przy
 #     dobrej fazie ma odnogę w poprzek — płyta ruszy się, gdy WSZYSTKIE 3 piasty stoją w odnogach.
 #   - nad nią tarcza z 2 czopami (r 6) w poprzecznych wycięciach języczków rygli (jarzmo): obrót pokrętła o 60° w prawo
@@ -22,7 +22,7 @@
 #   - pokrętło Ø28 × 6 z podcięciem pod palce (od 2026-12-24, pudełko 110 mm; wcześniej Ø22 × 3, bo nad nim leży wieża). Wałek D wchodzi
 #     w tarczę (klej) i od spodu trzyma go piąty wkręt M2 × 5.
 # Segment 1 = 2 części (jak segmenty 2–4): segment1_zewn (tacka z zawiasami, pełny spód 1 mm ze ścieżkami) i segment1_wewn (baza + sciezki)
-#   (dno ze slotami + ramka klapki, razem 13,1 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
+#   (dno ze slotami + ramka klapki, razem 13,5 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
 #
 # Części (cad/stl/sloty/): klapka_obudowa, klapka_rygiel_n (z bramkami — inny dla innej kombinacji), klapka_rygiel_s,
 #   klapka_tarcza, klapka_pokretlo, klapka_suwak (×3), klapka_wierzch + klapka_wierzch_znaki (wierzchem do stołu, 2 kolory
@@ -34,18 +34,22 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bateria import zapisz, raport
 
 KSIEZYC = (2, 5, 3)                      # jak na płytce w szkatułce: rząd górny, środkowy, dolny = tor x −22, 0, +22 (0 nów … 6 pełnia)
-FX, FY, FT = 83.4 / 2, 279.4 / 2, 5.6    # połowa szerokości, połowa długości, grubość klapki
+# Autor 2026-12-24: „zrób segment 1 głębszy, grubszy, aby zaczepy były grubsze”, „powiększ co się da, aby zostało 5 mm luzu dla wieży”:
+# klapka 6,0 mm (więcej nie: do wieży zostaje 5 mm), a sam zaczep (język rygla) sięga też przez dno klapki i jest dłuższy i szerszy.
+RYG_T = 2.4                              # grubość płyt rygli (było 2,0)
+ZAC_Z0, ZAC_W = 0.15, 20.0               # zaczep: spód (nad dnem segmentu) — grubość 3,25 (było 2,0); pół szerokości (40 mm, było 16)
+FX, FY, FT = 83.4 / 2, 279.4 / 2, 3.6 + RYG_T    # połowa szerokości, połowa długości, grubość klapki (6,0; było 5,6)
 SK, SC = 1.0, 2.0                        # dno, ścianka obudowy
 IX, IY = FX - SC, FY - SC                # wnętrze ±39,7 × ±137,7
-A0, A1 = SK, SK + 2.0                    # warstwa rygli
-B0, C0 = A1 + 0.2, 4.6                   # spód wypełnienia pokrywy / spód płyty pokrywy (wierzch FT)
-SUW0, SUW1 = A1 + 0.1, 4.4               # górna część suwaka (w torze pokrywy, 0,2 pod nią); piasta niżej, do dna obudowy
+A0, A1 = SK, SK + RYG_T                    # warstwa rygli
+B0, C0 = A1 + 0.2, FT - 1.0                   # spód wypełnienia pokrywy / spód płyty pokrywy (wierzch FT)
+SUW0, SUW1 = A1 + 0.1, FT - 1.2               # górna część suwaka (w torze pokrywy, 0,2 pod nią); piasta niżej, do dna obudowy
 PIA_R, PIA_L = 5.75, 0.4                 # piasta z magnesem w warstwie rygli i jej luz w kanale
 WAL_R, WAL_D = 3.2, 2.4                  # wałek pokrętła i ścięcie D
-POK_R, POK_H = 14.0, 6.0                 # pokrętło Ø28 × 6 (autor 2026-12-24: „jak jest więcej luzu, możesz powiększyć pokrętło”; było Ø22 × 3)
-POK_PROFIL = [(0, 0), (12.0, 0), (12.0, 0.8), (14.0, 2.8), (14.0, 4.5), (12.5, 6.0), (0, 6.0)]   # (r, z): podcięcie pod palce, faza u góry
+POK_R, POK_H = 14.0, 5.9                 # pokrętło Ø28 × 6 (autor 2026-12-24: „jak jest więcej luzu, możesz powiększyć pokrętło”; było Ø22 × 3)
+POK_PROFIL = [(0, 0), (12.0, 0), (12.0, 0.8), (14.0, 2.8), (14.0, 4.5), (12.5, 5.9), (0, 5.9)]   # (r, z): podcięcie pod palce, faza u góry
 SKOK = 6.0                               # ruch rygli
-WYS_R = 3.0                              # rygiel wystaje poza klapkę w ramkę
+WYS_R = 4.0                              # rygiel wystaje poza klapkę w ramkę (było 3,0; schowany kończy się równo ze ścianką — da się włożyć)
 Y_R = 75.0                               # rygle w połowie każdej płyty (płyta N: lewy bok, S: prawy)
 RC, KAT = 6.0, 120.0                     # promień czopów tarczy; czop 1 zamknięte 120°, otwarte 60° (obrót 60° w prawo)
 TORY = (-22.0, 0.0, 22.0)                # x torów
@@ -55,7 +59,7 @@ ZAB_R, ZAB_X, ZAB_Y = 0.6, 7.4, 1.5      # guzek ramienia (r, środek x, y od ś
 WYC_R = 0.75                             # wycięcie w ściance toru przy każdej fazie (środek na ściance)
 SLUP = [(sx * 32.0, sy * 134.5) for sx in (-1, 1) for sy in (-1, 1)]
 WS_LEB, WS_D = 4.0, 2.2                   # łeb stożkowy (90°) i przelot w dnie obudowy
-WS_Z, WS_G = 1.8, 5.1                    # góra słupka obudowy / koniec otworu pod gwint w pokrywie (do lica zostaje 0,5)
+WS_Z, WS_G = 1.8, FT - 0.5                    # góra słupka obudowy / koniec otworu pod gwint w pokrywie (do lica zostaje 0,5)
 SEGN = 96
 
 
@@ -77,7 +81,7 @@ def rygiel_2d(bramki):
     xc = RC * math.cos(math.radians(KAT))
     s += prost(xc - 3.7, xc + 3.7, 2.3, 16.5)                           # języczek do tarczy
     s -= stadion(xc, 3.5 + 1.7, xc, 7.7 - 1.7, 1.7)                    # jarzmo (czop Ø3 jeździ w y 5,2…6)
-    s += prost(-FX - WYS_R, -IX + 1.0, Y_R - 8.0, Y_R + 8.0)             # rygiel przez okienko w długiej ściance
+    s += prost(-FX - WYS_R, -IX + 1.0, Y_R - ZAC_W, Y_R + ZAC_W)             # rygiel przez okienko w długiej ściance
     if bramki:
         for x, k in zip(TORY, KSIEZYC):
             s -= stadion(x, POZ[0], x, POZ[-1], PIA_R + PIA_L)          # kanał: piasta jeździ wzdłuż
@@ -87,15 +91,18 @@ def rygiel_2d(bramki):
 
 def rygle(dn=0.0, ds=0.0):
     """dn, ds = ile płyty się cofnęły (N w +x, S w −x)"""
-    n = ext(rygiel_2d(True), A0, A1).translate([dn, 0, 0])
-    s = ext(rygiel_2d(False), A0, A1).rotate([0, 0, 180]).translate([-ds, 0, 0])
+    dol = ext(prost(-FX - WYS_R, -IX + 1.7, Y_R - ZAC_W, Y_R + ZAC_W), ZAC_Z0, A1)          # cały zaczep jednym klockiem (płyta bez wystającej części, żeby bryła była szczelna)
+    bez = prost(-FX - 9, -IX + 0.3, -IY, IY)
+    n = (ext(rygiel_2d(True) - bez, A0, A1) + dol).translate([dn, 0, 0])
+    s = (ext(rygiel_2d(False) - bez, A0, A1) + dol).rotate([0, 0, 180]).translate([-ds, 0, 0])
     return n, s
 
 
 # ---------------- obudowa, tarcza, pokrętło, suwaki, pokrywa ----------------
 def obudowa():
     o = ext(prost(-FX, FX, -FY, FY), 0, C0) - ext(prost(-IX, IX, -IY, IY), SK, C0 + 1)
-    o -= ext(prost(-FX - 1, -IX + 1, Y_R - 8.4, Y_R + 8.4) + prost(IX - 1, FX + 1, -Y_R - 8.4, -Y_R + 8.4), A0 - 0.2, A1 + 0.2)   # okienka na rygle
+    for x1, z1 in ((-IX + 1, A1 + 0.2), (-IX + 1.7 + SKOK + 0.4, SK + 0.01)):                 # okienka na zaczepy: przez ściankę i w dnie na drogę zaczepu
+        w = ext(prost(-FX - 1, x1, Y_R - ZAC_W - 0.4, Y_R + ZAC_W + 0.4), -1, z1); o -= w + w.rotate([0, 0, 180])
     o += ext(prost(-IX, -8.5, 13.6, 15.6) + prost(8.5, IX, 13.6, 15.6) + prost(-IX, -8.5, -15.6, -13.6) + prost(8.5, IX, -15.6, -13.6), SK, A1)   # listwy prowadzące płyty
     for (x, y) in SLUP:                                                     # niskie słupki: z dołu stożek pod łeb i przelot
         o += ext(kolo(3.0, x, y, 48), SK - 0.01, WS_Z)
@@ -266,7 +273,7 @@ def segment1_wewn():
     w += ext(prost(3.5, SZ_W - 3.5, KON_Y + WB, 300 - KON_Y - WB), 6.05, DNO_P + FT) + ext(prost(6.6, SZ_W - 6.6, KON_Y + WB, 300 - KON_Y - WB), 5.9, 6.1)
     w -= ext(prost(8 + DX, 92 + DX, 10, 290), DNO_P, 30)
     for x0, x1, yr in ((SRO - FX - WYS_R - 0.3, 9.0 + DX, 150 + Y_R), (91.0 + DX, SRO + FX + WYS_R + 0.3, 150 - Y_R)):
-        w -= ext(prost(x0, x1, yr - 8.6, yr + 8.6), DNO_P + A0 - 0.3, DNO_P + A1 + 0.3)
+        w -= ext(prost(x0, x1, yr - ZAC_W - 0.6, yr + ZAC_W + 0.6), DNO_P, DNO_P + A1 + 0.3)
     return w - wneki_wierzchu() - _wkrety(False) - numery()
 
 
@@ -398,7 +405,7 @@ def kontrole():
     wa, wc = segment1_wewn_para(); pods = sum((ext(prost(SRO - 15, SRO + 15, y - 15, y + 15), DNO_P - 2, DNO_P) for y in SLOTY_Y), m3.Manifold()); kr = ww - wa - wc
     print(f'  wzór wierzchu: baza / ścieżki {kol(wa, wc):.3f} | poza dawną bryłą {(wa + wc - ww).volume():.3f} | rowki {kr.volume():.2f} mm³ (0 = zlicowane), wierzch bieli {wc.bounding_box()[5]:.2f} przy licu {DNO_P}, spód bieli {wc.bounding_box()[2]:.2f} (korytarz przewodów do {KOR[5]})'
           f' | wzór pod podstawami baterii {kol(wc + kr, pods):.3f} | ścieżek: {len(wc.decompose())}, części bazy: {len(wa.decompose())}')
-    bb = SG.bounding_box(); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')
+    bb = SG.bounding_box(); print(f'  zaczepy: {A1 - ZAC_Z0:.2f} × {2 * ZAC_W:.0f} mm, wchodzą {WYS_R:.0f} mm; ramka nad zaczepem {FT - A1 - 0.3:.2f} mm'); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')
 
 
 # ---------------- podgląd ----------------
@@ -439,7 +446,7 @@ if __name__ == '__main__':
     W_, Z_ = pokrywa()
     n, s = rygle(0, 0)
     obr = lambda m: m.rotate([180, 0, 0])               # wierzchem do stołu
-    czesci = [('klapka_obudowa', obudowa(), None), ('klapka_rygiel_n', n, None), ('klapka_rygiel_s', s, None),
+    czesci = [('klapka_obudowa', obudowa(), None), ('klapka_rygiel_n', obr(n), None), ('klapka_rygiel_s', obr(s), None),
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
               ('klapka_suwak', obr(suwak(0, 0)), None),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),

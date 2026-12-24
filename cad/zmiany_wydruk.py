@@ -7,7 +7,7 @@ W, H, M, KOL = 1240, 1754, 50, 4
 F = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
 V2, PW = 'wieza_v2__', 'pudelko_wzor__'
 STRONY = [
- ('REBIRTH — co wydrukować po zmianach z 24 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek głębszy zaczep. Wieża i pleksa bez zmian.', [
+ ('REBIRTH — co wydrukować po zmianach z 24 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek i klapka slotów grubsze zaczepy. Wieża i pleksa bez zmian.', [
   ('1. SZERSZE PUDEŁKO (110 mm) — wydrukowane wcześniej już nie pasują, usuń stare pliki', '#b3261e', [
    ('sloty__segment1_wewn_baza', 'Segment 1, wierzch', 'sloty / segment1_wewn_baza + _sciezki'),
    ('sloty__segment1_zewn_baza', 'Segment 1, tacka', 'sloty / segment1_zewn_baza + _sciezki'),
@@ -21,14 +21,22 @@ STRONY = [
    (PW + 'szesciokat_przod_pokrywa_baza', 'Zamek, pokrywa', 'druk / zamek / 2_pokrywa_tylna.3mf'),
    ('zamek__zamek_zasuwka', 'Zamek, zasuwka', 'druk / zamek / 7_zasuwka.3mf (głębszy zaczep)'),
    ('zamek__zamek_zawleczka', 'Zamek, zawleczka', 'druk / zamek / 8_zawleczka.3mf (głębszy zaczep)')]),
-  ('2. DRUKUJ PONOWNIE — nie pasują do odbitej wieży', '#b3261e', [
+  ('2. KLAPKA SLOTÓW — grubsze zaczepy, wszystkie części od nowa', '#b3261e', [
+   ('sloty__klapka_obudowa', 'Klapka, obudowa', 'sloty / klapka_obudowa'),
+   ('sloty__klapka_rygiel_n', 'Klapka, rygiel N', 'sloty / klapka_rygiel_n'),
+   ('sloty__klapka_rygiel_s', 'Klapka, rygiel S', 'sloty / klapka_rygiel_s'),
+   ('sloty__klapka_tarcza', 'Klapka, tarcza', 'sloty / klapka_tarcza'),
+   ('sloty__klapka_suwak', 'Klapka, suwak × 3', 'sloty / klapka_suwak'),
+   ('sloty__klapka_wierzch', 'Klapka, wierzch', 'sloty / klapka_wierzch + _znaki'),
+   ('sloty__klapka_pokretlo', 'Klapka, pokrętło', 'sloty / klapka_pokretlo')]),
+ ]),
+ ('Pozostałe zmiany z 24 grudnia', 'Te pliki nie zależą od szerokości segmentów. Punkt 4: jeśli masz je pobrane po poprawce pod pleksę, są aktualne.', [
+  ('3. DRUKUJ PONOWNIE — nie pasują do odbitej wieży', '#b3261e', [
    ('kryptex__polka_kryptexu', 'Półka kryptexu', 'kryptex / polka_kryptexu'),
    ('beben__beben_dol', 'Płyta dolna bębna', 'beben / beben_dol'),
    ('beben__beben_gora', 'Płyta górna bębna', 'beben / beben_gora'),
    ('beben__beben_baza', 'Bęben z paskami', 'beben / beben_baza + beben_sciezki')]),
- ]),
- ('Pozostałe zmiany z 24 grudnia', 'Te pliki nie zależą od szerokości segmentów. Jeśli masz je pobrane po poprawce pod pleksę, są aktualne.', [
-  ('3. PLIKI WIEŻY I SCHOWKÓW — usuń wersje sprzed odbicia i ścięcia rogu', '#b26a00', [
+  ('4. PLIKI WIEŻY I SCHOWKÓW — usuń wersje sprzed odbicia i ścięcia rogu', '#b26a00', [
    (V2 + 'wieza_1_dol_baza', 'Pierścień dolny', 'wieza_v2 / wieza_1_dol_baza + _sciezki'),
    ('wieza__wieza_2_srodek', 'Pierścień środkowy', 'wieza / wieza_2_srodek'),
    (V2 + 'wieza_3_gora_baza', 'Pierścień górny z dachem', 'wieza_v2 / wieza_3_gora_baza + _sciezki'),
@@ -36,15 +44,12 @@ STRONY = [
    (V2 + 'klucz_zasilania_baza', 'Klucz zasilania', 'wieza_v2 / klucz_zasilania_baza + _sciezki'),
    (V2 + 'wneka_imitacja_sciana_2_baza', 'Fałszywe wnęki, 3 sztuki', 'wieza_v2 / wneka_imitacja_sciana_2, _6 i _8'),
    ('wieza__slizg_L', 'Ślizgi: zmiana liczby', 'slizg_L × 7, slizg_P × 2 (pliki bez zmian)'),
-   ('schowek_niebo__listwa', 'Listwa zawiasu klapy nieba', 'schowek_niebo / listwa'),
-   ('sloty__klapka_obudowa', 'Klapka slotów, obudowa', 'sloty / klapka_obudowa'),
-   ('sloty__klapka_wierzch', 'Klapka slotów, wierzch', 'sloty / klapka_wierzch + _znaki'),
-   ('sloty__klapka_pokretlo', 'Klapka slotów, pokrętło', 'sloty / klapka_pokretlo (większe)')]),
+   ('schowek_niebo__listwa', 'Listwa zawiasu klapy nieba', 'schowek_niebo / listwa')]),
  ])]
-TEKST = [('4. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [
+TEKST = [('5. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [
    'Pleksa 296,5 × 148 × 3 mm, folia chromowa, koła, płyta z trybami, boki schowka, szufladka i podstawka ESP.',
    'Zamek: 3 pierścienie z glifami i środek.',
-   'Klapa nieba, zaślepki i uchwyt serwa. Rygle, tarcza i suwaki klapki slotów.',
+   'Klapa nieba, zaślepki i uchwyt serwa.',
    'Rurka zawiasu wieży Ø8 × 76. Szkatułka rdzenia, szkatułka z bateriami, baterie, kapsuła.',
    'Tabliczki fal i soczewka. Segmenty z gwiazdozbiorami. Cały kryptex, dźwignia i popychacz klapki, koło serwa bębna.',
    'Korba, sprzęgło, uchwyt enkodera, śrubokręt / antena.'])]
