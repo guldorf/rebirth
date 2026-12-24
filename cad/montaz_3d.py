@@ -305,9 +305,10 @@ def kapsula():
 
 # ---------------- pudełko (cad/scianka.scad, scianka_wzor.py, segment_2cz.py, szesciokaty_wzor.py) ----------------
 def _pudelko(wzor):
-    # zamknięte pudełko: sześciokątna rura, osie zawiasów w wierzchołkach sześciokąta o boku 100 (wierzchołek u góry i u dołu),
-    # oś pudełka wzdłuż X (0…300); ścianka w swoim układzie: x 0…100 między osiami, y 0…300, z 0 (zewn.) … 6 (wewn.), osie z = 3
-    R = 100.0; ksz = [math.radians(90 + 60 * k) for k in range(6)]
+    # zamknięte pudełko: sześciokątna rura, osie zawiasów w wierzchołkach sześciokąta o boku W = 110 (wierzchołek u góry i u dołu),
+    # oś pudełka wzdłuż X (0…300); ścianka w swoim układzie: x 0…W między osiami, y 0…300, z 0 (zewn.) … 6 (wewn.), osie z = 3
+    from wymiary import W as R
+    ksz = [math.radians(90 + 60 * k) for k in range(6)]
     V = [(R * math.cos(a), R * math.sin(a)) for a in ksz]
     KOLEJ = [3, 4, 6, 5, 1, 2]                                            # ścianka między wierzchołkami k i k+1 (6|4 = szew zamykający)
     cz = []
@@ -317,18 +318,18 @@ def _pudelko(wzor):
         # układ ściany → świat: X = y_w, (Y, Z) = A + x_w·u + (z_w − 3)·n
         Mw = _M([[0, 1, 0], [u[0], 0, n[0]], [u[1], 0, n[1]]], (0, A[0] - 3 * n[0], A[1] - 3 * n[1]))
         if np.linalg.det(Mw[:3, :3]) < 0: Mw = _M([[0, -1, 0], [u[0], 0, n[0]], [u[1], 0, n[1]]], (300, A[0] - 3 * n[0], A[1] - 3 * n[1]))   # bez lustra: y ściany od drugiego końca
-        if nr == 2: M2 = Mw; WT = 70 if (Mw @ np.array([50, 300, 0, 1.0]))[0] > 150 else -70
+        if nr == 2: M2 = Mw; WT = 70 if (Mw @ np.array([R / 2, 300, 0, 1.0]))[0] > 150 else -70
         cen = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); d = math.hypot(*cen); w = (0, cen[0] / d * 55, cen[1] / d * 55)
         if not wzor:
-            cz.append(czesc(f's{nr}', _stl('pudelko/scianka_300x100.stl', Mw), f'ścianka {nr}', '#c9a24a', w, 'scianka_300x100.stl'))
+            cz.append(czesc(f's{nr}', _stl('pudelko/scianka_300x110.stl', Mw), f'ścianka {nr}', '#c9a24a', w, 'scianka_300x110.stl'))
         elif nr in (2, 3, 4):
-            Mwew = Mw @ _M([[1, 0, 0], [0, -1, 0], [0, 0, -1]], (0, 300, 6))            # wierzch zapisany blatem do stołu
+            Mwew = Mw @ _M([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], (R, 0, 6))            # wierzch zapisany blatem do stołu
             cz += [czesc(f's{nr}z', _stl(f'pudelko_wzor/segment_{nr}_zewn_baza.stl', Mw), f'segment {nr} — tacka', '#c9a24a', w, f'segment_{nr}_zewn_baza.stl'),
                    czesc(f's{nr}zb', _stl(f'pudelko_wzor/segment_{nr}_zewn_sciezki.stl', Mw), f'segment {nr} — ścieżki', '#f4f1ea', w, f'segment_{nr}_zewn_sciezki.stl'),
                    czesc(f's{nr}w', _stl(f'pudelko_wzor/segment_{nr}_wewn_baza.stl', Mwew), f'segment {nr} — wierzch (blat)', '#b8a06a', tuple(x * 0.55 for x in w), f'segment_{nr}_wewn_baza.stl'),
                    czesc(f's{nr}wb', _stl(f'pudelko_wzor/segment_{nr}_wewn_bialy.stl', Mwew), f'segment {nr} — biała warstwa wierzchu', '#f4f1ea', tuple(x * 0.55 for x in w), f'segment_{nr}_wewn_bialy.stl')]
         elif nr == 5:                                                                     # kanał na przewody slotów + pokrywka (segment_5.py)
-            Mpk = Mw @ _M([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], (100, 0, 6)); wp = tuple(x * 0.55 for x in w)
+            Mpk = Mw @ _M([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], (R, 0, 6)); wp = tuple(x * 0.55 for x in w)
             cz += [czesc('s5', _stl('pudelko_wzor/segment_5_baza.stl', Mw), 'segment 5 — z kanałem na przewody slotów', '#c9a24a', w, 'segment_5_baza.stl'),
                    czesc('s5b', _stl('pudelko_wzor/segment_5_sciezki_zewn.stl', Mw), 'segment 5 — ścieżki', '#f4f1ea', w, 'segment_5_sciezki_zewn.stl'),
                    czesc('s5w', _stl('pudelko_wzor/segment_5_bialy_wewn.stl', Mw), 'segment 5 — biała warstwa od środka', '#f4f1ea', w, 'segment_5_bialy_wewn.stl'),

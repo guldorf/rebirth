@@ -15,11 +15,11 @@ import klapka_slotow as K
 
 OKNO = K.WYJ[:2]                                 # y okna zawiasu
 KZ0, KZ1 = 1.4, 4.5                              # kanał: dno, spód pokrywki
-KW, LEDGE, LUZ = 14.0, 1.3, 0.15                 # szerokość kanału, półka pod pokrywkę, luz pokrywki
+KW, LEDGE, LUZ = 14.0, 1.3, 0.16                 # szerokość kanału, półka pod pokrywkę, luz pokrywki
 YC = sum(OKNO) / 2
-TRASA = [(101.0, YC), (72.0, YC), (44.5, 268.0)] # oś kanału
+TRASA = [(W + 1.0, YC), (72.0, YC), (44.5, 268.0)] # oś kanału
 WYLOT = (35.5, 47.5, 260.0, 276.0)               # otwór w wierzchu za płytą z trybami (x, y)
-JEZ_X = 98.5                                     # pokrywka sięga dotąd (oś zawiasu x = 100)
+JEZ_X = W - 1.5                                  # pokrywka sięga dotąd (oś zawiasu x = W)
 OS_Y = 279.0                                     # koniec otworu na oś zawiasu
 
 
@@ -29,18 +29,18 @@ def trasa_2d(szer):
     k = lambda p: m3.CrossSection.circle(szer / 2, 48).translate(list(p)); s = m3.CrossSection()
     for a, b in zip(TRASA[:-1], TRASA[1:]): s += m3.CrossSection.batch_hull([k(a), k(b)])
     return s
-def kanal_2d(): return (trasa_2d(KW) ^ pr(0, 97.0, 0, 300)) + pr(*WYLOT) + pr(90.0, 97.0, *OKNO)
-def pokr_2d(l=0.0): return ((trasa_2d(KW + 2 * LEDGE) + pr(90, JEZ_X, OKNO[0] - LEDGE, OKNO[1] + LEDGE)) ^ pr(0, JEZ_X, 0, 300)).offset(-l, m3.JoinType.Miter) - pr(*WYLOT).offset(l, m3.JoinType.Miter)
+def kanal_2d(): return (trasa_2d(KW) ^ pr(0, W - 3, 0, 300)) + pr(*WYLOT) + pr(W - 10, W - 3, *OKNO)
+def pokr_2d(l=0.0): return ((trasa_2d(KW + 2 * LEDGE) + pr(W - 10, JEZ_X, OKNO[0] - LEDGE, OKNO[1] + LEDGE)) ^ pr(0, JEZ_X, 0, 300)).offset(-l, m3.JoinType.Miter) - pr(*WYLOT).offset(l, m3.JoinType.Miter)
 
 
 def segment5():
     """(baza, ścieżki od spodu, biały wierzch), (pokrywka baza, pokrywka biały)"""
     b, s, w = (wczytaj(os.path.join(OUT, f'scianka_5_{n}.stl')) for n in ('baza', 'sciezki_zewn', 'bialy_wewn'))
     b += m3.Manifold.cylinder(OKNO[0] - OS_Y, 1.3, 1.3, 24).rotate([-90, 0, 0]).translate([W, OS_Y, T / 2])                 # zaślepka osi przed oknem
-    wyc = kanal_2d().extrude(10).translate([0, 0, KZ0]) + pokr_2d().extrude(10).translate([0, 0, KZ1]) + pudlo(95.0, 105.0, *OKNO, KZ0, 10)
+    wyc = kanal_2d().extrude(10).translate([0, 0, KZ0]) + pokr_2d().extrude(10).translate([0, 0, KZ1]) + pudlo(W - 5, W + 5, *OKNO, KZ0, 10)
     sk = pudlo(W - 0.5, W + 4, OKNO[0] - LEDGE, OKNO[1] + LEDGE, -1, 10)                                                     # przy samej osi knykieć zostaje cały
-    wyc -= sk - pudlo(95.0, 105.0, *OKNO, KZ0, 10)
-    p = pokr_2d(LUZ).extrude(T - KZ1).translate([0, 0, KZ1])
+    wyc -= sk - pudlo(W - 5, W + 5, *OKNO, KZ0, 10)
+    p = pokr_2d(LUZ).simplify(0.002).extrude(T - KZ1).translate([0, 0, KZ1])
     pw = p ^ w; pb = (p ^ (b + w)) - pw
     return (b - wyc, s - wyc, w - wyc), (pb, pw)
 

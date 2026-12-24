@@ -21,7 +21,8 @@ from shapely.ops import unary_union
 
 TU = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(TU, 'stl', 'schowek_niebo'); os.makedirs(OUT, exist_ok=True)
-T, W, L = 6.0, 100.0, 300.0             # ścianka: grubość, rozstaw osi zawiasów, długość
+from wymiary import W                    # rozstaw osi zawiasów (110 od 2026-12-24); schowek liczony od narożnika 3|4 — części bez zmian
+T, L = 6.0, 300.0                       # ścianka: grubość, długość
 KAT = 60.0                              # segment 4 podniesiony (= kąt w zamkniętym pudełku)
 A_OD, B_OD = 40.0, 86.0                 # dolna krawędź klapy na segm. 3 / górna na segm. 4 — od wewn. narożnika
 KL_T = 4.0                              # klapa
@@ -41,7 +42,7 @@ def rot(p, c, deg):
     return (c[0] + x * math.cos(a) - z * math.sin(a), c[1] + x * math.sin(a) + z * math.cos(a))
 
 # ---------- przekrój (x w poprzek blatu, z w górę; segment 3 płasko: x 0…100, wierzch z = 6; osie zawiasów z = 3) ----------
-OS34, OS23 = (100.0, T / 2), (0.0, T / 2)
+OS34, OS23 = (W, T / 2), (0.0, T / 2)
 U4 = (math.cos(math.radians(KAT)), math.sin(math.radians(KAT)))            # kierunek segmentu 4 (w górę)
 N4 = (-U4[1], U4[0])                                                       # normalna wierzchu segmentu 4 (w głąb trójkąta)
 def seg_flat(x0, x1): return Polygon([(x0, 0), (x1, 0), (x1, T), (x0, T)])

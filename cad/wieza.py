@@ -279,8 +279,9 @@ def pierscien1():
 # (2026-12-24), więc ścinamy ten jeden róg płaszczyzną równoległą do pleksy: LUZ_PLEKSA od niej, na całej wysokości wieży.
 LUZ_PLEKSA = 1.2
 def sciecie(m, luz=LUZ_PLEKSA):
-    import schowek_tryby_przekroj as PR
-    nx, ny = PR._U['n']; B = PR._U['B']; c0 = B[0] * nx + B[1] * ny - (PR.OS_WIEZY[0] - 0.2) * nx - PR.PLEKSA_GR   # wieża 0,2 mm nad blatem
+    # wartości zamrożone 2026-12-24: tak wypadała pleksa w pudełku o boku 100. Od pudełka 110 mm ścięcie nie jest potrzebne,
+    # ale wieża zostaje bez zmian (autor: „wieżę zostaw jak jest”).
+    nx, ny, c0 = -0.8902068729845688, -0.45555649846208496, 64.3240626633889
     return m.trim_by_plane((-ny, -nx, 0.0), -(c0 - luz))
 
 

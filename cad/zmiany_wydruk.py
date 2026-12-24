@@ -7,47 +7,45 @@ W, H, M, KOL = 1240, 1754, 50, 4
 F = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
 V2, PW = 'wieza_v2__', 'pudelko_wzor__'
 STRONY = [
- ('REBIRTH — co wydrukować po zmianach z 24 grudnia', 'Wieża jest odbita (LED po stronie nieba, korba po stronie trybów) i ma ścięty jeden róg pod pleksę 3 mm.', [
-  ('1. DRUKUJ PONOWNIE — masz je wydrukowane, ale nie pasują do odbitej wieży', '#b3261e', [
+ ('REBIRTH — co wydrukować po zmianach z 24 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100). Wieża i pleksa 296,5 × 148 × 3 mm zostają.', [
+  ('1. SZERSZE PUDEŁKO (110 mm) — wydrukowane wcześniej już nie pasują, usuń stare pliki', '#b3261e', [
+   ('sloty__segment1_wewn_baza', 'Segment 1, wierzch', 'sloty / segment1_wewn_baza + _sciezki'),
+   ('sloty__segment1_zewn_baza', 'Segment 1, tacka', 'sloty / segment1_zewn_baza + _sciezki'),
+   (PW + 'segment_2_wewn_baza', 'Segment 2, wierzch i tacka', 'pudelko_wzor / segment_2_wewn_*, segment_2_zewn_*'),
+   (PW + 'segment_3_wewn_baza', 'Segment 3, wierzch i tacka', 'pudelko_wzor / segment_3_wewn_*, segment_3_zewn_*'),
+   (PW + 'segment_4_wewn_baza', 'Segment 4, wierzch i tacka', 'pudelko_wzor / segment_4_wewn_*, segment_4_zewn_*'),
+   (PW + 'segment_5_baza', 'Segment 5 i pokrywka kanału', 'pudelko_wzor / segment_5_*, segment_5_pokrywka_*'),
+   (PW + 'scianka_6_baza', 'Ścianka 6', 'pudelko_wzor / scianka_6_baza + _sciezki_zewn + _bialy_wewn'),
+   (PW + 'szesciokat_tyl_baza', 'Tylny sześciokąt', 'pudelko_wzor / szesciokat_tyl_baza + _sciezki_zewn + _bialy_wewn'),
+   (PW + 'szesciokat_przod_korpus_baza', 'Zamek, korpus', 'druk / zamek / 1_korpus_przod.3mf'),
+   (PW + 'szesciokat_przod_pokrywa_baza', 'Zamek, pokrywa', 'druk / zamek / 2_pokrywa_tylna.3mf'),
+   ('zamek__zamek_zasuwka', 'Zamek, zasuwka', 'druk / zamek / 7_zasuwka.3mf (dłuższa o 10 mm)')]),
+  ('2. DRUKUJ PONOWNIE — nie pasują do odbitej wieży', '#b3261e', [
    ('kryptex__polka_kryptexu', 'Półka kryptexu', 'kryptex / polka_kryptexu'),
    ('beben__beben_dol', 'Płyta dolna bębna', 'beben / beben_dol'),
-   ('beben__beben_gora', 'Płyta górna bębna', 'beben / beben_gora')]),
-  ('2. ZMIENIONE PLIKI WIEŻY — usuń stare, drukuj z nowych', '#b26a00', [
+   ('beben__beben_gora', 'Płyta górna bębna', 'beben / beben_gora'),
+   ('beben__beben_baza', 'Bęben z paskami', 'beben / beben_baza + beben_sciezki')]),
+ ]),
+ ('Pozostałe zmiany z 24 grudnia', 'Te pliki nie zależą od szerokości segmentów. Jeśli masz je pobrane po poprawce pod pleksę, są aktualne.', [
+  ('3. PLIKI WIEŻY I SCHOWKÓW — usuń wersje sprzed odbicia i ścięcia rogu', '#b26a00', [
    (V2 + 'wieza_1_dol_baza', 'Pierścień dolny', 'wieza_v2 / wieza_1_dol_baza + _sciezki'),
    ('wieza__wieza_2_srodek', 'Pierścień środkowy', 'wieza / wieza_2_srodek'),
    (V2 + 'wieza_3_gora_baza', 'Pierścień górny z dachem', 'wieza_v2 / wieza_3_gora_baza + _sciezki'),
    (V2 + 'klapka_kryptexu_baza', 'Klapka kryptexu', 'wieza_v2 / klapka_kryptexu_baza + _sciezki'),
    (V2 + 'klucz_zasilania_baza', 'Klucz zasilania', 'wieza_v2 / klucz_zasilania_baza + _sciezki'),
    (V2 + 'wneka_imitacja_sciana_2_baza', 'Fałszywe wnęki, 3 sztuki', 'wieza_v2 / wneka_imitacja_sciana_2, _6 i _8'),
-   (PW + 'szesciokat_tyl_baza', 'Tylny sześciokąt', 'pudelko_wzor / szesciokat_tyl_baza + _sciezki_zewn + _bialy_wewn'),
-   ('wieza__test_prowadnicy', 'Test prowadnicy segmentu', 'wieza / test_prowadnicy (teraz ze slizg_L)'),
-   ('wieza__test_klucza_usb', 'Test klucza zasilania', 'wieza / test_klucza_usb (stara próbka nie pasuje do nowego klucza)'),
-   ('wieza__slizg_L', 'Ślizgi: zmiana liczby', 'slizg_L × 7, slizg_P × 2 (było odwrotnie), pliki bez zmian')]),
- ]),
- ('Zmienione wcześniej tego samego dnia', 'Paski jak na wieży, przewody przez zawias, tabliczki fal na segmencie 3, wkręty klapki od spodu.', [
-  ('3. ZMIENIONE PLIKI PUDEŁKA — usuń stare, drukuj z nowych', '#b26a00', [
-   ('schowek_niebo__listwa', 'Listwa zawiasu klapy nieba', 'schowek_niebo / listwa (krótsza stopka, mija pleksę)'),
+   ('wieza__slizg_L', 'Ślizgi: zmiana liczby', 'slizg_L × 7, slizg_P × 2 (pliki bez zmian)'),
+   ('schowek_niebo__listwa', 'Listwa zawiasu klapy nieba', 'schowek_niebo / listwa'),
    ('sloty__klapka_obudowa', 'Klapka slotów, obudowa', 'sloty / klapka_obudowa'),
-   ('sloty__klapka_wierzch', 'Klapka slotów, wierzch', 'sloty / klapka_wierzch + _znaki'),
-   ('sloty__segment1_wewn_baza', 'Segment 1, wierzch', 'sloty / segment1_wewn_baza + _sciezki (po próbie klapki slotów)'),
-   ('sloty__segment1_zewn_baza', 'Segment 1, tacka', 'sloty / segment1_zewn_baza + _sciezki (po próbie klapki slotów)'),
-   (PW + 'segment_2_wewn_baza', 'Segment 2, wierzch i tacka', 'pudelko_wzor / segment_2_wewn_*, segment_2_zewn_*'),
-   (PW + 'segment_3_wewn_baza', 'Segment 3, wierzch i tacka', 'pudelko_wzor / segment_3_wewn_*, segment_3_zewn_*'),
-   (PW + 'segment_4_wewn_baza', 'Segment 4, wierzch i tacka', 'pudelko_wzor / segment_4_wewn_*, segment_4_zewn_*'),
-   (PW + 'segment_5_baza', 'Segment 5 i pokrywka kanału', 'pudelko_wzor / segment_5_*, segment_5_pokrywka_*'),
-   (PW + 'scianka_6_baza', 'Ścianka 6', 'pudelko_wzor / scianka_6_baza + _sciezki_zewn + _bialy_wewn'),
-   (PW + 'szesciokat_przod_korpus_baza', 'Przedni sześciokąt, korpus', 'pudelko_wzor / szesciokat_przod_korpus_* (3 otwory na szkatułkę rdzenia)'),
-   (PW + 'szesciokat_przod_pokrywa_baza', 'Przedni sześciokąt, pokrywa', 'pudelko_wzor / szesciokat_przod_pokrywa_* (zagłębienie na szkatułkę rdzenia)')]),
+   ('sloty__klapka_wierzch', 'Klapka slotów, wierzch', 'sloty / klapka_wierzch + _znaki')]),
  ])]
-TEKST = [('4. SPRAWDŹ, KTÓRĄ WERSJĘ MASZ (w Make zaznaczone przed zmianą pliku)', '#1f5fa8', [
-   'Pierścienie i tarcze kryptexu: nowe mają złote trójkąty między liczbami i klikają (plik z 22 grudnia).',
-   'Szuflada kryptexu: nowa ma okno 30 mm w ściance.',
-   'Bęben teleportu: nowy (beben_baza + beben_sciezki) ma paski na pełnej ściance.',
-   'Szkatułka, logo i koło-klucz: nowe kontury mają 0,85 mm. Okucia przód: nowe mają okrągłą dziurkę.']),
-  ('5. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [
-   'Bęben i koło serwa bębna, cały kryptex, dźwignia i popychacz klapki.',
-   'Korba, sprzęgło i uchwyt enkodera, śrubokręt / antena, kielich anteny, wkładka klucza zasilania.',
-   'Segmenty z gwiazdozbiorami, baterie, kapsuła, tabliczki fal i soczewka, tryby, szkatułka.'])]
+TEKST = [('4. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [
+   'Pleksa 296,5 × 148 × 3 mm, folia chromowa, koła, płyta z trybami, boki schowka, szufladka i podstawka ESP.',
+   'Zamek: 3 pierścienie z glifami, środek i zawleczka.',
+   'Klapa nieba, zaślepki i uchwyt serwa. Rygle, tarcza, pokrętło i suwaki klapki slotów.',
+   'Rurka zawiasu wieży Ø8 × 76. Szkatułka rdzenia, szkatułka z bateriami, baterie, kapsuła.',
+   'Tabliczki fal i soczewka. Segmenty z gwiazdozbiorami. Cały kryptex, dźwignia i popychacz klapki, koło serwa bębna.',
+   'Korba, sprzęgło, uchwyt enkodera, śrubokręt / antena.'])]
 
 
 def zawin(d, t, f, szer):
@@ -83,7 +81,7 @@ for nr, (tyt, pod, sekcje) in enumerate(STRONY):
             for t in lin:
                 for j, l in enumerate(zawin(d, t, F(21), W - 2 * M - 30)): d.text((M + (0 if j else 0) + 24, y), l, font=F(21), fill='#222'); (d.ellipse((M + 6, y + 9, M + 13, y + 16), fill=kol) if j == 0 else None); y += 28
             y += 12
-    d.text((M, H - 40), f'Pliki są w Claude\\Rebirth\\cad\\stl. „+” oznacza: wczytaj razem jako 1 obiekt. Strona {nr + 1} z 2.', font=F(18), fill='#666')
+    d.text((M, H - 40), f'Pliki są w Claude\\Rebirth\\cad\\stl, zamek w Claude\\Rebirth\\cad\\druk\\zamek. „+” oznacza: wczytaj razem jako 1 obiekt. Strona {nr + 1} z 2.', font=F(18), fill='#666')
     print('strona', nr + 1, 'zajęte do y', y, 'z', H - 50); assert y < H - 45; ark.append(im)
 OUT = os.path.join(TU, 'podglad', 'zmiany_wydruk'); ark[0].save(OUT + '.pdf', save_all=True, append_images=ark[1:], resolution=150)
 o = Image.new('RGB', (W * 2, H)); o.paste(ark[0], (0, 0)); o.paste(ark[1], (W, 0)); o.save(OUT + '.png'); print(OUT + '.pdf')

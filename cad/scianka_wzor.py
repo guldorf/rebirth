@@ -17,8 +17,9 @@ import numpy as np, manifold3d as m3, trimesh
 
 TU = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(TU, 'stl', 'pudelko_wzor'); os.makedirs(OUT, exist_ok=True)
-BAZA_STL = os.path.join(TU, 'stl', 'pudelko', 'scianka_300x100.stl')   # z scianka.scad (L 300, W 100, T 6)
-L, W, T = 300.0, 100.0, 6.0
+from wymiary import W                                                # 110 od 2026-12-24
+BAZA_STL = os.path.join(TU, 'stl', 'pudelko', 'scianka_300x110.stl')   # z scianka.scad (L 300, W 110, T 6)
+L, T = 300.0, 6.0
 E = T / 2 + 0.4                 # krawędź płyty przy osi zawiasu (jak w scianka.scad)
 WGL = 0.6                       # głębokość wkładki ścieżek = 3 warstwy po 0,2 mm
 SZER = 2.03                     # szerokość ścieżki = wieża (wieza_pionowa: 2 × REL_R)

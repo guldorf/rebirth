@@ -7,6 +7,7 @@
 # Uruchom: python cad/segment1_wzor.py   → cad/podglad/segment1_wzor.png
 import os, sys, math, random, functools
 import numpy as np, manifold3d as m3
+from wymiary import SR
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 POLE = (8.0, 92.0, 10.0, 290.0)                 # dno w ramce klapki
@@ -89,13 +90,14 @@ def relief(z_lica):
 
 
 def rzut():
+    from wymiary import D                       # segment 110 mm: wzór przesunięty na środek (rysowany w układzie 0…100)
     import wieza_pionowa, wieza as W                                                                    # noqa: F401
     s = m3.CrossSection()
     for l in linie():
         z = W.zaokr_zgiecia(l)
         for a, b in zip(z[:-1], z[1:]):
             s += m3.CrossSection.batch_hull([m3.CrossSection.circle(W.REL_R, 24).translate(list(map(float, p))) for p in (a, b)])
-    return s
+    return s.translate([D, 0])
 
 
 def podglad(plik):
@@ -109,10 +111,10 @@ def podglad(plik):
     dno = K.segment1_wewn().slice(K.DNO_P - 0.05); ramka = K.segment1_wewn().slice(K.DNO_P + 4.5); wz = rzut()
     fig, axs = plt.subplots(2, 1, figsize=(15, 11.2), facecolor='#120f0b')
     for ax, t in zip(axs, ('po zdjęciu klapki: puste sloty', 'z wstawionymi bateriami (kwadraty 30 × 30)')):
-        ax.set_facecolor('#120f0b'); ax.set_aspect('equal'); ax.axis('off'); ax.set_xlim(0, 300); ax.set_ylim(-100, 0); ax.set_title(t, color='#d9c48a', fontsize=13)
+        ax.set_facecolor('#120f0b'); ax.set_aspect('equal'); ax.axis('off'); ax.set_xlim(0, 300); ax.set_ylim(-2 * SR, 0); ax.set_title(t, color='#d9c48a', fontsize=13)
         rys(ax, dno, fc='#a39a84', ec='none'); rys(ax, ramka, fc='#8b826d', ec='none'); rys(ax, wz, fc='#f4f1e8', ec='#6d6656', lw=0.7)
     for k, y in enumerate(C):
-        axs[1].add_patch(Rectangle((y - A, -50 - A), 30, 30, fc='#6f6a60', ec='#2a2822', lw=1)); axs[1].text(y, -50, str(k + 1), color='#f4f1e8', fontsize=20, ha='center', va='center')
+        axs[1].add_patch(Rectangle((y - A, -SR - A), 30, 30, fc='#6f6a60', ec='#2a2822', lw=1)); axs[1].text(y, -SR, str(k + 1), color='#f4f1e8', fontsize=20, ha='center', va='center')
     plt.tight_layout(); fig.savefig(plik, dpi=85, facecolor='#120f0b'); plt.close(fig)
 
 
@@ -120,7 +122,7 @@ if __name__ == '__main__':
     import itertools
     q = [_q(l, 0.4) for l in linie()]; m = min(np.sqrt(((a[:, None] - b[None]) ** 2).sum(-1).min()) for a, b in itertools.combinations(q, 2))
     w = rzut(); kw = m3.CrossSection()
-    for y in C: kw += m3.CrossSection.square([30, 30], True).translate([50.0, y])
+    for y in C: kw += m3.CrossSection.square([30, 30], True).translate([SR, y])
     x0, y0, x1, y1 = w.bounds()
     print(f'kresek: {len(zarysy())} zarysów + {len(tlo())} tła, razem {sum(map(dl, linie())):.0f} mm | najmniejszy odstęp osi {m:.2f} | kreski / podstawy baterii {(w ^ kw).area():.3f} mm² | zasięg x {x0:.1f}…{x1:.1f}, y {y0:.1f}…{y1:.1f} (pole {POLE})')
     podglad(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'podglad', 'segment1_wzor.png'))

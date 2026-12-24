@@ -6,7 +6,8 @@
 #   - oś: rurka Ø8 / Ø5,6 × 76 (w teście było 84 — zawias ma 92 mm zamiast 100, bo po bokach są knykcie zawiasów ścianek),
 #   - przewody: z wnętrza kołnierza kanałem w płycie do skrajnego knykcia, rurką przez oś i z drugiego końca do wnęki segmentu 2.
 #     Rurkę wsuwa się od strony x = 0 segmentu 2, ZANIM dojdzie sąsiednia ścianka.
-# Układ: x = szerokość segmentu 2 (0…100), y = od osi zawiasu w głąb sześciokąta, z = 0 spód (zewnątrz pudełka), oś zawiasu z = 7.
+# Od 2026-12-24 segment ma 110 mm (cad/wymiary.py); zawias i rurka te same, przesunięte na środek (x 9…101).
+# Układ: x = szerokość segmentu 2 (0…110), y = od osi zawiasu w głąb sześciokąta, z = 0 spód (zewnątrz pudełka), oś zawiasu z = 7.
 #   Zamknięte pudełko: sześciokąt pionowo, wieża leży ścianą 0 na blacie. Otwarte: sześciokąt płasko, wieża stoi.
 # Druk: spodem do stołu, bez podpór (knykcie z otworem w kroplę). 3 pliki = 1 obiekt: baza + białe ścieżki (spód) + biała warstwa (góra).
 # Uruchom: python cad/szesciokat_tyl.py → cad/stl/pudelko_wzor/szesciokat_tyl_* i podgląd cad/podglad/szesciokat_tyl.png
@@ -21,14 +22,15 @@ TU = os.path.dirname(os.path.abspath(__file__))
 T, KOLN = 6.0, 14.0                      # płyta, kołnierz (wieża stoi 20 mm nad spodem, 14 nad blatem)
 R, ZO, OTW, LUZ = 7.0, 7.0, 8.4, 0.4     # zawias jak w teście: knykieć Ø14, oś 7 nad spodem, otwór Ø8,4
 E = R + LUZ
-X0, X1 = 4.0, 96.0                       # zawias (między knykciami długich zawiasów ścianek)
+from wymiary import W as BOK_W, D as DX, AP_OS
+X0, X1 = 4.0 + DX, 96.0 + DX                       # zawias (między knykciami długich zawiasów ścianek)
 KON, N_WEW = 18.0, 6                     # skrajne knykcie, ile wewnętrznych
 RURA_D, RURA_DW = 8.0, 5.6
-RURA = (12.0, 88.0)                      # rurka: x od (koniec w knykciu segmentu) do (opór w knykciu sześciokąta)
+RURA = (12.0 + DX, 88.0 + DX)                      # rurka: x od (koniec w knykciu segmentu) do (opór w knykciu sześciokąta)
 OS_Y = 299.2                             # oś zawiasu w układzie segmentu 2 (y); lico sześciokąta staje 0,2 mm za końcem ścianek
 W_LICO = -0.8                            # ściana 0 wieży (y); po zamknięciu 0,2 mm nad blatem
-YC, XC = W_LICO + W.AP, 50.0             # środek wieży
-YH = 82.6                                # środek sześciokąta = oś pudełka
+YC, XC = W_LICO + W.AP, BOK_W / 2             # środek wieży
+YH = AP_OS - 4.0                                # środek sześciokąta = oś pudełka
 SR_SL, SR_PIL = 6.0, 1.3                 # słupki pod wkręty wieży: promień, otwór Ø2,6
 
 
@@ -88,7 +90,7 @@ def knykcie_segmentu():
     return d.translate([0, OS_Y, 0]), o.translate([0, OS_Y, 0])
 
 def kanal_segmentu():                    # od końca rurki (x 4…12) do wnęki segmentu
-    return (pudlo(X0 + 2, RURA[0], -E - 0.01, 0, 1.6, 4.4) + pudlo(X0 + 2, 18, -30, -E + 0.01, 1.6, 4.4)).translate([0, OS_Y, 0])
+    return (pudlo(X0 + 2, RURA[0], -E - 0.01, 0, 1.6, 4.4) + pudlo(X0 + 2, 18 + DX, -30, -E + 0.01, 1.6, 4.4)).translate([0, OS_Y, 0])
 
 def rura(): return (m3.Manifold.cylinder(RURA[1] - RURA[0], RURA_D / 2, RURA_D / 2, 48) - m3.Manifold.cylinder(200, RURA_DW / 2, RURA_DW / 2, 48).translate([0, 0, -1]))
 def rura_w_osi(): return rura().rotate([0, 90, 0]).translate([RURA[0], 0, ZO])
@@ -123,8 +125,8 @@ if __name__ == '__main__':
         w = z_wiezy(W.pryzma(W.kolo(1.5, Hc, 24), -8.0, 3.0)); print('  wkręt M3 × 12: przechodzi przez ucho', kol(w, P1) == 0, '| trzyma w kołnierzu na', round(kol(w, H) / (math.pi * (1.5 ** 2 - 1.3 ** 2)), 1), 'mm')
     import segment_2cz as S2
     tacka, wz, *_ = S2.segment(2); SEG = tacka + wz
-    dr = [pudlo(89, 93, 0.5, 34, 2.3, 4.3), pudlo(89, 93, 30, 34, 2.3, 30), pudlo(20, 87, -1.5, 1.5, 5.5, 8.5), pudlo(86, 93, -1.5, 1.5, 5.5, 8.5), pudlo(89, 93, 0.5, 3, 3.8, 8)]
-    print('  przewody: droga kołnierz → knykieć → oś wolna w sześciokącie:', [kol(x, H) for x in dr], '| oś → wnęka segmentu 2:', kol(pudlo(6.5, 11.5, 262, OS_Y - 0.5, 1.8, 4.2), tacka), kol(pudlo(6.6, 11.5, 262, 272, 1.8, 4.2), wz))
+    dr = [m.translate([DX, 0, 0]) for m in (pudlo(89, 93, 0.5, 34, 2.3, 4.3), pudlo(89, 93, 30, 34, 2.3, 30), pudlo(20, 87, -1.5, 1.5, 5.5, 8.5), pudlo(86, 93, -1.5, 1.5, 5.5, 8.5), pudlo(89, 93, 0.5, 3, 3.8, 8))]
+    print('  przewody: droga kołnierz → knykieć → oś wolna w sześciokącie:', [kol(x, H) for x in dr], '| oś → wnęka segmentu 2:', kol(pudlo(6.5 + DX, 11.5 + DX, 262, OS_Y - 0.5, 1.8, 4.2), tacka), kol(pudlo(6.6 + DX, 11.5 + DX, 262, 272, 1.8, 4.2), wz))
     WIEZA = z_wiezy(W.pryzma(W.dziesieciokat(W.AP), 0, W.KORP + W.DACH))
     print('  rurka / segment 2:', kol(na_segment(rura_w_osi(), 0), SEG))
     naj = max((kol(na_segment(H, a), SEG), kol(na_segment(WIEZA, a), SEG), a) for a in range(0, 91, 5))
@@ -139,9 +141,9 @@ if __name__ == '__main__':
     seg = [(tb[0], D), (tb[2], B), (wb[0], D), (wb[1], B)]
     hexo = lambda a: [(na_segment(b, a), G), (na_segment(s, a), B), (na_segment(g, a), B), (na_segment(rura_w_osi(), a), '#c9ccd2')]
     im = Image.new('RGB', (1800, 1130), (246, 242, 233)); d = ImageDraw.Draw(im); fo = lambda n, r: ImageFont.truetype(n, r)
-    im.paste(render(seg + hexo(0), 35, 42, 1180, 2.55, (50, 262, 5), 860), (0, 60))
-    im.paste(render(seg + hexo(0), 0, 90, 600, 4.6, (50, 306, 5), 420), (1190, 90))
-    im.paste(render(seg, 0, 90, 600, 4.0, (50, 160, 5), 560), (1190, 560))
+    im.paste(render(seg + hexo(0), 35, 42, 1180, 2.55, (XC, 262, 5), 860), (0, 60))
+    im.paste(render(seg + hexo(0), 0, 90, 600, 4.6, (XC, 306, 5), 420), (1190, 90))
+    im.paste(render(seg, 0, 90, 600, 4.0, (XC, 160, 5), 560), (1190, 560))
     d.text((20, 14), 'Tylny sześciokąt z wieżą: płyta + kołnierz + pełny zawias, pudełko otwarte (wieża staje na kołnierzu)', font=fo('arialbd.ttf', 26), fill=(40, 34, 24))
     f18 = fo('arial.ttf', 20)
     d.text((1190, 62), 'zawias z góry: na przemian sześciokąt / segment 2', font=f18, fill=(40, 34, 24))

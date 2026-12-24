@@ -22,7 +22,8 @@ from scianka_wzor import _odl_odc, sciezki_2d, wczytaj, SZER, KROK, ODST, WGL
 TU = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(TU, 'stl', 'pudelko_wzor'); os.makedirs(OUT, exist_ok=True)
 ZAMEK = os.path.join(TU, 'stl', 'zamek')
-HEX = 106.0; POCKET = 80.3; PIN_Y, PIN_R, GAP = 100.0, 2.5, 0.3   # jak w zamek.py
+from wymiary import W as _W
+HEX = _W + 6.0; POCKET = 80.3; PIN_Y, PIN_R, GAP = _W, 2.5, 0.3   # jak w zamek.py
 SCREWS = [(90 * math.sin(math.radians(a)), 90 * math.cos(math.radians(a))) for a in (60, 120, 180, 240, 300)]
 MARG = 3.0                       # odstęp ścieżki od krawędzi i otworów
 # zagłębienie na szkatułkę rdzenia (autor 2026-12-24): w pokrywie, od wnętrza pudełka, głębokie na białą warstwę (0,6)
@@ -182,7 +183,7 @@ if __name__ == '__main__':
             for x, y in SR_NAK + SCREWS: rysuj(ax, kolo(3.0, -x, y), '#666')
             a, b = Z_SR * [-1, 1], (Z_SR + 40 * Z_X) * [-1, 1]
             ax.annotate('', b, a, arrowprops=dict(arrowstyle='-|>', lw=2, color='#b3261e')); ax.text(*(a + [0, -9]), 'fiolka wychodzi\nw tę stronę', ha='center', va='top', fontsize=8, color='#b3261e')
-        ax.set_xlim(-110, 110); ax.set_ylim(-110, 110); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tytul, fontsize=10)
+        ax.set_xlim(-120, 120); ax.set_ylim(-120, 120); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tytul, fontsize=10)
     plt.suptitle('REBIRTH — przedni sześciokąt z paskami jak na wieży (szare koło = pierścienie zamka)', fontsize=12)
     plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'szesciokaty_wzor.png'), dpi=90)
     print('zapisano podglad/szesciokaty_wzor.png')

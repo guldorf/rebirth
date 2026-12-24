@@ -7,7 +7,8 @@
 # glebokosc(t) = odległość od SPODU pleksy do ścianek w głąb (prostopadle do pleksy).
 import math
 
-T, BOK = 6.0, 100.0
+from wymiary import W as BOK       # 110 od 2026-12-24 (trójkąt i pleksa liczone od narożnika 5|6, więc bez zmian)
+T = 6.0
 PLEKSA_GR = 3.0
 A_OD, B_OD = 78.0, 93.0          # pleksa: na ściance 5 A_OD mm od wewn. narożnika 5|6, na ściance 6 B_OD (górna krawędź)
 WIEZA_RIN = 123.2 / 2

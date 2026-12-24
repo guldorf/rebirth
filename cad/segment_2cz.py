@@ -25,10 +25,10 @@ PAS = 6.4                                # wierzch od 6,4 do 93,6 (od osi zawias
 KON = 3.0                                # ścianka końca tacki (y)
 LUZ = 0.15
 KL_Y, KL_X = 8.0, 16.0                   # klocki wierzchu pod wkręty: długość (y), szerokość (x)
-WKR_X = (30.0, 70.0)                     # wkręty na każdym końcu (x)
+WKR_X = (30.0, W - 30.0)                     # wkręty na każdym końcu (x)
 WKR_Z = (DNO + T) / 2                    # oś wkrętów (z) = środek klocka
 WKR_D, WKR_PIL, WKR_LEB = 2.3, 1.6, 4.0  # przelot w tacce, otwór pod wkręt w klocku, łeb stożkowy
-SLUPKI = [(x, y) for x in (30.0, 70.0) for y in (75.0, 150.0, 225.0)]
+SLUPKI = [(x, y) for x in (30.0, W - 30.0) for y in (75.0, 150.0, 225.0)]
 SL_D = 6.0
 # --- segment 2 (z wieżą; autor 2026-12-16): totemy i próbka bez oznaczeń na blacie — miejsce wskazuje światło pierścieni ---
 # 3 pierścienie WS2812B 12 diod (ok. Ø37 / Ø23 × 3,2 z diodami — zmierzyć) leżą na dnie tacki, diody wchodzą w kieszeń
@@ -38,16 +38,16 @@ SL_D = 6.0
 S2_PIER = {'Słońce': 250.0, 'Księżyc': 135.0, 'próbka': 60.0}
 PR_OD, PR_ID, PR_H = 37.0, 23.0, 4.2          # autor 2026-12-18: z diodami i stykiem pinowym 4,2 mm
 PR_DNO = 0.6                                   # kieszeń pierścienia w dnie tacki (pod styki), dno zostaje 1,0
-S2_SRUBA = (50.0, 194.0, 11.6 / 2)
+S2_SRUBA = (W / 2, 194.0, 11.6 / 2)
 ROWEK_W, ROWEK_G = 2.5, 0.8
 S2_KON = 273.0                                 # tu kończy się wierzch segmentu 2; dalej pełny klocek tacki pod zawiasem wieży
 JEZ_L, JEZ_Z = 2.5, (2.2, 3.6)                 # języczek wierzchu w szparze klocka: długość, wysokość od–do
 # --- segment 3: 4 tabliczki fal i soczewka w pasie przed klapą z niebem (autor 2026-12-24: „tak, przenieś” — wcześniej w segmencie 2 pod wieżą) ---
-# Klapa zaczyna się od x = 58,3 (schowek_niebo.py). Gniazda na wylot przez wierzch, dnem jest tacka; ich ścianki stoją na dnie tacki.
+# Klapa zaczyna się od x = 68,3 (schowek_niebo.py). Gniazda na wylot przez wierzch, dnem jest tacka; ich ścianki stoją na dnie tacki.
 # W zamkniętym pudełku nic ich nie przykrywa (do leżącej wieży ≥ 8 mm), więc każde gniazdo ma z boku SPRĘŻYNKĘ: od strony klapy
 # ścianka gniazda 0,9 mm ma za sobą szczelinę 0,8 × 20 mm na wylot (druk bez mostków) i garb, który dociska tabliczkę do przeciwnej
 # ścianki (ugięcie ok. 0,25 mm). Tabliczki i soczewka bez zmian.
-S3_X = 31.0
+S3_X = 36.0                                    # 2026-12-24: segment 110 mm, klapa zaczyna się od x = 68,3
 S3_TAB = [(S3_X, 50.0), (S3_X, 95.0), (S3_X, 205.0), (S3_X, 250.0)]      # środki gniazd tabliczek 30 × 30 × 4
 S3_SOCZ = (S3_X, 150.0)                        # środek gniazda soczewki 38 × 22 (gruba 4,5), dłuższym bokiem wzdłuż segmentu
 GN_LUZ, GN_SC = 0.3, 1.2                       # luz gniazda na stronę, ścianka gniazda (stoi na dnie tacki)
@@ -133,8 +133,8 @@ def segment(n):
     dod = m3.Manifold()                                             # segment 2: rowki pod pierścieniami, otwór śruby
     if n == 2:
         for y in S2_PIER.values():
-            dod += (m3.CrossSection.circle(PR_OD / 2 + 1.0, 64) - m3.CrossSection.circle(PR_ID / 2 - 1.0, 64)).translate([50.0, y]).extrude(PR_DNO + 0.01).translate([0, 0, DNO - PR_DNO])
-            dod += pudlo(50.0 - ROWEK_W / 2, 50.0 + PR_OD / 2 + 4.0, y - ROWEK_W / 2, y + ROWEK_W / 2, DNO - ROWEK_G, DNO + 0.01)
+            dod += (m3.CrossSection.circle(PR_OD / 2 + 1.0, 64) - m3.CrossSection.circle(PR_ID / 2 - 1.0, 64)).translate([W / 2, y]).extrude(PR_DNO + 0.01).translate([0, 0, DNO - PR_DNO])
+            dod += pudlo(W / 2 - ROWEK_W / 2, W / 2 + PR_OD / 2 + 4.0, y - ROWEK_W / 2, y + ROWEK_W / 2, DNO - ROWEK_G, DNO + 0.01)
         xs, ys, rs = S2_SRUBA
         dod += m3.Manifold.cylinder(T + 2, rs, rs, 48).translate([xs, ys, -1])
         tacka -= dod
@@ -158,7 +158,7 @@ def segment(n):
         xs, ys, rs = S2_SRUBA
         wz += m3.Manifold.cylinder(T - DNO - 0.1, rs + 1.6, rs + 1.6, 48).translate([xs, ys, DNO + 0.1])     # tulejka śruby do dna
         for y in S2_PIER.values():
-            kiesz_pr = (m3.CrossSection.circle(PR_OD / 2 + 1.0, 64) - m3.CrossSection.circle(PR_ID / 2 - 1.0, 64)).translate([50.0, y])
+            kiesz_pr = (m3.CrossSection.circle(PR_OD / 2 + 1.0, 64) - m3.CrossSection.circle(PR_ID / 2 - 1.0, 64)).translate([W / 2, y])
             wz -= kiesz_pr.extrude(WIE - WGL + 0.01).translate([0, 0, T - WIE - 0.01])
     # kolory: tacka = baza + ścieżki zewn. + biel na pasach przy zawiasach; wierzch = baza + biała warstwa
     if n == 2: wz -= m3.Manifold.cylinder(T + 2, S2_SRUBA[2], S2_SRUBA[2], 48).translate([S2_SRUBA[0], S2_SRUBA[1], -1])
@@ -196,8 +196,8 @@ if __name__ == '__main__':
     # segment 2: pierścienie i SS49E we wnęce, śruba wieży
     tacka2, wz2, *_ = segment(2)
     for nazwa, y in S2_PIER.items():
-        pr = (m3.CrossSection.circle(PR_OD / 2, 64) - m3.CrossSection.circle(PR_ID / 2, 64)).translate([50.0, y]).extrude(PR_H).translate([0, 0, DNO - PR_DNO + 0.01])
-        ss = pudlo(48.0, 52.0, y - 1.5, y + 1.5, DNO + 0.01, DNO + 1.5)
+        pr = (m3.CrossSection.circle(PR_OD / 2, 64) - m3.CrossSection.circle(PR_ID / 2, 64)).translate([W / 2, y]).extrude(PR_H).translate([0, 0, DNO - PR_DNO + 0.01])
+        ss = pudlo(W / 2 - 2, W / 2 + 2, y - 1.5, y + 1.5, DNO + 0.01, DNO + 1.5)
         print(f'segment 2 — pierścień {nazwa} (y {y:.0f}) / tacka, wierzch: {kol(pr, tacka2)} {kol(pr, wz2)} | SS49E / tacka, wierzch: {kol(ss, tacka2)} {kol(ss, wz2)}'
               f' | nad pierścieniem do białej warstwy {T - WGL - (DNO - PR_DNO) - PR_H:.1f} mm, dno pod nim {DNO - PR_DNO:.1f} mm | SS49E do wierzchu blatu {T - DNO - 1.5:.1f} mm')
     sr = m3.Manifold.cylinder(5.0, S2_SRUBA[2] - 0.2, S2_SRUBA[2] - 0.2, 48).translate([S2_SRUBA[0], S2_SRUBA[1], T - 5.0])
@@ -206,7 +206,7 @@ if __name__ == '__main__':
     for nazwa, m in zip([f'tabliczka fal {k + 1}' for k in range(4)] + ['soczewka'], fale):
         dos = m.translate([-GN_LUZ + 0.01, 0, 0]); bb = m.bounding_box()
         print(f'segment 3 — {nazwa}: pod blatem o {T - bb[5]:.2f} mm | dociśnięta do ścianki / tacka {kol(dos, tacka3)}, wierzch bez sprężynki {kol(dos, wz3 - bel)}, garb sprężynki {kol(dos, bel)} (> 0 = trzyma)'
-              f' | szczelina za ścianką {SP_SZ} mm (ugięcie {SP_GARB - 2 * GN_LUZ:.2f}) | do klapy {58.27 - bb[3]:.1f} mm')
+              f' | szczelina za ścianką {SP_SZ} mm (ugięcie {SP_GARB - 2 * GN_LUZ:.2f}) | do klapy {W - 41.73 - bb[3]:.1f} mm')
     print('segment 2 — śruba wieży Ø11,2 na 5 mm / tacka, wierzch:', kol(sr, tacka2), kol(sr, wz2))
     # wkręt w otworach: przelot w tacce współosiowy z otworem w klocku
     tacka, wz, *_ = segment(3)
@@ -226,13 +226,13 @@ if __name__ == '__main__':
     for m, kolor in ((tacka, '#c9a24a'), (wz, '#e8dcb0')):
         rys(a1, m.rotate([90, 0, 0]).slice(150.0).scale([1, -1]), kolor)
         rys(a1, m.rotate([90, 0, 0]).slice(KON + 3.0).scale([1, -1]).translate([0, 9]), kolor)
-    a1.set_xlim(-5, 105); a1.set_ylim(-2, 17); a1.set_aspect('equal'); a1.axis('off')
+    a1.set_xlim(-5, W + 5); a1.set_ylim(-2, 17); a1.set_aspect('equal'); a1.axis('off')
     a1.set_title('przekrój w poprzek: na dole w połowie długości (słupek), na górze przy końcu (klocek z wkrętem)\n'
                  'złota = część zewnętrzna (tacka z zawiasami), jasna = wierzch (blat); między nimi wnęka 2,8 mm', fontsize=10)
     rys(a2, wz.slice(3.0), '#e8dcb0')
     for poly in tacka.slice(3.0).to_polygons():
         a2.add_patch(Pg(np.asarray(poly), closed=True, fc='none', ec='#8a6a2c', lw=0.5))
-    a2.set_xlim(-5, 105); a2.set_ylim(-5, 305); a2.set_aspect('equal'); a2.axis('off')
+    a2.set_xlim(-5, W + 5); a2.set_ylim(-5, 305); a2.set_aspect('equal'); a2.axis('off')
     a2.set_title('rzut na wysokości wnęki: klocki z wkrętami na końcach,\n6 słupków; obrys tacki brązowy', fontsize=10)
     fig.suptitle('REBIRTH — segment blatu z dwóch części (6 mm, ścianki 2–4), 2026-12-16', fontsize=13)
     plt.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'podglad', 'segment_2cz.png'), dpi=85, bbox_inches='tight')

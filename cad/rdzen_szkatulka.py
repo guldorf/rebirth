@@ -30,7 +30,7 @@ from bateria import zapisz, raport
 SEG = 96
 BOK = 62.0                                  # bok sześciokąta szkatułki — największy, który w zamkniętym pudełku omija oba schowki
 PRZES = 23.0                                # od 2026-12-24: środek szkatułki 23 mm od środka zamka w stronę SEGMENTU 2 (na osi wieży; wcześniej 29 mm w stronę wierzchołka)
-                                            # — w zamkniętym pudełku ok. 4–5 mm luzu dookoła; pokazuje to zagłębienie w sześciokącie (szesciokaty_wzor.py)
+                                            # — w zamkniętym pudełku (segmenty 110 mm) ponad 12 mm luzu dookoła, zmieściłby się bok do ok. 70; pokazuje to zagłębienie w sześciokącie (szesciokaty_wzor.py)
 SC, DNO = 2.4, 1.2                          # ścianka, dno
 AP = BOK * math.sqrt(3) / 2                 # odległość środka od ścianki (zewn.) 53,7
 WEW_X = AP - SC                             # wewnętrzna strona ścianki

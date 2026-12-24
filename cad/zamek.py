@@ -26,7 +26,8 @@ sys.stdout.reconfigure(encoding='utf-8')
 DIR = os.path.dirname(os.path.abspath(__file__))
 # ---------------- parametry ----------------
 SOL = [4, 9, 2]          # numery właściwych glifów (zew., środ., wewn.), liczone od góry zgodnie z zegarem; 0 = pierwszy
-HEX = 106.0              # bok sześciokąta zamka (osie zawiasów pudełka leżą na sześciokącie o boku 100; ścianki i knykcie sięgają 103,5)
+from wymiary import W as _W
+HEX = _W + 6.0           # bok sześciokąta zamka (osie zawiasów pudełka leżą na sześciokącie o boku W = 110; ścianki i knykcie sięgają W + 3,5)
 B = [80.0, 61.77, 43.23, 25.02]   # granice: kieszeń / zew|środ / środ|wewn / wewn|środek (z pliku glifów)
 POCKET = 80.3            # promień kieszeni na pierścienie
 GAP = 0.3                # SZCZELINA między ruchomymi częściami — wszędzie 0,3 mm (decyzja autora 2026-12-03)
@@ -38,7 +39,7 @@ Z0, ZA, ZT = 5.0, 8.0, 12.0          # spód pierścieni, początek stożka, prz
 RG = [71.0, 52.0, 33.0]  # promień rowka (bolce zasuwki)
 RD = [76.0, 56.0, 37.5]  # promień dołków zatrzasku
 TRAVEL = 3.5             # skok zasuwki
-PIN_Y, PIN_R = 100.0, 2.5   # zawleczka Ø5 na osi górnego szwu pudełka (wierzchołek sześciokąta osi o boku 100)
+PIN_Y, PIN_R = _W, 2.5   # zawleczka Ø5 na osi górnego szwu pudełka (wierzchołek sześciokąta osi o boku W)
 PIN_CORE = PIN_R - 0.6      # rdzeń w rowku (Ø3,8) — rowek 0,6 jak wcześniej
 FIL_D, FIL_GL = 1.85, 11.0  # otwór od tyłu na filament 1,75 (oś szwu), głębokość — klej CA
 GLYPH_DEPTH = 0.8        # głębokość wpustu glifów (drugi kolor)

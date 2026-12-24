@@ -4,7 +4,7 @@
 use <scianka.scad>
 
 MODE = "zamkniete";
-W = 100; T = 6; R = T / 2;   // muszą być takie same jak w scianka.scad
+W = 110; T = 6; R = T / 2;   // muszą być takie same jak w scianka.scad
 
 // położenie ścianki k w zamkniętym sześciokącie (oś pudełka wzdłuż Y, sześciokąt w płaszczyźnie XZ)
 module na_miejscu(k) {

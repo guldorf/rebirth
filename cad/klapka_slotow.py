@@ -212,21 +212,22 @@ def pokrywa():
 # w poprzek przy końcu y = 300 i od 2026-12-24 (autor) PRZEZ zawias 1|5 (x = 0): wylot dołem, na wysokości osi zawiasu, prosto w okno
 # zawiasu i kanał segmentu 5 (segment_5.py). Bok ramki jest pełny.
 import bateria_kostka as _BK
-SLOT_X, SLOT_DY = 50.0, 38.0
+from wymiary import W as SZ_W, D as DX, SR as SRO       # segment 110 mm od 2026-12-24: klapka i sloty bez zmian, na środku
+SLOT_X, SLOT_DY = SRO, 38.0
 SLOTY_Y = [150.0 + (k - 3) * SLOT_DY for k in range(7)]
 LED_DX = 19.5                                   # odsunięcie kanału przewodów od slotów
 ROW_X, ROW_W = SLOT_X + LED_DX, 12.0
 SLOT_LUZ = _BK.ZL_LUZ + 0.02                    # 0,17
 PAS_X, KON_Y, WB = 6.4, 3.0, 0.15               # pas z zawiasami, ścianka końca, luz wierzchu w tacce
-KOR = (61.5, 90.0, 26.0, 274.5, 288.5, 6.1)     # korytarze (autor 2026-12-24: „zwiększ tą przestrzeń na przewody do maksimum”): x od–do wzdłuż slotów,
+KOR = (61.5 + DX, SZ_W - 10.0, 26.0, 274.5, 288.5, 6.1)     # korytarze (autor 2026-12-24: „zwiększ tą przestrzeń na przewody do maksimum”): x od–do wzdłuż slotów,
                                                 # y początku, y od–do w poprzek (dalej są wkręty), sufit z (nad nim 0,8 bazy + 0,6 bieli)
-ZEB = (75.0, 76.6, 11.0)                        # żebro w środku szerokiego korytarza: x od–do, pół długości (przerwy 16 mm przy slotach)
+ZEB = (82.5, 84.1, 11.0)                        # żebro w środku szerokiego korytarza: x od–do, pół długości (przerwy 16 mm przy slotach)
 WYJ = (283.0, 297.0, 4.6)                       # wylot przewodów w stronę zawiasu 1|5: y od–do (= okno zawiasu w segment_5.py), sufit z
 
 
 def _profil(l):                                 # przekrój (x, z) wnętrza tacki: od z 3,6 skos 45° na zewnątrz (ramka stoi szeroko bez podpór)
     a = PAS_X + l; b = PAS_X - 2.4 + l
-    return [(a, 0), (a, 3.6), (b, 6.0), (b, 9), (100 - b, 9), (100 - b, 6.0), (100 - a, 3.6), (100 - a, 0)]
+    return [(a, 0), (a, 3.6), (b, 6.0), (b, 9), (SZ_W - b, 9), (SZ_W - b, 6.0), (SZ_W - a, 3.6), (SZ_W - a, 0)]
 
 
 def _wzdluz(pts, y0, y1): return m3.CrossSection([pts], m3.FillRule.NonZero).extrude(y1 - y0).rotate([90, 0, 0]).translate([0, y1, 0]) if y1 > y0 else m3.Manifold()
@@ -252,15 +253,15 @@ def numery():                                   # 1–7 od spodu wierzchu, przy 
     from bateria import napis
     m = m3.Manifold()
     for k, y in enumerate(SLOTY_Y):
-        m += ext(napis(str(k + 1), 9.0, 12.0).rotate(90).mirror([1, 0]).translate([28.0, y]), 0, SKORA + 0.1 + 0.6)
+        m += ext(napis(str(k + 1), 9.0, 12.0).rotate(90).mirror([1, 0]).translate([28.0 + DX, y]), 0, SKORA + 0.1 + 0.6)
     return m
 
 
 def segment1_wewn():
-    w = _wzdluz(_profil(WB), KON_Y + WB, 300 - KON_Y - WB) ^ ext(prost(0, 100, 0, 300), SKORA + 0.1, 6.0)
-    w += ext(prost(3.5, 96.5, KON_Y + WB, 300 - KON_Y - WB), 6.05, DNO_P + FT) + ext(prost(6.6, 93.4, KON_Y + WB, 300 - KON_Y - WB), 5.9, 6.1)
-    w -= ext(prost(8, 92, 10, 290), DNO_P, 30)
-    for x0, x1, yr in ((50 - FX - WYS_R - 0.3, 9.0, 150 + Y_R), (91.0, 50 + FX + WYS_R + 0.3, 150 - Y_R)):
+    w = _wzdluz(_profil(WB), KON_Y + WB, 300 - KON_Y - WB) ^ ext(prost(0, SZ_W, 0, 300), SKORA + 0.1, 6.0)
+    w += ext(prost(3.5, SZ_W - 3.5, KON_Y + WB, 300 - KON_Y - WB), 6.05, DNO_P + FT) + ext(prost(6.6, SZ_W - 6.6, KON_Y + WB, 300 - KON_Y - WB), 5.9, 6.1)
+    w -= ext(prost(8 + DX, 92 + DX, 10, 290), DNO_P, 30)
+    for x0, x1, yr in ((SRO - FX - WYS_R - 0.3, 9.0 + DX, 150 + Y_R), (91.0 + DX, SRO + FX + WYS_R + 0.3, 150 - Y_R)):
         w -= ext(prost(x0, x1, yr - 8.6, yr + 8.6), DNO_P + A0 - 0.3, DNO_P + A1 + 0.3)
     return w - wneki_wierzchu() - _wkrety(False) - numery()
 
@@ -281,7 +282,7 @@ def segment1_zewn():
     """(baza, ścieżki od spodu)"""
     from scianka_wzor import wczytaj, OUT
     b, s, bw = (wczytaj(os.path.join(OUT, f'scianka_1_{n}.stl')) for n in ('baza', 'sciezki_zewn', 'bialy_wewn'))
-    kiesz = _wzdluz(_profil(0), KON_Y, 300 - KON_Y) ^ ext(prost(-1, 101, -1, 301), SKORA, 20)
+    kiesz = _wzdluz(_profil(0), KON_Y, 300 - KON_Y) ^ ext(prost(-1, SZ_W + 1, -1, 301), SKORA, 20)
     wyl = ext(prost(-1.0, 9.0, *WYJ[:2]), SKORA, 9.0)                            # wylot przewodów przez pas przy zawiasie 1|5
     b = (b + bw) - kiesz - _wkrety(True) - wyl
     for y in SLOTY_Y: b += podporki_uszu(SLOT_X, y)
@@ -333,7 +334,7 @@ def proba_pelna(luz=None):
     return gora.rotate([180, 0, 0]).translate([0, 0, DNO_P]), spod
 
 
-def w_segmencie(m, dz=0.0): return m.translate([50, 150, DNO_P + dz])
+def w_segmencie(m, dz=0.0): return m.translate([SRO, 150, DNO_P + dz])
 
 
 # ---------------- kontrole ----------------
@@ -390,7 +391,7 @@ def kontrole():
                + st(_BK.ZL_UCHO_L, _BK.ZL_UCHO_W).extrude(_BK.ZL_UCHO_T).translate([0, 0, DNO_P - _BK.ZL_UCHO_Z - _BK.ZL_UCHO_T])).translate([SLOT_X, y, 0])
     print(f'  segment: tacka / wierzch {kol(zb + zs, ww):.3f} | złącza pogo / wierzch {kol(zl, ww):.3f}, / tacka {kol(zl, zb):.3f} | części wierzchu: {len(ww.decompose())}, tacki: {len((zb + zs).decompose())}'
           f' | złącze ruszone w górę o 0,3: {kol(zl.translate([0, 0, 0.3]), ww):.2f}, w dół: {kol(zl.translate([0, 0, -0.3]), zb):.2f} (> 0 = trzyma)')
-    wa, wc = segment1_wewn_para(); pods = sum((ext(prost(35, 65, y - 15, y + 15), DNO_P - 2, DNO_P) for y in SLOTY_Y), m3.Manifold()); kr = ww - wa - wc
+    wa, wc = segment1_wewn_para(); pods = sum((ext(prost(SRO - 15, SRO + 15, y - 15, y + 15), DNO_P - 2, DNO_P) for y in SLOTY_Y), m3.Manifold()); kr = ww - wa - wc
     print(f'  wzór wierzchu: baza / ścieżki {kol(wa, wc):.3f} | poza dawną bryłą {(wa + wc - ww).volume():.3f} | rowki {kr.volume():.2f} mm³ (0 = zlicowane), wierzch bieli {wc.bounding_box()[5]:.2f} przy licu {DNO_P}, spód bieli {wc.bounding_box()[2]:.2f} (korytarz przewodów do {KOR[5]})'
           f' | wzór pod podstawami baterii {kol(wc + kr, pods):.3f} | ścieżek: {len(wc.decompose())}, części bazy: {len(wa.decompose())}')
     bb = SG.bounding_box(); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')

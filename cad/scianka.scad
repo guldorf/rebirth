@@ -6,7 +6,7 @@
 // Przez knykcie przechodzi oś: filament 1,75 mm albo pręt mosiężny 2 mm.
 
 L    = 300;   // długość ścianki (wzdłuż osi zawiasu), mm
-W    = 100;   // rozstaw osi zawiasów = bok sześciokąta, mm
+W    = 110;   // rozstaw osi zawiasów = bok sześciokąta, mm (autor 2026-12-24: 100 → 110; = cad/wymiary.py)
 T    = 6;     // grubość ścianki, mm
 N    = 10;    // liczba segmentów zawiasu na długości (parzysta)
 GAP  = 0.4;   // luz między segmentami wzdłuż osi
