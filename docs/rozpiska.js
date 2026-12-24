@@ -13,10 +13,9 @@ const ROZPISKA = [
     { id: 'rek-dyplom', co: 'Dyplom A5 (urwany za „dr hab.”, bez inicjału)', plik: 'rekwizyty/dyplom_caly_A5_do_druku.pdf' },
     { id: 'rek-ksiazki', co: 'List z 30 książkami A4 (nowa wersja 2026-12-05: bez P.S., na dole szkic mechanizmu)', plik: 'rekwizyty/list_ksiazki_A4.pdf', info: 'znacznik AR (ksiazki.mind) — starej wersji soczewka nie rozpozna; matowy papier' },
     { id: 'rek-fiolka', co: 'Fiolka szklana z korkiem (antidotum)', info: 'zakup' },
-    { id: 'rek-dziennik', domyslnie: true, co: 'Strona z dziennika Zegarmistrza (kryptex)', czeka: 'plik do przygotowania (błędne słowa → kod 11 10 8 …)' },
+    { id: 'rek-dziennik2', co: 'Strona z dziennika Zegarmistrza A5: 5 zdań (kod kryptexu 11 · 10 · 8 · 3 · 15) + wiersz totemów (wersja 2026-12-24)', plik: 'rekwizyty/strona_dziennika_A4.pdf', info: 'wyciąć 148 × 210, złożyć na trzy, potem na pół (74 × 70 mm); razem z karteczką Atlas w środku stoi za kryptexem, przy ścianach 3 i 4 wieży; bez wiersza gracze nie wiedzą, kiedy postawić Koguta i Sowę' },
     { id: 'rek-matma', co: 'Kartka i ołówek do zagadki matematycznej (krok Zapłon reaktora; warunki są na telefonach)', czeka: 'nic — położyć przy grze' },
-    { id: 'rek-atlas', co: 'Karteczka Atlas z ukrytą naklejką NFC (NTAG213/215), zapisany adres https://guldorf.github.io/rebirth/atlas.html?nfc=1', czeka: 'naklejka NFC + grafika karteczki; adres zapisać np. aplikacją NFC Tools' },
-    { id: 'rek-wiersz', co: 'Wiersz totemów (dzień i noc)', info: 'na stronie dziennika Zegarmistrza z kryptexu (autor 2026-12-16) — dopisać na tę stronę' },
+    { id: 'rek-atlas', co: 'Karteczka Atlas 50 × 66 mm z ukrytą naklejką NFC (NTAG213/215, do Ø 30 mm), zapisany adres https://guldorf.github.io/rebirth/atlas.html?nfc=1', plik: 'rekwizyty/karteczka_atlas_A4.pdf', info: 'papier 160–200 g, 2 sztuki na arkuszu; zgiąć na pół, naklejka w środku za kółkiem z literą Z.; adres zapisać np. aplikacją NFC Tools; sprawdzić telefonem przed włożeniem do wieży', czeka: 'naklejka NFC (zakup)' },
   ] },
   { id: 'druk', nazwa: 'Wydruki 3D', opis: 'najpierw testy, potem komplety', lista: [
     { id: 'druk-zawias', co: 'Test zawiasu 60 × 40 × 2', plik: 'cad/stl/testy/test_zawiasu_60x40.stl', domyslnie: true, info: 'zrobione 2026-12-03: filament wchodzi z delikatnym luzem' },
