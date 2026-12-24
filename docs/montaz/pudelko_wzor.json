@@ -204,14 +204,14 @@
   },
   {
    "id": "s5",
-   "nazwa": "ścianka 5",
+   "nazwa": "segment 5 — z kanałem na przewody slotów",
    "kolor": "#c9a24a",
    "wybuch": [
     0.0,
     27.499999999999982,
     -47.631397208144136
    ],
-   "plik": "scianka_5_baza.stl",
+   "plik": "segment_5_baza.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -222,14 +222,14 @@
   },
   {
    "id": "s5b",
-   "nazwa": "ścianka 5 — ścieżki",
+   "nazwa": "segment 5 — ścieżki",
    "kolor": "#f4f1ea",
    "wybuch": [
     0.0,
     27.499999999999982,
     -47.631397208144136
    ],
-   "plik": "scianka_5_sciezki_zewn.stl",
+   "plik": "segment_5_sciezki_zewn.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -240,20 +240,56 @@
   },
   {
    "id": "s5w",
-   "nazwa": "ścianka 5 — biała warstwa od środka",
+   "nazwa": "segment 5 — biała warstwa od środka",
    "kolor": "#f4f1ea",
    "wybuch": [
     0.0,
     27.499999999999982,
     -47.631397208144136
    ],
-   "plik": "scianka_5_bialy_wewn.stl",
+   "plik": "segment_5_bialy_wewn.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     297.0,
     78.4,
     45.6
+   ]
+  },
+  {
+   "id": "s5p",
+   "nazwa": "segment 5 — pokrywka kanału",
+   "kolor": "#b8a06a",
+   "wybuch": [
+    0.0,
+    15.124999999999991,
+    -26.197268464479276
+   ],
+   "plik": "segment_5_pokrywka_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    36.0,
+    47.7,
+    28.6
+   ]
+  },
+  {
+   "id": "s5pb",
+   "nazwa": "segment 5 — biała warstwa pokrywki",
+   "kolor": "#f4f1ea",
+   "wybuch": [
+    0.0,
+    15.124999999999991,
+    -26.197268464479276
+   ],
+   "plik": "segment_5_pokrywka_bialy.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    36.0,
+    44.7,
+    26.2
    ]
   },
   {

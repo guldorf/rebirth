@@ -203,7 +203,8 @@ def pokrywa():
 #   WIERZCH (segment1_wewn): dno 7,5 z 7 slotami (jak próbka z luzem 0,17 — autor 2026-12-23: „złącze pogo dobrze wchodzi”) i ramka
 #   klapki. Drukowany spodem do stołu: komory i kanały są otwarte od dołu, bez podpór.
 # Złącze pogo po przekątnej 45° — jak w dekielku kostki; magnesy złącza dociągają kostkę. Przewody (14): kanał wzdłuż slotów,
-# w poprzek przy końcu y = 300 i nad zawiasem 1|5 (x = 0) szparą w boku ramki — zawiasu nie trzeba ciąć.
+# w poprzek przy końcu y = 300 i od 2026-12-24 (autor) PRZEZ zawias 1|5 (x = 0): wylot dołem, na wysokości osi zawiasu, prosto w okno
+# zawiasu i kanał segmentu 5 (segment_5.py). Bok ramki jest pełny.
 import bateria_kostka as _BK
 SLOT_X, SLOT_DY = 50.0, 38.0
 SLOTY_Y = [150.0 + (k - 3) * SLOT_DY for k in range(7)]
@@ -211,7 +212,7 @@ LED_DX = 19.5                                   # odsunięcie kanału przewodów
 ROW_X, ROW_W = SLOT_X + LED_DX, 12.0
 SLOT_LUZ = _BK.ZL_LUZ + 0.02                    # 0,17
 PAS_X, KON_Y, WB = 6.4, 3.0, 0.15               # pas z zawiasami, ścianka końca, luz wierzchu w tacce
-WYJ = (290.6, 295.8, 11.2)                      # wyjście przewodów w boku ramki: y od–do, sufit z
+WYJ = (286.0, 297.0, 4.6)                       # wylot przewodów w stronę zawiasu 1|5: y od–do (= okno zawiasu w segment_5.py), sufit z
 
 
 def _profil(l):                                 # przekrój (x, z) wnętrza tacki: od z 3,6 skos 45° na zewnątrz (ramka stoi szeroko bez podpór)
@@ -228,12 +229,12 @@ def _wkrety(tacka):
 
 
 def wneki_wierzchu():
-    """co wyciąć w wierzchu: 7 slotów, kanał wzdłuż, w poprzek i wyjście nad zawiasem 1|5"""
+    """co wyciąć w wierzchu: 7 slotów, kanał wzdłuż, w poprzek i wylot do zawiasu 1|5"""
     m = m3.Manifold()
     for y in SLOTY_Y: m += slot_pelny(SLOT_X, y, kanal_do=ROW_X, luz=SLOT_LUZ)
     m += ext(prost(ROW_X - ROW_W / 2, ROW_X + ROW_W / 2, SLOTY_Y[0] - 6, 288.0), 0, SKORA + KAN_H)
     m += ext(prost(9.0, ROW_X + ROW_W / 2, 276.0, 288.0), 0, SKORA + KAN_H) + ext(prost(9.0, 22.0, 276.0, WYJ[1]), 0, SKORA + KAN_H)
-    m += ext(prost(9.0, 22.0, *WYJ[:2]), SKORA, WYJ[2]) + ext(prost(3.0, 9.1, *WYJ[:2]), 6.0, WYJ[2])
+    m += ext(prost(3.0, 22.0, *WYJ[:2]), 0, WYJ[2])
     return m
 
 
@@ -271,7 +272,8 @@ def segment1_zewn():
     from scianka_wzor import wczytaj, OUT
     b, s, bw = (wczytaj(os.path.join(OUT, f'scianka_1_{n}.stl')) for n in ('baza', 'sciezki_zewn', 'bialy_wewn'))
     kiesz = _wzdluz(_profil(0), KON_Y, 300 - KON_Y) ^ ext(prost(-1, 101, -1, 301), SKORA, 20)
-    b = (b + bw) - kiesz - _wkrety(True)
+    wyl = ext(prost(-1.0, 9.0, *WYJ[:2]), SKORA, 9.0)                            # wylot przewodów przez pas przy zawiasie 1|5
+    b = (b + bw) - kiesz - _wkrety(True) - wyl
     for y in SLOTY_Y: b += podporki_uszu(SLOT_X, y)
     return b, s
 

@@ -326,6 +326,13 @@ def _pudelko(wzor):
                    czesc(f's{nr}zb', _stl(f'pudelko_wzor/segment_{nr}_zewn_sciezki.stl', Mw), f'segment {nr} — ścieżki', '#f4f1ea', w, f'segment_{nr}_zewn_sciezki.stl'),
                    czesc(f's{nr}w', _stl(f'pudelko_wzor/segment_{nr}_wewn_baza.stl', Mwew), f'segment {nr} — wierzch (blat)', '#b8a06a', tuple(x * 0.55 for x in w), f'segment_{nr}_wewn_baza.stl'),
                    czesc(f's{nr}wb', _stl(f'pudelko_wzor/segment_{nr}_wewn_bialy.stl', Mwew), f'segment {nr} — biała warstwa wierzchu', '#f4f1ea', tuple(x * 0.55 for x in w), f'segment_{nr}_wewn_bialy.stl')]
+        elif nr == 5:                                                                     # kanał na przewody slotów + pokrywka (segment_5.py)
+            Mpk = Mw @ _M([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], (100, 0, 6)); wp = tuple(x * 0.55 for x in w)
+            cz += [czesc('s5', _stl('pudelko_wzor/segment_5_baza.stl', Mw), 'segment 5 — z kanałem na przewody slotów', '#c9a24a', w, 'segment_5_baza.stl'),
+                   czesc('s5b', _stl('pudelko_wzor/segment_5_sciezki_zewn.stl', Mw), 'segment 5 — ścieżki', '#f4f1ea', w, 'segment_5_sciezki_zewn.stl'),
+                   czesc('s5w', _stl('pudelko_wzor/segment_5_bialy_wewn.stl', Mw), 'segment 5 — biała warstwa od środka', '#f4f1ea', w, 'segment_5_bialy_wewn.stl'),
+                   czesc('s5p', _stl('pudelko_wzor/segment_5_pokrywka_baza.stl', Mpk), 'segment 5 — pokrywka kanału', '#b8a06a', wp, 'segment_5_pokrywka_baza.stl'),
+                   czesc('s5pb', _stl('pudelko_wzor/segment_5_pokrywka_bialy.stl', Mpk), 'segment 5 — biała warstwa pokrywki', '#f4f1ea', wp, 'segment_5_pokrywka_bialy.stl')]
         else:
             cz += [czesc(f's{nr}', _stl(f'pudelko_wzor/scianka_{nr}_baza.stl', Mw), f'ścianka {nr}', '#c9a24a', w, f'scianka_{nr}_baza.stl'),
                    czesc(f's{nr}b', _stl(f'pudelko_wzor/scianka_{nr}_sciezki_zewn.stl', Mw), f'ścianka {nr} — ścieżki', '#f4f1ea', w, f'scianka_{nr}_sciezki_zewn.stl'),
