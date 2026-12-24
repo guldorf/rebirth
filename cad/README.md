@@ -109,11 +109,12 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 - `sruba` (gwint 18 mm, trójkątny trzpień), `nakretka` (z lejkiem: kołnierz Ø32 przyklejony od środka do ściany 0, gwint v 3…13, kanał Ø13 prowadzi klucz na trzpień, gniazdo rury), `kolnierz` (złoty, w ścianie 5), `rura` (prowadnica Ø16/13 × 85,2 — albo kupna rurka 16 × 1,5). Zablokowana: koniec śruby 5 mm w otworze w blacie (Ø11,6, blat 6 mm). 4 obroty → śruba 12 mm wyżej, wychodzi z blatu, w nakrętce zostaje 6 mm (nie wypadnie).
 - Skrypt sprawdza złożenie (dolny segment na trzpieniu, segment w segmencie, segmenty w rurze, nakrętce i kołnierzu, śruba w ścianie i blacie — kolizje 0) i odkręcenie. Podgląd `podglad/antena.png`.
 
-## Test zawiasu zamka — `zawias_zamka.py` (2026-12-14)
-Zamek (przedni sześciokąt, bok 116, **12 mm**) jest dołożony **na zewnątrz** końców ścianek i ma dwa razy więcej grubości niż blat (6). Żeby po rozłożeniu **leżał płasko zamkiem do stołu**, oś musi być **w środku grubości zamka: 4,5 mm nad stołem = 4,5 mm od twarzy zamka**, 6,7 mm od jego krawędzi (krawędź wystaje 2,2 mm poza spód ścianek; przy osi wyżej niż 4,9 mm krawędź nachodziłaby na koniec blatu, przy zwykłej osi 3 mm zamek zostałby przekrzywiony). Knykcie zamka = sam korpus z otworem na oś; w korpusie wycięcia na 3 knykcie blatu Ø9 (widać je na krawędzi twarzy) i fazka od tyłu — wszystko z obrotu blatu 0…90° z luzem 0,3. Oś: filament 1,75 w Ø2,2, z jednej strony zaślepka 5 mm.
-- Pliki `stl/testy/zawias_zamka/`: `zawias_zamka_zamek.stl` (kawałek zamka 106 × 40 × 12, twarzą do stołu), `zawias_zamka_segment.stl` (kawałek blatu 100 × 40 × 6, spodem do stołu) — bez podpór.
-- Skrypt sprawdza: obrót 0…90° bez kolizji; rozłożony zamek leży na stole (z 0…12) 1 mm od końca blatu; złożony staje tyłem 0,2 mm od końca blatu, krawędź 2,2 mm poza spodem (jak w pudełku). Podgląd `podglad/zawias_zamka.png`.
-- **Po udanym teście**: te same wycięcia, fazkę i otwór osi dodać do korpusu i pokrywy tylnej zamka w `zamek.py` (przedruk korpusu i pokrywy).
+## Test zawiasu zamka — `zawias_zamka.py` (nowy 2026-12-24)
+
+- Zawias przedniego sześciokąta (zamek) przy segmencie 2: oś 4,5 mm nad stołem, filament 1,75, wymiary pudełka 110 mm. Środkiem przerwa 10 mm na 4 przewody do rdzenia (5 V, minus, dane diod, serwo fiolki), pod osią, dalej kieszeń i rowek pod pokrywą.
+- Pliki `stl/testy/zawias_zamka/`: `_segment` (spodem do stołu), `_korpus` (tyłem do stołu), `_pokrywa` (płasko, 2 wkręty M2 × 8) — bez podpór, plików nie obracać.
+- Skrypt sprawdza obrót 0…90° bez kolizji, położenie po rozłożeniu i złożeniu oraz drogę przewodów. Podgląd `podglad/zawias_zamka.png`.
+- **Po teście** zawias przenieść do `segment_2cz.py` i `szesciokaty_wzor.py`: do tego czasu nie drukować `segment_2_*` ani `szesciokat_przod_*`.
 
 ## Test pełnego zawiasu wieży — `zawias_wiezy.py` (2026-12-13)
 Autor: zawiasy trzymające wieżę muszą być **pełne, na całej długości boku** (wieża jest ciężka). Test: cały zawias 100 mm (bok tylnego sześciokąta) + kawałek sześciokąta (trapez 40 mm w głąb, boki pod 120°) + kawałek segmentu stołu (40 × 116 × 6).
