@@ -678,7 +678,7 @@ const TORY = [-22, 0, 22], POZ = [30, 45, 60, 75, 90, 105, 120];           // to
   klapkaSloty.position.set(XS, 0, 0); g.add(klapkaSloty);
   const MW = mat(0xb99d66, { roughness: 0.6, metalness: 0.2 });
   const kl = box(KL.x1 - KL.x0, 5.6, KL.z1 - KL.z0, [MW, MW, mat(0xffffff, { map: wierzch, roughness: 0.75 }), mat(0xffffff, { map: spod, roughness: 0.75 }), MW, MW]); kl.position.y = 4.3; klapkaSloty.add(kl);
-  { const pk = cyl(11, 3, MOSIADZ(), 32); pk.position.set(0, 8.8, 0); klapkaSloty.add(pk); const wsk = box(1.6, 0.6, 6, mat(0x2a1d10)); wsk.position.set(0, 10.1, 6); klapkaSloty.add(wsk); }   // pokrętło (wyjmuje się za nie klapkę)
+  { const pk = cyl(14, 6, MOSIADZ(), 20); pk.position.set(0, 10.3, 0); klapkaSloty.add(pk); const wsk = box(2, 0.6, 7.5, mat(0x2a1d10)); wsk.position.set(0, 13.1, 6.7); klapkaSloty.add(wsk); }   // pokrętło (wyjmuje się za nie klapkę)
   for (const s of [-1, 1]) { const ry = box(3, 2, 16, MOSIADZ()); ry.position.set(s * 43.2, 3.5, -s * 75); klapkaSloty.add(ry); }   // rygle na długich bokach
   TORY.forEach((x) => { const mg = cyl(5, 1.2, mat(0x8a8f96, { metalness: 0.8, roughness: 0.3 }), 20); mg.position.set(x, 6.6, POZ[0]); klapkaSloty.add(mg); });   // suwaki pod pokrywą (na nowiu)
   dodaj('sloty', g); etykieta('sloty', g, new THREE.Vector3(XS, 16, -150), 'sloty na baterie — cały segment 1'); }

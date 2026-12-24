@@ -22,7 +22,7 @@ _U = PR._U
 A, B, UV, NV, L = _U['A'], _U['B'], _U['u'], _U['n'], _U['L']
 def td(p): return ((p[0] - B[0]) * UV[0] + (p[1] - B[1]) * UV[1], (p[0] - B[0]) * NV[0] + (p[1] - B[1]) * NV[1])
 V = td(PR.V56)                                            # wewnętrzny narożnik 5|6 w (t, d); B = (0, 0), A = (L, 0)
-Rm = (PR.BOK * math.sqrt(3) / 2 - PR.T / 2) / math.cos(math.radians(30))
+Rm = (PR.Ri + PR.T / 2) / math.cos(math.radians(30))
 OS56 = td((Rm * math.cos(math.radians(210)), Rm * math.sin(math.radians(210))))   # oś zawiasu 5|6 (środek grubości)
 
 BT = 3.5                                                  # grubość boku

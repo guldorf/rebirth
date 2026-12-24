@@ -19,7 +19,7 @@
 #   - pokrywa z wypełnieniem (tory suwaków, gniazdo tarczy), na wierzchu fazy Księżyca przy każdym torze i strzałka obrotu
 #     (znaki zlicowane w drugim kolorze). Od 2026-12-24 (autor: „tak, na spód”) przykręcona 4 wkrętami M2 × 5
 #     stożkowymi OD SPODU obudowy — wierzch bez otworów, do wkrętów jest dostęp dopiero po wyjęciu klapki.
-#   - pokrętło tylko 3 mm wysokie: w zamkniętym pudełku nad nim leży wieża (dawne 6 mm by w nią uderzało). Wałek D wchodzi
+#   - pokrętło Ø28 × 6 z podcięciem pod palce (od 2026-12-24, pudełko 110 mm; wcześniej Ø22 × 3, bo nad nim leży wieża). Wałek D wchodzi
 #     w tarczę (klej) i od spodu trzyma go piąty wkręt M2 × 5.
 # Segment 1 = 2 części (jak segmenty 2–4): segment1_zewn (tacka z zawiasami, pełny spód 1 mm ze ścieżkami) i segment1_wewn (baza + sciezki)
 #   (dno ze slotami + ramka klapki, razem 13,1 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
@@ -42,7 +42,8 @@ B0, C0 = A1 + 0.2, 4.6                   # spód wypełnienia pokrywy / spód p�
 SUW0, SUW1 = A1 + 0.1, 4.4               # górna część suwaka (w torze pokrywy, 0,2 pod nią); piasta niżej, do dna obudowy
 PIA_R, PIA_L = 5.75, 0.4                 # piasta z magnesem w warstwie rygli i jej luz w kanale
 WAL_R, WAL_D = 3.2, 2.4                  # wałek pokrętła i ścięcie D
-POK_H = 3.0                              # wysokość pokrętła (nad nim leży wieża)
+POK_R, POK_H = 14.0, 6.0                 # pokrętło Ø28 × 6 (autor 2026-12-24: „jak jest więcej luzu, możesz powiększyć pokrętło”; było Ø22 × 3)
+POK_PROFIL = [(0, 0), (12.0, 0), (12.0, 0.8), (14.0, 2.8), (14.0, 4.5), (12.5, 6.0), (0, 6.0)]   # (r, z): podcięcie pod palce, faza u góry
 SKOK = 6.0                               # ruch rygli
 WYS_R = 3.0                              # rygiel wystaje poza klapkę w ramkę
 Y_R = 75.0                               # rygle w połowie każdej płyty (płyta N: lewy bok, S: prawy)
@@ -115,10 +116,13 @@ def tarcza0():
     return d
 
 
+def pok_rowki():
+    return sum((kolo(1.3, (POK_R + 0.4) * math.cos(i * math.pi / 10), (POK_R + 0.4) * math.sin(i * math.pi / 10), 24) for i in range(20)), m3.CrossSection())
+
+
 def pokretlo(kat=KAT):
-    g = kolo(11.0)
-    for i in range(16): g -= kolo(1.1, 11.3 * math.cos(i * math.pi / 8), 11.3 * math.sin(i * math.pi / 8), 24)
-    p = ext(g, FT + 0.2, FT + 0.2 + POK_H) - ext(stadion(3.0, 0, 9.0, 0, 0.8), FT + POK_H - 0.4, FT + POK_H + 1)   # wskaźnik (rowek)
+    p = m3.CrossSection([POK_PROFIL], m3.FillRule.NonZero).revolve(SEGN).translate([0, 0, FT + 0.2]) - ext(pok_rowki(), FT, FT + POK_H + 1)
+    p -= ext(stadion(3.0, 0, 10.5, 0, 1.0), FT + POK_H - 0.6, FT + POK_H + 1)   # wskaźnik (rowek)
     p += ext(kolo(WAL_R, n=64) - prost(WAL_D, 5, -5, 5), B0 + 0.45, FT + 0.21)
     p -= ext(kolo(0.85, n=24), B0, B0 + 4.4)                             # pod wkręt M2 × 5 od spodu tarczy
     return p.rotate([0, 0, kat - KAT])
@@ -181,11 +185,11 @@ def znaki_2d():
         for k, y in enumerate(POZ):
             s += stadion(x - 1.2, y, x + 1.2, y, 0.35)                     # kreska pozycji
             s += faza_2d(k, 3.0).translate([x + 11.0, y])                  # faza obok toru
-    ra, rb = 14.0, 15.2                                                    # strzałka obrotu w prawo (60°)
+    ra, rb = 17.0, 18.2                                                    # strzałka obrotu w prawo (60°)
     luk = m3.CrossSection([[(rb * math.cos(math.radians(a)), rb * math.sin(math.radians(a))) for a in np.linspace(120, 50, 30)]
                            + [(ra * math.cos(math.radians(a)), ra * math.sin(math.radians(a))) for a in np.linspace(50, 120, 30)]], m3.FillRule.NonZero)
     t = math.radians(50); c, sn = math.cos(t), math.sin(t)
-    grot = m3.CrossSection([[(12.4 * c, 12.4 * sn), (16.8 * c, 16.8 * sn), (14.6 * math.cos(t - 0.2), 14.6 * math.sin(t - 0.2))]], m3.FillRule.NonZero)
+    grot = m3.CrossSection([[(15.4 * c, 15.4 * sn), (19.8 * c, 19.8 * sn), (17.6 * math.cos(t - 0.17), 17.6 * math.sin(t - 0.17))]], m3.FillRule.NonZero)
     s += luk + grot + luk.rotate(180) + grot.rotate(180)
     return s + muszla_2d().translate([0, MUSZLA_Y])
 
@@ -414,9 +418,7 @@ def podglad(plik):
         ax.set_xlim(-FY - 8, FY + 8); ax.set_ylim(-FX - 8, FX + 8)
     a0 = axs[0]
     rys(a0, prost(-FX, FX, -FY, FY), fc='#3a2a1a', ec='none'); rys(a0, znaki_2d(), fc='#d9c48a', ec='none')
-    g = kolo(11.0)
-    for i in range(16): g -= kolo(1.1, 11.3 * math.cos(i * math.pi / 8), 11.3 * math.sin(i * math.pi / 8), 24)
-    rys(a0, g, fc='#b08a48', ec='none'); rys(a0, stadion(3.0, 0, 9.0, 0, 0.8), fc='#2a1d10', ec='none')
+    rys(a0, kolo(POK_R) - pok_rowki(), fc='#b08a48', ec='none'); rys(a0, stadion(3.0, 0, 10.5, 0, 1.0), fc='#2a1d10', ec='none')
     for x, k in zip(TORY, KSIEZYC): rys(a0, kolo(4.95, x, POZ[k]), fc='#8a8f96', ec='none', alpha=0.55)
     a1 = axs[1]
     rys(a1, prost(-FX, FX, -FY, FY) - prost(-IX, IX, -IY, IY), fc='#4a3a28', ec='none')

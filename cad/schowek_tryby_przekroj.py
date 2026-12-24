@@ -13,12 +13,14 @@ PLEKSA_GR = 3.0
 A_OD, B_OD = 78.0, 93.0          # pleksa: na ściance 5 A_OD mm od wewn. narożnika 5|6, na ściance 6 B_OD (górna krawędź)
 WIEZA_RIN = 123.2 / 2
 
-Ri = BOK * math.sqrt(3) / 2 - T
+# Oś zawiasu jest w POŁOWIE grubości ścianki, więc lico wewnętrzne leży T/2 od osi (poprawione 2026-12-24: było T — wszystkie
+# luzy w zamkniętym pudełku wychodziły o kilka mm za małe; części liczone od narożnika, więc bez zmian).
+Ri = BOK * math.sqrt(3) / 2 - T / 2
 Rv = Ri / math.cos(math.radians(30))
 def _V(deg): return (Rv * math.cos(math.radians(deg)), Rv * math.sin(math.radians(deg)))
 # zamknięte pudełko (środek = 0,0): segment 2 (z wieżą) ma normalną 0°, ścianka 5 = 240°, ścianka 6 = 180°, narożnik 5|6 = 210°
 V56, V15, V46 = _V(210), _V(270), _V(150)
-OS_WIEZY = (BOK * math.sqrt(3) / 2 - (T + WIEZA_RIN), 0.0)
+OS_WIEZY = (Ri - WIEZA_RIN, 0.0)
 def _wzdl(P, Q, d): L = math.dist(P, Q); return (P[0] + (Q[0] - P[0]) * d / L, P[1] + (Q[1] - P[1]) * d / L)
 
 def uklad(a=A_OD, b=B_OD):

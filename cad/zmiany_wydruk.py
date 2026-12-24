@@ -38,12 +38,13 @@ STRONY = [
    ('wieza__slizg_L', 'Ślizgi: zmiana liczby', 'slizg_L × 7, slizg_P × 2 (pliki bez zmian)'),
    ('schowek_niebo__listwa', 'Listwa zawiasu klapy nieba', 'schowek_niebo / listwa'),
    ('sloty__klapka_obudowa', 'Klapka slotów, obudowa', 'sloty / klapka_obudowa'),
-   ('sloty__klapka_wierzch', 'Klapka slotów, wierzch', 'sloty / klapka_wierzch + _znaki')]),
+   ('sloty__klapka_wierzch', 'Klapka slotów, wierzch', 'sloty / klapka_wierzch + _znaki'),
+   ('sloty__klapka_pokretlo', 'Klapka slotów, pokrętło', 'sloty / klapka_pokretlo (większe)')]),
  ])]
 TEKST = [('4. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [
    'Pleksa 296,5 × 148 × 3 mm, folia chromowa, koła, płyta z trybami, boki schowka, szufladka i podstawka ESP.',
    'Zamek: 3 pierścienie z glifami i środek.',
-   'Klapa nieba, zaślepki i uchwyt serwa. Rygle, tarcza, pokrętło i suwaki klapki slotów.',
+   'Klapa nieba, zaślepki i uchwyt serwa. Rygle, tarcza i suwaki klapki slotów.',
    'Rurka zawiasu wieży Ø8 × 76. Szkatułka rdzenia, szkatułka z bateriami, baterie, kapsuła.',
    'Tabliczki fal i soczewka. Segmenty z gwiazdozbiorami. Cały kryptex, dźwignia i popychacz klapki, koło serwa bębna.',
    'Korba, sprzęgło, uchwyt enkodera, śrubokręt / antena.'])]

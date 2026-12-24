@@ -128,7 +128,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"segmenty_gwiazdy","f":"segment_9_czarny.stl","p":"cad/stl/segmenty_gwiazdy/segment_9_czarny.stl","png":"segmenty_gwiazdy__segment_9_czarny.png","mm":[37.0,40.0,4.3]},
 {"g":"segmenty_gwiazdy","f":"segment_9_zloty.stl","p":"cad/stl/segmenty_gwiazdy/segment_9_zloty.stl","png":"segmenty_gwiazdy__segment_9_zloty.png","mm":[31.5,36.7,0.6]},
 {"g":"sloty","f":"klapka_obudowa.stl","p":"cad/stl/sloty/klapka_obudowa.stl","png":"sloty__klapka_obudowa.png","mm":[83.4,279.4,4.6]},
-{"g":"sloty","f":"klapka_pokretlo.stl","p":"cad/stl/sloty/klapka_pokretlo.stl","png":"sloty__klapka_pokretlo.png","mm":[21.9,21.9,5.2]},
+{"g":"sloty","f":"klapka_pokretlo.stl","p":"cad/stl/sloty/klapka_pokretlo.stl","png":"sloty__klapka_pokretlo.png","mm":[27.9,27.9,8.1]},
 {"g":"sloty","f":"klapka_rygiel_n.stl","p":"cad/stl/sloty/klapka_rygiel_n.stl","png":"sloty__klapka_rygiel_n.png","mm":[78.1,135.1,2.0]},
 {"g":"sloty","f":"klapka_rygiel_s.stl","p":"cad/stl/sloty/klapka_rygiel_s.stl","png":"sloty__klapka_rygiel_s.png","mm":[78.1,135.1,2.0]},
 {"g":"sloty","f":"klapka_suwak.stl","p":"cad/stl/sloty/klapka_suwak.stl","png":"sloty__klapka_suwak.png","mm":[16.0,12.0,3.3]},
