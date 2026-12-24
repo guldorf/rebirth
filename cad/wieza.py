@@ -679,9 +679,8 @@ if __name__ == '__main__':
             t = trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], np.asarray(me.tri_verts), process=False)
             t.export(os.path.join(OUT, n)); b = mm.bounding_box()
             print(f'  {n:30s} {b[3]-b[0]:6.1f} × {b[4]-b[1]:6.1f} × {b[5]-b[2]:6.1f} mm  {mm.volume()/1000:6.1f} cm³  szczelny {t.is_watertight}, po wczytaniu z pliku {trimesh.load(os.path.join(OUT, n)).is_watertight}')
-    para(P1b, B1, 'wieza_1_dol', False)
+    # pierścienie 1 i 3 oraz klucz zasilania drukuje się z wieza_v2 (wieza_pionowa.py); stare pliki stąd usunięte 2026-12-25
     zapisz(do_stl(odbij(P2)), 'wieza_2_srodek.stl')
-    para(P3b, B3, 'wieza_3_gora', True)
     zapisz(KIEL, 'kielich_anteny.stl', obrot=True)
     zapisz(segment(), 'segment.stl')
     zapisz(slizg(1), 'slizg_P.stl'); zapisz(slizg(-1), 'slizg_L.stl')
@@ -705,7 +704,6 @@ if __name__ == '__main__':
     KZ, KWK = klucz_zasilania(), klucz_wklad()
     assert LOK[(1, SC_USB)][0].volume() == 0 or (LOK[(1, SC_USB)][0] ^ KZ).volume() == 0, 'wypukły pasek na kluczu'
     KZb, KZB = zloz(KZ, (m3.Manifold(),) + LOK[(1, SC_USB)][1:])
-    para(KZb, KZB, 'klucz_zasilania', False)
     zapisz(KWK, 'klucz_zasilania_wklad.stl', obrot=True)
 
     # ---------------- kontrole ----------------

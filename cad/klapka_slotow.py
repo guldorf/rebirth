@@ -359,8 +359,8 @@ def segment1_wewn_para():
 
 def segment1_zewn():
     """(baza, ścieżki od spodu)"""
-    from scianka_wzor import wczytaj, OUT
-    b, s, bw = (wczytaj(os.path.join(OUT, f'scianka_1_{n}.stl')) for n in ('baza', 'sciezki_zewn', 'bialy_wewn'))
+    from scianka_wzor import wczytaj, plik_sc
+    b, s, bw = (wczytaj(plik_sc(1, n)) for n in ('baza', 'sciezki_zewn', 'bialy_wewn'))
     kiesz = _wzdluz(_profil(0), KON_Y, 300 - KON_Y) ^ ext(prost(-1, SZ_W + 1, -1, 301), SKORA, 20)
     wyl = ext(prost(-1.0, 9.0, *WYJ[:2]), SKORA, 9.0)                            # wylot przewodów przez pas przy zawiasie 1|5
     b = (b + bw) - kiesz - _wkrety(True) - wyl

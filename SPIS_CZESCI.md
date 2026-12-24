@@ -48,7 +48,10 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | **Pierścień LED WS2812B 12 diod** (czarny, autor kupił 2026-12-16 — zamiast COB) | 2 | **pierścienie światła wokół pól Słońce (ciepły) i Księżyc (zimny)** w blacie, pod pierścieniem z półprzezroczystego filamentu; w łańcuchu danych blatu za rdzeniem (diody 16–27, 28–39); PCA9685 i MOSFET-y odpadają |
 | Pojedyncze diody WS2812B (moduły) | 6 | oczy / okienka / akcenty |
 | ~~Diody WS2812B przy slotach baterii~~ — **od 2026-12-21 niepotrzebne** (autor: wystarczy, że zaświeci się bateria) | 0 | **schowek** (2026-12-07): przy każdym gnieździe baterii, zapala się po przyłożeniu baterii, mruga przy działającym reaktorze; wszystkie 7 w jednym łańcuchu na jednej nóżce ESP32-S3 |
-| Kondensator 470–1000 µF / 10 V + rezystor 330 Ω | po 1 na łańcuch WS2812B | kondensator przy pierwszej diodzie, rezystor w linii danych przy ESP (schowek i wieża) |
+| **Kondensator elektrolityczny 1000 µF / 16 V (do kupienia, autor 2026-12-25: nie ma; 470 µF / 10 V też wystarczy)** | 4 | przy początku 2 łańcuchów WS2812B (pasek wieży, blat), przy serwach w wieży, przy serwie w schowku |
+| Rezystor 330 Ω (220–470 Ω też) | 2 | dane WS2812B: pasek wieży i blat, przy ESP |
+| Rezystor 1 kΩ | 1 | linia RX modułu DFPlayer |
+| Rezystor 4,7 kΩ (autor ma 4,6 k — pasuje) | 2 | I²C: SDA i SCL do 3,3 V przy ESP wieży |
 | Konwerter poziomów 74AHCT125 (opcjonalnie) | 1–2 | tylko gdy pierwsza dioda WS2812B nie łapie sygnału 3,3 V z ESP |
 
 > Uwaga: 150 diod na pełnej bieli to ponad 7 A — w programie ograniczymy jasność (zasilacz 5 V 2–3 A wystarczy przy ~20–30 %).

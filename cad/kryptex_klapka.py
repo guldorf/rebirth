@@ -307,8 +307,7 @@ if __name__ == '__main__':
     KLo = KL.translate([-cx, -cy, 0]).rotate([180, 0, 0]).translate([0, 0, zt]); LINo = LIN.translate([-cx, -cy, 0]).rotate([180, 0, 0]).translate([0, 0, zt])
     import wieza
     LINo = wieza.do_stl(LINo)
-    wyn['klapka_kryptexu.stl'] = K.zapisz(odb(KLo), 'klapka_kryptexu.stl', dz0=False)
-    wyn['klapka_kryptexu_linie.stl'] = K.zapisz(odb(LINo), 'klapka_kryptexu_linie.stl', dz0=False)
+    # klapkę drukuje się z wieza_v2 (wieza_pionowa.py); stare klapka_kryptexu*.stl stąd usunięte 2026-12-25
     wyn['polka_kryptexu.stl'] = zapisz_lok(odb(PL.translate([0, 0, -PL_Z0])), 'polka_kryptexu.stl')
     wyn['dzwignia_kryptexu.stl'] = zapisz_lok(DZ.rotate([180, 0, 0]).translate([0, 0, DZ_T]), 'dzwignia_kryptexu.stl')
     wyn['popychacz_kryptexu.stl'] = zapisz_lok(PPc, 'popychacz_kryptexu.stl')

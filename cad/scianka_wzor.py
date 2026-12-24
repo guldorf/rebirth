@@ -17,6 +17,8 @@ import numpy as np, manifold3d as m3, trimesh
 
 TU = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(TU, 'stl', 'pudelko_wzor'); os.makedirs(OUT, exist_ok=True)
+WEJ = os.path.join(TU, 'wejscie'); os.makedirs(WEJ, exist_ok=True)          # ścianki 1–5: tylko wejście dla segment1_*, segment_2…5_* — nie do druku (autor 2026-12-25: „stare pliki usuń, żebym się nie pomylił”)
+def plik_sc(n, czesc): return os.path.join(OUT if n == 6 else WEJ, f'scianka_{n}_{czesc}.stl')
 from wymiary import W                                                # 110 od 2026-12-24
 BAZA_STL = os.path.join(TU, 'stl', 'pudelko', 'scianka_300x110.stl')   # z scianka.scad (L 300, W 110, T 6)
 L, T = 300.0, 6.0
@@ -112,7 +114,7 @@ if __name__ == '__main__':
         sw = ((pole - sciezki_2d(lw)).extrude(WGL + 0.01).translate([0, 0, T - WGL]) ^ baza)
         b = baza - sz - sw
         for cz in (b, sz, sw): assert cz.status() == m3.Error.NoError
-        tb = zapisz(b, f'scianka_{n}_baza.stl'); tz = zapisz(sz, f'scianka_{n}_sciezki_zewn.stl'); tw = zapisz(sw, f'scianka_{n}_bialy_wewn.stl')
+        tb = zapisz(b, plik_sc(n, 'baza')); tz = zapisz(sz, plik_sc(n, 'sciezki_zewn')); tw = zapisz(sw, plik_sc(n, 'bialy_wewn'))
         stary = os.path.join(OUT, f'scianka_{n}_sciezki_wewn.stl')
         if os.path.exists(stary): os.remove(stary)
         wyniki[n] = (lz, lw)

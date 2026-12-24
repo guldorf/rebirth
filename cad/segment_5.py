@@ -10,7 +10,7 @@
 import os, sys, math
 import numpy as np, manifold3d as m3, trimesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scianka_wzor import wczytaj, L, W, T, E, OUT, WGL
+from scianka_wzor import wczytaj, L, W, T, E, OUT, WGL, plik_sc
 import klapka_slotow as K
 
 OKNO = K.WYJ[:2]                                 # y okna zawiasu
@@ -35,7 +35,7 @@ def pokr_2d(l=0.0): return ((trasa_2d(KW + 2 * LEDGE) + pr(W - 10, JEZ_X, OKNO[0
 
 def segment5():
     """(baza, ścieżki od spodu, biały wierzch), (pokrywka baza, pokrywka biały)"""
-    b, s, w = (wczytaj(os.path.join(OUT, f'scianka_5_{n}.stl')) for n in ('baza', 'sciezki_zewn', 'bialy_wewn'))
+    b, s, w = (wczytaj(plik_sc(5, n)) for n in ('baza', 'sciezki_zewn', 'bialy_wewn'))
     b += m3.Manifold.cylinder(OKNO[0] - OS_Y, 1.3, 1.3, 24).rotate([-90, 0, 0]).translate([W, OS_Y, T / 2])                 # zaślepka osi przed oknem
     wyc = kanal_2d().extrude(10).translate([0, 0, KZ0]) + pokr_2d().extrude(10).translate([0, 0, KZ1]) + pudlo(W - 5, W + 5, *OKNO, KZ0, 10)
     sk = pudlo(W - 0.5, W + 4, OKNO[0] - LEDGE, OKNO[1] + LEDGE, -1, 10)                                                     # przy samej osi knykieć zostaje cały

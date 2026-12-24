@@ -13,8 +13,8 @@ def sr(m): b = m.bounding_box(); return (b[2] + b[5]) / 2
 def zap(nazwa, cs, f=lambda p: p):
     W[nazwa] = [[round(float(v), 1) for q in p for v in f(q)] for p in cs.simplify(0.08).to_polygons() if len(p) > 2]
 for n in range(1, 7):
-    m = st(f'pudelko_wzor/scianka_{n}_sciezki_zewn.stl'); zap(f'z{n}', m.slice(sr(m)))
-    if n in (4, 5, 6): m = st(f'pudelko_wzor/scianka_{n}_bialy_wewn.stl'); zap(f'w{n}', m.slice(sr(m)))
+    kat = 'pudelko_wzor' if n == 6 else '../wejscie'; m = st(f'{kat}/scianka_{n}_sciezki_zewn.stl'); zap(f'z{n}', m.slice(sr(m)))
+    if n in (4, 5, 6): m = st(f'{kat}/scianka_{n}_bialy_wewn.stl'); zap(f'w{n}', m.slice(sr(m)))
 for n in (2, 3):                                                              # blat: wierzch (plik odwrócony blatem do stołu) + białe pasy tacki
     m = st(f'pudelko_wzor/segment_{n}_wewn_bialy.stl').mirror([1, 0, 0]).translate([SZ, 0, 0]); t = st(f'pudelko_wzor/segment_{n}_zewn_bialy.stl')
     zap(f'w{n}', m.slice(0.3) + t.slice(t.bounding_box()[5] - 0.3))

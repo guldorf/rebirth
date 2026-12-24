@@ -17,7 +17,7 @@
 import os, sys, math
 import numpy as np, manifold3d as m3, trimesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scianka_wzor import wczytaj, L, W, T, E, OUT, WGL
+from scianka_wzor import wczytaj, L, W, T, E, OUT, WGL, plik_sc
 
 SEGMENTY = (2, 3, 4)
 DNO, WIE = 1.6, 1.6                      # dno tacki, płyta wierzchu
@@ -115,9 +115,9 @@ def wkrety(dla_tacki):
 
 
 def segment(n):
-    baza = wczytaj(os.path.join(OUT, f'scianka_{n}_baza.stl'))
-    sz = wczytaj(os.path.join(OUT, f'scianka_{n}_sciezki_zewn.stl'))
-    sw = wczytaj(os.path.join(OUT, f'scianka_{n}_bialy_wewn.stl'))
+    baza = wczytaj(plik_sc(n, 'baza'))
+    sz = wczytaj(plik_sc(n, 'sciezki_zewn'))
+    sw = wczytaj(plik_sc(n, 'bialy_wewn'))
     calosc = baza + sz + sw
     LK = S2_KON if n == 2 else L - KON
     kiesz = pudlo(PAS, W - PAS, KON, LK, DNO, T + 1)                # w tacce: miejsce na wierzch i wnękę

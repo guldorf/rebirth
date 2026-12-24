@@ -11,11 +11,8 @@ TU = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(TU)
 OUT = os.path.join(REPO, 'docs', 'wydruki'); os.makedirs(OUT, exist_ok=True)
 W, H, SS = 220, 160, 2                       # miniatura i nadpróbkowanie
 MAX_TRI = 60000
-# ścianki 1–5 to tylko wejście dla segment1_*, segment_2…4_* i segment_5_* (drukuje się tamte)
-# pliki zastąpione, zostają w repo, ale nie ma ich na liście wydruków: wieża wariant 1 (skośne paski) — autor zatwierdził wariant 2 (stl/wieza_v2) 2026-12-23
-NIEUZYWANE = {'cad/stl/wieza/' + n for n in ('wieza_1_dol_baza.stl', 'wieza_1_dol_bialy.stl', 'wieza_3_gora_baza.stl', 'wieza_3_gora_bialy.stl', 'klucz_zasilania_baza.stl', 'klucz_zasilania_bialy.stl')} \
-    | {f'cad/stl/pudelko_wzor/scianka_{n}_{c}.stl' for n in range(1, 6) for c in ('baza', 'sciezki_zewn', 'bialy_wewn')} \
-    | {'cad/stl/kryptex/klapka_kryptexu.stl', 'cad/stl/kryptex/klapka_kryptexu_linie.stl'}
+# pliki zastąpione usunięto z cad/stl 2026-12-25 (autor: „stare pliki usuń, żebym się nie pomylił”); ścianki 1–5 leżą w cad/wejscie (tylko dla skryptów)
+NIEUZYWANE = set()
 
 
 def pliki():
