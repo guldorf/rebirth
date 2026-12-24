@@ -114,6 +114,18 @@
   "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+4%'>Dobry wieczór, oto serwis informacyjny Radia Kronika.</prosody><break time='450ms'/><prosody rate='+4%'>Mieszkańcy małej górskiej wioski skarżą się na tajemnicze laboratorium, które powstało nad ich doliną.</prosody><break time='450ms'/><prosody rate='+4%'>Budynek należy do doktora Ikceluga, wirusologa, który cztery lata temu w niejasnych okolicznościach odszedł z Aurelis Biomedica.</prosody><break time='450ms'/><prosody rate='+4%'>Okoliczni rolnicy mówią o ciężarówkach przyjeżdżających nocą i o ogrodzeniu pod napięciem.</prosody><break time='450ms'/><prosody rate='+4%'>Inspekcja sanitarna dwukrotnie próbowała wejść na teren laboratorium — bez skutku.</prosody><break time='450ms'/><prosody rate='+4%'>Były asystent naukowca powiedział naszemu reporterowi, że Ikcelug „przestał widzieć w ludziach ludzi”.</prosody><break time='450ms'/><prosody rate='+4%'>Podobno nazywał ich pasożytami, które niszczą planetę.</prosody><break time='450ms'/><prosody rate='+4%'>Asystent odszedł, gdy zobaczył, co dzieje się z myszami w zamkniętej części laboratorium.</prosody><break time='450ms'/><prosody rate='+4%'>Sam doktor Ikcelug od lat nie udziela wywiadów i nie pokazuje się publicznie.</prosody><break time='450ms'/><prosody rate='+4%'>Sprawą ma się teraz zająć prokuratura. To wszystko w tym serwisie.</prosody></speak>"
  },
  {
+  "key": "zdjecie",
+  "lines": [
+   "Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.",
+   "Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.",
+   "Zanim wysłałem wieżę, przesłałem wam na próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.",
+   "Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.",
+   "W moim świecie zegary kłamią. Każdy spieszy się inaczej.",
+   "Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem."
+  ],
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+9%'>Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.</prosody><break time='371ms'/><prosody rate='+18%' pitch='+5%'>Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.</prosody><break time='371ms'/><prosody rate='+12%' pitch='+5%'>Zanim wysłałem wieżę, przesłałem wam na pró<break time='110ms'/>próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.</prosody><break time='371ms'/><prosody rate='+22%' pitch='+10%'>Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.</prosody><break time='371ms'/><prosody rate='+18%' pitch='+7%'>W moim świecie zegary kłamią. Każdy spieszy się inaczej.</prosody><break time='371ms'/><prosody rate='+12%' pitch='+3%'>Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.</prosody></speak>"
+ },
+ {
   "key": "zegary",
   "lines": [
    "Ten dzień zawsze zaczyna się o tej samej godzinie.",
@@ -124,19 +136,7 @@
    "Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.",
    "Wiersz wam podpowie — jeśli posłuchacie światła."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+9%'>Ten dzień zawsze zaczyna się o tej samej godzinie.</prosody><break time='355ms'/><prosody rate='+18%' pitch='+5%'>Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.</prosody><break time='355ms'/><prosody rate='+12%' pitch='+5%'>I znowu to samo nazwisko: do<break time='110ms'/>doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.</prosody><break time='355ms'/><prosody rate='+22%' pitch='+10%'>A potem wszystko od nowa.</prosody><break time='355ms'/><prosody rate='+18%' pitch='+7%'>Czas już dostroiliście. Wysłałem wam sowę — teraz macie oboje strażników.</prosody><break time='355ms'/><prosody rate='+12%' pitch='+3%'>Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.</prosody><break time='355ms'/><prosody rate='+16%' pitch='+6%'>Wiersz wam podpowie — jeśli posłuchacie światła.</prosody></speak>"
- },
- {
-  "key": "zdjecie",
-  "lines": [
-   "Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.",
-   "Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.",
-   "Zanim wysłałem wieżę, przesłałem wam na próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.",
-   "Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.",
-   "W moim świecie zegary kłamią. Każdy spieszy się inaczej.",
-   "Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem."
-  ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+20%' pitch='+8%'>Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.</prosody><break time='451ms'/><prosody rate='+17%' pitch='+9%'>Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.</prosody><break time='451ms'/><prosody rate='+11%' pitch='+4%'>Za<break time='110ms'/>za<break time='90ms'/>Zanim wysłałem wieżę, przesłałem wam na próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.</prosody><break time='451ms'/><prosody rate='+15%' pitch='+6%'>Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.</prosody><break time='451ms'/><prosody rate='+13%' pitch='+7%'>W moim świecie zegary kłamią. Każdy spieszy się inaczej.</prosody><break time='451ms'/><prosody rate='+19%' pitch='+7%'>Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+16%' pitch='+5%'>Ten dzień zawsze zaczyna się o tej samej godzinie.</prosody><break time='396ms'/><prosody rate='+21%' pitch='+7%'>Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.</prosody><break time='396ms'/><prosody rate='+23%' pitch='+4%'>I znowu to samo nazwisko: doktor Ikcelug. Podobno wirus wyszedł z jego laboratorium.</prosody><break time='396ms'/><prosody rate='+14%' pitch='+2%'>A po<break time='110ms'/>po<break time='90ms'/>potem wszystko od nowa.</prosody><break time='396ms'/><prosody rate='+18%' pitch='+4%'>Czas już dostroiliście. Wysłałem wam sowę — teraz macie oboje strażników.</prosody><break time='396ms'/><prosody rate='+18%' pitch='+7%'>Teraz dzień i noc. Kogut i sowa czekają, aż wieża pokaże właściwą chwilę.</prosody><break time='396ms'/><prosody rate='+18%' pitch='+8%'>Wiersz wam podpowie — jeśli posłuchacie światła.</prosody></speak>"
  },
  {
   "key": "totemy",
@@ -149,7 +149,7 @@
    "A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Znajdziecie ją na blacie, obok faz Księżyca.",
    "Zacznijcie od jedynki i idźcie w górę, póki starczy znaków."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+17%' pitch='+4%'>Dzień i noc są dla mostu jak dwa brzegi rzeki.</prosody><break time='467ms'/><prosody rate='+11%' pitch='+5%'>Musieliście stanąć na obu naraz. Udało się.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+6%'>Cza<break time='110ms'/>Czas, dzień i noc już dostroiliście. Zostało niebo.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+6%'>Jeden fałszywy ton i paczka znów zbłądzi.</prosody><break time='467ms'/><prosody rate='+23%' pitch='+8%'>Na wieży są znaki, których nikt z was nie zna. Ktoś jednak umie czytać niebo.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+2%'>A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Znajdziecie ją na blacie, obok faz Księżyca.</prosody><break time='467ms'/><prosody rate='+11%' pitch='+10%'>Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+7%'>Dzień i noc są dla mostu jak dwa brzegi rzeki.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+4%'>Musieliście sta<break time='110ms'/>stanąć na obu naraz. Udało się.</prosody><break time='467ms'/><prosody rate='+11%' pitch='+6%'>Czas, dzień i noc już dostroiliście. Zostało niebo.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+6%'>Jeden fałszywy ton i paczka znów zbłądzi.</prosody><break time='467ms'/><prosody rate='+23%' pitch='+8%'>Na wieży są znaki, których nikt z was nie zna. Ktoś jednak umie czytać niebo.</prosody><break time='467ms'/><prosody rate='+16%' pitch='+2%'>A kolejność podpowie wam natura: każda liczba to suma dwóch poprzednich, jak w muszli ślimaka. Znajdziecie ją na blacie, obok faz Księżyca.</prosody><break time='467ms'/><prosody rate='+11%' pitch='+10%'>Zacznijcie od jedynki i idźcie w górę, póki starczy znaków.</prosody></speak>"
  },
  {
   "key": "radio_2036",
@@ -181,6 +181,19 @@
   "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+10%' pitch='+7%'>W tamtych latach nikt nie patrzył w gwiazdy.</prosody><break time='456ms'/><prosody rate='+13%' pitch='+6%'>Wszyscy patrzyli w liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.</prosody><break time='456ms'/><prosody rate='+17%' pitch='+6%'>Dziewięciu na dziesięciu.</prosody><break time='456ms'/><prosody rate='+15%' pitch='+4%'>Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek za<break time='110ms'/>zapytać.</prosody><break time='456ms'/><prosody rate='+16%' pitch='+6%'>Zostało niebo. Pięć planet musi stanąć tak, jak stały tej nocy, gdy zadziałała pierwsza próbka.</prosody><break time='456ms'/><prosody rate='+23%' pitch='+4%'>Ktoś z was wie, jak wtedy wyglądało niebo. Karteczka z wieży pomoże mu sobie przypomnieć — wystarczy, że przyłoży ją do telefonu.</prosody></speak>"
  },
  {
+  "key": "planety",
+  "lines": [
+   "Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.",
+   "Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.",
+   "Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra.",
+   "Tylko serce maszyny wciąż jest martwe. Zasilą je baterie. Jedną już macie, a resztę paczki ściągnęło coś na falach. Klucz do niej maszyna właśnie wam oddała.",
+   "Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Nie wszystkie są potrzebne.",
+   "Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.",
+   "Ktoś z was rozumie materię. Niech zbada próbkę — jej skład podpowie wam, z czego zbudować nowe serce."
+  ],
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+3%'>Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.</prosody><break time='481ms'/><prosody rate='+22%' pitch='+9%'>Pamiętam, jak płakała ze szczęścia w la<break time='110ms'/>la<break time='90ms'/>laboratorium. Było już za późno dla tylu ludzi.</prosody><break time='481ms'/><prosody rate='+22%' pitch='+3%'>Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra.</prosody><break time='481ms'/><prosody rate='+15%' pitch='+3%'>Tylko serce maszyny wciąż jest martwe. Zasilą je baterie. Jedną już macie, a resztę paczki ściągnęło coś na falach. Klucz do niej maszyna właśnie wam oddała.</prosody><break time='481ms'/><prosody rate='+15%' pitch='+7%'>Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Nie wszystkie są potrzebne.</prosody><break time='481ms'/><prosody rate='+19%' pitch='+6%'>Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.</prosody><break time='481ms'/><prosody rate='+17%' pitch='+9%'>Ktoś z was rozumie materię. Niech zbada próbkę — jej skład podpowie wam, z czego zbudować nowe serce.</prosody></speak>"
+ },
+ {
   "key": "radio_2058",
   "voice": "Paulina",
   "lines": [
@@ -196,19 +209,6 @@
    "Zapytany, czego się boi, odpowiedział: „Że utknę w jednym dniu na zawsze”."
   ],
   "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+4%'>Radio Kronika, wiadomości ze świata nauki.</prosody><break time='450ms'/><prosody rate='+4%'>W laboratorium chronofizyki na obrzeżach miasta trwają ostatnie testy urządzenia, które jego twórca nazywa Regulatorem Strun Czasu.</prosody><break time='450ms'/><prosody rate='+4%'>Konstruktor, młody fizyk nazywany przez kolegów Zegarmistrzem, pracuje nad nim od piętnastu lat.</prosody><break time='450ms'/><prosody rate='+4%'>Twierdzi, że czas nie płynie jak rzeka, tylko drga jak struna — i że da się go nastroić.</prosody><break time='450ms'/><prosody rate='+4%'>Środowisko naukowe jest podzielone: jedni mówią o geniuszu, inni o obsesji.</prosody><break time='450ms'/><prosody rate='+4%'>Zasilanie zapewnia eksperymentalny reaktor fuzyjny, który podczas ostatniej próby odciął prąd w całej dzielnicy.</prosody><break time='450ms'/><prosody rate='+4%'>Zegarmistrz nie ukrywa, skąd wzięła się jego pasja: zaraza odebrała mu wielu bliskich, gdy był jeszcze młody.</prosody><break time='450ms'/><prosody rate='+4%'>Mówi, że nie chce zmieniać historii — chce tylko, żeby lek zdążył na czas.</prosody><break time='450ms'/><prosody rate='+4%'>Pierwsza pełna próba zaplanowana jest na wiosnę przyszłego roku.</prosody><break time='450ms'/><prosody rate='+4%'>Zapytany, czego się boi, odpowiedział: „Że utknę w jednym dniu na zawsze”.</prosody></speak>"
- },
- {
-  "key": "planety",
-  "lines": [
-   "Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.",
-   "Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.",
-   "Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra.",
-   "Tylko serce maszyny wciąż jest martwe. Zasilą je baterie — część już macie, resztę maszyna odda sama.",
-   "Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Nie wszystkie są potrzebne.",
-   "Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.",
-   "Ktoś z was rozumie materię. Niech zbada próbkę — jej skład podpowie wam, z czego zbudować nowe serce."
-  ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+3%'>Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.</prosody><break time='481ms'/><prosody rate='+22%' pitch='+9%'>Pamiętam, jak płakała ze szczęścia w la<break time='110ms'/>la<break time='90ms'/>laboratorium. Było już za późno dla tylu ludzi.</prosody><break time='481ms'/><prosody rate='+22%' pitch='+3%'>Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra.</prosody><break time='481ms'/><prosody rate='+15%' pitch='+3%'>Tylko serce maszyny wciąż jest martwe. Zasilą je baterie — część już macie, resztę maszyna odda sama.</prosody><break time='481ms'/><prosody rate='+15%' pitch='+7%'>Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Nie wszystkie są potrzebne.</prosody><break time='481ms'/><prosody rate='+19%' pitch='+6%'>Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.</prosody><break time='481ms'/><prosody rate='+17%' pitch='+9%'>Ktoś z was rozumie materię. Niech zbada próbkę — jej skład podpowie wam, z czego zbudować nowe serce.</prosody></speak>"
  },
  {
   "key": "kola",

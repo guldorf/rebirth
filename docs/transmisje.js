@@ -105,6 +105,13 @@ const TRANSMISJE = {
     'Asystent odszedł, gdy zobaczył, co dzieje się z myszami w zamkniętej części laboratorium.',
     'Sam doktor Ikcelug od lat nie udziela wywiadów i nie pokazuje się publicznie.',
     'Sprawą ma się teraz zająć prokuratura. To wszystko w tym serwisie.' ] },
+  zdjecie: { video: null, audio: 'audio/10_zdjecie.wav', lines: [
+    'Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
+    'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
+    'Zanim wysłałem wieżę, przesłałem wam na próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.',
+    'Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.',
+    'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
+    'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
   zegary: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/11_zegary.wav', lines: [
     'Ten dzień zawsze zaczyna się o tej samej godzinie.',
     'Kawa stygnie. W radiu mówią o nowych przypadkach w szpitalach. Najpierw dziesięć. Potem setki.',
@@ -124,13 +131,6 @@ const TRANSMISJE = {
     'Ministerstwo Zdrowia apeluje o spokój i unikanie dużych zgromadzeń.',
     'Naukowcy z całego świata już pracują nad lekiem, ale ostrzegają, że to potrwa.',
     'Przed nami trudne dni — piszą lekarze w otwartym liście, który publikujemy na stronie trzeciej.' ] },
-  zdjecie: { video: null, audio: 'audio/10_zdjecie.wav', lines: [
-    'Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
-    'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
-    'Zanim wysłałem wieżę, przesłałem wam na próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.',
-    'Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.',
-    'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
-    'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
   totemy: { video: null, audio: 'audio/15_totemy.wav', lines: [
     'Dzień i noc są dla mostu jak dwa brzegi rzeki.',
     'Musieliście stanąć na obu naraz. Udało się.',
@@ -168,6 +168,15 @@ const TRANSMISJE = {
     'Interpol nie wyklucza, że ukrywa się pod zmienionym nazwiskiem, gdzieś wśród zwykłych ludzi.',
     'Uroczystość odbyła się w tej samej sali, w której pięć lat temu ogłoszono stan zagrożenia.',
     'Złoty medal z rąk przewodniczącego Rady odebrała dr hab.' ] },
+  // planety → baterie → zapłon (autor 2026-12-23: baterie tuż przed finałem): po planetach maszyna oddaje klucz do szkatułki z bateriami
+  planety: { video: null, img: 'img/trans/fiolka.svg', audio: 'audio/17_planety.wav', lines: [
+    'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
+    'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
+    'Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra.',
+    'Tylko serce maszyny wciąż jest martwe. Zasilą je baterie. Jedną już macie, a resztę paczki ściągnęło coś na falach. Klucz do niej maszyna właśnie wam oddała.',
+    'Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Nie wszystkie są potrzebne.',
+    'Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.',
+    'Ktoś z was rozumie materię. Niech zbada próbkę — jej skład podpowie wam, z czego zbudować nowe serce.' ] },
   radio_2058: { kind: 'radio', after: 'planety', paper: 'RADIO KRONIKA', date: '9 października 2058', title: 'Zegarmistrz i struny czasu', audio: 'audio/16_radio_2058.wav', lines: [
     'Radio Kronika, wiadomości ze świata nauki.',
     'W laboratorium chronofizyki na obrzeżach miasta trwają ostatnie testy urządzenia, które jego twórca nazywa Regulatorem Strun Czasu.',
@@ -179,15 +188,6 @@ const TRANSMISJE = {
     'Mówi, że nie chce zmieniać historii — chce tylko, żeby lek zdążył na czas.',
     'Pierwsza pełna próba zaplanowana jest na wiosnę przyszłego roku.',
     'Zapytany, czego się boi, odpowiedział: „Że utknę w jednym dniu na zawsze”.' ] },
-  // planety → baterie → zapłon (autor 2026-12-23: baterie tuż przed finałem): po planetach maszyna oddaje klucz do szkatułki z bateriami
-  planety: { video: null, img: 'img/trans/fiolka.svg', audio: 'audio/17_planety.wav', lines: [
-    'Niebo ustawione dokładnie tak, jak tamtej nocy, gdy pierwsza próbka zadziałała.',
-    'Pamiętam, jak płakała ze szczęścia w laboratorium. Było już za późno dla tylu ludzi.',
-    'Ale nie musi być za późno. Czas, dzień i noc, planety — wszystko gra.',
-    'Tylko serce maszyny wciąż jest martwe. Zasilą je baterie — część już macie, resztę maszyna odda sama.',
-    'Każdą zrobiłem z innego pierwiastka, bo tylko tak można precyzyjnie trącić strunę czasu. Nie wszystkie są potrzebne.',
-    'Maszyna oddała wam też kapsułę. Nie bójcie się znaku na niej. W środku grzechocze odłamek serca mojej maszyny — tego, które się wypaliło.',
-    'Ktoś z was rozumie materię. Niech zbada próbkę — jej skład podpowie wam, z czego zbudować nowe serce.' ] },
   // baterie → zapłon (autor 2026-12-15, bez 4 fragmentów rdzenia): reaktor czeka na zapłon (hasło + zagadka Logika);
   // po zapłonie reaktor rusza i gaśnie (telefony: rozruch i blackout) → transmisja awaryjna
   kola: { video: null, audio: 'audio/12_kola.wav', lines: [

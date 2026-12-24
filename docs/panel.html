@@ -291,7 +291,7 @@ function render() {
   const pl = S.players || {}, meta = S.meta || {};
   const extraT = playerCount(meta) === 3 && meta.talentMain ? TALENT_KEYS.filter(t => meta.talentMain[whoHas(t, meta)] !== t) : [];
   const rz = rokZarazyDlaGry();
-  $('rok-warn').textContent = rz === DRUK.rokZarazy ? '' : 'Uwaga: gracie w ' + (rz - 10) + ' roku, więc zaraza wybuchnie w ' + rz + ', a wydrukowany dyplom jest na ' + DRUK.rokZarazy + '. Wygeneruj nowy dyplom (rekwizyty/generuj_dyplom.ps1 -RokZarazy ' + rz + '), wydrukuj go, skompiluj znacznik AR i zmień DRUK.rokZarazy w common.js.';
+  $('rok-warn').textContent = rz === DRUK.rokZarazy || rz === DRUK.rokZarazy + 1 ? '' : 'Uwaga: gracie w ' + (rz - 10) + ' roku, a zaraza wybucha w ' + DRUK.rokZarazy + ', więc „za dziesięć lat” z transmisji już nie pasuje. Samego dyplomu nie zmieniaj: rok ' + DRUK.rokZarazy + ' jest też w gazetach, w nagraniach radia i w Atlasie nieba.';
   $('extra').textContent = extraT.map(t => 'Czwarty talent (losowo): ' + TALENTS[t].name + ' → ' + N(whoHas(t, meta))).join('; ');
   $('players').innerHTML = activeRoles(meta).map(k => {
     const p = pl[k], on = isOnline(p);

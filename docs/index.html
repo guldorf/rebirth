@@ -437,19 +437,20 @@ const STEP_TEXT = {
       ? 'Tylko Ty potrafisz odczytać przeszłość. Spójrz na list przez soczewkę czasu.'
       : 'Ktoś z Was potrafi odczytać przeszłość. Każdy może spróbować spojrzeć na list przez soczewkę czasu.')
     + lensBtn('list'),
-  zdjecie: () => 'Na wyblakłym zdjęciu z 2059 prawie nic już nie widać. Ktoś, kto potrafi odczytać przeszłość, przywróci mu życie, a zdjęcie pokaże, gdzie czeka coś, czym da się poruszyć czas.' + lensBtn('zdjecie'),
+  zdjecie: () => 'Na wyblakłym zdjęciu z kryptexu prawie nic już nie widać. Ktoś, kto potrafi odczytać przeszłość, przywróci mu życie, a zdjęcie pokaże, gdzie czeka coś, czym da się poruszyć czas.' + lensBtn('zdjecie'),
   most: () => mostHTML(),
   sejf: () => 'Sejf czasu się obudził. Poniżej Wasze tarcze. Jego cyfry otworzą więcej niż sejf.',
   zegary: () => zegaryHTML(),
   awaria: () => 'Maszyna zgasła. Zegarmistrz zapomniał o ostatnim pierwiastku: pamięta tylko jego liczbę atomową. Znajdźcie jego baterię i dołączcie ją do szeregu. Szybko!',
   reaktor: () => { const moje = TALENT_KEYS.filter(t => hasTalent(ROLE, t, S.meta)).map(t => '<b>' + TALENT_ZNAK[t] + '</b> (' + TALENTS[t].name + ')');
-    return 'Reaktor buczy, ale most w czasie jest zamknięty, a rdzeń stoi pusty. Jego cztery fragmenty to Wy: cztery karty czekają w czterech książkach, każda karta to jedno z Was. W których? Ktoś, kto czyta przeszłość, odczyta to z listu Zegarmistrza (przycisk niżej). Potem rozłóżcie płachtę z paczki na podłodze, połóżcie karty na polach z tymi samymi znakami i spójrzcie przez soczewki czasu — <b>wszyscy naraz</b>.'
+    return 'Reaktor buczy, ale most w czasie jest zamknięty, a rdzeń stoi pusty. Jego cztery fragmenty to Wy: cztery karty czekają w czterech książkach, każda karta to jedno z Was. W których? Ktoś, kto czyta przeszłość, odczyta to z listu Zegarmistrza (przycisk niżej). Potem rozłóżcie płachtę z paczki na podłodze, połóżcie karty na polach z tymi samymi znakami, jedną po drugiej, i spójrzcie przez soczewki czasu — <b>wszyscy naraz</b>.'
       + lensBtn('ksiazki').replace('Soczewka czasu (aparat)', 'Soczewka czasu: list z książkami')
       + (moje.length ? '<div style="margin-top:8px">Twoja karta: ' + moje.join(', ') + '.</div>' : '')
       + '<div style="margin-top:10px"><a class="btn" href="tkanina.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Soczewka czasu: tkanina</a></div>'; },
   // autor 2026-12-23: rdzeń otwarty → gracze wyjmują fiolkę → cisza 5 s → serce → ostatnia transmisja; dyplom dopiero po niej
   final: () => !(S.final && S.final.fiolka) ? 'Rdzeń się otworzył. W środku coś czeka. Wyjmijcie to ostrożnie.<div style="margin-top:12px"><button id="fi-ok">Mamy fiolkę</button></div>'
     : !(S.trans && S.trans.reaktor) ? 'Słuchajcie.' : 'Rdzeń się otworzył, a Zegarmistrz jest wolny. Spróbujcie jeszcze raz odczytać dyplom: ktoś, kto widzi przeszłość, zobaczy teraz, komu go wręczono.' + lensBtn('dyplom'),
+  totemy: () => 'Kogut i Sowa mają na blacie swoje miejsca. Kiedy każde z nich może tam stanąć, mówi wiersz z dziennika Zegarmistrza. Patrzcie na światło wieży.',
   tabliczki: () => (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom')
       ? 'Na segmentach wieży świecą dla Ciebie znaki planet. Ty wiesz, która jest która i w jakiej kolejności krążą wokół Słońca.'
       : 'Na dziewięciu segmentach wieży są gwiazdozbiory. Ktoś z Was potrafi czytać niebo i przez aparat zobaczy, co naprawdę na nich świeci. Każdy może spróbować. Segmenty podnoście w dobrej kolejności, bo wieża nie lubi pomyłek.')
@@ -459,7 +460,7 @@ const STEP_TEXT = {
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na tkaninie, w którą zawinięto paczkę, każda liczba ma swój znak. Rozłóżcie ją na podłodze.',
   antena: () => 'SŁABY ZASIĘG. Transmisja z 2059 nie może się przebić — maszyna łapie tylko strzępy sygnału. Wymyślcie, jak jej pomóc.',
   labirynt: () => 'Wieża w pudełku jest zablokowana. Przypatrzcie się jej: rysunek z listu pokazuje ją inaczej niż ta, która leży przed Wami.',
-  kola: () => 'Serce maszyny jest martwe. W schowku czeka rząd starych kostek elektrycznych. Zasilą je tylko baterie z właściwych pierwiastków, wpięte od największej <span class="zakl"><i>▓</i><i>▒</i><i>░</i><i>▓</i></span> atomowej do najmniejszej. Ktoś z Was rozumie materię: wyjmijcie próbkę z kapsuły i włóżcie ją do czytnika ze znakiem promieniowania, a analizator powie mu, które to pierwiastki i jakie mają liczby.' + (hasTalent(ROLE, 'konstruktor', S.meta) ? '<div style="margin-top:10px"><a class="btn" href="analiza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Analizator materii</a></div>' : ''),
+  kola: () => 'Serce maszyny jest martwe. Pod klapką z Księżycami czeka rząd pustych gniazd. Ożywią je tylko baterie z właściwych pierwiastków, wpięte od największej <span class="zakl"><i>▓</i><i>▒</i><i>░</i><i>▓</i></span> atomowej do najmniejszej. Ktoś z Was rozumie materię: wyjmijcie próbkę z kapsuły i włóżcie ją do czytnika ze znakiem promieniowania, a analizator powie mu, które to pierwiastki i jakie mają liczby.' + (hasTalent(ROLE, 'konstruktor', S.meta) ? '<div style="margin-top:10px"><a class="btn" href="analiza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Analizator materii</a></div>' : ''),
 };
 
 /* ---------- Zegary, które kłamią (wersja z korbką) ---------- */
