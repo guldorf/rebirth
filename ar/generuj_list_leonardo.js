@@ -3,7 +3,7 @@
 // 2026-12-05 (decyzja autora): wieża DZIESIĘCIOKĄTNA (szerokość między ścianami Ø 123,2 = środkowy pierścień zamka, ściana 40 mm),
 // na każdej z 10 ścian jedna tabliczka. Rysunek się zmienił → list_A4.pdf wydrukować na nowo i skompilować list.mind.
 // 2026-12-06 (autor, jak w docs/model.html): 9 SEGMENTÓW (kawałki ściany na całą szerokość, bez okienek) + PASEK LED na całą wysokość
-// na ścianie 1 (od 2026-12-23 rysunek nie jest już odbiciem: patrząc na ścianę 0, pasek LED jest po lewej, korba na ścianie 8 po prawej),
+// na ścianie 1 (od 2026-12-24 jak odbita wieża: patrząc na ścianę 0, pasek LED jest po prawej, korba na ścianie 8 po lewej),
 // otwór ze złotym kołnierzem tuż pod dachem na tylnej ścianie (z przodu go nie widać).
 // 2026-12-23 (autor): BEZ ZEGARA, na ścianach uproszczone pionowe kreski jak na wieży (cad/wieza_pionowa.py); do tego zgodnie z cad/wieza.py:
 // trzy pierścienie (109, 186), segmenty w dolnej pozycji ze szczelinami, 4 jednakowe wnęki (ściany 0, 2, 6, 8), klucz zasilania (ściana 4),
@@ -47,7 +47,7 @@ const NB = 10;                                                      // liczba ś
 const CX = 300, TOP = 150, BOT = 690, RX = 130, RY = 38;            // 255 mm wysokości : 123 mm szerokości
 const OFF0 = -Math.PI / NB;                                         // ściana 0 na wprost (z przodu)
 let OFF = OFF0;                                                     // obrót widoku (druga strona wieży: OFF0 + π)
-const kat = k => Math.PI / 2 + OFF + k * 2 * Math.PI / NB;
+const kat = k => Math.PI / 2 - OFF - k * 2 * Math.PI / NB;            // ściany 1, 2, 3… w prawo od ściany 0 (wieża odbita 2026-12-24)
 const P = (k, y, s = 1) => [CX + RX * s * Math.cos(kat(k)), y + RY * s * Math.sin(kat(k))];
 const widoczna = k => Math.sin((kat(k) + kat(k + 1)) / 2) > -0.05;   // ściana k..k+1 zwrócona do patrzącego
 const LED = 1;                                                       // ściana z paskiem LED (numery ścian jak w cad/wieza.py)
@@ -102,7 +102,7 @@ function wieza(zKoncowkami, tyl = false) {
   }
   // korba z boku — tylko w widoku z przodu (zegar usunięty: od 2026-12-16 jest tylko w AR na pleksie)
   if (!tyl) { const p = P(KORBA, zy(85)), q = P(KORBA + 1, zy(85)), c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];   
-    s += `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="6" ry="12" fill="#e8d9b8" stroke="${INK}" stroke-width="1.6" opacity=".9"/>` + kreska(...c, c[0] + 34, c[1] - 5, 2.6, 0.9) + kreska(c[0] + 34, c[1] - 5, c[0] + 34, c[1] - 38, 2.4, 0.9) + `<ellipse cx="${f(c[0] + 34)}" cy="${f(c[1] - 47)}" rx="6" ry="10" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".85"/>`;
+    s += `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="6" ry="12" fill="#e8d9b8" stroke="${INK}" stroke-width="1.6" opacity=".9"/>` + kreska(...c, c[0] - 34, c[1] - 5, 2.6, 0.9) + kreska(c[0] - 34, c[1] - 5, c[0] - 34, c[1] - 38, 2.4, 0.9) + `<ellipse cx="${f(c[0] - 34)}" cy="${f(c[1] - 47)}" rx="6" ry="10" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".85"/>`;
     const a = P(0, zy(92)), b = P(1, zy(92)); s += `<ellipse cx="${f((a[0] + b[0]) / 2)}" cy="${f((a[1] + b[1]) / 2)}" rx="12" ry="12.5" fill="#cdb88c" stroke="${INK}" stroke-width="1.8" opacity=".9"/>`; }   // otwór śruby na ścianie 0
   // wieko: pełny dziesięciokąt
   s += lam([...Array(NB).keys()].map(k => P(k, TOP)), 2, 0.9);
