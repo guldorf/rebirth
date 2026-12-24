@@ -494,8 +494,11 @@ const KONC = [];
   const mem = cyl(13, 1, mat(0x555555), 32); mem.position.set(22, Y0 + 51.2, -28); g.add(mem);
   const usb = box(9, 3.4, 7, mat(0xc8c8c8, { metalness: 0.9, roughness: 0.25 })); usb.rotation.y = phi(SCIANA_USB); usb.position.set(54 * Math.sin(phi(SCIANA_USB)), Y0 + 7.75, 54 * Math.cos(phi(SCIANA_USB))); g.add(usb);
   const ip = box(60, 1.6, 30, mat(0x1e6b3a)); ip.position.set(14, Y0 + 128, -22); g.add(ip);
-  const esp = box(52, 1.6, 26, mat(0x14141a)); esp.position.set(0, Y0 + 122, 8); g.add(esp);
-  const ekr = box(18, 3, 16, mat(0xb0b4b8, { metalness: 0.85, roughness: 0.3 })); ekr.position.set(-12, Y0 + 124.3, 8); g.add(ekr);
+  // ESP32-S3 w podstawce pod półką kryptexu, płytką w dół (cad/esp_podstawka.py: WIEZA; od 2026-12-25)
+  const eg = new THREE.Group(); eg.position.set(6, Y0 + 160.7, -21); eg.rotation.y = -18 * D2R; g.add(eg);
+  const podst = box(61.3, 1.2, 38.8, mat(0xd9cfbd, { roughness: 0.8 })); podst.position.y = 10; eg.add(podst);
+  const esp = box(56.4, 1.6, 28.2, mat(0x14141a)); eg.add(esp);
+  const ekr = box(25.5, 3.2, 18, mat(0xb0b4b8, { metalness: 0.85, roughness: 0.3 })); ekr.position.set(21.5, -2.4, 0); eg.add(ekr);
   const mcp = box(30, 1.6, 18, mat(0x153f8a)); mcp.position.set(-8, Y0 + 134, 22); g.add(mcp);
   const ic = box(18, 3, 7, mat(0x111111)); ic.position.set(-8, Y0 + 136.3, 22); g.add(ic);
   const dfp = box(21, 1.6, 21, mat(0x1d3c8a)); dfp.position.set(30, Y0 + 126, 18); g.add(dfp);
@@ -876,7 +879,7 @@ const nazwa = (id, rodzic, pos, t) => etykieta(id, rodzic, pos, t).element.class
 scene.updateMatrixWorld(true);
 
 // ---------- wieża ----------
-czesc('rtg-wieza', 'elektronika', 'Wieża: przewody', 'Wiązki od ESP32-S3 (dół wieży, na półce nad bębnem): zasilanie z 2 × 18650 przez ładowarkę IP5328P (USB-C z tyłu), DFPlayer + głośnik, I²C do ekspandera MCP23017 (9 mikroprzełączników segmentów) enkoder KY-040 przy korbie (CLK/DT prosto do ESP32-S3), serwa bębna i klapki kryptexu (brąz / czerwony / pomarańcz), pasek WS2812B na ścianie 1, lampka Koguta, czujniki SS49E (bęben, antena na dachu, „wieża stoi” w podstawie) prosto do 3 wejść ADC1 (od 2026-12-14 bez multipleksera). Do blatu przez rurkę zawiasu tylko 6 żył: 5 V, 3,3 V (z ESP), GND, I²C (SDA, SCL) i dane WS2812B. Trasy robocze.', null, true);
+czesc('rtg-wieza', 'elektronika', 'Wieża: przewody', 'Wiązki od ESP32-S3 (od 2026-12-25 w podstawce przykręconej od spodu półki kryptexu): zasilanie z 2 × 18650 przez ładowarkę IP5328P (USB-C z tyłu), DFPlayer + głośnik, I²C do ekspandera MCP23017 (9 mikroprzełączników segmentów) enkoder KY-040 przy korbie (CLK/DT prosto do ESP32-S3), serwa bębna i klapki kryptexu (brąz / czerwony / pomarańcz), pasek WS2812B na ścianie 1, lampka Koguta, czujniki SS49E (bęben, antena na dachu, „wieża stoi” w podstawie) prosto do 3 wejść ADC1 (od 2026-12-14 bez multipleksera). Do blatu przez rurkę zawiasu tylko 6 żył: 5 V, 3,3 V (z ESP), GND, I²C (SDA, SCL) i dane WS2812B. Trasy robocze.', null, true);
 czesc('rtg-wieza-cz', 'elektronika', 'Wieża: 9 mikroprzełączników', '9 mini mikroprzełączników z rolką pod segmentami (ściany 0 i 2–9) na ekspanderze MCP23017. Miejsca robocze.', null, true);
 const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
 { const w = {}; for (const k of ['esp', 'ip', 'dfp', 'mcp', 'gl', 'usb', 'plus', 'enk', 'bSerwo', 'bHall', 'kSerwo', 'hDach', 'hPodst']) w[k] = PKT_L(PKT[k], wieza);

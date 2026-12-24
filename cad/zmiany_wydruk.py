@@ -30,9 +30,10 @@ STRONY = [
    ('sloty__klapka_wierzch', 'Klapka, wierzch', 'sloty / klapka_wierzch + _znaki'),
    ('sloty__klapka_pokretlo', 'Klapka, pokrętło', 'sloty / klapka_pokretlo')]),
  ]),
- ('Pozostałe zmiany z 24 grudnia', 'Te pliki nie zależą od szerokości segmentów. Punkt 4: jeśli masz je pobrane po poprawce pod pleksę, są aktualne.', [
-  ('3. DRUKUJ PONOWNIE — nie pasują do odbitej wieży', '#b3261e', [
-   ('kryptex__polka_kryptexu', 'Półka kryptexu', 'kryptex / polka_kryptexu'),
+ ('Pozostałe zmiany z 24 i 25 grudnia', 'Te pliki nie zależą od szerokości segmentów. Punkt 4: jeśli masz je pobrane po poprawce pod pleksę, są aktualne.', [
+  ('3. DRUKUJ PONOWNIE — zmienione pod odbitą wieżę i ESP32', '#b3261e', [
+   ('kryptex__polka_kryptexu', 'Półka kryptexu (z otworami na ESP)', 'kryptex / polka_kryptexu'),
+   ('schowek_tryby__esp_podstawka', 'Podstawka ESP32 × 2', 'schowek_tryby / esp_podstawka (krótsza o 1 mm)'),
    ('beben__beben_dol', 'Płyta dolna bębna', 'beben / beben_dol'),
    ('beben__beben_gora', 'Płyta górna bębna', 'beben / beben_gora'),
    ('beben__beben_baza', 'Bęben z paskami', 'beben / beben_baza + beben_sciezki')]),
@@ -47,7 +48,7 @@ STRONY = [
    ('schowek_niebo__listwa', 'Listwa zawiasu klapy nieba', 'schowek_niebo / listwa')]),
  ])]
 TEKST = [('5. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [
-   'Pleksa 296,5 × 148 × 3 mm, folia chromowa, koła, płyta z trybami, boki schowka, szufladka i podstawka ESP.',
+   'Pleksa 296,5 × 148 × 3 mm, folia chromowa, koła, płyta z trybami, boki schowka i szufladka.',
    'Zamek: 3 pierścienie z glifami i środek.',
    'Klapa nieba, zaślepki i uchwyt serwa.',
    'Rurka zawiasu wieży Ø8 × 76. Szkatułka rdzenia, szkatułka z bateriami, baterie, kapsuła.',
