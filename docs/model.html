@@ -670,7 +670,12 @@ const TOR_X = 30.5, TOR_Z = [94, 0, -94], FAZY = [30, 20, 10, 0, -10, -20, -30];
     const mp = (o) => { const r = 33 * Math.pow(2.75, o - 2.75), a = 2 * Math.PI * o; return [px(XS - 13 + r * Math.cos(a) + 5.8), pz(77 - r * Math.sin(a) - 5.8)]; };
     c.strokeStyle = '#2a1d10'; c.lineCap = 'round'; c.lineWidth = 4; c.beginPath(); for (let o = 0.25; o <= 2.75; o += 0.01) c.lineTo(...mp(o)); c.stroke();
     const prz = (o) => { const a = mp(o), b = mp(o - 1), d = [b[0] - a[0], b[1] - a[1]]; c.beginPath(); for (let u = 0; u <= 1.001; u += 0.1) { const w = -0.3 * Math.sin(Math.PI * u); c.lineTo(a[0] + d[0] * u - d[1] * w, a[1] + d[1] * u + d[0] * w); } c.stroke(); };
-    prz(2.73); c.lineWidth = 3; for (let k = 1.26; k < 2.43; k += 0.083) prz(k); }, W, H);   // strzałka obrotu pokrętła
+    prz(2.73); c.lineWidth = 3; for (let k = 1.26; k < 2.43; k += 0.083) prz(k);
+    // słonecznik po drugiej stronie pokrętła (slonecznik_2d): 21 płatków, 55 ziaren co złoty kąt
+    c.save(); c.translate(px(XS - 13), pz(-77)); c.scale(PX, PX); c.fillStyle = '#2a1d10'; c.lineWidth = 0.9; c.beginPath(); c.arc(0, 0, 13.8, 0, 7); c.stroke();
+    for (let n = 0; n < 55; n++) { const r = 11.9 * Math.sqrt((n + 0.5) / 55), a = n * Math.PI * (3 - Math.sqrt(5)); c.beginPath(); c.arc(r * Math.cos(a), r * Math.sin(a), 0.65 + 0.3 * r / 11.9, 0, 7); c.fill(); }
+    for (let k = 0; k < 21; k++) { c.save(); c.rotate(2 * Math.PI * k / 21); c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(17, 4.6, 25, 0); c.quadraticCurveTo(17, -4.6, 14, 0); c.moveTo(16.3, 0); c.lineTo(19.8, 0); c.stroke(); c.restore(); }
+    c.restore(); }, W, H);   // strzałka obrotu pokrętła
   // spód klapki gładki — podpowiedź Fibonacciego (muszla) jest od 2026-12-23 na wierzchu, za pokrętłem
   const spod = tekstura((c) => { c.fillStyle = '#b99d66'; c.fillRect(0, 0, W, H); c.fillStyle = '#4a3a28';
     for (const x of [-32, 32]) for (const y of [-134.5, 134.5]) { c.beginPath(); c.arc(px(XS + x), pz(y), 2 * PX, 0, 7); c.fill(); }   // 4 wkręty M2 od spodu (2026-12-24)

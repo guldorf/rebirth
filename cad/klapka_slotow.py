@@ -212,6 +212,22 @@ def muszla_2d():
     b = s.bounds(); return s.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
 
 
+# Słonecznik po drugiej stronie pokrętła (autor 2026-12-25: „dodaj słonecznik po drugiej stronie, bo goło”) — też z Fibonacciego:
+# 21 płatków i 55 ziaren ułożonych co złoty kąt (spirale jak w prawdziwym).
+SLON_R, SLON_X, SLON_Y = 25.5, -13.0, 77.0
+def slonecznik_2d():
+    s = m3.CrossSection(); zk = math.pi * (3 - math.sqrt(5))
+    for n in range(55):                                                      # ziarna Ø1,3 … Ø1,9
+        r = 11.9 * math.sqrt((n + 0.5) / 55); s += kolo(0.65 + 0.3 * r / 11.9, r * math.cos(n * zk), r * math.sin(n * zk), 20)
+    s += kolo(14.3, n=96) - kolo(13.4, n=96)
+    a, b, w = 13.9, SLON_R, 2.55                                             # płatek: od, do, pół szerokości
+    pl = [(a + (b - a) * t, w * math.sin(math.pi * t ** 0.8) ** 0.75 + 0.55 * (1 - t)) for t in np.linspace(0, 1, 24)]
+    p = m3.CrossSection([pl[::-1] + [(x, -y) for x, y in pl]], m3.FillRule.NonZero)
+    p = p - p.offset(-0.85, m3.JoinType.Round) + stadion(a + 2.4, 0, a + 5.9, 0, 0.35)   # obrys + żyłka
+    for k in range(21): s += p.rotate(360.0 * k / 21)
+    return s.offset(0.26, m3.JoinType.Round).offset(-0.26, m3.JoinType.Round)   # bez szpar cieńszych niż 0,5
+
+
 def znaki_2d():
     s = m3.CrossSection()
     for i in range(3):
@@ -226,7 +242,7 @@ def znaki_2d():
     t = math.radians(50); c, sn = math.cos(t), math.sin(t)
     grot = m3.CrossSection([[(15.4 * c, 15.4 * sn), (19.8 * c, 19.8 * sn), (17.6 * math.cos(t - 0.17), 17.6 * math.sin(t - 0.17))]], m3.FillRule.NonZero)
     s += luk + grot + luk.rotate(180) + grot.rotate(180)
-    return s + muszla_2d().translate([MUSZLA_X, MUSZLA_Y])
+    return s + muszla_2d().translate([MUSZLA_X, MUSZLA_Y]) + slonecznik_2d().rotate(90).translate([SLON_X, SLON_Y])
 
 
 def pokrywa():
