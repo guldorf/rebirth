@@ -63,7 +63,7 @@
    "nazwa": "koło z20 na orczyku serwa",
    "kolor": "#e0c06a",
    "wybuch": [
-    30.0,
+    -30.0,
     0.0,
     95.0
    ],

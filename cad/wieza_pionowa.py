@@ -124,6 +124,7 @@ W.sciezki_skos, W.typy_paskow = (lambda: ciete()[0]), (lambda: ciete()[1])
 
 
 def zapisz_pare(baza, sc, nazwa, obrot, dz=True):
+    baza, sc = W.odbij(baza), W.odbij(sc)                  # autor 2026-12-24: LED po stronie nieba
     bb = (baza.rotate([180, 0, 0]) if obrot else baza).bounding_box(); d = [-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2]]
     for m, n in ((baza, nazwa + '_baza.stl'), (sc, nazwa + '_sciezki.stl')):
         mm = W.do_stl((m.rotate([180, 0, 0]) if obrot else m).translate(d)); me = mm.to_mesh()
@@ -159,10 +160,11 @@ if __name__ == '__main__':
         import wneki_imitacje as WI, beben as BE
         wn = [(q, k) for m in [WI.para(n) for n in WI.GRUPY] + [BE.beben_para()] for q, k in zip(m, ('#8a6b45', BI))]
         cz = wn + [(A1[0], ZL), (A1[1], BI), (P2, SR), (seg, CZ), (A3[0], ZL), (A3[1], BI), (KL[0], ZL), (KL[1], BI)]
+        odb = lambda c: [(W.odbij(q), k) for q, k in c]        # podgląd taki jak druk: LED po stronie nieba
         ar = Image.new('RGB', (1900, 960), (246, 242, 233)); d = ImageDraw.Draw(ar); f = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
         d.text((30, 22), 'Wieża, wariant 2 — pionowe ścieżki jak na baterii: raz wypukłe, raz wklęsłe (0,4 mm), bez kropek', font=f(28, 'bd'), fill='#2a241c')
-        for x, az in ((10, 72), (560, 252)): ar.paste(render(cz, az, 16, 540, 2.95, (0, 0, 128), 860), (x, 80))
-        ar.paste(render([(A1[0], ZL), (A1[1], BI)] + wn, 252, 10, 740, 7.4, (0, 0, 58), 780), (1130, 90)); d.text((1130, 885), 'dolny pierścień: wnęki osobno, nad nimi paski prosto w górę', font=f(22), fill='#5a5146')
+        for x, az in ((10, 288), (560, 108)): ar.paste(render(odb(cz), az, 16, 540, 2.95, (0, 0, 128), 860), (x, 80))
+        ar.paste(render(odb([(A1[0], ZL), (A1[1], BI)] + wn), 108, 10, 740, 7.4, (0, 0, 58), 780), (1130, 90)); d.text((1130, 885), 'dolny pierścień: wnęki osobno, nad nimi paski prosto w górę', font=f(22), fill='#5a5146')
         ar.save(os.path.join(TU, 'podglad', 'wieza_v2.png')); print('podgląd: cad/podglad/wieza_v2.png')
     if 'podglad' in sys.argv: sys.exit()
 

@@ -47,7 +47,7 @@ def hexagon():                           # bok przy zawiasie poziomo (y = const)
     return m3.CrossSection([[(XC + HEX * math.cos(math.radians(60 * k)), YH + HEX * math.sin(math.radians(60 * k))) for k in range(6)]])
 
 def z_wiezy(m):                          # układ wieży (ściana 0 w stronę +y, dół z = 0) → sześciokąt
-    return m.rotate([0, 0, 180]).translate([XC, YC, T + KOLN])
+    return W.odbij(m).rotate([0, 0, 180]).translate([XC, YC, T + KOLN])   # wieża odbita przy zapisie (autor 2026-12-24: LED po stronie nieba)
 
 def slupki():
     out = []

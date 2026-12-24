@@ -79,4 +79,4 @@ if __name__ == '__main__':
                    for z in (8, 35, 64) for u in (-17, -9, 0, 9, 17)]
             print(f'  ściana {i}: głębokość czoła przy u −17…17 (z 8, 35, 64):', tyl, '| bęben:', [round(W.AP - B.OS_Y - math.sqrt(B.R ** 2 - u * u), 2) for u in (-17, -9, 0, 9, 17)])
         bz, sc = para(n); print('  baza / paski:', round((bz ^ sc).volume(), 3), '| paski', round(sc.volume(), 1), 'mm³, w częściach:', len(sc.decompose()))
-        for q, kon in ((bz, 'baza'), (sc, 'sciezki')): zapisz(W.do_stl(_sc(q, -GRUPY[n][0]).translate([0, 0, -dol_wkl(GRUPY[n])])), os.path.join(out, f'wneka_imitacja_{n}_{kon}.stl'))
+        for q, kon in ((bz, 'baza'), (sc, 'sciezki')): zapisz(W.do_stl(W.odbij(_sc(q, -GRUPY[n][0]).translate([0, 0, -dol_wkl(GRUPY[n])]))), os.path.join(out, f'wneka_imitacja_{n}_{kon}.stl'))

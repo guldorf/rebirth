@@ -46,11 +46,11 @@ def beben():
     return dict(tytul='Bęben teleportu', skrypt='cad/beben.py',
                 opis='W pierścieniu 1 wieży. Płyta dolna leży na podstawie wieży (oś Ø6, słupki); bęben Ø90 z 4 kieszeniami kręci się na osi; serwo 270° wisi na płycie górnej wałkiem w dół i kręci bęben przez 2 koła zębate (z20 → z16).',
                 czesci=[
-        czesc('dol', B.dol(), 'płyta dolna (oś, słupki, gniazdo SS49E)', '#a55a2e', (0, 0, 0), 'beben_dol.stl'),
+        czesc('dol', B.W.odbij(B.dol()), 'płyta dolna (oś, słupki, gniazdo SS49E)', '#a55a2e', (0, 0, 0), 'beben_dol.stl'),
         *[czesc('beben' + s, m, o, k, (0, 0, 45), p) for s, m, o, k, p in zip(('', '_paski'), B.beben_para(), ('bęben z kołem z16 (4 kieszenie)', 'paski na pełnej ściance (pozycja 0°)'), ('#c9a24a', '#f4f2ea'), ('beben_baza.stl', 'beben_sciezki.stl'))],
-        czesc('kolo_serwa', B.kolo_serwa().translate([B.SER_XY[0], B.SER_XY[1], B.KOLO_Z0]), 'koło z20 na orczyku serwa', '#e0c06a', (30, 0, 95), 'beben_kolo_serwa.stl'),
-        czesc('gora', B.gora(), 'płyta górna (serwo, trzpień, LED)', '#8c6a3a', (0, 0, 125), 'beben_gora.stl'),
-        czesc('serwo', B.serwo_obrys(), 'serwo 270° (MG90S)', '#3b5a8a', (0, 0, 165), kupione=True),
+        czesc('kolo_serwa', B.kolo_serwa().translate([-B.SER_XY[0], B.SER_XY[1], B.KOLO_Z0]), 'koło z20 na orczyku serwa', '#e0c06a', (-30, 0, 95), 'beben_kolo_serwa.stl'),
+        czesc('gora', B.W.odbij(B.gora()), 'płyta górna (serwo, trzpień, LED)', '#8c6a3a', (0, 0, 125), 'beben_gora.stl'),
+        czesc('serwo', B.W.odbij(B.serwo_obrys()), 'serwo 270° (MG90S)', '#3b5a8a', (0, 0, 165), kupione=True),
     ])
 
 
@@ -221,10 +221,11 @@ def wieza():
     import segmenty_gwiazdy as SGW; KOLEJ = [7, 3, 9, 1, 6, 2, 8, 4, 5]   # przykładowa kolejność na ścianach (jak w piaskownicy)
     for i in W.SCIANY_SEG:
         sg, sl = W.segment_w_wiezy(i, True)
-        s = SGW.DANE['segmenty'][KOLEJ[W.SCIANY_SEG.index(i)] - 1]; r = _rad(sg, (0, 0), 45); czr, zl = (W.na_scianie(i, q.translate([0, W.SEG_V_DOL + W.SKOK, 0])) for q in SGW.para(s)[:2])
+        s = SGW.DANE['segmenty'][KOLEJ[W.SCIANY_SEG.index(i)] - 1]; r = _rad(sg, (0, 0), 45); czr, zl = (W.na_scianie(i, W.odbij(q).translate([0, W.SEG_V_DOL + W.SKOK, 0])) for q in SGW.para(s)[:2])
         cz.append(czesc(f'segment_{i}', czr, f"segment {s['n']} — {s['nazwa']}", '#1c1c1c', r, f"segmenty_gwiazdy/segment_{s['n']}_czarny.stl"))
         cz.append(czesc(f'segment_zl_{i}', zl, f"segment {s['n']} — {s['nazwa']}, złoty wzór", '#d8a63a', r, f"segmenty_gwiazdy/segment_{s['n']}_zloty.stl"))
-        cz.append(czesc(f'slizg_{i}', sl, f'ślizg ściany {i}', '#8a8f96', _rad(sl, (0, 0), 30), 'slizg_P.stl / slizg_L.stl'))
+        cz.append(czesc(f'slizg_{i}', sl, f'ślizg ściany {i}', '#8a8f96', _rad(sl, (0, 0), 30), 'slizg_L.stl' if W.KK.STRONA_MIKRO[i] > 0 else 'slizg_P.stl'))
+    for c in cz: c['m'] = W.odbij(c['m']); c['wybuch'][0] *= -1          # wieża odbita w druku (autor 2026-12-24)
     return dict(tytul='Wieża', skrypt='cad/wieza.py + wieza_pionowa.py', opis='Dziesięciokątna wieża z 3 pierścieni ze ścieżkami; w środkowym 9 przesuwanych segmentów (tu w górze), na dachu kielich anteny, w ścianie 4 klucz zasilania.', czesci=cz)
 
 

@@ -623,6 +623,12 @@ def segment_w_wiezy(i, gora):
 
 
 # ---------------- zapis ----------------
+# Autor 2026-12-24 („Tak, odbij pliki”): pasek LED ma być po stronie nieba, korba i klapka kryptexu po stronie trybów. Geometria wieży jest
+# liczona jak dotąd (ściany 1, 2, 3… w lewo od ściany 0), a ODBITA dopiero przy zapisie: w druku ściany 1, 2, 3… idą w PRAWO, patrząc z planszy.
+# Nie odbijać: gwintów śrubokrętu, cyfr kryptexu, gwiazdozbiorów, bębna z kieszeniami (działa tak samo w odbitej wieży).
+def odbij(m): return m.mirror([1, 0, 0])
+
+
 def zapisz(m, nazwa, obrot=False):
     if obrot: m = m.rotate([180, 0, 0])
     b = m.bounding_box(); m = m.translate([-(b[0] + b[3]) / 2, -(b[1] + b[4]) / 2, -b[2]])
@@ -651,6 +657,7 @@ if __name__ == '__main__':
     print('pliki (cad/stl/wieza):')
     # białe części zapisane w tym samym układzie co baza (żeby w slicerze się nałożyły): przesunięcie jak baza
     def para(baza, biale, nazwa, obrot):
+        baza, biale = odbij(baza), odbij(biale)
         bb = (baza.rotate([180, 0, 0]) if obrot else baza).bounding_box()
         d = [-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2]]
         for m, n in ((baza, nazwa + '_baza.stl'), (biale, nazwa + '_bialy.stl')):
@@ -660,7 +667,7 @@ if __name__ == '__main__':
             t.export(os.path.join(OUT, n)); b = mm.bounding_box()
             print(f'  {n:30s} {b[3]-b[0]:6.1f} × {b[4]-b[1]:6.1f} × {b[5]-b[2]:6.1f} mm  {mm.volume()/1000:6.1f} cm³  szczelny {t.is_watertight}, po wczytaniu z pliku {trimesh.load(os.path.join(OUT, n)).is_watertight}')
     para(P1b, B1, 'wieza_1_dol', False)
-    zapisz(P2, 'wieza_2_srodek.stl')
+    zapisz(do_stl(odbij(P2)), 'wieza_2_srodek.stl')
     para(P3b, B3, 'wieza_3_gora', True)
     zapisz(KIEL, 'kielich_anteny.stl', obrot=True)
     zapisz(segment(), 'segment.stl')
@@ -670,7 +677,7 @@ if __name__ == '__main__':
     # test prowadnicy: wycinek pierścienia 2 przy ścianie 4 (mikroprzełącznik po stronie +u) + segment i ślizg_P
     klin = wiel([(0, 0), 75 * kat(D(144 - 26)), 75 * kat(D(144)), 75 * kat(D(144 + 26))])
     TEST = P2 ^ pryzma(klin, Z1 - 1, Z2 + 1)
-    zapisz(TEST, 'test_prowadnicy.stl')
+    zapisz(do_stl(odbij(TEST)), 'test_prowadnicy.stl')          # po odbiciu mikroprzełącznik po stronie −u → slizg_L
     # testy (autor 2026-12-19): wycinek ściany 1 z kanałem profilu LED (30 mm, z wargami) i wycinek ściany 4 z uchwytem klucza zasilania
     klin1 = wiel([(0, 0), 75 * kat(D(36 - 20)), 75 * kat(D(36)), 75 * kat(D(36 + 20))])
     TP = P2 ^ pryzma(klin1, Z1 + 30, Z1 + 60)
@@ -680,7 +687,7 @@ if __name__ == '__main__':
     zapisz(TP, 'test_profilu_led.stl')
     klin4 = wiel([(0, 0), 75 * kat(D(144 - 20)), 75 * kat(D(144)), 75 * kat(D(144 + 20))])
     zk = klucz_uchwyt().bounding_box()[5] + 4.0
-    zapisz((P1b + B1) ^ pryzma(klin4, -1, zk), 'test_klucza_usb.stl')
+    zapisz(do_stl(odbij((P1b + B1) ^ pryzma(klin4, -1, zk))), 'test_klucza_usb.stl')
     # klucz zasilania: skorupa (srebrno-złota) + białe ścieżki ściany 4 przechodzące przez lico (licem do stołu), wkładka ze złączem
     KZ, KWK = klucz_zasilania(), klucz_wklad()
     assert LOK[(1, SC_USB)][0].volume() == 0 or (LOK[(1, SC_USB)][0] ^ KZ).volume() == 0, 'wypukły pasek na kluczu'

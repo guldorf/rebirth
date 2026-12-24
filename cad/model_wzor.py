@@ -27,8 +27,8 @@ tyl = lambda q: (q[0] - 50, q[1])
 m = st('pudelko_wzor/szesciokat_tyl_sciezki_zewn.stl'); zap('ht_z', m.slice(sr(m)), tyl)
 m = st('pudelko_wzor/szesciokat_tyl_bialy_wewn.stl'); zap('ht_w', m.slice(sr(m)), tyl)
 b = st('pudelko_wzor/szesciokat_tyl_baza.stl'); p = max(b.slice(3.0).to_polygons(), key=lambda p: np.ptp(np.asarray(p)[:, 0])); W['ht_o'] = [[round(float(v), 1) for q in p for v in tyl(q)]]
-# dach wieży: plik drukowany dachem do stołu (obrót 180° wokół x), więc (x, y) pliku = (x, −z) grupy wieży w modelu; grupa jest odbita (scale.x = −1)
-zap('dach', st('wieza_v2/wieza_3_gora_sciezki.stl').slice(0.2))
+# dach wieży: plik drukowany dachem do stołu (obrót 180° wokół x), więc plik jest odbity jak cała wieża: (x, y) pliku = (−x, −z) grupy wieży w modelu
+zap('dach', st('wieza_v2/wieza_3_gora_sciezki.stl').slice(0.2), lambda q: (-q[0], q[1]))
 L = open(os.path.join(TU, 'folia', 'folia_tryby_paski.dxf')).read().split('\n'); pts, P = [], []       # folia: punkty od lewego dolnego rogu
 for i in range(0, len(L) - 1, 2):
     if (L[i], L[i + 1]) == ('0', 'VERTEX'): pts.append((float(L[i + 5]), float(L[i + 7])))

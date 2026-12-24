@@ -198,7 +198,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"wieza","f":"segment.stl","p":"cad/stl/wieza/segment.stl","png":"wieza__segment.png","mm":[37.0,40.0,4.3]},
 {"g":"wieza","f":"slizg_L.stl","p":"cad/stl/wieza/slizg_L.stl","png":"wieza__slizg_L.png","mm":[14.8,36.0,6.2]},
 {"g":"wieza","f":"slizg_P.stl","p":"cad/stl/wieza/slizg_P.stl","png":"wieza__slizg_P.png","mm":[14.8,36.0,6.2]},
-{"g":"wieza","f":"test_klucza_usb.stl","p":"cad/stl/wieza/test_klucza_usb.stl","png":"wieza__test_klucza_usb.png","mm":[43.8,34.5,45.2]},
+{"g":"wieza","f":"test_klucza_usb.stl","p":"cad/stl/wieza/test_klucza_usb.stl","png":"wieza__test_klucza_usb.png","mm":[37.8,34.2,45.2]},
 {"g":"wieza","f":"test_profilu_led.stl","p":"cad/stl/wieza/test_profilu_led.stl","png":"wieza__test_profilu_led.png","mm":[36.5,27.8,30.0]},
 {"g":"wieza","f":"test_prowadnicy.stl","p":"cad/stl/wieza/test_prowadnicy.stl","png":"wieza__test_prowadnicy.png","mm":[45.2,36.5,77.0]},
 {"g":"wieza","f":"wieza_2_srodek.stl","p":"cad/stl/wieza/wieza_2_srodek.stl","png":"wieza__wieza_2_srodek.png","mm":[129.5,123.2,77.0]},

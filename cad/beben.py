@@ -240,13 +240,14 @@ if __name__ == '__main__':
     b, ks, d, g = beben(), kolo_serwa(), dol(), gora()
     bz, bs = beben_para()
     print('wzór: baza / paski', round((bz ^ bs).volume(), 3), '| baza + paski − bęben', round((bz + bs - b).volume(), 3), '| ubytek (rowki)', round((b - bz - bs).volume(), 1), 'mm³')
-    for n, m in [('beben_baza', W.do_stl(bz.translate([0, -OS_Y, -Z_B]))), ('beben_sciezki', W.do_stl(bs.translate([0, -OS_Y, -Z_B]))), ('beben_kolo_serwa', ks), ('beben_dol', d),
-                 ('beben_gora', g.rotate([180, 0, 0]).translate([0, 0, PG_Z1]))]:
+    for n, m in [('beben_baza', W.do_stl(bz.translate([0, -OS_Y, -Z_B]))), ('beben_sciezki', W.do_stl(bs.translate([0, -OS_Y, -Z_B]))), ('beben_kolo_serwa', ks), ('beben_dol', W.odbij(d)),
+                 ('beben_gora', W.odbij(g).rotate([180, 0, 0]).translate([0, 0, PG_Z1]))]:   # płyty odbite jak wieża (2026-12-24); bęben i koło serwa bez odbicia
         raport(n, m); zapisz(m, os.path.join(out, n + '.stl'))
     for f in ('beben_kolo.stl', 'beben.stl'):                      # stare nazwy
         if os.path.exists(os.path.join(out, f)): os.remove(os.path.join(out, f))
 
     def kol(a, c): return round((a ^ c).volume(), 3)
+    b_w = b.mirror([1, 0, 0])   # kontrole w układzie nieodbitej wieży: prawdziwy bęben w odbitej wieży = odbity bęben tutaj, obroty w drugą stronę
     obrot = lambda m, a: m.translate([0, -OS_Y, 0]).rotate([0, 0, a]).translate([0, OS_Y, 0])
     ks_w = ks.translate([SER_XY[0], SER_XY[1], KOLO_Z0])
     P1 = W.pierscien1()
@@ -274,15 +275,15 @@ if __name__ == '__main__':
     # 3) bęben i koła w każdej pozycji co 2° — z pierścieniem 1, płytami, kołem serwa
     m_p1 = m_pl = m_ks = 0.0
     for a in np.arange(0, POZ['C'] + 2, 2.0):
-        bb = obrot(b, a)
+        bb = obrot(b_w, -a)
         m_p1 = max(m_p1, kol(bb, P1)); m_pl = max(m_pl, kol(bb, d + g))
-        ka = ks_w.translate([-SER_XY[0], -SER_XY[1], 0]).rotate([0, 0, 180 / Z_SER - a * Z_BEB / Z_SER]).translate([SER_XY[0], SER_XY[1], 0])
+        ka = ks_w.translate([-SER_XY[0], -SER_XY[1], 0]).rotate([0, 0, 180 / Z_SER + a * Z_BEB / Z_SER]).translate([SER_XY[0], SER_XY[1], 0])
         m_ks = max(m_ks, kol(bb, ka))
     print(f'  obrót 0…{POZ["C"]:.0f}° co 2°: bęben / pierścień 1 {m_p1} | / płyty {m_pl} | / koło serwa {m_ks}')
     # 4) stałe części między sobą i z wieżą
     S = serwo_obrys()
     print('  płyty / pierścień 1:', kol(d + g, P1), '| koło serwa / pierścień 1, płyty:', kol(ks_w, P1), kol(ks_w, d + g),
-          '| serwo / pierścień 1, płyta dolna, bęben:', kol(S, P1), kol(S, d), kol(S, b))
+          '| serwo / pierścień 1, płyta dolna, bęben:', kol(S, P1), kol(S, d), kol(S, b_w))
     def wzdluz(r, g0, g1):
         return m3.Manifold.cylinder(g1 - g0, r, r, 48).rotate([90, 0, 0]).translate([0, W.AP - g0, W.SRUBA_V])
     AN = W.AN
@@ -291,7 +292,7 @@ if __name__ == '__main__':
     KOR = W.prost_sc(W.SC_KORBA, -18.5, 18.5, 73, 97, W.GR + 0.01, W.GR + 38)
     KOSZ = m3.Manifold()
     KOSZ += W.pryzma(W.koszyki_2d()[1].offset(-0.1), 0.0, 79.0)
-    wsz = b + d + g + ks_w + S
+    wsz = b_w + d + g + ks_w + S
     print('  śrubokręt / bęben, płyty, serwo:', kol(SR, wsz), '| korba z mostkiem / całość:', kol(KOR, wsz),
           '| ogniwa w koszykach / całość:', kol(KOSZ, wsz))
     # 5) zawartość kieszeni: kostki i figurki w swoich kieszeniach

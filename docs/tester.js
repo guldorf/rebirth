@@ -123,8 +123,8 @@ const TESTY = [
     polacz: [hall('antena (pod kielichem)', W.hall_antena), serwo('klapka kryptexu', W.serwo_kryptex)],
     start: ['A ' + W.hall_antena],
     widok: [{ typ: 'hall', pin: W.hall_antena, nazwa: 'antena' }],
-    ster: [{ typ: 'serwo', pin: W.serwo_kryptex, nazwa: 'klapka kryptexu', pozycje: [['zamknięta 0°', us180(0)], ['otwarta 75°', us180(75)]] }],
-    uwagi: 'Zamknięta klapka stoi w martwym punkcie dźwigni — spróbuj ją podważyć palcem, nie może puścić.' },
+    ster: [{ typ: 'serwo', pin: W.serwo_kryptex, nazwa: 'klapka kryptexu', pozycje: [['zamknięta (172°)', us180(172)], ['środek 90°', us180(90)], ['otwarta (8°)', us180(8)]] }],
+    uwagi: 'Od 2026-12-24 wieża jest odbita, więc serwo kręci się odwrotnie niż wcześniej. Najpierw „środek 90°” i dopiero wtedy załóż dźwignię: ma wskazywać prawie prosto na ścianę z oknem bębna (ok. 7° w stronę trybów). Pierwszy raz jedź powoli suwakiem. Zamknięta klapka stoi w martwym punkcie dźwigni — spróbuj ją podważyć palcem, nie może puścić.' },
 
   { id: 'kryptex', krok: 'kryptex', esp: null, lista: ['5 pierścieni 1–20 kręci się z wyczuwalnym zatrzaskiem', 'Kod z dziennika otwiera kryptex', 'Karteczka Atlas: naklejka NFC otwiera atlas.html na telefonie'] },
 

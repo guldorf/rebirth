@@ -9,7 +9,7 @@
    "nazwa": "pierścień 1 (dół) — baza",
    "kolor": "#c9a24a",
    "wybuch": [
-    0.0,
+    -0.0,
     0.0,
     0.0
    ],
@@ -27,7 +27,7 @@
    "nazwa": "pierścień 1 — białe ścieżki",
    "kolor": "#f4f1ea",
    "wybuch": [
-    0.0,
+    -0.0,
     0.0,
     0.0
    ],
@@ -45,7 +45,7 @@
    "nazwa": "pierścień 2 (środek, segmenty)",
    "kolor": "#b8a06a",
    "wybuch": [
-    0.0,
+    -0.0,
     0.0,
     70.0
    ],
@@ -63,7 +63,7 @@
    "nazwa": "pierścień 3 (góra z dachem) — baza",
    "kolor": "#c9a24a",
    "wybuch": [
-    0.0,
+    -0.0,
     0.0,
     140.0
    ],
@@ -81,7 +81,7 @@
    "nazwa": "pierścień 3 — białe ścieżki",
    "kolor": "#f4f1ea",
    "wybuch": [
-    0.0,
+    -0.0,
     0.0,
     140.0
    ],
@@ -99,7 +99,7 @@
    "nazwa": "kielich anteny",
    "kolor": "#e0c06a",
    "wybuch": [
-    0.0,
+    -0.0,
     0.0,
     190.0
    ],
@@ -117,7 +117,7 @@
    "nazwa": "klucz zasilania (zaślepka USB)",
    "kolor": "#d9b45a",
    "wybuch": [
-    42.97302440480841,
+    -42.97302440480841,
     -41.87265424479013,
     0.0
    ],
@@ -135,7 +135,7 @@
    "nazwa": "fałszywa wnęka bębna (sciana 2)",
    "kolor": "#8a6b45",
    "wybuch": [
-    -28.541364780408863,
+    28.541364780408863,
     -9.240697834667927,
     0.0
    ],
@@ -153,7 +153,7 @@
    "nazwa": "fałszywa wnęka bębna (sciana 2) — paski",
    "kolor": "#f4f2ea",
    "wybuch": [
-    -28.541364780408863,
+    28.541364780408863,
     -9.240697834667927,
     0.0
    ],
@@ -171,7 +171,7 @@
    "nazwa": "fałszywa wnęka bębna (sciana 6)",
    "kolor": "#8a6b45",
    "wybuch": [
-    17.823370550524476,
+    -17.823370550524476,
     24.131462082076524,
     0.0
    ],
@@ -189,7 +189,7 @@
    "nazwa": "fałszywa wnęka bębna (sciana 6) — paski",
    "kolor": "#f4f2ea",
    "wybuch": [
-    17.823370550524476,
+    -17.823370550524476,
     24.131462082076524,
     0.0
    ],
@@ -207,7 +207,7 @@
    "nazwa": "fałszywa wnęka bębna (sciana 8)",
    "kolor": "#8a6b45",
    "wybuch": [
-    28.541364780408863,
+    -28.541364780408863,
     -9.240697834667927,
     0.0
    ],
@@ -225,7 +225,7 @@
    "nazwa": "fałszywa wnęka bębna (sciana 8) — paski",
    "kolor": "#f4f2ea",
    "wybuch": [
-    28.541364780408863,
+    -28.541364780408863,
     -9.240697834667927,
     0.0
    ],
@@ -243,7 +243,7 @@
    "nazwa": "segment 7 — Pegaz",
    "kolor": "#1c1c1c",
    "wybuch": [
-    0.0,
+    -0.0,
     45.0,
     0.0
    ],
@@ -261,7 +261,7 @@
    "nazwa": "segment 7 — Pegaz, złoty wzór",
    "kolor": "#d8a63a",
    "wybuch": [
-    0.0,
+    -0.0,
     45.0,
     0.0
    ],
@@ -279,11 +279,11 @@
    "nazwa": "ślizg ściany 0",
    "kolor": "#8a8f96",
    "wybuch": [
-    0.7606249687884397,
+    -0.7606249687884397,
     29.990355944150703,
     0.0
    ],
-   "plik": "slizg_P.stl / slizg_L.stl",
+   "plik": "slizg_L.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -297,7 +297,7 @@
    "nazwa": "segment 3 — Orion",
    "kolor": "#1c1c1c",
    "wybuch": [
-    42.79754323328191,
+    -42.79754323328191,
     13.905764746872634,
     0.0
    ],
@@ -315,7 +315,7 @@
    "nazwa": "segment 3 — Orion, złoty wzór",
    "kolor": "#d8a63a",
    "wybuch": [
-    42.79754323328191,
+    -42.79754323328191,
     13.905764746872634,
     0.0
    ],
@@ -333,11 +333,11 @@
    "nazwa": "ślizg ściany 2",
    "kolor": "#8a8f96",
    "wybuch": [
-    28.800696800974414,
+    -28.800696800974414,
     8.397610599351589,
     0.0
    ],
-   "plik": "slizg_P.stl / slizg_L.stl",
+   "plik": "slizg_L.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -351,7 +351,7 @@
    "nazwa": "segment 9 — Lutnia",
    "kolor": "#1c1c1c",
    "wybuch": [
-    42.797543233281914,
+    -42.797543233281914,
     -13.90576474687263,
     0.0
    ],
@@ -369,7 +369,7 @@
    "nazwa": "segment 9 — Lutnia, złoty wzór",
    "kolor": "#d8a63a",
    "wybuch": [
-    42.797543233281914,
+    -42.797543233281914,
     -13.90576474687263,
     0.0
    ],
@@ -387,11 +387,11 @@
    "nazwa": "ślizg ściany 3",
    "kolor": "#8a8f96",
    "wybuch": [
-    28.800696800974414,
+    -28.800696800974414,
     -8.397610599351587,
     0.0
    ],
-   "plik": "slizg_P.stl / slizg_L.stl",
+   "plik": "slizg_P.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -405,7 +405,7 @@
    "nazwa": "segment 1 — Wielki Wóz",
    "kolor": "#1c1c1c",
    "wybuch": [
-    26.450336353161298,
+    -26.450336353161298,
     -36.40576474687263,
     0.0
    ],
@@ -423,7 +423,7 @@
    "nazwa": "segment 1 — Wielki Wóz, złoty wzór",
    "kolor": "#d8a63a",
    "wybuch": [
-    26.450336353161298,
+    -26.450336353161298,
     -36.40576474687263,
     0.0
    ],
@@ -441,11 +441,11 @@
    "nazwa": "ślizg ściany 4",
    "kolor": "#8a8f96",
    "wybuch": [
-    16.639133176068267,
+    -16.639133176068267,
     -24.962757202461916,
     0.0
    ],
-   "plik": "slizg_P.stl / slizg_L.stl",
+   "plik": "slizg_L.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -459,7 +459,7 @@
    "nazwa": "segment 6 — Skorpion",
    "kolor": "#1c1c1c",
    "wybuch": [
-    5.377919957817595e-15,
+    -5.377919957817595e-15,
     -45.0,
     0.0
    ],
@@ -477,7 +477,7 @@
    "nazwa": "segment 6 — Skorpion, złoty wzór",
    "kolor": "#d8a63a",
    "wybuch": [
-    5.377919957817595e-15,
+    -5.377919957817595e-15,
     -45.0,
     0.0
    ],
@@ -495,11 +495,11 @@
    "nazwa": "ślizg ściany 5",
    "kolor": "#8a8f96",
    "wybuch": [
-    0.7606249687884433,
+    -0.7606249687884433,
     -29.990355944150703,
     0.0
    ],
-   "plik": "slizg_P.stl / slizg_L.stl",
+   "plik": "slizg_P.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -513,7 +513,7 @@
    "nazwa": "segment 2 — Kasjopeja",
    "kolor": "#1c1c1c",
    "wybuch": [
-    -26.450336353161287,
+    26.450336353161287,
     -36.40576474687264,
     0.0
    ],
@@ -531,7 +531,7 @@
    "nazwa": "segment 2 — Kasjopeja, złoty wzór",
    "kolor": "#d8a63a",
    "wybuch": [
-    -26.450336353161287,
+    26.450336353161287,
     -36.40576474687264,
     0.0
    ],
@@ -549,11 +549,11 @@
    "nazwa": "ślizg ściany 6",
    "kolor": "#8a8f96",
    "wybuch": [
-    -18.60893941961293,
+    18.60893941961293,
     -23.53098752022906,
     0.0
    ],
-   "plik": "slizg_P.stl / slizg_L.stl",
+   "plik": "slizg_L.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -567,7 +567,7 @@
    "nazwa": "segment 8 — Bliźnięta",
    "kolor": "#1c1c1c",
    "wybuch": [
-    -42.79754323328191,
+    42.79754323328191,
     -13.90576474687264,
     0.0
    ],
@@ -585,7 +585,7 @@
    "nazwa": "segment 8 — Bliźnięta, złoty wzór",
    "kolor": "#d8a63a",
    "wybuch": [
-    -42.79754323328191,
+    42.79754323328191,
     -13.90576474687264,
     0.0
    ],
@@ -603,11 +603,11 @@
    "nazwa": "ślizg ściany 7",
    "kolor": "#8a8f96",
    "wybuch": [
-    -28.800696800974414,
+    28.800696800974414,
     -8.39761059935159,
     0.0
    ],
-   "plik": "slizg_P.stl / slizg_L.stl",
+   "plik": "slizg_L.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -621,7 +621,7 @@
    "nazwa": "segment 4 — Łabędź",
    "kolor": "#1c1c1c",
    "wybuch": [
-    -42.797543233281914,
+    42.797543233281914,
     13.905764746872626,
     0.0
    ],
@@ -639,7 +639,7 @@
    "nazwa": "segment 4 — Łabędź, złoty wzór",
    "kolor": "#d8a63a",
    "wybuch": [
-    -42.797543233281914,
+    42.797543233281914,
     13.905764746872626,
     0.0
    ],
@@ -657,11 +657,11 @@
    "nazwa": "ślizg ściany 8",
    "kolor": "#8a8f96",
    "wybuch": [
-    -28.188944998880423,
+    28.188944998880423,
     10.265640742306067,
     0.0
    ],
-   "plik": "slizg_P.stl / slizg_L.stl",
+   "plik": "slizg_L.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -675,7 +675,7 @@
    "nazwa": "segment 5 — Lew",
    "kolor": "#1c1c1c",
    "wybuch": [
-    -26.4503363531613,
+    26.4503363531613,
     36.40576474687263,
     0.0
    ],
@@ -693,7 +693,7 @@
    "nazwa": "segment 5 — Lew, złoty wzór",
    "kolor": "#d8a63a",
    "wybuch": [
-    -26.4503363531613,
+    26.4503363531613,
     36.40576474687263,
     0.0
    ],
@@ -711,11 +711,11 @@
    "nazwa": "ślizg ściany 9",
    "kolor": "#8a8f96",
    "wybuch": [
-    -16.63913317606827,
+    16.63913317606827,
     24.962757202461916,
     0.0
    ],
-   "plik": "slizg_P.stl / slizg_L.stl",
+   "plik": "slizg_L.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [

@@ -51,7 +51,8 @@ PL_Z0 = PL_Z1 - PL_T
 PP_Z0, PP_T = 186.5, 2.5                     # popychacz (nad krawędzią stałych ścian 186)
 UCHO_Z0, UCHO_T = PP_Z0 + PP_T + 0.4, 3.0    # ucho klapki nad popychaczem
 KX_Z0 = 190.5                                # spód kryptexu = wierzch słupków
-SL_R = 5.0
+SL_R = 4.4                                   # 2026-12-24: 5,0 → 4,4 (inny układ słupków po odbiciu wieży, luz do dźwigni i popychacza ≥ 1,2)
+KAT_ODCZYT = 341.0                           # linia odczytu kryptexu w układzie cad/wieza.py (przed odbiciem), między ścianami 9 i 0
 SG_KAT = None                                # kierunek korpusu serwa (dobierany niżej, z dala od słupków)
 SEG = 64
 
@@ -203,6 +204,8 @@ def wyciecia_polki_2d():
         p = [pkt_sciana(i, u, w)[0] for u, w in ((u0, -2), (u1, -2), (u1, WYC_W), (u0, WYC_W))]
         q = wielokat(p); cs += q if q.area() > 0 else wielokat(p[::-1])
         cs += naroze_2d(i).offset(0.3)
+    q = wielokat([pkt_sciana(1, u, w)[0] for u, w in ((-9.5, -2), (-WYC_U + 0.1, -2), (-WYC_U + 0.1, 3.4), (-9.5, 3.4))])   # warga profilu LED po drugiej stronie ściany 1 (2026-12-24)
+    cs += q if q.area() > 0 else wielokat([pkt_sciana(1, u, w)[0] for u, w in ((-9.5, 3.4), (-WYC_U + 0.1, 3.4), (-WYC_U + 0.1, -2), (-9.5, -2))])
     return cs
 
 def serwo_2d(kat_k):
@@ -212,7 +215,10 @@ def serwo_2d(kat_k):
     return wielokat(rog(SG_L, SG_W)), wielokat(rog(SG_UCHA_L, SG_W)), [c + s * SG_UCHO * dk for s in (-1, 1)]
 
 def slupki_xy():
-    return [pkt_r(r, a) for r, a in K.SLUPKI], pkt_r(*K.SLUPEK_HALL)
+    # Wieża jest odbijana przy zapisie, a kryptex (cyfry!) nie: słupki muszą więc być lustrem dołków w jego tarczy dolnej.
+    # Dołki zostają jak w wydrukowanej tarczy (cad/kryptex.py: kąt względem linii odczytu = K.KAT_ODCZYT − a), obrócona jest cała półka.
+    f = lambda r, a: pkt_r(r, KAT_ODCZYT + K.KAT_ODCZYT - a)
+    return [f(r, a) for r, a in K.SLUPKI], f(*K.SLUPEK_HALL)
 
 def polka(kat_k):
     p = (dziesieciokat(AIN - 0.3) - wyciecia_polki_2d()).extrude(PL_T).translate([0, 0, PL_Z0])
@@ -289,6 +295,7 @@ if __name__ == '__main__':
     # --- części ---
     KL, LIN = klapka()
     PL = polka(SG_KAT)
+    odb = lambda m: m.mirror([1, 0, 0])                    # zapis odbity jak cała wieża (cad/wieza.py: odbij)
     DZ, PPc = dzwignia_lok(), popychacz_lok()
     T6, T7 = sciana6_test(0, 30), klapka_test(0, 30)
     wyn = {}
@@ -298,9 +305,9 @@ if __name__ == '__main__':
     KLo = KL.translate([-cx, -cy, 0]).rotate([180, 0, 0]).translate([0, 0, zt]); LINo = LIN.translate([-cx, -cy, 0]).rotate([180, 0, 0]).translate([0, 0, zt])
     import wieza
     LINo = wieza.do_stl(LINo)
-    wyn['klapka_kryptexu.stl'] = K.zapisz(KLo, 'klapka_kryptexu.stl', dz0=False)
-    wyn['klapka_kryptexu_linie.stl'] = K.zapisz(LINo, 'klapka_kryptexu_linie.stl', dz0=False)
-    wyn['polka_kryptexu.stl'] = zapisz_lok(PL.translate([0, 0, -PL_Z0]), 'polka_kryptexu.stl')
+    wyn['klapka_kryptexu.stl'] = K.zapisz(odb(KLo), 'klapka_kryptexu.stl', dz0=False)
+    wyn['klapka_kryptexu_linie.stl'] = K.zapisz(odb(LINo), 'klapka_kryptexu_linie.stl', dz0=False)
+    wyn['polka_kryptexu.stl'] = zapisz_lok(odb(PL.translate([0, 0, -PL_Z0])), 'polka_kryptexu.stl')
     wyn['dzwignia_kryptexu.stl'] = zapisz_lok(DZ.rotate([180, 0, 0]).translate([0, 0, DZ_T]), 'dzwignia_kryptexu.stl')
     wyn['popychacz_kryptexu.stl'] = zapisz_lok(PPc, 'popychacz_kryptexu.stl')
     wyn['test_zawiasu_sciana6.stl'] = zapisz_lok(T6, 'test_zawiasu_sciana6.stl')

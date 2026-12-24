@@ -45,7 +45,7 @@
   #rtgKlucz i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
   body.osadzony #pan { top: 6px; bottom: 6px; left: 6px; width: 270px; }
 </style>
-<script src="model_wzor.js?v=2"></script>
+<script src="model_wzor.js?v=3"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -239,7 +239,7 @@ const wieza = new THREE.Group();          // całość wieży, środek podstawy 
 const zawias = new THREE.Group();         // tylny sześciokąt + wieża; obrót = składanie do pudełka
 const ZAW_Z = -150;
 zawias.position.set(HX, 0, ZAW_Z); wieza.position.set(0, 0, -AP); zawias.add(wieza); scene.add(zawias);
-wieza.scale.x = -1;                        // 2026-12-24: części wieży z cad/ mają ściany 1, 2, 3… w LEWO od ściany 0 (patrząc z planszy) — model był lustrzanym odbiciem druku
+// 2026-12-24 (autor): pliki do druku wieży odbite (cad/wieza.py: odbij) — ściany 1, 2, 3… w PRAWO od ściany 0: LED po stronie nieba, korba i klapka przy trybach
 
 function dziesieciokat(R, h, m) { return slup(wielokat(N, R, Math.PI / N), h, m); }
 
@@ -289,7 +289,7 @@ for (let i = 0; i < N; i++) {
   // segment z cyfrą: kawałek ściany, równo z jej powierzchnią
   const cyfra = CYFRA[i];
   const tx = tekstura((c, W, H) => { c.fillStyle = '#121212'; c.fillRect(0, 0, W, H); }, 370, 400);   // czarny segment ze złotym gwiazdozbiorem (cad/segmenty_gwiazdy.py)
-  { const im = new Image(); im.onload = () => { const c = tx.image.getContext('2d'); c.translate(370, 0); c.scale(-1, 1); c.drawImage(im, 0, 0, 370, 400); tx.needsUpdate = true; }; im.src = 'ar/gwiazdozbiory/segment-' + cyfra + '.svg'; }
+  { const im = new Image(); im.onload = () => { const c = tx.image.getContext('2d'); c.drawImage(im, 0, 0, 370, 400); tx.needsUpdate = true; }; im.src = 'ar/gwiazdozbiory/segment-' + cyfra + '.svg'; }
   const mb = () => mat(0x141414, { roughness: 0.6 });
   const t = mesh(new THREE.BoxGeometry(TAB.w, TAB.h, TAB.gl), [mb(), mb(), mb(), mb(), mat(0xffffff, { map: tx, metalness: 0.15, roughness: 0.5 }), mb()]);
   t.position.set(0, Y0 + TAB.v0 + TAB.h / 2, AP - TAB.gl / 2);
@@ -375,7 +375,7 @@ const BEBEN = new THREE.Group(); let LAMPA;
   { const [cx, cz, a] = kier(3); const s = figurkaSowa(1); s.position.set(28.8 * cx, 4.95, 28.8 * cz); s.rotation.y = Math.PI / 2 - a; BEBEN.add(s); }
   { const [cx, cz] = kier(4); const k = cyl(12.6, 36, mat(0xb8b8bc, { metalness: 0.5, roughness: 0.35 }), 32); k.position.set(31.2 * cx, 4.95 + 18, 31.2 * cz); BEBEN.add(k);   // kapsuła z próbką
     const z = cyl(12.6, 12.2, mat(0xe2c23a, { roughness: 0.4 }), 32); z.position.set(31.2 * cx, 4.95 + 42.1, 31.2 * cz); BEBEN.add(z); }
-  g.add(BEBEN);
+  BEBEN.scale.x = -1; g.add(BEBEN);   // sam bęben (kieszenie) nie jest odbity w druku, więc względem obrysów z CAD leży lustrzanie i kręci się w drugą stronę
   const pl = mat(0x4a3a2a, { roughness: 0.7 });
   const dol = mesh(bryla(BEBEN_OBR.dol, 2.5), pl); g.add(dol);
   const gora = mesh(bryla(BEBEN_OBR.gora, 3), pl); gora.position.y = 75.3; g.add(gora);
@@ -404,10 +404,10 @@ const KL_OTW = 75.2 * D2R;                                   // cad/kryptex_klap
   dodaj('kryptex', panelOs); rozstrzel(panelOs, 0, 0, 120);
   etykieta('kryptex', g9, new THREE.Vector3(0, Y0 + (KORP + PANEL_V) / 2, AP + 8)); }
 const PIERSCIENIE_KX = [], KOD_KX = [11, 10, 8, 3, 15];
-{ // sam kryptex (linią odczytu na 315°, w otwór klapki); półka, serwo, dźwignia i popychacz niżej (napedKX)
-  const g = new THREE.Group(); g.rotation.y = 315 * D2R; wieza.add(g);
+{ // sam kryptex (linią odczytu na 341°, w otwór klapki); półka, serwo, dźwignia i popychacz niżej (napedKX)
+  const g = new THREE.Group(); g.rotation.y = 341 * D2R; wieza.add(g);
   const yk = Y0 + 190.5;                                       // spód kryptexu = wierzch słupków półki
-  const nums = tekstura((c, W, H) => { c.translate(W, 0); c.scale(-1, 1); c.fillStyle = '#efece4'; c.fillRect(0, 0, W, H); c.fillStyle = '#c9a040'; c.font = 'bold 30px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const nums = tekstura((c, W, H) => { c.fillStyle = '#efece4'; c.fillRect(0, 0, W, H); c.fillStyle = '#c9a040'; c.font = 'bold 30px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let k = 0; k < 20; k++) c.fillText(String(k + 1), (k + 0.5) * W / 20, H / 2); }, 1024, 64);
   // wymiary z cad/kryptex.py (wersja 2, 2026-12-13): Ø80 × 62, tarcza dolna 4, pierścienie 10,2 co 10,5, kołnierz, tarcza górna 3
   for (let k = 0; k < 5; k++) { const r = cyl(40, 10.2, mat(0xffffff, { map: nums, metalness: 0.5, roughness: 0.35 }), 64); r.position.set(0, yk + 4.3 + 5.1 + (4 - k) * 10.5, 0);
@@ -426,7 +426,7 @@ const PIERSCIENIE_KX = [], KOD_KX = [11, 10, 8, 3, 15];
 const napedKX = {};
 { const g = new THREE.Group(); wieza.add(g);
   const polka = dziesieciokat((AP - GR - 0.3) / Math.cos(Math.PI / N), 3, mat(0xd9d6cf, { roughness: 0.7 })); polka.position.y = Y0 + 171.3 + 1.5; g.add(polka);
-  for (const [r, a, h] of [[27, 150, 16.2], [30, 265, 16.2], [33, 30, 16.2], [30, 90, 15.7]]) { const s = cyl(5, h, mat(a === 90 ? 0x99aadd : 0xcfcfcf), 20); s.position.set(r * Math.sin(a * D2R), Y0 + 174.3 + h / 2, r * Math.cos(a * D2R)); g.add(s); }
+  for (const [r, a, h] of [[27, 146, 16.2], [30, 31, 16.2], [33, 266, 16.2], [30, 206, 15.7]]) { const s = cyl(4.4, h, mat(a === 206 ? 0x99aadd : 0xcfcfcf), 20); s.position.set(r * Math.sin(a * D2R), Y0 + 174.3 + h / 2, r * Math.cos(a * D2R)); g.add(s); }
   const serwo = box(22.5, 22.7, 11.8, mat(0x2b56a8)); serwo.position.set(KX.S[0] + 5.35, Y0 + 178.6 - 11.35, KX.S[1]); g.add(E(serwo)); PKT.kSerwo = serwo;
   napedKX.dz = box(1, 3, 8, mat(0x333333, { metalness: 0.4 })); g.add(napedKX.dz);
   napedKX.pp = box(1, 2.5, 7, mat(0x2b56a8, { metalness: 0.3 })); g.add(napedKX.pp);
@@ -899,9 +899,9 @@ const GW = new THREE.Group(); GW.visible = false; wieza.add(GW);
   wiazka(g, przez(pin(w.esp, 14, -1, 12), pin(w.led0, 0, -4, -3), 50), ['v5', 'gnd', 'dane']);                                              // pasek WS2812B (ściana 1)
   wiazka(g, przez(pin(w.esp, 0, -1, 12), w.lampa, 30), ['syg', 'gnd'], 1.2, 0.5);                                                          // lampka Koguta
   [w.bHall, w.hDach, w.hPodst].forEach((h, k) => wiazka(g, przez(pin(w.esp, -14 + k * 3, -1, -8), h, 38), ['v33', 'gnd', 'an'], 1.2, 0.5));   // SS49E → ADC1 (bez multipleksera)
-  // wiązka do blatu (cad/zawias_wiezy.py): w dół przy ścianie 0, po sześciokącie do skrajnego knykcia (koniec zawiasu x −45),
-  // kanałem do komory i rurką Ø8 W OSI przez cały zawias do drugiego końca (x +45, knykieć segmentu) — oś = (x, −3, AP) w układzie wieży
-  wiazka(g, [pin(w.esp, 0, -1, 10), new V3(0, w.esp.y - 2, AP - 14), new V3(0, Y0 + 2, AP - 14), new V3(0, -3, AP - 14), new V3(-45, -3, AP - 14), new V3(-45, -3, AP), new V3(45, -3, AP)], ['v5', 'v33', 'gnd', 'sda', 'scl', 'dane'], 1.3, 0.55);
+  // wiązka do blatu (cad/zawias_wiezy.py): w dół przy ścianie 0, po sześciokącie do skrajnego knykcia (koniec zawiasu x +45),
+  // kanałem do komory i rurką Ø8 W OSI przez cały zawias do drugiego końca (x −45, knykieć segmentu) — oś = (x, −3, AP) w układzie wieży
+  wiazka(g, [pin(w.esp, 0, -1, 10), new V3(0, w.esp.y - 2, AP - 14), new V3(0, Y0 + 2, AP - 14), new V3(0, -3, AP - 14), new V3(45, -3, AP - 14), new V3(45, -3, AP), new V3(-45, -3, AP)], ['v5', 'v33', 'gnd', 'sda', 'scl', 'dane'], 1.3, 0.55);
   dodaj('rtg-wieza', g);
   const o = (p, dy, t, dx = 0) => nazwa('rtg-wieza', g, p.clone().add(new V3(dx, dy, 0)), t);
   o(w.esp, 7, 'ESP32-S3 (wieża)'); o(w.ip, 6, 'ładowarka IP5328P'); o(w.plus, 8, '2 × 18650 (pionowo)'); o(w.dfp, 6, 'DFPlayer Mini'); o(w.gl, 7, 'głośnik 3 W');
@@ -1093,7 +1093,7 @@ function klatka() {
   zawias.rotation.x = st.lezy * Math.PI / 2;
   // bęben teleportu: obrót do kieszeni kolejnej dostawy (0 pusto → 50 baterie → 143 Kogut → 216 Sowa → 282 kapsuła)
   cel.beben = BEBEN_POZ[cel.tele];
-  BEBEN.rotation.y = -st.beben * D2R;
+  BEBEN.rotation.y = st.beben * D2R;
   LAMPA.material.emissiveIntensity = Math.min(1, st.beben / 40) * 2.2;
   panelOs.rotation.y = -napedKlapki(st.panel);      // na zewnątrz, wokół narożnika 6|7 (dźwignia + popychacz z serwa pod kryptexem)
   przod.rotation.x = -st.przod * Math.PI / 2;
