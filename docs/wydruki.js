@@ -133,7 +133,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"sloty","f":"klapka_rygiel_s.stl","p":"cad/stl/sloty/klapka_rygiel_s.stl","png":"sloty__klapka_rygiel_s.png","mm":[78.1,135.1,2.0]},
 {"g":"sloty","f":"klapka_suwak.stl","p":"cad/stl/sloty/klapka_suwak.stl","png":"sloty__klapka_suwak.png","mm":[16.0,12.0,3.3]},
 {"g":"sloty","f":"klapka_tarcza.stl","p":"cad/stl/sloty/klapka_tarcza.stl","png":"sloty__klapka_tarcza.png","mm":[19.0,19.0,3.2]},
-{"g":"sloty","f":"klapka_wierzch.stl","p":"cad/stl/sloty/klapka_wierzch.stl","png":"sloty__klapka_wierzch.png","mm":[83.4,279.4,2.4]},
+{"g":"sloty","f":"klapka_wierzch.stl","p":"cad/stl/sloty/klapka_wierzch.stl","png":"sloty__klapka_wierzch.png","mm":[83.4,279.4,3.7]},
 {"g":"sloty","f":"klapka_wierzch_znaki.stl","p":"cad/stl/sloty/klapka_wierzch_znaki.stl","png":"sloty__klapka_wierzch_znaki.png","mm":[70.8,244.6,0.6]},
 {"g":"sloty","f":"segment1_wewn_baza.stl","p":"cad/stl/sloty/segment1_wewn_baza.stl","png":"sloty__segment1_wewn_baza.png","mm":[93.0,293.7,12.0]},
 {"g":"sloty","f":"segment1_wewn_sciezki.stl","p":"cad/stl/sloty/segment1_wewn_sciezki.stl","png":"sloty__segment1_wewn_sciezki.png","mm":[75.6,275.0,0.6]},

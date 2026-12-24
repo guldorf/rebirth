@@ -17,7 +17,8 @@
 #   - 3 suwaki w torach wzdłuż klapki (połowa N, jak rzędy na płytce), w każdym magnes jak w totemach Ø9,9 × 2,9 wkładany od
 #     spodu piasty; gracze ciągną je po wierzchu 3 kółkami z magnesem z wieczka szkatułki. 7 pozycji co 15 mm = 7 faz.
 #   - pokrywa z wypełnieniem (tory suwaków, gniazdo tarczy), na wierzchu fazy Księżyca przy każdym torze i strzałka obrotu
-#     (znaki zlicowane w drugim kolorze). Przykręcona 4 wkrętami M2 × 5 (da się rozebrać).
+#     (znaki zlicowane w drugim kolorze). Od 2026-12-24 (autor: „tak, na spód”) przykręcona 4 wkrętami M2 × 5
+#     stożkowymi OD SPODU obudowy — wierzch bez otworów, do wkrętów jest dostęp dopiero po wyjęciu klapki.
 #   - pokrętło tylko 3 mm wysokie: w zamkniętym pudełku nad nim leży wieża (dawne 6 mm by w nią uderzało). Wałek D wchodzi
 #     w tarczę (klej) i od spodu trzyma go piąty wkręt M2 × 5.
 # Segment 1 = 2 części (jak segmenty 2–4): segment1_zewn (tacka z zawiasami, pełny spód 1 mm ze ścieżkami) i segment1_wewn (baza + sciezki)
@@ -52,6 +53,8 @@ KW = 7.6                                 # pół szerokości toru (autor 2026-12
 ZAB_R, ZAB_X, ZAB_Y = 0.6, 7.4, 1.5      # guzek ramienia (r, środek x, y od środka suwaka) — wchodzi 0,4 w ściankę toru
 WYC_R = 0.75                             # wycięcie w ściance toru przy każdej fazie (środek na ściance)
 SLUP = [(sx * 32.0, sy * 134.5) for sx in (-1, 1) for sy in (-1, 1)]
+WS_LEB, WS_D = 4.0, 2.2                   # łeb stożkowy (90°) i przelot w dnie obudowy
+WS_Z, WS_G = 1.8, 5.1                    # góra słupka obudowy / koniec otworu pod gwint w pokrywie (do lica zostaje 0,5)
 SEGN = 96
 
 
@@ -93,7 +96,9 @@ def obudowa():
     o = ext(prost(-FX, FX, -FY, FY), 0, C0) - ext(prost(-IX, IX, -IY, IY), SK, C0 + 1)
     o -= ext(prost(-FX - 1, -IX + 1, Y_R - 8.4, Y_R + 8.4) + prost(IX - 1, FX + 1, -Y_R - 8.4, -Y_R + 8.4), A0 - 0.2, A1 + 0.2)   # okienka na rygle
     o += ext(prost(-IX, -8.5, 13.6, 15.6) + prost(8.5, IX, 13.6, 15.6) + prost(-IX, -8.5, -15.6, -13.6) + prost(8.5, IX, -15.6, -13.6), SK, A1)   # listwy prowadzące płyty
-    for (x, y) in SLUP: o += ext(kolo(3.0, x, y, 48), SK, B0) - ext(kolo(0.85, x, y, 24), 0.4, B0 + 1)
+    for (x, y) in SLUP:                                                     # niskie słupki: z dołu stożek pod łeb i przelot
+        o += ext(kolo(3.0, x, y, 48), SK - 0.01, WS_Z)
+        o -= ext(kolo(WS_D / 2, x, y, 32), -1, WS_Z + 1) + m3.Manifold.cylinder((WS_LEB - WS_D) / 2 + 0.01, WS_LEB / 2 + 0.01, WS_D / 2, 48).translate([x, y, -0.01])
     return o
 
 
@@ -189,10 +194,11 @@ def pokrywa():
     w = ext(prost(-FX, FX, -FY, FY), C0, FT) + ext(prost(-IX + 0.2, IX - 0.2, -IY + 0.2, IY - 0.2), B0, C0 + 0.01)
     for c in kanaly_2d() + wyciecia_2d(): w -= ext(c, B0 - 1, C0)
     w -= ext(kolo(9.75), B0 - 1, C0) + ext(kolo(WAL_R + 0.2, n=64), B0 - 1, FT + 1)
-    for (x, y) in SLUP: w -= ext(kolo(1.2, x, y, 24), B0 - 1, FT + 1) + ext(kolo(2.2, x, y, 24), FT - 1.2, FT + 1)
     for i in range(5):                                                       # odciążenie połowy S (żebra 2 mm)
         for j in range(3):
             w -= ext(prost(-37.5 + j * 25.7, -37.5 + j * 25.7 + 23.0, -130 + i * 23.4, -130 + i * 23.4 + 21.4), B0 - 1, C0 - 0.01)
+    for (x, y) in SLUP: w += ext(kolo(3.0, x, y, 48), WS_Z + 0.1, C0) - ext(kolo(0.85, x, y, 24), WS_Z - 1, WS_G)   # słupki z otworem pod gwint, stoją na słupkach obudowy
+    for (x, y) in SLUP: w -= ext(kolo(0.85, x, y, 24), WS_Z - 1, WS_G)
     zn = ext(znaki_2d() ^ prost(-FX, FX, -FY, FY), FT - 0.6, FT)
     return w - zn, zn
 
@@ -364,6 +370,10 @@ def kontrole():
     print(f'  zatrzaski: guzki na fazie / pokrywa {na_fazie:.3f} (0 = siedzą w wycięciach) | między fazami {miedzy:.2f} mm³ (> 0 = ramiona się uginają o 0,4)')
     print(f'  suwaki: jazda po torach (zamknięte) / rygiel, pokrywa: {mjazda:.3f} | pokrętło w lewo z zamkniętego: rygiel / obudowa '
           f'{kol(rygle(-0.8, -0.8)[0], O) + kol(rygle(-0.8, -0.8)[1], O):.2f} (> 0 = stoi)')
+    wk = lambda r: sum((ext(kolo(r, x, y, 32), 0.2, 5.0) + m3.Manifold.cylinder(0.9, 1.9, 1.0, 32).translate([x, y, 0.02]) for x, y in SLUP), m3.Manifold())
+    ruch = max(kol(m, wk(1.0)) for t_ in np.linspace(0, 1, 7) for m in rygle(stan(t_)[1], stan(t_)[1]))
+    print(f'  wkręty M2 × 5 od spodu: / obudowa {kol(wk(1.0), O):.3f} | gwint trzyma w pokrywie {kol(wk(1.0), P):.2f} mm³ (> 0), rdzeń Ø1,6 / pokrywa {kol(wk(0.8) - ext(kolo(60), 0, 1.7), P):.3f} | / rygle w ruchu {ruch:.3f}'
+          f' | obudowa / pokrywa {kol(O, P):.3f} | otworów w licu pokrywy: {len([q_ for q_ in (ext(prost(-FX, FX, -FY, FY), FT - 0.3, FT) - P - ext(kolo(WAL_R + 0.3), 0, 9)).decompose() if q_.volume() > 0.01])} (0 = gładki)')
     # 4) segment: zamknięta klapka w ramce, rygle w kieszeniach; podniesienie
     SG = segment1(); KL = O + P + pokretlo() + tarcza(KAT) + sum(S3, m3.Manifold())
     nz, sz = rygle(0, 0); nz, sz = w_segmencie(nz), w_segmencie(sz)
