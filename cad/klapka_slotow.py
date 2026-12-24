@@ -20,12 +20,12 @@
 #     (znaki zlicowane w drugim kolorze). Przykręcona 4 wkrętami M2 × 5 (da się rozebrać).
 #   - pokrętło tylko 3 mm wysokie: w zamkniętym pudełku nad nim leży wieża (dawne 6 mm by w nią uderzało). Wałek D wchodzi
 #     w tarczę (klej) i od spodu trzyma go piąty wkręt M2 × 5.
-# Segment 1 = 2 części (jak segmenty 2–4): segment1_zewn (tacka z zawiasami, pełny spód 1 mm ze ścieżkami) i segment1_wewn
+# Segment 1 = 2 części (jak segmenty 2–4): segment1_zewn (tacka z zawiasami, pełny spód 1 mm ze ścieżkami) i segment1_wewn (baza + sciezki)
 #   (dno ze slotami + ramka klapki, razem 13,1 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
 #
 # Części (cad/stl/sloty/): klapka_obudowa, klapka_rygiel_n (z bramkami — inny dla innej kombinacji), klapka_rygiel_s,
 #   klapka_tarcza, klapka_pokretlo, klapka_suwak (×3), klapka_wierzch + klapka_wierzch_znaki (wierzchem do stołu, 2 kolory
-#   jako 1 obiekt), segment1_wewn (spodem do stołu), segment1_zewn_baza + segment1_zewn_sciezki (1 obiekt, spodem do stołu).
+#   jako 1 obiekt), segment1_wewn_baza + segment1_wewn_sciezki (1 obiekt, spodem do stołu), segment1_zewn_baza + segment1_zewn_sciezki (1 obiekt, spodem do stołu).
 # Uruchom: python cad/klapka_slotow.py [folder]  + podgląd cad/podglad/klapka_slotow.png
 import os, sys, math
 import numpy as np, manifold3d as m3
@@ -254,6 +254,18 @@ def segment1_wewn():
     return w - wneki_wierzchu() - _wkrety(False) - numery()
 
 
+def _do_stl(m):
+    import wieza as W
+    return W.do_stl(m)                          # szczelny także po zapisie
+
+
+def segment1_wewn_para():
+    """(baza, białe ścieżki) — wklęsłe kreski z niepełnymi zarysami podstaw baterii (autor 2026-12-24, segment1_wzor.py)"""
+    import segment1_wzor as Z1
+    w = segment1_wewn(); do_wyc, sc = Z1.relief(DNO_P)
+    return w - do_wyc, sc ^ w
+
+
 def segment1_zewn():
     """(baza, ścieżki od spodu)"""
     from scianka_wzor import wczytaj, OUT
@@ -362,6 +374,9 @@ def kontrole():
                + st(_BK.ZL_UCHO_L, _BK.ZL_UCHO_W).extrude(_BK.ZL_UCHO_T).translate([0, 0, DNO_P - _BK.ZL_UCHO_Z - _BK.ZL_UCHO_T])).translate([SLOT_X, y, 0])
     print(f'  segment: tacka / wierzch {kol(zb + zs, ww):.3f} | złącza pogo / wierzch {kol(zl, ww):.3f}, / tacka {kol(zl, zb):.3f} | części wierzchu: {len(ww.decompose())}, tacki: {len((zb + zs).decompose())}'
           f' | złącze ruszone w górę o 0,3: {kol(zl.translate([0, 0, 0.3]), ww):.2f}, w dół: {kol(zl.translate([0, 0, -0.3]), zb):.2f} (> 0 = trzyma)')
+    wa, wc = segment1_wewn_para(); pods = sum((ext(prost(35, 65, y - 15, y + 15), DNO_P - 2, DNO_P) for y in SLOTY_Y), m3.Manifold()); kr = ww - wa - wc
+    print(f'  wzór wierzchu: baza / ścieżki {kol(wa, wc):.3f} | poza dawną bryłą {(wa + wc - ww).volume():.3f} | rowki {kr.volume():.0f} mm³, spód rowka {kr.bounding_box()[2]:.2f}, spód bieli {wc.bounding_box()[2]:.2f} (kanał przewodów do {SKORA + KAN_H})'
+          f' | wzór pod podstawami baterii {kol(wc + kr, pods):.3f} | ścieżek: {len(wc.decompose())}, części bazy: {len(wa.decompose())}')
     bb = SG.bounding_box(); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')
 
 
@@ -409,7 +424,7 @@ if __name__ == '__main__':
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
               ('klapka_suwak', obr(suwak(0, 0)), None),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
-              ('segment1_wewn', segment1_wewn(), -SKORA - 0.1), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
+              *((f'segment1_wewn_{n_}', _do_stl(m_.translate([0, 0, -SKORA - 0.1])), 0) for n_, m_ in zip(('baza', 'sciezki'), segment1_wewn_para())), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),
               ('test_slotu_pogo_pelny_spod', proba_pelna()[1], None),
               ('test_slotu_pogo_pelny_luz017_gora', proba_pelna(_BK.ZL_LUZ + 0.02)[0], None),   # autor 2026-12-21: o 0,02 luźniej niż poprzednia (0,15 → 0,17, uszy też)

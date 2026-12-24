@@ -7,14 +7,14 @@ import klapka_slotow as K
 from render3d import render
 f = lambda n, b='bd': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
 W, H = 1700, 1650; im = Image.new('RGB', (W, H), (246, 242, 233)); d = ImageDraw.Draw(im); INK = '#2a241c'
-b, s = K.segment1_zewn(); w = K.segment1_wewn(); P, Z = K.pokrywa(); kl = K.obudowa(); n, r = K.rygle(0, 0)
+b, s = K.segment1_zewn(); w = K.segment1_wewn(); wa, wc = K.segment1_wewn_para(); P, Z = K.pokrywa(); kl = K.obudowa(); n, r = K.rygle(0, 0)
 obr = lambda m: m.rotate([0, 0, -90])                       # długość w poprzek obrazu
 sr = obr(m3.Manifold.cube([.1, .1, .1]).translate([50, 150, 0])).bounding_box()[:3]
 def widok(cz, x, y, sz, wy, elew, skala, az=0):
     im.paste(render([(obr(m), k) for m, k in cz], az, elew, sz, skala, sr, wy), (x, y))
 SEG, TAC, BI = '#b9a37a', '#a98f63', '#f4efe2'
 def tyt(x, y, t): d.text((x, y), t, font=f(27), fill=INK)
-tyt(30, 18, '1. Wierzch segmentu: 7 slotów i ramka klapki'); widok([(w, SEG), (b, TAC)], 30, 55, 1640, 480, 48, 4.9)
+tyt(30, 18, '1. Wierzch segmentu: 7 slotów i ramka klapki'); widok([(wa, SEG), (wc, BI), (b, TAC)], 30, 55, 1640, 480, 48, 4.9)
 tyt(30, 545, '2. Wierzch od spodu (przekrój 1,5 mm nad spodem): złącza, numery slotów i droga przewodów')
 S = 5.2; X0, Y0 = 70, 590                                   # widok od spodu: y segmentu → w prawo, x → w górę
 q = lambda x, y: (X0 + y * S, Y0 + (100 - x) * S * 0.86)

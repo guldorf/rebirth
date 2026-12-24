@@ -581,3 +581,4 @@ Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, kl
   - **Folia chromowa na płytę z trybami — pełna** (autor 2026-12-23): plik do wycięcia 1 : 1 `cad/folia/folia_tryby.dxf` / `.svg` (293 × 97 mm); otwory na trzpienie o 1 mm większe od ich nasady (Ø5,6 → Ø6,6).
   - **Szufladka z kołem-kluczem zostaje przy wieży** (autor 2026-12-23): koniec schowka u = 300 (szufladka, zdejmowany bok, wsuwanie pleksy) jest po stronie wieży, u = 0 z silnikiem po stronie graczy. Płyta, boki i folia bez zmian.
   - **Podpowiedź do planet** (autor 2026-12-23): transmisja po tabliczkach, ekran gry i mapa nieba mówią teraz „tej nocy, gdy zadziałała pierwsza próbka” zamiast „tamtej nocy”. Data (noc 2/3 listopada 2036) dalej pada tylko w radiu po totemach.
+  - **Segment 1 pod klapką: kreski** (autor 2026-12-24): jak na wieży, ale same wklęsłe i wzdłuż segmentu; przy 7 slotach układają się w niepełne zarysy podstaw pierwiastków (ozdoba, nie zdradza kolejności).
