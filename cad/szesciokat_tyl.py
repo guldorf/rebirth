@@ -141,7 +141,7 @@ if __name__ == '__main__':
     d.text((20, 14), 'Tylny sześciokąt z wieżą: płyta + kołnierz + pełny zawias, pudełko otwarte (wieża staje na kołnierzu)', font=fo('arialbd.ttf', 26), fill=(40, 34, 24))
     f18 = fo('arial.ttf', 20)
     d.text((1190, 62), 'zawias z góry: na przemian sześciokąt / segment 2', font=f18, fill=(40, 34, 24))
-    d.text((1190, 530), 'segment 2 pod wieżą: gniazda na 4 tabliczki i soczewkę', font=f18, fill=(40, 34, 24))
+    d.text((1190, 530), 'segment 2 z góry: gładki blat (gniazda tabliczek są w segmencie 3)', font=f18, fill=(40, 34, 24))
     d.text((20, 940), '• wieża: 4 wkręty M3 × 12 od środka wieży w słupki kołnierza\n• oś: rurka Ø8 × 76, przewody z kołnierza kanałem w płycie do rurki i dalej do wnęki segmentu 2\n'
                       '• rurkę wsunąć od wolnej strony segmentu 2, zanim dojdzie sąsiednia ścianka\n• wierzch segmentu 2: z tyłu języczek w szparę, z przodu 2 wkręty', font=f18, fill=(40, 34, 24), spacing=8)
     im.save(os.path.join(TU, 'podglad', 'szesciokat_tyl.png')); print('podgląd: cad/podglad/szesciokat_tyl.png')
