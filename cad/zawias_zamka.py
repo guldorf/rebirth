@@ -115,7 +115,7 @@ if __name__ == '__main__':
     from PIL import Image, ImageDraw, ImageFont
     fo = lambda n, r: ImageFont.truetype('C:/Windows/Fonts/' + n, r)
     ZL, SR, CI, BR = '#c9a24a', '#a9b4c0', '#7d6330', '#8a7356'; KOL = ('#d8433b', '#30343c', '#3f9b57', '#3c6fc4')
-    im = Image.new('RGB', (1500, 1140), (246, 242, 233)); d = ImageDraw.Draw(im); f = fo('arial.ttf', 19); fb = fo('arialbd.ttf', 21)
+    im = Image.new('RGB', (1500, 1160), (246, 242, 233)); d = ImageDraw.Draw(im); f = fo('arial.ttf', 19); fb = fo('arialbd.ttf', 21)
     d.text((24, 14), 'Test zawiasu zamka: pudełko 110 mm, środkiem przechodzą 4 przewody do rdzenia', font=fo('arialbd.ttf', 27), fill=(40, 34, 24))
     def zyly(deg, w_glab):
         r = []; pts = droga(deg)[1]; a = math.radians(deg)
@@ -137,7 +137,7 @@ if __name__ == '__main__':
         pts = [P - [23, 0]] + droga(deg)[1]; d.line([(ox + p[0] * s, oy - p[1] * s) for p in pts], fill=(200, 60, 50), width=int(DR * s), joint='curve')
         r = .875 * s; d.ellipse([ox - r, oy - ZO * s - r, ox + r, oy - ZO * s + r], fill=(30, 30, 30))
     przekroj(0, (760, 560), 7.0, '4. Przekrój przez przewód (czerwony) — otwarte'); przekroj(90, (1130, 740), 7.0, '5. Przekrój — zamknięte')
-    for i, l in enumerate(('czarna kropka = oś (filament 1,75), przewód idzie pod nią', f'długość przewodu w zawiasie zmienia się tylko o {max(dl) - min(dl):.1f} mm')): d.text((24, 1072 + 26 * i), l, font=f, fill=(70, 60, 44))
+    for i, l in enumerate(('czarna kropka = oś (filament 1,75), przewód idzie pod nią', f'długość przewodu w zawiasie zmienia się tylko o {max(dl) - min(dl):.1f} mm')): d.text((24, 1096 + 26 * i), l, font=f, fill=(70, 60, 44))
     d.multiline_text((24, 925), 'Składanie testu\n1. Przełóż 4 przewody (do Ø1,6 z izolacją) przez okno w końcu segmentu.\n2. Zetknij części i wsuń filament 1,75 od strony otworu, aż do oporu.\n   Przewody mają zostać pod filamentem.\n'
                      '3. Ułóż przewody w kieszeni i rowku, nakryj pokrywą, 2 wkręty M2 × 8.\n4. Otwórz i zamknij kilka razy: zamek ma leżeć płasko, a przewody nie mogą się napinać.', font=f, fill=(40, 34, 24), spacing=8)
     im.save(os.path.join(TU, 'podglad', 'zawias_zamka.png')); print('podgląd: cad/podglad/zawias_zamka.png')
