@@ -39,7 +39,7 @@ Z0, ZA, ZT = 5.0, 8.0, 12.0          # spód pierścieni, początek stożka, prz
 RG = [71.0, 52.0, 33.0]  # promień rowka (bolce zasuwki)
 RD = [76.0, 56.5, 37.7]  # promień dołków zatrzasku
 # Mocniejszy klik (autor 2026-12-25): po 3 języczki co ok. 120° zamiast jednego (pierścień nie przechyla się), wypustka 1,1 mm (było 0,7)
-JEZ_T, WYP_H, WYP_R0, WYP_R1 = 1.2, 1.1, 1.4, 0.5     # grubość języczka; wypustka: wysokość, promień u dołu i na czubku
+JEZ_T, WYP_H, WYP_R0, WYP_R1 = 1.0, 1.1, 1.4, 0.5     # (autor: przeskok wyczuwalny, ale lekki obrót → 1,0 zamiast 1,2) grubość języczka; wypustka: wysokość, promień u dołu i na czubku
 DOL_H, DOL_LUZ, KROK_D = 1.3, 0.15, 0.1               # dołek: głębokość, luz promieniowy, plastry stożka
 JEZ_POLA = [8, 6, 4]     # języczki boczne: o tyle pól od dolnego (23 / 17 / 12 glifów → 125°, 127°, 120°)
 # Przegrody między glifami (autor 2026-12-25): wąskie wklęsłe paski na licu pierścieni

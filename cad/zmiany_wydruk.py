@@ -33,7 +33,7 @@ STRONY = [
  ('Pozostałe zmiany z 24 i 25 grudnia', 'Te pliki nie zależą od szerokości segmentów. Punkt 4: jeśli masz je pobrane po poprawce pod pleksę, są aktualne.', [
   ('3. DRUKUJ PONOWNIE — zmienione pod odbitą wieżę, ESP32 i klik zamka', '#b3261e', [
    ('kryptex__polka_kryptexu', 'Półka kryptexu (z otworami na ESP)', 'kryptex / polka_kryptexu'),
-   ('zamek__zamek_pierscien_zew', 'Zamek, 3 pierścienie (nowy klik)', 'druk / zamek / 3, 4, 5; najpierw 5 z testem testy / zamek_klik'),
+   ('zamek__zamek_pierscien_zew', 'Zamek, 3 pierścienie (nowy klik)', 'druk / zamek / 3, 4, 5; najpierw 5 z testami testy / zamek_klik_1 i _2'),
    ('schowek_tryby__esp_podstawka', 'Podstawka ESP32 × 2', 'schowek_tryby / esp_podstawka (krótsza o 1 mm)'),
    ('beben__beben_dol', 'Płyta dolna bębna', 'beben / beben_dol'),
    ('beben__beben_gora', 'Płyta górna bębna', 'beben / beben_gora'),

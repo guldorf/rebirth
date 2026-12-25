@@ -22,7 +22,7 @@ for k in range(3):
     poly(affinity.rotate(Z.glyph_shape(k),r,origin=(0,0)),'#282624')
 poly(Z.circle(Z.B[3]-.15),'#282624')
 d.polygon([P(0,80.9),P(-2.3,84.9),P(2.3,84.9)],fill='#a32d2d')
-d.text((60,40),'Zamek: przegrody między glifami i mocniejszy klik',font=F(44,1),fill='#222')
+d.text((60,40),'Zamek: przegrody między glifami i wyraźniejszy klik',font=F(44,1),fill='#222')
 d.text((60,100),'Przegroda: rowek 1 × 0,4 mm, 2 mm od krawędzi pierścienia. Glif jest na miejscu, gdy stoi między dwoma rowkami pod znacznikiem.',font=F(24),fill='#444')
 # przekrój wzdłuż języczka
 def przekroj(y0,t,h,r0,r1,dol,rd,tyt,op):
@@ -35,7 +35,7 @@ def przekroj(y0,t,h,r0,r1,dol,rd,tyt,op):
     d.polygon([(X(-r0),Y(5)+1),(X(r0),Y(5)+1),(X(r1),Y(5+h)),(X(-r1),Y(5+h))],fill='#a32d2d')
     d.text((x0-10,y0+16),op,font=F(24),fill='#444')
 przekroj(500,1.6,.7,1.1,.7,.8,(1.2,1.2),'Dotąd: 1 języczek na pierścień','wypustka 0,7 mm, język 1,6 mm')
-przekroj(930,Z.JEZ_T,Z.WYP_H,Z.WYP_R0,Z.WYP_R1,Z.DOL_H,(Z.WYP_R0+.15,Z.WYP_R1+.15),'Teraz: 3 języczki na pierścień, co ok. 120°','wypustka 1,1 mm (stożek), język 1,2 mm\nz wyliczeń klik ok. 2–2,5 × mocniejszy')
+przekroj(930,Z.JEZ_T,Z.WYP_H,Z.WYP_R0,Z.WYP_R1,Z.DOL_H,(Z.WYP_R0+.15,Z.WYP_R1+.15),'Teraz: 3 języczki na pierścień, co ok. 120°','wypustka 1,1 mm (stożek), język 1,0 mm\nprzeskok wyczuwalny, obrót lekki (ok. 3–4 N)')
 d.text((1210,1040),'żółte: pierścień (spód z dołkiem)   szare: korpus z języczkiem   czerwone: wypustka',font=F(19),fill='#666')
-d.text((1210,1090),'Najpierw wydrukuj test: testy/zamek_klik + pierścień 5 + środek 6.',font=F(24,1),fill='#222')
+d.text((1210,1090),'Test: zamek_klik_1 (lżej) i _2 + pierścień 5 + środek 6.',font=F(24,1),fill='#222')
 im.save(os.path.join(TU,'podglad','zamek_klik.png'))
