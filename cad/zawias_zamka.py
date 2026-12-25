@@ -14,6 +14,8 @@
 # tunelem 8 mm pod nim; dalej wchodzą pod żebro korpusu, więc z góry i z boków zawiasu nic nie widać. Od spodu dno 1,4 mm.
 # Kieszeń kończy się przed pierścieniami zamka (Ø160,6), rowek idzie w podłodze pod nimi (zostaje 1,2 mm).
 #
+# Autor 2026-12-25: z długiego wąskiego tunelu (40 mm) w teście trudno wyjąć podpory → tunel jak w prawdziwym segmencie, 11 mm,
+# dalej rowek otwarty od góry (w pudełku to wnęka tacki, zakrywa ją wierzch). Drukować z WYŁĄCZONYMI podporami (mostek 8 mm).
 # Test = koniec segmentu (110 × 32), korpus (10 mm) i pokrywa (2 mm) zamka; pokrywa na 2 wkręty M2 × 8 (łeb stożkowy).
 #   segment — spodem do stołu; korpus — tyłem do stołu, jak prawdziwy korpus; pokrywa — płasko. Wszystko bez podpór.
 # Gdy test będzie OK: koniec_segmentu() do cad/segment_2cz.py, ciecie_zamka() do cad/szesciokaty_wzor.py (korpus i pokrywa).
@@ -40,6 +42,7 @@ DNO_K, STR_K, DASZ_Y, OSL = 1.4, 3.9, 0.6, -60.0 # tunel w knykciu: dno, strop; 
 ZAGL, JEZ_Y = 5.2, 1.0                           # nad tunelem segment zagłębiony do z; w to miejsce wchodzi języczek zamka (od y), który zamyka szparę za daszkiem
 ROW_G = 1.8                                      # rowek w podłodze korpusu, pod pokrywą
 GLEB = 32.0
+SC_KON = 3.0                                     # ścianka końca segmentu 2 (segment_2cz.KON): tunel w ściance i pod zawiasem ma razem ok. 11 mm
 WKR = [(20.0, 22.0), (W - 20.0, 22.0)]           # test: wkręty M2 × 8 pokrywy
 
 def pudlo(x0, x1, y0, y1, z0, z1): return m3.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
@@ -73,7 +76,8 @@ def ciecie_zamka():
     return c + pudlo(KAN[0], KAN[1], 0, KIE_Y, KIE_Z, UST_Z) + pudlo(KAN[0], KAN[1], ZEB_Y, KIE_Y, KIE_Z, TZ - TP)
 
 def czesci():
-    d, u = koniec_segmentu(GLEB + 1); seg = pudlo(0, W, Y_B - GLEB, Y_B, 0, TB) + d - u
+    d, u = koniec_segmentu(SC_KON + 0.5); seg = pudlo(0, W, Y_B - GLEB, Y_B, 0, TB) + d - u
+    seg -= pudlo(OKNO[0], OKNO[1], Y_B - GLEB - 1, Y_B - SC_KON, OKNO[2], TB + 1)      # za ścianką otwarte od góry, jak wnęka tacki segmentu 2
     t = math.tan(math.radians(30)); g = GLEB - Y_E
     obr = m3.CrossSection([[(X_L, Y_E), (X_P, Y_E), (X_P + g * t, GLEB), (X_L - g * t, GLEB)]]); c = ciecie_zamka()
     kor = obr.extrude(TZ - TP) - c - pudlo(KAN[0], KAN[1], KIE_Y - 0.1, GLEB + 1, TZ - TP - ROW_G, TZ)
@@ -148,7 +152,7 @@ if __name__ == '__main__':
         return r
     def wklej(cz, xy, tyt, *a, **k): d.text((xy[0], xy[1] - 30), tyt, font=fb, fill=(40, 34, 24)); im.paste(render(cz, *a, **k), xy)
     wklej([(B, BR), (K, ZL)] + zyly(0, 34), (24, 96), '1. Otwarte, bez pokrywy: przewody wychodzą dopiero w korpusie', 0, 52, 720, 4.3, (55, 6, 6), 400)
-    wklej([(B, BR), (K, ZL), (Pk, SR)] + zyly(0, 34), (760, 96), '2. Otwarte, z pokrywą: przewodów nie widać', 0, 52, 720, 4.3, (55, 6, 6), 400)
+    wklej([(B, BR), (K, ZL), (Pk, SR)] + zyly(0, 34), (760, 96), '2. Otwarte, z pokrywą (rowek w segmencie zakryje potem blat)', 0, 52, 720, 4.3, (55, 6, 6), 400)
     wklej([(B, BR), (obrot(K, 90), ZL), (obrot(Pk, 90), SR)], (24, 560), '3. Zamknięte: zamek stoi na końcu segmentu', -28, 24, 720, 4.0, (55, -8, 14), 330)
     # przekrój przez środek przewodu (x = 54,1)
     pole2 = lambda p: float((p[:, 0] * np.roll(p[:, 1], -1) - p[:, 1] * np.roll(p[:, 0], -1)).sum())
@@ -162,6 +166,6 @@ if __name__ == '__main__':
         r = .875 * s; d.ellipse([ox - r, oy - ZO * s - r, ox + r, oy - ZO * s + r], fill=(30, 30, 30))
     przekroj(0, (760, 560), 7.0, '4. Przekrój przez przewód (czerwony) — otwarte'); przekroj(90, (1130, 740), 7.0, '5. Przekrój — zamknięte')
     for i, l in enumerate(('czarna kropka = oś (filament 1,75), przewód idzie pod nią', f'długość przewodu w zawiasie zmienia się tylko o {max(dl) - min(dl):.1f} mm')): d.text((760, 1096 + 26 * i), l, font=f, fill=(70, 60, 44))
-    d.multiline_text((24, 912), 'Składanie testu\n1. Przełóż 4 przewody (do Ø1,6 z izolacją) tunelem w segmencie, a potem\n   wlotem w krawędzi korpusu, aż wyjdą w kieszeni.\n2. Zetknij części i wsuń filament 1,75 od strony otworu, aż do oporu.\n   Przewody mają zostać pod filamentem.\n'
+    d.multiline_text((24, 912), 'Składanie testu\n1. Przełóż 4 przewody (do Ø1,6 z izolacją) rowkiem i tunelem w segmencie, a potem\n   wlotem w krawędzi korpusu, aż wyjdą w kieszeni.\n2. Zetknij części i wsuń filament 1,75 od strony otworu, aż do oporu.\n   Przewody mają zostać pod filamentem.\n'
                      '3. Zostaw 3 mm luzu przewodów w kieszeni, ułóż je w rowku, nakryj pokrywą, 2 wkręty M2 × 8.\n4. Otwórz i zamknij kilka razy: zamek ma leżeć płasko,\n   a przewody nie mogą się napinać.', font=f, fill=(40, 34, 24), spacing=8)
     im.save(os.path.join(TU, 'podglad', 'zawias_zamka.png')); print('podgląd: cad/podglad/zawias_zamka.png')

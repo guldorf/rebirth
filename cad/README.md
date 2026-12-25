@@ -114,6 +114,7 @@ Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `za
 
 - Zawias przedniego sześciokąta (zamek) przy segmencie 2: oś 4,5 mm nad stołem, filament 1,75, wymiary pudełka 110 mm. Środkiem przerwa 10 mm na 4 przewody do rdzenia (5 V, minus, dane diod, serwo fiolki), pod osią, dalej kieszeń i rowek pod pokrywą.
 - **Wersja 2 (2026-12-25)**: autor po teście: „nie podoba mi się, pokazuje przewody, gdy jest rozłożony”. Zamiast przerwy bez knykci środkowy knykieć segmentu (x 38–72) jest ciągły, przewody idą tunelem 8 mm pod nim i pod osią, wchodzą w korpus pod żebrem; języczek korpusu i pokrywy zamyka szparę za daszkiem. Z góry (do 75° od pionu) przewodów nie widać; po zamknięciu widać je w szparze 8 × ok. 4 mm na zewnętrznym rogu — dać czarne. Długość w zawiasie zmienia się o 2,7 mm (zostawić luz w kieszeni).
+- Tunel w segmencie ma ok. 11 mm (3 mm ścianki + pod zawiasem), dalej otwarta wnęka; w teście to samo (autor: z 40 mm trudno wyjąć podpory). **Podpory w slicerze wyłączyć** — strop to mostek 8 mm.
 - Pliki `stl/testy/zawias_zamka/`: `_segment` (spodem do stołu), `_korpus` (tyłem do stołu), `_pokrywa` (płasko, 2 wkręty M2 × 8) — bez podpór, plików nie obracać.
 - Skrypt sprawdza obrót 0…90° bez kolizji, położenie po rozłożeniu i złożeniu oraz drogę przewodów. Podgląd `podglad/zawias_zamka.png`.
 - **Po teście** zawias przenieść do `segment_2cz.py` i `szesciokaty_wzor.py`: do tego czasu nie drukować `segment_2_*` ani `szesciokat_przod_*`.
