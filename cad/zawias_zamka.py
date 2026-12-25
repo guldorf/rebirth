@@ -5,19 +5,18 @@
 # (zamkiem do stołu), oś obrotu leży ZO nad stołem i ZO od twarzy zamka. Krawędź zamka wystaje 2,2 mm poza ścianki, więc
 # ZO ≤ 4,9 → ZO = 4,5 (1 mm odstępu od końca blatu). Wycięcia w zamku = koniec blatu „przemieciony” po kątach 0…90° z luzem 0,3,
 # na całej szerokości zamka (obok segmentu 2 leżą końce segmentów 1 i 3).
-# Oś: filament 1,75 w otworze 2,2, wsuwany od x = 0, z drugiej strony ślepy koniec 5 mm.
+# Oś: 2 kawałki filamentu 1,75 w otworze 2,2, wsuwane z OBU końców do oporu; środek zawiasu jest pusty — tam idą przewody.
 # Knykcie zamka wypadają przed wkrętami segmentu 2 (x = 30 i 80) — po wyjęciu osi segment można rozkręcić.
 #
-# PRZEWODY (5 V, minus, dane diod, serwo fiolki — 4 żyły do Ø1,6): z wnęki segmentu 2 oknem w jego końcu, POD osią, do kieszeni
-# w korpusie zamka i dalej rowkiem 1,8 mm w podłodze korpusu pod pokrywą. Od 2026-12-25 (autor po teście: „nie podoba mi się,
-# pokazuje przewody, gdy jest rozłożony”) nad nimi jest DASZEK: środkowy knykieć segmentu (x 38–72) jest ciągły, a przewody idą
-# tunelem 8 mm pod nim; dalej wchodzą pod żebro korpusu, więc z góry i z boków zawiasu nic nie widać. Od spodu dno 1,4 mm.
-# Kieszeń kończy się przed pierścieniami zamka (Ø160,6), rowek idzie w podłodze pod nimi (zostaje 1,2 mm).
+# PRZEWODY (5 V, minus, dane diod, serwo fiolki — 4 żyły do Ø1,6) — wersja 3, 2026-12-25 (autor: „zawias z wieżą jest tak zrobiony,
+# że przewodów w ogóle nie widać”): idą W OSI zawiasu, jak przy wieży, tylko bez rurki. Z wnęki segmentu 2 tunelem do pustego knykcia
+# segmentu (otwór Ø5), wzdłuż osi do sąsiedniego knykcia zamka (rowek 5 mm, od góry zakryty pokrywą), dalej kieszeń i rowek 1,8 mm
+# w podłodze korpusu pod pokrywą. Przy składaniu przewody tylko się skręcają o 90°, nie wydłużają. Kieszeń kończy się przed pierścieniami.
+# (Wersja 1: przerwa bez knykci — widać przewody. Wersja 2: tunel pod daszkiem — widać je w szparze na rogu zamkniętego pudełka.)
 #
-# Autor 2026-12-25: z długiego wąskiego tunelu (40 mm) w teście trudno wyjąć podpory → tunel jak w prawdziwym segmencie, 11 mm,
-# dalej rowek otwarty od góry (w pudełku to wnęka tacki, zakrywa ją wierzch). Drukować z WYŁĄCZONYMI podporami (mostek 8 mm).
+# Tunel jak w prawdziwym segmencie: 3 mm ścianki + knykieć, dalej rowek otwarty od góry (w pudełku wnęka tacki pod wierzchem).
 # Test = koniec segmentu (110 × 32), korpus (10 mm) i pokrywa (2 mm) zamka; pokrywa na 2 wkręty M2 × 8 (łeb stożkowy).
-#   segment — spodem do stołu; korpus — tyłem do stołu, jak prawdziwy korpus; pokrywa — płasko. Wszystko bez podpór.
+#   segment — spodem do stołu; korpus — tyłem do stołu, jak prawdziwy korpus; pokrywa — płasko. Podpory WYŁĄCZONE.
 # Gdy test będzie OK: koniec_segmentu() do cad/segment_2cz.py, ciecie_zamka() do cad/szesciokaty_wzor.py (korpus i pokrywa).
 # Uruchom: python cad/zawias_zamka.py  → cad/stl/testy/zawias_zamka/ + cad/podglad/zawias_zamka.png
 import os, sys, math
@@ -32,14 +31,14 @@ WYST = HEX * math.sqrt(3) / 2 - (W * math.sqrt(3) / 2 + TB / 2)
 ZO, R, OTW, LUZ, LUZ_K, ZASL = 4.5, 4.5, 2.2, 0.3, 0.2, 5.0
 Y_B, Y_E = -(TZ - ZO) - LUZ_K, -(ZO + WYST)      # koniec blatu i krawędź zamka (od osi zawiasu, pudełko otwarte)
 X_L, X_P = -3.0, W + 3.0                         # krawędź zamka
-BLAT = [(8.0, 22.0), (38.0, 72.0), (88.0, 102.0)]     # knykcie segmentu; reszta to knykcie zamka
-KAN = (50.6, 59.4)                               # kieszeń na przewody w korpusie (x)
-OKNO = (51.0, 59.0, 1.8, 4.4)                    # okno w końcu segmentu: x, z (wnęka segmentu 2: z 1,6…4,4)
+BLAT = [(8.0, 22.0), (38.0, 55.0), (88.0, 102.0)]    # knykcie segmentu; reszta to knykcie zamka
+OS_X = (43.5, 67.5)                              # końce osi: filament od x = 0 do pierwszego i od x = W do drugiego
+BR, SEG_X, ZAM_X = 2.5, (45.0, 55.0), (55.0, 65.5)   # otwór na przewody w osi: promień, komora w knykciu segmentu, rowek w knykciu zamka
+KOL_L, KOL_R, KOL_W = 1.4, 3.0, 2.2              # kołnierz knykcia segmentu wchodzi w knykieć zamka i zasłania szczelinę 0,2 mm: długość, promienie
+OKNO = (45.5, 53.5, 1.8, 4.4)                    # tunel w końcu segmentu: x, z (wnęka segmentu 2: z 1,6…4,4)
+KAN = (56.5, 65.5)                               # kieszeń i rowek w korpusie (x)
 Y_KON = HEX * math.sqrt(3) / 2 + Y_E - 80.3      # tu zaczyna się kieszeń pierścieni zamka
-KIE_Y, KIE_Z = Y_KON - 2.0, 1.5                  # kieszeń na przewody w korpusie: dokąd (y), dno (od twarzy zamka)
-UST_Z, ZEB_Y = 3.7, 7.0                          # wlot do korpusu pod żebrem: strop (z); żebro (zasłania przewody) do y
-DNO_K, STR_K, DASZ_Y, OSL = 1.4, 3.9, 0.6, -60.0 # tunel w knykciu: dno, strop; daszek nad osią do y; osłona od dołu do kąta
-ZAGL, JEZ_Y = 5.2, 1.0                           # nad tunelem segment zagłębiony do z; w to miejsce wchodzi języczek zamka (od y), który zamyka szparę za daszkiem
+KIE_Y, KIE_Z = Y_KON - 2.0, 2.0                  # kieszeń na przewody w korpusie: dokąd (y), dno (od twarzy zamka)
 ROW_G = 1.8                                      # rowek w podłodze korpusu, pod pokrywą
 GLEB = 32.0
 SC_KON = 3.0                                     # ścianka końca segmentu 2 (segment_2cz.KON): tunel w ściance i pod zawiasem ma razem ok. 11 mm
@@ -58,11 +57,9 @@ def koniec_segmentu(gleb):
     d = m3.Manifold()
     for x0, x1 in BLAT:
         d += walec_x(R, x0, x1) + pudlo(x0, x1, Y_B - 0.5, 0, 0, ZO) + pudlo(x0, x1, Y_B - 0.5, -R * 0.6, 0, TB)
-    x0, x1 = OKNO[:2]; prawa = pudlo(x0, x1, 0, R + 1, -1, TB + 5) - pudlo(x0, x1, -1, DASZ_Y, STR_K, TB + 5)
-    k = [math.radians(-90 + (OSL + 90) * i / 12) for i in range(13)]; ri = ZO - DNO_K                      # osłona: łuk od spodu
-    luk = m3.CrossSection([[((R + 1) * math.cos(a), (R + 1) * math.sin(a)) for a in k] + [(ri * math.cos(a), ri * math.sin(a)) for a in reversed(k)]], m3.FillRule.NonZero)
-    prawa -= luk.extrude(x1 - x0).transform([[0, 0, 1, x0], [1, 0, 0, 0], [0, 1, 0, ZO]])
-    return d, kropla_x(OTW / 2, -1, W + 1) + pudlo(x0, x1, Y_B - gleb, Y_B + 0.4, OKNO[2], OKNO[3]) + pudlo(x0, x1, Y_B + 0.4, 0.01, DNO_K, STR_K) + (pudlo(x0 - LUZ, x1 + LUZ, Y_B, 0, ZAGL, TB + 5) - walec_x(R, x0 - 1, x1 + 1)) + prawa
+    d += walec_x(KOL_R, SEG_X[1] - 1, SEG_X[1] + KOL_L)
+    u = kropla_x(OTW / 2, -1, OS_X[0]) + kropla_x(OTW / 2, OS_X[1], W + 1) + kropla_x(BR, SEG_X[0], SEG_X[1] - 1) + walec_x(KOL_W, SEG_X[1] - 1.1, SEG_X[1] + KOL_L + 1)
+    return d, u + pudlo(OKNO[0], OKNO[1], Y_B - gleb, 0, OKNO[2], OKNO[3])
 
 def ciecie_zamka():
     """odjąć od korpusu i pokrywy zamka: wycięcia zawiasu, oś, kieszeń na przewody"""
@@ -71,9 +68,11 @@ def ciecie_zamka():
         a, b = x0 - LUZ, x1 + LUZ
         s += walec_x(R + LUZ, a, b) + pudlo(a, b, Y_B - 1, 0, -1, ZO) + pudlo(a, b, Y_B - 1, -R * .6 + LUZ, -1, TB + LUZ)
     c = m3.Manifold.batch_boolean([obrot(s, -d) for d in range(0, 91, 3)], m3.OpType.Add)
-    c -= pudlo(OKNO[0], OKNO[1], JEZ_Y, 2.5, ZO + 4.85, TZ - 0.15)
-    c += kropla_x(OTW / 2, X_L - 5, X_P - ZASL, w_gore=False)
-    return c + pudlo(KAN[0], KAN[1], 0, KIE_Y, KIE_Z, UST_Z) + pudlo(KAN[0], KAN[1], ZEB_Y, KIE_Y, KIE_Z, TZ - TP)
+    c += kropla_x(OTW / 2, X_L - 5, OS_X[0], w_gore=False) + kropla_x(OTW / 2, OS_X[1], X_P + 5, w_gore=False)
+    c += pudlo(ZAM_X[0], ZAM_X[1], -BR, BR, KIE_Z, TZ - TP)                               # rowek w osi, otwarty do pokrywy
+    c += walec_x(KOL_R + LUZ, ZAM_X[0], ZAM_X[0] + KOL_L + 0.4) + pudlo(ZAM_X[0], ZAM_X[0] + KOL_L + 0.4, -KOL_R - LUZ, KOL_R + LUZ, ZO, TZ - TP)   # miejsce na kołnierz
+    for a, b in BLAT: c += pudlo(a - LUZ_K, b + LUZ_K, -R - LUZ, R + LUZ, ZO, TZ - TP)          # gniazda knykci otwarte do pokrywy: segment nakłada się od góry (kołnierz nie wejdzie z przodu)
+    return c + pudlo(KAN[0], KAN[1], 0, KIE_Y, KIE_Z, TZ - TP)
 
 def czesci():
     d, u = koniec_segmentu(SC_KON + 0.5); seg = pudlo(0, W, Y_B - GLEB, Y_B, 0, TB) + d - u
@@ -93,20 +92,19 @@ def zapisz(man, nazwa, odwroc=False):
     b = man.bounding_box(); me = man.translate([-b[0], -b[1], -b[2]]).to_mesh(); f = os.path.join(OUT, nazwa)
     trimesh.Trimesh(np.asarray(me.vert_properties)[:, :3], me.tri_verts, process=False).export(f); return trimesh.load(f).is_watertight
 
-# ---------- przewody: naciągnięta żyła Ø1,6 od okna segmentu, pod osią, do końca kieszeni ----------
-DR = 1.6; XP = (52.2, 54.1, 56.0, 57.8)
-P = np.array([Y_B - 1.0, 2.7])
-Q0 = np.array([5.2, 2.6]); ZA = [np.array(p) for p in ((7.6, 2.7), (9.4, 4.9), (KIE_Y - 1.2, 8.5), (KIE_Y + 0.5, 9.2))]   # wlot pod żebrem, potem kieszeń i rowek (układ zamka)
-def droga(deg):
-    a = math.radians(deg); ob = lambda p: np.array([p[0] * math.cos(a) - (p[1] - ZO) * math.sin(a), p[0] * math.sin(a) + (p[1] - ZO) * math.cos(a) + ZO]); Q = ob(Q0)
-    r = 0.875 + DR / 2 + 0.05; C = np.array([0, ZO]); naj = None
-    for i in range(1, 60):                                                   # najkrótsza droga stroną spodnią / zewnętrzną osi, ostatni odcinek nie przecina osi
-        pts = [P] + [C + r * np.array([math.cos(k), math.sin(k)]) for k in np.linspace(-math.pi / 2 - .3, -math.pi / 2 - .3 + math.radians(2.5 * i), 24)] + [Q]
-        e = Q - pts[-2]; k = np.clip(np.dot(C - pts[-2], e) / np.dot(e, e), 0, 1)
-        if np.linalg.norm(pts[-2] + k * e - C) < r - 0.02: continue
-        d = sum(np.linalg.norm(b - c) for b, c in zip(pts, pts[1:]))
-        if naj is None or d < naj[0]: naj = (d, pts)
-    return naj[0], naj[1] + [ob(p) for p in ZA]
+# ---------- przewody: 4 żyły Ø1,6; w osi wiązka 2 × 2, część w zamku obrócona razem z nim ----------
+DR = 1.6; KW = (225, 135, 315, 45)                                          # miejsca żył w wiązce (kąt)
+def zyly_pts(deg, dal=None):
+    a = math.radians(deg); ob = lambda p: np.array([p[0], p[1] * math.cos(a) - (p[2] - ZO) * math.sin(a), p[1] * math.sin(a) + (p[2] - ZO) * math.cos(a) + ZO]); r = DR / 2 * 1.42 + 0.02; w = []
+    for j, k in enumerate(KW):
+        q = math.radians(k); o = (r * math.cos(q), r * math.sin(q)); xs, xl = 46.5 + 1.95 * j, 58.0 + 2.0 * j
+        p = [np.array(v) for v in ((xs, Y_B - 1.0, 3.1), (xs, -2.2, 3.1), (min(xs + 1.5, 53.3), o[0], ZO + o[1]), (54.6, o[0], ZO + o[1]))]
+        z = [(56.7 + 0.3 * j, o[0], ZO + o[1]), (xl, 2.6, 6.2), (xl, KIE_Y - 1.2, 8.5), (xl, KIE_Y + 0.5, 9.2)] + ([(xl, dal, 9.2)] if dal else [])
+        w.append(p + [ob(v) for v in z])
+    return w
+def zyla(pts):
+    k = [m3.Manifold.sphere(DR / 2, 16).translate(list(p)) for p in pts]
+    return m3.Manifold.batch_boolean([m3.Manifold.batch_hull([a, b]) for a, b in zip(k, k[1:])], m3.OpType.Add)
 def przeslania(tr, o, d):                                                     # czy promień (o, d) trafia w któryś trójkąt (bez rtree)
     a, e1, e2 = tr[:, 0], tr[:, 1] - tr[:, 0], tr[:, 2] - tr[:, 0]; w = np.zeros(len(o), bool)
     for i in range(len(o)):
@@ -114,9 +112,6 @@ def przeslania(tr, o, d):                                                     # 
         s = o[i] - a; u = f * (s * h).sum(1); q = np.cross(s, e1); v = f * (q @ d[i]); t = f * (e2 * q).sum(1)
         w[i] = bool((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-4)).any())
     return w
-def zyla(pts, x):
-    k = [m3.Manifold.sphere(DR / 2, 16).translate([x, p[0], p[1]]) for p in pts]
-    return m3.Manifold.batch_boolean([m3.Manifold.batch_hull([a, b]) for a, b in zip(k, k[1:])], m3.OpType.Add)
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8'); B, K, Pk = czesci()
@@ -124,48 +119,41 @@ if __name__ == '__main__':
     for n, m, o in (('segment', B, False), ('korpus', K, True), ('pokrywa', Pk, False)):
         ok = zapisz(m, f'zawias_zamka_{n}.stl', o); bb = m.bounding_box(); print(f'{n:8s} szczelny {ok}, kawałków {len(m.decompose())}, {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm'); assert ok and len(m.decompose()) == 1
     Z = K + Pk; naj = max((obrot(Z, d) ^ B).volume() for d in range(91)); print(f'obrót 0…90°: największa kolizja {naj:.4f} mm³'); assert naj < 1e-3
-    os_ = walec_x(0.875, X_L, X_P - ZASL, 24); print('oś: kolizja', round((os_ ^ (Z + B)).volume(), 3))
+    os_ = walec_x(0.875, X_L, OS_X[0], 24) + walec_x(0.875, OS_X[1], X_P, 24); print('oś: kolizja', round((os_ ^ (Z + B)).volume(), 3))
     bz, bc = Z.bounding_box(), obrot(Z, 90).bounding_box(); print(f'otwarty: zamek leży na z = {bz[2]:.2f}; zamknięty: {bc[1] - Y_B:.2f} mm od końca segmentu, poniżej spodu o {-bc[2]:.2f} mm')
-    dl = []; kol = 0
-    for d in range(0, 91, 5):
-        l, pts = droga(d); dl.append(l)
-        for x in XP: kol = max(kol, (zyla(pts, x) ^ (obrot(Z, d) + B)).volume())
-    print(f'przewody: długość w zawiasie {min(dl):.1f}…{max(dl):.1f} mm (zapas {max(dl) - min(dl):.1f}), największa kolizja z częściami {kol:.3f} mm³')
-    print(f'kieszeń kończy się {Y_KON - KIE_Y:.1f} mm przed pierścieniami zamka; dno okna w segmencie {OKNO[2]} mm, strop {TB - OKNO[3]:.1f} mm')
-    # widać przewody? promienie z punktów na żyłach w górę i na boki (do 75° od pionu), pudełko otwarte
-    pts = droga(0)[1]; sc = trimesh.util.concatenate([trimesh.Trimesh(np.asarray(q.to_mesh().vert_properties)[:, :3], q.to_mesh().tri_verts) for q in (B, K, Pk)])
-    pk = np.array([[x, p[0], p[1] + DR / 2] for x in np.linspace(XP[0], XP[-1], 3) for a, b in zip(pts, pts[1:-1]) for p in (a, (a + b) / 2)])
-    kie = np.array([[math.sin(t) * math.cos(f), math.sin(t) * math.sin(f), math.cos(t)] for t in np.radians((0, 15, 30, 45, 60, 75)) for f in np.radians(range(0, 360, 30))])
-    oo = np.repeat(pk, len(kie), 0) + np.tile(kie, (len(pk), 1)) * 0.02; dd = np.tile(kie, (len(pk), 1)); traf = przeslania(np.asarray(sc.triangles), oo, dd)
-    print(f'otwarte: z {len(oo)} kierunków patrzenia (0–75° od pionu) przewód widać w {int((~traf).sum())}')
+    kol, dl = 0, []
+    for d in range(0, 91, 15):
+        w = zyly_pts(d); cal = obrot(Z, d) + B; kol = max([kol] + [(zyla(p) ^ cal).volume() for p in w]); dl.append([sum(np.linalg.norm(b - a) for a, b in zip(p, p[1:])) for p in w])
+    dl = np.array(dl); zm = float((dl.max(0) - dl.min(0)).max()); print(f'przewody: największa kolizja {kol:.3f} mm³, długość zmienia się o {zm:.1f} mm; wiązka Ø{DR * 2.42:.1f} w otworze Ø{2 * BR}, w kołnierzu Ø{2 * KOL_W}; oś: {OS_X[0] - X_L:.0f} i {X_P - OS_X[1]:.0f} mm')
+    print('nakładanie segmentu od góry: kolizja', round(max((B.translate([0, 0, h / 2]) ^ K).volume() for h in range(25)), 3))
+    print(f'kieszeń kończy się {Y_KON - KIE_Y:.1f} mm przed pierścieniami zamka; ścianka knykcia wokół przewodów {R - BR:.1f} mm')
+    # czy widać przewody? promienie z powierzchni żył we wszystkie strony; rowek testu zakryty jak wierzchem segmentu 2
+    blat = pudlo(OKNO[0] - 1, OKNO[1] + 1, Y_B - GLEB - 3, Y_B - SC_KON, 4.4, TB) + pudlo(OKNO[0] - 1, OKNO[1] + 1, Y_B - GLEB - 3, Y_B - GLEB, 0, TB); kon_ = pudlo(KAN[0] - 1, KAN[1] + 1, GLEB, GLEB + 2, 0, TZ)
+    kula = np.array([[math.sin(t) * math.cos(f), math.sin(t) * math.sin(f), math.cos(t)] for t in np.radians(range(0, 181, 20)) for f in np.radians(range(0, 360, 24))])
+    for d in (0, 45, 90):
+        tr = np.concatenate([np.asarray(q.vert_properties)[:, :3][np.asarray(q.tri_verts)] for q in (m.to_mesh() for m in (B, blat, obrot(K, d), obrot(Pk, d), obrot(kon_, d)))]).astype(float)
+        w = zyly_pts(d); o = np.array([(a * (1 - t) + b * t) + n * (DR / 2 + 0.01) for p in (w[0], w[3]) for a, b in zip(p, p[1:]) for t in (0.2, 0.8) for n in kula]); dd = np.tile(kula, (len(o) // len(kula), 1))
+        print(f'  zawias pod {d}°: z {len(o)} kierunków przewód widać w {int((~przeslania(tr, o, dd)).sum())}')
     # ---------- podgląd ----------
     from render3d import render
     from PIL import Image, ImageDraw, ImageFont
     fo = lambda n, r: ImageFont.truetype('C:/Windows/Fonts/' + n, r)
-    ZL, SR, CI, BR = '#c9a24a', '#a9b4c0', '#7d6330', '#8a7356'; KOL = ('#d8433b', '#30343c', '#3f9b57', '#3c6fc4')
+    ZL, SR, BR_ = '#c9a24a', '#a9b4c0', '#8a7356'; KOL = ('#d8433b', '#30343c', '#3f9b57', '#3c6fc4')
     im = Image.new('RGB', (1500, 1160), (246, 242, 233)); d = ImageDraw.Draw(im); f = fo('arial.ttf', 19); fb = fo('arialbd.ttf', 21)
-    d.text((24, 14), 'Test zawiasu zamka, wersja 2: przewody schowane pod daszkiem', font=fo('arialbd.ttf', 27), fill=(40, 34, 24))
-    def zyly(deg, w_glab):
-        r = []; pts = droga(deg)[1]; a = math.radians(deg)
-        kon = np.array([w_glab - ZA[-1][0], 0.0]); kon = np.array([kon[0] * math.cos(a), kon[0] * math.sin(a)])
-        for x, k in zip(XP, KOL): r.append((zyla([P - [25, 0]] + pts + [pts[-1] + kon], x), k))
-        return r
+    d.text((24, 14), 'Test zawiasu zamka, wersja 3: przewody w osi, jak przy wieży', font=fo('arialbd.ttf', 27), fill=(40, 34, 24))
+    def zyly(deg, dal): return [(zyla([p[0] - [0, 24, 0]] + p), k) for p, k in zip(zyly_pts(deg, dal), KOL)]
     def wklej(cz, xy, tyt, *a, **k): d.text((xy[0], xy[1] - 30), tyt, font=fb, fill=(40, 34, 24)); im.paste(render(cz, *a, **k), xy)
-    wklej([(B, BR), (K, ZL)] + zyly(0, 34), (24, 96), '1. Otwarte, bez pokrywy: przewody wychodzą dopiero w korpusie', 0, 52, 720, 4.3, (55, 6, 6), 400)
-    wklej([(B, BR), (K, ZL), (Pk, SR)] + zyly(0, 34), (760, 96), '2. Otwarte, z pokrywą (rowek w segmencie zakryje potem blat)', 0, 52, 720, 4.3, (55, 6, 6), 400)
-    wklej([(B, BR), (obrot(K, 90), ZL), (obrot(Pk, 90), SR)], (24, 560), '3. Zamknięte: zamek stoi na końcu segmentu', -28, 24, 720, 4.0, (55, -8, 14), 330)
-    # przekrój przez środek przewodu (x = 54,1)
+    wklej([(B, BR_), (K, ZL)] + zyly(0, 34), (24, 96), '1. Otwarte, bez pokrywy: przewody w osi i w korpusie', 0, 52, 720, 4.3, (55, 6, 6), 400)
+    wklej([(B, BR_), (K, ZL), (Pk, SR)] + zyly(0, 34), (760, 96), '2. Otwarte, z pokrywą (rowek w segmencie zakryje potem blat)', 0, 52, 720, 4.3, (55, 6, 6), 400)
+    wklej([(B, BR_), (obrot(K, 90), ZL), (obrot(Pk, 90), SR)], (24, 540), '3. Zamknięte: zamek stoi na końcu segmentu', -28, 24, 720, 4.0, (55, -8, 14), 330)
+    # przekrój poziomy przez oś (z = 4,5): widać tunel, puste knykcie i końce osi
+    d.text((760, 530), '4. Przekrój poziomy przez oś zawiasu (otwarte)', font=fb, fill=(40, 34, 24)); s_, ox, oy = 4.5, 760 + 27 * 4.5, 750
     pole2 = lambda p: float((p[:, 0] * np.roll(p[:, 1], -1) - p[:, 1] * np.roll(p[:, 0], -1)).sum())
-    def przekroj(deg, xy, s, tyt):
-        d.text((xy[0], xy[1] - 30), tyt, font=fb, fill=(40, 34, 24)); ox, oy = xy[0] + 190, xy[1] + (118 if deg == 0 else 300)
-        for m, k in ((B, BR), (obrot(K, deg), ZL), (obrot(Pk, deg), SR)):
-            cs = m.rotate([0, -90, 0]).slice(54.1)                               # (−z, y) → rysunek (y, z)
-            for p in sorted(cs.to_polygons(), key=lambda p: -abs(pole2(p))):
-                pole = pole2(p); d.polygon([(ox + q[1] * s, oy + q[0] * s) for q in p], fill=k if pole > 0 else (246, 242, 233), outline=(60, 50, 36))
-        pts = [P - [23, 0]] + droga(deg)[1]; d.line([(ox + p[0] * s, oy - p[1] * s) for p in pts], fill=(200, 60, 50), width=int(DR * s), joint='curve')
-        r = .875 * s; d.ellipse([ox - r, oy - ZO * s - r, ox + r, oy - ZO * s + r], fill=(30, 30, 30))
-    przekroj(0, (760, 560), 7.0, '4. Przekrój przez przewód (czerwony) — otwarte'); przekroj(90, (1130, 740), 7.0, '5. Przekrój — zamknięte')
-    for i, l in enumerate(('czarna kropka = oś (filament 1,75), przewód idzie pod nią', f'długość przewodu w zawiasie zmienia się tylko o {max(dl) - min(dl):.1f} mm')): d.text((760, 1096 + 26 * i), l, font=f, fill=(70, 60, 44))
-    d.multiline_text((24, 912), 'Składanie testu\n1. Przełóż 4 przewody (do Ø1,6 z izolacją) rowkiem i tunelem w segmencie, a potem\n   wlotem w krawędzi korpusu, aż wyjdą w kieszeni.\n2. Zetknij części i wsuń filament 1,75 od strony otworu, aż do oporu.\n   Przewody mają zostać pod filamentem.\n'
-                     '3. Zostaw 3 mm luzu przewodów w kieszeni, ułóż je w rowku, nakryj pokrywą, 2 wkręty M2 × 8.\n4. Otwórz i zamknij kilka razy: zamek ma leżeć płasko,\n   a przewody nie mogą się napinać.', font=f, fill=(40, 34, 24), spacing=8)
+    for m, k in ((B, BR_), (K, ZL)):
+        for p in sorted(m.slice(3.6).to_polygons(), key=lambda p: -abs(pole2(p))): d.polygon([(ox + q[0] * s_, oy - q[1] * s_) for q in p if True], fill=k if pole2(p) > 0 else (246, 242, 233), outline=(60, 50, 36))
+    for a, b in ((X_L, OS_X[0]), (OS_X[1], X_P)): d.line([(ox + a * s_, oy), (ox + b * s_, oy)], fill=(30, 30, 30), width=8)
+    for p, k in zip(zyly_pts(0, 30.0), KOL): d.line([(ox + q[0] * s_, oy - q[1] * s_) for q in [p[0] - [0, 24, 0]] + p], fill=k, width=7, joint='curve')
+    for i, l in enumerate(('czarne = oś: 2 kawałki filamentu 1,75, każdy od swojej strony', 'kolorowe = przewody; przy zamykaniu tylko się skręcają')): d.text((760, 960 + 26 * i), l, font=f, fill=(70, 60, 44))
+    d.multiline_text((24, 890), 'Składanie testu\n1. Przełóż 4 przewody (do Ø1,6) rowkiem i tunelem w segmencie, tak żeby\n   wyszły bokiem środkowego zawiasu.\n2. Połóż korpus zamkiem do stołu i nałóż segment od góry. Przewody\n   wpadną w rowek korpusu.\n'
+                     '3. Wsuń filament 1,75 z obu stron, do oporu (ok. 46 mm z każdej).\n4. Ułóż przewody w kieszeni i rowku, nakryj pokrywą, 2 wkręty M2 × 8.\n5. Otwórz i zamknij kilka razy: ma chodzić lekko i leżeć płasko.', font=f, fill=(40, 34, 24), spacing=7)
     im.save(os.path.join(TU, 'podglad', 'zawias_zamka.png')); print('podgląd: cad/podglad/zawias_zamka.png')
