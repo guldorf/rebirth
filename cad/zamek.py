@@ -43,7 +43,7 @@ JEZ_T, WYP_H, WYP_R0, WYP_R1 = 1.2, 1.1, 1.4, 0.5     # grubość języczka; wyp
 DOL_H, DOL_LUZ, KROK_D = 1.3, 0.15, 0.1               # dołek: głębokość, luz promieniowy, plastry stożka
 JEZ_POLA = [8, 6, 4]     # języczki boczne: o tyle pól od dolnego (23 / 17 / 12 glifów → 125°, 127°, 120°)
 # Przegrody między glifami (autor 2026-12-25): wąskie wklęsłe paski na licu pierścieni
-PRZEG_W, PRZEG_H = 1.0, 0.4
+PRZEG_W, PRZEG_H, PRZEG_ODS = 1.0, 0.4, 2.0   # szerokość, głębokość, odstęp od obu krawędzi pierścienia (autor 2026-12-25)
 TRAVEL = 3.5             # skok zasuwki
 PIN_Y, PIN_R = _W, 2.5   # zawleczka Ø5 na osi górnego szwu pudełka (wierzchołek sześciokąta osi o boku W)
 PIN_CORE = PIN_R - 0.6      # dno wycięcia na nosek zasuwki, od osi zawleczki
@@ -76,8 +76,9 @@ def faza(k):
     n = N[k]; a = [g['kat'] for g in glyphs[k]]
     return math.degrees(math.atan2(sum(math.sin(math.radians(x * n)) for x in a), sum(math.cos(math.radians(x * n)) for x in a))) / n
 SLOT = [[(faza(k) + i * 360 / N[k]) % 360 for i in range(N[k])] for k in range(3)]   # kąty pól (posortowane jak glify)
-def przegrody(k):   # paski w połowie między sąsiednimi glifami, na całą szerokość pierścienia
-    return unary_union([radial_slot(B[k + 1] - 5, B[k] + 2, PRZEG_W, a + 180 / N[k]) for a in SLOT[k]])
+def przegrody(k):   # paski w połowie między sąsiednimi glifami, zaokrąglone końce PRZEG_ODS od krawędzi pierścienia
+    r0, r1 = B[k + 1] + C + PRZEG_ODS + PRZEG_W / 2, (POCKET - GAP if k == 0 else B[k] - C) - PRZEG_ODS - PRZEG_W / 2
+    return unary_union([shapely.LineString([polar(r0, a + 180 / N[k]), polar(r1, a + 180 / N[k])]).buffer(PRZEG_W / 2, quad_segs=6) for a in SLOT[k]])
 def wyp_r(h): return WYP_R0 + (WYP_R1 - WYP_R0) * min(max(h, 0) / WYP_H, 1)   # promień wypustki na wysokości h nad podłogą
 def katy_jez(k): return [180 + j * 360 / N[k] for j in (0, JEZ_POLA[k], -JEZ_POLA[k])]   # od godziny 12, zgodnie z zegarem
 def glyph_shape(k):

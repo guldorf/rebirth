@@ -23,7 +23,7 @@ for k in range(3):
 poly(Z.circle(Z.B[3]-.15),'#282624')
 d.polygon([P(0,80.9),P(-2.3,84.9),P(2.3,84.9)],fill='#a32d2d')
 d.text((60,40),'Zamek: przegrody między glifami i mocniejszy klik',font=F(44,1),fill='#222')
-d.text((60,100),'Przegroda: rowek 1 mm szeroki, 0,4 mm głęboki. Glif jest na miejscu, gdy stoi między dwoma rowkami pod znacznikiem.',font=F(24),fill='#444')
+d.text((60,100),'Przegroda: rowek 1 × 0,4 mm, 2 mm od krawędzi pierścienia. Glif jest na miejscu, gdy stoi między dwoma rowkami pod znacznikiem.',font=F(24),fill='#444')
 # przekrój wzdłuż języczka
 def przekroj(y0,t,h,r0,r1,dol,rd,tyt,op):
     s=26; x0=1220; X=lambda x:x0+(x+18)*s; Y=lambda z:y0-(z-2)*s
