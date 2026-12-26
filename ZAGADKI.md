@@ -527,7 +527,7 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 
 ## Checklista przed grą: co i gdzie schować (autor 2026-12-26)
 
-- Strona **Skrzynka** (`docs/skrzynka.html`, tablica `LISTA`): 32 pozycje w kolejności składania pudełka, z przyciskami do bębna, klapki, nieba, fiolki i szufladki. Zaznaczenia w bazie `games/_skrzynka/lista`, więc widać je na telefonie i komputerze.
+- Strona **Checkbox** (autor 2026-12-26, wcześniej „Skrzynka”; plik dalej `docs/skrzynka.html`, tablica `LISTA`): 32 pozycje w kolejności składania pudełka, z przyciskami do bębna, klapki, nieba, fiolki i szufladki. Zaznaczenia w bazie `games/_skrzynka/lista`, więc widać je na telefonie i komputerze.
 - **Kolejność ma znaczenie**: kółka z magnesem najpierw ustawiają klapkę slotów, potem wracają na wieczko; koło-klucz najpierw zamyka szkatułkę, potem idzie do szufladki; złote końcówki najpierw wkręcają śrubę, potem wracają na dach.
 - **Dyplom leży w schowku pod niebem** (autor 2026-12-26), zwinięty razem z listą książek; gracze dostają go po planetach, a nie po gwiazdozbiorach (w wieży nie było na niego schowka). Z modelu: rulon Ø 22 × 210 mm mieści się obok serwa (wolne 258 mm długości).
 - Korba jest jednoczęściowa (od 2026-12-03), poprawione opisy w grze; transmisja po zdjęciu mówi teraz „Teraz jest wasza” zamiast „Złóżcie ją” (nowe nagranie 10, autor 2026-12-26).

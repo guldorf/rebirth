@@ -90,7 +90,7 @@ const ROZPISKA = [
     { id: 'el-karta-mp3', co: 'Karta microSD (FAT32): skopiować folder mp3 z rekwizyty/karta_sd (13 dźwięków)' },
     { id: 'el-prog-wieza', co: 'Program GRY na ESP wieży (Tester → „Program gry” → „to jest WIEŻA”)' },
     { id: 'el-prog-schowek', co: 'Program GRY na ESP schowka (Tester → „Program gry” → „to jest SCHOWEK”)' },
-    { id: 'el-skrzynka', co: 'Strona Skrzynka: wyzerować czujniki, nauczyć Koguta i segmenty, sprawdzić kierunki' },
+    { id: 'el-skrzynka', co: 'Strona Checkbox: wyzerować czujniki, nauczyć Koguta i segmenty, sprawdzić kierunki' },
     { id: 'el-fiolka-przewod', co: 'Przewód sygnału serwa fiolki: GPIO7 wieży → przedni sześciokąt (przez zawiasy)' },
     { id: 'el-hall', co: 'Czujniki Halla SS49E × ok. 15 (9 + zapas) — jeden rodzaj wszędzie', info: 'decyzja 2026-12-09: bęben, antena, wieża podniesiona, kryptex, planety, zawleczka, Słońce, Księżyc, czytnik kapsuły; A3144 tylko do prób' },
     { id: 'el-kontaktron', co: 'Mini mikroprzełączniki z rolką × 9 (+1) — segmenty wieży', info: 'ten jak na Twoim zdjęciu (12,8 × 5,8 mm)' },
