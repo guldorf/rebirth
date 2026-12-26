@@ -73,6 +73,7 @@
       </div>
     </div>
     <div id="step-area"></div>
+    <div id="podp-area"></div>
     <div id="safe-area"></div>
   </section>
 
@@ -766,9 +767,16 @@ function renderHint() {
   const hs = S.hints || {}, cand = [hs[ROLE], hs.all].filter(Boolean).sort((a, b) => b.t - a.t)[0];
   const seen = +MEM.getItem(LS_HINT) || 0;
   const showHint = cand && cand.t > seen;
-  if (showHint && !$('hint').classList.contains('on')) Snd.chime();
+  if (showHint && renderHint.t !== cand.t) { renderHint.t = cand.t; Snd.chime(); }   // nowa podpowiedź dzwoni też wtedy, gdy poprzednia jeszcze wisi
   $('hint').classList.toggle('on', !!showHint);
   if (showHint) { $('hint-text').textContent = cand.text; $('hint-ok').onclick = () => { MEM.setItem(LS_HINT, cand.t); renderGame(); }; }
+  renderPodp(showHint ? cand.t : 0);
+}
+// podpowiedzi do bieżącej zagadki, które już przyszły (podp/{krok}, wysyła panel) — można do nich wrócić po OK
+function renderPodp(nowa) {
+  const cur = currentStep(S), l = cur ? Object.values((S.podp && S.podp[cur.key]) || {}).filter(p => (p.to === 'all' || p.to === ROLE) && p.t !== nowa).sort((a, b) => a.t - b.t) : [];
+  const h = l.length ? '<div class="card"><div class="muted serif" style="font-size:12px">SYGNAŁY Z PRZYSZŁOŚCI</div>' + l.map(p => '<div style="margin-top:8px;line-height:1.5;font-size:14px">' + esc(p.text) + '</div>').join('') + '</div>' : '';
+  const el = $('podp-area'); if (el.dataset.sig !== h) { el.dataset.sig = h; el.innerHTML = h; }
 }
 
 /* ---------- główny render ---------- */

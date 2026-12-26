@@ -2,6 +2,7 @@
 // TESTY: grupa, co, jak sprawdzić, plik (opcjonalnie), podgląd (nazwa z cad/podglad, opcjonalnie). Odhaczenia: localStorage.
 // WIZ: podglądy z cad/podglad (wczytywane z GitHuba, repo publiczne).
 const TESTY = [
+  { g: 'Gra na telefonach', co: 'Gotowe podpowiedzi z panelu', jak: 'Przy trwającej zagadce kliknij Wyślij w panelu: telefon dzwoni i pokazuje „Sygnał z przyszłości”, także gdy ma otwarty aparat. Podpowiedź do jednej osoby widzi tylko ona. Po 6 minutach bez postępu u góry panelu pojawia się „Może utknęli”.' },
   { g: 'Pudełko i blat', co: 'Zawias ścianki: filament 1,75 przez całą długość 300 mm', jak: 'Otwór osi Ø2,3 (od 18.12). Wsunąć filament z jednej strony aż do zaślepki — bez wiercenia i bez zgięć; ścianki obracają się lekko.', plik: 'cad/stl/pudelko/scianka_300x110.stl', pod: 'scianka_wzor' },
   { g: 'Pudełko i blat', co: 'Segment z dwóch części (tacka + wierzch)', jak: 'Wierzch wchodzi w tackę jak wieko, 4 wkręty M2 × 8 z krótkich końców trzymają; we wnęce 2,8 mm mieszczą się przewody.', plik: 'cad/stl/pudelko_wzor/segment_3_*', pod: 'segment_2cz' },
   { g: 'Pudełko i blat', co: 'Segment 2: pierścienie WS2812B 4,2 mm z pinami', jak: 'Zmierzyć pierścienie (przyjęte Ø37 / Ø23). Kieszeń w dnie tacki + w spodzie wierzchu — piny się mieszczą, światło prześwituje przez białą warstwę 0,6 (bez oznaczeń na blacie).', plik: 'cad/stl/pudelko_wzor/segment_2_*', pod: 'segment_2cz' },

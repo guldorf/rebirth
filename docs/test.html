@@ -101,6 +101,7 @@ async function jumpTo(key) {
   if (idx <= stepIndex('most')) upd.most = null;              // most w czasie od nowa (fale na brzegu „teraz”)
   if (idx <= stepIndex('zegary')) upd.zegary = null;          // zegary losują się od nowa, gdy do nich dojdziecie
   if (idx <= stepIndex('planety')) upd.niebo = null;          // planety wracają na złe miejsca
+  upd.hints = null; upd.podp = null;                         // podpowiedzi z poprzedniej próby
   upd.final = null;                                          // finał od nowa: fiolka jeszcze w rdzeniu
   if (idx <= stepIndex('reaktor')) upd.tkanina = null;        // most w czasie od nowa
   await Store.update('', upd);

@@ -512,6 +512,17 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 - **Bateria**: wyszła dobrze — bez zmian. Nowa **wersja 3** do druku pionowego (`cad/bateria_v3.py`): jak v1 + na bokach bez napisów po 5 delikatnie wypukłych nitek jak żyły — przez całą wysokość, bez zakończeń, splatają się (pomysł autora).
   - **2026-12-04**: kolorowanie malowaniem nie wyszło (litery białe, żyły z przerwami) → **3 grubsze żyły** i **napis + żyły jako osobne części** w drugim kolorze; napis przez całą ściankę (z diodą w środku może świecić, jeśli z przezroczystego filamentu).
 
+## Gotowe podpowiedzi od mistrza gry (autor 2026-12-26)
+
+- Do **każdego z 18 kroków** są gotowe podpowiedzi (`docs/podpowiedzi.js`, razem 73), od delikatnej do rozwiązania. Ostatnia zdradza rozwiązanie i panel pyta przed jej wysłaniem.
+- **Nic nie wysyła się samo**: klika mistrz gry. Panel pokazuje je w karcie zagadki, która trwa (do wszystkich albo do jednej osoby), i zapamiętuje, co już poszło.
+- Baner **„Może utknęli”** u góry panelu: po 6 minutach od początku zagadki albo od ostatniej podpowiedzi (czas do zmiany: 3–15 min).
+- Na telefonie: „Sygnał z przyszłości”, także na ekranach z aparatem. Po OK podpowiedź zostaje na liście pod bieżącą zagadką.
+- Podpowiedzi zależne od gry liczą się same: ustawienie tarcz sejfu, x i godzina zegarów, tytuły książek z panelu.
+- Logowanie: telefony nie są jeszcze w grze, więc panel daje „Kopiuj” zamiast „Wyślij”.
+- **Znaki planet na wieży zostają bez nazw** (autor 2026-12-26); nazwy są dopiero w trzeciej podpowiedzi.
+- Zmiana rozwiązania zagadki = popraw też `docs/podpowiedzi.js`.
+
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 

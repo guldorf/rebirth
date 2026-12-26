@@ -603,3 +603,24 @@ const Aparat = (() => {
   } else blad = 'Ta przeglądarka nie daje dostępu do aparatu. Otwórz stronę w Chrome albo Safari na telefonie.';
   return { opis: e => blad || (e && e.message ? 'Nie udało się włączyć aparatu: ' + e.message : 'Nie udało się włączyć aparatu. Odśwież stronę i spróbuj jeszcze raz.') };
 })();
+
+/* ---------- Podpowiedź od mistrza gry na ekranach z aparatem (2026-12-26) ----------
+   Ekran gry (index.html) pokazuje ją u siebie; tu strony otwarte z telefonu gracza (?g=…&r=osoba): zegar, wieża, niebo, list, płachta, analizator, Atlas.
+   Zapamiętuje „widziane” pod tym samym kluczem co ekran gry, więc po powrocie nie wyskakuje drugi raz. */
+addEventListener('DOMContentLoaded', () => {
+  const r = new URLSearchParams(location.search).get('r');
+  if (!ROLES[r] || document.getElementById('hint-text') || new URLSearchParams(location.search).has('pokaz')) return;
+  const LS = 'rebirth-hint-seen-' + GAME_ID, el = document.createElement('div');
+  el.id = 'podp-okno';
+  el.style.cssText = 'display:none;position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:2147483000;max-width:520px;margin:0 auto;padding:12px 14px;border:1px solid #c9a24a;border-radius:14px;background:rgba(42,33,19,.96);color:#f1e6cf;font:15px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.6)';
+  el.innerHTML = '<div style="font:12px Georgia,serif;letter-spacing:.08em;color:#c9a24a">SYGNAŁ Z PRZYSZŁOŚCI</div><div id="podp-okno-t" style="margin:4px 0 10px"></div><button type="button" style="min-width:90px">OK</button>';
+  document.body.appendChild(el);
+  let nr = 0;
+  Store.on('hints', hs => {
+    const c = [hs && hs[r], hs && hs.all].filter(Boolean).sort((a, b) => b.t - a.t)[0], on = !!c && c.t > (+localStorage.getItem(LS) || 0);
+    el.style.display = on ? 'block' : 'none';
+    if (!on || nr === c.t) return;
+    nr = c.t; el.querySelector('#podp-okno-t').textContent = c.text; try { Snd.chime(); } catch (e) {}
+    el.querySelector('button').onclick = ev => { ev.stopPropagation(); localStorage.setItem(LS, c.t); el.style.display = 'none'; };
+  });
+});

@@ -31,6 +31,13 @@
   .step.next { opacity: .5; border-style: dashed; }
   .step.hidden { display: none; }
   .kv td { padding: 3px 4px; font-size: 13px; }
+  .podp { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+  .podp .pw { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.45; }
+  .podp .pw > div { flex: 1; min-width: 0; }
+  .podp .pw.nast { color: var(--glow); }
+  .podp .pw.byla { opacity: .55; }
+  .podp .pw button { flex: none; }
+  #utkneli { display: none; border: 1px solid var(--brass); border-radius: 14px; background: #2a2113; padding: 12px 14px; margin-bottom: 12px; }
   .stepev { font-size: 12px; max-height: 160px; overflow: auto; margin-top: 8px; }
 </style>
 </head>
@@ -43,6 +50,7 @@
       <div style="text-align:right"><div class="clock" id="clock">0:00</div><div class="muted" style="font-size:12px" id="started">gra nie wystartowała</div></div></div>
   </div>
 
+  <div id="utkneli"></div>
   <div class="playout">
     <!-- LEWA: wykaz zagadek i narzędzia -->
     <aside>
@@ -50,7 +58,8 @@
       <div class="card"><h2>GRACZE</h2><table id="players"></table>
         <p class="muted" style="font-size:12px;margin:10px 0 0" id="lobby"></p>
         <div id="powrotBox" style="font-size:13px"></div></div>
-      <div class="card"><h2>PODPOWIEDŹ</h2>
+      <div class="card"><h2>WŁASNA PODPOWIEDŹ</h2>
+        <p class="muted" style="font-size:12px;margin:0 0 8px">Gotowe podpowiedzi są przy zagadce, która trwa.</p>
         <select id="h-to"><option value="all">Wszyscy</option></select>
         <textarea id="h-text" style="margin-top:8px" placeholder="Zacznijcie od koła, które napędza tylko jedna tarcza."></textarea>
         <div class="row" style="margin-top:8px"><button id="h-send">Wyślij na telefony</button></div>
@@ -101,6 +110,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="common.js"></script>
 <script src="glify.js"></script>
+<script src="podpowiedzi.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -204,7 +214,10 @@ $('steps').innerHTML = STEPS.map((p, i) =>
   + (p.key === 'sejf' ? '<div class="row" style="align-items:flex-start;flex-wrap:wrap;gap:16px;margin-top:8px"><div id="mech" style="width:280px;max-width:100%"></div><div style="flex:1;min-width:220px">'
      + '<p class="serif" style="margin:0">Kod: <b id="code-target" style="color:var(--glow);letter-spacing:.25em"></b><br><span class="muted" style="font-size:13px">w okienkach teraz: <span id="code-now" style="letter-spacing:.2em"></span></span></p>'
      + '<table id="dials" style="margin-top:10px"></table></div></div>' : '')
-  + '<div id="sdet-' + p.key + '"></div><div class="stepev" id="sev-' + p.key + '"></div>'
+  + '<div id="sdet-' + p.key + '"></div>'
+  + '<div class="podp"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="serif" style="color:var(--brass);font-size:13px">GOTOWE PODPOWIEDZI</span>'
+  + (p.key === 'logowanie' ? '' : '<select id="sto-' + p.key + '" style="max-width:150px;font-size:13px"><option value="all">Wszyscy</option>' + ROLE_KEYS.map(k => '<option value="' + k + '"></option>').join('') + '</select>') + '</div><div id="spod-' + p.key + '"></div></div>'
+  + '<div class="stepev" id="sev-' + p.key + '"></div>'
   + '<div class="row" style="margin-top:10px;gap:8px"><button class="small" data-solve="' + p.key + '">✓ Zalicz</button><button class="small" data-undo="' + p.key + '">↺ Cofnij</button></div>'
   + '</div></div>').join('');
 const mech = Mechanism($('mech'));
@@ -255,7 +268,54 @@ function detail(p) {
   return rows.length ? '<table class="kv" style="margin-top:8px">' + rows.join('') + '</table>' : '';
 }
 
+/* ---------- gotowe podpowiedzi (podpowiedzi.js) ----------
+   podp/{krok}/{nr albo w<czas>} = { text, t, to }: co już poszło. Nic nie wysyła się samo. */
+const LS_UTK = 'rebirth-utkneli-min';
+const utkMin = () => +(localStorage.getItem(LS_UTK) || 6);
+const wyslane = key => (S.podp && S.podp[key]) || {};
+const nastepna = key => { const w = wyslane(key); return (PODPOWIEDZI[key] || []).findIndex((p, i) => !w[i] && podpTekst(p, S)); };
+function wyslijPodp(text, to, key, nr) {
+  const t = Date.now();
+  Store.set('hints/' + to, { text, t });
+  if (key) Store.set('podp/' + key + '/' + (nr != null ? nr : 'w' + t), { text, t, to });
+  logEvent('Panel', 'Podpowiedź → ' + (to === 'all' ? 'wszyscy' : N(to)) + ': ' + text);
+}
+function podpHTML(key) {
+  const w = wyslane(key), n = nastepna(key), glos = key === 'logowanie';
+  return (glos ? '<p class="muted" style="font-size:12px;margin:6px 0 0">Telefony nie są jeszcze w grze: powiedz to na głos albo skopiuj i wyślij wiadomością.</p>' : '')
+    + (PODPOWIEDZI[key] || []).map((p, i) => { const t = podpTekst(p, S); if (!t) return '';
+      return '<div class="pw' + (w[i] ? ' byla' : i === n ? ' nast' : '') + '"><div><span class="muted" style="font-size:11px">' + (i + 1) + '. ' + esc(p.o) + (p.koniec ? ' · <b style="color:var(--danger)">zdradza rozwiązanie</b>' : '')
+        + (w[i] ? ' · wysłana ' + fmtTime(w[i].t) + (w[i].to !== 'all' ? ' (' + esc(N(w[i].to)) + ')' : '') : '') + '</span><br>' + esc(t) + '</div>'
+        + '<button class="small" type="button" data-' + (glos ? 'kopiuj' : 'podp') + '="' + key + ':' + i + '">' + (glos ? 'Kopiuj' : w[i] ? 'Wyślij znowu' : 'Wyślij') + '</button></div>'; }).join('');
+}
+// od kiedy gracze stoją w miejscu: początek kroku albo ostatnia wysłana podpowiedź do niego
+function stoiOd(key) { const s = stepTimes(stepIndex(key)).start; return s ? Math.max(s, ...Object.values(wyslane(key)).map(v => v.t || 0)) : 0; }
+function renderUtkneli() {
+  const cur = currentStep(S), el = $('utkneli'), od = cur && cur.key !== 'logowanie' ? stoiOd(cur.key) : 0, ms = Date.now() - od;
+  const on = !!od && ms > utkMin() * 60000;
+  el.style.display = on ? 'block' : 'none';
+  document.title = (on ? '● ' : '') + 'REBIRTH — panel';
+  if (!on) { el.dataset.sig = ''; return; }
+  const n = nastepna(cur.key), p = n >= 0 ? PODPOWIEDZI[cur.key][n] : null, min = Math.floor(ms / 60000), sig = [cur.key, n, min, utkMin(), p && podpTekst(p, S)].join('|');
+  if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  const byla = Object.keys(wyslane(cur.key)).length > 0;
+  el.innerHTML = '<div class="serif" style="color:var(--glow)">Może utknęli: ' + esc(cur.name) + '</div><div class="muted" style="font-size:12px;margin:2px 0 8px">' + min + ' min ' + (byla ? 'od ostatniej podpowiedzi' : 'bez podpowiedzi') + '</div>'
+    + (p ? '<div style="font-size:14px;line-height:1.5">' + esc(podpTekst(p, S)) + (p.koniec ? ' <b style="color:var(--danger);font-size:12px">zdradza rozwiązanie</b>' : '') + '</div><div class="row" style="margin-top:10px;gap:8px"><button type="button" data-podp="' + cur.key + ':' + n + ':all">Wyślij wszystkim</button></div>'
+      : '<div style="font-size:14px">Wszystkie gotowe podpowiedzi do tej zagadki już poszły. Możesz napisać własną.</div>')
+    + '<label class="muted" style="font-size:12px;display:block;margin-top:10px">Dawaj mi znać po <select id="utk-min" style="width:auto;font-size:12px;padding:3px 6px">' + [3, 4, 5, 6, 8, 10, 15].map(v => '<option' + (v === utkMin() ? ' selected' : '') + '>' + v + '</option>').join('') + '</select> minutach</label>';
+}
+document.addEventListener('change', e => { if (e.target.id === 'utk-min') { localStorage.setItem(LS_UTK, e.target.value); renderUtkneli(); } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-podp],[data-kopiuj]'); if (!b) return;
+  const [key, nr, do_] = (b.dataset.podp || b.dataset.kopiuj).split(':'), p = PODPOWIEDZI[key][+nr], text = podpTekst(p, S); if (!text) return;
+  if (b.dataset.kopiuj) { if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { b.textContent = 'Skopiowano'; }, () => prompt('Podpowiedź:', text)); else prompt('Podpowiedź:', text); return; }
+  const to = do_ || $('sto-' + key).value;
+  if (p.koniec && !confirm('Ta podpowiedź zdradza rozwiązanie. Wysłać?\n\n' + text)) return;
+  wyslijPodp(text, to, key, +nr);
+});
+
 function renderFlow() {
+  renderUtkneli();
   const m = S.meta || {}, cur = currentStep(S), ci = cur ? stepIndex(cur.key) : STEPS.length;
   // PRZED STARTEM: rozwinięte, dopóki gra nie ruszyła
   const setupOpen = forced.setup != null ? forced.setup : !m.allJoined;
@@ -273,6 +333,8 @@ function renderFlow() {
     if (!(open && s !== 'locked')) return;
     $('shead-' + p.key).textContent = 'Akt ' + ROMAN_ACT[p.act] + ' — ' + ACTS[p.act] + ' · ' + p.how;
     $('sdet-' + p.key).innerHTML = detail(p);
+    $('spod-' + p.key).parentNode.style.display = s === 'active' ? '' : 'none';
+    if (s === 'active') { $('spod-' + p.key).innerHTML = podpHTML(p.key); const sel = $('sto-' + p.key); if (sel) ROLE_KEYS.forEach(k => { const o = sel.querySelector('[value=' + k + ']'); o.textContent = N(k); o.hidden = !activeRoles(m).includes(k); }); }
     const ev = evBetween(start, end);
     $('sev-' + p.key).innerHTML = ev.length ? ev.map(e => '<div><span class="muted">' + fmtTime(e.t) + '</span> ' + (e.who ? '<b>' + esc(e.who) + '</b> ' : '') + esc(e.text) + '</div>').join('') : '<span class="muted">Brak zdarzeń w tym kroku.</span>';
   });
@@ -359,8 +421,7 @@ document.addEventListener('click', e => {
 $('h-send').onclick = () => {
   const text = $('h-text').value.trim(); if (!text) { $('h-text').focus(); return; }
   const to = $('h-to').value;
-  Store.set('hints/' + to, { text, t: Date.now() });
-  logEvent('Panel', 'Podpowiedź → ' + (to === 'all' ? 'wszyscy' : N(to)) + ': ' + text);
+  const c = currentStep(S); wyslijPodp(text, to, c && c.key);
   $('h-text').value = '';
 };
 $('r-safe').onclick = () => { if (!confirm('Zresetować sejf (nowe ustawienie kół)?')) return; Store.set('safe', { off: SAFE.newOffsets(), code: SAFE.KOD }); Store.remove('puzzles/sejf'); logEvent('Panel', 'Reset sejfu'); };
