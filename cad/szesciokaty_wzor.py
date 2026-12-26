@@ -11,6 +11,7 @@
 #      stroną zamka do stołu, wnętrzem pudełka do góry) — biała warstwa ze
 #      srebrno-złotymi ścieżkami, ścieżki omijają otwory na śruby i zawleczkę.
 #      Pozostałe części zamka bez zmian (stl/zamek/). Po zmianie zamek.py uruchomić najpierw zamek.py, potem ten skrypt.
+#      Od 2026-12-26 korpus i pokrywa mają zawias do segmentu 2 i drogę na przewody do szkatułki rdzenia (cad/zawias_zamka.py, test OK).
 #  - TYLNY sześciokąt (z wieżą i zawiasem): od 2026-12-23 osobny skrypt cad/szesciokat_tyl.py.
 # Wynik: cad/stl/pudelko_wzor/szesciokat_*.stl (wczytać części jednej płyty RAZEM jako jeden obiekt z wieloma częściami)
 #        + podgląd cad/podglad/szesciokaty_wzor.png
@@ -29,6 +30,8 @@ MARG = 3.0                       # odstęp ścieżki od krawędzi i otworów
 # zagłębienie na szkatułkę rdzenia (autor 2026-12-24): w pokrywie, od wnętrza pudełka, głębokie na białą warstwę (0,6)
 import rdzen_szkatulka as RS
 import zamek as ZK
+import zawias_zamka as ZZ
+ZAW, (DR_K, DR_P) = ZZ.na_zamek(ZZ.ciecie_zamka()), [ZZ.na_zamek(q) for q in ZZ.droga_przewodow()]   # wycięcia zawiasu; droga przewodów: korpus, pokrywa
 Z_GL, Z_LUZ = 0.6, 0.3           # głębokość, luz na stronę
 _v = lambda k: np.array([math.cos(math.radians(k)), math.sin(math.radians(k))])
 Z_SR = RS.PRZES * _v(300)        # układ zamka (przód do patrzącego, zawleczka u góry): segment 2 jest w kierunku 300°
@@ -133,7 +136,10 @@ if __name__ == '__main__':
         wyc = (pas ^ klin).rotate(-kat)                  # bok pionowo, po prawej
         linie = sciezki_w_obszarze(wyc, 510 + kb_, prob=6, ile=400, od_prawej=True)
         lk += [[(x * math.cos(math.radians(kat)) - y * math.sin(math.radians(kat)), x * math.sin(math.radians(kat)) + y * math.cos(math.radians(kat))) for x, y in l] for l in linie]
-    kb, kw = wkladka(korpus, sciezki_2d(lk), zt - WGL, zt)
+    czysc = lambda m: m3.Manifold.compose([q for q in m.as_original().simplify(0.003).decompose() if q.volume() > 0.5])
+    print('droga przewodów a wnętrze zamka (zębatki, zasuwka, wkręty): naruszone puste miejsca', round((DR_K ^ (hexagon().extrude(3.0).translate([0, 0, 2.0]) - korpus)).volume(), 2), 'mm³ (0 = nic)')
+    korpus = korpus - ZAW - DR_K
+    kb, kw = (czysc(q) for q in wkladka(korpus, sciezki_2d(lk), zt - WGL, zt))
     zapisz(kb, 'szesciokat_przod_korpus_baza.stl'); zapisz(kw, 'szesciokat_przod_korpus_sciezki_zewn.stl')
     zapisz(znacznik, 'szesciokat_przod_korpus_znacznik.stl')
     wyniki['przód — korpus zamka (zewnątrz)'] = (lk, 'zewn', [kolo(POCKET)])
@@ -151,7 +157,7 @@ if __name__ == '__main__':
     wyc = zagl.extrude(Z_GL + 1).translate([0, 0, -1])
     for x, y in SR_RDZ: wyc += m3.Manifold.cylinder(4, 0.8, 0.8, 24).translate([x, y, -1])
     for x, y in SR_NAK: wyc += m3.Manifold.cylinder(1.5, 3.2, 1.7, 48).translate([x, y, Z_GL]) + m3.Manifold.cylinder(1.6, 3.2, 3.2, 48).translate([x, y, -1 + 0.01])
-    pb, pw = pb - wyc, pw - wyc
+    pb, pw = (czysc(q - wyc - ZAW - DR_P) for q in (pb, pw))
     # do druku: stroną zamka (z = 2) do stołu, zagłębienie i biała warstwa u góry — bez podpór
     na_stol = lambda m: m.rotate([180, 0, 0]).translate([0, 0, 2.0])
     zapisz(na_stol(pb), 'szesciokat_przod_pokrywa_baza.stl'); zapisz(na_stol(pw), 'szesciokat_przod_pokrywa_bialy_wewn.stl')

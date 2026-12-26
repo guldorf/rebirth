@@ -10,6 +10,7 @@
 # Segment 2 (z wieżą): 3 pierścienie WS2812B pod wierzchem (Słońce, Księżyc, próbka — bez oznaczeń na blacie), otwór śruby wieży.
 # Segment 2 od 2026-12-23: na tylnym końcu knykcie zawiasu wieży Ø14 (cad/szesciokat_tyl.py) i pełny klocek 18 mm z kanałem na przewody;
 #   wierzch wchodzi tam języczkiem w szparę, wkręty tylko z przodu. Gniazda tabliczek fal i soczewki od 2026-12-24 są w segmencie 3 (przed niebem).
+# Segment 2 od 2026-12-26: na przednim końcu knykcie zawiasu zamka z przejściem na przewody w osi (cad/zawias_zamka.py, test OK).
 # Dotyczy ścianek 2, 3, 4 (blat). Ścianka 1 = segment ze slotami (klapka_slotow.py), 5 i 6 = schowek — bez zmian (autor).
 # Pliki: cad/stl/pudelko_wzor/segment_<n>_zewn_baza / _zewn_sciezki / _zewn_bialy (1 obiekt, spodem do stołu)
 #        i segment_<n>_wewn_baza / _wewn_bialy (1 obiekt, blatem do stołu — plik już obrócony).
@@ -127,6 +128,9 @@ def segment(n):
         przod = pudlo(-10, W + 10, -10, L / 2, -5, 20); wk_t ^= przod; wk_w ^= przod
         kn, wyc = ST.knykcie_segmentu(); kan = ST.kanal_segmentu()
         baza, sz, sw = (baza - wyc) + kn - kan, sz - wyc - kn - kan, sw - wyc - kn - kan
+        import zawias_zamka as ZZ                                   # przód segmentu 2: zawias zamka z tunelem na przewody (test OK, autor 2026-12-26)
+        kn, kan = (ZZ.na_segment(q) for q in ZZ.koniec_segmentu(KON + 0.5))
+        baza, sz, sw = baza + kn - kan, sz - kn - kan, sw - kn - kan
         calosc = baza + sz + sw
         kiesz += pudlo(PAS + 4, W - PAS - 4, LK - 0.01, LK + JEZ_L + 0.4, JEZ_Z[0] - 0.2, JEZ_Z[1] + 0.2)
     tacka = calosc - kiesz - wk_t

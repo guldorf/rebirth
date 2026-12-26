@@ -17,7 +17,7 @@
 # Tunel jak w prawdziwym segmencie: 3 mm ścianki + knykieć, dalej rowek otwarty od góry (w pudełku wnęka tacki pod wierzchem).
 # Test = koniec segmentu (110 × 32), korpus (10 mm) i pokrywa (2 mm) zamka; pokrywa na 2 wkręty M2 × 8 (łeb stożkowy).
 #   segment — spodem do stołu; korpus — tyłem do stołu, jak prawdziwy korpus; pokrywa — płasko. Podpory WYŁĄCZONE.
-# Gdy test będzie OK: koniec_segmentu() do cad/segment_2cz.py, ciecie_zamka() do cad/szesciokaty_wzor.py (korpus i pokrywa).
+# Test OK (autor 2026-12-26) → zawias jest w pudełku: segment_2cz.py bierze koniec_segmentu(), szesciokaty_wzor.py ciecie_zamka() i droga_przewodow().
 # Uruchom: python cad/zawias_zamka.py  → cad/stl/testy/zawias_zamka/ + cad/podglad/zawias_zamka.png
 import os, sys, math
 import numpy as np, manifold3d as m3, trimesh
@@ -73,6 +73,24 @@ def ciecie_zamka():
     c += walec_x(KOL_R + LUZ, ZAM_X[0], ZAM_X[0] + KOL_L + 0.4) + pudlo(ZAM_X[0], ZAM_X[0] + KOL_L + 0.4, -KOL_R - LUZ, KOL_R + LUZ, ZO, TZ - TP)   # miejsce na kołnierz
     for a, b in BLAT: c += pudlo(a - LUZ_K, b + LUZ_K, -R - LUZ, R + LUZ, ZO, TZ - TP)          # gniazda knykci otwarte do pokrywy: segment nakłada się od góry (kołnierz nie wejdzie z przodu)
     return c + pudlo(KAN[0], KAN[1], 0, KIE_Y, KIE_Z, TZ - TP)
+
+# ---------- w pudełku (od 2026-12-26): przejście do układu segmentu 2 i zamka ----------
+YC = Y_E + HEX * math.sqrt(3) / 2                # środek zamka (y od osi zawiasu)
+SZK = YC - 23.0 - 62.0 * math.sqrt(3) / 2        # ścianka szkatułki rdzenia od strony segmentu (rdzen_szkatulka: PRZES, BOK)
+BOCZ = (31.0, 6.0, 5.0)                          # kieszeń w bok, do wycięcia w ściance szkatułki: x od, y od, dno (od twarzy zamka)
+DZ_X, DZ_Y = (33.5, 42.5), (SZK + 0.2, SZK + 3.2)   # otwór w pokrywie prosto pod wycięciem w ściance szkatułki (y szkatułki 12…22)
+
+def na_zamek(m):
+    """układ testu → układ zamka (przód w z = 12, segment 2 w kierunku 300°)"""
+    c, s = math.cos(math.radians(300)), math.sin(math.radians(300)); u, v = math.cos(math.radians(210)), math.sin(math.radians(210))
+    return m.transform([[u, -c, 0, -W / 2 * u + YC * c], [v, -s, 0, -W / 2 * v + YC * s], [0, 0, -1, TZ]])
+
+def na_segment(m): return m.rotate([0, 0, 180]).translate([W, Y_B, 0])        # układ testu → segment 2 (y = 0 to jego przedni koniec)
+
+def droga_przewodow():
+    """(odjąć od korpusu, odjąć od pokrywy) w układzie testu: z kieszeni zawiasu w bok i rowkiem pod szkatułkę rdzenia"""
+    g = TZ - TP
+    return pudlo(BOCZ[0], KAN[1], BOCZ[1], KIE_Y, BOCZ[2], g + 1) + pudlo(DZ_X[0] - 1, DZ_X[1] + 1, KIE_Y - 0.1, DZ_Y[1], g - ROW_G, g + 1), pudlo(*DZ_X, *DZ_Y, g - 1, TZ + 1)
 
 def czesci():
     d, u = koniec_segmentu(SC_KON + 0.5); seg = pudlo(0, W, Y_B - GLEB, Y_B, 0, TB) + d - u

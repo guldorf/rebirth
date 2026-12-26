@@ -19,8 +19,9 @@
 #   - pokrywa z wypełnieniem (tory suwaków, gniazdo tarczy), na wierzchu fazy Księżyca przy każdym torze i strzałka obrotu
 #     (znaki zlicowane w drugim kolorze). Od 2026-12-24 (autor: „tak, na spód”) przykręcona 4 wkrętami M2 × 5
 #     stożkowymi OD SPODU obudowy — wierzch bez otworów, do wkrętów jest dostęp dopiero po wyjęciu klapki.
-#   - pokrętło Ø28 × 6 z podcięciem pod palce (od 2026-12-24, pudełko 110 mm; wcześniej Ø22 × 3, bo nad nim leży wieża). Wałek D wchodzi
-#     w tarczę (klej) i od spodu trzyma go piąty wkręt M2 × 5.
+#   - pokrętło Ø28 × 6 z podcięciem pod palce (od 2026-12-24, pudełko 110 mm; wcześniej Ø22 × 3, bo nad nim leży wieża). Koniec wałka to
+#     TRÓJKĄT z jednym ściętym rogiem (autor 2026-12-26, wcześniej ścięcie D wchodziło ciężko; luz 0,2, fazki) — pasuje tylko jednym
+#     sposobem, wchodzi w tarczę (klej) i od spodu trzyma go piąty wkręt M2 × 5.
 # 2026-12-25: UKŁAD OD NOWA (autor, rysunek: tory w pasie przy brzegu, z dala od złączy pogo — ich magnesy trzymałyby środkowy
 #   suwak, a piny wystają ok. 1 mm): 3 tory JEDEN ZA DRUGIM wzdłuż jednego długiego boku (x = KX), po 7 faz co 10 mm. Płyta N idzie
 #   przez całą klapkę: 2 zaczepy 40 mm w boku bez torów, a jej krawędź to „grzebień” — opiera się o piasty suwaków, wcięcie ma tylko
@@ -51,7 +52,7 @@ A0, A1 = SK, SK + RYG_T                    # warstwa rygli
 B0, C0 = A1 + 0.2, FT - 1.0                   # spód wypełnienia pokrywy / spód płyty pokrywy (wierzch FT)
 SUW0, SUW1 = A1 + 0.1, FT - 1.2               # górna część suwaka (w torze pokrywy, 0,2 pod nią); piasta niżej, do dna obudowy
 PIA_R, PIA_L = 5.75, 0.4                 # piasta z magnesem w warstwie rygli i jej luz w kanale
-WAL_R, WAL_D = 3.2, 2.4                  # wałek pokrętła i ścięcie D
+WAL_R, WAL_LUZ = 3.2, 0.2                # wałek pokrętła i luz trójkąta w tarczy (na stronę)
 POK_R, POK_H = 14.0, 5.9                 # pokrętło Ø28 × 6 (autor 2026-12-24: „jak jest więcej luzu, możesz powiększyć pokrętło”; było Ø22 × 3)
 POK_PROFIL = [(0, 0), (12.0, 0), (12.0, 0.8), (14.0, 2.8), (14.0, 4.5), (12.5, 5.9), (0, 5.9)]   # (r, z): podcięcie pod palce, faza u góry
 SKOK = 6.0                               # ruch rygli
@@ -137,6 +138,13 @@ def obudowa():
     return o
 
 
+def trojkat(luz=0.0):
+    """koniec wałka: trójkąt z zaokrąglonymi rogami, róg przy 0° ścięty (pasuje jednym sposobem); cały mieści się w otworze pokrywy"""
+    r0 = 0.5; a = WAL_R - r0
+    t = m3.CrossSection([[(a * math.cos(math.radians(k)), a * math.sin(math.radians(k))) for k in (0, 120, 240)]]).offset(r0, m3.JoinType.Round, 2.0, 32)
+    return (t ^ prost(-5, 2.5, -5, 5)).offset(luz, m3.JoinType.Miter)
+
+
 def tarcza(kat):
     """kat = położenie czopu 1 (30 zamknięte, −30 otwarte); obraca się cała z pokrętłem"""
     return tarcza0().rotate([0, 0, kat - KAT])
@@ -144,7 +152,8 @@ def tarcza(kat):
 
 def tarcza0():
     d = ext(kolo(9.5), B0, SUW1)
-    d -= ext(kolo(WAL_R + 0.12, n=64) - prost(WAL_D + 0.1, 5, -5, 5), B0 + 0.4, SUW1 + 1) + ext(kolo(1.2, n=32), B0 - 1, SUW1)   # gniazdo D, dno 0,4 z otworem wkrętu
+    d -= ext(trojkat(WAL_LUZ), B0 + 0.4, SUW1 + 1) + ext(kolo(1.2, n=32), B0 - 1, SUW1)   # gniazdo trójkątne, dno 0,4 z otworem wkrętu
+    for i in range(3): d -= ext(trojkat(WAL_LUZ + 0.1 * (i + 1)), SUW1 - 0.3 + 0.1 * i, SUW1 + 1)   # fazka wejścia (ta strona leży na stole — zgniot 1. warstwy nie przeszkadza)
     for a in (KAT, KAT + 180):
         d += ext(kolo(1.5, RC * math.cos(math.radians(a)), RC * math.sin(math.radians(a)), 32), SK + 0.2, B0 + 0.01)
     return d
@@ -157,7 +166,7 @@ def pok_rowki():
 def pokretlo(kat=KAT):
     p = m3.CrossSection([POK_PROFIL], m3.FillRule.NonZero).revolve(SEGN).translate([0, 0, FT + 0.2]) - ext(pok_rowki(), FT, FT + POK_H + 1)
     p -= ext(stadion(3.0, 0, 10.5, 0, 1.0), FT + POK_H - 0.6, FT + POK_H + 1)   # wskaźnik (rowek)
-    p += ext(kolo(WAL_R, n=64) - prost(WAL_D, 5, -5, 5), B0 + 0.45, FT + 0.21)
+    p += ext(kolo(WAL_R, n=64), SUW1 + 0.1, FT + 0.21) + ext(trojkat(), B0 + 0.65, SUW1 + 0.11) + ext(trojkat(-0.2), B0 + 0.45, B0 + 0.66)   # walec w otworze pokrywy, niżej trójkąt z fazką
     p -= ext(kolo(0.85, n=24), B0, B0 + 4.4)                             # pod wkręt M2 × 5 od spodu tarczy
     return p.rotate([0, 0, kat - KAT])
 
