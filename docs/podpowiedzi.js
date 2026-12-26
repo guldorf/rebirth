@@ -116,7 +116,7 @@ const PODPOWIEDZI = {
   ],
   final: [
     { o: 'fiolka', t: 'Wyjmijcie fiolkę z rdzenia i naciśnijcie w telefonie „Mamy fiolkę”. Potem posłuchajcie.' },
-    { o: 'dyplom', koniec: true, t: 'Osoba, która widzi przeszłość, niech jeszcze raz spojrzy na dyplom przez soczewkę czasu.' },
+    { o: 'dyplom', koniec: true, t: 'Osoba, która widzi przeszłość, niech jeszcze raz spojrzy na dyplom przez soczewkę czasu. Leżał w schowku pod mapą nieba, razem z listą książek.' },
   ],
 };
 const podpTekst = (p, S) => { try { return typeof p.t === 'function' ? p.t(S || {}) : p.t; } catch (e) { return ''; } };

@@ -109,7 +109,7 @@ const TRANSMISJE = {
     'Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.',
     'Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.',
     'Zanim wysłałem wieżę, przesłałem wam na próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.',
-    'Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.',
+    'Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Teraz jest wasza.',
     'W moim świecie zegary kłamią. Każdy spieszy się inaczej.',
     'Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.' ] },
   zegary: { video: null, img: 'img/trans/totemy.svg', audio: 'audio/11_zegary.wav', lines: [

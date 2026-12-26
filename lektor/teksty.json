@@ -119,11 +119,11 @@
    "Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.",
    "Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.",
    "Zanim wysłałem wieżę, przesłałem wam na próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.",
-   "Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.",
+   "Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Teraz jest wasza.",
    "W moim świecie zegary kłamią. Każdy spieszy się inaczej.",
    "Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+9%'>Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.</prosody><break time='371ms'/><prosody rate='+18%' pitch='+5%'>Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.</prosody><break time='371ms'/><prosody rate='+12%' pitch='+5%'>Zanim wysłałem wieżę, przesłałem wam na pró<break time='110ms'/>próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.</prosody><break time='371ms'/><prosody rate='+22%' pitch='+10%'>Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Złóżcie ją.</prosody><break time='371ms'/><prosody rate='+18%' pitch='+7%'>W moim świecie zegary kłamią. Każdy spieszy się inaczej.</prosody><break time='371ms'/><prosody rate='+12%' pitch='+3%'>Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+23%' pitch='+9%'>Nasz dom. Tu wszystko się zaczęło. Wtedy jeszcze nikt nie wiedział, co nadchodzi.</prosody><break time='371ms'/><prosody rate='+18%' pitch='+5%'>Na stole leżały jej notatki. Nikt ich wtedy nie rozumiał. Nawet ja.</prosody><break time='371ms'/><prosody rate='+12%' pitch='+5%'>Zanim wysłałem wieżę, przesłałem wam na pró<break time='110ms'/>próbę kilka drobiazgów. Wylądowały dawno temu, w miejscach, które pamiętam z dzieciństwa.</prosody><break time='371ms'/><prosody rate='+22%' pitch='+10%'>Mój mały strażnik w zielonym płaszczu pilnował korby przez te wszystkie lata. Teraz jest wasza.</prosody><break time='371ms'/><prosody rate='+18%' pitch='+7%'>W moim świecie zegary kłamią. Każdy spieszy się inaczej.</prosody><break time='371ms'/><prosody rate='+12%' pitch='+3%'>Prawdziwa godzina jest ukryta pomiędzy nimi — znajdźcie ją razem.</prosody></speak>"
  },
  {
   "key": "zegary",
