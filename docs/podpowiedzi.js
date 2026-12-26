@@ -33,7 +33,7 @@ const PODPOWIEDZI = {
   labirynt: [
     { o: 'porównać z rysunkiem', t: 'Porównajcie wieżę z rysunkiem na liście. Na rysunku czegoś brakuje.' },
     { o: 'złote końcówki', t: 'Złote końcówki na dachu wieży dają się zdjąć. Same przyciągają się do siebie.' },
-    { o: 'śrubokręt', t: 'Złóżcie pięć złotych końcówek w jeden długi pręt. Ta z kluczem idzie na sam koniec.' },
+    { o: 'śrubokręt', t: 'Złóżcie wszystkie pięć złotych końcówek w jeden długi pręt. Są jednakowe, a każda na jednym końcu ma trójkątny otwór.' },
     { o: 'śruba', koniec: true, t: 'Włóżcie złożony pręt w otwór ze złotym kołnierzem z boku wieży i wykręćcie śrubę. Potem postawcie wieżę pionowo.' },
   ],
   antena: [

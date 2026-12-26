@@ -18,7 +18,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | ~~Mikrostyk (mikroprzełącznik z dźwignią i rolką)~~ | 0 | ~~korba: krzywka z 12 garbami + zapadka~~ — **wycofany (2026-12-08)**: korbę czyta enkoder (od 2026-12-13 KY-040) (w obie strony, tryby w schowku idą za korbą) |
 | **Enkoder KY-040** (EC11 na płytce, oś Ø6 D, tuleja M7) — **autor ma** | 1 | **oś korby w wieży (od 2026-12-13, zamiast AS5600)**: kliki wbudowane (ok. 20 na obrót), kierunek, przycisk w osi (nieużywany); CLK i DT do ESP32-S3 (przerwania), zasilanie 3,3 V. Przykręcony nakrętką do mostka od środka ściany 8, na osi złote sprzęgło z gniazdem na czop korby (`cad/korba_enkoder.py`) |
 | ~~Enkoder magnetyczny AS5600 (I²C) + magnes średnicowy 6×2,5~~ | 0 | ~~**oś korby w wieży** (od 2026-12-08): kąt i kierunek obrotu → `zegary/korbka` i tryby w schowku (ESP-NOW); kliki z zapadki na kulce. Dawniej 2 szt. na wskazówki zegara wieży — zegar jest teraz w AR na pleksie~~ — wycofany 2026-12-13 (KY-040) |
-| Mikroserwo SG90 / MG90S | 9 | zatrzaski: **panel wieży po antenie** (serwo się obraca i otwiera panel → kryptex + strona z dziennika; decyzja 2026-12-02), segment po sejfie, segment po tabliczkach, szufladka „most”, szufladka „zegary”, **szufladka z kołem-kluczem w bocznym trójkącie schowka z trybami (po planetach, 2026-12-23)**, skrytka w schowku, **płaska szuflada z kartami talentów (po awarii)**, **bębenek z fiolką w szkatułce rdzenia (2026-12-19)** |
+| Serwa: SG90 / MG90S × 4 + serwo 270° × 1 | 5 | bęben teleportu (270°), klapka kryptexu, klapa schowka pod niebem, dźwignia fiolki w rdzeniu, szufladka z kołem-kluczem (stan z programu gry, 2026-12-26; wcześniejsze skrytki po sejfie, tabliczkach, „most”, „zegary” i szuflada z kartami odpadły) |
 | Karty talentów 18 × 18 cm, sztywne, matowe (spienione PCV 2–3 mm albo laminowany karton) | 4 | finał „Brama czasu”: klepsydra, oko, atom, planeta (`rekwizyty/karty_AR.pdf`) |
 | Moduł MP3 DFPlayer Mini + karta microSD + głośnik 3 W, 28–40 mm | 1 + 1 | **obowiązkowo** (decyzja 2026-11-30): gong potwierdzający każdy zarejestrowany ruch (pionek / latarnia / totem / bateria w slocie), błąd, otwarcie skrytek; plus tykanie i reaktor |
 
@@ -30,14 +30,14 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Dźwięki na kartę DFPlayera (13 plików) | 1 | gotowe w `rekwizyty/karta_sd/mp3` (2026-12-24), skopiować cały folder `mp3` na kartę FAT32. „Pianie koguta” `0008.mp3` to synteza, można podmienić na własne nagranie albo CC0 — gra, gdy Kogut zniknie z wnęki w wieży |
 | Mini mikroprzełącznik z dźwignią i rolką (ok. 12,8 × 5,8 × 6,5, jak autora) | 9 + 1 zapas | 9 segmentów wieży (od 2026-12-06; wcześniej 10 tabliczek) (która podniesiona): klin z tyłu tabliczki najeżdża na rolkę; COM–GND, NO na wejście (decyzja 2026-12-04) |
 | Magnes 3×2 mm | 2 | korba zegara: w czole czopa D i na dnie gniazda w wieży |
-| Gniazda bananowe 2 mm (albo zaciski) | 10 + 10 | obwód pierwiastków: przy 10 miejscach + 10 okienek z liczbami atomowymi |
+| ~~Gniazda bananowe 2 mm (albo zaciski)~~ | 0 | wycofane (2026-12-04): baterie na złączach pogo |
 | Rezystory 1/4 W (autor ma zestaw 600 szt. 1 %, 10 Ω–1 MΩ): w bateriach RU 1 k, PR 3,3 k, DY 4,7 k, HF 10 k, BI 20 k, SM 6,8 k, GD 2,2 k (2026-12-19; wcześniej 15 k / 22 k / 33 k — ich w zestawie nie ma) + 10 k do 3V3 | po 1 (+ zapas) | w bateriach z pierwiastków (każda inna wartość; od 2026-12-07 7 baterii — 7 wartości, reszta zapas) |
 | Rezystor 10 kΩ | 7 | dzielnik w schowku przy ESP32-S3 (autor 2026-12-22) — po jednym na każde miejsce baterii (B do 3V3), nie w segmencie 1 |
 | ~~Multiplekser analogowy CD74HC4067~~ | 0 | ~~wieża~~ — od 2026-12-14 niepotrzebny: 3 SS49E wieży prosto do ADC1, 7 w blacie przez ADS1115 |
 | Przetwornik ADS1115 (moduł I²C, 4 wejścia analogowe) | 1 (+1 zapas) | **blat** (autor 2026-12-14: przez rurkę zawiasu wieży szło 13 żył): 3 czujniki SS49E (Słońce, Księżyc, czytnik; od 2026-12-15 bez 4 fragmentów rdzenia); adres 0x49 — przez zawias tylko 6 żył: 5 V, 3,3 V (z ESP32 wieży, ok. 50 mA), GND, SDA, SCL, dane WS2812B |
 | **Magnetyczne złącze pogo 2-pin z uszami** (wariant „2.80 mm”, para męskie + żeńskie) | 7 baterii + 7 miejsc (+ zapas) | **decyzja 2026-12-04**, zamiast kostek / Wago i przewodów z tulejkami: złącze na długim boku baterii, druga połowa w planszy schowka; zamówione, wymiary do zmierzenia |
 | Diody LED białe 5 mm + rezystory 22 Ω (autor 2026-12-19: ma 22 i 47 Ω, 33 nie) + diody 1N4148 | po 7 (+ zapas) | w bateriach — mruga jak płomień; kolor daje półprzezroczysty wkład (od 2026-12-11 białe, kupione; wcześniej RGB). LED i 1N4148 są |
-| Kabelki z wtykami bananowymi 2 mm | 8 | 7 w kroku 10 + 1 w finale (awaria) |
+| ~~Kabelki z wtykami bananowymi 2 mm~~ | 0 | wycofane (2026-12-04): baterie na złączach pogo |
 
 ## Światło
 | Część | Ilość | Gdzie |

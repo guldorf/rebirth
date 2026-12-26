@@ -142,7 +142,7 @@ const TESTY = [
       { typ: 'btn', label: 'pasek: ładowanie', cmd: 'WSA 0 2' }, { typ: 'btn', label: 'pasek: zgaś', cmd: 'WSA 0 0' }],
     uwagi: 'Bęben kręci się zawsze w jedną stronę: 17 → 57 → 131 → 190 → 243. W grze: bateria po antenie, Kogut po moście, Sowa po zegarach, kapsuła po planetach. Figurki i kapsuła muszą wychodzić przez okno.' },
 
-  { id: 'zdjecie', krok: 'zdjecie', esp: null, lista: ['AR rozpoznaje wyblakłe zdjęcie, widać figurkę na półce', 'W figurce Dr Dooma (zakrętka od spodu) korba w 2 częściach'] },
+  { id: 'zdjecie', krok: 'zdjecie', esp: null, lista: ['AR rozpoznaje wyblakłe zdjęcie, widać figurkę na półce', 'W figurce Dr Dooma (zakrętka od spodu) korba (jedna część)'] },
 
   { id: 'korba', krok: 'zegary', esp: 'wieza', nazwa: 'Zegary — korba (KY-040) w wieży',
     opis: 'Enkoder na osi korby: kliki i kierunek. Z zaznaczonym „wysyłaj do schowka” wieża wysyła kliki przez ESP-NOW — drugi ESP (schowek, test „tryby”) kręci silnikiem.',
