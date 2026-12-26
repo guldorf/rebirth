@@ -234,6 +234,8 @@ def polka(kat_k):
     p -= m3.Manifold.cylinder(KX_Z0 - PL_Z0, 1.7, 1.7, 24).translate([hall[0], hall[1], PL_Z0 - 1])        # przewody w dół
     import esp_podstawka as EP                                                                             # podstawka ESP32 pod półką, 2 × M2 × 5 od spodu (autor 2026-12-25)
     for x, y in EP.otwory_polki(): p -= m3.Manifold.cylinder(PL_T + 2, 0.85, 0.85, 20).translate([-x, y, PL_Z0 - 1])
+    import uchwyty_elektroniki as UE                                                                        # taca elektroniki na 3 słupkach, M3 × 10 od góry (autor 2026-12-26)
+    for x, y in UE.SLUPKI: p -= m3.Manifold.cylinder(PL_T + 2, 1.7, 1.7, 24).translate([-x, y, PL_Z0 - 1])
     return p
 
 

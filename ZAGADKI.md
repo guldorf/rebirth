@@ -150,7 +150,7 @@ Jasność ograniczona (ok. 20–30 %), żadnego migania ani stroboskopu.
 - Na razie **stoper** (gra testowa: zobaczymy, ile zajmie). Docelowo **odliczanie od godziny**: `ZEGAR.odliczanieMin = 60` w `common.js` (po czasie „+mm:ss” na czerwono).
 
 ### Dźwięk z wieży (decyzja 2026-11-30)
-- W wieży **głośnik** (DFPlayer Mini + głośnik 3 W, pliki na karcie microSD).
+- W wieży **głośnik** (DFPlayer Mini + głośnik 3 W, pliki na karcie microSD). Od 2026-12-26 głośnik, DFPlayer, MCP23017 i ładowarka siedzą na tacy pod półką kryptexu, pod ESP32 (`cad/uchwyty_elektroniki.py`).
 - **Zasada dla całego pudełka**: każdy element położony na czujniku (totemy, kapsuła) i każdy wpięty kabelek obwodu pierwiastków daje od razu **krótki gong** — jasne potwierdzenie, że maszyna zauważyła ruch. Osobne dźwięki: błąd, otwarcie skrytki/szufladki, zaliczony krok (uderzenie zegara jak na telefonach).
 - Dźwięki krótkie i miękkie, głośność ograniczona.
 

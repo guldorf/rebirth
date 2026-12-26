@@ -76,7 +76,7 @@ def korba():
                 opis='Uchwyt z enkoderem KY-040 od środka ściany; sprzęgło na osi enkodera wystaje kołnierzem; korba z figurki wchodzi czopem w sprzęgło.',
                 czesci=[czesc('uchwyt', E.uchwyt(), 'uchwyt enkodera', '#8c6a3a', (0, 0, 0), 'korba_uchwyt.stl'),
                         czesc('sprzeglo', E.sprzeglo().translate([0, 0, E.Z_KOLN]), 'sprzęgło na osi enkodera', '#e0c06a', (0, 0, 25), 'korba_sprzeglo.stl'),
-                        czesc('korba', korb, 'korba (2 części w figurce)', '#b8693a', (0, 0, 60), 'korba.stl')])
+                        czesc('korba', korb, 'korba (w figurce)', '#b8693a', (0, 0, 60), 'korba.stl')])
 
 
 # ---------------- kryptex (cad/kryptex.py) ----------------

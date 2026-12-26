@@ -229,7 +229,7 @@ czesc('led', 'wieza', 'Pasek LED', 'Na ścianie 1 (zamiast segmentu) pasek WS281
 czesc('antena', 'wieza', 'Antena = śrubokręt (5 segmentów)', 'Od 2026-12-12: 5 JEDNAKOWYCH złotych segmentów Ø12 × 25,5 łączonych magnesami: na górze trójkątny czop, w spodzie trójkątne gniazdo — pasuje też na trzpień śruby, więc każdy segment jest kluczykiem. 4 segmenty nie wystają z kołnierza, piąty wystaje ok. 24 mm — potrzebne wszystkie. Złożona ok. 134 mm. Propozycja: w zamkniętym pudełku leżą w płytkich rowkach na dachu. Na środku dachu gniazdo z czujnikiem Halla: antena stoi gniazdem w dół, magnesy dolnego segmentu nad czujnikiem (krok 6).', 5);
 czesc('tabliczki', 'wieza', '9 segmentów (góra–dół)', 'Segment = kawałek ściany (37 × 40 mm, równo ze ścianą, bez okienek), przesuwany o 30 mm w górę w płytkim torze. 9 segmentów na ścianach 0 i 2–9, cyfry 1–9 (kolejność na ścianach do ustalenia). Za każdym mini mikroprzełącznik z rolką i klinem. Hasło = cyfry Fibonacciego: segmenty 1 · 2 · 3 · 5 · 8 w górę, w tej kolejności (od 2026-12-08; skąd gracze wezmą tę zagadkę — do dogrania). Od 2026-12-23 lico czarne ze złotym gwiazdozbiorem (cad/segmenty_gwiazdy.py), numer tylko wgłębiony z tyłu, niewidoczny dla graczy.', 6);
 czesc('podstawa', 'wieza', 'Podstawa', 'Podstawa tej samej wielkości co korpus, przykręcona do tylnego sześciokąta przy jego krawędzi (od 2026-12-06: wieża nie ma własnego zawiasu — staje razem z sześciokątem). Czujnik Halla „pudełko otwarte”.', 7);
-czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole za bębnem: 2 × 18650 pionowo w podwójnym koszyku za ścianą 5 (od 2026-12-23, ramka w pierścieniu 1; wcześniej w narożnikach 4|5 i 5|6) i głośnik (miejsce do ustalenia przy nowym bębnie); nad bębnem na półce: ESP32-S3, ładowarka IP5328P (USB-C z tyłu), DFPlayer Mini, ekspander MCP23017 na 9 mikroprzełączników. Przewody do planszy idą przez gruby zawias sześciokąta. Położenie robocze.', 8);
+czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole za bębnem: 2 × 18650 pionowo w podwójnym koszyku za ścianą 5 (od 2026-12-23, ramka w pierścieniu 1; wcześniej w narożnikach 4|5 i 5|6). Wyżej, pod półką kryptexu: ESP32-S3 w podstawce, a pod nim taca elektroniki (2026-12-26, cad/uchwyty_elektroniki.py): głośnik, DFPlayer Mini, ekspander MCP23017 na 9 mikroprzełączników, od spodu ładowarka IP5328P (gniazdo USB-C w ścianie 4). Przewody do planszy idą przez gruby zawias sześciokąta. Położenie robocze.', 8);
 czesc('korba', 'wieza', 'Gniazdo korby', 'Krok 10: kwadratowy czop korby (z figurki Dooma) wchodzi w złote sprzęgło na osi enkodera KY-040 (EC11, kliki i kierunek) w ścianie 8, 85 mm nad dołem korpusu (nad bębnem); enkoder przykręcony nakrętką M7 do mostka wklejonego od środka → wskazówki zegara w AR (cad/korba_enkoder.py).', null, true);
 
 const HX = -55;                           // sześciokąty i wieża na jednym segmencie blatu (x −110…0; segment 110 mm od 2026-12-24)
@@ -490,18 +490,20 @@ const KONC = [];
     const kosz = box(19.9, 77, 21, mat(0x1d1d1d)); kosz.rotation.y = -a; kosz.position.set(x, yb + 38.5, z); g.add(kosz);
     const c = cyl(9.25, 65, mat(0x1f6fd1, { roughness: 0.35 }), 24); c.position.set(x - 1.5 * Math.sin(a), yb + 38.5, z + 1.5 * Math.cos(a)); g.add(c);
     const plus = cyl(3, 2, mat(0xcccccc, { metalness: 0.8 }), 12); plus.position.set(x, yb + 78, z); g.add(plus); PKT.plus = plus; }
-  const gl = cyl(18, 6, mat(0x222222), 32); gl.position.set(22, Y0 + 48, -28); g.add(gl);
-  const mem = cyl(13, 1, mat(0x555555), 32); mem.position.set(22, Y0 + 51.2, -28); g.add(mem);
+  const gl = cyl(20, 4, mat(0x222222), 32); gl.position.set(0, Y0 + 134, 24); g.add(gl);   // taca elektroniki pod ESP: cad/uchwyty_elektroniki.py (2026-12-26), x w modelu = −x
+  const taca = cyl(48, 3, mat(0xb8944a, { roughness: 0.75 }), 64); taca.position.set(0, Y0 + 127.5, 0); g.add(taca);
+  for (const [x, z] of [[40, 12], [-40, 12], [-38, -19]]) { const s = cyl(4, 42.3, mat(0xb8944a, { roughness: 0.75 }), 24); s.position.set(x, Y0 + 150.1, z); g.add(s); }
+  const mem = cyl(15, 15, mat(0x555555), 32); mem.position.set(0, Y0 + 143.5, 24); g.add(mem);
   const usb = box(9, 3.4, 7, mat(0xc8c8c8, { metalness: 0.9, roughness: 0.25 })); usb.rotation.y = phi(SCIANA_USB); usb.position.set(54 * Math.sin(phi(SCIANA_USB)), Y0 + 7.75, 54 * Math.cos(phi(SCIANA_USB))); g.add(usb);
-  const ip = box(60, 1.6, 30, mat(0x1e6b3a)); ip.position.set(14, Y0 + 128, -22); g.add(ip);
+  const ip = box(65, 1.6, 32.5, mat(0x1e6b3a)); ip.position.set(0, Y0 + 123.5, -20.5); g.add(ip);
   // ESP32-S3 w podstawce pod półką kryptexu, płytką w dół (cad/esp_podstawka.py: WIEZA; od 2026-12-25)
   const eg = new THREE.Group(); eg.position.set(6, Y0 + 160.7, -21); eg.rotation.y = -18 * D2R; g.add(eg);
   const podst = box(61.3, 1.2, 38.8, mat(0xd9cfbd, { roughness: 0.8 })); podst.position.y = 10; eg.add(podst);
   const esp = box(56.4, 1.6, 28.2, mat(0x14141a)); eg.add(esp);
   const ekr = box(25.5, 3.2, 18, mat(0xb0b4b8, { metalness: 0.85, roughness: 0.3 })); ekr.position.set(21.5, -2.4, 0); eg.add(ekr);
-  const mcp = box(30, 1.6, 18, mat(0x153f8a)); mcp.position.set(-8, Y0 + 134, 22); g.add(mcp);
-  const ic = box(18, 3, 7, mat(0x111111)); ic.position.set(-8, Y0 + 136.3, 22); g.add(ic);
-  const dfp = box(21, 1.6, 21, mat(0x1d3c8a)); dfp.position.set(30, Y0 + 126, 18); g.add(dfp);
+  const mcp = box(38, 1.6, 23, mat(0x153f8a)); mcp.position.set(17, Y0 + 138.8, -21); g.add(mcp);
+  const ic = box(18, 3, 7, mat(0x111111)); ic.position.set(17, Y0 + 141.1, -21); g.add(ic);
+  const dfp = box(21, 1.6, 21, mat(0x1d3c8a)); dfp.position.set(-21, Y0 + 138.8, -21); g.add(dfp);
   E(g); Object.assign(PKT, { gl, usb, ip, esp, mcp, dfp });
   dodaj('elektronika', g); rozstrzel(g, 0, -25, 0); etykieta('elektronika', g, new THREE.Vector3(0, Y0 + 142, 0)); }
 
