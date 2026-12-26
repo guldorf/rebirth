@@ -530,6 +530,11 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 - **Otwarte: dyplom nie ma kryjówki.** W grze dostaje się go po gwiazdozbiorach na wieży, ale w modelu wieży nie ma na niego schowka. Na liście jest na czerwono.
 - Korba jest jednoczęściowa (od 2026-12-03), poprawione opisy w grze; nagranie transmisji po zdjęciu nadal mówi „Złóżcie ją”.
 
+## Pasy na zewnątrz ścianek rozchodzą się ku zamkowi (autor 2026-12-26, propozycja — czeka na wybór)
+
+- Przy sześciokącie z wieżą pasy jak teraz, w stronę zamka odstępy delikatnie rosną, grubość pasa ta sama (2,03 mm). Tylko zewnętrzna strona, blat bez zmian.
+- Plan 2D: `cad/podglad/scianka_pasy_plan.png` (`cad/scianka_pasy_plan.py`): A = odstępy przy zamku × 1,5, B = × 2. Modele ścianek jeszcze **bez zmian**.
+
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 
