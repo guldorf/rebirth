@@ -523,6 +523,13 @@ Tkanina, w którą była zawinięta paczka, wraca na końcu jako **mapa mostu**.
 - **Znaki planet na wieży zostają bez nazw** (autor 2026-12-26); nazwy są dopiero w trzeciej podpowiedzi.
 - Zmiana rozwiązania zagadki = popraw też `docs/podpowiedzi.js`.
 
+## Checklista przed grą: co i gdzie schować (autor 2026-12-26)
+
+- Strona **Skrzynka** (`docs/skrzynka.html`, tablica `LISTA`): 33 pozycje w kolejności składania pudełka, z przyciskami do bębna, klapki, nieba, fiolki i szufladki. Zaznaczenia w bazie `games/_skrzynka/lista`, więc widać je na telefonie i komputerze.
+- **Kolejność ma znaczenie**: kółka z magnesem najpierw ustawiają klapkę slotów, potem wracają na wieczko; koło-klucz najpierw zamyka szkatułkę, potem idzie do szufladki; złote końcówki najpierw wkręcają śrubę, potem wracają na dach.
+- **Otwarte: dyplom nie ma kryjówki.** W grze dostaje się go po gwiazdozbiorach na wieży, ale w modelu wieży nie ma na niego schowka. Na liście jest na czerwono.
+- Korba jest jednoczęściowa (od 2026-12-03), poprawione opisy w grze; nagranie transmisji po zdjęciu nadal mówi „Złóżcie ją”.
+
 ## Odrzucone
 Fałszywe koła, piksele w AR, latarka/konstelacja na suficie, zegar binarny, klepsydry, mata z 6 ścianek.
 

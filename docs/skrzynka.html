@@ -20,6 +20,10 @@
   .rz { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
   .btn.a { border-color: #d9b45a; }
   #kom { position: sticky; top: 8px; z-index: 5; font-size: 14px; padding: 9px 12px; border-radius: 10px; background: #2a2219; border: 1px solid #d9b45a; margin-bottom: 12px; }
+  #lista h3 { margin: 16px 0 4px; font-size: 15px; color: #d9b45a; font-family: Georgia, serif; font-weight: normal; }
+  .poz { display: flex; gap: 10px; align-items: flex-start; border-top: 1px solid var(--line); padding: 9px 0; font-size: 14px; line-height: 1.5; }
+  .poz input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; } .poz > div { flex: 1; min-width: 0; } .poz label { cursor: pointer; display: block; }
+  .poz .uw { color: var(--muted); font-size: 13px; } .poz.ok label { opacity: .5; } .poz .br { color: var(--danger); }
   ol { margin: 0; padding-left: 20px; } ol > li { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
 </style>
 </head>
@@ -37,12 +41,10 @@
     <li><b>Naucz segmenty.</b> Opuść wszystkie, kliknij, potem podnoś po jednym: 1, 2, 3 … 9 (numer planety od Słońca). Po każdym gong, po dziewiątym uderzenie zegara.<div class="rz"><button class="btn a" data-c="wieza segmenty">zacznij naukę</button><span id="nauka" style="align-self:center;font-size:13px"></span></div></li>
     <li><b>Sprawdź kierunki.</b> Kliknij, jeśli coś działa odwrotnie.<div class="rz"><button class="btn" data-c="wieza korbaodw">odwróć korbę</button><button class="btn" data-c="schowek tryby">obróć tryby o ćwierć</button><button class="btn" data-c="schowek trybyodw">odwróć tryby</button><button class="btn" data-c="wieza fiolkaodw">odwróć fiolkę</button></div></li>
   </ol></div>
-  <div class="p"><h2>Przed każdą grą</h2><ol>
-    <li><b>Załaduj bęben przez okno wieży.</b> Klikaj po kolei i wkładaj rzeczy do kieszeni.<div class="rz"><button class="btn" data-c="wieza beben 1">1 · bateria</button><button class="btn" data-c="wieza beben 2">2 · Kogut</button><button class="btn" data-c="wieza beben 3">3 · Sowa</button><button class="btn" data-c="wieza beben 4">4 · kapsuła</button><button class="btn" data-c="wieza beben 0">pusto (start)</button></div></li>
-    <li><b>Schowaj fiolkę, kryptex i listę z książkami.</b><div class="rz"><button class="btn" data-c="wieza fiolka 1">wysuń fiolkę</button><button class="btn" data-c="wieza fiolka 0">schowaj fiolkę</button><button class="btn" data-c="wieza klapka 1">otwórz klapkę kryptexu</button><button class="btn" data-c="wieza klapka 0">zamknij klapkę</button><button class="btn" data-c="wieza niebo 1">otwórz niebo</button><button class="btn" data-c="wieza niebo 0">zamknij niebo</button></div></li>
-    <li><b>Koło-klucz w szufladce.</b><div class="rz"><button class="btn" data-c="schowek szufladka 1">wysuń szufladkę</button><button class="btn" data-c="schowek szufladka 0">schowaj ramię</button></div></li>
-    <li><b>Wszystko na start.</b> To samo dzieje się samo, gdy w panelu skasujesz stan gry.<div class="rz"><button class="btn a" data-c="start">pozycja startowa</button></div></li>
-  </ol></div>
+  <div class="p" id="lista"><h2>Przed każdą grą: co i gdzie schować</h2>
+    <p>Idź po kolei. Kolejność ma znaczenie: kółka z magnesem, koło-klucz i złote końcówki są najpierw narzędziami, a dopiero potem idą do kryjówek. Zaznaczenia widać na telefonie i na komputerze.</p>
+    <div class="rz" style="align-items:center"><b id="lIle"></b><div style="flex:1;min-width:120px;height:8px;border-radius:4px;background:#2a2219;overflow:hidden"><div id="lPas" style="height:100%;width:0;background:var(--ok)"></div></div><button class="btn" id="lZero" type="button">odznacz wszystko</button></div>
+    <div id="lCo"></div></div>
   <div class="p"><h2>Próby</h2>
     <div class="rz"><button class="btn" data-c="wieza swiatlo">pasek w górę i w dół</button><button class="btn" data-c="wieza dzwiek 1">gong</button><button class="btn" data-c="wieza dzwiek 5">głos teleportu</button><button class="btn" data-c="wieza dzwiek 8">Kogut pieje</button><button class="btn" data-c="wieza dzwiek 10">rozruch i awaria</button><button class="btn" data-c="wieza dzwiek 13">serce</button></div>
     <div class="rz" style="align-items:center"><span style="font-size:13px">głośność</span><input type="range" id="gl" min="0" max="30" value="20"><b id="glv">20</b><button class="btn" id="glb">ustaw</button></div>
@@ -54,6 +56,67 @@
 const DB = 'https://rebirth-dd1de-default-rtdb.europe-west1.firebasedatabase.app/games/_skrzynka';
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const HALL = ['okno bębna', 'antena', 'wieża stoi', 'Słońce', 'Księżyc', 'czytnik'];
+// Checklista przed grą (autor 2026-12-26). [id, co, gdzie, uwaga, przyciski [polecenie, napis]]. Zaznaczenia: games/_skrzynka/lista/{id} = czas.
+// Bez imion i tytułów książek: strona jest publiczna. Zmiana kryjówki = popraw też ZAGADKI.md i przeplyw.js.
+const LISTA = [
+  ['Najpierw', [
+    ['ladowanie', 'Naładowana wieża', 'klucz zasilania w ścianie wieży', 'U góry strony obie płytki mają napis „działa”.'],
+    ['start', 'Mechanizmy na starcie', 'wieża i schowek', 'To samo dzieje się samo, gdy w panelu skasujesz stan gry.', [['start', 'pozycja startowa']]] ]],
+  ['Blat', [
+    ['sloty', 'Puste gniazda baterii, zamknięta klapka', 'segment 1', 'Wyjmij wszystkie baterie. Kółkami z magnesem ustaw suwaki na sierp, garbaty przed pełnią i pierwszą kwadrę (tory od lewej), przekręć pokrętło w lewo, a potem rozsuń suwaki na inne fazy.'],
+    ['fale', '4 tabliczki fal i soczewka', 'gniazda w segmencie 3', 'Czerwona, żółta, zielona, fioletowa.'],
+    ['pola', 'Puste pola i czytnik', 'segment 2', 'Na Słońcu, Księżycu i w czytniku kapsuły nic nie stoi.'],
+    ['segmenty', 'Wszystkie 9 gwiazdozbiorów opuszczone', 'wieża'] ]],
+  ['Szkatułka', [
+    ['plytka', 'Płytka z fazami Księżyca', 'na samo dno szkatułki', 'Rysunkiem do dna, żeby zobaczyli ją dopiero po odwróceniu.'],
+    ['baterie6', '6 baterii', 'w szkatułce, na płytce', 'Siódma, dowolna, idzie do bębna w wieży.'],
+    ['szkatulka', 'Zamknij szkatułkę kołem-kluczem', 'ok. 2 obroty', 'Koło-klucz odłóż na bok: za chwilę idzie do szufladki.'],
+    ['kolka', '3 małe kółka z magnesem', 'na wieczku szkatułki', 'Wokół rozety.'],
+    ['mikrofala', 'Szkatułka', 'w mikrofalówce', 'Wyjmij wtyczkę mikrofalówki z gniazdka: w szkatułce są magnesy i elektronika.'] ]],
+  ['Wieża i schowki', [
+    ['b1', 'Bateria (dowolna z siedmiu)', 'bęben, kieszeń 1', '', [['wieza beben 1', 'kieszeń 1 do okna']]],
+    ['b2', 'Kogut', 'bęben, kieszeń 2', '', [['wieza beben 2', 'kieszeń 2 do okna']]],
+    ['b3', 'Sowa', 'bęben, kieszeń 3', '', [['wieza beben 3', 'kieszeń 3 do okna']]],
+    ['b4', 'Kapsuła z próbką w środku', 'bęben, kieszeń 4', '', [['wieza beben 4', 'kieszeń 4 do okna']]],
+    ['b0', 'W oknie wieży widać pełną ściankę', 'bęben na starcie', '', [['wieza beben 0', 'pusto (start)']]],
+    ['zdjecie', 'Zwinięte wyblakłe zdjęcie i karteczka Atlas', 'w szufladzie kryptexu', 'Kryptex otwiera 11 · 10 · 8 · 3 · 15. Po zamknięciu przekręć pierścienie.'],
+    ['kryptex', 'Kryptex i złożona strona z dziennika', 'za klapką wieży', '', [['wieza klapka 1', 'otwórz klapkę'], ['wieza klapka 0', 'zamknij klapkę']]],
+    ['ksiazki', 'Lista z 30 książkami', 'schowek pod mapą nieba', '', [['wieza niebo 1', 'otwórz niebo'], ['wieza niebo 0', 'zamknij niebo']]],
+    ['dyplom', 'Dyplom', '<b class="br">kryjówka do ustalenia</b>', 'W grze dostają go po gwiazdozbiorach na wieży, ale w wieży nie ma na niego schowka.'],
+    ['fiolka', 'Fiolka', 'w szkatułce rdzenia', 'Zaślepką na zewnątrz, równo z pozostałymi pięcioma.', [['wieza fiolka 1', 'wysuń'], ['wieza fiolka 0', 'schowaj']]],
+    ['klucz', 'Koło-klucz do szkatułki', 'w szufladce schowka z trybami', 'Najpierw zamknij nim szkatułkę. Szufladkę wsuń ręką, aż złapie magnes.', [['schowek szufladka 1', 'wysuń szufladkę'], ['schowek szufladka 0', 'schowaj ramię']]] ]],
+  ['W pokoju', [
+    ['doom', 'Korba', 'w figurce Dr Dooma', 'Zdejmij ją z wieży, włóż od spodu figurki i zakręć zakrętkę.'],
+    ['polka', 'Figurka Dr Dooma', 'dokładnie tam, gdzie zakreśla ją zdjęcie', 'Grasz w innym pokoju? Zrób nowe zdjęcie w Make → Piaskownica.'],
+    ['karty', '4 karty talentów', 'w 4 książkach w pokoju', 'Te same tytuły wpisz w panelu (Przed startem → Fabuła).'],
+    ['kartka', 'Kartka i ołówek', 'pod ręką, przy stole'] ]],
+  ['Złożenie pudełka', [
+    ['sruba', 'Połóż wieżę i wkręć śrubę', 'otwór ze złotym kołnierzem', 'Śrubokrętem złożonym z 5 złotych końcówek.'],
+    ['koncowki', '5 złotych końcówek, rozdzielone', 'na dachu wieży', 'Gniazdo anteny na środku dachu zostaje puste.'],
+    ['list', 'Przypalony list', 'owinięty wokół leżącej wieży, ze sznurkiem'],
+    ['zamek', 'Zamknij pudełko i wsuń zawleczkę', 'przedni sześciokąt', 'Zawleczka wchodzi przy glifach 14 · 58 · 72 pod znacznikiem. Potem przekręć pierścienie.'],
+    ['paczka', 'Pudełko w płachcie i wizytówka', 'pod drzwiami', 'Czarną stroną płachty na zewnątrz, żeby nie było widać glifów.'] ]],
+  ['Tuż przed dzwonkiem', [
+    ['siec', 'Sieć Chronos_Ekspres włączona', 'hotspot albo sieć dla gości', 'Hasło to numer z wizytówki. Telefony naładowane, z włączonym NFC.'],
+    ['panel', 'Panel mistrza gry', 'Przed startem wypełnione', 'Gracze, talenty, 4 tytuły książek, nazwisko na dyplom. Na końcu skasuj stan poprzedniej gry.'] ]],
+];
+const POZ = LISTA.flatMap(g => g[1]), moje = {};             // moje = świeże kliknięcia, zanim wrócą z bazy
+let zazn = {};
+$('lCo').innerHTML = LISTA.map(g => '<h3>' + g[0] + '</h3>' + g[1].map(([id, co, gdzie, uw, bt]) => '<div class="poz" id="p-' + id + '"><input type="checkbox" id="c-' + id + '" data-l="' + id + '"><div><label for="c-' + id + '"><b>' + co + '</b> → ' + gdzie + (uw ? '<br><span class="uw">' + uw + '</span>' : '') + '</label>'
+  + (bt ? '<div class="rz">' + bt.map(b => '<button class="btn" type="button" data-c="' + b[0] + '">' + b[1] + '</button>').join('') + '</div>' : '') + '</div></div>').join('')).join('');
+function rysujListe(z) {
+  if (z) { zazn = z; Object.keys(moje).forEach(id => { if (Date.now() - moje[id].t > 6000) delete moje[id]; else if (moje[id].on) zazn[id] = zazn[id] || 1; else delete zazn[id]; }); }
+  let n = 0; POZ.forEach(p => { const on = !!zazn[p[0]]; n += on; $('c-' + p[0]).checked = on; $('p-' + p[0]).classList.toggle('ok', on); });
+  $('lIle').textContent = n === POZ.length ? 'Wszystko schowane, można dzwonić' : n + ' z ' + POZ.length; $('lPas').style.width = 100 * n / POZ.length + '%';
+}
+async function zapiszListe(sciezka, v) {
+  try { const r = await fetch(DB + '/lista' + sciezka + '.json', { method: 'PUT', body: JSON.stringify(v) }); if (!r.ok) throw new Error(r.status); return true; }
+  catch (e) { kom('<b class="off">Nie zapisano zaznaczenia</b> — sprawdź internet i kliknij jeszcze raz.'); return false; }
+}
+document.addEventListener('change', async e => { const id = e.target.dataset.l; if (!id) return; const on = e.target.checked;
+  moje[id] = { on, t: Date.now() }; if (on) zazn[id] = 1; else delete zazn[id]; rysujListe();
+  if (!await zapiszListe('/' + id, on ? { '.sv': 'timestamp' } : null)) { delete moje[id]; if (on) delete zazn[id]; else zazn[id] = 1; rysujListe(); } });
+$('lZero').onclick = async () => { if (!confirm('Odznaczyć całą listę przed nową grą?')) return; if (await zapiszListe('', null)) { Object.keys(moje).forEach(k => delete moje[k]); zazn = {}; rysujListe(); } };
 let wyslano = 0, blad = 0, prz = 0;                         // prz = różnica czasu serwera i tego urządzenia
 const kom = t => { $('kom').innerHTML = t; };
 async function wyslij(co, cicho) {
@@ -67,7 +130,7 @@ function karta(d, el, on, wiersze) {
   $(el).innerHTML = !d ? '' : [['program', esc(d.wersja) + ' · gra „' + esc(d.gra) + '”'], ['sieć', esc(d.ip) + ' · zasięg ' + d.rssi + ' dBm'], ...wiersze(d)].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
 }
 function pokaz(S) {
-  S = S || {};
+  S = S || {}; rysujListe(S.lista || {});
   karta(S.wieza, 'w', 'wOn', d => [...(d.hall || []).map((h, i) => [HALL[i], h[0] < -9999 ? '<span class="off">moduł ADS1115 nie odpowiada</span>' : h[0] < 150 || h[0] > 3150 ? '<span class="off">odpięty przewód (' + h[0] + ' mV)</span>' : (h[2] ? '<b class="on">magnes</b>' : 'pusto') + ' · ' + (h[1] > 0 ? '+' : '') + h[1] + ' mV']),
     ['czujniki', d.zero ? 'wyzerowane' : '<span class="off">jeszcze nie wyzerowane</span>'], ['Kogut', d.kogut ? 'nauczony' : '<span class="off">nie nauczony (pola przyjmą każdą figurkę)</span>'],
     ['segmenty w górze', !d.mcp ? '<span class="off">moduł MCP23017 nie odpowiada</span>' : [...d.cyfry].filter((c, i) => d.seg >> i & 1).sort().join(' · ') || 'żaden'], ['korba', d.korba + ' klików']]);

@@ -496,7 +496,7 @@ function zegaryHTML() {
   const z = S.zegary;
   if (!z || z.logo == null) { zegaryInit(); return 'Zegary nastawiają się…'; }
   const { clocks, crank } = zegaryRole(S.meta), k = clocks.indexOf(ROLE), ok = z.ok || {};
-  let h = 'Zegary maszyny się spieszą, każdy inaczej, ale wszystkie o wielokrotność tej samej liczby minut: <b>x</b>. Żeby poznać x, ktoś musi korbą (złóżcie ją z dwóch części z figurki i nałóżcie na oś w boku wieży) przestawić zegar na planszy na godzinę z logo Chronos Ekspres. Jego wskazówki widać tylko przez aparat. Gdy staną na godzinie z logo, obudzi się drugi zegar i zdradzi, o ile się różnią.';
+  let h = 'Zegary maszyny się spieszą, każdy inaczej, ale wszystkie o wielokrotność tej samej liczby minut: <b>x</b>. Żeby poznać x, ktoś musi korbą (leżała w figurce; nałóżcie ją na oś w boku wieży) przestawić zegar na planszy na godzinę z logo Chronos Ekspres. Jego wskazówki widać tylko przez aparat. Gdy staną na godzinie z logo, obudzi się drugi zegar i zdradzi, o ile się różnią.';
   if (ROLE === crank) h += '<div class="card" style="margin:10px 0 0;background:#1b1611"><b>Ty widzisz wskazówki.</b> Skieruj aparat na tarczę zegara na planszy. Ktoś kręci korbą w boku wieży, a Ty mówisz, kiedy wskazówki pokażą godzinę z logo.'
     + '<div style="margin-top:10px"><a class="btn" href="zegar.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Zegar na planszy (aparat)</a></div></div>';
   if (k >= 0) {

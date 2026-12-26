@@ -793,7 +793,7 @@ const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'i
     const t = cyl(13, 34, z, 20, 9); t.position.y = 40; g.add(t);
     const gl = mesh(new THREE.SphereGeometry(15, 20, 14), m); gl.position.y = 70; g.add(gl);
     const pl = mesh(new THREE.SphereGeometry(16, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), z); pl.position.y = 73; g.add(pl);
-    poza('doom', 'Figurka Dr Dooma z korbą', 'Chibi figurka 99 mm; w cokole (+14 mm) schowek z korbą w dwóch częściach: ramię 20 mm z czopem D Ø6 i rączka (krok 9 → 10).', g, PX + 600, 250, 88); }
+    poza('doom', 'Figurka Dr Dooma z korbą', 'Chibi figurka 99 mm; w cokole (+14 mm) schowek z korbą (jedna część, kwadratowy czop 6 × 6; krok 9 → 10).', g, PX + 600, 250, 88); }
   { const g = new THREE.Group(); const r = box(28, 4.5, 8, MOSIADZ()); r.position.set(0, 2.25, 0); g.add(r);
     const p = cyl(6, 3, MOSIADZ(), 20); p.position.set(-10, 6, 0); g.add(p); const rq = cyl(3.5, 22, mat(0x5a3a1f), 16); rq.position.set(10, 13, 0); g.add(rq);
     poza('korba-r', 'Korba', 'Z figurki Dooma; czop D wchodzi w gniazdo w boku wieży, magnes 3 × 2 w czole.', g, PX + 680, 250, 24); } }

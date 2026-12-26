@@ -58,10 +58,10 @@ const PODPOWIEDZI = {
     { o: 'zdjęcie z kryptexu', t: 'Wróćcie do wyblakłego zdjęcia z kryptexu. Ta sama osoba, która odczytała list, zobaczy na nim więcej.' },
     { o: 'skanowanie', t: 'Spójrzcie na zdjęcie przez soczewkę czasu i naciskajcie SCAN, aż wróci cały obraz.' },
     { o: 'figurka', t: 'Zakreślona na zdjęciu figurka naprawdę stoi w tym pokoju. Poszukajcie jej na półce.' },
-    { o: 'schowek w figurce', koniec: true, t: 'Weźcie z półki małego strażnika w zielonym płaszczu, figurkę Dr Dooma. Od spodu ma zakrętkę, a w środku są części korby.' },
+    { o: 'schowek w figurce', koniec: true, t: 'Weźcie z półki małego strażnika w zielonym płaszczu, figurkę Dr Dooma. Od spodu ma zakrętkę, a w środku jest korba.' },
   ],
   zegary: [
-    { o: 'korba', t: 'Złóżcie korbę z figurki i nałóżcie ją na oś w boku wieży. Jedno z Was zobaczy wskazówki przez aparat.' },
+    { o: 'korba', t: 'Nałóżcie korbę z figurki na oś w boku wieży. Jedno z Was zobaczy wskazówki przez aparat.' },
     { o: 'godzina z logo', t: () => 'Spójrzcie na logo Chronos Ekspres. Zegar pokazuje na nim ' + clockFmt(ZEGARY.logo) + '. Kręćcie korbą, aż wskazówki na planszy staną tak samo.' },
     { o: 'co to jest x', t: 'Czerwone wskazówki też się spieszą. O ile minut wyprzedzają godzinę z logo? To jest Wasze x.' },
     { o: 'jak liczyć', t: 'Każdy cofa swój zegar o tyle razy x, ile ma napisane nad tarczą. Wszystkim musi wyjść ta sama godzina.' },
