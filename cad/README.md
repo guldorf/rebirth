@@ -74,7 +74,7 @@ Przedni sześciokąt (**bok 116 mm**, do 2026-12-24 106 — osie zawiasów pude�
 | `zamek_pokrywa_tylna.stl` | 1 | na płasko |
 | `zamek_zawleczka.stl` | 1 | pionowo, tyłem (otwór na filament) do stołu, z podporą tylko pod uchwytem; PETG mocniejszy |
 
-Drobne: 7× wkładka M3 (5 w narożnikach korpusu od tyłu, 2 w środku), 5× M3×6 + 2× M3×10 **z łbem stożkowym** (pod szkatułką rdzenia), sprężyna Ø4 × ok. 18–20 mm (np. z długopisu; na 14 mm w zamkniętym zamku, 10,5 mm przy cofniętej zasuwce — 14 mm nie dociskałaby).
+Drobne: 7× wkładka M3 (5 w narożnikach korpusu od tyłu, 2 w środku), 5× M3×6 + 2× M3×10 **z łbem stożkowym** (pod szkatułką rdzenia), sprężyna naciskowa z długopisu, metalowa, Ø zewn. ok. 4 (najwyżej 4,3) × 20–27 mm. **Komora na nią od 2026-12-27** (`zamek.py`, SPR_*): wąski rowek w korpusie i od spodu środka, 4,7 × 4,3 mm; wcześniej kanał miał tylko 3 mm wysokości i sprężyna Ø4 nie wchodziła. Zasuwka pcha ją językiem (bez trzpienia); 18 mm w zamkniętym zamku, 14,5 przy cofniętej zasuwce. Podgląd `podglad/zamek_sprezyna.png`.
 **Pliki do druku ze ścieżkami białymi (2026-12-13): `druk/zamek/*.3mf` + `druk/zamek/LISTA.md`** (`python cad/druk_zamek.py`) — jeden 3MF na wydruk, części w kolorach już na miejscach; filamenty F1 srebrno-złoty, F2 biały, F3 czerwony, F4 czarny (lista w LISTA.md).
 
 Podglądy: `podglad/zamek_przod.png`, `zamek_3d.png`, `zamek_rozlozony.png`, `zamek_mechanizm.png`, `zamek_pierscien_spod.png`

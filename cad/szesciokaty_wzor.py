@@ -103,7 +103,7 @@ if __name__ == '__main__':
         return kolo(PIN_R + GAP + m, 0, PIN_Y, 48) + prost(-x, PIN_Y - r, x, PIN_Y + m)
     def korpus_zamka():
         hx = hexagon()
-        channel = prost(-5.0 - GAP, 14, 5.0 + GAP, ZK.KAN_Y1); pin = otw_zaw(); wysoki = prost(-5.0 - GAP, ZK.KAN_Y0, 5.0 + GAP, ZK.KAN_Y1)
+        channel = prost(-5.0 - GAP, ZK.KAN_Y00, 5.0 + GAP, ZK.KAN_Y1) + prost(-ZK.SPR_X, ZK.SPR_Y0, ZK.SPR_X, ZK.KAN_Y00 + 0.5); pin = otw_zaw(); wysoki = prost(-5.0 - GAP, ZK.KAN_Y0, 5.0 + GAP, ZK.KAN_Y1)
         capholes = kolo(1.7, 10, 0, 24) + kolo(1.7, -10, 0, 24)
         inserts = m3.CrossSection()
         for x, y in SCREWS: inserts += kolo(2.0, x, y, 32)

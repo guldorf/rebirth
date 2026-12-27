@@ -76,4 +76,12 @@ while not blocked_o(luz + 0.02): luz += 0.02
 puszcza = next(dz for dz, d in droga if d > luz + 1e-6)
 print(f'Zły glif: zasuwka cofa się najwyżej {luz:.2f} mm z {naj:.2f}; zawleczka rusza się o ok. {puszcza:.2f} mm i staje')
 ok &= naj <= MAKS - 0.4 and skok < 0.45 and max(dobre) < 0.01 and w_kanale < 0.01 and przelot < 0.01 and luz < 0.6
+# sprężyna z długopisu (2026-12-27): walec Ø4,2 od oparcia w korpusie do języka zasuwki, w plastrach co 0,1; zamknięte i maksymalnie cofnięte
+def sprezyna(cof, r=2.1, zs=4.15):
+    return [(Z.box(-math.sqrt(r * r - min(abs(z - zs), abs(z + 0.1 - zs)) ** 2), Z.SPR_Y0 + 0.01, math.sqrt(r * r - min(abs(z - zs), abs(z + 0.1 - zs)) ** 2), Z.JEZYK_Y - cof - 0.01), z, z + 0.1)
+            for z in [zs - r + 0.1 * i for i in range(round(2 * r / 0.1))]]
+spr = max(overlap(sprezyna(c), P[n], rotB=ring_rot(q, i) if q is not None else 0) for c in (0.0, MAKS) for n, q, i in [('korpus', None, 0), ('pokrywa', None, 0), ('srodek', None, 0)] + [('wewn', 2, i) for i in range(Z.N[2])])
+jez = max(overlap(P[n], P['zasuwka'], rotA=r, dyB=-d) for n, r in (('srodek', 0), ('srodek', 180), ('pokrywa', 0)) for d in (0.0, 1.0, 2.0, naj, MAKS))
+print(f'Sprężyna Ø4,2 w komorze: kolizja {spr:.3f}; język zasuwki × środek (także obrócony o 180°) i pokrywa: {jez:.3f}; długość sprężyny {Z.JEZYK_Y - Z.SPR_Y0:.1f} mm zamknięte, {Z.JEZYK_Y - Z.SPR_Y0 - naj:.1f} mm otwarte')
+ok &= spr < 0.01 and jez < 0.01
 print('WYNIK:', 'OK' if ok else 'SĄ PROBLEMY')

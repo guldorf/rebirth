@@ -233,5 +233,5 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"zamek","f":"zamek_pokrywa_tylna.stl","p":"cad/stl/zamek/zamek_pokrywa_tylna.stl","png":"zamek__zamek_pokrywa_tylna.png","mm":[200.9,232.0,2.0]},
 {"g":"zamek","f":"zamek_srodek.stl","p":"cad/stl/zamek/zamek_srodek.stl","png":"zamek__zamek_srodek.png","mm":[49.7,49.7,7.0]},
 {"g":"zamek","f":"zamek_srodek_wpust.stl","p":"cad/stl/zamek/zamek_srodek_wpust.stl","png":"zamek__zamek_srodek_wpust.png","mm":[28.0,28.0,0.8]},
-{"g":"zamek","f":"zamek_zasuwka.stl","p":"cad/stl/zamek/zamek_zasuwka.stl","png":"zamek__zamek_zasuwka.png","mm":[10.0,85.1,6.4]},
+{"g":"zamek","f":"zamek_zasuwka.stl","p":"cad/stl/zamek/zamek_zasuwka.stl","png":"zamek__zamek_zasuwka.png","mm":[10.0,91.1,6.4]},
 {"g":"zamek","f":"zamek_zawleczka.stl","p":"cad/stl/zamek/zamek_zawleczka.stl","png":"zamek__zamek_zawleczka.png","mm":[9.0,9.5,16.0]}];

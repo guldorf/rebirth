@@ -7,7 +7,7 @@ W, H, M, KOL = 1240, 1754, 50, 4
 F = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
 V2, PW = 'wieza_v2__', 'pudelko_wzor__'
 STRONY = [
- ('REBIRTH — co wydrukować po zmianach z 24–26 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek i klapka slotów grubsze zaczepy. Wieża i pleksa bez zmian.', [
+ ('REBIRTH — co wydrukować po zmianach z 24–27 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek i klapka slotów grubsze zaczepy. Wieża i pleksa bez zmian.', [
   ('1. SZERSZE PUDEŁKO (110 mm) — wydrukowane wcześniej już nie pasują, usuń stare pliki', '#b3261e', [
    ('sloty__segment1_dno_baza', 'Segment 1, dno i ramka', 'sloty / segment1_dno_baza + _sciezki; osobno segment1_ramka'),
    ('sloty__segment1_zewn_baza', 'Segment 1, tacka', 'sloty / segment1_zewn_baza + _sciezki'),
@@ -17,9 +17,9 @@ STRONY = [
    (PW + 'segment_5_baza', 'Segment 5 i pokrywka kanału', 'pudelko_wzor / segment_5_*, segment_5_pokrywka_*'),
    (PW + 'scianka_6_baza', 'Ścianka 6', 'pudelko_wzor / scianka_6_baza + _sciezki_zewn + _bialy_wewn'),
    (PW + 'szesciokat_tyl_baza', 'Tylny sześciokąt', 'pudelko_wzor / szesciokat_tyl_baza + _sciezki_zewn + _bialy_wewn'),
-   (PW + 'szesciokat_przod_korpus_baza', 'Zamek, korpus — nowy zawias z 26.12', 'druk / zamek / 1_korpus_przod.3mf'),
+   (PW + 'szesciokat_przod_korpus_baza', 'Zamek, korpus — nowy z 27.12 (sprężyna)', 'druk / zamek / 1_korpus_przod.3mf'),
    (PW + 'szesciokat_przod_pokrywa_baza', 'Zamek, pokrywa — nowy zawias z 26.12', 'druk / zamek / 2_pokrywa_tylna.3mf'),
-   ('zamek__zamek_zasuwka', 'Zamek, zasuwka', 'druk / zamek / 7_zasuwka.3mf (głębszy zaczep)'),
+   ('zamek__zamek_zasuwka', 'Zamek, zasuwka i środek — nowe z 27.12', 'druk / zamek / 7_zasuwka.3mf i 6_srodek.3mf'),
    ('zamek__zamek_zawleczka', 'Zamek, zawleczka', 'druk / zamek / 8_zawleczka.3mf (głębszy zaczep)')]),
   ('2. KLAPKA SLOTÓW — układ z 25 grudnia; tarcza i pokrętło nowe z 26 grudnia (trójkąt)', '#b3261e', [
    ('sloty__klapka_obudowa', 'Klapka, obudowa', 'sloty / klapka_obudowa'),
@@ -52,7 +52,7 @@ STRONY = [
  ])]
 TEKST = [('5. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [
    'Pleksa 296,5 × 148 × 3 mm, folia chromowa, koła, płyta z trybami, boki schowka i szufladka.',
-   'Zamek: środek i wewnętrzny pierścień z testu kliku.',
+   'Zamek: wewnętrzny pierścień z testu kliku.',
    'Klapa nieba, zaślepki i uchwyt serwa.',
    'Rurka zawiasu wieży Ø8 × 76. Szkatułka rdzenia, szkatułka z bateriami (warto tylko nową płytkę szkatulka_podpowiedz), baterie, kapsuła.',
    'Tabliczki fal i soczewka. Segmenty z gwiazdozbiorami. Cały kryptex, dźwignia i popychacz klapki, koło serwa bębna.',

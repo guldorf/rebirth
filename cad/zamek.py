@@ -55,6 +55,10 @@ NOS_Z0, NOS_Z1, NOS_ZS = 2.0 + GAP, 8.7, 5.5   # nosek zasuwki: spód, wierzch, 
 NOS_Y0, KAN_Y0, KAN_Z1 = 88.5, 84.0, NOS_Z1 + GAP     # początek noska; wysoka część kanału: początek i sufit
 KAN_Y1 = PIN_Y - 1.0        # koniec kanału
 KROK_Z = 0.1                # plastry skosów
+# Komora sprężyny (2026-12-27): sprężyna z długopisu Ø4 nie mieściła się w kanale wysokim na 3 mm. Teraz leży pod środkiem zamka:
+# wąska komora w korpusie (z 2–5) + rowek od spodu środka (z 5–6,3) = 4,7 × 4,3 mm; pcha ją język zasuwki, bez trzpienia.
+SPR_X, SPR_Y0, SPR_Y1, SPR_Z = 2.35, -1.0, 21.5, 6.3   # pół szerokości, oparcie sprężyny, koniec rowka w środku, strop
+JEZYK_Y, JEZYK_Y1, KAN_Y00 = 17.0, 21.0, 22.5          # język zasuwki: czoło, koniec wysokiej części; początek szerokiego kanału
 FIL_D, FIL_GL = 1.85, 11.0  # otwór od tyłu na filament 1,75 (oś szwu), głębokość — klej CA
 GLYPH_DEPTH = 0.8        # głębokość wpustu glifów (drugi kolor)
 GLYPH_GROW = 0.15        # pogrubienie kresek glifu na stronę (min. ok. 0,7 mm)
@@ -159,7 +163,8 @@ def cap_part():
     holes = unary_union([circle(2.0, 10, 0, 32), circle(2.0, -10, 0, 32)])         # wkładki M3 (Ø4) od spodu
     emb = ring(12, 14).union(circle(3, n=48))
     def disk(z0, z1): return circle(cone_r(B[3], z0, -1))
-    tris += slab(disk(Z0, ZA).difference(holes), Z0, ZA)
+    row = box(-SPR_X, -SPR_Y1, SPR_X, SPR_Y1)                                       # rowek na sprężynę od spodu; w obie strony, więc środek pasuje też obrócony o 180°
+    tris += slab(disk(Z0, ZA).difference(holes).difference(row), Z0, SPR_Z) + slab(disk(Z0, ZA).difference(holes), SPR_Z, ZA)
     for z0, z1 in zones():
         s = disk(z0, z1)
         tris += slab(s.difference(holes) if z1 <= Z0 + 5.5 else s, z0, z1)
@@ -177,7 +182,7 @@ def otwor_zawleczki():   # otwór Ø5,6 z rowkiem na żebro
     return circle(PIN_R + GAP, 0, PIN_Y, 48).union(box(-ZEB_X - GAP, PIN_Y - PIN_CORE - ZAP - GAP, ZEB_X + GAP, PIN_Y))
 def body_part():
     hx = hexagon()
-    channel = box(-5.0 - GAP, 14, 5.0 + GAP, KAN_Y1)
+    channel = box(-5.0 - GAP, KAN_Y00, 5.0 + GAP, KAN_Y1).union(box(-SPR_X, SPR_Y0, SPR_X, KAN_Y00 + 0.5))
     pin = otwor_zawleczki(); wysoki = box(-5.0 - GAP, KAN_Y0, 5.0 + GAP, KAN_Y1)
     capholes = unary_union([circle(1.7, 10, 0, 24), circle(1.7, -10, 0, 24)])
     inserts = unary_union([circle(2.0, x, y, 32) for x, y in SCREWS])
@@ -215,7 +220,7 @@ def slider_part():   # w pozycji zamkniętej (nosek w wycięciu zawleczki)
         z0, z1 = NOS_Z0 + i * KROK_Z, NOS_Z0 + (i + 1) * KROK_Z
         tris += slab(box(-5.0, 28.0 if z1 < zg + 1e-6 else NOS_Y0, 5.0, min(nos_y(z0), nos_y(z1))), z0, z1)
     for r in RG: tris += slab(circle(BOLT_R, 0, r, 32), zg, 6.8)                 # bolce
-    tris += slab(circle(1.4, 0, 25.5, 24).union(box(-1.4, 23, 1.4, 28)), 2.6, 4.4)  # trzpień na sprężynę Ø4
+    tris += slab(box(-2.0, JEZYK_Y, 2.0, 28.0), zd, zg) + slab(box(-2.0, JEZYK_Y, 2.0, JEZYK_Y1), zg, SPR_Z - 0.4)   # język pchający sprężynę
     return tris
 
 def pin_part():      # zawleczka Ø5 z żebrem i wycięciem V na nosek zasuwki, uchwyt z przodu; od tyłu otwór na filament osi szwu
