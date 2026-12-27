@@ -65,7 +65,7 @@ GX = KX - PIA_R - PIA_L                  # krawędź grzebienia płyty N
 POGO_Y = [38.0 * k for k in range(-3, 4)]  # złącza pod klapką (x = 0), otwory na piny: zarys pod 45°
 POGO_OTW, POGO_ROW = (10.0, 4.6), 0.6    # otwór w dnie obudowy, głębokość rowka w płytach
 KW = 7.6                                 # pół szerokości toru (autor 2026-12-19: zatrzaski — tor szerszy pod ramiona suwaka)
-ZAB_R, ZAB_X, ZAB_Y = 0.6, 7.4, 1.5      # guzek ramienia (r, środek x, y od środka suwaka) — wchodzi 0,4 w ściankę toru
+ZAB_Y, ZAB_G, RAM_G = 1.5, {1: 0.5, 2: 0.62}, {1: 1.1, 2: 1.2}      # klin ramienia: środek y od środka suwaka, głębokość w ściance toru, grubość ramienia (wersja 1 i 2)
 WYC_R = 0.75                             # wycięcie w ściance toru przy każdej fazie (środek na ściance)
 SLUP = [(sx * 32.0, sy * 134.5) for sx in (-1, 1) for sy in (-1, 1)]
 WS_LEB, WS_D = 4.0, 2.2                   # łeb stożkowy (90°) i przelot w dnie obudowy
@@ -171,14 +171,19 @@ def pokretlo(kat=KAT):
     return p.rotate([0, 0, kat - KAT])
 
 
-def suwak(x, y, zab=True):
-    """zatrzaski (autor 2026-12-19): po bokach sprężyste ramiona 1,0 mm (przy −y złączone z korpusem) z guzkiem r 0,6;
-    w ściankach toru wycięcia przy każdej fazie — guzek w wycięciu = suwak stoi dokładnie na fazie (czuć lekki klik)"""
-    s = ext(prost(-5.75, 5.75, -6, 6), SUW0, SUW1) + ext(kolo(PIA_R), SK + 0.1, SUW0 + 0.01)
+def suwak(x, y, zab=True, w=1):
+    """zatrzaski (autor 2026-12-19; mocniejsze 2026-12-27: „bardziej klikały, są za luźne”): po bokach sprężyste ramiona 1,1 / 1,2 mm (było 1,0; przy −y
+    złączone z korpusem) z klinem, który wypełnia wycięcie w ściance toru, więc suwak nie ma luzu na fazie. Klin wchodzi ZAB_G[w]
+    (było 0,4, okrągły, z luzem 0,2 w każdą stronę). w = 1 mocniejszy, 2 najmocniejszy; tyle rowków na końcu suwaka. Pokrywa bez zmian."""
+    s = ext(prost(-5.75, 5.75, -6, 0.3) + prost(-5.5, 5.5, 0.2, 1.0) + prost(-5.42, 5.42, 0.9, 6), SUW0, SUW1) + ext(kolo(PIA_R), SK + 0.1, SUW0 + 0.01)   # od y = 0,3 węższy: miejsce na ugięcie
     s -= ext(kolo(5.05), SK - 1, SUW1 - 0.3)                            # magnes od spodu, nad nim 0,3
+    for xr in ((0.0,) if w == 1 else (-1.2, 1.2)): s -= ext(kolo(0.5, xr, 6.0, 16), SUW0 - 0.01, SUW1 + 1)   # znak wersji
     for sx in (-1, 1):
-        ram = prost(*sorted((sx * 6.4, sx * 7.4)), -6.0, 5.0) + prost(*sorted((sx * 5.6, sx * 7.4)), -6.0, -4.6)   # grubsze (1,0), bo niższe
-        if zab: ram += kolo(ZAB_R, sx * ZAB_X, ZAB_Y, 24)
+        ram = prost(*sorted((sx * (7.4 - RAM_G[w]), sx * 7.4)), -6.0, 2.45) + prost(*sorted((sx * 5.6, sx * 7.4)), -6.0, -5.0)
+        if zab:
+            g, b, c = ZAB_G[w], 0.74, 0.18                              # klin: głębokość, pół szerokości przy ściance, pół szerokości ściętego czubka
+            kl = [(7.3, -b), (KW, -b), (KW + g, -c), (KW + g, c), (KW, b), (7.3, b)]
+            ram += m3.CrossSection([[(sx * a, ZAB_Y + q) for a, q in (kl if sx > 0 else kl[::-1])]])
         s += ext(ram, SUW0, SUW1)
     return s.translate([x, y, 0])
 
@@ -456,9 +461,9 @@ def kontrole():
     # 3) suwaki jeżdżą po torach przy zamkniętym ryglu
     n, s = rygle(0, 0)
     mjazda = max(max(kol(suwak(x, y, False), n), kol(suwak(x, y, False), fix)) for i in range(3) for x, y in [poz(i, q_) for q_ in np.linspace(0, 6, 25)])
-    na_fazie = max(kol(suwak(*poz(i, k)), P) for i in range(3) for k in range(7))
-    miedzy = min(kol(suwak(*poz(i, k + 0.5)), P) for i in range(3) for k in range(6))
-    print(f'  zatrzaski: guzki na fazie / pokrywa {na_fazie:.3f} (0 = siedzą w wycięciach) | między fazami {miedzy:.2f} mm³ (> 0 = ramiona się uginają o 0,4)')
+    na_fazie = max(kol(suwak(*poz(i, k), w=w_), P) for w_ in (1, 2) for i in range(3) for k in range(7))
+    miedzy = [min(kol(suwak(*poz(i, k + 0.5), w=w_), P) for i in range(3) for k in range(6)) for w_ in (1, 2)]
+    print(f'  zatrzaski: guzki na fazie / pokrywa {na_fazie:.3f} (0 = siedzą w wycięciach) | między fazami {[round(q, 2) for q in miedzy]} mm³ (> 0 = ramiona uginają się o {ZAB_G[1]} / {ZAB_G[2]})')
     print(f'  suwaki: jazda po torach (zamknięte) / rygiel, pokrywa: {mjazda:.3f} | pokrętło w lewo z zamkniętego: rygiel / obudowa '
           f'{kol(rygle(-0.8, -0.8)[0], O) + kol(rygle(-0.8, -0.8)[1], O):.2f} (> 0 = stoi)')
     wk = lambda r: sum((ext(kolo(r, x, y, 32), 0.2, 5.0) + m3.Manifold.cylinder(0.9, 1.9, 1.0, 32).translate([x, y, 0.02]) for x, y in SLUP), m3.Manifold())
@@ -538,7 +543,7 @@ if __name__ == '__main__':
     obr = lambda m: m.rotate([180, 0, 0])               # wierzchem do stołu
     czesci = [('klapka_obudowa', obudowa(), None), ('klapka_rygiel_n', obr(n), None), ('klapka_rygiel_s', obr(s), None),
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
-              ('klapka_suwak', obr(suwak(0, 0)), None),
+              ('klapka_suwak', obr(suwak(0, 0)), None), ('klapka_suwak_mocniejszy', obr(suwak(0, 0, w=2)), None),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
               *((f'segment1_{n_}', _do_stl(m_.rotate([180, 0, 0]).translate([0, 300, h_])), 0) for n_, m_, h_ in zip(('dno_baza', 'dno_sciezki', 'ramka'), segment1_czesci(), (DNO_P, DNO_P, DNO_P + FT))), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),
