@@ -99,9 +99,9 @@ def zamek():
     import zamek as Z
     ring = [Z.ring_part(k) for k in range(3)]
     cap, capin = Z.cap_part(); body, mark = Z.body_part()
-    cz = [czesc('korpus', body, 'korpus zamka (sześciokąt)', '#efe5cc', (0, 0, 0), 'zamek_korpus.stl'),
-          czesc('znacznik', mark, 'znacznik na korpusie', '#2a1d10', (0, 0, 0), 'zamek_korpus_znacznik.stl'),
-          czesc('pokrywa', Z.back_part(), 'pokrywa tylna', '#d9d0b8', (0, 0, -95), 'zamek_pokrywa_tylna.stl'),
+    cz = [czesc('korpus', body, 'korpus zamka (sześciokąt)', '#efe5cc', (0, 0, 0), 'druk/zamek/1_korpus_przod.3mf'),
+          czesc('znacznik', mark, 'znacznik na korpusie', '#2a1d10', (0, 0, 0), 'druk/zamek/1_korpus_przod.3mf'),
+          czesc('pokrywa', Z.back_part(), 'pokrywa tylna', '#d9d0b8', (0, 0, -95), 'druk/zamek/2_pokrywa_tylna.3mf'),
           czesc('zasuwka', Z.slider_part(), 'zasuwka', '#c9a24a', (125, -40, -40), 'zamek_zasuwka.stl'),
           czesc('zawleczka', Z.pin_part(), 'zawleczka', '#3b3a38', (150, -40, -40), 'zamek_zawleczka.stl')]
     for k, nm in enumerate(['zew', 'srod', 'wewn']):

@@ -387,7 +387,7 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
       if (!FILTRY[filtr](w, s)) return;
       ile++;
       if (w.g !== g) { g = w.g; const zl = typeof MONTAZ !== 'undefined' && MONTAZ[g];
-        h += '<tr class="gr"><td colspan="5">' + esc((NAZWY[g] || g || 'inne').toUpperCase()) + ' <span class="muted" style="font-size:11px">cad/stl/' + esc(g) + '</span>'
+        h += '<tr class="gr"><td colspan="5">' + esc((NAZWY[g] || g || 'inne').toUpperCase()) + ' <span class="muted" style="font-size:11px">cad/stl/' + esc(g) + '</span>' + (g === 'zamek' ? ' <a href="https://github.com/guldorf/rebirth/tree/main/cad/druk/zamek" target="_blank" rel="noopener" style="color:var(--brass);font-size:12px">gotowe pliki 3MF 1–8 (korpus z zawiasem i pokrywa tylko tutaj): cad/druk/zamek</a>' : '')
           + ' <a class="btn mal" style="margin-left:10px" href="montaz.html?g=' + encodeURIComponent(g) + '" target="_blank">' + (zl ? '🧩 złożenie 3D' : '◇ części w 3D') + '</a></td></tr>'; }
       h += '<tr class="' + (s.g ? 'gotowe' : s.d ? 'druk' : '') + '"><td><img loading="lazy" src="wydruki/' + esc(w.png) + '" alt=""></td>'
         + '<td><a class="fn" href="' + RAWS + esc(w.p) + '" download>' + esc(w.f) + '</a>' + (testowy(w) ? '<span class="tg">test</span>' : '')

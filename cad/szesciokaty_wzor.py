@@ -22,7 +22,7 @@ from scianka_wzor import _odl_odc, sciezki_2d, wczytaj, SZER, KROK, ODST, WGL
 
 TU = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(TU, 'stl', 'pudelko_wzor'); os.makedirs(OUT, exist_ok=True)
-ZAMEK = os.path.join(TU, 'stl', 'zamek')
+ZAMEK = os.path.join(TU, 'wejscie')   # pliki pomocnicze z zamek.py (bez zawiasu i wzoru)
 from wymiary import W as _W
 HEX = _W + 6.0; POCKET = 80.3; PIN_Y, PIN_R, GAP = _W, 2.5, 0.3   # jak w zamek.py
 SCREWS = [(90 * math.sin(math.radians(a)), 90 * math.cos(math.radians(a))) for a in (60, 120, 180, 240, 300)]

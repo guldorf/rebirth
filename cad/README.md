@@ -67,11 +67,11 @@ Przedni sześciokąt (**bok 116 mm**, do 2026-12-24 106 — osie zawiasów pude�
 
 | Plik STL (w `stl/zamek/`) | Ile | Druk |
 |---|---|---|
-| `zamek_korpus.stl` (+ `zamek_korpus_znacznik.stl` — czerwony trójkąt) | 1 | tyłem do stołu; **podpory tylko pod 9 języczkami** (dostępne od tyłu) |
+| **`druk/zamek/1_korpus_przod.3mf`** (z zawiasem, ścieżkami i czerwonym znacznikiem; `wejscie/zamek_korpus.stl` to tylko plik pomocniczy) | 1 | tyłem do stołu; **podpory tylko pod 9 języczkami** (dostępne od tyłu) |
 | `zamek_pierscien_zew/srod/wewn.stl` + `…_glify.stl` | po 1 | przodem do góry; glify drugim kolorem (wczytać oba pliki naraz → „jeden obiekt z wieloma częściami”) |
 | `zamek_srodek.stl` + `zamek_srodek_wpust.stl` | 1 | przodem do góry, wpust złotym: tryb z logo Chronos Ø44, bez tarczy i wskazówek (autor 2026-12-27; wcześniej kółko z kropką) |
 | `zamek_zasuwka.stl` | 1 | na płasko, bolcami do góry |
-| `zamek_pokrywa_tylna.stl` | 1 | na płasko |
+| **`druk/zamek/2_pokrywa_tylna.3mf`** (`wejscie/zamek_pokrywa_tylna.stl` tylko pomocniczy) | 1 | na płasko |
 | `zamek_zawleczka.stl` | 1 | pionowo, tyłem (otwór na filament) do stołu, z podporą tylko pod uchwytem; PETG mocniejszy |
 
 Drobne: 7× wkładka M3 (5 w narożnikach korpusu od tyłu, 2 w środku), 5× M3×6 + 2× M3×10 **z łbem stożkowym** (pod szkatułką rdzenia), sprężyna naciskowa z długopisu, metalowa, Ø zewn. ok. 4 (najwyżej 4,3) × 20–27 mm. **Komora na nią od 2026-12-27** (`zamek.py`, SPR_*): wąski rowek w korpusie i od spodu środka, 4,7 × 4,3 mm; wcześniej kanał miał tylko 3 mm wysokości i sprężyna Ø4 nie wchodziła. Zasuwka pcha ją językiem (bez trzpienia); 18 mm w zamkniętym zamku, 14,5 przy cofniętej zasuwce. Podgląd `podglad/zamek_sprezyna.png`.

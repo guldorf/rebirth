@@ -115,8 +115,10 @@ def slab(shape, z0, z1):
                 tris.append(((ax, ay, z0), (bx, by, z0), (bx, by, z1)))
                 tris.append(((ax, ay, z0), (bx, by, z1), (ax, ay, z1)))
     return tris
+# bez zawiasu i wzoru, tylko dla szesciokaty_wzor.py; do druku idą cad/druk/zamek/1_korpus_przod.3mf i 2_pokrywa_tylna.3mf (2026-12-27)
+POMOCNICZE = ('zamek_korpus.stl', 'zamek_korpus_znacznik.stl', 'zamek_pokrywa_tylna.stl')
 def stl(name, tris):
-    path = os.path.join(DIR, 'stl', 'zamek', name)
+    path = os.path.join(DIR, *(('wejscie',) if name in POMOCNICZE else ('stl', 'zamek')), name)
     with open(path, 'wb') as f:
         f.write(b'REBIRTH zamek'.ljust(80, b' ')); f.write(struct.pack('<I', len(tris)))
         for a, b, c in tris:
