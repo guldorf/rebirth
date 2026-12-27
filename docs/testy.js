@@ -63,6 +63,7 @@ const WIZ = [
   ['segment_5_przewody', 'Przewody slotów przez zawias i segment 5'],
   ['scianki_zewnatrz', 'Ścianki pudełka z zewnątrz (białe ścieżki)'],
   ['uchwyty_elektroniki', 'Uchwyty na elektronikę: taca w wieży i sterownik silnika'],
+  ['zamek_srodek_logo', 'Zamek: środek z trybem Chronos'],
   ['zamek_sprezyna', 'Zamek: gdzie idzie sprężyna'],
   ['schemat_slotow', 'Schemat połączeń slotów baterii'],
   ['kryptex_montaz', 'Kryptex w wieży'],

@@ -158,10 +158,19 @@ def ring_part(k):
     inlay = slab(gl.buffer(-0.02), ZT - GLYPH_DEPTH, ZT)
     return tris, inlay
 
+LOGO_R = 22.0            # koło zębate z logo Chronos na środku zamka (autor 2026-12-27: „bez wskazówek, tylko tryby”): promień zębów, do krawędzi ok. 2,9 mm
+def logo_chronos(R=LOGO_R):
+    """złoty tryb z logo (z16, proporcje z rekwizyty/generuj_wizytowke.js: zęby 49, wręby 41, środek 33,5), bez tarczy, kresek i wskazówek; środek czarny"""
+    s, d = R / 49.0, 2 * math.pi / 16; pts = []
+    for i in range(16):
+        a = i * d
+        for rr, aa in ((41, a - d * .5), (41, a - d * .27), (49, a - d * .17), (49, a + d * .17), (41, a + d * .27)): pts.append((rr * s * math.sin(aa), rr * s * math.cos(aa)))
+    return Polygon(pts).difference(circle(33.5 * s))
+
 def cap_part():
     tris = []
     holes = unary_union([circle(2.0, 10, 0, 32), circle(2.0, -10, 0, 32)])         # wkładki M3 (Ø4) od spodu
-    emb = ring(12, 14).union(circle(3, n=48))
+    emb = logo_chronos()
     def disk(z0, z1): return circle(cone_r(B[3], z0, -1))
     row = box(-SPR_X, -SPR_Y1, SPR_X, SPR_Y1)                                       # rowek na sprężynę od spodu; w obie strony, więc środek pasuje też obrócony o 180°
     tris += slab(disk(Z0, ZA).difference(holes).difference(row), Z0, SPR_Z) + slab(disk(Z0, ZA).difference(holes), SPR_Z, ZA)

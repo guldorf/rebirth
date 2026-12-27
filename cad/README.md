@@ -69,7 +69,7 @@ Przedni sześciokąt (**bok 116 mm**, do 2026-12-24 106 — osie zawiasów pude�
 |---|---|---|
 | `zamek_korpus.stl` (+ `zamek_korpus_znacznik.stl` — czerwony trójkąt) | 1 | tyłem do stołu; **podpory tylko pod 9 języczkami** (dostępne od tyłu) |
 | `zamek_pierscien_zew/srod/wewn.stl` + `…_glify.stl` | po 1 | przodem do góry; glify drugim kolorem (wczytać oba pliki naraz → „jeden obiekt z wieloma częściami”) |
-| `zamek_srodek.stl` + `zamek_srodek_wpust.stl` | 1 | przodem do góry, wpust złotym |
+| `zamek_srodek.stl` + `zamek_srodek_wpust.stl` | 1 | przodem do góry, wpust złotym: tryb z logo Chronos Ø44, bez tarczy i wskazówek (autor 2026-12-27; wcześniej kółko z kropką) |
 | `zamek_zasuwka.stl` | 1 | na płasko, bolcami do góry |
 | `zamek_pokrywa_tylna.stl` | 1 | na płasko |
 | `zamek_zawleczka.stl` | 1 | pionowo, tyłem (otwór na filament) do stołu, z podporą tylko pod uchwytem; PETG mocniejszy |
