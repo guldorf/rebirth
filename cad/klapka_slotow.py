@@ -150,13 +150,30 @@ def tarcza(kat):
     return tarcza0().rotate([0, 0, kat - KAT])
 
 
+# Połączenie tarcza–pokrętło (autor 2026-12-28: „abym mógł go połączyć z pokrętłem za pomocą śrubki”): trójkąt zwęża się na końcu
+# jak klin, a wkręt M2 stożkowy od spodu wciąga wałek w tarczę do oporu (bez luzu i bez kleju). Zamiast dna 0,4 drukowanego
+# w powietrzu jest lej i piasta w dół (mieści się między języczkami rygli, wolny promień 2,3). Łeb chowa się w piaście.
+KL_Z, KL_Z0, KL_R0 = 4.4, 3.7, 1.25       # lej: początek (z) i dno; na dnie jest już okrągły (rogi trójkąta nie przecinają piasty)
+PIAS_R, PIAS_Z = 2.05, 2.5               # piasta w dół: promień, spód = łeb wkrętu (piny pogo sięgają z 1,5)
+WT_R, WT_D = 1.85, 1.1                   # gniazdo łba stożkowego: promień u dołu, promień przelotu
+
+
+def lej(z1):                             # gniazdo wałka: trójkąt z luzem od KL_Z do z1, niżej zwęża się do koła
+    return ext(trojkat(WAL_LUZ), KL_Z, z1) + m3.Manifold.batch_hull([ext(trojkat(WAL_LUZ), KL_Z, KL_Z + 0.001), ext(kolo(KL_R0, n=48), KL_Z0, KL_Z0 + 0.001)])
+
+
 def tarcza0():
-    d = ext(kolo(9.5), B0, SUW1)
-    d -= ext(trojkat(WAL_LUZ), B0 + 0.4, SUW1 + 1) + ext(kolo(1.2, n=32), B0 - 1, SUW1)   # gniazdo trójkątne, dno 0,4 z otworem wkrętu
+    d = ext(kolo(9.5), B0, SUW1) + ext(kolo(PIAS_R, n=64), PIAS_Z, B0 + 0.01)
+    d -= lej(SUW1 + 1) + ext(kolo(WT_D, n=32), PIAS_Z - 1, KL_Z)
+    d -= m3.Manifold.cylinder(WT_R - WT_D, WT_R, WT_D, 48).translate([0, 0, PIAS_Z]) + ext(kolo(WT_R, n=48), PIAS_Z - 1, PIAS_Z + 0.001)
     for i in range(3): d -= ext(trojkat(WAL_LUZ + 0.1 * (i + 1)), SUW1 - 0.3 + 0.1 * i, SUW1 + 1)   # fazka wejścia (ta strona leży na stole — zgniot 1. warstwy nie przeszkadza)
     for a in (KAT, KAT + 180):
         d += ext(kolo(1.5, RC * math.cos(math.radians(a)), RC * math.sin(math.radians(a)), 32), SK + 0.2, B0 + 0.01)
     return d
+
+
+def wkret_tarczy(l=8.0):                 # M2 stożkowy (rdzeń Ø1,6), łeb równo ze spodem piasty
+    return m3.Manifold.cylinder(1.0, 1.8, 0.8, 32).translate([0, 0, PIAS_Z]) + ext(kolo(0.8, n=24), PIAS_Z, PIAS_Z + l)
 
 
 def pok_rowki():
@@ -166,8 +183,8 @@ def pok_rowki():
 def pokretlo(kat=KAT):
     p = m3.CrossSection([POK_PROFIL], m3.FillRule.NonZero).revolve(SEGN).translate([0, 0, FT + 0.2]) - ext(pok_rowki(), FT, FT + POK_H + 1)
     p -= ext(stadion(3.0, 0, 10.5, 0, 1.0), FT + POK_H - 0.6, FT + POK_H + 1)   # wskaźnik (rowek)
-    p += ext(kolo(WAL_R, n=64), SUW1 + 0.1, FT + 0.21) + ext(trojkat(), B0 + 0.65, SUW1 + 0.11) + ext(trojkat(-0.2), B0 + 0.45, B0 + 0.66)   # walec w otworze pokrywy, niżej trójkąt z fazką
-    p -= ext(kolo(0.85, n=24), B0, B0 + 4.4)                             # pod wkręt M2 × 5 od spodu tarczy
+    p += ext(kolo(WAL_R, n=64), SUW1 + 0.1, FT + 0.21) + (lej(SUW1 + 0.11) ^ ext(trojkat(), KL_Z0 + 0.1, SUW1 + 0.11))   # walec w otworze pokrywy, niżej trójkąt zakończony klinem
+    p -= ext(kolo(0.85, n=24), PIAS_Z, PIAS_Z + 8.4)                      # pod wkręt M2 × 8 (albo × 5) stożkowy od spodu tarczy; nad nim 1,2 mm
     return p.rotate([0, 0, kat - KAT])
 
 
@@ -448,7 +465,8 @@ def kontrole():
         mx = max(mx, kol(n, O), kol(s, O), kol(n, s), kol(D, n), kol(D, s), kol(D, fix), kol(K, fix), kol(n, P), kol(s, P),
                  *[kol(q, n) for q in S3], *[kol(q, fix) for q in S3], *[kol(q, D) for q in S3])
     print(f'  dobra kombinacja, obrót 0…60°: rygle / obudowa, pokrywa, tarcza, suwaki: {mx:.3f}  (rygle cofają się o {stan(1)[1]:.1f} mm)')
-    pp = pogo_piny(); mp = max(max(kol(pp, m_) for m_ in (*rygle(stan(t)[1], stan(t)[1]), tarcza(stan(t)[0]), pokretlo(stan(t)[0]), O, P, *S3)) for t in np.linspace(0, 1, 7))
+    Wt = wkret_tarczy(); print(f'  wkręt tarczy: / tarcza {kol(Wt, tarcza(KAT)):.3f}, / rygle w ruchu {max(kol(Wt, m_) for t in np.linspace(0, 1, 13) for m_ in rygle(stan(t)[1], stan(t)[1])):.3f}, / obudowa {kol(Wt, O):.3f} | tarcza / pokrętło {kol(tarcza(KAT), pokretlo()):.3f}, wciśnięte o 0,05: {kol(tarcza(KAT), pokretlo().translate([0, 0, -0.05])):.3f} (> 0 = klin trzyma), obrócone o 1°: {kol(tarcza(KAT), pokretlo(KAT + 1)):.3f} (> 0 = bez luzu)')
+    pp = pogo_piny(); mp = max(max(kol(pp, m_) for m_ in (*rygle(stan(t)[1], stan(t)[1]), tarcza(stan(t)[0]), pokretlo(stan(t)[0]), wkret_tarczy(), O, P, *S3)) for t in np.linspace(0, 1, 7))
     print(f'  piny pogo (1,5 mm nad dnem) / wszystkie części klapki w całym obrocie: {mp:.3f}')
     # 2) złe kombinacje: płyta N staje najdalej po 2 mm (zaczepy siedzą 4 mm)
     kody = [(k1, k2, k3) for k1 in range(7) for k2 in range(7) for k3 in range(7)]

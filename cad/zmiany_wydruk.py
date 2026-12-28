@@ -21,7 +21,7 @@ STRONY = [
    (PW + 'szesciokat_przod_pokrywa_baza', 'Zamek, pokrywa — nowy zawias z 26.12', 'druk / zamek / 2_pokrywa_tylna.3mf'),
    ('zamek__zamek_zasuwka', 'Zamek, zasuwka i środek — nowe z 27.12', 'druk / zamek / 7_zasuwka.3mf i 6_srodek.3mf'),
    ('zamek__zamek_zawleczka', 'Zamek, zawleczka', 'druk / zamek / 8_zawleczka.3mf (głębszy zaczep)')]),
-  ('2. KLAPKA SLOTÓW — układ z 25 grudnia; tarcza i pokrętło nowe z 26 grudnia (trójkąt)', '#b3261e', [
+  ('2. KLAPKA SLOTÓW — układ z 25 grudnia; tarcza i pokrętło nowe z 28 grudnia (na śrubkę)', '#b3261e', [
    ('sloty__klapka_obudowa', 'Klapka, obudowa', 'sloty / klapka_obudowa'),
    ('sloty__klapka_rygiel_n', 'Klapka, rygiel N', 'sloty / klapka_rygiel_n'),
    ('sloty__klapka_rygiel_s', 'Klapka, rygiel S', 'sloty / klapka_rygiel_s'),
