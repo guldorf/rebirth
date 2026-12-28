@@ -51,9 +51,10 @@ yi = {'IN4': 455, 'IN3': 520, 'IN2': 585, 'IN1': 650}; XI = UX0 + 26
 rr((XI - 20, 425, XI + 20, 680), 4, '#1b1b1d')
 for s, y in yi.items(): d.rectangle((XI - 9, y - 9, XI + 9, y + 9), fill='#e8c04a'); tx(XI + 30, y, s, 26, 'white')
 XM, XP, YZ = UX0 + 110, UX0 + 180, UY1 - 34                                 # zasilanie i zworka
-rr((XM - 30, YZ - 20, XP + 30, YZ + 20), 4, '#1b1b1d')
-for x, s in ((XM, '−'), (XP, '+')): d.rectangle((x - 9, YZ - 9, x + 9, YZ + 9), fill='#e8c04a'); tx(x, YZ - 42, s, 38, 'white', a='mm')
-rr((XP + 62, YZ - 24, XP + 152, YZ + 22), 6, '#2456c4', '#122e6e', 3); tx(XP + 107, YZ - 1, 'zworka', 20, 'white', a='mm'); tx(XP + 107, YZ - 44, '5-12V', 20, 'white', a='mm')
+X3, X4 = XP + 70, XP + 140                                                  # 4 piny w rzędzie: −, +, i dwa piny zworki
+rr((XM - 30, YZ - 20, X4 + 30, YZ + 20), 4, '#1b1b1d')
+for x, s in ((XM, '−'), (XP, '+'), (X3, ''), (X4, '')): d.rectangle((x - 9, YZ - 9, x + 9, YZ + 9), fill='#e8c04a'); tx(x, YZ - 42, s, 38, 'white', a='mm')
+kab([(X3, YZ), (X3, YZ - 46), (X4, YZ - 46), (X4, YZ)], '#ff8f1f', 9); tx((X3 + X4) / 2 + 52, YZ - 62, 'połącz', 21, 'white'); tx((X3 + X4) / 2 + 52, YZ - 36, 'te dwa', 21, 'white')
 GX0, GY0, GY1 = UX1 - 86, 470, 690                                          # gniazdo silnika
 rr((GX0, GY0, UX1 + 6, GY1), 6, '#f4f2ea', '#a9a493', 3)
 ZY = [GY0 + 30 + 40 * i for i in range(5)]
@@ -78,6 +79,6 @@ rr((xu - 9, yd + 12, xu + 9, H + 5), 0, '#3a3f45'); tx(xu + 26, H - 40, 'USB do 
 
 # --- kolejność ---
 x, y = 1130, 960; rr((x - 30, y - 45, W - 30, H - 30), 18, '#fffdf7', '#c8bda4', 3); tx(x, y, 'Kolejność', 28)
-for i, s in enumerate(('1. Odłącz USB i połącz przewody jak na rysunku.', '2. Wciśnij wtyczkę silnika w białe gniazdo.', '3. Zworka przy napisie 5-12V ma być założona.', '4. Podłącz USB, w testerze „Start testu”,', '    potem „¼ obrotu →”. Diody A–D migają,', '    a wałek obraca się o ćwierć obrotu.')): tx(x, y + 46 + 36 * i, s, 24, b=False)
-tx(x, y + 272, 'Plus nigdy na 3V3. Tylko pin 5V.', 24, '#b23b1e')
+for i, s in enumerate(('1. Odłącz USB i połącz przewody jak na rysunku.', '2. Wciśnij wtyczkę silnika w białe gniazdo.', '3. Dwa piny bez „−” i „+” połącz ze sobą (zworka).', '4. Podłącz USB, w testerze „Start testu”,', '    potem „¼ obrotu →”. Diody A–D migają,', '    a wałek obraca się o ćwierć obrotu.')): tx(x, y + 46 + 36 * i, s, 24, b=False)
+tx(x, y + 272, 'Nigdy nie łącz „+” z „−”. Plus tylko z pinu 5V.', 24, '#b23b1e')
 p = os.path.join(TU, '..', 'docs', 'img', 'silnik_uln2003.png'); im.save(p, optimize=True); print('ok', os.path.getsize(p) // 1024, 'kB')
