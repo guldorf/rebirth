@@ -80,5 +80,5 @@ rr((xu - 9, yd + 12, xu + 9, H + 5), 0, '#3a3f45'); tx(xu + 26, H - 40, 'USB do 
 # --- kolejność ---
 x, y = 1130, 960; rr((x - 30, y - 45, W - 30, H - 30), 18, '#fffdf7', '#c8bda4', 3); tx(x, y, 'Kolejność', 28)
 for i, s in enumerate(('1. Odłącz USB i połącz przewody jak na rysunku.', '2. Wciśnij wtyczkę silnika w białe gniazdo.', '3. Dwa piny bez „−” i „+” połącz ze sobą (zworka).', '4. Podłącz USB, w testerze „Start testu”,', '    potem „¼ obrotu →”. Diody A–D migają,', '    a wałek obraca się o ćwierć obrotu.')): tx(x, y + 46 + 36 * i, s, 24, b=False)
-tx(x, y + 272, 'Nigdy nie łącz „+” z „−”. Plus tylko z pinu 5V.', 24, '#b23b1e')
+tx(x, y + 272, 'Nigdy nie łącz „+” z „−”.', 24, '#b23b1e'); tx(x, y + 306, 'To ESP nie daje 5 V z USB: na krótką próbę plus z 3V3.', 24, '#b23b1e')
 p = os.path.join(TU, '..', 'docs', 'img', 'silnik_uln2003.png'); im.save(p, optimize=True); print('ok', os.path.getsize(p) // 1024, 'kB')
