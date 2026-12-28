@@ -327,12 +327,22 @@ def pierscien3():
     m -= otwory_wspolne(SC_LED, Z2, KORP)
     return sciecie(m)
 
+KIEL_CZ, KIEL_LUZ, KIEL_ST = 6.3, 0.2, 0.4      # głębokość trójkątnego gniazda na czop anteny (czop 6,6 stoi na dnie), luz, stopień mostka
 def kielich():
-    """złoty kielich anteny: tuleja w dachu (Ø14) z dnem 0,8 mm na dole, nad dachem kołnierz Ø22 × 6; antena Ø12 wchodzi 9 mm.
-    Druk do góry nogami (kołnierzem do stołu). Pod dnem od środka przyklejony SS49E."""
+    """złoty kielich anteny: tuleja w dachu (Ø14) z dnem 0,8 mm na dole, nad dachem kołnierz Ø22 × 6. Od 2026-12-28 (autor: „Tak,
+    popraw kielich”) na dnie trójkątne gniazdo jak w segmentach: antena wchodzi do końca tylko CZOPEM w dół, więc magnes z czopu
+    stoi ok. 2,5 mm od SS49E pod dnem (gniazdem w dół było ok. 9 mm — za mało, sygnał poniżej progu). Druk do góry nogami
+    (kołnierzem do stołu) bez podpór: strop nad otworem Ø12,4 zamyka się w 3 krokach po 0,4 mm, każdy to prosty mostek."""
+    import antena_test as at
     k = m3.Manifold.cylinder(DACH, KIEL_D / 2 - 0.1, KIEL_D / 2 - 0.1, 48) + m3.Manifold.cylinder(KIEL_H, 11, 10.2, 64).translate([0, 0, DACH])
-    k -= m3.Manifold.cylinder(DACH + KIEL_H, KIEL_DW / 2, KIEL_DW / 2, 48).translate([0, 0, KIEL_DNO])
+    zc = KIEL_DNO + KIEL_CZ
+    k -= m3.Manifold.cylinder(DACH + KIEL_H, KIEL_DW / 2, KIEL_DW / 2, 48).translate([0, 0, zc])
     k -= m3.Manifold.cylinder(1.0, KIEL_DW / 2, KIEL_DW / 2 + 1.0, 48).translate([0, 0, DACH + KIEL_H - 1.0 + 0.01])   # fazka wejścia
+    tr = at.trojkat(at.TR, at.TR_R, KIEL_LUZ).simplify(0.01); k -= tr.extrude(zc).translate([0, 0, KIEL_DNO])
+    b = kolo(KIEL_DW / 2, (0, 0), 48); y0 = tr.bounds()[1]
+    for n in range(2):                                                          # mostki: najpierw jedna strona trójkąta, potem dwie
+        b ^= m3.CrossSection.square([40, 40]).translate([-20, y0]).rotate(120 * n)
+        k -= b.extrude(KIEL_ST + 0.01).translate([0, 0, zc - KIEL_ST * (n + 1)])
     return k.translate([0, 0, KORP])
 
 

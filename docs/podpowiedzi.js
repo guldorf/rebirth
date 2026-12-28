@@ -39,7 +39,7 @@ const PODPOWIEDZI = {
   antena: [
     { o: 'słaby zasięg', t: 'Sygnał jest za słaby. Co robi się ze starym radiem, gdy trzeszczy?' },
     { o: 'mają już antenę', t: 'Wasz złoty pręt może być czymś więcej niż śrubokrętem.' },
-    { o: 'gdzie ją włożyć', koniec: true, t: 'Włóżcie złoty pręt w puste gniazdo na środku dachu wieży. To jest antena.' },
+    { o: 'gdzie ją włożyć', koniec: true, t: 'Włóżcie złoty pręt w puste gniazdo na środku dachu wieży, wystającym trójkątem w dół. To jest antena.' },
   ],
   kryptex: [
     { o: 'strona z dziennika', t: 'Kod do pierścieni jest na stronie z dziennika Zegarmistrza. Czytajcie ją powoli.' },

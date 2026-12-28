@@ -120,7 +120,7 @@ const TESTY = [
     lista: ['5 końcówek składa się w śrubokręt (magnesy trzymają)', 'Śrubokręt wchodzi przez kołnierz w ścianie 5 i wykręca śrubę', 'Wieża staje: czujnik pokazuje magnes, leżąca — brak'] },
 
   { id: 'zasieg', krok: 'antena', esp: 'wieza', nazwa: 'Zasięg — antena na dachu i panel kryptexu',
-    opis: 'SS49E pod kielichem w dachu wykrywa złożoną antenę → serwo pod kryptexem otwiera klapkę (75°).',
+    opis: 'SS49E pod kielichem w dachu (płasko, pod samym środkiem dna) wykrywa złożoną antenę, włożoną czopem w dół (kielich od 2026-12-28 ma trójkątne gniazdo) → serwo pod kryptexem otwiera klapkę (75°).',
     polacz: [hall('antena (pod kielichem)', W.hall_antena), serwo('klapka kryptexu', W.serwo_kryptex)],
     start: ['A ' + W.hall_antena],
     widok: [{ typ: 'hall', pin: W.hall_antena, nazwa: 'antena' }],
