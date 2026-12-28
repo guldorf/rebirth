@@ -298,7 +298,8 @@ def kapsula():
                 opis='Pigułka zakręcana: korpus z 3 polami ze znakiem promieniowania, w luźnej komorze próbka (krzywy stożek z magnesem w podstawie pod dekielkiem). Obok czytnik z gniazdem w kształcie podstawy próbki i SS49E pod spodem.',
                 czesci=[czesc('korpus', K.korpus, 'korpus kapsuły', '#c9a24a', (0, 0, 0), 'kapsula_korpus.stl', przezr=0.55),
                         czesc('znaki', K.znaki_w, 'znaki promieniowania (wkładki)', '#2a1d10', (0, 0, 0), 'kapsula_korpus_znak.stl'),
-                        czesc('probka', K.pr_w, 'próbka (w komorze)', '#7fd3c8', (0, 0, 75), 'probka.stl + probka_dekielek.stl'),
+                        czesc('probka', K.w_komorze(K.probka_baza + (K.pret ^ K.plaster)), 'próbka (w komorze)', '#7fd3c8', (0, 0, 75), 'probka.stl + probka_dekielek.stl'),
+                        czesc('probka_kreski', K.w_komorze(K.kreski), 'kreski na próbce', '#f4f4f0', (0, 0, 75), 'probka_kreski.stl'),
                         czesc('zakretka', K.zakr.translate([0, 0, K.Z2]), 'zakrętka', '#b8693a', (0, 0, 40), 'kapsula_zakretka.stl'),
                         czesc('czytnik', K.plyta.translate([70, 0, 0]), 'czytnik (klocek na stole)', '#8c6a3a', (20, 0, 0), 'czytnik.stl'),
                         czesc('czytnik_znak', K.zn_cz_w.translate([70, 0, 0]), 'czytnik — znak', '#2a1d10', (20, 0, 0), 'czytnik_znak.stl')])

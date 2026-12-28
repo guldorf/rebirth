@@ -36,6 +36,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"kapsula","f":"kapsula_zakretka.stl","p":"cad/stl/kapsula/kapsula_zakretka.stl","png":"kapsula__kapsula_zakretka.png","mm":[25.2,25.2,19.1]},
 {"g":"kapsula","f":"probka.stl","p":"cad/stl/kapsula/probka.stl","png":"kapsula__probka.png","mm":[11.9,12.7,23.0]},
 {"g":"kapsula","f":"probka_dekielek.stl","p":"cad/stl/kapsula/probka_dekielek.stl","png":"kapsula__probka_dekielek.png","mm":[12.2,13.1,1.0]},
+{"g":"kapsula","f":"probka_kreski.stl","p":"cad/stl/kapsula/probka_kreski.stl","png":"kapsula__probka_kreski.png","mm":[11.8,12.5,21.4]},
 {"g":"korba","f":"korba.stl","p":"cad/stl/korba/korba.stl","png":"korba__korba.png","mm":[26.5,22.5,8.4]},
 {"g":"korba","f":"korba_sprzeglo.stl","p":"cad/stl/korba/korba_sprzeglo.stl","png":"korba__korba_sprzeglo.png","mm":[18.0,18.0,21.6]},
 {"g":"korba","f":"korba_uchwyt.stl","p":"cad/stl/korba/korba_uchwyt.stl","png":"korba__korba_uchwyt.png","mm":[37.0,24.0,27.6]},

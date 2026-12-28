@@ -327,22 +327,18 @@ def pierscien3():
     m -= otwory_wspolne(SC_LED, Z2, KORP)
     return sciecie(m)
 
-KIEL_CZ, KIEL_LUZ, KIEL_ST = 6.3, 0.2, 0.4      # głębokość trójkątnego gniazda na czop anteny (czop 6,6 stoi na dnie), luz, stopień mostka
+KIEL_CZ, KIEL_LUZ = 6.7, 0.2      # głębokość trójkątnego gniazda (czop anteny 6,6: antena stoi barkiem na płaskim wierzchu), luz na stronę
 def kielich():
-    """złoty kielich anteny: tuleja w dachu (Ø14) z dnem 0,8 mm na dole, nad dachem kołnierz Ø22 × 6. Od 2026-12-28 (autor: „Tak,
-    popraw kielich”) na dnie trójkątne gniazdo jak w segmentach: antena wchodzi do końca tylko CZOPEM w dół, więc magnes z czopu
-    stoi ok. 2,5 mm od SS49E pod dnem (gniazdem w dół było ok. 9 mm — za mało, sygnał poniżej progu). Druk do góry nogami
-    (kołnierzem do stołu) bez podpór: strop nad otworem Ø12,4 zamyka się w 3 krokach po 0,4 mm, każdy to prosty mostek."""
+    """złoty kielich anteny: tuleja w dachu (Ø14), nad dachem kołnierz Ø22 × 6. Od 2026-12-28 (autor: „tylko trójkąt wejdzie, w innej
+    pozycji nie będzie można wcisnąć”) wierzch jest płaski i ma sam trójkątny otwór jak w segmentach: wchodzi tylko CZOP anteny, więc
+    magnes z czopu stoi ok. 2,5 mm od SS49E. Czujnik leży płasko w kieszeni od spodu (KIEL_DNO nad nim), nóżki wychodzą rowkiem w bok
+    i w dół. Druk do góry nogami (wierzchem do stołu), bez podpór."""
     import antena_test as at
+    H = DACH + KIEL_H; z0 = H - KIEL_CZ                                        # dno gniazda; niżej KIEL_DNO i kieszeń czujnika
     k = m3.Manifold.cylinder(DACH, KIEL_D / 2 - 0.1, KIEL_D / 2 - 0.1, 48) + m3.Manifold.cylinder(KIEL_H, 11, 10.2, 64).translate([0, 0, DACH])
-    zc = KIEL_DNO + KIEL_CZ
-    k -= m3.Manifold.cylinder(DACH + KIEL_H, KIEL_DW / 2, KIEL_DW / 2, 48).translate([0, 0, zc])
-    k -= m3.Manifold.cylinder(1.0, KIEL_DW / 2, KIEL_DW / 2 + 1.0, 48).translate([0, 0, DACH + KIEL_H - 1.0 + 0.01])   # fazka wejścia
-    tr = at.trojkat(at.TR, at.TR_R, KIEL_LUZ).simplify(0.01); k -= tr.extrude(zc).translate([0, 0, KIEL_DNO])
-    b = kolo(KIEL_DW / 2, (0, 0), 48); y0 = tr.bounds()[1]
-    for n in range(2):                                                          # mostki: najpierw jedna strona trójkąta, potem dwie
-        b ^= m3.CrossSection.square([40, 40]).translate([-20, y0]).rotate(120 * n)
-        k -= b.extrude(KIEL_ST + 0.01).translate([0, 0, zc - KIEL_ST * (n + 1)])
+    tr = at.trojkat(at.TR, at.TR_R, KIEL_LUZ).simplify(0.01); k -= tr.extrude(KIEL_CZ + 1).translate([0, 0, z0])
+    for n in range(4): k -= tr.offset(0.15 * (n + 1), m3.JoinType.Round, circular_segments=24).simplify(0.01).extrude(1.0).translate([0, 0, H - 0.6 + 0.15 * n])   # fazka wejścia
+    k -= m3.CrossSection.square([4.7, 1.8 + 5.4]).translate([-2.35, -1.8]).extrude(z0 - KIEL_DNO + 1).translate([0, 0, -1])   # kieszeń SS49E (4,1 × 3,0 × 1,6) i miejsce na zagięte nóżki
     return k.translate([0, 0, KORP])
 
 

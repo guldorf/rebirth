@@ -208,7 +208,50 @@ trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts, process=False).export(o
 print('  kapsula_korpus_znak (%d wkładki, ten sam układ co korpus — wczytać razem)' % N_ZN)
 zapisz('kapsula_zakretka', zakr)
 plaster = m3.Manifold.cube([60, 60, DEK_T + 1]).translate([-30, -30, -1])
-zapisz('probka', pret - plaster)                        # podstawą do stołu (gniazdo magnesu otwarte od spodu), czubek do góry
+# ---------- kreski na próbce (autor 2026-12-28: „podobne jak na wieży, zwężające się ku górze”) ----------
+# Białe ścieżki jak na wieży: prosto w górę, skok na sąsiedni tor, na zmianę wypukłe i wklęsłe. Tory zbiegają się do czubka, a szerokość
+# maleje razem ze stożkiem (KR_W przy podstawie, najmniej KR_MIN). Wypukłe dopiero nad gniazdem czytnika (od z 6,8), niżej równo z licem.
+KR_TOR, KR_W, KR_MIN, KR_GL, KR_REL = 10, 1.35, 0.5, 0.6, 0.25    # torów dookoła, szerokość u dołu i najmniejsza, wtopienie, ile ponad / pod lico
+KRESKI = [([(0, 1.0), (0, 13.0), (1, 15.2), (1, 23.0)], 1), ([(1, 1.0), (1, 10.5)], -1), ([(2, 1.0), (2, 7.0), (3, 9.8), (3, 19.0)], 1),
+          ([(3, 1.0), (3, 4.8)], -1), ([(4, 1.0), (4, 23.0)], -1), ([(5, 1.0), (5, 12.0), (6, 14.4), (6, 20.5)], 1), ([(6, 1.0), (6, 9.5)], -1),
+          ([(7, 1.0), (7, 16.5)], 1), ([(8, 1.0), (8, 8.0), (9, 10.8), (9, 23.0)], -1), ([(9, 1.0), (9, 6.0)], 1),
+          ([(2, 12.5), (2, 23.0)], -1), ([(0, 18.0), (0, 23.0)], -1), ([(8, 13.5), (8, 21.0)], 1)]      # ([(tor, wysokość)…], 1 wypukła / −1 wklęsła)
+_przekroje = {}
+def lico(z, a):                                                  # punkt lica próbki na wysokości z pod kątem a (od środka przekroju)
+    k = round(z, 2)
+    if k not in _przekroje: _przekroje[k] = np.concatenate([np.array(p) for p in (m3.Manifold.hull_points(punkty_probki()) ^ klucz(X_KLUCZ)).rotate([180, 0, 0]).translate([0, 0, L_PR]).slice(min(k, L_PR - 0.02)).to_polygons()])
+    p = _przekroje[k]; cx, cy = srodek(L_PR - z); c = np.array([cx, -cy]); u = np.array([math.cos(a), math.sin(a)]); q = np.roll(p, -1, axis=0) - p
+    m = u[0] * q[:, 1] - u[1] * q[:, 0]; m = np.where(abs(m) < 1e-9, 1e-9, m); w = p - c
+    r = (w[:, 0] * q[:, 1] - w[:, 1] * q[:, 0]) / m; s = (w[:, 0] * u[1] - w[:, 1] * u[0]) / m
+    return c, u, float(max(r[(r > 0) & (s >= -1e-6) & (s <= 1 + 1e-6)]))
+def wstega(pts, r0, r1, od=0.0, szer=0.0):                                 # pas wzdłuż ścieżki: od lica + r0(z) do lica + r1(z)
+    wez = []
+    for (t0, z0), (t1, z1) in zip(pts[:-1], pts[1:]):
+        n = max(1, math.ceil((z1 - z0) / 0.5)); wez += [(t0 + (t1 - t0) * i / n, z0 + (z1 - z0) * i / n) for i in range(n)]
+    wez.append(pts[-1]); wez = [w for w in wez if w[1] >= od]; czlony = []
+    for t_, z in wez:
+        c, u, r = lico(z, 2 * math.pi * (t_ + 0.5) / KR_TOR); n = np.array([-u[1], u[0]]); b = max(KR_MIN, KR_W * skala(L_PR - z)) / 2 + szer / 2
+        ro, ri = r + r1(z), max(r + r0(z), 0.15)
+        czlony.append([(*(c + u * q + n * v), z + h) for q in (ri, ro) for v in (-b, b) for h in (0, 0.02)])
+    return m3.Manifold.batch_boolean([m3.Manifold.hull_points(np.array(p + q)) for p, q in zip(czlony[:-1], czlony[1:])], m3.OpType.Add)
+rampa = lambda z: KR_REL * min(1.0, max(0.0, (z - 6.8) / 1.0))
+# cała bryła najpierw w jednym kawałku (rowki wycięte, wypukłe doklejone), potem jedno cięcie maską szerszą o 0,03 — bez cienkich błonek na brzegach
+gora = pret - plaster
+for pts, znak in KRESKI:
+    if znak < 0: gora -= wstega(pts, lambda z: -KR_REL, lambda z: 2.0)
+    elif pts[-1][1] > 7: gora += wstega(pts, lambda z: -KR_GL / 2, rampa, 6.8)
+maska = m3.Manifold.batch_boolean([wstega(pts, lambda z, s=znak: -KR_GL - (KR_REL if s < 0 else 0), lambda z: 2.0, szer=0.06) for pts, znak in KRESKI], m3.OpType.Add)
+maska ^= m3.Manifold.cube([60, 60, L_PR + 1]).translate([-30, -30, DEK_T + 0.6]); maska -= walec(MAG_GN_D / 2 + 0.3, H_GN + 0.3).translate([0, 0, DEK_T])
+kreski, probka_baza = gora.split(maska)
+drob = [q for q in probka_baza.decompose() if q.volume() < 1.0]
+_w = pret.translate([-c[0], -c[1], 0]).rotate([0, 6, 0]).bounding_box()[2]; w_komorze = lambda m: m.translate([-c[0], -c[1], 0]).rotate([0, 6, 0]).translate([0, 0, pr_w.bounding_box()[2] - _w])   # to samo ułożenie co pr_w (montaż 3D)
+probka_baza = max(probka_baza.decompose(), key=lambda q: q.volume())      # bez okruchów z krawędzi ścieżek
+kreski = m3.Manifold.batch_boolean([q for q in kreski.decompose() if q.volume() > 0.3], m3.OpType.Add)
+pk = probka_baza + kreski; r_max = float(np.max(np.hypot(*(pk.to_mesh().vert_properties[:, :2] - np.array(c)).T)))
+zp = zapisz('probka', probka_baza)                      # podstawą do stołu (gniazdo magnesu otwarte od spodu), czubek do góry
+zapisz('probka_kreski', kreski.translate([0, 0, -probka_baza.bounding_box()[2]]), zero=False)   # wczytać razem z probka (drugi filament)
+print('  kreski: %d ścieżek, %.0f mm³, najcieńsze %.2f mm; baza ^ kreski %.3f, usunięte okruchy bazy %d; próbka z kreskami w czytniku: kolizja %.3f; części kresek %d; promień rzutu %.2f (szyjka kapsuły %.2f)' % (
+    len(KRESKI), kreski.volume(), KR_MIN, (probka_baza ^ kreski).volume(), len(drob), (pr_cz(pk) ^ plyta).volume(), len(kreski.decompose()), r_max, R_SZYJ))
 zapisz('probka_dekielek', pret ^ plaster)               # 1 mm, ten sam obrys co podstawa — przykleić pod spód (zakrywa magnes)
 print('  dekielek próbki: %.1f mm, kolizja z próbką %.3f mm³' % (DEK_T, ((pret - plaster) ^ (pret ^ plaster)).volume()))
 zapisz('czytnik', plyta)

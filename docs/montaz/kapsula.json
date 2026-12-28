@@ -59,6 +59,24 @@
    ]
   },
   {
+   "id": "probka_kreski",
+   "nazwa": "kreski na próbce",
+   "kolor": "#f4f4f0",
+   "wybuch": [
+    0.0,
+    0.0,
+    75.0
+   ],
+   "plik": "probka_kreski.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    12.6,
+    12.5,
+    21.9
+   ]
+  },
+  {
    "id": "zakretka",
    "nazwa": "zakrętka",
    "kolor": "#b8693a",
