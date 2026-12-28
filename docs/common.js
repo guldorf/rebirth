@@ -624,3 +624,28 @@ addEventListener('DOMContentLoaded', () => {
     el.querySelector('button').onclick = ev => { ev.stopPropagation(); localStorage.setItem(LS, c.t); el.style.display = 'none'; };
   });
 });
+
+/* ---------- Ekran nie gaśnie podczas gry (autor 2026-12-28) ----------
+   Wygaszony telefon usypia stronę, więc gracz nie słyszy sygnału „Nowa transmisja”. Screen Wake Lock: Android Chrome, iPhone od iOS 16.4.
+   Blokada puszcza sama, gdy strona znika z ekranu — bierzemy ją ponownie po powrocie. Safari może wymagać dotknięcia, stąd próba przy dotyku.
+   Nie działa po ręcznym zablokowaniu telefonu; tryb oszczędzania baterii może ją odrzucić. Tylko strony graczy i panel mistrza gry. */
+const NieGas = (() => {
+  const STRONY = ['', 'index', 'panel', 'ar', 'wieza', 'niebo', 'tkanina', 'zegar', 'atlas', 'analiza'];
+  const strona = location.pathname.split('/').pop().replace(/\.html$/, '');
+  let blokada = null, wToku = false;
+  async function wez() {
+    if (blokada || wToku || document.hidden || !('wakeLock' in navigator)) return;
+    wToku = true;
+    try {
+      const b = await navigator.wakeLock.request('screen');
+      blokada = b; b.addEventListener('release', () => { if (blokada === b) blokada = null; });
+    } catch (e) { /* odmowa (bateria, brak dotknięcia) — następna próba przy dotyku albo powrocie na stronę */ }
+    wToku = false;
+  }
+  if (STRONY.includes(strona)) {
+    wez();
+    document.addEventListener('visibilitychange', wez);
+    addEventListener('pointerdown', wez, { passive: true });
+  }
+  return { aktywna: () => !!blokada, wez };
+})();
