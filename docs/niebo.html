@@ -40,7 +40,7 @@
 <div id="gora" class="hidden"><a id="l-atlas" href="#">‹ Atlas nieba</a><a id="l-gra" href="#">Gra ›</a></div>
 <div class="ov" id="start">
   <h1>REBIRTH</h1>
-  <p>Pięć planet zgubiło swoje miejsca. Ustaw je tak, jak stały tej nocy, gdy zadziałała pierwsza próbka leku.</p>
+  <p>Pięć planet zgubiło swoje miejsca. Ustaw je tak, jak dyktuje Astronom ze swojego Atlasu.</p>
   <p>Włącz aparat i obróć telefon poziomo i skieruj go na mapę nieba tak, żeby było widać całą (ok. 30 cm).</p>
   <button id="go">Włącz aparat</button>
   <p id="err" style="color:#e07a5a"></p>
@@ -53,10 +53,10 @@ import * as THREE from 'three';
 import { MindARThree } from 'mindar-image-three';
 
 // Krok „planety” (autor 2026-12-18: planety tylko w AR; 2026-12-23: obraz nieba A, stara mapa; planety widzi JEDNA osoba).
-// Obraz nieba = klapa schowka 296 × 104 mm (docs/ar/niebo.png, znacznik ar/niebo.mind). Telefon Astronoma rysuje nad nim 5 planet na 5 torach;
+// Obraz nieba = klapa schowka 296 × 104 mm (docs/ar/niebo.png, znacznik ar/niebo.mind). Telefon gracza rysuje nad nim 5 planet na 5 torach;
 // każdą przesuwa się palcem albo strzałkami po 12 znakach. Położenia: niebo/{0…4} = numer znaku. Mapa nie mówi, czy coś jest dobrze —
 // dopiero komplet uspokaja niebo: puzzles/planety = solved (klapę otwiera serwo na ten sam znak).
-// Dostęp: ?r=g1..g4 (link z ekranu gry albo z Atlasu), tylko Astronom i dopiero po odczytaniu karty Atlas aparatem (atlas/karta).
+// Dostęp: ?r=g1..g4 (link z ekranu gry albo z Atlasu), każdy OPRÓCZ Astronoma (autor 2026-12-29: ustawia ktoś inny, Astronom dyktuje z Atlasu), dopiero po odczytaniu karty Atlas aparatem (atlas/karta).
 // ?pokaz=1 = bez blokad i bez zapisu (piaskownica).
 const MM = 1 / 296, X0 = 9, DX = 278 / 12, TOR = i => 27 + 11.6 * i;      // jak w rekwizyty/generuj_niebo.py (wariant a)
 const poz = (mmx, mmy) => [(mmx - 148) * MM, (52 - mmy) * MM];
@@ -72,7 +72,7 @@ const $ = id => document.getElementById(id), hint = t => { $('hint').textContent
 const QS = new URLSearchParams(location.search), KTO = ROLES[QS.get('r')] ? QS.get('r') : null, POKAZ = QS.has('pokaz');
 if (!POKAZ) $('tools').style.display = 'none';
 const adr = p => p + '?g=' + encodeURIComponent(GAME_ID) + (KTO ? '&r=' + KTO : '');
-$('l-atlas').href = POKAZ ? 'atlas.html?pokaz=1' : adr('atlas.html'); $('l-gra').href = POKAZ ? 'make.html#piaskownica' : 'index.html?g=' + encodeURIComponent(GAME_ID);
+$('l-atlas').href = 'atlas.html?pokaz=1'; $('l-atlas').style.visibility = POKAZ ? '' : 'hidden'; $('l-gra').href = POKAZ ? 'make.html#piaskownica' : 'index.html?g=' + encodeURIComponent(GAME_ID);
 
 let S = {}, st = START.slice(), wyb = 0, gotowe = false, tGot = 0, spr = 0;
 const lockedMsg = () => {
@@ -80,7 +80,7 @@ const lockedMsg = () => {
   if (!KTO) return 'Otwórz aparat z ekranu gry na swoim telefonie.';
   const s = stepStatus(S, 'planety');
   if (s === 'locked') return 'Niebo jeszcze śpi. Wróć, gdy przyjdzie jego czas.';
-  if (!(hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'))) return 'Mapa milczy. Czyta ją ktoś inny.';
+  if (hasTalent(KTO, 'astronom', S.meta)) return 'Ty czytasz Atlas. Planety na mapie widzi ktoś inny — powiedz, dokąd ma je przesunąć.';
   if (!(S.atlas && S.atlas.karta)) return 'Niebo jest zaszyfrowane. Obudzi je karta Atlas z wieży — spójrz na nią przez aparat.';
   return '';
 };

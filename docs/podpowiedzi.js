@@ -90,7 +90,7 @@ const PODPOWIEDZI = {
     { o: 'karta Atlas', t: 'Połóżcie na stole kartę Atlas z wieży. Osoba, która czyta niebo, otwiera na telefonie „Karta Atlas (aparat)” i kieruje aparat na kartę.' },
     { o: 'która noc', t: 'Szukacie nocy, w której zadziałała pierwsza próbka leku. Mówili o niej w radiu. Nagranie jest w Transmisjach.' },
     { o: 'data', t: 'To noc z 2 na 3 listopada 2036 roku. Ustawcie tę datę w Atlasie nieba i sprawdźcie, w jakim znaku stoi każda planeta.' },
-    { o: 'gdzie je ustawić', t: 'Teraz spójrzcie przez aparat na mapę nieba przy planszy i przesuńcie każdą planetę do jej gwiazdozbioru.' },
+    { o: 'gdzie je ustawić', t: 'Astronom dyktuje położenia z Atlasu, a ktoś inny otwiera na swoim telefonie „Planety na mapie nieba (aparat)”, kieruje aparat na mapę nieba na maszynie i przesuwa każdą planetę do jej znaku.' },
     { o: 'ustawienie planet', koniec: true, t: 'Merkury do Skorpiona, Wenus i Mars do Wagi, Jowisz do Bliźniąt, Saturn do Panny.' },
   ],
   kola: [

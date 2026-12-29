@@ -25,6 +25,7 @@
   <div id="locked" class="card lock" style="display:none"></div>
   <div id="atlas" style="display:none">
     <p id="mapa" style="text-align:center;margin:0 0 14px;display:none"><a class="btn" href="#">Planety na mapie nieba (aparat)</a></p>
+    <p id="dyktuj" class="serif" style="text-align:center;margin:0 0 14px;line-height:1.5;color:var(--brass);display:none">Znajdź właściwą noc i podyktuj, w jakim znaku stała każda planeta. Na mapie ustawi je ktoś inny.</p>
     <div class="card">
       <div class="datebar">
         <button id="prev" aria-label="Dzień wcześniej">‹</button>
@@ -149,7 +150,8 @@ let S = {};
 function render() {
   const astro = KTO && hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'), karta = !!(S.atlas && S.atlas.karta);
   const ok = POKAZ || (astro && karta);
-  $('mapa').style.display = POKAZ || (ok && stepStatus(S, 'planety') === 'active') ? '' : 'none'; $('mapa').firstElementChild.href = 'niebo.html?' + (POKAZ ? 'pokaz=1' : 'g=' + encodeURIComponent(GAME_ID) + '&r=' + KTO);
+  $('mapa').style.display = POKAZ ? '' : 'none'; $('mapa').firstElementChild.href = 'niebo.html?pokaz=1';   // w grze planety ustawia ktoś inny (2026-12-29)
+  $('dyktuj').style.display = !POKAZ && ok && stepStatus(S, 'planety') === 'active' ? '' : 'none';
   $('atlas').style.display = ok ? '' : 'none';
   $('locked').style.display = ok ? 'none' : '';
   if (!ok) $('locked').innerHTML = !KTO ? 'Otwórz atlas z ekranu gry na swoim telefonie.'

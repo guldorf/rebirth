@@ -456,7 +456,15 @@ const STEP_TEXT = {
       ? 'Na segmentach wieży świecą dla Ciebie znaki planet. Ty wiesz, która jest która i w jakiej kolejności krążą wokół Słońca.'
       : 'Na dziewięciu segmentach wieży są gwiazdozbiory. Ktoś z Was potrafi czytać niebo i przez aparat zobaczy, co naprawdę na nich świeci. Każdy może spróbować. Segmenty podnoście w dobrej kolejności, bo wieża nie lubi pomyłek.')
     + '<div style="margin-top:10px"><a class="btn" href="wieza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Niebo nad wieżą (aparat)</a></div>',
-  planety: () => 'Na mapie nieba pięć planet musi stanąć tak, jak stały na niebie tej nocy, gdy zadziałała pierwsza próbka leku. Kartę Atlas z wieży może obejrzeć przez aparat każdy, ale tylko jedno z Was odczyta z niej mapę nieba. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' + (S.atlas && S.atlas.karta ? '<div style="margin-top:10px"><a class="btn" href="niebo.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Planety na mapie nieba (aparat)</a></div>' : KARTA_BTN()) : 'Ktoś z Was umie czytać niebo.' + KARTA_BTN()),
+  // Atlas widzi tylko Astronom, a planety na mapie nieba przesuwa ktoś INNY (autor 2026-12-29) — jeden dyktuje, drugi ustawia
+  planety: () => {
+    const astro = hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom'), karta = S.atlas && S.atlas.karta;
+    return 'Na mapie nieba na maszynie pięć planet musi stanąć tak, jak stały na niebie tej nocy, gdy zadziałała pierwsza próbka leku. '
+      + (!karta ? 'Kartę Atlas z wieży może obejrzeć przez aparat każdy, ale tylko jedno z Was odczyta z niej, gdzie stały planety.' + KARTA_BTN()
+        : astro ? 'Twój Atlas nieba pokaże, gdzie była każda z nich. Samych planet na mapie nie zobaczysz: powiedz pozostałym, dokąd mają je przesunąć.'
+        : 'Atlas już się obudził, ale widzi go tylko Astronom. Ty widzisz planety na mapie: przesuń każdą tam, gdzie usłyszysz.'
+          + '<div style="margin-top:10px"><a class="btn" href="niebo.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Planety na mapie nieba (aparat)</a></div>');
+  },
   kryptex: () => 'Maszyna odsłoniła w wieży pięć pierścieni z liczbami. Zegarmistrz pisał w pośpiechu i nie wszystko na stronie z jego dziennika jest takie, jakie powinno być. Każde zdanie kryje jedną liczbę.',
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na tkaninie, w którą zawinięto paczkę, każda liczba ma swój znak. Rozłóżcie ją na podłodze.',
   rytm: () => 'Sygnał wrócił. W wieży jest ukryty panel, zamknięty na <b>cztery cyfry</b>. Zegarmistrz nie podał ich na głos, ale jego maszyna pracuje teraz inaczej niż dotąd.'

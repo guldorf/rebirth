@@ -235,7 +235,7 @@ const TESTY = [
     uwagi: 'Każdy segment: w dole „puszczony”, w górze „wciśnięty”, bez drgań przy lekkim stuknięciu.' },
 
   // ---------- AKT IV ----------
-  { id: 'planety', krok: 'planety', esp: null, lista: ['Karteczka Atlas przyłożona do telefonu Astronoma otwiera Atlas nieba', 'Inny telefon nie otwiera', 'AR planet trzyma się obrazu nieba na klapie (segmenty 3+4, pod kątem ok. 42°)'] },
+  { id: 'planety', krok: 'planety', esp: null, lista: ['Karta Atlas przed aparatem Astronoma otwiera Atlas nieba', 'Na innym telefonie karta milczy', 'Planety na mapie nieba przesuwa inny gracz, u Astronoma są niedostępne', 'AR planet trzyma się obrazu nieba na klapie (segmenty 3+4, pod kątem ok. 42°)'] },
   { id: 'niebo', krok: 'planety', esp: 'wieza', nazwa: 'Schowek pod niebem — zamek klapy (serwo SG90)',
     opis: 'Klapa z obrazem nieba na segmentach 3+4. Krótkie ramię orczyka (ok. 10 mm) wchodzi pod wargę haka klapy: 0° = zamknięte, ok. 120° = otwarte — sprężynki z długopisu uchylają klapę. Pod klapą list z 30 tytułami.',
     polacz: [serwo('zamek klapy nieba', W.serwo_niebo)],
