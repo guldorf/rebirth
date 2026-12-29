@@ -10,7 +10,7 @@
 #    (skos w rowku) wpycha zasuwkę do środka i zawleczka wychodzi. W innym ustawieniu bolec opiera się o rowek.
 #  - Pierścienie trzymają się nawzajem stożkowymi zakładkami 45°, a całość trzyma nakrętka-środek (2× M3 od tyłu).
 #  - ZAWLECZKA = POCZĄTEK OSI SZÓSTEGO SZWU PUDEŁKA (przeróbka 2026-12-03): leży dokładnie na osi zawiasu górnego szwu
-#    (górny wierzchołek sześciokąta osi, y = 100), od tyłu ma otwór Ø1,85 × 11 mm na filament 1,75 (oś szwu, ok. 31 cm,
+#    (górny wierzchołek sześciokąta osi, y = 100), od tyłu ma otwór Ø2,2 × 11 mm z lejkiem na filament 1,75 (oś szwu, ok. 31 cm,
 #    przez wszystkie knykcie górnego szwu). Wyciągnięta zawleczka wyciąga za sobą filament → górny szew się rozpina
 #    → pudełko się rozkłada. Sześciokąt zamka ma bok 106 (oś szwów: 100), żeby zakryć knykcie Ø6 i ścianki 6 mm.
 #
@@ -59,7 +59,8 @@ KROK_Z = 0.1                # plastry skosów
 # wąska komora w korpusie (z 2–5) + rowek od spodu środka (z 5–6,3) = 4,7 × 4,3 mm; pcha ją język zasuwki, bez trzpienia.
 SPR_X, SPR_Y0, SPR_Y1, SPR_Z = 2.35, -1.0, 21.5, 6.3   # pół szerokości, oparcie sprężyny, koniec rowka w środku, strop
 JEZYK_Y, JEZYK_Y1, KAN_Y00 = 17.0, 21.0, 22.5          # język zasuwki: czoło, koniec wysokiej części; początek szerokiego kanału
-FIL_D, FIL_GL = 1.85, 11.0  # otwór od tyłu na filament 1,75 (oś szwu), głębokość — klej CA
+FIL_D, FIL_GL = 2.2, 11.0   # otwór od tyłu na filament 1,75 (oś szwu), głębokość — klej CA (autor 2026-12-29: „otwór wydaje się ciasny”; było 1,85, teraz jak w zawiasach)
+FIL_LEJ = 0.6               # lejek na wejściu: o tyle szerszy na promieniu
 GLYPH_DEPTH = 0.8        # głębokość wpustu glifów (drugi kolor)
 GLYPH_GROW = 0.15        # pogrubienie kresek glifu na stronę (min. ok. 0,7 mm)
 NSEG = 360
@@ -235,17 +236,17 @@ def slider_part():   # w pozycji zamkniętej (nosek w wycięciu zawleczki)
 
 def pin_part():      # zawleczka Ø5 z żebrem i wycięciem V na nosek zasuwki, uchwyt z przodu; od tyłu otwór na filament osi szwu
     t = []
-    fil = circle(FIL_D / 2, 0, PIN_Y, 24); n = round(ZT / KROK_Z)
+    n = round(ZT / KROK_Z); fil = lambda f: circle(FIL_D / 2 + f, 0, PIN_Y, 32); lej = lambda i: round(max(0.0, FIL_LEJ - i * KROK_Z), 4)
     def przekroj(r):   # koło Ø5 + żebro o zasięgu r, ucięte na r (w wycięciu V także koło)
         return circle(PIN_R, 0, PIN_Y, 48).union(box(-ZEB_X, PIN_Y - r, ZEB_X, PIN_Y)).intersection(box(-9, PIN_Y - r, 9, PIN_Y + 9))
-    poprz, od = None, 0.0
+    poprz, od, f0 = None, 0.0, 0.0
     for i in range(n + 1):                                       # równe plastry łączone w jeden
         r = None if i == n else round(min(zeb(i * KROK_Z), zeb((i + 1) * KROK_Z)), 4)
-        if r != poprz:
+        if (r, lej(i)) != (poprz, f0) or i == n:
             if poprz is not None:
                 for a, b in ((od, min(i * KROK_Z, FIL_GL)), (max(od, FIL_GL), i * KROK_Z)):
-                    if b > a + 1e-6: t += slab(przekroj(poprz).difference(fil) if b <= FIL_GL + 1e-6 else przekroj(poprz), a, b)
-            poprz, od = r, i * KROK_Z
+                    if b > a + 1e-6: t += slab(przekroj(poprz).difference(fil(f0)) if b <= FIL_GL + 1e-6 else przekroj(poprz), a, b)
+            poprz, od, f0 = r, i * KROK_Z, lej(i)
     t += slab(box(-4.5, PIN_Y - 7.0, 4.5, PIN_Y + 1.5), ZT, ZT + 4)   # uchwyt (w dół, żeby nie wystawał za narożnik)
     return t
 
