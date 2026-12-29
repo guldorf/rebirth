@@ -120,7 +120,7 @@ const TESTY = [
     lista: ['5 końcówek składa się w śrubokręt (magnesy trzymają)', 'Śrubokręt wchodzi przez kołnierz w ścianie 5 i wykręca śrubę', 'Wieża staje: czujnik pokazuje magnes, leżąca — brak'] },
 
   { id: 'zasieg', krok: 'antena', esp: 'wieza', nazwa: 'Zasięg — antena na dachu i panel kryptexu',
-    opis: 'SS49E w kieszeni od spodu kielicha wykrywa złożoną antenę (kielich od 2026-12-28 przyjmuje ją tylko trójkątem w dół) → serwo pod kryptexem otwiera klapkę (75°).',
+    opis: 'SS49E w kieszeni od spodu kielicha wykrywa złożoną antenę (kielich od 2026-12-28 przyjmuje ją tylko trójkątem w dół) → antena zaliczona. Klapkę otwiera serwo pod kryptexem (75°) dopiero po kodzie z trybów (autor 2026-12-29).',
     polacz: [hall('antena (pod kielichem)', W.hall_antena), serwo('klapka kryptexu', W.serwo_kryptex)],
     start: ['A ' + W.hall_antena],
     widok: [{ typ: 'hall', pin: W.hall_antena, nazwa: 'antena' }],
@@ -143,6 +143,16 @@ const TESTY = [
     uwagi: 'Bęben kręci się zawsze w jedną stronę: 17 → 57 → 131 → 190 → 243. W grze: bateria po antenie, Kogut po moście, Sowa po zegarach, kapsuła po planetach. Figurki i kapsuła muszą wychodzić przez okno.' },
 
   { id: 'zdjecie', krok: 'zdjecie', esp: null, lista: ['AR rozpoznaje wyblakłe zdjęcie, widać figurkę na półce', 'W figurce Dr Dooma (zakrętka od spodu) korba (jedna część)'] },
+
+  { id: 'rytm', krok: 'rytm', esp: 'schowek', dowolny: true, nazwa: 'Rytm mechanizmu — tryby wystukują kod',
+    opis: 'Nowa zagadka (autor 2026-12-29): po antenie koła przestają zgrzytać i wystukują kod 4 · 2 · 5 · 3. Cyfra = tyle ruchów kół, krótka przerwa między cyframi, długa po całym kodzie, potem od nowa. Gracze liczą i wpisują kod w telefonie, wtedy otwiera się panel z kryptexem.',
+    polacz: [{ nazwa: 'ULN2003 (sterownik)', piny: [['IN1', 'ESP:GPIO' + SCH.step[0], 'zolty'], ['IN2', 'ESP:GPIO' + SCH.step[1], 'bialy'], ['IN3', 'ESP:GPIO' + SCH.step[2], 'niebieski'], ['IN4', 'ESP:GPIO' + SCH.step[3], 'zielony'], ['+', 'ESP:3V3', 'pomaranczowy'], ['−', 'ESP:GND', 'czarny']],
+      uwaga: 'tak samo jak w teście silnika; dwa piny bez „−” i „+” połączone ze sobą. Plus z 3V3 tylko na próbę, w gotowej grze 5 V' }],
+    rysunek: 'img/silnik_uln2003.png',
+    start: ['STEP ' + SCH.step.join(',')],
+    widok: [{ typ: 'st' }],
+    ster: [{ typ: 'rytm' }],
+    uwagi: 'Potrzebny program testowy 2026-12-29b albo nowszy; gdy zobaczysz „nie znam: STEPR”, wgraj nowy („wgraj program TESTOWY (USB)”). Najlepsza próba: załóż pleksę, kliknij „kod-niespodzianka” i policz z miejsca gracza.' },
 
   { id: 'korba', krok: 'zegary', esp: 'wieza', nazwa: 'Zegary — korba (KY-040) w wieży',
     opis: 'Enkoder na osi korby: kliki i kierunek. Z zaznaczonym „wysyłaj do schowka” wieża wysyła kliki przez ESP-NOW — drugi ESP (schowek, test „tryby”) kręci silnikiem.',

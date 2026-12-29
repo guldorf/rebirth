@@ -40,6 +40,7 @@ const TESTY = [
   { g: 'Rekwizyty', co: 'Soczewka z przezroczystego PETG', jak: 'Płaską stroną do stołu, 100 % wypełnienia, wolno; po szlifowaniu i lakierze prawie przejrzysta.', plik: 'cad/stl/fale/soczewka.stl', pod: 'fale' },
   { g: 'Elektronika (tester)', co: 'Szyna I²C przez zawias wieży', jak: 'Tester → „Szyna I²C”: ADS1115 0x49 widoczny.', link: 'tester.html' },
   { g: 'Elektronika (tester)', co: 'Pierścienie WS2812B totemów i próbki (diody 16–51)', jak: 'Tester → „Totemy” i „Czytnik kapsuły”: Słońce ciepłe, Księżyc zimne, próbka zielona; SS49E reaguje na magnes.', link: 'tester.html' },
+  { g: 'Elektronika (tester)', co: 'Rytm mechanizmu: koła wystukują kod', jak: 'Tester → „Rytm mechanizmu”: załóż pleksę, kliknij „kod-niespodzianka” i policz ruchy z miejsca gracza. Dwie osoby mają odczytać ten sam kod za pierwszym albo drugim razem. Jeśli nie, zmień tempo suwakami i podaj nowe liczby.', link: 'tester.html#rytm' },
   { g: 'Elektronika (tester)', co: 'DFPlayer + głośnik', jak: 'Tester → „Dźwięk”: karta widziana, pliki grają.', link: 'tester.html' },
   { g: 'Elektronika (tester)', co: 'Serwa: bęben, klapka kryptexu, szufladka, schowek pod niebem', jak: 'Tester: pozycje serw; schowek pod niebem 0° ↔ 120°.', link: 'tester.html' },
   { g: 'AR i telefony', co: 'Zdjęcie pokoju z generatora', jak: 'Make Rebirth → Piaskownica → „Zdjęcie pokoju”: zdjęcie z telefonu, kryjówka, zapis; soczewka na starym wydruku odbudowuje nowe zdjęcie.', link: 'zdjecie-gen.html' },

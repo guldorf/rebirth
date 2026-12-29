@@ -79,12 +79,27 @@ void swiatlo() {
 
 // ---------- tryby ----------
 int zgFaza = 0, drzy = 0; uint32_t zgT = 0, taktT = 0;
+// Rytm mechanizmu (pomysł autora 2026-12-29): po antenie koła wystukują kod dla graczy — cyfra = tyle ruchów. Kod jak RYTM w docs/common.js.
+const int RYTM_N = 4, RYTM_KOD[RYTM_N] = { 4, 2, 5, 3 }, RYTM_RUCH = 128;             // półkroki na ruch (2 ms → ok. 0,26 s)
+const uint32_t RYTM_PRZERWA = 500, RYTM_CYFRA = 2000, RYTM_KONIEC = 5000;             // postój: między ruchami, między cyframi, po całym kodzie
+int ryCyfra = 0, ryIle = 0; bool ryGra = false, ryRuch = false; uint32_t ryT = 0;
+void rytm() {
+  uint32_t t = hMs();
+  if (!ryGra) { ryGra = true; ryCyfra = ryIle = 0; ryRuch = false; ryT = t + RYTM_KONIEC; return; }   // zgrzyt milknie, chwila ciszy
+  if (!hSilnikStoi()) return;
+  if (ryRuch) {
+    ryRuch = false; ryT = t + RYTM_PRZERWA;
+    if (++ryIle >= RYTM_KOD[ryCyfra]) { ryIle = 0; ryCyfra = (ryCyfra + 1) % RYTM_N; ryT = t + (ryCyfra ? RYTM_CYFRA : RYTM_KONIEC); }
+  } else if ((int32_t)(t - ryT) >= 0) { hKroki(RYTM_RUCH * tryKier, 2); ryRuch = true; }
+}
 void tryby() {
   uint32_t t = hMs(), k = b.kroki; if (pierwszy) return;
+  if (!otwarty(k, RYTM)) ryGra = false;
   if (ma(k, ZEGARY)) {                                          // same: skok co 1 s, przy pracującym reaktorze co 0,5 s, w awarii stoją
     if (ma(k, ZAPLON) && !ma(k, AWARIA)) return;
     if (cisza && t - cisza < 5000) return;
     uint32_t okres = ma(k, AWARIA) ? 500 : 1000; if (t - taktT >= okres) { taktT = t; hKroki(KROK_TAKT * tryKier, 2); }
+  } else if (otwarty(k, RYTM)) { rytm();
   } else if (ma(k, LOGOWANIE) && !otwarty(k, ZEGARY)) {         // zacięte: szarpnięcie, cofnięcie, czasem drżenie, pauza
     if (!hSilnikStoi() || (int32_t)(t - zgT) < 0) return;
     if (zgFaza == 0) { hKroki(hLos(18, 70), 2); zgFaza = 1; zgT = t + hLos(30, 160); }
@@ -106,6 +121,7 @@ void baza(const Baza& n) {
   else if (!dana) { ustawDana(true); szuflada(true); }
   if (n.szufladka && n.szufladka != szufT) { if (!start) szuflada(true); }
   szufT = n.szufladka;
+  if (ma(nowe, RYTM) && !ma(n.kroki, ZEGARY)) { hKroki(2048 * tryKier, 2); zgFaza = 0; }   // kod wpisany: koła obracają się raz płynnie, potem znowu zgrzytają
   if (ma(nowe, ZAPLON)) zaplonOd = hMs();
   if (!ma(n.kroki, ZAPLON)) zaplonOd = 0;
   if (n.fiolka && !bylaF && !start) cisza = hMs();

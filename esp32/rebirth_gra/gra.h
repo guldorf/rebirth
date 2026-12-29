@@ -12,8 +12,8 @@
 #endif
 
 // ---------- kroki — kolejność i klucze jak STEPS w docs/common.js ----------
-enum Krok { LOGOWANIE, SEJF, PIERSCIENIE, LIST, LABIRYNT, ANTENA, KRYPTEX, MOST, ZDJECIE, ZEGARY, TOTEMY, TABLICZKI, PLANETY, KOLA, ZAPLON, AWARIA, REAKTOR, FINAL, N_KROKOW };
-const char* const KLUCZ[N_KROKOW] = { "logowanie", "sejf", "pierscienie", "list", "labirynt", "antena", "kryptex", "most", "zdjecie", "zegary", "totemy", "tabliczki", "planety", "kola", "zaplon", "awaria", "reaktor", "final" };
+enum Krok { LOGOWANIE, SEJF, PIERSCIENIE, LIST, LABIRYNT, ANTENA, RYTM, KRYPTEX, MOST, ZDJECIE, ZEGARY, TOTEMY, TABLICZKI, PLANETY, KOLA, ZAPLON, AWARIA, REAKTOR, FINAL, N_KROKOW };
+const char* const KLUCZ[N_KROKOW] = { "logowanie", "sejf", "pierscienie", "list", "labirynt", "antena", "rytm", "kryptex", "most", "zdjecie", "zegary", "totemy", "tabliczki", "planety", "kola", "zaplon", "awaria", "reaktor", "final" };
 inline uint32_t B_(int i) { return 1UL << i; }
 
 // ---------- stan gry czytany z bazy ----------

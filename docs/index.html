@@ -459,6 +459,8 @@ const STEP_TEXT = {
   planety: () => 'Na mapie nieba pięć planet musi stanąć tak, jak stały na niebie tej nocy, gdy zadziałała pierwsza próbka leku. Karteczkę Atlas z wieży może przyłożyć do telefonu każdy (od spodu, jak kartę do płatności), ale tylko jedno z Was odczyta z niej mapę nieba. ' + (hasTalent(ROLE, 'astronom', S.meta) && talentKnown(S, ROLE, 'astronom') ? 'Twój Atlas nieba pokaże, gdzie była każda z nich.' + (S.atlas && S.atlas.nfc ? '<div style="margin-top:10px"><a class="btn" href="niebo.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Planety na mapie nieba (aparat)</a></div>' : '') : 'Ktoś z Was umie czytać niebo.'),
   kryptex: () => 'Maszyna odsłoniła w wieży pięć pierścieni z liczbami. Zegarmistrz pisał w pośpiechu i nie wszystko na stronie z jego dziennika jest takie, jakie powinno być. Każde zdanie kryje jedną liczbę.',
   pierscienie: () => 'Pudełko jest zamknięte na zamek z trzema pierścieniami gwiazdozbiorów. Cyfry z sejfu to trzy liczby. Na tkaninie, w którą zawinięto paczkę, każda liczba ma swój znak. Rozłóżcie ją na podłodze.',
+  rytm: () => 'Sygnał wrócił. W wieży jest ukryty panel, zamknięty na <b>cztery cyfry</b>. Zegarmistrz nie podał ich na głos, ale jego maszyna pracuje teraz inaczej niż dotąd.'
+    + '<div style="display:flex;gap:8px;margin-top:12px"><input id="ry-k" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="4 cyfry" style="flex:2;text-align:center;letter-spacing:.3em"><button id="ry-b" style="flex:1">Wpisz</button></div><div id="ry-m" class="muted" style="font-size:13px;margin-top:6px"></div>',
   antena: () => 'SŁABY ZASIĘG. Transmisja z 2059 nie może się przebić — maszyna łapie tylko strzępy sygnału. Wymyślcie, jak jej pomóc.',
   labirynt: () => 'Wieża w pudełku jest zablokowana. Przypatrzcie się jej: rysunek z listu pokazuje ją inaczej niż ta, która leży przed Wami.',
   kola: () => 'Serce maszyny jest martwe. Pod klapką z Księżycami czeka rząd pustych gniazd. Ożywią je tylko baterie z właściwych pierwiastków, wpięte od największej <span class="zakl"><i>▓</i><i>▒</i><i>░</i><i>▓</i></span> atomowej do najmniejszej. Ktoś z Was rozumie materię: wyjmijcie próbkę z kapsuły i włóżcie ją do czytnika ze znakiem promieniowania, a analizator powie mu, które to pierwiastki i jakie mają liczby.' + (hasTalent(ROLE, 'konstruktor', S.meta) ? '<div style="margin-top:10px"><a class="btn" href="analiza.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + ROLE + '">Analizator materii</a></div>' : ''),
@@ -571,6 +573,17 @@ function zaplonBind() {
     else { Snd.deny(); msg('Reaktor nie reaguje. Sprawdźcie warunki jeszcze raz.'); logEvent(N(ROLE), 'Zapłon: zły kod ' + a + ' / ' + b); } };
   [['zp-h', hb], ['zp-k2', kb]].forEach(([id, b]) => { const e = $(id); if (e && b) e.onkeydown = ev => { if (ev.key === 'Enter') b.click(); }; });
 }
+// Rytm mechanizmu (autor 2026-12-29): kod wystukany przez tryby, wpisuje dowolny gracz
+function rytmBind() {
+  const b = $('ry-b'), e = $('ry-k'); if (!b || !e) return;
+  b.onclick = () => {
+    if (stepStatus(S, 'rytm') === 'solved') return;
+    const v = (e.value || '').replace(/\D/g, ''); Snd.unlock();
+    if (v.length !== RYTM.kod.length) { $('ry-m').textContent = 'Panel czeka na cztery cyfry.'; return; }
+    if (v === RYTM.kod) { Store.set('puzzles/rytm', { status: 'solved', t: Date.now() }); logEvent(N(ROLE), 'Rytm mechanizmu: kod ' + v + ' — panel się otwiera'); }
+    else { Snd.deny(); e.value = ''; $('ry-m').textContent = 'Panel ani drgnął. Popatrzcie na maszynę jeszcze raz.'; logEvent(N(ROLE), 'Rytm mechanizmu: zły kod ' + v); } };
+  e.onkeydown = ev => { if (ev.key === 'Enter') b.click(); };
+}
 function mostHTML() {
   const mo = S.most || {}, s = mo.s || {}, so = mo.so || 0, t = mo.t || 0, fiz = hasTalent(ROLE, 'konstruktor', S.meta);
   let h = 'Deflektor jest pusty, a bez niego Zegarmistrz nie prześle Wam nic większego niż drobiazgi z próby. Nasyci go tylko światło z naszych czasów: <b>cztery fale muszą przejść przez portal na brzeg 2059</b>, zanim portal się zamknie — a otwiera się tylko na <b>' + MOST.limit + ' minut</b>. '
@@ -639,6 +652,7 @@ function renderStep() {
   if (cur.key === 'zegary') { zegaryBind(); zegaryCheckAll(); }
   if (cur.key === 'most') mostBind();
   if (cur.key === 'zaplon') zaplonBind();
+  if (cur.key === 'rytm') rytmBind();
   const fi = $('fi-ok'); if (fi) fi.onclick = () => { Snd.unlock(); if (!(S.final && S.final.fiolka)) { Store.set('final/fiolka', Date.now()); logEvent(N(ROLE), 'Fiolka wyjęta z rdzenia'); } };
 }
 

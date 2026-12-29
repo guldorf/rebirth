@@ -17,7 +17,7 @@
 #include <esp_now.h>
 #include <Adafruit_NeoPixel.h>
 
-#define WERSJA "gra 2026-12-24"
+#define WERSJA "gra 2026-12-29"
 #if ARDUINO_USB_MODE && !ARDUINO_USB_CDC_ON_BOOT
   #define MA_USBSERIAL 1
 #else

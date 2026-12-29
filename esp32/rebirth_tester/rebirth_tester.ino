@@ -35,6 +35,8 @@
 //   STEPK 64              tryby za korbą: tyle półkroków na klik enkodera (z ESP-NOW)
 //   STEPL 64              to samo na JEDNEJ płytce: silnik idzie za enkoderem podłączonym do tego ESP (najpierw ENC i STEP; −64 = odwrotnie, 0 = stop)
 //   STEPZ 1               tryby „zacięte” (po zalogowaniu): szarpnięcia do przodu i do tyłu, drżenie, pauzy; STEPZ 0 = stop
+//   STEPR 4253 128 500 2000 5000   rytm mechanizmu (autor 2026-12-29): koła wystukują kod w kółko — cyfra = tyle ruchów po 128 półkroków;
+//                         postoje w ms: między ruchami, między cyframi, po całym kodzie; STEPR 0 = stop
 //   SLOT 9,10,11,12,13,14,21 1,2,4,5,6,7,8   sloty baterii: nóżki A (plus, PWM) i B (minus, ADC + 10 kΩ do 3,3 V)
 //   SLOTF 31 0            światło w slotach z maski (bit 0 = slot 1); druga liczba = tryb (autor 2026-12-23):
 //                         0 (albo brak) każda bateria migocze sama jak płomień, 1 = 5 baterii: pulsują razem i gasną do zera,
@@ -48,7 +50,7 @@
 #include <esp_now.h>
 #include <Adafruit_NeoPixel.h>
 
-#define WERSJA "2026-12-29"
+#define WERSJA "2026-12-29b"
 #include "zdalnie.h"                 // wgrywanie przez Wi-Fi (OTA, strona, pobieranie z GitHuba)
 
 // ---------- wyjście na oba porty USB ----------
@@ -207,6 +209,7 @@ int stPin[4] = { -1, -1, -1, -1 }; long stDoZrobienia = 0; int stMs = 2; uint32_
 int stTakt = 0; uint32_t stTaktOst = 0; int stNaKlik = 0; int stLokal = 0;   // stLokal: półkroki na klik własnego enkodera (jedna płytka, autor 2026-12-29)
 int stZgrzyt = 0, stZgFaza = 0; uint32_t stZgNast = 0;   // tryby „zacięte” po zalogowaniu (autor 2026-12-21)
 const uint8_t PolKroki[8] = { 0b1000, 0b1100, 0b0100, 0b0110, 0b0010, 0b0011, 0b0001, 0b1001 };
+char ryKod[12] = ""; int ryRuchu = 128, ryP1 = 500, ryP2 = 2000, ryP3 = 5000, ryC = 0, ryI = 0; bool ryRuch = false; uint32_t ryT = 0;   // rytm mechanizmu (autor 2026-12-29)
 void stPisz(int f) { for (int i = 0; i < 4; i++) digitalWrite(stPin[i], (PolKroki[f] >> (3 - i)) & 1); }
 void stWylacz() { for (int i = 0; i < 4; i++) if (stPin[i] >= 0) digitalWrite(stPin[i], 0); }
 
@@ -242,7 +245,7 @@ void stopWszystko() {
   if (pcaOk) for (int c = 0; c < 16; c++) pcaPisz(c, 0);
   encStop();
   if (dfStart) dfCmd(0x16, 0);
-  stDoZrobienia = 0; stTakt = 0; stNaKlik = 0; stLokal = 0; stZgrzyt = 0; stWylacz();
+  stDoZrobienia = 0; stTakt = 0; stNaKlik = 0; stLokal = 0; stZgrzyt = 0; ryKod[0] = 0; stWylacz();
   for (int i = 0; i < nSl; i++) { pinMode(slA[i], INPUT); pinMode(slB[i], INPUT); }
   nSl = 0; slMaska = 0;
   nowTryb = 0;
@@ -251,7 +254,7 @@ void stopWszystko() {
 void pomoc() {
   const char* t[] = { "X stop | A 1,2 ADC mV | D 15,16 wejścia | W 8,9 I2C | SCAN | ADS 72 | MCP 32 | PCAF 1600 | PCA 0 2048",
                       "S pin us (0=puść) | SRODEK 10,11,12 serwa na 1500 us | L pin 0-1023 | O pin 0/1 | WS k pin n | WSF k r g b | WSP k i r g b | WSB k jasn | WSA k anim",
-                      "ENC clk dt | DF tx rx | DFV 0-30 | DFP n | DFS | STEP a,b,c,d | STEPM kroki ms | STEPT s lub ms (500 = reaktor) | STEPK n | STEPL n | STEPZ 1 zgrzyt",
+                      "ENC clk dt | DF tx rx | DFV 0-30 | DFP n | DFS | STEP a,b,c,d | STEPM kroki ms | STEPT s lub ms (500 = reaktor) | STEPK n | STEPL n | STEPZ 1 zgrzyt | STEPR kod ruch p1 p2 p3 rytm",
                       "WIFI sieć|hasło | NAZWA wieza | OTAHASLO x | AKTUALIZUJ [adres] | SIEC | RESTART",
                       "SLOT a1..a7 b1..b7 | SLOTF maska tryb | NOW 0/1/2 | I info" };
   for (auto s : t) wyslij(String("{\"t\":\"pomoc\",\"m\":\"") + s + "\"}");
@@ -347,12 +350,22 @@ void polecenie(String s) {
     ok("STEP");
   }
   else if (c == "STEPM") { if (stPin[0] >= 0 && na) { stDoZrobienia += a[0]; if (na > 1) stMs = constrain(a[1], 1, 50); ok("STEPM"); } else blad("najpierw STEP"); }
-  else if (c == "STEPZ") { if (stPin[0] >= 0) { stZgrzyt = na ? a[0] : 0; stZgFaza = 0; stZgNast = millis(); if (stZgrzyt) stTakt = 0; ok("STEPZ"); } else blad("najpierw STEP"); }
-  else if (c == "STEPT") { if (stPin[0] >= 0) { stTakt = na ? a[0] : 0; stTaktOst = millis(); ok("STEPT"); } else blad("najpierw STEP"); }
-  else if (c == "STEPK") { if (stPin[0] >= 0) { stNaKlik = na ? a[0] : 0; ok("STEPK"); } else blad("najpierw STEP"); }
+  else if (c == "STEPZ") { if (stPin[0] >= 0) { ryKod[0] = 0; stZgrzyt = na ? a[0] : 0; stZgFaza = 0; stZgNast = millis(); if (stZgrzyt) stTakt = 0; ok("STEPZ"); } else blad("najpierw STEP"); }
+  else if (c == "STEPT") { if (stPin[0] >= 0) { ryKod[0] = 0; stTakt = na ? a[0] : 0; stTaktOst = millis(); ok("STEPT"); } else blad("najpierw STEP"); }
+  else if (c == "STEPR") {
+    if (stPin[0] < 0) { blad("najpierw STEP"); return; }
+    ryKod[0] = 0; stDoZrobienia = 0; stTakt = stNaKlik = stLokal = stZgrzyt = 0; stWylacz();
+    if (na && a[0] > 0) {
+      if (na > 1) ryRuchu = constrain(a[1], 8, 2048); if (na > 2) ryP1 = constrain(a[2], 50, 5000); if (na > 3) ryP2 = constrain(a[3], 100, 10000); if (na > 4) ryP3 = constrain(a[4], 200, 20000);
+      stMs = 2; ryC = ryI = 0; ryRuch = false; ryT = millis() + 1000; snprintf(ryKod, sizeof ryKod, "%d", a[0]);
+      for (char* z = ryKod; *z; z++) if (*z == '0') { ryKod[0] = 0; blad("STEPR: cyfry 1-9"); return; }
+    }
+    ok("STEPR");
+  }
+  else if (c == "STEPK") { if (stPin[0] >= 0) { ryKod[0] = 0; stNaKlik = na ? a[0] : 0; ok("STEPK"); } else blad("najpierw STEP"); }
   else if (c == "STEPL") {
     if (stPin[0] < 0 || encA < 0) { blad("najpierw ENC i STEP"); return; }
-    stLokal = na ? a[0] : 0; stMs = 2; stTakt = 0; stZgrzyt = 0; encWyslane = encLicz / 4; if (!stLokal) { stDoZrobienia = 0; stWylacz(); } ok("STEPL");
+    ryKod[0] = 0; stLokal = na ? a[0] : 0; stMs = 2; stTakt = 0; stZgrzyt = 0; encWyslane = encLicz / 4; if (!stLokal) { stDoZrobienia = 0; stWylacz(); } ok("STEPL");
   }
   else if (c == "SLOT") {
     for (int i = 0; i < nSl; i++) { pinMode(slA[i], INPUT); pinMode(slB[i], INPUT); }
@@ -447,6 +460,10 @@ void loop() {
       else if (stZgFaza == 1) { stDoZrobienia -= random(10, 55); stZgFaza = random(0, 4) == 0 ? 2 : 3; stZgNast = t + random(20, 120); }
       else if (stZgFaza == 2) { static int ile = 0; stDoZrobienia += (ile & 1) ? -4 : 4; if (++ile >= 6) { ile = 0; stZgFaza = 3; } stZgNast = t + 25; }   // drżenie
       else { stZgFaza = 0; stZgNast = t + random(250, 1600); }
+    }
+    if (ryKod[0] && !stDoZrobienia) {                                                  // rytm mechanizmu: tak samo jak w programie gry (schowek.h)
+      if (ryRuch) { ryRuch = false; ryT = t + ryP1; if (++ryI >= ryKod[ryC] - '0') { ryI = 0; if (!ryKod[++ryC]) ryC = 0; ryT = t + (ryC ? ryP2 : ryP3); } }
+      else if ((int32_t)(t - ryT) >= 0) { stDoZrobienia += ryRuchu; ryRuch = true; }
     }
     if (stNaKlik && nowKliki) { noInterrupts(); long k = nowKliki; nowKliki = 0; interrupts(); stDoZrobienia += k * stNaKlik; }
     if (stLokal && encA >= 0) { long k = encLicz / 4; if (k != encWyslane) { stDoZrobienia += (k - encWyslane) * stLokal; encWyslane = k; } }   // korba i silnik na jednej płytce

@@ -44,7 +44,8 @@ void hNow(char typ, int32_t v) { eter.push_back({ T + 5, 1 - kto, typ, v }); }
 void hSlotMv(int* m) { for (int i = 0; i < 7; i++) m[i] = (bat[i] < 0 ? 3300 : (int)(500 + 2800 * schowek::RX[bat[i]] / (10000 + schowek::RX[bat[i]]))) + (int)(los() % 41) - 20; }
 bool hSlotNowy() { bool n = nowyPomiar; nowyPomiar = false; return n; }
 void hSlotSwiec(int i, float j) { swieci[i] = j; }
-void hKroki(long n, int) { silnik += n; krokiSil += n; krokiAbs += labs(n); }
+vector<uint32_t> ruchy;
+void hKroki(long n, int) { ruchy.push_back(T); silnik += n; krokiSil += n; krokiAbs += labs(n); }
 bool hSilnikStoi() { return !silnik; }
 long pamInt(const char* k, long d) { auto i = pam[kto].find(k); return i == pam[kto].end() ? d : i->second; }
 void pamZapisz(const char* k, long v) { if (strlen(k) > 15) { printf("!! klucz pamięci za długi (maks. 15 znaków): %s\n", k); exit(2); } pam[kto][k] = v; }
@@ -125,7 +126,11 @@ int main(int argc, char** argv) {
   magnes[wieza::H_WIEZA] = 380; SPR(az([] { return jasPas() > 12; }, 4), "wieża wstała: pasek rośnie do pełna"); czekaj(4); SPR(jasPas() > .1f && jasPas() < 3, "potem jeden piksel w górę i w dół");
   SPR(!jest(LABIRYNT), "krok „śrubokręt” czeka, aż list będzie odczytany"); panel(LIST); SPR(az([] { return jest(LABIRYNT); }, 4), "po liście krok zalicza się sam (wieża stoi)");
   SPR(serwoNa(0, wieza::S_KRYPTEX, us180(172)), "klapka kryptexu zamknięta"); czekaj(3); magnes[wieza::H_ANTENA] = -300; SPR(az([] { return jest(ANTENA); }, 4), "antena na szczycie zalicza krok");
-  SPR(az([] { return serwoNa(0, wieza::S_KRYPTEX, us180(8)); }, 8), "klapka kryptexu otwarta"); dostawa(1, 57, "bateria"); czekaj(20);
+  uint32_t odR = T; dostawa(1, 57, "bateria"); SPR(serwoNa(0, wieza::S_KRYPTEX, us180(172)), "po antenie klapka dalej zamknięta — czeka na kod z trybów");
+  { czekaj(1); while (T < odR + 62000) obieg(); string s; int n = 0; vector<uint32_t> r; for (uint32_t x : ruchy) if (x > odR + 4500) r.push_back(x);   // gracz liczy: przerwa > 1,5 s = nowa cyfra, > 4 s = od nowa
+    for (size_t i = 0; i < r.size(); i++) { n++; uint32_t p = i + 1 < r.size() ? r[i + 1] - r[i] : 0; if (p > 1500) { s += char('0' + n); n = 0; if (p > 4000) s += ' '; } }
+    printf("     koła wystukały: %s\n", s.c_str()); SPR(s.rfind("4253 4253 ", 0) == 0, "tryby wystukują kod 4 · 2 · 5 · 3 w kółko"); }
+  panel(RYTM); SPR(az([] { return serwoNa(0, wieza::S_KRYPTEX, us180(8)); }, 8), "kod wpisany: klapka kryptexu otwarta"); czekaj(8); { long a = krokiSil, c = krokiAbs; czekaj(10); SPR(krokiAbs - c > 300 && labs(krokiSil - a) < krokiAbs - c, "tryby znowu zgrzytają"); }
   panel(KRYPTEX); czekaj(3); internet = false; panel(MOST); czekaj(20); SPR(serwoNa(0, wieza::S_BEBEN, us270(57)), "bez internetu nic się nie dzieje"); internet = true;
   dostawa(2, 131, "Kogut"); uint32_t od = T; magnes[wieza::H_BEBEN] = -350; czekaj(4); SPR(!ileDzw(D_KOGUT, od), "Kogut w oknie: cisza"); magnes[wieza::H_BEBEN] = 0; czekaj(3); SPR(ileDzw(D_KOGUT, od) == 1, "Kogut wyjęty: wieża pieje raz"); SPR(az([] { return lampka < .05f; }, 5), "lampka gaśnie");
   magnes[wieza::H_SLONCE] = -400; czekaj(2); SPR(jasPole(16) < .1f, "Kogut postawiony za wcześnie: bez światła i bez kary");

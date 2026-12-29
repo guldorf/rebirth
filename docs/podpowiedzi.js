@@ -41,6 +41,12 @@ const PODPOWIEDZI = {
     { o: 'mają już antenę', t: 'Wasz złoty pręt może być czymś więcej niż śrubokrętem.' },
     { o: 'gdzie ją włożyć', koniec: true, t: 'Włóżcie złoty pręt w puste gniazdo na środku dachu wieży, wystającym trójkątem w dół. To jest antena.' },
   ],
+  rytm: [
+    { o: 'gdzie patrzeć', t: 'Zegarmistrz nie poda kodu na głos. Popatrzcie na koła za szybą. Jeszcze niedawno tylko zgrzytały.' },
+    { o: 'co znaczą ruchy', t: 'Koła ruszają, stają i znowu ruszają. Policzcie, ile razy ruszą, zanim zrobią dłuższą przerwę.' },
+    { o: 'przerwy', t: 'Krótka przerwa oddziela cyfry. Po długiej wszystko zaczyna się od początku. Niech jedno z Was liczy na głos, a drugie zapisuje.' },
+    { o: 'kod', koniec: true, t: () => 'Koła wystukują cyfry: ' + RYTM.kod.split('').join(', ') + '. Wpiszcie je w telefonie.' },
+  ],
   kryptex: [
     { o: 'strona z dziennika', t: 'Kod do pierścieni jest na stronie z dziennika Zegarmistrza. Czytajcie ją powoli.' },
     { o: 'błędy', t: 'Zegarmistrz zrobił błędy celowo. W każdym zdaniu jedno słowo jest napisane źle.' },

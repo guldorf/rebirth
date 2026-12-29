@@ -238,16 +238,16 @@ void baza(const Baza& n) {
   if (!n.kroki && (start ? zrob != 0 : stare != 0)) { nowaGra(); return; }
   // cofnięty krok (panel) → jego nagroda może przyjść jeszcze raz
   for (int i = 0; i < 4; i++) if (!ma(n.kroki, DOSTAWA_PO[i])) cofnij(Z_DOSTAWA + i);
-  if (!ma(n.kroki, ANTENA)) cofnij(Z_KRYPTEX);
+  if (!ma(n.kroki, RYTM)) cofnij(Z_KRYPTEX);
   if (!ma(n.kroki, PLANETY)) cofnij(Z_NIEBO);
   if (!ma(n.kroki, REAKTOR)) cofnij(Z_FIOLKA);
-  if (ma(n.kroki, ANTENA) && !(zrob & B_(Z_KRYPTEX))) { zrobione(Z_KRYPTEX); kryptex.jedz(us180(KRYPTEX_O), 450); }
+  if (ma(n.kroki, RYTM) && !(zrob & B_(Z_KRYPTEX))) { zrobione(Z_KRYPTEX); kryptex.jedz(us180(KRYPTEX_O), 450); }
   if (ma(n.kroki, PLANETY) && !(zrob & B_(Z_NIEBO))) { zrobione(Z_NIEBO); niebo.jedz(us180(NIEBO_O), 900); }
   if (ma(n.kroki, REAKTOR) && !(zrob & B_(Z_FIOLKA))) { zrobione(Z_FIOLKA); fiolka.jedz(fiolkaKat(true), 250); }
   if (ma(nowe, ZAPLON)) { zaplonOd = hMs(); graj(D_ROZRUCH, 5600, 7); }      // w nagraniu: rozruch, potem awaria
   else if (ma(nowe, AWARIA)) graj(D_REAKTOR, 6000, 7);
   else if (ma(nowe, REAKTOR)) graj(D_REAKTOR, 6000, 7);
-  else if (nowe & (B_(LABIRYNT) | B_(TOTEMY) | B_(TABLICZKI) | B_(KOLA) | B_(ZDJECIE) | B_(KRYPTEX))) graj(D_KROK, 1500, 3);
+  else if (nowe & (B_(LABIRYNT) | B_(TOTEMY) | B_(TABLICZKI) | B_(KOLA) | B_(ZDJECIE) | B_(RYTM) | B_(KRYPTEX))) graj(D_KROK, 1500, 3);
   if (n.fiolka && !bylaF && !start) { sercaOd = hMs(); sercNr = 0; }
 }
 
