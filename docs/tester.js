@@ -127,7 +127,7 @@ const TESTY = [
     ster: [{ typ: 'serwo', pin: W.serwo_kryptex, nazwa: 'klapka kryptexu', pozycje: [['zamknięta (172°)', us180(172)], ['środek 90°', us180(90)], ['otwarta (8°)', us180(8)]] }],
     uwagi: 'Od 2026-12-24 wieża jest odbita, więc serwo kręci się odwrotnie niż wcześniej. Najpierw „środek 90°” i dopiero wtedy załóż dźwignię: ma wskazywać prawie prosto na ścianę z oknem bębna (ok. 7° w stronę trybów). Pierwszy raz jedź powoli suwakiem. Zamknięta klapka stoi w martwym punkcie dźwigni — spróbuj ją podważyć palcem, nie może puścić.' },
 
-  { id: 'kryptex', krok: 'kryptex', esp: null, lista: ['5 pierścieni 1–20 kręci się z wyczuwalnym zatrzaskiem', 'Kod z dziennika otwiera kryptex', 'Karteczka Atlas: naklejka NFC otwiera atlas.html na telefonie'] },
+  { id: 'kryptex', krok: 'kryptex', esp: null, lista: ['5 pierścieni 1–20 kręci się z wyczuwalnym zatrzaskiem', 'Kod z dziennika otwiera kryptex', 'Karta Atlas: aparat telefonu ją rozpoznaje i otwiera Atlas (Make → Piaskownica → „Karta Atlas”)'] },
 
   // ---------- AKT II ----------
   { id: 'teleport', krok: 'most', esp: 'wieza', nazwa: 'Teleport — bęben, lampka, czujnik kieszeni',

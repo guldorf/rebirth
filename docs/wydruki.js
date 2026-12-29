@@ -5,6 +5,8 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"antena","f":"segment_polowka_1.stl","p":"cad/stl/antena/segment_polowka_1.stl","png":"antena__segment_polowka_1.png","mm":[12.0,32.1,6.0]},
 {"g":"antena","f":"segment_polowka_2.stl","p":"cad/stl/antena/segment_polowka_2.stl","png":"antena__segment_polowka_2.png","mm":[12.0,32.1,6.0]},
 {"g":"antena","f":"sruba.stl","p":"cad/stl/antena/sruba.stl","png":"antena__sruba.png","mm":[10.8,10.8,25.5]},
+{"g":"atlas","f":"karta_atlas_baza.stl","p":"cad/stl/atlas/karta_atlas_baza.stl","png":"atlas__karta_atlas_baza.png","mm":[50.0,66.0,1.6]},
+{"g":"atlas","f":"karta_atlas_zloto.stl","p":"cad/stl/atlas/karta_atlas_zloto.stl","png":"atlas__karta_atlas_zloto.png","mm":[46.4,62.4,1.6]},
 {"g":"baterie_kostka","f":"kostka_bi_obudowa.stl","p":"cad/stl/baterie_kostka/kostka_bi_obudowa.stl","png":"baterie_kostka__kostka_bi_obudowa.png","mm":[30.0,30.0,30.0]},
 {"g":"baterie_kostka","f":"kostka_dekielek.stl","p":"cad/stl/baterie_kostka/kostka_dekielek.stl","png":"baterie_kostka__kostka_dekielek.png","mm":[27.4,27.4,12.4]},
 {"g":"baterie_kostka","f":"kostka_dy_obudowa.stl","p":"cad/stl/baterie_kostka/kostka_dy_obudowa.stl","png":"baterie_kostka__kostka_dy_obudowa.png","mm":[30.0,30.0,30.0]},

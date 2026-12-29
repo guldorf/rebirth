@@ -87,7 +87,7 @@ const PODPOWIEDZI = {
     { o: 'które segmenty', koniec: true, t: 'Podnieście po kolei segmenty 1, 2, 3, 5 i 8: Wielki Wóz (Merkury), Kasjopeja (Wenus), Orion (Ziemia), Lew (Jowisz), Bliźnięta (Neptun).' },
   ],
   planety: [
-    { o: 'karteczka Atlas', t: 'Przyłóżcie karteczkę Atlas do tyłu telefonu osoby, która czyta niebo.' },
+    { o: 'karta Atlas', t: 'Połóżcie na stole kartę Atlas z wieży. Osoba, która czyta niebo, otwiera na telefonie „Karta Atlas (aparat)” i kieruje aparat na kartę.' },
     { o: 'która noc', t: 'Szukacie nocy, w której zadziałała pierwsza próbka leku. Mówili o niej w radiu. Nagranie jest w Transmisjach.' },
     { o: 'data', t: 'To noc z 2 na 3 listopada 2036 roku. Ustawcie tę datę w Atlasie nieba i sprawdźcie, w jakim znaku stoi każda planeta.' },
     { o: 'gdzie je ustawić', t: 'Teraz spójrzcie przez aparat na mapę nieba przy planszy i przesuńcie każdą planetę do jej gwiazdozbioru.' },

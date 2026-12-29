@@ -186,9 +186,9 @@
    "Dziewięciu na dziesięciu.",
    "Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.",
    "Zostało niebo. Pięć planet musi stanąć tak, jak stały tej nocy, gdy zadziałała pierwsza próbka.",
-   "Ktoś z was wie, jak wtedy wyglądało niebo. Karteczka z wieży pomoże mu sobie przypomnieć — wystarczy, że przyłoży ją do telefonu."
+   "Ktoś z was wie, jak wtedy wyglądało niebo. Karta z wieży pomoże mu sobie przypomnieć — wystarczy, że spojrzy na nią przez telefon."
   ],
-  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+3%'>W tamtych latach nikt nie patrzył w gwiazdy.</prosody><break time='385ms'/><prosody rate='+22%' pitch='+9%'>Wszyscy patrzyli w li<break time='110ms'/>li<break time='90ms'/>liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.</prosody><break time='385ms'/><prosody rate='+22%' pitch='+3%'>Dziewięciu na dziesięciu.</prosody><break time='385ms'/><prosody rate='+15%' pitch='+3%'>Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.</prosody><break time='385ms'/><prosody rate='+15%' pitch='+7%'>Zostało niebo. Pięć planet musi stanąć tak, jak stały tej nocy, gdy zadziałała pierwsza próbka.</prosody><break time='385ms'/><prosody rate='+19%' pitch='+6%'>Ktoś z was wie, jak wtedy wyglądało niebo. Karteczka z wieży pomoże mu sobie przypomnieć — wystarczy, że przyłoży ją do telefonu.</prosody></speak>"
+  "ssml": "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='pl-PL'><prosody rate='+14%' pitch='+3%'>W tamtych latach nikt nie patrzył w gwiazdy.</prosody><break time='385ms'/><prosody rate='+22%' pitch='+9%'>Wszyscy patrzyli w li<break time='110ms'/>li<break time='90ms'/>liczby. Zakażeni. Zmarli. Zakażeni. Zmarli.</prosody><break time='385ms'/><prosody rate='+22%' pitch='+3%'>Dziewięciu na dziesięciu.</prosody><break time='385ms'/><prosody rate='+15%' pitch='+3%'>Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.</prosody><break time='385ms'/><prosody rate='+15%' pitch='+7%'>Zostało niebo. Pięć planet musi stanąć tak, jak stały tej nocy, gdy zadziałała pierwsza próbka.</prosody><break time='385ms'/><prosody rate='+19%' pitch='+6%'>Ktoś z was wie, jak wtedy wyglądało niebo. Karta z wieży pomoże mu sobie przypomnieć — wystarczy, że spojrzy na nią przez telefon.</prosody></speak>"
  },
  {
   "key": "planety",

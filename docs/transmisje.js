@@ -161,7 +161,7 @@ const TRANSMISJE = {
     'Dziewięciu na dziesięciu.',
     'Ikcelug zniknął, zanim ktokolwiek zdążył go o cokolwiek zapytać.',
     'Zostało niebo. Pięć planet musi stanąć tak, jak stały tej nocy, gdy zadziałała pierwsza próbka.',
-    'Ktoś z was wie, jak wtedy wyglądało niebo. Karteczka z wieży pomoże mu sobie przypomnieć — wystarczy, że przyłoży ją do telefonu.' ] },
+    'Ktoś z was wie, jak wtedy wyglądało niebo. Karta z wieży pomoże mu sobie przypomnieć — wystarczy, że spojrzy na nią przez telefon.' ] },
   gazeta_2041: { kind: 'gazeta', after: 'tabliczki', torn: true, paper: 'KRONIKA DNIA', date: 'sobota, 15 czerwca 2041', title: 'Złoty Medal Ocalenia dla twórczyni ANT-36', lines: [
     'W piątą rocznicę wybuchu zarazy Rada Ocalenia Ludzkości wręczyła w Genewie pierwszy w historii Złoty Medal Ocalenia.',
     'Nagrodę przyznano za odkrycie ANT-36 — leku, który zatrzymał wirusa CH-36.',

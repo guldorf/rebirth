@@ -56,7 +56,7 @@ import { MindARThree } from 'mindar-image-three';
 // Obraz nieba = klapa schowka 296 × 104 mm (docs/ar/niebo.png, znacznik ar/niebo.mind). Telefon Astronoma rysuje nad nim 5 planet na 5 torach;
 // każdą przesuwa się palcem albo strzałkami po 12 znakach. Położenia: niebo/{0…4} = numer znaku. Mapa nie mówi, czy coś jest dobrze —
 // dopiero komplet uspokaja niebo: puzzles/planety = solved (klapę otwiera serwo na ten sam znak).
-// Dostęp: ?r=g1..g4 (link z ekranu gry albo z Atlasu), tylko Astronom i dopiero po przyłożeniu karteczki Atlas (atlas/nfc).
+// Dostęp: ?r=g1..g4 (link z ekranu gry albo z Atlasu), tylko Astronom i dopiero po odczytaniu karty Atlas aparatem (atlas/karta).
 // ?pokaz=1 = bez blokad i bez zapisu (piaskownica).
 const MM = 1 / 296, X0 = 9, DX = 278 / 12, TOR = i => 27 + 11.6 * i;      // jak w rekwizyty/generuj_niebo.py (wariant a)
 const poz = (mmx, mmy) => [(mmx - 148) * MM, (52 - mmy) * MM];
@@ -81,7 +81,7 @@ const lockedMsg = () => {
   const s = stepStatus(S, 'planety');
   if (s === 'locked') return 'Niebo jeszcze śpi. Wróć, gdy przyjdzie jego czas.';
   if (!(hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'))) return 'Mapa milczy. Czyta ją ktoś inny.';
-  if (!(S.atlas && S.atlas.nfc)) return 'Niebo jest zaszyfrowane. Obudzi je karteczka z wieży — przyłóż ją do telefonu.';
+  if (!(S.atlas && S.atlas.karta)) return 'Niebo jest zaszyfrowane. Obudzi je karta Atlas z wieży — spójrz na nią przez aparat.';
   return '';
 };
 if (!POKAZ) Store.on('', v => { S = v || {}; if (S.niebo && !ciagnie) PL.forEach((p, i) => { if (Number.isInteger(S.niebo[i])) st[i] = S.niebo[i]; }); if (stepStatus(S, 'planety') === 'solved' && !gotowe) { st = CEL.slice(); koniec(false); } ui(); });

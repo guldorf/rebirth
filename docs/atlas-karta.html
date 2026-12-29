@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a07">
+<title>REBIRTH · Karta Atlas</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0a07; color: #e8dcc0; font-family: Georgia, serif; overflow: hidden; }
+  #ar { position: fixed; inset: 0; }
+  .ov { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; background: #0d0a07; z-index: 10; }
+  .ov h1 { font-weight: normal; letter-spacing: .25em; color: #d9b45a; margin: 0; font-size: 26px; }
+  .ov p { max-width: 340px; line-height: 1.5; margin: 0; color: #c9b892; }
+  button { font: inherit; font-size: 18px; padding: 12px 28px; border-radius: 10px; border: 1px solid #b08d3a; background: #2a1f12; color: #f0d58a; }
+  a { color: #c9a24c; }
+  #hint { position: fixed; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 6; text-align: center; color: #f0d58a; font-size: 17px; line-height: 1.4; padding: 0 20px; text-shadow: 0 1px 5px #000; }
+  #gra { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 12px; z-index: 12; background: rgba(13,10,7,.7); padding: 6px 12px; border-radius: 14px; text-decoration: none; font-size: 15px; }
+  .hidden { display: none !important; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="common.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+} }
+</script>
+</head>
+<body>
+<div id="ar"></div>
+<a id="gra" href="#">‹ Gra</a>
+<div class="ov" id="start">
+  <h1>ATLAS NIEBA</h1>
+  <p>Zegarmistrz zamknął mapę nieba w małej karcie. Widzi ją tylko ktoś, kto umie czytać gwiazdy.</p>
+  <p>Połóż kartę na stole stroną z napisem ATLAS do góry i skieruj na nią aparat z ok. 15 cm.</p>
+  <button id="go">Włącz aparat</button>
+  <p id="err" style="color:#e07a5a"></p>
+  <p style="font-size:13px" id="tools"><a href="ar/atlas.png" target="_blank">Karta na ekran</a> · <a href="#" id="demo">Podgląd bez aparatu</a></p>
+</div>
+<div id="hint" class="hidden"></div>
+<script type="module">
+import * as THREE from 'three';
+// Krok „planety”: karta Atlas (druk 3D, cad/karta_atlas.py) jest znacznikiem AR — autor 2026-12-29, zamiast naklejki NFC.
+// Skierować aparat może każdy, ale mapę otwiera tylko telefon Astronoma z obudzonym talentem: zapis atlas/karta, planety krążą
+// nad kartą i po chwili otwiera się Atlas nieba (atlas.html). ?pokaz=1 = bez blokad i bez zapisu (piaskownica).
+const $ = id => document.getElementById(id), hint = t => { $('hint').classList.toggle('hidden', !t); $('hint').textContent = t || ''; };
+const QS = new URLSearchParams(location.search), POKAZ = QS.has('pokaz'), KTO = ROLES[QS.get('r')] ? QS.get('r') : null;
+const ATLAS = POKAZ ? 'atlas.html?pokaz=1' : 'atlas.html?g=' + encodeURIComponent(GAME_ID) + '&r=' + KTO;
+if (!POKAZ) $('tools').style.display = 'none';
+$('gra').href = POKAZ ? 'make.html#piaskownica' : 'index.html?g=' + encodeURIComponent(GAME_ID);
+let S = {}; if (!POKAZ) Store.on('', v => { S = v || {}; });
+const astronom = () => POKAZ || (KTO && hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'));
+const lockedMsg = () => POKAZ ? '' : !KTO ? 'Otwórz aparat z ekranu gry na swoim telefonie.' : stepStatus(S, 'planety') === 'locked' ? 'Karta jeszcze śpi. Wróć, gdy przyjdzie jej czas.' : '';
+
+// te same tory co na wydruku: karta 50 × 66 mm, środek torów (25; 40,2) od dołu
+const M = 1 / 50, root = new THREE.Group(), srodek = new THREE.Group(), kule = []; root.add(srodek); srodek.position.y = (40.2 - 33) * M; root.visible = false;
+[[5.6, 1.3, 78, '#cfc6b2'], [8.9, 1.75, 2, '#f3dba0'], [12.2, 1.5, 305, '#e07a4c'], [15.5, 2.5, 214, '#e2b277'], [18.6, 2.05, 151, '#d9c68a']].forEach(([R, q, a, c], i) => {
+  const k = new THREE.Mesh(new THREE.SphereGeometry(q * 1.25 * M, 28, 18), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .35, roughness: .6 }));
+  const tor = new THREE.Mesh(new THREE.TorusGeometry(R * M, .12 * M, 8, 90), new THREE.MeshBasicMaterial({ color: '#ffe2a0', transparent: true, opacity: 0 }));
+  srodek.add(k, tor); kule.push({ k, tor, R: R * M, a: a * Math.PI / 180, v: 2.4 / (1 + i * .55) });
+});
+const slonce = new THREE.Mesh(new THREE.SphereGeometry(2.6 * M, 28, 18), new THREE.MeshBasicMaterial({ color: '#ffe9b0' })); srodek.add(slonce);
+const lampa = new THREE.PointLight('#ffe2a0', 1.2); lampa.position.z = .1; srodek.add(lampa); root.add(new THREE.AmbientLight('#ffffff', 1.2));
+const CZAS = 5; let t = 0, ost = 0, otwarte = false;
+function krok(now, widac) {
+  const dt = Math.min(.1, now - ost); ost = now; if (!root.visible || !widac) return; t += dt;
+  const w = Math.min(1, t / 1.6), u = w * w * (3 - 2 * w);
+  kule.forEach(({ k, tor, R, a, v }, i) => { const b = a + v * Math.max(0, t - .6) * u, z = (6 + i * 2.2) * M * u; k.position.set(R * Math.cos(b), R * Math.sin(b), z + .02); tor.position.z = z + .02; tor.material.opacity = .75 * u; });
+  slonce.position.z = 5 * M * u + .02; slonce.scale.setScalar(1 + .08 * Math.sin(now * 4));
+  if (t > CZAS) otworz();
+}
+function otworz() { if (!otwarte) { otwarte = true; location.href = ATLAS; } }
+let proba = false;
+function znaleziona() {
+  if (!astronom()) { hint('Karta milczy. Mapy nieba są zaszyfrowane — odczyta je ktoś, kto umie czytać gwiazdy.'); if (!proba && KTO) { proba = true; logEvent(pname(KTO, S.meta), 'próbował(a) odczytać kartę Atlas — bez skutku'); } return false; }
+  if (!root.visible) { root.visible = true; setTimeout(otworz, 8000);   // raz złapana karta wystarczy, nawet gdy telefon ją potem zgubi
+    if (navigator.vibrate) navigator.vibrate(40); try { Snd.clank(true); } catch (e) {}
+    if (!POKAZ && !(S.atlas && S.atlas.karta)) { Store.set('atlas/karta', { t: Date.now(), by: KTO }); logEvent(pname(KTO, S.meta), 'Atlas nieba: karta odczytana aparatem'); } }
+  hint('Niebo się budzi…'); return true;
+}
+$('go').onclick = async () => {
+  const lm = lockedMsg(); if (lm) { $('err').textContent = lm; return; }
+  $('go').disabled = true; $('err').textContent = 'Uruchamiam aparat…'; Snd.unlock();
+  try {
+    const [{ MindARThree }, { lepszaKamera }] = await Promise.all([import('mindar-image-three'), import('./ar-kamera.js')]);
+    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: 'ar/atlas.mind?v=1', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 12 });
+    lepszaKamera(mind, { szer: 1280, wys: 720 });
+    const { renderer, scene, camera } = mind, anchor = mind.addAnchor(0); anchor.group.add(root); let widac = false;
+    const SZUKAM = 'Szukam karty… Pokaż stronę z napisem ATLAS.';
+    anchor.onTargetFound = () => { widac = true; znaleziona(); }; anchor.onTargetLost = () => { widac = false; hint(SZUKAM); };
+    await mind.start(); $('start').classList.add('hidden'); hint(SZUKAM);
+    renderer.setAnimationLoop(now => { krok(now / 1000, widac); renderer.render(scene, camera); });
+  } catch (e) { $('ar').replaceChildren(); $('go').disabled = false; $('err').textContent = Aparat.opis(e); }
+};
+$('demo').onclick = e => {
+  e.preventDefault(); $('start').classList.add('hidden');
+  const r = new THREE.WebGLRenderer({ antialias: true }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, .01, 20); sc.background = new THREE.Color(0x3a3026); $('ar').appendChild(r.domElement);
+  const tx = new THREE.TextureLoader().load('ar/atlas.png'); tx.colorSpace = THREE.SRGBColorSpace; sc.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 66 / 50), new THREE.MeshBasicMaterial({ map: tx })), root);
+  r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(innerWidth, innerHeight); const d = .85 / Math.tan(19 * Math.PI / 180) / Math.min(1, cam.aspect * 1.25); cam.position.set(0, -.5 * d, .86 * d); cam.lookAt(0, 0, 0);
+  znaleziona(); r.setAnimationLoop(now => { krok(now / 1000, true); r.render(sc, cam); });
+};
+</script>
+</body>
+</html>

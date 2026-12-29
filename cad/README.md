@@ -296,3 +296,7 @@ Prośba autora (nie było ich w plikach). → `stl/schowek_tryby/` + `podglad/sc
 ## Model 3D na stronie (docs/model.html)
 - Paski na ściankach, sześciokątach, segmencie 1, dachu wieży i folii chromowej są czytane z plików do druku: po zmianie wzoru uruchomić `python cad/model_wzor.py` → `docs/model_wzor.js` (i podnieść `?v=` w model.html).
 - Wieża w modelu = wieża w druku: patrząc z planszy ściany 1, 2, 3… idą w prawo od ściany 0 — pasek LED po prawej (strona nieba), korba i klapka kryptexu po lewej (strona trybów). Sam bęben (`BEBEN.scale.x = -1`) nie jest w druku odbity.
+
+## Karta Atlas nieba (`karta_atlas.py`, 2026-12-29)
+
+- 50 × 66 × 1,6 mm, dwa kolory, dysza 0,4: `stl/atlas/karta_atlas_baza.stl` (ciemna) + `karta_atlas_zloto.stl` = 1 obiekt, przodem (ATLAS) do stołu, bez podpór, warstwa 0,2. Wzór wpuszczony: przód 0,6 mm, tył 0,4 mm; najcieńsza linia 0,6. Skrypt robi też obraz znacznika `docs/ar/atlas.png`; po zmianie wzoru: `node rekwizyty/generuj_znacznik.js docs/ar/atlas.png docs/ar/atlas.mind <katalog>` i podbić `?v=` w `docs/atlas-karta.html`. Podgląd `podglad/karta_atlas.png`.

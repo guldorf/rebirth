@@ -418,13 +418,13 @@ const PIERSCIENIE_KX = [], KOD_KX = [11, 10, 8, 3, 15];
   for (const [y, h] of [[yk + 2, 4], [yk + 60.5, 3]]) { const z = cyl(40, h, MOSIADZ(), 64); z.position.set(0, y, 0); g.add(z); }
   const ok = box(3, 56, 1, mat(0xffcf6b, { emissive: new THREE.Color(0xffb84a), emissiveIntensity: 0.6 })); ok.position.set(0, yk + 31, 40.8); g.add(ok);   // znacznik odczytu
   dodaj('kryptex', g); rozstrzel(g, 0, 20, 60);
-  // strona z dziennika (oparta o ścianę 2) i karteczka Atlas (o ścianę 4) — obok kryptexu
+  // strona z dziennika (oparta o ścianę 2) i karta Atlas (o ścianę 4) — obok kryptexu
   const g2 = new THREE.Group(); g2.rotation.y = phi(2); wieza.add(g2);
   const strona = papier(46, 64, (c, W, H) => { c.fillStyle = '#3a2a18'; for (let k = 0; k < 14; k++) c.fillRect(30, 50 + k * 48, W - 60 - (k % 3) * 40, 4); });
   strona.rotation.set(-Math.PI / 2 + 0.12, 0, 0); strona.position.set(0, Y0 + 176 + 33, AP - GR - 5); g2.add(strona); dodaj('kryptex', g2);
   const g4 = new THREE.Group(); g4.rotation.y = phi(4); wieza.add(g4);
-  const atlas = box(30, 40, 1.2, mat(0x23364f, { roughness: 0.6 }));   // karteczka Atlas z naklejką NFC (2026-12-08)
-  atlas.rotation.x = 0.12; atlas.position.set(0, Y0 + 176 + 21, AP - GR - 4); g4.add(atlas); dodaj('kryptex', g4); }
+  const atlas = box(50, 66, 1.6, mat(0x141a2c, { roughness: 0.6 }));   // karta Atlas, druk 3D (cad/karta_atlas.py, 2026-12-29)
+  atlas.rotation.x = 0.12; atlas.position.set(0, Y0 + 176 + 33, AP - GR - 7); g4.add(atlas); dodaj('kryptex', g4); }
 // półka ze słupkami, serwo SG90 pod kryptexem, dźwignia + popychacz (czworobok z cad/kryptex_klapka.py; układ x = r·sin, z = r·cos)
 const napedKX = {};
 { const g = new THREE.Group(); wieza.add(g);
