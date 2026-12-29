@@ -33,6 +33,7 @@
 //   STEPM 2048 8          obróć o kroki (półkroki; 4096 = obrót), prędkość ms/krok     STEPT 1   skokowo co 1 s (0 = stop)
 //                         STEPT 500 = skok co 500 ms (reaktor pracuje — tryby 2× szybciej); liczby 1–10 = sekundy
 //   STEPK 64              tryby za korbą: tyle półkroków na klik enkodera (z ESP-NOW)
+//   STEPL 64              to samo na JEDNEJ płytce: silnik idzie za enkoderem podłączonym do tego ESP (najpierw ENC i STEP; −64 = odwrotnie, 0 = stop)
 //   STEPZ 1               tryby „zacięte” (po zalogowaniu): szarpnięcia do przodu i do tyłu, drżenie, pauzy; STEPZ 0 = stop
 //   SLOT 9,10,11,12,13,14,21 1,2,4,5,6,7,8   sloty baterii: nóżki A (plus, PWM) i B (minus, ADC + 10 kΩ do 3,3 V)
 //   SLOTF 31 0            światło w slotach z maski (bit 0 = slot 1); druga liczba = tryb (autor 2026-12-23):
@@ -47,7 +48,7 @@
 #include <esp_now.h>
 #include <Adafruit_NeoPixel.h>
 
-#define WERSJA "2026-12-23b"
+#define WERSJA "2026-12-29"
 #include "zdalnie.h"                 // wgrywanie przez Wi-Fi (OTA, strona, pobieranie z GitHuba)
 
 // ---------- wyjście na oba porty USB ----------
@@ -203,7 +204,7 @@ void dfCmd(uint8_t cmd, uint16_t par) {
 
 // ---------- silnik krokowy ----------
 int stPin[4] = { -1, -1, -1, -1 }; long stDoZrobienia = 0; int stMs = 2; uint32_t stOst = 0; int stFaza = 0;
-int stTakt = 0; uint32_t stTaktOst = 0; int stNaKlik = 0;
+int stTakt = 0; uint32_t stTaktOst = 0; int stNaKlik = 0; int stLokal = 0;   // stLokal: półkroki na klik własnego enkodera (jedna płytka, autor 2026-12-29)
 int stZgrzyt = 0, stZgFaza = 0; uint32_t stZgNast = 0;   // tryby „zacięte” po zalogowaniu (autor 2026-12-21)
 const uint8_t PolKroki[8] = { 0b1000, 0b1100, 0b0100, 0b0110, 0b0010, 0b0011, 0b0001, 0b1001 };
 void stPisz(int f) { for (int i = 0; i < 4; i++) digitalWrite(stPin[i], (PolKroki[f] >> (3 - i)) & 1); }
@@ -241,7 +242,7 @@ void stopWszystko() {
   if (pcaOk) for (int c = 0; c < 16; c++) pcaPisz(c, 0);
   encStop();
   if (dfStart) dfCmd(0x16, 0);
-  stDoZrobienia = 0; stTakt = 0; stNaKlik = 0; stZgrzyt = 0; stWylacz();
+  stDoZrobienia = 0; stTakt = 0; stNaKlik = 0; stLokal = 0; stZgrzyt = 0; stWylacz();
   for (int i = 0; i < nSl; i++) { pinMode(slA[i], INPUT); pinMode(slB[i], INPUT); }
   nSl = 0; slMaska = 0;
   nowTryb = 0;
@@ -250,7 +251,7 @@ void stopWszystko() {
 void pomoc() {
   const char* t[] = { "X stop | A 1,2 ADC mV | D 15,16 wejścia | W 8,9 I2C | SCAN | ADS 72 | MCP 32 | PCAF 1600 | PCA 0 2048",
                       "S pin us (0=puść) | SRODEK 10,11,12 serwa na 1500 us | L pin 0-1023 | O pin 0/1 | WS k pin n | WSF k r g b | WSP k i r g b | WSB k jasn | WSA k anim",
-                      "ENC clk dt | DF tx rx | DFV 0-30 | DFP n | DFS | STEP a,b,c,d | STEPM kroki ms | STEPT s lub ms (500 = reaktor) | STEPK n | STEPZ 1 zgrzyt",
+                      "ENC clk dt | DF tx rx | DFV 0-30 | DFP n | DFS | STEP a,b,c,d | STEPM kroki ms | STEPT s lub ms (500 = reaktor) | STEPK n | STEPL n | STEPZ 1 zgrzyt",
                       "WIFI sieć|hasło | NAZWA wieza | OTAHASLO x | AKTUALIZUJ [adres] | SIEC | RESTART",
                       "SLOT a1..a7 b1..b7 | SLOTF maska tryb | NOW 0/1/2 | I info" };
   for (auto s : t) wyslij(String("{\"t\":\"pomoc\",\"m\":\"") + s + "\"}");
@@ -349,6 +350,10 @@ void polecenie(String s) {
   else if (c == "STEPZ") { if (stPin[0] >= 0) { stZgrzyt = na ? a[0] : 0; stZgFaza = 0; stZgNast = millis(); if (stZgrzyt) stTakt = 0; ok("STEPZ"); } else blad("najpierw STEP"); }
   else if (c == "STEPT") { if (stPin[0] >= 0) { stTakt = na ? a[0] : 0; stTaktOst = millis(); ok("STEPT"); } else blad("najpierw STEP"); }
   else if (c == "STEPK") { if (stPin[0] >= 0) { stNaKlik = na ? a[0] : 0; ok("STEPK"); } else blad("najpierw STEP"); }
+  else if (c == "STEPL") {
+    if (stPin[0] < 0 || encA < 0) { blad("najpierw ENC i STEP"); return; }
+    stLokal = na ? a[0] : 0; stMs = 2; stTakt = 0; stZgrzyt = 0; encWyslane = encLicz / 4; if (!stLokal) { stDoZrobienia = 0; stWylacz(); } ok("STEPL");
+  }
   else if (c == "SLOT") {
     for (int i = 0; i < nSl; i++) { pinMode(slA[i], INPUT); pinMode(slB[i], INPUT); }
     nSl = 0; slMaska = 0; slTryb = 0; if (r == "-") { ok("SLOT koniec"); return; }
@@ -444,6 +449,7 @@ void loop() {
       else { stZgFaza = 0; stZgNast = t + random(250, 1600); }
     }
     if (stNaKlik && nowKliki) { noInterrupts(); long k = nowKliki; nowKliki = 0; interrupts(); stDoZrobienia += k * stNaKlik; }
+    if (stLokal && encA >= 0) { long k = encLicz / 4; if (k != encWyslane) { stDoZrobienia += (k - encWyslane) * stLokal; encWyslane = k; } }   // korba i silnik na jednej płytce
     if (stDoZrobienia && t - stOst >= (uint32_t)stMs) {
       stOst = t; int kier = stDoZrobienia > 0 ? 1 : -1; stFaza = (stFaza + kier + 8) % 8; stPisz(stFaza); stDoZrobienia -= kier;
       if (!stDoZrobienia) stWylacz();

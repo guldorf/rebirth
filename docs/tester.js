@@ -152,6 +152,17 @@ const TESTY = [
     ster: [{ typ: 'btn', label: 'wysyłaj do schowka (ESP-NOW)', cmd: 'NOW 1' }, { typ: 'btn', label: 'nie wysyłaj', cmd: 'NOW 0' }],
     uwagi: 'Jeden klik = 4 zmiany stanu (EC11). Jeśli kierunek odwrotny — zamień CLK i DT.' },
 
+  { id: 'korba_silnik', krok: 'zegary', esp: 'wieza', dowolny: true, nazwa: 'Korba kręci trybami — na jednym ESP',
+    opis: 'Próba na biurku (autor 2026-12-29): korba i silnik na tej samej płytce, bez drugiego ESP. Kręcisz korbą, a silnik idzie za nią w obie strony. W gotowej grze korba jest w wieży, a silnik w schowku i kliki idą przez radio.',
+    polacz: [{ nazwa: 'KY-040 (korba)', piny: [['+', 'ESP:3V3', 'pomaranczowy'], ['GND', 'ESP:GND', 'czarny'], ['CLK', 'ESP:GPIO' + W.enc_clk, 'zolty'], ['DT', 'ESP:GPIO' + W.enc_dt, 'bialy'], ['SW', '', '']], uwaga: 'SW (przycisk) niepodłączony' },
+      { nazwa: 'ULN2003 (sterownik)', piny: [['IN1', 'ESP:GPIO' + SCH.step[0], 'zolty'], ['IN2', 'ESP:GPIO' + SCH.step[1], 'bialy'], ['IN3', 'ESP:GPIO' + SCH.step[2], 'niebieski'], ['IN4', 'ESP:GPIO' + SCH.step[3], 'zielony'], ['+', 'ESP:3V3', 'pomaranczowy'], ['−', 'ESP:GND', 'czarny']],
+        uwaga: 'silnik we wtyczkę sterownika; dwa piny bez „−” i „+” połączone ze sobą. Plus z 3V3 tylko na tę próbę (sprawdzone 2026-12-28), w gotowej grze 5 V' }],
+    rysunek: 'img/korba_silnik.png',
+    start: ['ENC ' + W.enc_clk + ' ' + W.enc_dt, 'STEP ' + SCH.step.join(','), 'STEPL 64'],
+    widok: [{ typ: 'enc' }, { typ: 'st' }],
+    ster: [{ typ: 'btn', label: 'za korbą', cmd: 'STEPL 64' }, { typ: 'btn', label: 'za korbą, odwrotnie', cmd: 'STEPL -64' }, { typ: 'btn', label: 'szybciej (2×)', cmd: 'STEPL 128' }, { typ: 'btn', label: 'nie za korbą', cmd: 'STEPL 0' }, { typ: 'btn', label: '¼ obrotu bez korby →', cmd: 'STEPM 1024 2' }],
+    uwagi: 'Potrzebny program testowy z 29.12 albo nowszy. Gdy w komunikatach zobaczysz „nie znam: STEPL”, wgraj nowy program: przycisk „wgraj program TESTOWY (USB)” na górze strony. Jeden klik korby = 1/64 obrotu silnika; przy szybkim kręceniu silnik dogania korbę z opóźnieniem.' },
+
   { id: 'tryby', krok: 'zegary', esp: 'schowek', nazwa: 'Tryby w schowku — silnik 28BYJ-48',
     opis: 'Od zalogowania do „Zegarów” tryby się ZACINAJĄ (autor 2026-12-21): szarpną trochę do przodu, cofną, czasem zadrżą w miejscu i stoją — jakby coś w maszynie trzymało. Za korbą do końca „Zegarów”, potem tryby kręcą się same: co 1 s mały skok jak wskazówka sekundowa; gdy reaktor pracuje — co 0,5 s (2× szybciej), w czasie awarii stoją. Od 2026-12-18 pod pleksą 9 kół (8 planet + Pluton).',
     polacz: [{ nazwa: 'ULN2003 (sterownik)', piny: [['IN1', 'ESP:GPIO' + SCH.step[0], 'zolty'], ['IN2', 'ESP:GPIO' + SCH.step[1], 'bialy'], ['IN3', 'ESP:GPIO' + SCH.step[2], 'niebieski'], ['IN4', 'ESP:GPIO' + SCH.step[3], 'zielony'], ['+ (5–12 V)', 'ESP:5V', 'czerwony'], ['−', 'ESP:GND', 'czarny']],

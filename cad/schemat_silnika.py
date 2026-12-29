@@ -1,9 +1,10 @@
 # REBIRTH — rysunek podłączenia testu silnika: ESP32-S3 schowka → sterownik ULN2003 → silnik 28BYJ-48 (autor 2026-12-28: „pokaż płytkę sterownika”).
 # Nóżki jak w docs/tester.js (SCH.step = 38, 39, 40, 41). Wynik: docs/img/silnik_uln2003.png (widać go też w testerze, karta „Tryby w schowku”).
-import os, math
+import os, math, sys
 from PIL import Image, ImageDraw, ImageFont
 from esp_podstawka import LEWE, PRAWE
-TU = os.path.dirname(os.path.abspath(__file__))
+# Uruchomione z „korba”: drugi rysunek, docs/img/korba_silnik.png — korba KY-040 i silnik na jednym ESP (autor 2026-12-29), plus z 3V3.
+TU = os.path.dirname(os.path.abspath(__file__)); KORBA = 'korba' in sys.argv
 W, H, CIE = 1900, 1330, '#2a241c'
 im = Image.new('RGB', (W, H), '#f7f3ea'); d = ImageDraw.Draw(im)
 f = lambda n, b=True: ImageFont.truetype(rf'C:\Windows\Fonts\arial{"bd" if b else ""}.ttf', n)
@@ -15,8 +16,8 @@ def kab(p, k, w=10):
 def rr(b, r, k, o=None, w=2): d.rounded_rectangle(b, r, fill=k, outline=o, width=w)
 KOL = {'38': ('IN1', '#f2c81e'), '39': ('IN2', '#ffffff'), '40': ('IN3', '#2f86e0'), '41': ('IN4', '#3fae52'), '5V': ('+', '#e53935'), 'G': ('−', '#222222')}
 
-tx(40, 52, 'Test silnika: ESP32-S3 → sterownik ULN2003 → silnik 28BYJ-48', 42)
-tx(40, 102, 'Sześć przewodów między płytkami i jedna wtyczka od silnika. Liczą się napisy na płytkach, układ części na Twojej może być trochę inny.', 24, '#5a5042', b=False)
+if not KORBA: tx(40, 52, 'Test silnika: ESP32-S3 → sterownik ULN2003 → silnik 28BYJ-48', 42)
+if not KORBA: tx(40, 102, 'Sześć przewodów między płytkami i jedna wtyczka od silnika. Liczą się napisy na płytkach, układ części na Twojej może być trochę inny.', 24, '#5a5042', b=False)
 
 # --- ESP32-S3 (z góry, USB na dole) ---
 X0, X1, Y0, KR = 200, 520, 160, 38; yp = lambda k: Y0 + 120 + KR * k; Y1 = yp(21) + 45
@@ -28,6 +29,7 @@ for x, s in ((X0 + 95, 'RST'), (X1 - 95, 'BOOT')): rr((x - 24, 900, x + 24, 948)
 for x in (X0 + 95, X1 - 95): rr((x - 38, Y1 - 62, x + 38, Y1 + 12), 10, '#cfd4d8', '#8b9299', 3)
 xu = X1 - 95; rr((xu - 30, Y1 + 8, xu + 30, Y1 + 62), 8, '#3a3f45'); d.line((xu, Y1 + 62, xu, H), fill='#3a3f45', width=18)
 UZ = {('L', 20): '5V', ('P', 6): '41', ('P', 7): '40', ('P', 8): '39', ('P', 9): '38', ('P', 21): 'G'}
+if KORBA: UZ = {k: v for k, v in UZ.items() if v != '5V'} | {('L', 0): '3V3', ('L', 1): '3V3', ('L', 7): '15', ('L', 8): '16', ('L', 21): 'G'}
 for st, L, x, xt, a in (('L', LEWE, X0 + 16, X0 + 34, 'lm'), ('P', PRAWE, X1 - 16, X1 - 34, 'rm')):
     for k, n in enumerate(L):
         u = UZ.get((st, k)); y = yp(k); assert u is None or n == u, (n, u)
@@ -74,11 +76,31 @@ def pasek(x, y, s, k):
 for i, n in enumerate(('41', '40', '39', '38')):
     s, k = KOL[n]; y0, y1 = yp(PRAWE.index(n)), yi[s]; kab([(X1 - 16, y0), (600, y0), (660, y1), (XI, y1)], k); pasek(765, y1, f'{n} → {s}', k)
 yg = yp(21); kab([(X1 - 16, yg), (XM, yg), (XM, YZ)], '#222222'); pasek(740, yg, 'G → −', '#222222')
-y5 = yp(20); yd = Y1 + 105; kab([(X0 + 16, y5), (90, y5), (90, yd), (XP, yd), (XP, YZ)], '#e53935'); pasek(740, yd, '5V → +', '#e53935')
+y5 = yp(20); yd = Y1 + 105
+if not KORBA: kab([(X0 + 16, y5), (90, y5), (90, yd), (XP, yd), (XP, YZ)], '#e53935'); pasek(740, yd, '5V → +', '#e53935')
 rr((xu - 9, yd + 12, xu + 9, H + 5), 0, '#3a3f45'); tx(xu + 26, H - 40, 'USB do komputera', 22, '#5a5042', b=False)
 
+if KORBA:                                                                   # szersza kartka, z lewej korba
+    DX = 520; im2 = Image.new('RGB', (W + DX, H), '#f7f3ea'); im2.paste(im, (DX, 0)); im, d = im2, ImageDraw.Draw(im2)
+    tx(40, 52, 'Korba kręci silnikiem — wszystko na jednym ESP32-S3', 42)
+    tx(40, 102, 'Dziesięć przewodów i jedna wtyczka od silnika. Liczą się napisy na płytkach.', 24, '#5a5042', b=False)
+    KX0, KX1, KY0, KY1 = 60, 380, 420, 800; rr((KX0, KY0, KX1, KY1), 14, '#26303c', '#10151b', 4); tx((KX0 + KX1) / 2, KY0 - 30, 'KORBA KY-040', 30, a='mm')
+    rr((KX0 + 24, KY0 + 95, KX0 + 204, KY0 + 285), 10, '#c3c8cd', '#7b8288', 3); cx, cy = KX0 + 114, KY0 + 190
+    d.ellipse((cx - 62, cy - 62, cx + 62, cy + 62), fill='#aeb3b8', outline='#7b8288', width=3); d.ellipse((cx - 36, cy - 36, cx + 36, cy + 36), fill='#e4e7ea', outline='#7b8288', width=3); d.rectangle((cx + 18, cy - 30, cx + 38, cy + 30), fill='#aeb3b8')
+    tx(cx, KY0 + 320, 'oś korby', 22, 'white', b=False, a='mm')
+    pk = {'CLK': 470, 'DT': 540, 'SW': 610, '+': 680, 'GND': 750}; px = KX1 - 24; rr((px - 20, 440, px + 20, 780), 4, '#1b1b1d')
+    for s, y in pk.items(): d.rectangle((px - 9, y - 9, px + 9, y + 9), fill='#e8c04a'); tx(px - 32, y, s, 26, 'white' if s != 'SW' else '#8e959c', a='rm')
+    ex = DX + X0 + 16; OR = '#ff8f1f'
+    kab([(px, pk['+']), (450, pk['+']), (450, yp(1)), (ex, yp(1))], OR)
+    kab([(px, pk['CLK']), (610, pk['CLK']), (650, yp(7)), (ex, yp(7))], '#f2c81e'); kab([(px, pk['DT']), (610, pk['DT']), (650, yp(8)), (ex, yp(8))], '#ffffff')
+    kab([(px, pk['GND']), (450, pk['GND']), (450, yp(21)), (ex, yp(21))], '#222222')
+    pasek(535, pk['CLK'], 'CLK → 15', '#f2c81e'); pasek(535, pk['DT'], 'DT → 16', '#ffffff'); pasek(575, yp(1), '+ → 3V3', OR); pasek(575, yp(21), 'GND → G', '#222222')
+    xr, yr = DX + 850, UY1 + 50                                              # plus sterownika: drugi pin 3V3, górą nad ESP
+    kab([(ex, yp(0)), (660, yp(0)), (660, 138), (xr, 138), (xr, yr), (DX + XP, yr), (DX + XP, YZ)], OR); pasek(DX + 690, 138, '3V3 → +', OR)
+    yd = Y1 + 105; xu += DX; W += DX
 # --- kolejność ---
-x, y = 1130, 960; rr((x - 30, y - 45, W - 30, H - 30), 18, '#fffdf7', '#c8bda4', 3); tx(x, y, 'Kolejność', 28)
-for i, s in enumerate(('1. Odłącz USB i połącz przewody jak na rysunku.', '2. Wciśnij wtyczkę silnika w białe gniazdo.', '3. Dwa piny bez „−” i „+” połącz ze sobą (zworka).', '4. Podłącz USB, w testerze „Start testu”,', '    potem „¼ obrotu →”. Diody A–D migają,', '    a wałek obraca się o ćwierć obrotu.')): tx(x, y + 46 + 36 * i, s, 24, b=False)
-tx(x, y + 272, 'Nigdy nie łącz „+” z „−”.', 24, '#b23b1e'); tx(x, y + 306, 'To ESP nie daje 5 V z USB: na krótką próbę plus z 3V3.', 24, '#b23b1e')
-p = os.path.join(TU, '..', 'docs', 'img', 'silnik_uln2003.png'); im.save(p, optimize=True); print('ok', os.path.getsize(p) // 1024, 'kB')
+x, y = W - 770, 960; rr((x - 30, y - 45, W - 30, H - 30), 18, '#fffdf7', '#c8bda4', 3); tx(x, y, 'Kolejność', 28)
+KROKI = ('1. Odłącz USB i połącz przewody jak na rysunku.', '2. Wciśnij wtyczkę silnika w białe gniazdo.', '3. Dwa piny bez „−” i „+” połącz ze sobą (zworka).', '4. Podłącz USB, w testerze karta „Korba kręci', '    trybami — na jednym ESP” i „Start testu”.', '5. Kręć korbą: silnik idzie za nią w obie strony.') if KORBA else ('1. Odłącz USB i połącz przewody jak na rysunku.', '2. Wciśnij wtyczkę silnika w białe gniazdo.', '3. Dwa piny bez „−” i „+” połącz ze sobą (zworka).', '4. Podłącz USB, w testerze „Start testu”,', '    potem „¼ obrotu →”. Diody A–D migają,', '    a wałek obraca się o ćwierć obrotu.')
+for i, s in enumerate(KROKI): tx(x, y + 46 + 36 * i, s, 24, b=False)
+tx(x, y + 272, 'Nigdy nie łącz „+” z „−”.', 24, '#b23b1e'); tx(x, y + 306, 'Plus z 3V3 tylko na tę próbę. W grze silnik dostaje 5 V.' if KORBA else 'To ESP nie daje 5 V z USB: na krótką próbę plus z 3V3.', 24, '#b23b1e')
+p = os.path.join(TU, '..', 'docs', 'img', 'korba_silnik.png' if KORBA else 'silnik_uln2003.png'); im.save(p, optimize=True); print('ok', os.path.getsize(p) // 1024, 'kB')

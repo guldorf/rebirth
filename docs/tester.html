@@ -152,7 +152,7 @@ function rysujListe() {
 }
 function poz(t) {
   return '<div class="poz' + (aktywny && aktywny.id === t.id ? ' akt-w' : '') + '" data-id="' + t.id + '">' + esc(t.esp ? t.nazwa : (t.nazwa.split(' — ')[0])) +
-    ' <span class="esp ' + (t.esp || '') + '">' + (t.esp ? ESP_N[t.esp] : 'bez prądu') + '</span><span class="ok-z">' + znak(t.id) + '</span></div>';
+    ' <span class="esp ' + (t.esp || '') + '">' + (t.dowolny ? '1 ESP' : t.esp ? ESP_N[t.esp] : 'bez prądu') + '</span><span class="ok-z">' + znak(t.id) + '</span></div>';
 }
 
 // ---------- schemat ----------
@@ -171,7 +171,7 @@ function schemat(t) {
   const H = Math.max(y, 46 + espP.length * RH + 20);
   let s = '<svg width="' + (xK + wK + 150) + '" height="' + H + '" font-family="Segoe UI, sans-serif" font-size="12">';
   s += '<rect x="' + xE + '" y="14" width="' + wE + '" height="' + (espP.length * RH + 40) + '" rx="8" fill="#1f2a1f" stroke="#4f7a4f"/>';
-  s += '<text x="' + (xE + 10) + '" y="33" fill="#9fd09f" font-weight="600">ESP32-S3 ' + (t.esp === 'schowek' ? 'schowka' : 'wieży') + '</text>';
+  s += '<text x="' + (xE + 10) + '" y="33" fill="#9fd09f" font-weight="600">ESP32-S3 ' + (t.dowolny ? '' : t.esp === 'schowek' ? 'schowka' : 'wieży') + '</text>';
   espP.forEach(n => s += '<text x="' + (xE + wE - 10) + '" y="' + (yE(n) + 4) + '" fill="#e8e8e8" text-anchor="end">' + n + '</text><circle cx="' + (xE + wE) + '" cy="' + yE(n) + '" r="3" fill="#cfcfcf"/>');
   komp.forEach(k => {
     s += '<rect x="' + xK + '" y="' + k.y + '" width="' + wK + '" height="' + (24 + k.piny.length * RH) + '" rx="8" fill="#2a2116" stroke="#8a6a2c"/>';
@@ -211,7 +211,7 @@ function wybierz(id) {
   history.replaceState(null, '', location.pathname + location.search.replace(/[?&]t=[^&]*/, '') + '#' + id);
   const t = aktywny; let h = '<h2>' + esc(t.nazwa) + '</h2>';
   if (t.esp) {
-    h += '<p class="op">' + esc(t.opis) + '</p><div class="row" style="gap:8px;align-items:center"><button class="btn" id="bStart">▶ Start testu</button><span class="esp ' + t.esp + '">podłącz ' + ESP_N[t.esp] + '</span><span class="stan" id="stTestu"></span></div>';
+    h += '<p class="op">' + esc(t.opis) + '</p><div class="row" style="gap:8px;align-items:center"><button class="btn" id="bStart">▶ Start testu</button><span class="esp ' + t.esp + '">podłącz ' + (t.dowolny ? 'dowolny ESP32-S3' : ESP_N[t.esp]) + '</span><span class="stan" id="stTestu"></span></div>';
     if (t.rysunek) h += '<div class="sekcja">JAK PODŁĄCZYĆ</div><a href="' + t.rysunek + '" target="_blank"><img src="' + t.rysunek + '" alt="rysunek podłączenia" style="display:block;width:100%;max-width:1100px;border-radius:10px;margin:8px 0"></a>';
     h += '<div class="sekcja">SCHEMAT</div><div class="sch">' + schemat(t) + '</div>' + tabelaPolaczen(t);
     if (t.widok.length) h += '<div class="sekcja">ODCZYTY NA ŻYWO</div><div class="wid" id="wid"></div>';
