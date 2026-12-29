@@ -172,7 +172,7 @@ const TESTY = [
     widok: [{ typ: 'st' }, { typ: 'now' }],
     ster: [{ typ: 'btn', label: '¼ obrotu →', cmd: 'STEPM 1024 2' }, { typ: 'btn', label: '¼ obrotu ←', cmd: 'STEPM -1024 2' }, { typ: 'btn', label: 'skokowo co 1 s', cmd: 'STEPT 1' }, { typ: 'btn', label: 'reaktor: co 0,5 s', cmd: 'STEPT 500' }, { typ: 'btn', label: 'zgrzyt (po zalogowaniu)', cmd: 'STEPZ 1' }, { typ: 'btn', label: 'stop zgrzytu', cmd: 'STEPZ 0' }, { typ: 'btn', label: 'stop skoków', cmd: 'STEPT 0' },
       { typ: 'btn', label: 'za korbą (odbieraj ESP-NOW)', cmd: ['NOW 2', 'STEPK 64'] }, { typ: 'btn', label: 'nie za korbą', cmd: ['STEPK 0', 'NOW 0'] }],
-    uwagi: 'Za korbą: na ESP wieży test „korba” z „wysyłaj do schowka”, tu „za korbą” — licznik ESP-NOW rośnie przy kręceniu.' },
+    uwagi: 'Za korbą: na ESP wieży test „korba” z „wysyłaj do schowka”, tu „za korbą” — licznik ESP-NOW rośnie przy kręceniu. SPRAWDZONE 2026-12-29 na dwóch ESP32-S3 (bez zapisanej sieci Wi-Fi). Obie płytki muszą być bez sieci albo w tej samej sieci, inaczej się nie słyszą.' },
 
   // ---------- AKT III ----------
   { id: 'totemy', krok: 'totemy', esp: 'wieza', nazwa: 'Totemy — pola Słońce i Księżyc, pierścienie LED',
