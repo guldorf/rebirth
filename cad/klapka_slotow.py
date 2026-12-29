@@ -19,9 +19,8 @@
 #   - pokrywa z wypełnieniem (tory suwaków, gniazdo tarczy), na wierzchu fazy Księżyca przy każdym torze i strzałka obrotu
 #     (znaki zlicowane w drugim kolorze). Od 2026-12-24 (autor: „tak, na spód”) przykręcona 4 wkrętami M2 × 5
 #     stożkowymi OD SPODU obudowy — wierzch bez otworów, do wkrętów jest dostęp dopiero po wyjęciu klapki.
-#   - pokrętło Ø28 × 6 z podcięciem pod palce (od 2026-12-24, pudełko 110 mm; wcześniej Ø22 × 3, bo nad nim leży wieża). Koniec wałka to
-#     TRÓJKĄT z jednym ściętym rogiem (autor 2026-12-26, wcześniej ścięcie D wchodziło ciężko; luz 0,2, fazki) — pasuje tylko jednym
-#     sposobem, wchodzi w tarczę (klej) i od spodu trzyma go piąty wkręt M2 × 5.
+#   - pokrętło Ø28 × 6 z podcięciem pod palce. Od 2026-12-29 (autor: trójkąt za słaby, pokrętło przekręcało się w miejscu) tarcza ma czop
+#     Ø16, który wchodzi 4 mm w pokrętło jako sześciokąt z jednym ściętym rogiem; od spodu ściąga je piąty wkręt M2 × 8.
 # 2026-12-25: UKŁAD OD NOWA (autor, rysunek: tory w pasie przy brzegu, z dala od złączy pogo — ich magnesy trzymałyby środkowy
 #   suwak, a piny wystają ok. 1 mm): 3 tory JEDEN ZA DRUGIM wzdłuż jednego długiego boku (x = KX), po 7 faz co 10 mm. Płyta N idzie
 #   przez całą klapkę: 2 zaczepy 40 mm w boku bez torów, a jej krawędź to „grzebień” — opiera się o piasty suwaków, wcięcie ma tylko
@@ -52,7 +51,6 @@ A0, A1 = SK, SK + RYG_T                    # warstwa rygli
 B0, C0 = A1 + 0.2, FT - 1.0                   # spód wypełnienia pokrywy / spód płyty pokrywy (wierzch FT)
 SUW0, SUW1 = A1 + 0.1, FT - 1.2               # górna część suwaka (w torze pokrywy, 0,2 pod nią); piasta niżej, do dna obudowy
 PIA_R, PIA_L = 5.75, 0.4                 # piasta z magnesem w warstwie rygli i jej luz w kanale
-WAL_R, WAL_LUZ = 3.2, 0.2                # wałek pokrętła i luz trójkąta w tarczy (na stronę)
 POK_R, POK_H = 14.0, 5.9                 # pokrętło Ø28 × 6 (autor 2026-12-24: „jak jest więcej luzu, możesz powiększyć pokrętło”; było Ø22 × 3)
 POK_PROFIL = [(0, 0), (12.0, 0), (12.0, 0.8), (14.0, 2.8), (14.0, 4.5), (12.5, 5.9), (0, 5.9)]   # (r, z): podcięcie pod palce, faza u góry
 SKOK = 6.0                               # ruch rygli
@@ -138,38 +136,58 @@ def obudowa():
     return o
 
 
-def trojkat(luz=0.0):
-    """koniec wałka: trójkąt z zaokrąglonymi rogami, róg przy 0° ścięty (pasuje jednym sposobem); cały mieści się w otworze pokrywy"""
-    r0 = 0.5; a = WAL_R - r0
-    t = m3.CrossSection([[(a * math.cos(math.radians(k)), a * math.sin(math.radians(k))) for k in (0, 120, 240)]]).offset(r0, m3.JoinType.Round, 2.0, 32)
-    return (t ^ prost(-5, 2.5, -5, 5)).offset(luz, m3.JoinType.Miter)
-
-
-def tarcza(kat):
+def tarcza(kat, zeberka=True):
     """kat = położenie czopu 1 (30 zamknięte, −30 otwarte); obraca się cała z pokrętłem"""
-    return tarcza0().rotate([0, 0, kat - KAT])
+    return tarcza0(zeberka).rotate([0, 0, kat - KAT])
 
 
-# Połączenie tarcza–pokrętło (autor 2026-12-28: „abym mógł go połączyć z pokrętłem za pomocą śrubki”): trójkąt zwęża się na końcu
-# jak klin, a wkręt M2 stożkowy od spodu wciąga wałek w tarczę do oporu (bez luzu i bez kleju). Zamiast dna 0,4 drukowanego
-# w powietrzu jest lej i piasta w dół (mieści się między języczkami rygli, wolny promień 2,3). Łeb chowa się w piaście.
-KL_Z, KL_Z0, KL_R0 = 4.4, 3.7, 1.25       # lej: początek (z) i dno; na dnie jest już okrągły (rogi trójkąta nie przecinają piasty)
+# Połączenie tarcza–pokrętło OD NOWA (autor 2026-12-29: „pokrętło za luźno chodzi, przekręca się w miejscu, ten trójkąt w środku jest za
+# słaby”). Trójkąt Ø6,4 trzymał na wysokości 0,4 mm. Teraz tarcza ma gruby czop Ø16, który przechodzi przez pokrywę i wchodzi 4 mm w głąb
+# pokrętła jako SZEŚCIOKĄT z jednym ściętym rogiem (pasuje jednym sposobem). 10 cienkich żeberek przy rogach zgniata się przy wciskaniu i kasuje luz.
+# Środkiem pokrętła idzie słupek z gwintem: ten sam wkręt M2 stożkowy od spodu ściąga całość. Otwór w pokrywie Ø17 zamiast Ø6,8.
+OTW_R = 8.5                              # otwór w pokrywie (przykrywa go pokrętło, u spodu Ø24)
+CZ_R, CZ_LUZ, CZ_ZEB = 8.0, 0.12, 0.2   # czop: promień (rogi sześciokąta), luz na stronę w pokrętle, wysokość żeberek
+CZ_Z1, CZ_Z2, CZ_Z = 6.1, 7.2, 10.4      # do CZ_Z1 okrągły, do CZ_Z2 przechodzi w sześciokąt (druk bez podpór), koniec czopa = dno gniazda
+TAR_Z = SUW1 - 0.2                       # wierzch kołnierza tarczy Ø19 (pod pokrywą)
+SLP_R, SLP_L, SLP_Z0, SLP_Z1 = 2.6, 0.2, 4.0, 5.55   # słupek pokrętła: promień, luz, stożkowy koniec od–do
 PIAS_R, PIAS_Z = 2.05, 2.5               # piasta w dół: promień, spód = łeb wkrętu (piny pogo sięgają z 1,5)
 WT_R, WT_D = 1.85, 1.1                   # gniazdo łba stożkowego: promień u dołu, promień przelotu
 
 
-def lej(z1):                             # gniazdo wałka: trójkąt z luzem od KL_Z do z1, niżej zwęża się do koła
-    return ext(trojkat(WAL_LUZ), KL_Z, z1) + m3.Manifold.batch_hull([ext(trojkat(WAL_LUZ), KL_Z, KL_Z + 0.001), ext(kolo(KL_R0, n=48), KL_Z0, KL_Z0 + 0.001)])
+def szesciokat(luz=0.0):                 # róg przy 0° ścięty
+    s = m3.CrossSection([[(CZ_R * math.cos(math.radians(k)), CZ_R * math.sin(math.radians(k))) for k in range(0, 360, 60)]])
+    return ((s ^ kolo(CZ_R - 0.25)) ^ prost(-9, CZ_R - 1.3, -9, 9)).offset(luz, m3.JoinType.Miter)
 
 
-def tarcza0():
-    d = ext(kolo(9.5), B0, SUW1) + ext(kolo(PIAS_R, n=64), PIAS_Z, B0 + 0.01)
-    d -= lej(SUW1 + 1) + ext(kolo(WT_D, n=32), PIAS_Z - 1, KL_Z)
+def czop(luz=0.0, z0=0.0, z1=CZ_Z):      # koło Ø16 → sześciokąt
+    m = ext(kolo(CZ_R + luz), min(z0, CZ_Z1), CZ_Z1) + ext(szesciokat(luz), CZ_Z2 - 0.001, z1)
+    return m + m3.Manifold.batch_hull([ext(kolo(CZ_R + luz), CZ_Z1 - 0.001, CZ_Z1), ext(szesciokat(luz), CZ_Z2 - 0.001, CZ_Z2)])
+
+
+def slupek(luz=0.0, z1=CZ_Z + 0.01):     # środek pokrętła (luz > 0: otwór na niego w tarczy), koniec stożkowy
+    r = SLP_R + luz
+    return ext(kolo(r, n=64), SLP_Z1, z1) + m3.Manifold.cylinder(SLP_Z1 - SLP_Z0, 1.05 + luz, r, 64).translate([0, 0, SLP_Z0 + (0 if luz else 0.25)])
+
+
+def tarcza0(zeberka=True):
+    d = ext(kolo(9.5), B0, TAR_Z) + czop(z0=B0) + ext(kolo(PIAS_R, n=64), PIAS_Z, B0 + 0.01)
+    d += m3.Manifold.cylinder(0.5, CZ_R + 0.4, CZ_R - 0.1, SEGN).translate([0, 0, TAR_Z - 0.01])   # skos pod kołnierzem (druk czopem w dół)
+    if zeberka:
+        ap = CZ_R * math.cos(math.pi / 6)
+        for k in range(6):
+            for y in (-2.6, 2.6):                                            # przy rogach, bo tam trzymają przed obrotem (poza ściętym rogiem)
+                if (k, y) not in ((0, -2.6), (5, 2.6)): d += m3.Manifold.batch_hull([ext(prost(ap - 0.3, ap + e, y - 0.3, y + 0.3), q, q + 0.01) for q, e in ((CZ_Z2 + 0.2, CZ_ZEB), (CZ_Z - 0.9, CZ_ZEB), (CZ_Z - 0.3, -0.05))]).rotate([0, 0, 30 + 60 * k])
+    d -= slupek(SLP_L, CZ_Z + 1) + ext(kolo(WT_D, n=32), PIAS_Z - 1, SLP_Z1)
     d -= m3.Manifold.cylinder(WT_R - WT_D, WT_R, WT_D, 48).translate([0, 0, PIAS_Z]) + ext(kolo(WT_R, n=48), PIAS_Z - 1, PIAS_Z + 0.001)
-    for i in range(3): d -= ext(trojkat(WAL_LUZ + 0.1 * (i + 1)), SUW1 - 0.3 + 0.1 * i, SUW1 + 1)   # fazka wejścia (ta strona leży na stole — zgniot 1. warstwy nie przeszkadza)
+    d -= ext(kolo(20) - szesciokat(-0.35), CZ_Z - 0.3, CZ_Z + 1)                                      # stopień na 1. warstwę (ta strona leży na stole)
     for a in (KAT, KAT + 180):
         d += ext(kolo(1.5, RC * math.cos(math.radians(a)), RC * math.sin(math.radians(a)), 32), SK + 0.2, B0 + 0.01)
     return d
+
+
+def szablon():
+    """pomoc do przeróbki już wydrukowanej pokrywy: kołek w stary otwór Ø6,8, krążek Ø17 do odrysowania nowego otworu"""
+    return ext(kolo(OTW_R), 0, 1.6) + ext(kolo(3.2, n=64), 1.59, 3.4) + m3.Manifold.cylinder(0.5, 3.2, 2.8, 64).translate([0, 0, 3.39])
 
 
 def wkret_tarczy(l=8.0):                 # M2 stożkowy (rdzeń Ø1,6), łeb równo ze spodem piasty
@@ -183,8 +201,10 @@ def pok_rowki():
 def pokretlo(kat=KAT):
     p = m3.CrossSection([POK_PROFIL], m3.FillRule.NonZero).revolve(SEGN).translate([0, 0, FT + 0.2]) - ext(pok_rowki(), FT, FT + POK_H + 1)
     p -= ext(stadion(3.0, 0, 10.5, 0, 1.0), FT + POK_H - 0.6, FT + POK_H + 1)   # wskaźnik (rowek)
-    p += ext(kolo(WAL_R, n=64), SUW1 + 0.1, FT + 0.21) + (lej(SUW1 + 0.11) ^ ext(trojkat(), KL_Z0 + 0.1, SUW1 + 0.11))   # walec w otworze pokrywy, niżej trójkąt zakończony klinem
-    p -= ext(kolo(0.85, n=24), PIAS_Z, PIAS_Z + 8.4)                      # pod wkręt M2 × 8 (albo × 5) stożkowy od spodu tarczy; nad nim 1,2 mm
+    p -= czop(CZ_LUZ, z0=0) - slupek()                                    # gniazdo na czop tarczy (dno siada na czopie), w środku słupek z gwintem
+    for i in range(3): p -= ext(kolo(CZ_R + CZ_LUZ + 0.1 * (i + 1)), 0, FT + 0.2 + 0.3 - 0.1 * i)   # fazka wejścia
+    p += slupek() - ext(prost(-9, 9, -9, 9), CZ_Z + 0.005, 20)
+    p -= ext(kolo(0.85, n=24), PIAS_Z, PIAS_Z + 8.2)                      # pod wkręt M2 × 8 stożkowy od spodu tarczy
     return p.rotate([0, 0, kat - KAT])
 
 
@@ -279,7 +299,7 @@ def znaki_2d():
 def pokrywa():
     w = ext(prost(-FX, FX, -FY, FY), C0, FT) + ext(prost(-IX + 0.2, IX - 0.2, -IY + 0.2, IY - 0.2), B0, C0 + 0.01)
     for c in kanaly_2d() + wyciecia_2d(): w -= ext(c, B0 - 1, C0)
-    w -= ext(kolo(9.75), B0 - 1, C0) + ext(kolo(WAL_R + 0.2, n=64), B0 - 1, FT + 1)
+    w -= ext(kolo(9.75), B0 - 1, C0) + ext(kolo(OTW_R), B0 - 1, FT + 1)
     for i in range(11):                                                      # odciążenie obok torów (żebra 2 mm)
         for x0, x1 in ((-37.5, -9.0), (-7.0, 20.8)):
             p = prost(x0, x1, -127.7 + i * 23.4, -127.7 + i * 23.4 + 21.4)
@@ -465,7 +485,7 @@ def kontrole():
         mx = max(mx, kol(n, O), kol(s, O), kol(n, s), kol(D, n), kol(D, s), kol(D, fix), kol(K, fix), kol(n, P), kol(s, P),
                  *[kol(q, n) for q in S3], *[kol(q, fix) for q in S3], *[kol(q, D) for q in S3])
     print(f'  dobra kombinacja, obrót 0…60°: rygle / obudowa, pokrywa, tarcza, suwaki: {mx:.3f}  (rygle cofają się o {stan(1)[1]:.1f} mm)')
-    Wt = wkret_tarczy(); print(f'  wkręt tarczy: / tarcza {kol(Wt, tarcza(KAT)):.3f}, / rygle w ruchu {max(kol(Wt, m_) for t in np.linspace(0, 1, 13) for m_ in rygle(stan(t)[1], stan(t)[1])):.3f}, / obudowa {kol(Wt, O):.3f} | tarcza / pokrętło {kol(tarcza(KAT), pokretlo()):.3f}, wciśnięte o 0,05: {kol(tarcza(KAT), pokretlo().translate([0, 0, -0.05])):.3f} (> 0 = klin trzyma), obrócone o 1°: {kol(tarcza(KAT), pokretlo(KAT + 1)):.3f} (> 0 = bez luzu)')
+    Wt = wkret_tarczy(); print(f'  wkręt tarczy: / tarcza {kol(Wt, tarcza(KAT)):.3f}, / rygle w ruchu {max(kol(Wt, m_) for t in np.linspace(0, 1, 13) for m_ in rygle(stan(t)[1], stan(t)[1])):.3f}, / obudowa {kol(Wt, O):.3f} | tarcza / pokrętło {kol(tarcza(KAT, False), pokretlo()):.3f}, z żeberkami {kol(tarcza(KAT), pokretlo()):.2f} (> 0 = wciska się bez luzu), obrócone o 3°: {kol(tarcza(KAT, False), pokretlo(KAT + 3)):.2f} (> 0 = trzyma)')
     pp = pogo_piny(); mp = max(max(kol(pp, m_) for m_ in (*rygle(stan(t)[1], stan(t)[1]), tarcza(stan(t)[0]), pokretlo(stan(t)[0]), wkret_tarczy(), O, P, *S3)) for t in np.linspace(0, 1, 7))
     print(f'  piny pogo (1,5 mm nad dnem) / wszystkie części klapki w całym obrocie: {mp:.3f}')
     # 2) złe kombinacje: płyta N staje najdalej po 2 mm (zaczepy siedzą 4 mm)
@@ -487,7 +507,7 @@ def kontrole():
     wk = lambda r: sum((ext(kolo(r, x, y, 32), 0.2, 5.0) + m3.Manifold.cylinder(0.9, 1.9, 1.0, 32).translate([x, y, 0.02]) for x, y in SLUP), m3.Manifold())
     ruch = max(kol(m, wk(1.0)) for t_ in np.linspace(0, 1, 7) for m in rygle(stan(t_)[1], stan(t_)[1]))
     print(f'  wkręty M2 × 5 od spodu: / obudowa {kol(wk(1.0), O):.3f} | gwint trzyma w pokrywie {kol(wk(1.0), P):.2f} mm³ (> 0), rdzeń Ø1,6 / pokrywa {kol(wk(0.8) - ext(kolo(60), 0, 1.7), P):.3f} | / rygle w ruchu {ruch:.3f}'
-          f' | obudowa / pokrywa {kol(O, P):.3f} | otworów w licu pokrywy: {len([q_ for q_ in (ext(prost(-FX, FX, -FY, FY), FT - 0.3, FT) - P - ext(kolo(WAL_R + 0.3), 0, 9)).decompose() if q_.volume() > 0.01])} (0 = gładki)')
+          f' | obudowa / pokrywa {kol(O, P):.3f} | otworów w licu pokrywy: {len([q_ for q_ in (ext(prost(-FX, FX, -FY, FY), FT - 0.3, FT) - P - ext(kolo(OTW_R + 0.1), 0, 9)).decompose() if q_.volume() > 0.01])} (0 = gładki)')
     # 4) segment: zamknięta klapka w ramce, rygle w kieszeniach; podniesienie
     SG = segment1(); KL = O + P + pokretlo() + tarcza(KAT) + sum(S3, m3.Manifold())
     nz, sz = rygle(0, 0); nz, sz = w_segmencie(nz), w_segmencie(sz)
@@ -544,7 +564,7 @@ def podglad(plik):
     for (x, y) in SLUP: rys(a1, kolo(3.0, x, y), fc='#4a3a28', ec='none')
     rn, rs = (m_.slice(A1 - 0.2) for m_ in rygle(0, 0)); rys(a1, rn, fc='#7a5a2e', ec='#d9c48a', lw=0.4); rys(a1, rs, fc='#a5622e', ec='#d9c48a', lw=0.4)
     for y in POGO_Y: rys(a1, _BK.stadion(8.0, 2.6).rotate(45).translate([0, y]), fc='#ffffff', ec='none')
-    rys(a1, kolo(9.5) - (kolo(2.65) - prost(1.95, 5, -5, 5)), fc='#b08a48', ec='none', alpha=0.85)
+    rys(a1, kolo(9.5) - (kolo(CZ_R) - szesciokat()), fc='#b08a48', ec='none', alpha=0.85)
     for a in (KAT, KAT + 180): rys(a1, kolo(1.5, RC * math.cos(math.radians(a)), RC * math.sin(math.radians(a))), fc='#f0e0a0', ec='none')
     for i, k in enumerate(KSIEZYC):
         for q in range(7): rys(a1, kolo(PIA_R, *poz(i, q)) - kolo(PIA_R - 0.4, *poz(i, q)), fc='#5f6f7a', ec='none')
@@ -561,6 +581,7 @@ if __name__ == '__main__':
     obr = lambda m: m.rotate([180, 0, 0])               # wierzchem do stołu
     czesci = [('klapka_obudowa', obudowa(), None), ('klapka_rygiel_n', obr(n), None), ('klapka_rygiel_s', obr(s), None),
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
+              ('klapka_szablon_otworu', szablon(), None),
               ('klapka_suwak', obr(suwak(0, 0)), None), ('klapka_suwak_mocniejszy', obr(suwak(0, 0, w=2)), None),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
               *((f'segment1_{n_}', _do_stl(m_.rotate([180, 0, 0]).translate([0, 300, h_])), 0) for n_, m_, h_ in zip(('dno_baza', 'dno_sciezki', 'ramka'), segment1_czesci(), (DNO_P, DNO_P, DNO_P + FT))), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),

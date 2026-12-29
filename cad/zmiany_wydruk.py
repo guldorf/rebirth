@@ -21,13 +21,13 @@ STRONY = [
    (PW + 'szesciokat_przod_pokrywa_baza', 'Zamek, pokrywa — nowy zawias z 26.12', 'zamek / 2_pokrywa_tylna.3mf'),
    ('zamek__7_zasuwka', 'Zamek, zasuwka i środek — nowe z 27.12', 'zamek / 7_zasuwka.3mf i 6_srodek.3mf'),
    ('zamek__8_zawleczka', 'Zamek, zawleczka', 'zamek / 8_zawleczka.3mf (29.12: szerszy otwór na filament)')]),
-  ('2. KLAPKA SLOTÓW — układ z 25 grudnia; tarcza i pokrętło nowe z 28 grudnia (na śrubkę)', '#b3261e', [
+  ('2. KLAPKA SLOTÓW — układ z 25 grudnia; tarcza, pokrętło i wierzch nowe z 29 grudnia', '#b3261e', [
    ('sloty__klapka_obudowa', 'Klapka, obudowa', 'sloty / klapka_obudowa'),
    ('sloty__klapka_rygiel_n', 'Klapka, rygiel N', 'sloty / klapka_rygiel_n'),
    ('sloty__klapka_rygiel_s', 'Klapka, rygiel S', 'sloty / klapka_rygiel_s'),
    ('sloty__klapka_tarcza', 'Klapka, tarcza', 'sloty / klapka_tarcza'),
    ('sloty__klapka_suwak', 'Klapka, suwak × 3 (27.12)', 'sloty / klapka_suwak'),
-   ('sloty__klapka_wierzch', 'Klapka, wierzch', 'sloty / klapka_wierzch + _znaki'),
+   ('sloty__klapka_wierzch', 'Klapka, wierzch (otwór Ø17)', 'sloty / klapka_wierzch + _znaki'),
    ('sloty__klapka_pokretlo', 'Klapka, pokrętło', 'sloty / klapka_pokretlo')]),
  ]),
  ('Pozostałe zmiany z 24 i 25 grudnia', 'Te pliki nie zależą od szerokości segmentów. Punkt 4: jeśli masz je pobrane po poprawce pod pleksę, są aktualne.', [
