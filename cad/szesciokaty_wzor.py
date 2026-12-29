@@ -10,7 +10,7 @@
 #      pokrywa tylna (zamek_pokrywa_tylna.stl, 2 mm; od 2026-12-24 z zagłębieniem 0,6 mm na szkatułkę rdzenia, więc drukowana
 #      stroną zamka do stołu, wnętrzem pudełka do góry) — biała warstwa ze
 #      srebrno-złotymi ścieżkami, ścieżki omijają otwory na śruby i zawleczkę.
-#      Pozostałe części zamka bez zmian (stl/zamek/). Po zmianie zamek.py uruchomić najpierw zamek.py, potem ten skrypt.
+#      Pozostałe części zamka bez zmian (wejscie/zamek_*.stl). Po zmianie zamek.py uruchomić najpierw zamek.py, potem ten skrypt.
 #      Od 2026-12-26 korpus i pokrywa mają zawias do segmentu 2 i drogę na przewody do szkatułki rdzenia (cad/zawias_zamka.py, test OK).
 #  - TYLNY sześciokąt (z wieżą i zawiasem): od 2026-12-23 osobny skrypt cad/szesciokat_tyl.py.
 # Wynik: cad/stl/pudelko_wzor/szesciokat_*.stl (wczytać części jednej płyty RAZEM jako jeden obiekt z wieloma częściami)

@@ -17,10 +17,10 @@ STRONY = [
    (PW + 'segment_5_baza', 'Segment 5 i pokrywka kanału', 'pudelko_wzor / segment_5_*, segment_5_pokrywka_*'),
    (PW + 'scianka_6_baza', 'Ścianka 6', 'pudelko_wzor / scianka_6_baza + _sciezki_zewn + _bialy_wewn'),
    (PW + 'szesciokat_tyl_baza', 'Tylny sześciokąt', 'pudelko_wzor / szesciokat_tyl_baza + _sciezki_zewn + _bialy_wewn'),
-   (PW + 'szesciokat_przod_korpus_baza', 'Zamek, korpus — nowy z 27.12 (sprężyna)', 'druk / zamek / 1_korpus_przod.3mf'),
-   (PW + 'szesciokat_przod_pokrywa_baza', 'Zamek, pokrywa — nowy zawias z 26.12', 'druk / zamek / 2_pokrywa_tylna.3mf'),
-   ('zamek__zamek_zasuwka', 'Zamek, zasuwka i środek — nowe z 27.12', 'druk / zamek / 7_zasuwka.3mf i 6_srodek.3mf'),
-   ('zamek__zamek_zawleczka', 'Zamek, zawleczka', 'druk / zamek / 8_zawleczka.3mf (głębszy zaczep)')]),
+   (PW + 'szesciokat_przod_korpus_baza', 'Zamek, korpus — nowy z 27.12 (sprężyna)', 'zamek / 1_korpus_przod.3mf'),
+   (PW + 'szesciokat_przod_pokrywa_baza', 'Zamek, pokrywa — nowy zawias z 26.12', 'zamek / 2_pokrywa_tylna.3mf'),
+   ('zamek__7_zasuwka', 'Zamek, zasuwka i środek — nowe z 27.12', 'zamek / 7_zasuwka.3mf i 6_srodek.3mf'),
+   ('zamek__8_zawleczka', 'Zamek, zawleczka', 'zamek / 8_zawleczka.3mf (głębszy zaczep)')]),
   ('2. KLAPKA SLOTÓW — układ z 25 grudnia; tarcza i pokrętło nowe z 28 grudnia (na śrubkę)', '#b3261e', [
    ('sloty__klapka_obudowa', 'Klapka, obudowa', 'sloty / klapka_obudowa'),
    ('sloty__klapka_rygiel_n', 'Klapka, rygiel N', 'sloty / klapka_rygiel_n'),
@@ -35,7 +35,7 @@ STRONY = [
    ('kryptex__polka_kryptexu', 'Półka kryptexu (otwory na ESP i tacę, 26.12)', 'kryptex / polka_kryptexu'),
    ('kryptex__taca_elektroniki', 'Taca elektroniki — nowa część', 'kryptex / taca_elektroniki'),
    ('schowek_tryby__uln_podstawka', 'Płytka na sterownik silnika — nowa', 'schowek_tryby / uln_podstawka'),
-   ('zamek__zamek_pierscien_zew', 'Zamek, 3 pierścienie (nowy klik)', 'druk / zamek / 3, 4, 5 (5 z testu kliku zostaje)'),
+   ('zamek__3_pierscien_zewnetrzny', 'Zamek, 3 pierścienie (nowy klik)', 'zamek / 3, 4, 5 (5 z testu kliku zostaje)'),
    ('schowek_tryby__esp_podstawka', 'Podstawka ESP32 × 2', 'schowek_tryby / esp_podstawka (krótsza o 1 mm)'),
    ('beben__beben_dol', 'Płyta dolna bębna', 'beben / beben_dol'),
    ('beben__beben_gora', 'Płyta górna bębna', 'beben / beben_gora'),
@@ -92,7 +92,7 @@ for nr, (tyt, pod, sekcje) in enumerate(STRONY):
             for t in lin:
                 for j, l in enumerate(zawin(d, t, F(21), W - 2 * M - 30)): d.text((M + (0 if j else 0) + 24, y), l, font=F(21), fill='#222'); (d.ellipse((M + 6, y + 9, M + 13, y + 16), fill=kol) if j == 0 else None); y += 28
             y += 12
-    d.text((M, H - 40), f'Pliki są w Claude\\Rebirth\\cad\\stl, zamek w Claude\\Rebirth\\cad\\druk\\zamek. „+” oznacza: wczytaj razem jako 1 obiekt. Strona {nr + 1} z 2.', font=F(18), fill='#666')
+    d.text((M, H - 40), f'Pliki są w Claude\\Rebirth\\cad\\stl. „+” oznacza: wczytaj razem jako 1 obiekt. Strona {nr + 1} z 2.', font=F(18), fill='#666')
     print('strona', nr + 1, 'zajęte do y', y, 'z', H - 50); assert y < H - 45; ark.append(im)
 OUT = os.path.join(TU, 'podglad', 'zmiany_wydruk'); ark[0].save(OUT + '.pdf', save_all=True, append_images=ark[1:], resolution=150)
 o = Image.new('RGB', (W * 2, H)); o.paste(ark[0], (0, 0)); o.paste(ark[1], (W, 0)); o.save(OUT + '.png'); print(OUT + '.pdf')

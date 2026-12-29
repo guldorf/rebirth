@@ -15,7 +15,7 @@
 #    → pudełko się rozkłada. Sześciokąt zamka ma bok 106 (oś szwów: 100), żeby zakryć knykcie Ø6 i ścianki 6 mm.
 #
 # Układ: z = 0 tył (wnętrze pudełka), z = 12 przód. Sześciokąt o boku 100 mm, wierzchołek u góry (+Y).
-# Uruchomienie:  python cad/zamek.py   → cad/stl/zamek/zamek_*.stl + cad/podglad/zamek_*.png
+# Uruchomienie:  python cad/zamek.py   → cad/wejscie/zamek_*.stl (do druku: potem druk_zamek.py → cad/stl/zamek/*.3mf) + cad/podglad/zamek_*.png
 import json, math, os, struct, sys
 import shapely
 from shapely.geometry import Polygon, MultiPolygon, Point, box
@@ -115,10 +115,9 @@ def slab(shape, z0, z1):
                 tris.append(((ax, ay, z0), (bx, by, z0), (bx, by, z1)))
                 tris.append(((ax, ay, z0), (bx, by, z1), (ax, ay, z1)))
     return tris
-# bez zawiasu i wzoru, tylko dla szesciokaty_wzor.py; do druku idą cad/druk/zamek/1_korpus_przod.3mf i 2_pokrywa_tylna.3mf (2026-12-27)
-POMOCNICZE = ('zamek_korpus.stl', 'zamek_korpus_znacznik.stl', 'zamek_pokrywa_tylna.stl')
+# Pliki STL to tylko wejście dla szesciokaty_wzor.py i druk_zamek.py; do druku idą cad/stl/zamek/1…8 *.3mf (autor 2026-12-29)
 def stl(name, tris):
-    path = os.path.join(DIR, *(('wejscie',) if name in POMOCNICZE else ('stl', 'zamek')), name)
+    path = os.path.join(DIR, 'wejscie', name)
     with open(path, 'wb') as f:
         f.write(b'REBIRTH zamek'.ljust(80, b' ')); f.write(struct.pack('<I', len(tris)))
         for a, b, c in tris:
@@ -251,7 +250,7 @@ def pin_part():      # zawleczka Ø5 z żebrem i wycięciem V na nosek zasuwki, 
     return t
 
 if __name__ == '__main__':
-    os.makedirs(os.path.join(DIR, 'stl', 'zamek'), exist_ok=True)
+    os.makedirs(os.path.join(DIR, 'wejscie'), exist_ok=True)
     parts = {}
     for k, name in enumerate(['zew', 'srod', 'wewn']):
         body, inl = ring_part(k)

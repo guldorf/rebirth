@@ -13,7 +13,7 @@
     0.0,
     0.0
    ],
-   "plik": "druk/zamek/1_korpus_przod.3mf",
+   "plik": "1_korpus_przod.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -31,7 +31,7 @@
     0.0,
     0.0
    ],
-   "plik": "druk/zamek/1_korpus_przod.3mf",
+   "plik": "1_korpus_przod.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -49,7 +49,7 @@
     0.0,
     -95.0
    ],
-   "plik": "druk/zamek/2_pokrywa_tylna.3mf",
+   "plik": "2_pokrywa_tylna.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -67,7 +67,7 @@
     -40.0,
     -40.0
    ],
-   "plik": "zamek_zasuwka.stl",
+   "plik": "7_zasuwka.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -85,7 +85,7 @@
     -40.0,
     -40.0
    ],
-   "plik": "zamek_zawleczka.stl",
+   "plik": "8_zawleczka.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -103,7 +103,7 @@
     0.0,
     30.0
    ],
-   "plik": "zamek_pierscien_zew.stl",
+   "plik": "3_pierscien_zewnetrzny.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -121,7 +121,7 @@
     0.0,
     30.0
    ],
-   "plik": "zamek_pierscien_zew_glify.stl",
+   "plik": "3_pierscien_zewnetrzny.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -139,7 +139,7 @@
     0.0,
     54.0
    ],
-   "plik": "zamek_pierscien_srod.stl",
+   "plik": "4_pierscien_srodkowy.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -157,7 +157,7 @@
     0.0,
     54.0
    ],
-   "plik": "zamek_pierscien_srod_glify.stl",
+   "plik": "4_pierscien_srodkowy.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -175,7 +175,7 @@
     0.0,
     78.0
    ],
-   "plik": "zamek_pierscien_wewn.stl",
+   "plik": "5_pierscien_wewnetrzny.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -193,7 +193,7 @@
     0.0,
     78.0
    ],
-   "plik": "zamek_pierscien_wewn_glify.stl",
+   "plik": "5_pierscien_wewnetrzny.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -211,7 +211,7 @@
     0.0,
     110.0
    ],
-   "plik": "zamek_srodek.stl",
+   "plik": "6_srodek.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -229,7 +229,7 @@
     0.0,
     110.0
    ],
-   "plik": "zamek_srodek_wpust.stl",
+   "plik": "6_srodek.3mf",
    "kupione": false,
    "przezr": 1.0,
    "mm": [

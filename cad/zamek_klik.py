@@ -1,6 +1,6 @@
 # REBIRTH — test kliku zamka (autor 2026-12-25: „daj większy klik niż teraz”): krążek podłogi korpusu z 3 języczkami pierścienia
 # WEWNĘTRZNEGO, w 2 odmianach (autor: „wyczuwalny przeskok, ale żeby łatwo się przesuwała”): 1 wycięcie na brzegu = języczki 0,8 mm
-# (lżej), 2 wycięcia = 1,0 mm (tak jest teraz w korpusie, JEZ_T w zamek.py). Na krążek kładzie się docelowy pierścień wewnętrzny (druk/zamek/5) i środek (6), 2 wkręty M3 × 8 od spodu.
+# (lżej), 2 wycięcia = 1,0 mm (tak jest teraz w korpusie, JEZ_T w zamek.py). Na krążek kładzie się docelowy pierścień wewnętrzny (stl/zamek/5) i środek (6), 2 wkręty M3 × 8 od spodu.
 # Uruchom: python cad/zamek_klik.py → cad/stl/testy/zamek_klik_1.stl, _2.stl; rysunek: zamek_klik_rysunek.py
 import os, math
 import numpy as np, manifold3d as m3, trimesh

@@ -1,4 +1,4 @@
-// REBIRTH — lista wszystkich plików STL (generuje cad/wydruki_podglady.py; nie edytować ręcznie)
+// REBIRTH — lista wszystkich plików do druku (generuje cad/wydruki_podglady.py; nie edytować ręcznie)
 const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.stl","png":"antena__kolnierz.png","mm":[22.0,22.0,10.5]},
 {"g":"antena","f":"nakretka.stl","p":"cad/stl/antena/nakretka.stl","png":"antena__nakretka.png","mm":[32.0,32.0,38.0]},
 {"g":"antena","f":"rura.stl","p":"cad/stl/antena/rura.stl","png":"antena__rura.png","mm":[16.0,16.0,85.2]},
@@ -226,13 +226,11 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"wieza_v2","f":"wneka_imitacja_sciana_6_sciezki.stl","p":"cad/stl/wieza_v2/wneka_imitacja_sciana_6_sciezki.stl","png":"wieza_v2__wneka_imitacja_sciana_6_sciezki.png","mm":[30.1,3.4,52.6]},
 {"g":"wieza_v2","f":"wneka_imitacja_sciana_8_baza.stl","p":"cad/stl/wieza_v2/wneka_imitacja_sciana_8_baza.stl","png":"wieza_v2__wneka_imitacja_sciana_8_baza.png","mm":[39.9,8.3,68.9]},
 {"g":"wieza_v2","f":"wneka_imitacja_sciana_8_sciezki.stl","p":"cad/stl/wieza_v2/wneka_imitacja_sciana_8_sciezki.stl","png":"wieza_v2__wneka_imitacja_sciana_8_sciezki.png","mm":[30.1,3.4,52.6]},
-{"g":"zamek","f":"zamek_pierscien_srod.stl","p":"cad/stl/zamek/zamek_pierscien_srod.stl","png":"zamek__zamek_pierscien_srod.png","mm":[123.2,123.2,7.0]},
-{"g":"zamek","f":"zamek_pierscien_srod_glify.stl","p":"cad/stl/zamek/zamek_pierscien_srod_glify.stl","png":"zamek__zamek_pierscien_srod_glify.png","mm":[117.2,116.6,0.8]},
-{"g":"zamek","f":"zamek_pierscien_wewn.stl","p":"cad/stl/zamek/zamek_pierscien_wewn.stl","png":"zamek__zamek_pierscien_wewn.png","mm":[86.2,86.2,7.0]},
-{"g":"zamek","f":"zamek_pierscien_wewn_glify.stl","p":"cad/stl/zamek/zamek_pierscien_wewn_glify.stl","png":"zamek__zamek_pierscien_wewn_glify.png","mm":[77.9,78.3,0.8]},
-{"g":"zamek","f":"zamek_pierscien_zew.stl","p":"cad/stl/zamek/zamek_pierscien_zew.stl","png":"zamek__zamek_pierscien_zew.png","mm":[160.0,160.0,7.0]},
-{"g":"zamek","f":"zamek_pierscien_zew_glify.stl","p":"cad/stl/zamek/zamek_pierscien_zew_glify.stl","png":"zamek__zamek_pierscien_zew_glify.png","mm":[155.2,154.7,0.8]},
-{"g":"zamek","f":"zamek_srodek.stl","p":"cad/stl/zamek/zamek_srodek.stl","png":"zamek__zamek_srodek.png","mm":[49.7,49.7,7.0]},
-{"g":"zamek","f":"zamek_srodek_wpust.stl","p":"cad/stl/zamek/zamek_srodek_wpust.stl","png":"zamek__zamek_srodek_wpust.png","mm":[43.9,43.9,0.8]},
-{"g":"zamek","f":"zamek_zasuwka.stl","p":"cad/stl/zamek/zamek_zasuwka.stl","png":"zamek__zamek_zasuwka.png","mm":[10.0,91.1,6.4]},
-{"g":"zamek","f":"zamek_zawleczka.stl","p":"cad/stl/zamek/zamek_zawleczka.stl","png":"zamek__zamek_zawleczka.png","mm":[9.0,9.5,16.0]}];
+{"g":"zamek","f":"1_korpus_przod.3mf","p":"cad/stl/zamek/1_korpus_przod.3mf","png":"zamek__1_korpus_przod.png","mm":[200.9,232.0,10.0]},
+{"g":"zamek","f":"2_pokrywa_tylna.3mf","p":"cad/stl/zamek/2_pokrywa_tylna.3mf","png":"zamek__2_pokrywa_tylna.png","mm":[200.9,231.0,2.0]},
+{"g":"zamek","f":"3_pierscien_zewnetrzny.3mf","p":"cad/stl/zamek/3_pierscien_zewnetrzny.3mf","png":"zamek__3_pierscien_zewnetrzny.png","mm":[160.0,160.0,7.0]},
+{"g":"zamek","f":"4_pierscien_srodkowy.3mf","p":"cad/stl/zamek/4_pierscien_srodkowy.3mf","png":"zamek__4_pierscien_srodkowy.png","mm":[123.2,123.2,7.0]},
+{"g":"zamek","f":"5_pierscien_wewnetrzny.3mf","p":"cad/stl/zamek/5_pierscien_wewnetrzny.3mf","png":"zamek__5_pierscien_wewnetrzny.png","mm":[86.2,86.2,7.0]},
+{"g":"zamek","f":"6_srodek.3mf","p":"cad/stl/zamek/6_srodek.3mf","png":"zamek__6_srodek.png","mm":[49.7,49.7,7.0]},
+{"g":"zamek","f":"7_zasuwka.3mf","p":"cad/stl/zamek/7_zasuwka.3mf","png":"zamek__7_zasuwka.png","mm":[10.0,91.1,6.4]},
+{"g":"zamek","f":"8_zawleczka.3mf","p":"cad/stl/zamek/8_zawleczka.3mf","png":"zamek__8_zawleczka.png","mm":[9.0,9.5,16.0]}];

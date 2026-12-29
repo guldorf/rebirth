@@ -99,15 +99,16 @@ def zamek():
     import zamek as Z
     ring = [Z.ring_part(k) for k in range(3)]
     cap, capin = Z.cap_part(); body, mark = Z.body_part()
-    cz = [czesc('korpus', body, 'korpus zamka (sześciokąt)', '#efe5cc', (0, 0, 0), 'druk/zamek/1_korpus_przod.3mf'),
-          czesc('znacznik', mark, 'znacznik na korpusie', '#2a1d10', (0, 0, 0), 'druk/zamek/1_korpus_przod.3mf'),
-          czesc('pokrywa', Z.back_part(), 'pokrywa tylna', '#d9d0b8', (0, 0, -95), 'druk/zamek/2_pokrywa_tylna.3mf'),
-          czesc('zasuwka', Z.slider_part(), 'zasuwka', '#c9a24a', (125, -40, -40), 'zamek_zasuwka.stl'),
-          czesc('zawleczka', Z.pin_part(), 'zawleczka', '#3b3a38', (150, -40, -40), 'zamek_zawleczka.stl')]
+    cz = [czesc('korpus', body, 'korpus zamka (sześciokąt)', '#efe5cc', (0, 0, 0), '1_korpus_przod.3mf'),
+          czesc('znacznik', mark, 'znacznik na korpusie', '#2a1d10', (0, 0, 0), '1_korpus_przod.3mf'),
+          czesc('pokrywa', Z.back_part(), 'pokrywa tylna', '#d9d0b8', (0, 0, -95), '2_pokrywa_tylna.3mf'),
+          czesc('zasuwka', Z.slider_part(), 'zasuwka', '#c9a24a', (125, -40, -40), '7_zasuwka.3mf'),
+          czesc('zawleczka', Z.pin_part(), 'zawleczka', '#3b3a38', (150, -40, -40), '8_zawleczka.3mf')]
+    PL = ('3_pierscien_zewnetrzny.3mf', '4_pierscien_srodkowy.3mf', '5_pierscien_wewnetrzny.3mf')
     for k, nm in enumerate(['zew', 'srod', 'wewn']):
-        cz.append(czesc(f'pierscien_{nm}', ring[k][0], f'pierścień {["zewnętrzny", "środkowy", "wewnętrzny"][k]}', ['#c9a24a', '#b8693a', '#e0c06a'][k], (0, 0, 30 + 24 * k), f'zamek_pierscien_{nm}.stl'))
-        cz.append(czesc(f'glify_{nm}', ring[k][1], f'glify — pierścień {nm}', '#2a1d10', (0, 0, 30 + 24 * k), f'zamek_pierscien_{nm}_glify.stl'))
-    cz += [czesc('srodek', cap, 'środek', '#2a1d10', (0, 0, 110), 'zamek_srodek.stl'), czesc('srodek_wpust', capin, 'wpust środka', '#c9a24a', (0, 0, 110), 'zamek_srodek_wpust.stl')]
+        cz.append(czesc(f'pierscien_{nm}', ring[k][0], f'pierścień {["zewnętrzny", "środkowy", "wewnętrzny"][k]}', ['#c9a24a', '#b8693a', '#e0c06a'][k], (0, 0, 30 + 24 * k), PL[k]))
+        cz.append(czesc(f'glify_{nm}', ring[k][1], f'glify — pierścień {nm}', '#2a1d10', (0, 0, 30 + 24 * k), PL[k]))
+    cz += [czesc('srodek', cap, 'środek', '#2a1d10', (0, 0, 110), '6_srodek.3mf'), czesc('srodek_wpust', capin, 'wpust środka', '#c9a24a', (0, 0, 110), '6_srodek.3mf')]
     return dict(tytul='Zamek z glifami (przedni sześciokąt)', skrypt='cad/zamek.py',
                 opis='3 pierścienie z glifami na korpusie; ustawione glify otwierają bramki, zasuwka cofa się i zawleczka wychodzi — pudełko się rozkłada.', czesci=cz)
 

@@ -132,12 +132,12 @@
   <div class="card" style="margin:0 0 18px"><h2>KOLEJNOŚĆ DRUKU (26.12)</h2><ol style="margin:0;padding-left:20px;line-height:1.55;font-size:14px">
     <li><b>Małe testy:</b> <s>zawias zamka</s> ✓, <s>klik zamka</s> ✓ (krążek 2), wieza/test_prowadnicy + segment + slizg_L, <s>klucz zasilania</s> ✓, schowek_tryby/esp_podstawka × 2, segmenty_gwiazdy/segment_1.</li>
     <li><b>Klapka slotów:</b> sloty/klapka_tarcza + klapka_pokretlo (nowy trójkąt z 26.12), potem reszta sloty/klapka_* (klapka_suwak × 3) — próba na złączu pogo.</li>
-    <li><b>Zamek, zawias i rdzeń (gotowe od 26.12):</b> druk/zamek 1, 2, 3, 4, 6, 7, 8 (1, 6 i 7 nowe z 27.12: miejsce na sprężynę; 5 z testu kliku zostaje); rdzen (całość, zaślepka × 6); pudelko_wzor/segment_2_zewn + segment_2_wewn (przed drukiem zmierzyć pierścienie LED: przyjęte Ø37).</li>
+    <li><b>Zamek, zawias i rdzeń (gotowe od 26.12):</b> zamek/ 1, 2, 3, 4, 6, 7, 8 (1, 6 i 7 nowe z 27.12: miejsce na sprężynę; 5 z testu kliku zostaje); rdzen (całość, zaślepka × 6); pudelko_wzor/segment_2_zewn + segment_2_wewn (przed drukiem zmierzyć pierścienie LED: przyjęte Ø37).</li>
     <li><b>Duże, na nic nie czekają:</b> beben (całość), kryptex/polka_kryptexu (nowa z 26.12, z otworami na tacę) + kryptex/taca_elektroniki, schowek_tryby/uln_podstawka, wieza_v2/klapka_kryptexu, wieza_v2/wieza_1_dol + 3 wnęki (klucz sprawdzony), wieza_v2/wieza_3_gora, wieza/kielich_anteny; pudelko_wzor/segment_3 → sprawdzić składanie → segment_4, segment_5 z pokrywką, scianka_6; schowek_niebo.</li>
     <li><b>Po testach z punktów 1 i 2:</b> wieza/wieza_2_srodek + segment × 9 (albo komplet z gwiazdami) + slizg_L × 7 + slizg_P × 2; pudelko_wzor/szesciokat_tyl z rurą; sloty/segment1_*.</li>
     </ol>
     <p class="muted" style="font-size:12px;margin:8px 0 0">Stare pliki usunięte: wszystko z listy poniżej jest aktualne. Pobrane wcześniej kopie skasuj.</p></div>
-  <div class="card" style="margin:0 0 18px"><h2>WYDRUKI — WSZYSTKIE PLIKI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Każdy plik STL z repo (cad/stl). Zaznacz: <b>test</b> — wydruk testowy sprawdzony, <b>do wydrukowania</b> — trzeba (jeszcze raz) wydrukować, <b>gotowy wydruk</b> — masz go. Zaznaczenia zapisują się w bazie, więc widać je na każdym urządzeniu. Kliknij podgląd, żeby powiększyć; nazwa pliku pobiera STL. Przy każdej grupie: <b>🧩 złożenie 3D</b> (obrót, rozstrzelenie) albo <b>◇ części w 3D</b>, gdy złożenie nie jest jeszcze opisane. Miniatury: cad/wydruki_podglady.py.</p><div class="rz-fs" id="wd-f"></div><div class="muted" id="wd-ile" style="font-size:12px;margin-top:6px"></div><div class="wd-wrap"><table class="wd" id="wd"></table></div></div>
+  <div class="card" style="margin:0 0 18px"><h2>WYDRUKI — WSZYSTKIE PLIKI</h2><p class="muted" style="font-size:12px;margin:0 0 6px">Każdy plik do druku z repo (cad/stl). Zaznacz: <b>test</b> — wydruk testowy sprawdzony, <b>do wydrukowania</b> — trzeba (jeszcze raz) wydrukować, <b>gotowy wydruk</b> — masz go. Zaznaczenia zapisują się w bazie, więc widać je na każdym urządzeniu. Kliknij podgląd, żeby powiększyć; nazwa pliku pobiera STL. Przy każdej grupie: <b>🧩 złożenie 3D</b> (obrót, rozstrzelenie) albo <b>◇ części w 3D</b>, gdy złożenie nie jest jeszcze opisane. Miniatury: cad/wydruki_podglady.py.</p><div class="rz-fs" id="wd-f"></div><div class="muted" id="wd-ile" style="font-size:12px;margin-top:6px"></div><div class="wd-wrap"><table class="wd" id="wd"></table></div></div>
   <div class="wd-big" id="wd-big"><img alt=""></div>
   <div class="card" style="margin:0 0 18px"><h2>DO PRZETESTOWANIA</h2><p class="muted" style="font-size:12px;margin:0 0 4px">Wydruki testowe, próby i elektronika przed montażem. Zaznaczenia zapisują się w tej przeglądarce. Plik: docs/testy.js.</p><div class="rz-bar" style="margin:6px 0"><i id="ts-bar"></i></div><div class="muted" id="ts-ile" style="font-size:12px"></div><div id="testy"></div></div>
   <div class="card" style="margin:0 0 18px"><h2>WIZUALIZACJE</h2><p class="muted" style="font-size:12px;margin:0 0 4px">Podglądy z modeli CAD (cad/podglad, z GitHuba). Kliknij, żeby otworzyć w pełnym rozmiarze. Całość w 3D: <a href="model.html" style="color:var(--brass)">model 3D</a>.</p><div class="wiz" id="wiz"></div></div>
@@ -374,6 +374,10 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
   const klucz = p => p.replace(/^cad\/stl\//, '').replace(/[.#$\[\]\/]/g, '_');
   const LK = 'rebirth-make-wydruki';
   let stan = {}; try { stan = JSON.parse(localStorage.getItem(LK)) || {}; } catch (e) {}
+  // 2026-12-29: zamek w liście jako 8 plików 3MF (zamiast osobnych STL na kolory) — zaznaczenia starych plików przechodzą na nowe
+  const DAWNE = { zamek_3_pierscien_zewnetrzny_3mf: 'zamek_zamek_pierscien_zew_stl', zamek_4_pierscien_srodkowy_3mf: 'zamek_zamek_pierscien_srod_stl', zamek_5_pierscien_wewnetrzny_3mf: 'zamek_zamek_pierscien_wewn_stl',
+    zamek_6_srodek_3mf: 'zamek_zamek_srodek_stl', zamek_7_zasuwka_3mf: 'zamek_zamek_zasuwka_stl', zamek_8_zawleczka_3mf: 'zamek_zamek_zawleczka_stl' };
+  const stanK = k => stan[k] || stan[DAWNE[k]] || {};
   let filtr = 'wszystkie';
   const ref = (window.firebase && FIREBASE_CONFIG) ? firebase.database().ref('games/_make/wydruki') : null;
   const testowy = w => w.g === 'testy' || /test/i.test(w.f);
@@ -383,11 +387,11 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
   function rysuj() {
     let h = '<tr><th>podgląd</th><th class="l">plik</th>' + POLA.map(p => '<th>' + p[1] + '</th>').join('') + '</tr>', g = null, ile = 0;
     lista.forEach(w => {
-      const s = stan[klucz(w.p)] || {};
+      const s = stanK(klucz(w.p));
       if (!FILTRY[filtr](w, s)) return;
       ile++;
       if (w.g !== g) { g = w.g; const zl = typeof MONTAZ !== 'undefined' && MONTAZ[g];
-        h += '<tr class="gr"><td colspan="5">' + esc((NAZWY[g] || g || 'inne').toUpperCase()) + ' <span class="muted" style="font-size:11px">cad/stl/' + esc(g) + '</span>' + (g === 'zamek' ? ' <a href="https://github.com/guldorf/rebirth/tree/main/cad/druk/zamek" target="_blank" rel="noopener" style="color:var(--brass);font-size:12px">gotowe pliki 3MF 1–8 (korpus z zawiasem i pokrywa tylko tutaj): cad/druk/zamek</a>' : '')
+        h += '<tr class="gr"><td colspan="5">' + esc((NAZWY[g] || g || 'inne').toUpperCase()) + ' <span class="muted" style="font-size:11px">cad/stl/' + esc(g) + '</span>' + (g === 'zamek' ? ' <span style="color:var(--brass);font-size:12px">pliki 3MF 1–8: kolory są już ustawione</span>' : '')
           + ' <a class="btn mal" style="margin-left:10px" href="montaz.html?g=' + encodeURIComponent(g) + '" target="_blank">' + (zl ? '🧩 złożenie 3D' : '◇ części w 3D') + '</a></td></tr>'; }
       h += '<tr class="' + (s.g ? 'gotowe' : s.d ? 'druk' : '') + '"><td><img loading="lazy" src="wydruki/' + esc(w.png) + '" alt=""></td>'
         + '<td><a class="fn" href="' + RAWS + esc(w.p) + '" download>' + esc(w.f) + '</a>' + (testowy(w) ? '<span class="tg">test</span>' : '')
@@ -395,16 +399,19 @@ fetch(RAW + '?t=' + Date.now()).then(r => r.ok ? r.text() : Promise.reject(r.sta
         + POLA.map(p => '<td class="c"><input type="checkbox" data-k="' + klucz(w.p) + '" data-p="' + p[0] + '"' + (s[p[0]] ? ' checked' : '') + '>' + data(s[p[0]]) + '</td>').join('') + '</tr>';
     });
     $('wd').innerHTML = ile ? h : '<tr><td class="muted">Nic w tym filtrze.</td></tr>';
-    const n = k => lista.filter(w => (stan[klucz(w.p)] || {})[k]).length;
-    $('wd-ile').textContent = lista.length + ' plików · test: ' + n('t') + ' · do wydrukowania: ' + lista.filter(w => FILTRY['do wydrukowania'](w, stan[klucz(w.p)] || {})).length + ' · gotowe: ' + n('g') + (ref ? '' : ' · (bez bazy: zaznaczenia tylko w tej przeglądarce)');
+    const n = k => lista.filter(w => (stanK(klucz(w.p)))[k]).length;
+    $('wd-ile').textContent = lista.length + ' plików · test: ' + n('t') + ' · do wydrukowania: ' + lista.filter(w => FILTRY['do wydrukowania'](w, stanK(klucz(w.p)))).length + ' · gotowe: ' + n('g') + (ref ? '' : ' · (bez bazy: zaznaczenia tylko w tej przeglądarce)');
     $('wd-f').innerHTML = Object.keys(FILTRY).map(f => '<button class="rz-f' + (f === filtr ? ' on' : '') + '" data-f="' + f + '">' + f + '</button>').join('');
   }
   $('wd-f').onclick = e => { const f = e.target.dataset && e.target.dataset.f; if (f) { filtr = f; rysuj(); } };
   $('wd').onchange = e => {
     const c = e.target; if (!c.dataset || !c.dataset.k) return;
     const v = c.checked ? Date.now() : null;
-    stan[c.dataset.k] = Object.assign({}, stan[c.dataset.k], { [c.dataset.p]: v || undefined }); localStorage.setItem(LK, JSON.stringify(stan));
-    if (ref) ref.child(c.dataset.k + '/' + c.dataset.p).set(v);
+    const k = c.dataset.k, st = DAWNE[k] && stan[DAWNE[k]];
+    stan[k] = Object.assign({}, stanK(k), { [c.dataset.p]: v || undefined });
+    if (st) { delete stan[DAWNE[k]]; if (ref) ref.update({ [k]: JSON.parse(JSON.stringify(stan[k])), [DAWNE[k]]: null }); }
+    else if (ref) ref.child(k + '/' + c.dataset.p).set(v);
+    localStorage.setItem(LK, JSON.stringify(stan));
     rysuj();
   };
   $('wd').onclick = e => { if (e.target.tagName === 'IMG') { const b = $('wd-big'); b.querySelector('img').src = e.target.src; b.style.display = 'flex'; } };

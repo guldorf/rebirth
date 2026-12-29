@@ -3,14 +3,14 @@
 # leżą już na swoich miejscach. W Bambu Studio: otworzyć 3MF → obiekt ma części → przypisać filamenty wg listy niżej
 # (numery slotów AMS są w nazwach części, np. „F2 biały — ścieżki”).
 # Sloty: F1 PLA Silk Dual srebrno-złoty · F2 biały silk · F3 czerwony (znacznik) · F4 czarny (glify, środek)
-# Źródła: cad/stl/pudelko_wzor/szesciokat_przod_* (szesciokaty_wzor.py) i cad/stl/zamek/ (zamek.py).
-# Uruchom: python cad/druk_zamek.py → cad/druk/zamek/*.3mf + LISTA.md
+# Źródła: cad/stl/pudelko_wzor/szesciokat_przod_* (szesciokaty_wzor.py) i cad/wejscie/zamek_*.stl (zamek.py).
+# Uruchom: python cad/druk_zamek.py → cad/stl/zamek/*.3mf + LISTA.md (autor 2026-12-29: „zawsze wszystko było w stl” — bez osobnego katalogu druk)
 import os, zipfile, io
 import numpy as np, trimesh, manifold3d as m3
 
 TU = os.path.dirname(os.path.abspath(__file__))
-WZ, ZM = os.path.join(TU, 'stl', 'pudelko_wzor'), os.path.join(TU, 'stl', 'zamek')
-OUT = os.path.join(TU, 'druk', 'zamek'); os.makedirs(OUT, exist_ok=True)
+WZ, ZM = os.path.join(TU, 'stl', 'pudelko_wzor'), os.path.join(TU, 'wejscie')
+OUT = os.path.join(TU, 'stl', 'zamek'); os.makedirs(OUT, exist_ok=True)
 F = {1: 'F1 srebrno-złoty', 2: 'F2 biały', 3: 'F3 czerwony', 4: 'F4 czarny'}
 
 WYDRUKI = [   # (plik, opis ułożenia, [(stl, slot, nazwa części)])
