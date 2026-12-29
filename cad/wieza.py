@@ -318,13 +318,23 @@ def pierscien3():
     sc2 = KK.pas([1, 2, 3, 4, 5, 6]) - KK.kolo(KK.E, KK.H)
     m = pryzma(sc2, Z2, KORP)
     for z0, z1 in KK.zakresy(KK.ZW_N, KK.KL_Z0, KK.KL_Z1, 0):
-        m += pryzma(KK.knykiec_2d(6), z0, z1 if z1 < KK.KL_Z1 - 0.1 else KORP + 0.01)
-    m += pryzma(dziesieciokat(AP), KORP, KORP + DACH)
-    m -= pryzma(kolo(KK.PIN / 2, KK.H, 24), KK.KL_Z0 + KK.ZASL, KORP + DACH + 1)       # oś zawiasu: filament od góry, przez dach
-    m -= pryzma(kolo(KIEL_D / 2, (0, 0), 48), KORP - 1, KORP + DACH + 1)              # gniazdo kielicha anteny
+        m += pryzma(KK.knykiec_2d(6), z0 if z0 > KK.KL_Z0 + 0.1 else Z2, z1 if z1 < KK.KL_Z1 - 0.1 else KORP)   # dolny knykieć od samego stołu
+    m -= pryzma(kolo(KK.PIN / 2, KK.H, 24), KK.KL_Z0 + KK.ZASL, KORP + 1)              # oś zawiasu: filament od góry, przez dach
+    for c in USZY_DACHU: m += ucho(c, KORP, True, 'przelot')
     for c in USZY[Z2]: m += ucho(c, Z2, False, 'pilot')
     m += listwa_led(Z2, KORP)
     m -= otwory_wspolne(SC_LED, Z2, KORP)
+    for z in (Z2, Z2 + 32): m += prost_sc(SC_LED, -LED_UK, LED_UK, z, z + 4, PROF_GIN, PROF_GIN + 1.6)   # łączniki za profilem: słupek przy klapce nie stoi sam (dach jest osobno)
+    return sciecie(m)
+
+# Dach osobno (autor 2026-12-29: filament duo, wszystkie części wieży drukowane tak, jak stoją — nieobrócone). Pierścień 3 z dachem trzeba by
+# było drukować do góry nogami albo z podporami w całym środku. Dach leży spodem na stole, trzymają go 3 wkręty M3 × 6 od środka + klej.
+USZY_DACHU = (54, 126, 198)
+def dach():
+    m = pryzma(dziesieciokat(AP), KORP, KORP + DACH)
+    m -= pryzma(kolo(KK.PIN / 2, KK.H, 24), KORP - 1, KORP + DACH + 1)                # oś zawiasu klapki wkładana od góry
+    m -= pryzma(kolo(KIEL_D / 2, (0, 0), 48), KORP - 1, KORP + DACH + 1)              # gniazdo kielicha anteny
+    for c in USZY_DACHU: b = kat(D(c)); m -= pryzma(kolo(USZY_PIL, (AIN / C18 - 3.6) * b, 24), KORP - 1, KORP + 3.2)   # wkręty od spodu, nie przebijają
     return sciecie(m)
 
 KIEL_CZ, KIEL_LUZ = 6.7, 0.2      # głębokość trójkątnego gniazda (czop anteny 6,6: antena stoi barkiem na płaskim wierzchu), luz na stronę
@@ -664,9 +674,9 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     os.makedirs(OUT, exist_ok=True)
     print('budowa pierścieni…')
-    P1, P2, P3 = pierscien1(), pierscien2(), pierscien3()
+    P1, P2, P3, DA = pierscien1(), pierscien2(), pierscien3(), dach()
     BS, LS, LOK = sciezki_scian(); BD, linie_d = sciezki_dachu()
-    R3 = tuple(a + b for a, b in zip(BS[3], BD))
+    R3 = BS[3]
     (P1b, B1), (P3b, B3) = zloz(P1, BS[1], True), zloz(P3, R3, True)
     print('baza / biały, część wspólna (mm³): pierścień 1', round((P1b ^ B1).volume(), 3), '| pierścień 3', round((P3b ^ B3).volume(), 3),
           '| braki poza rowkami', round((P1 - P1b - B1 - BS[1][2]).volume(), 3), round((P3 - P3b - B3 - R3[2]).volume(), 3),
@@ -715,7 +725,7 @@ if __name__ == '__main__':
     # ---------------- kontrole ----------------
     print('kontrole (objętość wspólna, mm³):')
     def kol(a, b): return round((a ^ b).volume(), 3)
-    WIEZA = P1 + P2 + P3
+    WIEZA = P1 + P2 + P3 + DA
     # klapka kryptexu: zamknięta i otwarta
     KL, KLL = KK.klapka(); KL = KL + KLL
     print('  klapka zamknięta / pierścień 2, 3:', kol(KL, P2), kol(KL, P3))
@@ -752,7 +762,7 @@ if __name__ == '__main__':
     print(f'  garb w górnej pozycji: v {gv[0]:.1f}–{gv[1]:.1f}, szczyt do u {GARB[4]} (lico mikroprzełącznika u {MIKRO[0]}), mikro v {MIKRO[2]}–{MIKRO[3]}')
     # kryptex (walec) i kielich
     KXW = m3.Manifold.cylinder(62.0, KX.R_ZEW, KX.R_ZEW, 96).translate([0, 0, KK.KX_Z0])
-    print('  kryptex Ø80 / pierścień 3:', kol(KXW, P3), '| / kielich:', kol(KXW, KIEL), '| kielich / dach:', kol(KIEL, P3))
+    print('  kryptex Ø80 / pierścień 3:', kol(KXW, P3), '| / kielich:', kol(KXW, KIEL), '| kielich / dach:', kol(KIEL, DA), '| dach / pierścień 3, kryptex:', kol(DA, P3), kol(DA, KXW))
     # bęben: największy promień, który się mieści (oś przy ścianie 0, szczelina 1,5), do wysokości 70
     def beben(R): return m3.Manifold.cylinder(70.0, R, R, 96).translate([0, AIN - 1.5 - R, 0])
     Rmax = 30.0

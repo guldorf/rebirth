@@ -60,20 +60,20 @@
   },
   {
    "id": "p3",
-   "nazwa": "pierścień 3 (góra z dachem) — baza",
+   "nazwa": "pierścień 3 (góra) — baza",
    "kolor": "#c9a24a",
    "wybuch": [
     -0.0,
     0.0,
     140.0
    ],
-   "plik": "wieza_v2/wieza_3_gora_baza.stl",
+   "plik": "wieza_v2/wieza_3_pierscien_baza.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    129.6,
+    119.1,
     123.2,
-    73.0
+    69.0
    ]
   },
   {
@@ -85,13 +85,49 @@
     0.0,
     140.0
    ],
-   "plik": "wieza_v2/wieza_3_gora_sciezki.stl",
+   "plik": "wieza_v2/wieza_3_pierscien_sciezki.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     105.0,
-    95.2,
-    73.0
+    91.5,
+    65.0
+   ]
+  },
+  {
+   "id": "dach",
+   "nazwa": "dach — baza (3 × M3 × 6 od środka)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    -0.0,
+    0.0,
+    170.0
+   ],
+   "plik": "wieza_v2/wieza_4_dach_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    129.5,
+    123.2,
+    4.0
+   ]
+  },
+  {
+   "id": "dachb",
+   "nazwa": "dach — białe ścieżki",
+   "kolor": "#f4f1ea",
+   "wybuch": [
+    -0.0,
+    0.0,
+    170.0
+   ],
+   "plik": "wieza_v2/wieza_4_dach_sciezki.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    90.3,
+    66.4,
+    1.0
    ]
   },
   {
@@ -135,17 +171,35 @@
    "nazwa": "fałszywa wnęka bębna (sciana 2)",
    "kolor": "#8a6b45",
    "wybuch": [
-    28.541364780408863,
-    -9.240697834667927,
+    28.541417396213312,
+    -9.24053532080972,
     0.0
    ],
-   "plik": "wieza_v2/wneka_imitacja_sciana_2_baza.stl",
+   "plik": "wieza_v2/wneka_imitacja_sciana_2.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    19.9,
-    40.3,
+    20.5,
+    40.5,
     65.9
+   ]
+  },
+  {
+   "id": "wneka_drzwi_sciana_2",
+   "nazwa": "fałszywa wnęka bębna (sciana 2) — drzwi",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    -28.541417396213312,
+    9.24053532080972,
+    0.0
+   ],
+   "plik": "beben/drzwi_4szt_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    13.5,
+    35.2,
+    59.8
    ]
   },
   {
@@ -153,17 +207,17 @@
    "nazwa": "fałszywa wnęka bębna (sciana 2) — paski",
    "kolor": "#f4f2ea",
    "wybuch": [
-    28.541364780408863,
-    -9.240697834667927,
+    -28.541417396213312,
+    9.24053532080972,
     0.0
    ],
-   "plik": "wieza_v2/wneka_imitacja_sciana_2_sciezki.stl",
+   "plik": "beben/drzwi_4szt_sciezki.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    10.0,
-    28.7,
-    52.6
+    10.4,
+    29.9,
+    56.5
    ]
   },
   {
@@ -171,17 +225,35 @@
    "nazwa": "fałszywa wnęka bębna (sciana 6)",
    "kolor": "#8a6b45",
    "wybuch": [
-    -17.823370550524476,
-    24.131462082076524,
+    -17.886247170994505,
+    24.084894895724396,
     0.0
    ],
-   "plik": "wieza_v2/wneka_imitacja_sciana_6_baza.stl",
+   "plik": "wieza_v2/wneka_imitacja_sciana_6.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
     35.7,
-    29.6,
+    30.0,
     68.9
+   ]
+  },
+  {
+   "id": "wneka_drzwi_sciana_6",
+   "nazwa": "fałszywa wnęka bębna (sciana 6) — drzwi",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    17.886247170994505,
+    -24.084894895724396,
+    0.0
+   ],
+   "plik": "beben/drzwi_4szt_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    30.7,
+    23.1,
+    59.8
    ]
   },
   {
@@ -189,17 +261,17 @@
    "nazwa": "fałszywa wnęka bębna (sciana 6) — paski",
    "kolor": "#f4f2ea",
    "wybuch": [
-    -17.823370550524476,
-    24.131462082076524,
+    17.886247170994505,
+    -24.084894895724396,
     0.0
    ],
-   "plik": "wieza_v2/wneka_imitacja_sciana_6_sciezki.stl",
+   "plik": "beben/drzwi_4szt_sciezki.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    24.6,
-    18.2,
-    52.6
+    25.7,
+    18.9,
+    56.5
    ]
   },
   {
@@ -207,17 +279,35 @@
    "nazwa": "fałszywa wnęka bębna (sciana 8)",
    "kolor": "#8a6b45",
    "wybuch": [
-    -28.541364780408863,
-    -9.240697834667927,
+    -28.541417396213312,
+    -9.24053532080972,
     0.0
    ],
-   "plik": "wieza_v2/wneka_imitacja_sciana_8_baza.stl",
+   "plik": "wieza_v2/wneka_imitacja_sciana_8.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    19.9,
-    40.3,
+    20.5,
+    40.5,
     68.9
+   ]
+  },
+  {
+   "id": "wneka_drzwi_sciana_8",
+   "nazwa": "fałszywa wnęka bębna (sciana 8) — drzwi",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    28.541417396213312,
+    9.24053532080972,
+    0.0
+   ],
+   "plik": "beben/drzwi_4szt_baza.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    13.5,
+    35.2,
+    59.8
    ]
   },
   {
@@ -225,17 +315,17 @@
    "nazwa": "fałszywa wnęka bębna (sciana 8) — paski",
    "kolor": "#f4f2ea",
    "wybuch": [
-    -28.541364780408863,
-    -9.240697834667927,
+    28.541417396213312,
+    9.24053532080972,
     0.0
    ],
-   "plik": "wieza_v2/wneka_imitacja_sciana_8_sciezki.stl",
+   "plik": "beben/drzwi_4szt_sciezki.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    10.0,
-    28.7,
-    52.6
+    10.4,
+    29.9,
+    56.5
    ]
   },
   {

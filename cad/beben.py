@@ -16,7 +16,8 @@
 # bęben obraca się 1,25 × szybciej. Serwo 270° (np. MG90S 270°, wymiary jak SG90): 282° bębna = 226° serwa.
 #
 # Części (cad/stl/beben/):
-#   beben_baza.stl + beben_sciezki.stl (1 obiekt, od 2026-12-23) — bęben Ø90 × 62,2 z kołem z16 na piaście (od góry), gniazdo osi od spodu, otwór na górny trzpień
+#   drzwi_4szt_baza.stl + drzwi_4szt_sciezki.stl (1 obiekt, od 2026-12-29) — 4 panele drzwi: na bęben i na 3 fałszywe wnęki (numer ściany na plecach)
+#   beben_korpus.stl (1 kolor) — bęben Ø90 × 62,2 z kołem z16 na piaście (od góry), gniazdo osi od spodu, otwór na górny trzpień
 #   beben_kolo_serwa.stl — koło z20 na orczyk serwa (orczyk jednoramienny wpuszczony od góry, 2 wkręty M2 od spodu)
 #   beben_dol.stl    — płyta dolna (leży na podstawie wieży): oś Ø6, podkładka, gniazdo SS49E pod kieszenią w oknie,
 #                      2 słupki Ø9 do płyty górnej
@@ -28,7 +29,7 @@
 import os, sys, math
 import numpy as np, manifold3d as m3
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bateria import zapisz, raport
+from bateria import zapisz, raport, napis
 import wieza as W
 
 SEG = 128
@@ -60,6 +61,7 @@ PG_Z0 = PG_Z1 - 3.0
 # --- słupki, LED, Hall ---
 SLUPKI = [(38.0, -24.0), (-38.0, -24.0)]
 SLUP_D = 9.0
+WNEKI = (2, 6, 8)                              # ściany z fałszywą wnęką (cad/wneki_imitacje.py)
 R_OKNO = 28.0                                  # środek przedmiotu w kieszeni w oknie od osi bębna (LED nad, SS49E pod)
 LED_D = 5.1
 
@@ -124,30 +126,50 @@ def kolo_zebate(z, m=MOD, luz=0.1, n_ew=12):
     return cs + kolo2d(rf + 0.01, n=96)
 
 
-# ---------------- wzór na pełnej ściance (pozycja 0°) ----------------
-# Autor 2026-12-23: paski w górę, w bok i w dół na fałszywych wnękach i tak samo na bębnie w pozycji zerowej — okna mają wyglądać jednakowo.
-# Wklęsłe 0,4 mm (nic nie wystaje poza Ø90), szerokość jak ścieżki wieży. (połowa szerokości po łuku, wysokość poprzeczki, ścięcie rogu 45°)
-WZOR = ((14.5, 57.0, 5.0), (9.5, 52.0, 2.07), (4.5, 34.0, 2.0))
-WZ_SZER, WZ_WKL, WZ_GR, WZ_Z0 = 2.03, 0.4, 0.8, 5.4      # paski zaczynają się tuż za dolną krawędzią okna
+# ---------------- dokładane drzwi na pełnej ściance (pozycja 0°) ----------------
+# Autor 2026-12-29: wzorek ma być na osobnym, dokładanym dwukolorowym panelu, „coś jak imitacja drzwi”, i bogatszy. Bęben jest jednokolorowy
+# z wgłębieniem na panel; ten sam panel idzie na 3 fałszywe wnęki, więc 4 okna wyglądają jednakowo. Panel: wycinek walca Ø90 grubości 2 mm,
+# lico równo z bębnem (nic nie wystaje), pole skrzydeł 0,4 mm niżej, paski wklęsłe 0,4. Klei się od przodu; na plecach numer ściany.
+DR_U, DR_Z0, DR_Z1, DR_T = 18.15, 5.55, 65.3, 2.0        # pół szerokości (cięciwa), dół, góra (współrzędne wieży), grubość
+DR_KLEJ, DR_LUZ = 0.1, 0.2                               # miejsce na klej przed i za panelem, luz boków we wgłębieniu
+WZ_SZER, WZ_SZER2, WZ_WKL, WZ_GR = 2.03, 1.5, 0.4, 0.8   # paski: zewnętrzny (jak na wieży), wewnętrzne, głębokość, grubość koloru
 
-def wzor():
-    """(rowek + wkładka, sama wkładka) na walcu R w stronę okna (ściana 0), współrzędne wieży"""
-    cs = []
-    for u, v, c in WZOR:
-        p = [(-u, WZ_Z0 - 3), (-u, v - c), (-u + c, v), (u - c, v), (u, v - c), (u, WZ_Z0 - 3)]
-        cs += [m3.CrossSection.batch_hull([kolo2d(WZ_SZER / 2, *q, 24) for q in ab]) for ab in zip(p[:-1], p[1:])]
-    cs = m3.CrossSection.batch_boolean(cs, m3.OpType.Add) ^ prost2d(-30, 30, WZ_Z0, 80)
-    def nawin(g0, g1):                                      # warstwa od g0 do g1 pod powierzchnią, nawinięta na walec
-        def w(v):
-            v = np.array(v); r = R - g1 + v[:, 2]; a = -v[:, 0] / R      # minus: bez niego bryła wychodzi wywrócona
-            return np.stack([r * np.sin(a), OS_Y + r * np.cos(a), v[:, 1]], 1)
-        return cs.extrude(g1 - g0).refine_to_length(1.2).warp_batch(w)
-    return nawin(-0.5, WZ_WKL + WZ_GR), nawin(WZ_WKL, WZ_WKL + WZ_GR)
+def wzor_2d():
+    """(paski, wgłębione pole skrzydeł) na rozwinięciu walca: u po łuku, v = z wieży; symetryczne, więc odbicie wieży nic nie zmienia"""
+    def linia(p, w):
+        c = m3.CrossSection.batch_boolean([m3.CrossSection.batch_hull([kolo2d(w / 2, *q, 24) for q in ab]) for ab in zip(p[:-1], p[1:])], m3.OpType.Add)
+        return c + c.mirror([1, 0])
+    szesc = lambda r: m3.CrossSection([[(r * math.sin(D(60 * i)), 38 + r * math.cos(D(60 * i))) for i in range(6)]], m3.FillRule.NonZero)
+    B2 = WZ_SZER2
+    cs = [linia([(15.2, 0), (15.2, 55.8), (10, 61), (-.1, 61)], WZ_SZER),                                        # futryna
+          linia([(10.7, 0), (10.7, 24.5), (8.2, 27), (8.2, 33.5), (10.7, 36), (10.7, 51.8), (6, 56.5), (-.1, 56.5)], B2),   # skrzydła
+          linia([(7.4, 0), (7.4, 20.2), (3.2, 24.4), (3.2, 28.4)], B2), linia([(3.9, 0), (3.9, 16.6), (2.0, 18.5), (-.1, 18.5)], B2),
+          linia([(7.4, 42), (7.4, 49.2), (3.6, 53), (3.6, 47.6)], B2), linia([(0, 18.5), (0, 32)], B2), linia([(0, 44), (0, 56.5)], B2),   # spoina
+          szesc(6.6) - szesc(6.6 - B2 / W.C18 * W.C18 / math.cos(D(30))), kolo2d(2.0, 0, 38, 32)]                    # zamek
+    pole = m3.CrossSection.batch_hull([m3.CrossSection([[(-13.1, 0), (13.1, 0), (13.1, 54.9), (9.1, 58.9), (-9.1, 58.9), (-13.1, 54.9)]], m3.FillRule.NonZero)]) - szesc(7.6)
+    return m3.CrossSection.batch_boolean(cs, m3.OpType.Add), pole
 
+def nawin(cs, g0, g1):
+    """płaski rysunek → warstwa od g0 do g1 pod licem panelu, nawinięta na walec, w stronę okna (ściana 0), współrzędne wieży"""
+    r0 = R - DR_KLEJ
+    def w(v):
+        v = np.array(v); r = r0 - g1 + v[:, 2]; a = -v[:, 0] / r0          # minus: bez niego bryła wychodzi wywrócona
+        return np.stack([r * np.sin(a), OS_Y + r * np.cos(a), v[:, 1]], 1)
+    return cs.extrude(g1 - g0).refine_to_length(1.2).warp_batch(w)
 
-def beben_para():
-    """(baza, paski) — razem 1 obiekt do druku"""
-    ciec, wkl = wzor(); b = beben(); return b - ciec, wkl ^ b
+def drzwi(nr=''):
+    """(baza, paski) panelu drzwi w położeniu na bębnie (okno = +y); nr = numer ściany wgłębiony na plecach"""
+    r0 = R - DR_KLEJ
+    p = (walec(r0, DR_Z1 - DR_Z0, 0, OS_Y, DR_Z0, 256) - walec(r0 - DR_T, 90, 0, OS_Y, 0, 256)) ^ m3.Manifold.cube([2 * DR_U, 60, 90]).translate([-DR_U, OS_Y, 0])
+    cs, pole = wzor_2d(); p -= nawin(pole, -0.5, WZ_WKL)
+    paski = nawin(cs, WZ_WKL, WZ_WKL + WZ_GR) ^ p; baza = p - nawin(cs, -0.5, WZ_WKL + WZ_GR)
+    if nr: baza -= nawin(napis(nr, 12, 14).translate([0, 9 + 6]), DR_T - 0.4, DR_T + 1)   # patrząc od tyłu lustrzany w nawinięciu, więc czytelny
+    return baza, paski
+
+def wglebienie(dol=DR_Z0 - 0.15, gora=80.0):
+    """to, co panel zabiera z bębna albo z wkładki wnęki (z luzem)"""
+    u = DR_U + DR_LUZ
+    return (walec(R + 3, gora - dol, 0, OS_Y, dol, 256) - walec(R - 2 * DR_KLEJ - DR_T, 90, 0, OS_Y, 0, 256)) ^ m3.Manifold.cube([2 * u, 60, 90]).translate([-u, OS_Y, 0])
 
 
 # ---------------- części ----------------
@@ -159,7 +181,7 @@ def beben():
     b += kolo_zebate(Z_BEB).extrude(KOLO_H).translate([0, 0, KOLO_Z0])
     b -= walec(3.2, 8.0, z=Z_B - 0.01)                                                    # gniazdo osi Ø6 od spodu
     b -= walec(2.7, 5.0, z=KOLO_Z0 + KOLO_H - 4.5)                                        # górny trzpień Ø5 od góry
-    return b.translate([0, OS_Y, 0])
+    return b.translate([0, OS_Y, 0]) - wglebienie()
 
 
 def kolo_serwa():
@@ -238,16 +260,19 @@ if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tu, 'stl', 'beben')
     os.makedirs(out, exist_ok=True)
     b, ks, d, g = beben(), kolo_serwa(), dol(), gora()
-    bz, bs = beben_para()
-    print('wzór: baza / paski', round((bz ^ bs).volume(), 3), '| baza + paski − bęben', round((bz + bs - b).volume(), 3), '| ubytek (rowki)', round((b - bz - bs).volume(), 1), 'mm³')
-    for n, m in [('beben_baza', W.do_stl(bz.translate([0, -OS_Y, -Z_B]))), ('beben_sciezki', W.do_stl(bs.translate([0, -OS_Y, -Z_B]))), ('beben_kolo_serwa', ks), ('beben_dol', W.odbij(d)),
+    DZ = {0: 'bęben', **{i: 'wnęka' for i in WNEKI}}; PD = {i: drzwi(str(i)) for i in DZ}; bz, bs = PD[0]
+    # komplet 4 paneli: każdy odwrócony w tę stronę, w którą patrzy w (odbitej) wieży — kolor filamentu duo zależy od kierunku
+    komplet = [m3.Manifold.compose([W.odbij(PD[i][k].translate([0, 37 - OS_Y - R, -DR_Z0]).rotate([0, 0, -36 * i])) for i in DZ]) for k in (0, 1)]
+    print('drzwi: baza / paski', round((bz ^ bs).volume(), 3), '| panel / bęben', round(((bz + bs) ^ b).volume(), 3), '| paski', round(bs.volume() / 1000, 2), 'cm³ w', len(bs.decompose()), 'częściach, baza w', len(bz.decompose()))
+    r_ = np.hypot(*(np.asarray((bz + bs).to_mesh().vert_properties)[:, :2] - [0, OS_Y]).T); print('  promień panelu', r_.min().round(2), '…', r_.max().round(2), '(bęben', R, ')')
+    for n, m in [('beben_korpus', W.do_stl(b.translate([0, -OS_Y, -Z_B]))), ('drzwi_4szt_baza', W.do_stl(komplet[0])), ('drzwi_4szt_sciezki', W.do_stl(komplet[1])), ('beben_kolo_serwa', ks), ('beben_dol', W.odbij(d)),
                  ('beben_gora', W.odbij(g).rotate([180, 0, 0]).translate([0, 0, PG_Z1]))]:   # płyty odbite jak wieża (2026-12-24); bęben i koło serwa bez odbicia
         raport(n, m); zapisz(m, os.path.join(out, n + '.stl'))
-    for f in ('beben_kolo.stl', 'beben.stl'):                      # stare nazwy
+    for f in ('beben_kolo.stl', 'beben.stl', 'beben_baza.stl', 'beben_sciezki.stl'):                      # stare nazwy
         if os.path.exists(os.path.join(out, f)): os.remove(os.path.join(out, f))
 
     def kol(a, c): return round((a ^ c).volume(), 3)
-    b_w = b.mirror([1, 0, 0])   # kontrole w układzie nieodbitej wieży: prawdziwy bęben w odbitej wieży = odbity bęben tutaj, obroty w drugą stronę
+    b_w = (b + bz + bs).mirror([1, 0, 0])   # kontrole w układzie nieodbitej wieży: prawdziwy bęben w odbitej wieży = odbity bęben tutaj, obroty w drugą stronę
     obrot = lambda m, a: m.translate([0, -OS_Y, 0]).rotate([0, 0, a]).translate([0, OS_Y, 0])
     ks_w = ks.translate([SER_XY[0], SER_XY[1], KOLO_Z0])
     P1 = W.pierscien1()
@@ -260,6 +285,8 @@ if __name__ == '__main__':
                     ^ kolo2d(R + 0.5)).area()
             if pole > 1e-3: print(f'  !! kieszenie {p}/{q}: ścianka < {SCIANKA} mm ({pole:.2f} mm²)')
     print('  ścianki między kieszeniami ≥', SCIANKA, 'mm: sprawdzone')
+    zap = [round((ks.offset(SCIANKA - 0.02, m3.JoinType.Round) ^ wglebienie().translate([0, -OS_Y, 0]).slice(30.0)).area(), 3) for ks in K2.values()]
+    print('  wgłębienie drzwi bliżej niż', SCIANKA, 'mm od kieszeni (mm²):', zap)
     # 2) w oknie: pozycja 0° bez kieszeni; inne pozycje — kieszeń na środku okna
     ok_pol = math.degrees(math.atan(W.OKNO[0] / (AIN - OS_Y)))
     for p, a in POZ.items():

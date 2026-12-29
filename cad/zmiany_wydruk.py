@@ -39,14 +39,14 @@ STRONY = [
    ('schowek_tryby__esp_podstawka', 'Podstawka ESP32 × 2', 'schowek_tryby / esp_podstawka (krótsza o 1 mm)'),
    ('beben__beben_dol', 'Płyta dolna bębna', 'beben / beben_dol'),
    ('beben__beben_gora', 'Płyta górna bębna', 'beben / beben_gora'),
-   ('beben__beben_baza', 'Bęben z paskami', 'beben / beben_baza + beben_sciezki')]),
+   ('beben__beben_korpus', 'Bęben + 4 panele drzwi', 'beben / beben_korpus, drzwi_4szt_baza + _sciezki')]),
   ('4. PLIKI WIEŻY I SCHOWKÓW — usuń wersje sprzed odbicia i ścięcia rogu', '#b26a00', [
    (V2 + 'wieza_1_dol_baza', 'Pierścień dolny', 'wieza_v2 / wieza_1_dol_baza + _sciezki'),
    ('wieza__wieza_2_srodek', 'Pierścień środkowy', 'wieza / wieza_2_srodek'),
-   (V2 + 'wieza_3_gora_baza', 'Pierścień górny z dachem', 'wieza_v2 / wieza_3_gora_baza + _sciezki'),
+   (V2 + 'wieza_3_pierscien_baza', 'Pierścień górny + dach', 'wieza_v2 / wieza_3_pierscien_*, wieza_4_dach_*'),
    (V2 + 'klapka_kryptexu_baza', 'Klapka kryptexu', 'wieza_v2 / klapka_kryptexu_baza + _sciezki'),
    (V2 + 'klucz_zasilania_baza', 'Klucz zasilania', 'wieza_v2 / klucz_zasilania_baza + _sciezki'),
-   (V2 + 'wneka_imitacja_sciana_2_baza', 'Fałszywe wnęki, 3 sztuki', 'wieza_v2 / wneka_imitacja_sciana_2, _6 i _8'),
+   (V2 + 'wneka_imitacja_sciana_2', 'Fałszywe wnęki, 3 sztuki', 'wieza_v2 / wneka_imitacja_sciana_2, _6 i _8'),
    ('wieza__slizg_L', 'Ślizgi: zmiana liczby', 'slizg_L × 7, slizg_P × 2 (pliki bez zmian)'),
    ('schowek_niebo__listwa', 'Listwa zawiasu klapy nieba', 'schowek_niebo / listwa')]),
  ])]

@@ -16,7 +16,7 @@ from bateria import zapisz, raport
 Z0, Z1 = W.USZY_T + 0.1, 69.0               # stoi na uszach (3 mm), kończy się 3,5 mm nad oknem
 PODL, STROP = W.OKNO[1] - 0.1, W.OKNO[2] + 0.1   # podłoga i strop schowane tuż za krawędzią okna
 US = W.OKNO[0] + 0.05                       # wnętrze wkładki tak szerokie jak okno
-SC, BOCZ, LUZ, PRZEGR = 2.0, 1.6, 0.15, 0.6 # grubość czoła i boków, luz do ściany, pół przegrody między sąsiednimi wnękami
+SC, BOCZ, LUZ, PRZEGR = 4.2, 1.6, 0.15, 0.6 # grubość czoła i boków, luz do ściany, pół przegrody między sąsiednimi wnękami
 GRUPY = {'sciana_2': (2,), 'sciana_6': (6,), 'sciana_8': (8,)}
 
 
@@ -59,10 +59,9 @@ def wkladki(): return {n: wkladka(s) for n, s in GRUPY.items()}
 
 
 def para(n):
-    """(baza, paski) wkładki"""
-    m = wkladka(GRUPY[n]); ciec, wkl = B.wzor(); p = m3.Manifold()
-    for i in GRUPY[n]: p += _sc(wkl, i) ^ m; m -= _sc(ciec, i)
-    return m, p
+    """(wkładka z wgłębieniem — 1 kolor, baza drzwi, paski drzwi); drzwi dokładane, takie same jak na bębnie (autor 2026-12-29)"""
+    i, = GRUPY[n]; bz, sc = B.drzwi(str(i))
+    return wkladka(GRUPY[n]) - _sc(B.wglebienie(PODL + 0.02, STROP - 0.02), i), _sc(bz, i), _sc(sc, i)
 
 
 if __name__ == '__main__':
@@ -78,5 +77,7 @@ if __name__ == '__main__':
             tyl = [min((round(W.AP - p, 2) for p in np.linspace(W.AP, W.AIN - 9, 230) if not (_sc(m, -i) ^ _pr(u - .05, u + .05, p - .05, p + .05, z - .05, z + .05)).is_empty()), default=None)
                    for z in (8, 35, 64) for u in (-17, -9, 0, 9, 17)]
             print(f'  ściana {i}: głębokość czoła przy u −17…17 (z 8, 35, 64):', tyl, '| bęben:', [round(W.AP - B.OS_Y - math.sqrt(B.R ** 2 - u * u), 2) for u in (-17, -9, 0, 9, 17)])
-        bz, sc = para(n); print('  baza / paski:', round((bz ^ sc).volume(), 3), '| paski', round(sc.volume(), 1), 'mm³, w częściach:', len(sc.decompose()))
-        for q, kon in ((bz, 'baza'), (sc, 'sciezki')): zapisz(W.do_stl(W.odbij(_sc(q, -GRUPY[n][0]).translate([0, 0, -dol_wkl(GRUPY[n])]))), os.path.join(out, f'wneka_imitacja_{n}_{kon}.stl'))
+        w, bz, sc = para(n); print('  wkładka / drzwi:', round((w ^ (bz + sc)).volume(), 3), '| drzwi / pierścień 1:', round(((bz + sc) ^ P1).volume(), 3), '| w kawałkach:', len(w.decompose()))
+        zapisz(W.do_stl(W.odbij(w.translate([0, 0, -dol_wkl(GRUPY[n])]))), os.path.join(out, f'wneka_imitacja_{n}.stl'))      # stoi i patrzy tak jak w wieży (filament duo)
+        for kon in ('baza', 'sciezki'):                                         # stara wersja z paskami wtopionymi w czoło
+            if os.path.exists(f := os.path.join(out, f'wneka_imitacja_{n}_{kon}.stl')): os.remove(f)

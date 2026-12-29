@@ -149,7 +149,7 @@ if __name__ == '__main__':
     for o, n in ((1, 'pierścień 1'), (3, 'pierścień 3'), ('K', 'klapka')):
         m = W.miara(LIN[o]); print(f'{n}: {m[0]} ścieżek, {m[1]} mm, {m[2]} zgięć, wypukłe {TYP[o].count("wyp")}, wklęsłe {TYP[o].count("wkl")}')
     P1, P2, P3 = W.pierscien1(), W.pierscien2(), W.pierscien3(); BS, LS, LOK = W.sciezki_scian(); BD, _ = W.sciezki_dachu()
-    A1, A3 = W.zloz(P1, BS[1], True), W.zloz(P3, tuple(a + b for a, b in zip(BS[3], BD)), True); KL = KK.klapka()
+    A1, A3, AD = W.zloz(P1, BS[1], True), W.zloz(P3, BS[3], True), W.zloz(W.dach(), BD, True); KL = KK.klapka()
 
     # ---------------- podgląd (python wieza_pionowa.py pliki = bez obrazka) ----------------
     if 'pliki' not in sys.argv:
@@ -158,8 +158,8 @@ if __name__ == '__main__':
         ZL, SR, BI, CZ = '#c9a24a', '#9d9da3', '#f7f5ee', '#2b2b2f'
         seg = m3.Manifold.batch_boolean([W.segment_w_wiezy(i, False)[0] for i in W.SCIANY_SEG], m3.OpType.Add)
         import wneki_imitacje as WI, beben as BE
-        wn = [(q, k) for m in [WI.para(n) for n in WI.GRUPY] + [BE.beben_para()] for q, k in zip(m, ('#8a6b45', BI))]
-        cz = wn + [(A1[0], ZL), (A1[1], BI), (P2, SR), (seg, CZ), (A3[0], ZL), (A3[1], BI), (KL[0], ZL), (KL[1], BI)]
+        wn = [(q, k) for m in [WI.para(n) for n in WI.GRUPY] + [(BE.beben(),) + BE.drzwi()] for q, k in zip(m, ('#8a6b45', ZL, BI))]
+        cz = wn + [(A1[0], ZL), (A1[1], BI), (P2, SR), (seg, CZ), (A3[0], ZL), (A3[1], BI), (AD[0], ZL), (AD[1], BI), (KL[0], ZL), (KL[1], BI)]
         odb = lambda c: [(W.odbij(q), k) for q, k in c]        # podgląd taki jak druk: LED po stronie nieba
         ar = Image.new('RGB', (1900, 960), (246, 242, 233)); d = ImageDraw.Draw(ar); f = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
         d.text((30, 22), 'Wieża, wariant 2 — pionowe ścieżki jak na baterii: raz wypukłe, raz wklęsłe (0,4 mm), bez kropek', font=f(28, 'bd'), fill='#2a241c')
@@ -173,13 +173,23 @@ if __name__ == '__main__':
     KZ, KWK = W.klucz_zasilania(), W.klucz_wklad(); lk = LOK[(1, W.SC_USB)]
     assert (lk[0] ^ KZ).volume() < 1e-6, 'wypukła ścieżka na kluczu'
     KZp = W.zloz(KZ, (m3.Manifold(),) + lk[1:])
-    zapisz_pare(*A1, 'wieza_1_dol', False); zapisz_pare(*A3, 'wieza_3_gora', True); zapisz_pare(*KL, 'klapka_kryptexu', True); zapisz_pare(*KZp, 'klucz_zasilania', False)
+    # Autor 2026-12-29: filament duo ma inny kolor z przodu i z tyłu, więc KAŻDA część leży w pliku tak, jak stoi w wieży: dołem do stołu
+    # i odwrócona w tę samą stronę (góra stołu drukarki = ściana 0). Dwa nawisy przy samym stole mają wbudowany klocek podporowy (szczelina 0,2).
+    ucho_kl = (KK.ucho_2d() - KK.pas(KK.SCIANY_KL).offset(0.4)).extrude(KK.UCHO_Z0 - 0.2 - KK.KL_Z0).translate([0, 0, KK.KL_Z0])      # pod uchem popychacza
+    v0 = KZ.bounding_box()[1]
+    trzp = m3.Manifold.cube([W.ST_W - 1.0, W.ST_V0 + W.KL_OFF - 0.2 - v0, W.KL_L - W.GR - 0.4]).translate([W.KL_U - (W.ST_W - 1.0) / 2, v0, W.GR + 0.4])   # pod trzpieniem klucza
+    nsc = lambda m: W.na_scianie(W.SC_USB, m)
+    print('  klocki podporowe / części (mm³):', round((ucho_kl ^ (KL[0] + KL[1])).volume(), 3), round((trzp ^ KZ).volume(), 3))
+    zapisz_pare(*A1, 'wieza_1_dol', False); zapisz_pare(*A3, 'wieza_3_pierscien', False); zapisz_pare(*AD, 'wieza_4_dach', False)
+    zapisz_pare(KL[0] + ucho_kl, KL[1], 'klapka_kryptexu', False); zapisz_pare(nsc(KZp[0] + trzp), nsc(KZp[1]), 'klucz_zasilania', False)
+    for f in ('wieza_3_gora_baza.stl', 'wieza_3_gora_sciezki.stl'):          # stara wersja z dachem, drukowana do góry nogami
+        if os.path.exists(os.path.join(OUT, f)): os.remove(os.path.join(OUT, f))
 
     # ---------------- kontrole ----------------
-    kol = lambda a, b: round((a ^ b).volume(), 3); R1, R3, K_ = A1[0] + A1[1], A3[0] + A3[1], KL[0] + KL[1]
-    print('kontrole (mm³): baza / ścieżki', [kol(*x) for x in (A1, A3, KL, KZp)], '| pierścienie 1/2, 2/3', kol(R1, P2), kol(P2, R3))
+    kol = lambda a, b: round((a ^ b).volume(), 3); R1, R3, K_ = A1[0] + A1[1], A3[0] + A3[1] + AD[0] + AD[1], KL[0] + KL[1]
+    print('kontrole (mm³): baza / ścieżki', [kol(*x) for x in (A1, A3, AD, KL, KZp)], '| dach / pierścień 3', kol(AD[0], A3[0]), '| pierścienie 1/2, 2/3', kol(R1, P2), kol(P2, R3))
     print('  klapka zamknięta / pierścień 2, 3:', kol(K_, P2), kol(K_, R3), '| otwarta 25, 50, 75°:',
           [(kol(o, R3), kol(o, P2)) for th in (25, 50, 75) for o in [K_.translate([-KK.H[0], -KK.H[1], 0]).rotate([0, 0, th * (1 if KK.TH[-1] > 0 else -1)]).translate([KK.H[0], KK.H[1], 0])]])
     print('  klucz zasilania / pierścień 1:', kol(W.na_scianie(W.SC_USB, KZp[0] + KZp[1] + KWK), R1), '| profil LED / pierścienie 1, 3:', kol(W.profil_led(), R1), kol(W.profil_led(), R3))
     y0 = max((A + B).bounding_box()[4] for A, B in (A1, A3, KL)); print(f'  ściana 0 (leży na blacie) wystaje ponad lico: {y0 - W.AP:.3f} mm')
-    nawis('pierścień 1', P1, A1, False); nawis('pierścień 3', P3, A3, True)
+    nawis('pierścień 1', P1, A1, False); nawis('pierścień 3', P3, A3, False)

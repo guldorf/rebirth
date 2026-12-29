@@ -47,7 +47,8 @@ def beben():
                 opis='W pierścieniu 1 wieży. Płyta dolna leży na podstawie wieży (oś Ø6, słupki); bęben Ø90 z 4 kieszeniami kręci się na osi; serwo 270° wisi na płycie górnej wałkiem w dół i kręci bęben przez 2 koła zębate (z20 → z16).',
                 czesci=[
         czesc('dol', B.W.odbij(B.dol()), 'płyta dolna (oś, słupki, gniazdo SS49E)', '#a55a2e', (0, 0, 0), 'beben_dol.stl'),
-        *[czesc('beben' + s, m, o, k, (0, 0, 45), p) for s, m, o, k, p in zip(('', '_paski'), B.beben_para(), ('bęben z kołem z16 (4 kieszenie)', 'paski na pełnej ściance (pozycja 0°)'), ('#c9a24a', '#f4f2ea'), ('beben_baza.stl', 'beben_sciezki.stl'))],
+        czesc('beben', B.beben(), 'bęben z kołem z16 (4 kieszenie)', '#8a6b45', (0, 0, 45), 'beben_korpus.stl'),
+        *[czesc('drzwi' + s, m, o, k, (0, 45, 45), p) for s, m, o, k, p in zip(('', '_paski'), B.drzwi('0'), ('dokładane drzwi (panel 0, pozycja 0°)', 'paski na drzwiach'), ('#c9a24a', '#f4f2ea'), ('drzwi_4szt_baza.stl', 'drzwi_4szt_sciezki.stl'))],
         czesc('kolo_serwa', B.kolo_serwa().translate([-B.SER_XY[0], B.SER_XY[1], B.KOLO_Z0]), 'koło z20 na orczyku serwa', '#e0c06a', (-30, 0, 95), 'beben_kolo_serwa.stl'),
         czesc('gora', B.W.odbij(B.gora()), 'płyta górna (serwo, trzpień, LED)', '#8c6a3a', (0, 0, 125), 'beben_gora.stl'),
         czesc('serwo', B.W.odbij(B.serwo_obrys()), 'serwo 270° (MG90S)', '#3b5a8a', (0, 0, 165), kupione=True),
@@ -206,20 +207,22 @@ def wieza():
     import wieza_pionowa; W = wieza_pionowa.W              # wzór: wariant 2 (zatwierdzony przez autora 2026-12-23)
     P1, P2, P3 = W.pierscien1(), W.pierscien2(), W.pierscien3()
     BS = W.sciezki_scian()[0]; BD, _ = W.sciezki_dachu()
-    (P1b, B1), (P3b, B3) = W.zloz(P1, BS[1], True), W.zloz(P3, tuple(a + b for a, b in zip(BS[3], BD)), True)
+    (P1b, B1), (P3b, B3), (DAb, BDA) = W.zloz(P1, BS[1], True), W.zloz(P3, BS[3], True), W.zloz(W.dach(), BD, True)
     KZ, KWK = W.klucz_zasilania(), W.klucz_wklad()
     kl = W.na_scianie(W.SC_USB, KZ + KWK)
     cz = [czesc('p1', P1b, 'pierścień 1 (dół) — baza', '#c9a24a', (0, 0, 0), 'wieza_v2/wieza_1_dol_baza.stl'),
           czesc('p1b', B1, 'pierścień 1 — białe ścieżki', '#f4f1ea', (0, 0, 0), 'wieza_v2/wieza_1_dol_sciezki.stl'),
           czesc('p2', P2, 'pierścień 2 (środek, segmenty)', '#b8a06a', (0, 0, 70), 'wieza_2_srodek.stl'),
-          czesc('p3', P3b, 'pierścień 3 (góra z dachem) — baza', '#c9a24a', (0, 0, 140), 'wieza_v2/wieza_3_gora_baza.stl'),
-          czesc('p3b', B3, 'pierścień 3 — białe ścieżki', '#f4f1ea', (0, 0, 140), 'wieza_v2/wieza_3_gora_sciezki.stl'),
+          czesc('p3', P3b, 'pierścień 3 (góra) — baza', '#c9a24a', (0, 0, 140), 'wieza_v2/wieza_3_pierscien_baza.stl'),
+          czesc('p3b', B3, 'pierścień 3 — białe ścieżki', '#f4f1ea', (0, 0, 140), 'wieza_v2/wieza_3_pierscien_sciezki.stl'),
+          czesc('dach', DAb, 'dach — baza (3 × M3 × 6 od środka)', '#c9a24a', (0, 0, 170), 'wieza_v2/wieza_4_dach_baza.stl'),
+          czesc('dachb', BDA, 'dach — białe ścieżki', '#f4f1ea', (0, 0, 170), 'wieza_v2/wieza_4_dach_sciezki.stl'),
           czesc('kielich', W.kielich(), 'kielich anteny', '#e0c06a', (0, 0, 190), 'kielich_anteny.stl'),
           czesc('klucz', kl, 'klucz zasilania (zaślepka USB)', '#d9b45a', _rad(kl, (0, 0), 60), 'wieza_v2/klucz_zasilania_*')]
     import wneki_imitacje as WI
     for n in WI.GRUPY:
-        bz, sc = WI.para(n); r = _rad(bz, (0, 0), -30); op = 'fałszywa wnęka bębna (' + n.replace('_', ' ') + ')'
-        cz.append(czesc('wneka_' + n, bz, op, '#8a6b45', r, f'wieza_v2/wneka_imitacja_{n}_baza.stl')); cz.append(czesc('wneka_paski_' + n, sc, op + ' — paski', '#f4f2ea', r, f'wieza_v2/wneka_imitacja_{n}_sciezki.stl'))
+        wk, bz, sc = WI.para(n); r = _rad(wk, (0, 0), -30); rd = _rad(wk, (0, 0), 30); op = 'fałszywa wnęka bębna (' + n.replace('_', ' ') + ')'
+        cz.append(czesc('wneka_' + n, wk, op, '#8a6b45', r, f'wieza_v2/wneka_imitacja_{n}.stl')); cz.append(czesc('wneka_drzwi_' + n, bz, op + ' — drzwi', '#c9a24a', rd, 'beben/drzwi_4szt_baza.stl')); cz.append(czesc('wneka_paski_' + n, sc, op + ' — paski', '#f4f2ea', rd, 'beben/drzwi_4szt_sciezki.stl'))
     import segmenty_gwiazdy as SGW; KOLEJ = [7, 3, 9, 1, 6, 2, 8, 4, 5]   # przykładowa kolejność na ścianach (jak w piaskownicy)
     for i in W.SCIANY_SEG:
         sg, sl = W.segment_w_wiezy(i, True)

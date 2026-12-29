@@ -25,13 +25,13 @@
   {
    "id": "beben",
    "nazwa": "bęben z kołem z16 (4 kieszenie)",
-   "kolor": "#c9a24a",
+   "kolor": "#8a6b45",
    "wybuch": [
     0.0,
     0.0,
     45.0
    ],
-   "plik": "beben_baza.stl",
+   "plik": "beben_korpus.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
@@ -41,21 +41,39 @@
    ]
   },
   {
-   "id": "beben_paski",
-   "nazwa": "paski na pełnej ściance (pozycja 0°)",
-   "kolor": "#f4f2ea",
+   "id": "drzwi",
+   "nazwa": "dokładane drzwi (panel 0, pozycja 0°)",
+   "kolor": "#c9a24a",
    "wybuch": [
     0.0,
-    0.0,
+    45.0,
     45.0
    ],
-   "plik": "beben_sciezki.stl",
+   "plik": "drzwi_4szt_baza.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    30.1,
-    3.4,
-    52.6
+    36.3,
+    6.0,
+    59.8
+   ]
+  },
+  {
+   "id": "drzwi_paski",
+   "nazwa": "paski na drzwiach",
+   "kolor": "#f4f2ea",
+   "wybuch": [
+    0.0,
+    45.0,
+    45.0
+   ],
+   "plik": "drzwi_4szt_sciezki.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    31.4,
+    3.6,
+    56.5
    ]
   },
   {
