@@ -299,4 +299,4 @@ Prośba autora (nie było ich w plikach). → `stl/schowek_tryby/` + `podglad/sc
 
 ## Karta Atlas nieba (`karta_atlas.py`, 2026-12-29)
 
-- 50 × 66 × 1,6 mm, dwa kolory, dysza 0,4: `stl/atlas/karta_atlas_baza.stl` (ciemna) + `karta_atlas_zloto.stl` = 1 obiekt, przodem (ATLAS) do stołu, bez podpór, warstwa 0,2. Wzór wpuszczony: przód 0,6 mm, tył 0,4 mm; najcieńsza linia 0,6. Skrypt robi też obraz znacznika `docs/ar/atlas.png`; po zmianie wzoru: `node rekwizyty/generuj_znacznik.js docs/ar/atlas.png docs/ar/atlas.mind <katalog>` i podbić `?v=` w `docs/atlas-karta.html`. Podgląd `podglad/karta_atlas.png`.
+- 50 × 66 × 1,6 mm, dwa kolory, dysza 0,4: `stl/atlas/karta_atlas_baza.stl` (ciemna) + `karta_atlas_zloto.stl` = 1 obiekt, przodem (ATLAS) do stołu, bez podpór, warstwa 0,2. Wzór wpuszczony: przód 0,6 mm, tył 0,4 mm; linie: gruba 0,9, cienka 0,6. Od 2026-12-30 przód to rysunek konstrukcyjny (mniej gwiazd). Skrypt robi też obraz znacznika `docs/ar/atlas.png`; po zmianie wzoru: `node rekwizyty/generuj_znacznik.js docs/ar/atlas.png docs/ar/atlas.mind <katalog>` i podbić `?v=` w `docs/atlas-karta.html`. Podgląd `podglad/karta_atlas.png`.

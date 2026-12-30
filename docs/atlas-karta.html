@@ -54,14 +54,14 @@ let S = {}; if (!POKAZ) Store.on('', v => { S = v || {}; });
 const astronom = () => POKAZ || (KTO && hasTalent(KTO, 'astronom', S.meta) && talentKnown(S, KTO, 'astronom'));
 const lockedMsg = () => POKAZ ? '' : !KTO ? 'Otwórz aparat z ekranu gry na swoim telefonie.' : stepStatus(S, 'planety') === 'locked' ? 'Karta jeszcze śpi. Wróć, gdy przyjdzie jej czas.' : '';
 
-// te same tory co na wydruku: karta 50 × 66 mm, środek torów (25; 40,2) od dołu
-const M = 1 / 50, root = new THREE.Group(), srodek = new THREE.Group(), kule = []; root.add(srodek); srodek.position.y = (40.2 - 33) * M; root.visible = false;
-[[5.6, 1.3, 78, '#cfc6b2'], [8.9, 1.75, 2, '#f3dba0'], [12.2, 1.5, 305, '#e07a4c'], [15.5, 2.5, 214, '#e2b277'], [18.6, 2.05, 151, '#d9c68a']].forEach(([R, q, a, c], i) => {
+// te same tory co na wydruku: karta 50 × 66 mm, środek torów (25; 41,4) od dołu
+const M = 1 / 50, root = new THREE.Group(), srodek = new THREE.Group(), kule = []; root.add(srodek); srodek.position.y = (41.4 - 33) * M; root.visible = false;
+[[4.9, 1.2, 112, '#cfc6b2'], [7.5, 1.55, 8, '#f3dba0'], [10.1, 1.4, 305, '#e07a4c'], [12.7, 1.8, 214, '#e2b277'], [15.5, 1.7, 146, '#d9c68a']].forEach(([R, q, a, c], i) => {
   const k = new THREE.Mesh(new THREE.SphereGeometry(q * 1.25 * M, 28, 18), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .35, roughness: .6 }));
   const tor = new THREE.Mesh(new THREE.TorusGeometry(R * M, .12 * M, 8, 90), new THREE.MeshBasicMaterial({ color: '#ffe2a0', transparent: true, opacity: 0 }));
   srodek.add(k, tor); kule.push({ k, tor, R: R * M, a: a * Math.PI / 180, v: 2.4 / (1 + i * .55) });
 });
-const slonce = new THREE.Mesh(new THREE.SphereGeometry(2.6 * M, 28, 18), new THREE.MeshBasicMaterial({ color: '#ffe9b0' })); srodek.add(slonce);
+const slonce = new THREE.Mesh(new THREE.SphereGeometry(2.1 * M, 28, 18), new THREE.MeshBasicMaterial({ color: '#ffe9b0' })); srodek.add(slonce);
 const lampa = new THREE.PointLight('#ffe2a0', 1.2); lampa.position.z = .1; srodek.add(lampa); root.add(new THREE.AmbientLight('#ffffff', 1.2));
 const CZAS = 5; let t = 0, ost = 0, otwarte = false;
 function krok(now, widac) {
@@ -85,7 +85,7 @@ $('go').onclick = async () => {
   $('go').disabled = true; $('err').textContent = 'Uruchamiam aparat…'; Snd.unlock();
   try {
     const [{ MindARThree }, { lepszaKamera }] = await Promise.all([import('mindar-image-three'), import('./ar-kamera.js')]);
-    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: 'ar/atlas.mind?v=1', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 12 });
+    const mind = new MindARThree({ container: $('ar'), imageTargetSrc: 'ar/atlas.mind?v=2', uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 12 });
     lepszaKamera(mind, { szer: 1280, wys: 720 });
     const { renderer, scene, camera } = mind, anchor = mind.addAnchor(0); anchor.group.add(root); let widac = false;
     const SZUKAM = 'Szukam karty… Pokaż stronę z napisem ATLAS.';
@@ -97,7 +97,7 @@ $('go').onclick = async () => {
 $('demo').onclick = e => {
   e.preventDefault(); $('start').classList.add('hidden');
   const r = new THREE.WebGLRenderer({ antialias: true }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, .01, 20); sc.background = new THREE.Color(0x3a3026); $('ar').appendChild(r.domElement);
-  const tx = new THREE.TextureLoader().load('ar/atlas.png'); tx.colorSpace = THREE.SRGBColorSpace; sc.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 66 / 50), new THREE.MeshBasicMaterial({ map: tx })), root);
+  const tx = new THREE.TextureLoader().load('ar/atlas.png?v=2'); tx.colorSpace = THREE.SRGBColorSpace; sc.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 66 / 50), new THREE.MeshBasicMaterial({ map: tx })), root);
   r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(innerWidth, innerHeight); const d = .85 / Math.tan(19 * Math.PI / 180) / Math.min(1, cam.aspect * 1.25); cam.position.set(0, -.5 * d, .86 * d); cam.lookAt(0, 0, 0);
   znaleziona(); r.setAnimationLoop(now => { krok(now / 1000, true); r.render(sc, cam); });
 };

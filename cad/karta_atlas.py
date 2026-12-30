@@ -2,11 +2,12 @@
 #   „zaprojektuj kartę atlasa do druku 3D, na dyszy 0,4 mm”). Zamiast papierowej karteczki z naklejką NFC.
 # Karta 50 × 66 × 1,6 mm, dwa kolory: ciemna baza + złoty wzór wpuszczony w lico na 0,6 mm (przód) i 0,4 mm (tył), powierzchnie gładkie.
 #   Przód = znacznik AR (docs/ar/atlas.png → atlas.mind): te same liczby co wydruk, więc telefon widzi dokładnie to, co wydrukowane.
-#   5 torów z 5 kulami, bez znaków planet i zodiaku (nic nie podpowiada); wzór celowo niesymetryczny, żeby AR znało górę i dół.
+#   5 torów z 5 planetami, bez znaków planet i zodiaku (nic nie podpowiada); wzór celowo niesymetryczny, żeby AR znało górę i dół.
+#   Od 2026-12-30 (autor: „mniej napaćkana”) przód to rysunek konstrukcyjny: linie 0,9 i 0,6 mm, zamiast ok. 200 gwiazdek tylko 3 i jeden gwiazdozbiór.
 # Pliki: cad/stl/atlas/karta_atlas_baza.stl + karta_atlas_zloto.stl = 1 obiekt, przodem do stołu, bez podpór.
 # Uruchom: python cad/karta_atlas.py → STL + kontrole + docs/ar/atlas.png + cad/podglad/karta_atlas.png
 #   potem: node rekwizyty/generuj_znacznik.js docs/ar/atlas.png docs/ar/atlas.mind <katalog roboczy>
-import math, os, random
+import math, os
 import numpy as np, manifold3d as m3, trimesh
 from PIL import Image, ImageDraw
 from fontTools.ttLib import TTFont
@@ -37,42 +38,51 @@ def napis(t, wys, maxl, font, grub=0.0, odst=0.0):
     return c.offset(grub, m3.JoinType.Round, circular_segments=16) if grub else c
 
 
+def grot(x, y, kat, dl=2.4, sz=1.5):                   # strzałka wymiarowa, czubek w (x, y)
+    c, s = math.cos(math.radians(kat)), math.sin(math.radians(kat))
+    return CS.batch_hull([kolo(x - .3 * c, y - .3 * s, .3)] + [kolo(x - dl * c - w * s, y - dl * s + w * c, .15) for w in (sz / 2, -sz / 2)])
+
+
 def przod():
-    """wzór przodu w układzie (x w prawo, y w GÓRĘ), środek karty (25, 33)"""
-    r = random.Random(2036); cx, cy = 25.0, 40.2
-    ramka = zaokr(1.8, 2.2) - zaokr(1.8 + .8, 1.6)
-    cz = [ramka]
-    # podziałka przy ramce jak na astrolabium: kreski różnej długości, każdy bok inny
-    for bok, dl, skok in (('d', W, 2.2), ('g', W, 3.1), ('l', H, 2.6), ('p', H, 1.9)):
-        q = 6.0
-        while q < dl - 6:
-            k = r.choice((1.0, 1.0, 1.5, 2.2)); a, b = 2.4, 2.6 + k
-            cz.append({'d': kreska((q, a), (q, b)), 'g': kreska((q, H - a), (q, H - b)), 'l': kreska((a, q), (b, q)), 'p': kreska((W - a, q), (W - b, q))}[bok]); q += skok * r.choice((1, 1, 1.5))
-    # 5 torów: pełny albo łamany na odcinki różnej długości
+    """wzór przodu w układzie (x w prawo, y w GÓRĘ), środek karty (25, 33). Rysunek konstrukcyjny (autor 2026-12-30: „mniej napaćkana,
+    mniej gwiazd, bardziej widok techniczny”): dwie grubości linii — GRUBA 0,9 (2 ścieżki dyszy) i cienka LIN 0,6."""
+    G = .9; cx, cy, RZ = 25.0, 41.4, 18.4; YT = 17.4; XT = 34.6
+    P = lambda q, a: (cx + q * math.cos(math.radians(a)), cy + q * math.sin(math.radians(a)))
+    cz = [zaokr(1.8, 1.4) - zaokr(1.8 + G, .8)]
+    # tabelka rysunkowa: tytuł, obok znak rzutowania (stożek ścięty + okręgi) i skala
+    cz += [prost(2.2, YT - G / 2, W - 2.2, YT + G / 2), prost(XT - LIN / 2, 2.2, XT + LIN / 2, YT), prost(XT, 9.4 - LIN / 2, W - 2.2, 9.4 + LIN / 2)]
+    st = CS([[(36.6, 12.2), (40.0, 11.1), (40.0, 15.7), (36.6, 14.6)]]); cz.append(st - st.offset(-LIN, m3.JoinType.Miter))
+    cz += [kolo(43.9, 13.4, 2.3) - kolo(43.9, 13.4, 1.7), kolo(43.9, 13.4, .75)]
+    cz += [napis('1', 3.2, 9.5, 'bahnschrift.ttf', .1).translate((37.6, 5.9)), kolo(39.5, 4.9, .45), kolo(39.5, 6.9, .45)]
+    osem = [(43.3 + 2.6 * math.cos(t) / (1 + math.sin(t) ** 2), 5.9 + 3.3 * math.sin(t) * math.cos(t) / (1 + math.sin(t) ** 2)) for t in np.linspace(0, 2 * math.pi, 49)]   # ∞
+    cz += [kreska(osem[k], osem[k + 1]) for k in range(48)]
+    cz += [napis('ATLAS', 6.0, 26.5, 'bahnschrift.ttf', .14, 1.5).translate((18.6, 11.9)), napis('NIEBA', 3.0, 20, 'bahnschrift.ttf', .1, 1.7).translate((18.6, 5.6))]
+    # koło podziałki: co 10°, dłuższe co 30°
+    cz.append(luk(cx, cy, RZ, 0, 360, G))
+    for k in range(36):
+        if k * 10 != 50: cz.append(kreska(P(RZ, k * 10), P(RZ + (2.5 if k % 3 == 0 else 1.3), k * 10)))
+    # 5 torów cienką linią (te same liczby są w docs/atlas-karta.html — planety w AR krążą nad rysunkiem): pełny / kreskowany
     kule = []
-    for i, (Rr, kq, a) in enumerate(((5.6, 1.3, 78), (8.9, 1.75, 2), (12.2, 1.5, 305), (15.5, 2.5, 214), (18.6, 2.05, 151))):
+    for i, (Rr, kq, a) in enumerate(((4.9, 1.2, 112), (7.5, 1.55, 8), (10.1, 1.4, 305), (12.7, 1.8, 214), (15.5, 1.7, 146))):
         if i % 2 == 0: cz.append(luk(cx, cy, Rr, 0, 360))
         else:
-            q = 0.0
-            while q < 350: d = r.uniform(9, 46); cz.append(luk(cx, cy, Rr, q, min(q + d, 356), LIN + .1)); q += d + math.degrees(1.5 / Rr)
-        kule.append((cx + Rr * math.cos(math.radians(a)), cy + Rr * math.sin(math.radians(a)), kq))
-    wz = suma(cz) - suma([kolo(x, y, q + .65) for x, y, q in kule])
-    wz += suma([kolo(*k) for k in kule]) + gwiazda(cx, cy, 3.6, 8, .2, .5)
-    wz += napis('ATLAS', 6.0, 40, 'palab.ttf', .1, 1.9).translate((25, 14.6)) + napis('NIEBA', 2.9, 30, 'seguisb.ttf', .08, 1.5).translate((25, 8.4))
-    # zmyślony gwiazdozbiór i gwiazdy w wolnych miejscach (odstęp min. 0,65 — czarne ścianki też muszą się wydrukować)
-    for P in (((6.8, 20.6), (9.8, 23.6), (6.6, 26.4)),):
-        g = suma([kreska(P[k], P[k + 1]) for k in range(len(P) - 1)]) + suma([kolo(*p, q) for p, q in zip(P, (1.0, .75, .9, .8))])
-        if (g ^ wz.offset(.6, m3.JoinType.Round, circular_segments=16)).area() < .01: wz += g
-        else: print('gwiazdozbiór za blisko', P[0])
-    pole = zaokr(3.4, 1.0) - prost(5.4, 10.6, 44.6, 18.6) - prost(14.6, 6.2, 35.4, 10.7)   # tytuł zostaje czysty
-    for ile, rmin, rmax, typ in ((22, 1.35, 2.0, 'g'), (40, .75, 1.0, 'k'), (150, .4, .6, 'k')):
-        k = 0
-        for _ in range(4000):
-            if k >= ile: break
-            x, y, q = r.uniform(3, W - 3), r.uniform(3, H - 3), r.uniform(rmin, rmax)
-            e = kolo(x, y, q) if typ == 'k' else gwiazda(x, y, q, r.choice((4, 4, 5, 6)), r.uniform(0, 3), .5)
-            if (e - pole).area() > .001 or (e.offset(.65, m3.JoinType.Round, circular_segments=16) ^ wz).area() > .001: continue
-            wz += e; k += 1
+            n = 4 * round(math.pi * Rr / 2 / 4.6)         # kreski wypadają na osiach
+            for k in range(n): cz.append(luk(cx, cy, Rr, 360 / n * (k - .3), 360 / n * (k + .3)))
+        kule.append((*P(Rr, a), kq))
+    # osie: krótkie znaczniki na przecięciach z torami (nie przy planecie); promień z grotem, wyprowadzony na zewnątrz jak wymiar
+    for a in (0, 90, 180, 270):
+        for q in (4.9, 7.5, 10.1, 12.7, 15.5):
+            if all(math.dist(P(q, a), (x, y)) > kq + 1.9 for x, y, kq in kule): cz.append(kreska(P(q - .75, a), P(q + .75, a)))
+    kat = 50.0; cz += [kreska(P(2.9, kat), P(RZ - 1.6, kat)), grot(*P(RZ - G / 2, kat), kat)]
+    x1, y1 = P(RZ + 3.2, kat); cz += [kreska(P(RZ, kat), (x1, y1)), kreska((x1, y1), (46.2, y1)), napis('R', 2.9, 5, 'bahnschrift.ttf', .1).translate((44.2, y1 + 2.5))]
+    wz = suma(cz) - suma([kolo(x, y, q + .7) for x, y, q in kule])
+    wz = suma([c for c in wz.decompose() if c.area() > .5])                     # bez okruchów po wycięciach przy planetach
+    # planety: małe pełne, duże jako okrąg z punktem; Słońce jako znak środka (ćwiartki)
+    wz += suma([kolo(x, y, q) if q < 1.5 else kolo(x, y, q) - kolo(x, y, q - .65) + (kolo(x, y, .45) if q > 1.75 else CS()) for x, y, q in kule])
+    sl = kolo(cx, cy, 2.1); wz += (sl - kolo(cx, cy, 1.5)) + (sl ^ (prost(cx, cy, cx + 3, cy + 3) + prost(cx - 3, cy - 3, cx, cy)))
+    # kilka gwiazd w rogach i jeden gwiazdozbiór; nic więcej
+    for x, y, q in ((6.6, 59.4, 2.3), (43.6, 22.6, 1.9), (10.9, 61.5, 1.2)): wz += gwiazda(x, y, q, 4, math.pi / 2, .42)
+    g = ((5.0, 27.2), (6.0, 21.4), (11.2, 20.6)); wz += suma([kreska(g[k], g[k + 1]) for k in range(2)]) + suma([kolo(*p, q) for p, q in zip(g, (.8, 1.05, .8))])
     return wz
 
 
