@@ -116,9 +116,7 @@ def tyl():
         cz.append(kreska((cx - zn * 2.3, y), (cx - zn * 3.6, y), G))                                                  # przeciwwaga
     # oś symetrii nad Słońcem
     cz += [kreska((cx, 57.2), (cx, 58.9)), kolo(cx, 60.2, .4), kreska((cx, 61.5), (cx, 62.0))]
-    # wymiar wysokości H: linie pomocnicze, linia wymiarowa z grotami
-    cz += [kreska((29.4, YS), (45.4, YS)), kreska((37.2, 21.7), (45.4, 21.7)), kreska((43.8, 23.0), (43.8, YS - 1.2)), grot(43.8, YS - .4, 90), grot(43.8, 22.1, 270)]
-    cz.append(napis('H', 2.9, 5, 'bahnschrift.ttf', .1).translate((41.2, 44.0)))
+    # bez wymiaru wysokości „H” (autor 2026-12-30: „może to ich zmylić”)
     wz = suma(cz) + kol
     wz += suma([kolo(x, y, q) if q < 1.5 else kolo(x, y, q) - kolo(x, y, q - .65) + (kolo(x, y, .45) if q > 1.75 else CS()) for x, y, q in kule])
     wz += kolo(cx, YS, 2.8) - kolo(cx, YS, 2.1) + kolo(cx, YS, .8)
