@@ -39,11 +39,6 @@ def napis(t, wys, maxl, font, grub=0.0, odst=0.0):
     return c.offset(grub, m3.JoinType.Round, circular_segments=16) if grub else c
 
 
-def grot(x, y, kat, dl=2.4, sz=1.5):                   # strzałka wymiarowa, czubek w (x, y)
-    c, s = math.cos(math.radians(kat)), math.sin(math.radians(kat))
-    return CS.batch_hull([kolo(x - .3 * c, y - .3 * s, .3)] + [kolo(x - dl * c - w * s, y - dl * s + w * c, .15) for w in (sz / 2, -sz / 2)])
-
-
 def przod():
     """wzór przodu w układzie (x w prawo, y w GÓRĘ), środek karty (25, 33). Rysunek konstrukcyjny (autor 2026-12-30: „mniej napaćkana,
     mniej gwiazd, bardziej widok techniczny”): dwie grubości linii — GRUBA 0,9 (2 ścieżki dyszy) i cienka LIN 0,6."""
@@ -61,7 +56,7 @@ def przod():
     # koło podziałki: co 10°, dłuższe co 30°
     cz.append(luk(cx, cy, RZ, 0, 360, G))
     for k in range(36):
-        if k * 10 != 50: cz.append(kreska(P(RZ, k * 10), P(RZ + (2.5 if k % 3 == 0 else 1.3), k * 10)))
+        cz.append(kreska(P(RZ, k * 10), P(RZ + (2.5 if k % 3 == 0 else 1.3), k * 10)))
     # 5 torów cienką linią (te same liczby są w docs/atlas-karta.html — planety w AR krążą nad rysunkiem): pełny / kreskowany
     kule = []
     for i, (Rr, kq, a) in enumerate(((4.9, 1.2, 112), (7.5, 1.55, 8), (10.1, 1.4, 305), (12.7, 1.8, 214), (15.5, 1.7, 146))):
@@ -70,19 +65,17 @@ def przod():
             n = 4 * round(math.pi * Rr / 2 / 4.6)         # kreski wypadają na osiach
             for k in range(n): cz.append(luk(cx, cy, Rr, 360 / n * (k - .3), 360 / n * (k + .3)))
         kule.append((*P(Rr, a), kq))
-    # osie: krótkie znaczniki na przecięciach z torami (nie przy planecie); promień z grotem, wyprowadzony na zewnątrz jak wymiar
+    # osie: krótkie znaczniki na przecięciach z torami (nie przy planecie); bez strzałek i liter „R”/„H” (autor 2026-12-30: „może to ich zmylić”)
     for a in (0, 90, 180, 270):
         for q in (4.9, 7.5, 10.1, 12.7, 15.5):
             if all(math.dist(P(q, a), (x, y)) > kq + 1.9 for x, y, kq in kule): cz.append(kreska(P(q - .75, a), P(q + .75, a)))
-    kat = 50.0; cz += [kreska(P(2.9, kat), P(RZ - 1.6, kat)), grot(*P(RZ - G / 2, kat), kat)]
-    x1, y1 = P(RZ + 3.2, kat); cz += [kreska(P(RZ, kat), (x1, y1)), kreska((x1, y1), (46.2, y1)), napis('R', 2.9, 5, 'bahnschrift.ttf', .1).translate((44.2, y1 + 2.5))]
     wz = suma(cz) - suma([kolo(x, y, q + .7) for x, y, q in kule])
     wz = suma([c for c in wz.decompose() if c.area() > .5])                     # bez okruchów po wycięciach przy planetach
     # planety: małe pełne, duże jako okrąg z punktem; Słońce jako znak środka (ćwiartki)
     wz += suma([kolo(x, y, q) if q < 1.5 else kolo(x, y, q) - kolo(x, y, q - .65) + (kolo(x, y, .45) if q > 1.75 else CS()) for x, y, q in kule])
     sl = kolo(cx, cy, 2.1); wz += (sl - kolo(cx, cy, 1.5)) + (sl ^ (prost(cx, cy, cx + 3, cy + 3) + prost(cx - 3, cy - 3, cx, cy)))
     # kilka gwiazd w rogach i jeden gwiazdozbiór; nic więcej
-    for x, y, q in ((6.6, 59.4, 2.3), (43.6, 22.6, 1.9), (10.9, 61.5, 1.2)): wz += gwiazda(x, y, q, 4, math.pi / 2, .42)
+    for x, y, q in ((6.6, 59.4, 2.3), (43.6, 22.6, 1.9), (10.9, 61.5, 1.2), (42.8, 60.0, 1.7)): wz += gwiazda(x, y, q, 4, math.pi / 2, .42)
     g = ((5.0, 27.2), (6.0, 21.4), (11.2, 20.6)); wz += suma([kreska(g[k], g[k + 1]) for k in range(2)]) + suma([kolo(*p, q) for p, q in zip(g, (.8, 1.05, .8))])
     return wz
 
