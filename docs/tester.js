@@ -8,12 +8,12 @@ const PINY = {
     hall_beben: 1, hall_antena: 2, hall_wieza: 4,          // SS49E prosto do ADC1
     sda: 8, scl: 9,                                          // I²C: MCP23017 w wieży + przez zawias do blatu
     serwo_beben: 11, serwo_kryptex: 12,
-    serwo_niebo: 10,                                         // 2026-12-18: zamek klapy schowka pod niebem (segmenty 3+4), przez zawias 2|3 — 7. żyła do potwierdzenia
+    serwo_niebo: 10,                                         // 2026-12-18: zamek klapy schowka pod niebem (segmenty 3+4), przez zawias wieży (7. żyła) i 2|3
     ws_pasek: 13, ws_blat: 14,                               // pasek ściany 1 / dane do blatu (rdzeń, pierścienie totemów)
     enc_clk: 15, enc_dt: 16,                                 // KY-040 korby
     df_tx: 17, df_rx: 18,                                    // DFPlayer
     lampka: 21,                                              // lampka nad kieszenią bębna
-    serwo_fiolka: 7,                                         // 2026-12-24: dźwignia fiolki w szkatułce rdzenia (sygnał przez zawiasy — 8. żyła do potwierdzenia)
+    serwo_fiolka: 7,                                         // 2026-12-24: dźwignia fiolki w szkatułce rdzenia (8. żyła zawiasu wieży, potem zawias zamka)
     n_pasek: 14, n_rdzen: 16, n_totem: 12,
   },
   schowek: {
@@ -68,7 +68,7 @@ const TESTY = [
     start: [...kanalyStart, 'SCAN'],
     widok: [{ typ: 'i2c', oczekiwane: [[I2.mcp, 'MCP23017 — segmenty (wieża)'], [I2.adsB, 'ADS1115 — Słońce, Księżyc, czytnik (blat)']] }],
     ster: [{ typ: 'btn', label: 'szukaj jeszcze raz', cmd: 'SCAN' }],
-    uwagi: 'Na końcu przetestuj to samo przez docelowy przewód przez rurkę zawiasu (ok. 0,5 m, 6 żył).' },
+    uwagi: 'Na końcu przetestuj to samo przez docelowy przewód przez rurkę zawiasu (ok. 0,5 m, 8 żył).' },
 
   { id: 'pasek', krok: 'wspolne', esp: 'wieza', nazwa: 'Pasek LED wieży (ściana 1)',
     opis: 'Pasek WS2812B za mlecznymi wkładkami: kolory, piksel „maszyna oddycha”, ładowanie teleportu, cykl dnia i nocy (totemy).',

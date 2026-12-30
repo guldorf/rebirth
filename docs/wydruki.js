@@ -94,7 +94,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"pudelko_wzor","f":"szesciokat_przod_pokrywa_bialy_wewn.stl","p":"cad/stl/pudelko_wzor/szesciokat_przod_pokrywa_bialy_wewn.stl","png":"pudelko_wzor__szesciokat_przod_pokrywa_bialy_wewn.png","mm":[197.9,227.1,0.6]},
 {"g":"pudelko_wzor","f":"szesciokat_tyl_baza.stl","p":"cad/stl/pudelko_wzor/szesciokat_tyl_baza.stl","png":"pudelko_wzor__szesciokat_tyl_baza.png","mm":[232.0,198.7,20.0]},
 {"g":"pudelko_wzor","f":"szesciokat_tyl_bialy_wewn.stl","p":"cad/stl/pudelko_wzor/szesciokat_tyl_bialy_wewn.stl","png":"pudelko_wzor__szesciokat_tyl_bialy_wewn.png","mm":[228.5,179.3,0.6]},
-{"g":"pudelko_wzor","f":"szesciokat_tyl_rura.stl","p":"cad/stl/pudelko_wzor/szesciokat_tyl_rura.stl","png":"pudelko_wzor__szesciokat_tyl_rura.png","mm":[8.0,8.0,76.0]},
+{"g":"pudelko_wzor","f":"szesciokat_tyl_rura.stl","p":"cad/stl/pudelko_wzor/szesciokat_tyl_rura.stl","png":"pudelko_wzor__szesciokat_tyl_rura.png","mm":[8.0,8.0,70.0]},
 {"g":"pudelko_wzor","f":"szesciokat_tyl_sciezki_zewn.stl","p":"cad/stl/pudelko_wzor/szesciokat_tyl_sciezki_zewn.stl","png":"pudelko_wzor__szesciokat_tyl_sciezki_zewn.png","mm":[178.8,174.0,0.6]},
 {"g":"rdzen","f":"rdzen_dzwignia.stl","p":"cad/stl/rdzen/rdzen_dzwignia.stl","png":"rdzen__rdzen_dzwignia.png","mm":[11.0,15.5,8.3]},
 {"g":"rdzen","f":"rdzen_klosz.stl","p":"cad/stl/rdzen/rdzen_klosz.stl","png":"rdzen__rdzen_klosz.png","mm":[107.4,118.8,7.4]},
