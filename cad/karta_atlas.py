@@ -11,6 +11,7 @@ import math, os
 import numpy as np, manifold3d as m3, trimesh
 from PIL import Image, ImageDraw
 from fontTools.ttLib import TTFont
+from fontTools.pens.boundsPen import BoundsPen
 import bateria
 
 TU = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(TU, 'stl', 'atlas'); os.makedirs(OUT, exist_ok=True)
@@ -86,14 +87,43 @@ def przod():
     return wz
 
 
+def wiersz(t, duza, x, y, font='bahnschrift.ttf', grub=.08):
+    """wiersz tekstu o stałej wielkości: duza = wysokość wielkiej litery, y = linia pisma, x = środek"""
+    f = TTFont('C:/Windows/Fonts/' + font); g, c = f.getGlyphSet(), f.getBestCmap()
+    def zakres(q):
+        w = []
+        for ch in q:
+            pen = BoundsPen(g); g[c[ord(ch)]].draw(pen)
+            if pen.bounds: w += [pen.bounds[1], pen.bounds[3]]
+        return min(w), max(w)
+    d, u = zakres(t); k = duza / zakres('N')[1]
+    return napis(t, (u - d) * k, 99, font, grub).translate((x, y + (u + d) / 2 * k))
+
+
 def tyl():
-    """tył w układzie widzianym z tyłu (x w prawo, y w górę)"""
-    cx, cy = 25.0, 33.0
-    cz = [zaokr(1.8, 2.2) - zaokr(1.8 + .8, 1.6), kolo(cx, cy, 11.6) - kolo(cx, cy, 10.8)]
-    for k in range(24):
-        a = k * math.pi / 12; p = lambda q: (cx + q * math.cos(a), cy + q * math.sin(a)); cz.append(kreska(p(12.6), p(16.0 if k % 6 == 0 else 13.8), .7))
-    cz += [napis('Z.', 9.0, 14, 'segoescb.ttf', .1).translate((cx, cy)), napis('Niebo pamięta', 4.6, 38, 'palabi.ttf', .17).translate((cx, 56)), napis('każdą noc.', 4.6, 38, 'palabi.ttf', .17).translate((cx, 10))]
-    return suma(cz)
+    """tył w układzie widzianym z tyłu (x w prawo, y w górę): ten sam mechanizm w widoku z boku (autor 2026-12-30: „a druga strona?”).
+    Ramiona proste, planety na ich końcach na różnych wysokościach (wygięte w górę wyglądały jak świecznik)."""
+    G = .9; cx, YT, XT, YS = 25.0, 17.4, 34.6, 53.4        # YS = Słońce na szczycie kolumny
+    cz = [zaokr(1.8, 1.4) - zaokr(1.8 + G, .8), prost(2.2, YT - G / 2, W - 2.2, YT + G / 2), prost(XT - LIN / 2, 2.2, XT + LIN / 2, YT)]
+    for t, y in (('Niebo', 12.6), ('pamięta', 8.5), ('każdą noc.', 4.4)): cz.append(wiersz(t, 2.9, 18.6, y))
+    cz.append(napis('Z.', 8.4, 10.5, 'segoescb.ttf', .1).translate((41.1, 9.6)))
+    pod = CS([[(14.5, 21.4), (35.5, 21.4), (32.5, 25.2), (17.5, 25.2)]]); cz.append(pod - pod.offset(-G, m3.JoinType.Miter))
+    kol = prost(cx - 1.5, 24.9, cx + 1.5, YS - 2.4) - prost(cx - 1.5 + LIN, 25.1, cx + 1.5 - LIN, YS - 3.0)
+    RAM = ((15.5, 1.7, -1, 29.6), (12.7, 1.8, 1, 33.8), (10.1, 1.4, -1, 38.0), (7.5, 1.55, 1, 42.2), (4.9, 1.2, -1, 46.4))   # te same tory co z przodu
+    kule = [(cx + zn * Rr, y, kq) for Rr, kq, zn, y in RAM]
+    for Rr, kq, zn, y in RAM:
+        cz += [kreska((cx + zn * 1.4, y), (cx + zn * (Rr - kq + .2), y)), prost(cx - 2.3, y - .8, cx + 2.3, y + .8)]   # ramię i tuleja na kolumnie
+        cz.append(kreska((cx - zn * 2.3, y), (cx - zn * 3.6, y), G))                                                  # przeciwwaga
+    # oś symetrii nad Słońcem
+    cz += [kreska((cx, 57.2), (cx, 58.9)), kolo(cx, 60.2, .4), kreska((cx, 61.5), (cx, 62.0))]
+    # wymiar wysokości H: linie pomocnicze, linia wymiarowa z grotami
+    cz += [kreska((29.4, YS), (45.4, YS)), kreska((37.2, 21.7), (45.4, 21.7)), kreska((43.8, 23.0), (43.8, YS - 1.2)), grot(43.8, YS - .4, 90), grot(43.8, 22.1, 270)]
+    cz.append(napis('H', 2.9, 5, 'bahnschrift.ttf', .1).translate((41.2, 44.0)))
+    wz = suma(cz) + kol
+    wz += suma([kolo(x, y, q) if q < 1.5 else kolo(x, y, q) - kolo(x, y, q - .65) + (kolo(x, y, .45) if q > 1.75 else CS()) for x, y, q in kule])
+    wz += kolo(cx, YS, 2.8) - kolo(cx, YS, 2.1) + kolo(cx, YS, .8)
+    for x, y, q in ((6.6, 59.4, 2.3), (10.9, 61.5, 1.2), (42.6, 59.2, 1.9), (6.9, 45.6, 1.5)): wz += gwiazda(x, y, q, 4, math.pi / 2, .42)
+    return suma([c for c in wz.decompose() if c.area() > .3])
 
 
 def zapisz(m, n):
