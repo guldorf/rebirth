@@ -73,7 +73,7 @@ def przod():
     wz = suma([c for c in wz.decompose() if c.area() > .5])                     # bez okruchów po wycięciach przy planetach
     # planety: małe pełne, duże jako okrąg z punktem; Słońce jako znak środka (ćwiartki)
     wz += suma([kolo(x, y, q) if q < 1.5 else kolo(x, y, q) - kolo(x, y, q - .65) + (kolo(x, y, .45) if q > 1.75 else CS()) for x, y, q in kule])
-    sl = kolo(cx, cy, 2.1); wz += (sl - kolo(cx, cy, 1.5)) + (sl ^ (prost(cx, cy, cx + 3, cy + 3) + prost(cx - 3, cy - 3, cx, cy)))
+    sl = kolo(cx, cy, 2.1); wz += (sl - kolo(cx, cy, 1.5)) + (sl ^ (prost(cx, cy, cx + 3, cy + 3) + prost(cx - 3, cy - 3, cx, cy))) + kolo(cx, cy, .3)   # kółko łączy ćwiartki: styk w jednym punkcie = błędna krawędź w STL
     # kilka gwiazd w rogach i jeden gwiazdozbiór; nic więcej
     for x, y, q in ((6.6, 59.4, 2.3), (43.6, 22.6, 1.9), (10.9, 61.5, 1.2), (42.8, 60.0, 1.7)): wz += gwiazda(x, y, q, 4, math.pi / 2, .42)
     g = ((5.0, 27.2), (6.0, 21.4), (11.2, 20.6)); wz += suma([kreska(g[k], g[k + 1]) for k in range(2)]) + suma([kolo(*p, q) for p, q in zip(g, (.8, 1.05, .8))])
@@ -126,7 +126,7 @@ def rys(cs, px, tlo, zl):
 
 
 if __name__ == '__main__':
-    P, Q, obr = przod(), tyl(), zaokr(0)
+    P, Q, obr = przod().simplify(.008), tyl().simplify(.008), zaokr(0)   # bez mikroskopijnych odcinków (slicer je skleja)
     lustro = lambda c: c.mirror((1, 0)).translate((W, 0))
     # przodem do stołu: wzór przodu widziany od spodu = odbity w pliku; tył od góry = wprost
     zp, zt = lustro(P).extrude(GL_P), Q.extrude(GL_T).translate([0, 0, T - GL_T])
