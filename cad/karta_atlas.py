@@ -96,10 +96,10 @@ def wiersz(t, duza, x, y, font='bahnschrift.ttf', grub=.08):
 def tyl():
     """tył w układzie widzianym z tyłu (x w prawo, y w górę): ten sam mechanizm w widoku z boku (autor 2026-12-30: „a druga strona?”).
     Ramiona proste, planety na ich końcach na różnych wysokościach (wygięte w górę wyglądały jak świecznik)."""
-    G = .9; cx, YT, XT, YS = 25.0, 17.4, 34.6, 53.4        # YS = Słońce na szczycie kolumny
-    cz = [zaokr(1.8, 1.4) - zaokr(1.8 + G, .8), prost(2.2, YT - G / 2, W - 2.2, YT + G / 2), prost(XT - LIN / 2, 2.2, XT + LIN / 2, YT)]
-    for t, y in (('Niebo', 12.6), ('pamięta', 8.5), ('każdą noc.', 4.4)): cz.append(wiersz(t, 2.9, 18.6, y))
-    cz.append(napis('Z.', 8.4, 10.5, 'segoescb.ttf', .1).translate((41.1, 9.6)))
+    G = .9; cx, YT, YS = 25.0, 17.4, 53.4        # YS = Słońce na szczycie kolumny
+    cz = [zaokr(1.8, 1.4) - zaokr(1.8 + G, .8), prost(2.2, YT - G / 2, W - 2.2, YT + G / 2)]
+    # bez napisu „Niebo pamięta każdą noc.” (autor 2026-12-31: „pozostaw rysunek i podpis”) — podpis na środku dolnego pola
+    cz.append(napis('Z.', 9.4, 14, 'segoescb.ttf', .1).translate((cx, 9.6)))
     pod = CS([[(14.5, 21.4), (35.5, 21.4), (32.5, 25.2), (17.5, 25.2)]]); cz.append(pod - pod.offset(-G, m3.JoinType.Miter))
     kol = prost(cx - 1.5, 24.9, cx + 1.5, YS - 2.4) - prost(cx - 1.5 + LIN, 25.1, cx + 1.5 - LIN, YS - 3.0)
     RAM = ((15.5, 1.7, -1, 29.6), (12.7, 1.8, 1, 33.8), (10.1, 1.4, -1, 38.0), (7.5, 1.55, 1, 42.2), (4.9, 1.2, -1, 46.4))   # te same tory co z przodu
