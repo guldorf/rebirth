@@ -42,12 +42,17 @@ KSIEZYC = (2, 5, 3)                      # jak na płytce w szkatułce: rząd g�
 # Autor 2026-12-24: „zrób segment 1 głębszy, grubszy, aby zaczepy były grubsze”, „powiększ co się da, aby zostało 5 mm luzu dla wieży”:
 # klapka 6,0 mm (więcej nie: do wieży zostaje 5 mm), a sam zaczep (język rygla) sięga też przez dno klapki i jest dłuższy i szerszy.
 RYG_T = 2.4                              # grubość płyt rygli (było 2,0)
-ZAC_Z0 = 0.15                            # zaczep: spód (nad dnem segmentu) — grubość 3,25 (było 2,0)
+# Autor 2026-12-31: „delikatnie cieńsze, bo ciężko chodzą, i zwęż narożniki, aby lepiej wchodziły”: płyty o 0,2 niższe od góry (okienka w obudowie
+#   są drukowane mostem i trochę zwisają), zaczep o 0,2 wyższy od spodu, czoło ścięte. Reszta części (obudowa, wierzch, ramka) bez zmian.
+RYG_LUZ = 0.2                            # o tyle wierzch płyt rygli jest niżej niż A1
+ZAC_Z0 = 0.35                            # zaczep: spód (nad dnem segmentu) — grubość 2,85 (do 2026-12-31: 0,15 i 3,25)
+ZAC_NAR, ZAC_G, ZAC_D = 2.5, 0.8, (1.6, 0.8)   # ścięcie czoła: narożniki w planie 45°, krawędź od wierzchu 45° (leży na stole), od spodu (długość, wysokość)
 ZACZEPY = [(-1, 75.0, 20.0), (-1, -75.0, 20.0), (1, -47.0, 10.0)]   # bok (−1 = bez torów, płyta N; +1 = z torami, płyta S), środek y, pół szerokości
 FX, FY, FT = 83.4 / 2, 279.4 / 2, 3.6 + RYG_T    # połowa szerokości, połowa długości, grubość klapki (6,0; było 5,6)
 SK, SC = 1.0, 2.0                        # dno, ścianka obudowy
 IX, IY = FX - SC, FY - SC                # wnętrze ±39,7 × ±137,7
 A0, A1 = SK, SK + RYG_T                    # warstwa rygli
+AR = A1 - RYG_LUZ                          # wierzch płyt i zaczepów
 B0, C0 = A1 + 0.2, FT - 1.0                   # spód wypełnienia pokrywy / spód płyty pokrywy (wierzch FT)
 SUW0, SUW1 = A1 + 0.1, FT - 1.2               # górna część suwaka (w torze pokrywy, 0,2 pod nią); piasta niżej, do dna obudowy
 PIA_R, PIA_L = 5.75, 0.4                 # piasta z magnesem w warstwie rygli i jej luz w kanale
@@ -109,9 +114,13 @@ def rygiel_s_2d():
 
 def rygle(dn=0.0, ds=0.0):
     """dn, ds = ile płyty się cofnęły (N w +x, S w −x)"""
-    klocek = lambda y, w: ext(prost(-FX - WYS_R, -IX + 1.7, y - w, y + w), ZAC_Z0, A1)       # cały zaczep jednym klockiem (żeby bryła była szczelna)
-    n = ext(rygiel_n_2d(), A0, A1) + sum((klocek(y, w) for sx, y, w in ZACZEPY if sx < 0), m3.Manifold())
-    s = ext(rygiel_s_2d(), A0, A1) + sum((klocek(-y, w).rotate([0, 0, 180]) for sx, y, w in ZACZEPY if sx > 0), m3.Manifold())
+    def klocek(y, w):                                                                        # cały zaczep jednym klockiem (żeby bryła była szczelna)
+        a, b, q = -FX - WYS_R, -IX + 1.7, ZAC_NAR
+        plan = m3.CrossSection([[(a, y - w + q), (a + q, y - w), (b, y - w), (b, y + w), (a + q, y + w), (a, y + w - q)]], m3.FillRule.NonZero)
+        bok = [(a, ZAC_Z0 + ZAC_D[1]), (a + ZAC_D[0], ZAC_Z0), (b, ZAC_Z0), (b, AR), (a + ZAC_G, AR), (a, AR - ZAC_G)]          # (x, z)
+        return ext(plan, ZAC_Z0, AR) ^ m3.CrossSection([bok], m3.FillRule.NonZero).extrude(2 * w + 2).rotate([90, 0, 0]).translate([0, y + w + 1, 0])
+    n = ext(rygiel_n_2d(), A0, AR) + sum((klocek(y, w) for sx, y, w in ZACZEPY if sx < 0), m3.Manifold())
+    s = ext(rygiel_s_2d(), A0, AR) + sum((klocek(-y, w).rotate([0, 0, 180]) for sx, y, w in ZACZEPY if sx > 0), m3.Manifold())
     n -= ext(prost(-5.5 - SKOK, 5.5, -5.5, 5.5), A0 - 1, A0 + POGO_ROW)                      # rowki na piny od spodu
     s -= ext(prost(-5.5, 5.5 + SKOK, -5.5, 5.5) + prost(-5.5, 5.5 + SKOK, -43.5, -32.5), A0 - 1, A0 + POGO_ROW)
     return n.translate([dn, 0, 0]), s.translate([-ds, 0, 0])
@@ -491,7 +500,7 @@ def kontrole():
     # 2) złe kombinacje: płyta N staje najdalej po 2 mm (zaczepy siedzą 4 mm)
     kody = [(k1, k2, k3) for k1 in range(7) for k2 in range(7) for k3 in range(7)]
     zle = [k for k in kody if k != KSIEZYC]
-    n06 = ext(rygiel_n_2d(), A0, A1).translate([2.0, 0, 0])
+    n06 = ext(rygiel_n_2d(), A0, AR).translate([2.0, 0, 0])
     pr = [[kol(n06, suwak(*poz(i, k))) for k in range(7)] for i in range(3)]     # kolizja kołka każdego toru przy każdej pozycji
     puszcza = [k for k in kody if all(pr[i][k[i]] < 1e-6 for i in range(3))]
     print(f'  złe kombinacje ({len(zle)}): ile puszcza rygiel o 2 mm: {len([k for k in puszcza if k != KSIEZYC])} | dobra puszcza: {KSIEZYC in puszcza}'
@@ -537,7 +546,7 @@ def kontrole():
             while r < 20 and nw.offset(-(r + 0.25), m3.JoinType.Round).area() > 0.01: r += 0.25
             if r > naj: naj, gdzie = r, z - z0
         print(f'  druk bez podpór, {nz}: najszerszy strop w powietrzu {2 * naj:.1f} mm (na wysokości {gdzie:.1f})')
-    bb = SG.bounding_box(); print(f'  zaczepy: {A1 - ZAC_Z0:.2f} × {[round(2 * z_[2]) for z_ in ZACZEPY]} mm, wchodzą {WYS_R:.0f} mm; ramka nad zaczepem {FT - A1 - 0.3:.2f} mm'); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')
+    bb = SG.bounding_box(); print(f'  zaczepy: {AR - ZAC_Z0:.2f} × {[round(2 * z_[2]) for z_ in ZACZEPY]} mm, wchodzą {WYS_R:.0f} mm; ramka nad zaczepem {FT - A1 - 0.3:.2f} mm'); print(f'  segment 1: {bb[3]-bb[0]:.1f} × {bb[4]-bb[1]:.1f} × {bb[5]-bb[2]:.1f} mm (ramka {DNO_P + FT:.1f} mm od spodu)')
 
 
 # ---------------- podgląd ----------------
@@ -562,7 +571,7 @@ def podglad(plik):
     a1 = axs[1]
     rys(a1, prost(-FX, FX, -FY, FY) - prost(-IX, IX, -IY, IY), fc='#4a3a28', ec='none')
     for (x, y) in SLUP: rys(a1, kolo(3.0, x, y), fc='#4a3a28', ec='none')
-    rn, rs = (m_.slice(A1 - 0.2) for m_ in rygle(0, 0)); rys(a1, rn, fc='#7a5a2e', ec='#d9c48a', lw=0.4); rys(a1, rs, fc='#a5622e', ec='#d9c48a', lw=0.4)
+    rn, rs = (m_.slice(AR - 0.9) for m_ in rygle(0, 0)); rys(a1, rn, fc='#7a5a2e', ec='#d9c48a', lw=0.4); rys(a1, rs, fc='#a5622e', ec='#d9c48a', lw=0.4)
     for y in POGO_Y: rys(a1, _BK.stadion(8.0, 2.6).rotate(45).translate([0, y]), fc='#ffffff', ec='none')
     rys(a1, kolo(9.5) - (kolo(CZ_R) - szesciokat()), fc='#b08a48', ec='none', alpha=0.85)
     for a in (KAT, KAT + 180): rys(a1, kolo(1.5, RC * math.cos(math.radians(a)), RC * math.sin(math.radians(a))), fc='#f0e0a0', ec='none')

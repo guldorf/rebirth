@@ -7,7 +7,7 @@ W, H, M, KOL = 1240, 1754, 50, 4
 F = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
 V2, PW = 'wieza_v2__', 'pudelko_wzor__'
 STRONY = [
- ('REBIRTH — co wydrukować po zmianach z 24–30 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek i klapka slotów grubsze zaczepy. Wieża i pleksa bez zmian.', [
+ ('REBIRTH — co wydrukować po zmianach z 24–31 grudnia', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek i klapka slotów grubsze zaczepy. Wieża i pleksa bez zmian.', [
   ('1. SZERSZE PUDEŁKO (110 mm) — wydrukowane wcześniej już nie pasują, usuń stare pliki', '#b3261e', [
    ('sloty__segment1_dno_baza', 'Segment 1, dno i ramka', 'sloty / segment1_dno_baza + _sciezki; osobno segment1_ramka'),
    ('sloty__segment1_zewn_baza', 'Segment 1, tacka', 'sloty / segment1_zewn_baza + _sciezki'),
@@ -23,8 +23,8 @@ STRONY = [
    ('zamek__8_zawleczka', 'Zamek, zawleczka', 'zamek / 8_zawleczka.3mf (29.12: szerszy otwór na filament)')]),
   ('2. KLAPKA SLOTÓW — układ z 25 grudnia; tarcza, pokrętło i wierzch nowe z 29 grudnia', '#b3261e', [
    ('sloty__klapka_obudowa', 'Klapka, obudowa', 'sloty / klapka_obudowa'),
-   ('sloty__klapka_rygiel_n', 'Klapka, rygiel N', 'sloty / klapka_rygiel_n'),
-   ('sloty__klapka_rygiel_s', 'Klapka, rygiel S', 'sloty / klapka_rygiel_s'),
+   ('sloty__klapka_rygiel_n', 'Klapka, rygiel N (31.12)', 'sloty / klapka_rygiel_n'),
+   ('sloty__klapka_rygiel_s', 'Klapka, rygiel S (31.12)', 'sloty / klapka_rygiel_s'),
    ('sloty__klapka_tarcza', 'Klapka, tarcza', 'sloty / klapka_tarcza'),
    ('sloty__klapka_suwak', 'Klapka, suwak × 3 (27.12)', 'sloty / klapka_suwak'),
    ('sloty__klapka_wierzch', 'Klapka, wierzch (otwór Ø17)', 'sloty / klapka_wierzch + _znaki'),
