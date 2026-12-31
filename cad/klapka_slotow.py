@@ -14,8 +14,7 @@
 #     dobrej fazie ma odnogę w poprzek — płyta ruszy się, gdy WSZYSTKIE 3 piasty stoją w odnogach.
 #   - nad nią tarcza z 2 czopami (r 6) w poprzecznych wycięciach języczków rygli (jarzmo): obrót pokrętła o 60° w prawo
 #     chowa oba rygle naraz; w lewo i dalej w prawo pokrętło samo się zatrzymuje (rygiel opiera się o ściankę).
-#   - 3 suwaki w torach wzdłuż klapki (połowa N, jak rzędy na płytce), w każdym magnes jak w totemach Ø9,9 × 2,9 wkładany od
-#     spodu piasty; gracze ciągną je po wierzchu 3 kółkami z magnesem z wieczka szkatułki. 7 pozycji co 15 mm = 7 faz.
+#   - 3 koszyczki (suwak()) w torach wzdłuż klapki, od 2026-12-31 z magnesem Ø9,9 × 2,9 wklejanym od spodu, bez zatrzasków; gracze ciągną je po wierzchu 3 kółkami z magnesem z wieczka szkatułki. 7 pozycji co 15 mm = 7 faz.
 #   - pokrywa z wypełnieniem (tory suwaków, gniazdo tarczy), na wierzchu fazy Księżyca przy każdym torze i strzałka obrotu
 #     (znaki zlicowane w drugim kolorze). Od 2026-12-24 (autor: „tak, na spód”) przykręcona 4 wkrętami M2 × 5
 #     stożkowymi OD SPODU obudowy — wierzch bez otworów, do wkrętów jest dostęp dopiero po wyjęciu klapki.
@@ -30,7 +29,7 @@
 #   (dno ze slotami + ramka klapki, razem 13,5 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
 #
 # Części (cad/stl/sloty/): klapka_obudowa, klapka_rygiel_n (z bramkami — inny dla innej kombinacji), klapka_rygiel_s,
-#   klapka_tarcza, klapka_pokretlo, klapka_suwak (×3), klapka_wierzch + klapka_wierzch_znaki (wierzchem do stołu, 2 kolory
+#   klapka_tarcza, klapka_pokretlo, klapka_koszyczek_* (×3, klapka_koszyczek.py), klapka_wierzch + klapka_wierzch_znaki (wierzchem do stołu, 2 kolory
 #   jako 1 obiekt), segment1_dno_baza + segment1_dno_sciezki (1 obiekt, licem do stołu), segment1_ramka (górą do stołu), segment1_zewn_baza + segment1_zewn_sciezki (1 obiekt, spodem do stołu).
 # Uruchom: python cad/klapka_slotow.py [folder]  + podgląd cad/podglad/klapka_slotow.png
 import os, sys, math
@@ -68,7 +67,10 @@ GX = KX - PIA_R - PIA_L                  # krawędź grzebienia płyty N
 POGO_Y = [38.0 * k for k in range(-3, 4)]  # złącza pod klapką (x = 0), otwory na piny: zarys pod 45°
 POGO_OTW, POGO_ROW = (10.0, 4.6), 0.6    # otwór w dnie obudowy, głębokość rowka w płytach
 KW = 7.6                                 # pół szerokości toru (autor 2026-12-19: zatrzaski — tor szerszy pod ramiona suwaka)
-ZAB_Y, ZAB_G, RAM_G = 1.5, {1: 0.5, 2: 0.62}, {1: 1.1, 2: 1.2}      # klin ramienia: środek y od środka suwaka, głębokość w ściance toru, grubość ramienia (wersja 1 i 2)
+KOS_L, KOS_R, KOS_G = 0.4, 5.7, 5.1        # koszyczek magnesu: luz kołnierza w torze, promień piasty (nie dotyka grzebienia), gniazdo Ø10,2
+KOS_H, KOS_K, KOS_S = 3.7, 1.2, 0.7        # wysokość, grubość kołnierza, sufit nad magnesem
+KOS_NAR = [(sx, sy, a, b) for sx, sy, p in ((1, -1, 0), (1, 1, 1), (-1, 1, 0), (-1, -1, 1)) for a, b in ([(4.6, 6.0), (KW - KOS_L, 3.5)][::-1 if p else 1])]   # kołnierz 14,4 × 12, narożniki 2,5
+ZAB_Y = 1.5                              # dawne zatrzaski (do 2026-12-31): środek wycięcia od środka fazy — wycięcia w ściankach toru zostały, kołnierz je mija
 WYC_R = 0.75                             # wycięcie w ściance toru przy każdej fazie (środek na ściance)
 SLUP = [(sx * 32.0, sy * 134.5) for sx in (-1, 1) for sy in (-1, 1)]
 WS_LEB, WS_D = 4.0, 2.2                   # łeb stożkowy (90°) i przelot w dnie obudowy
@@ -217,21 +219,19 @@ def pokretlo(kat=KAT):
     return p.rotate([0, 0, kat - KAT])
 
 
-def suwak(x, y, zab=True, w=1):
-    """zatrzaski (autor 2026-12-19; mocniejsze 2026-12-27: „bardziej klikały, są za luźne”): po bokach sprężyste ramiona 1,1 / 1,2 mm (było 1,0; przy −y
-    złączone z korpusem) z klinem, który wypełnia wycięcie w ściance toru, więc suwak nie ma luzu na fazie. Klin wchodzi ZAB_G[w]
-    (było 0,4, okrągły, z luzem 0,2 w każdą stronę). w = 1 mocniejszy, 2 najmocniejszy; tyle rowków na końcu suwaka. Pokrywa bez zmian."""
-    s = ext(prost(-5.75, 5.75, -6, 0.3) + prost(-5.5, 5.5, 0.2, 1.0) + prost(-5.42, 5.42, 0.9, 6), SUW0, SUW1) + ext(kolo(PIA_R), SK + 0.1, SUW0 + 0.01)   # od y = 0,3 węższy: miejsce na ugięcie
-    s -= ext(kolo(5.05), SK - 1, SUW1 - 0.3)                            # magnes od spodu, nad nim 0,3
-    for xr in ((0.0,) if w == 1 else (-1.2, 1.2)): s -= ext(kolo(0.5, xr, 6.0, 16), SUW0 - 0.01, SUW1 + 1)   # znak wersji
-    for sx in (-1, 1):
-        ram = prost(*sorted((sx * (7.4 - RAM_G[w]), sx * 7.4)), -6.0, 2.45) + prost(*sorted((sx * 5.6, sx * 7.4)), -6.0, -5.0)
-        if zab:
-            g, b, c = ZAB_G[w], 0.74, 0.18                              # klin: głębokość, pół szerokości przy ściance, pół szerokości ściętego czubka
-            kl = [(7.3, -b), (KW, -b), (KW + g, -c), (KW + g, c), (KW, b), (7.3, b)]
-            ram += m3.CrossSection([[(sx * a, ZAB_Y + q) for a, q in (kl if sx > 0 else kl[::-1])]])
-        s += ext(ram, SUW0, SUW1)
+def suwak(x, y, w=2):
+    """koszyczek na magnes Ø9,9 × 2,9 (autor 2026-12-31: „takie jak dla magnesów 6,9 mm, okrągłe, i druga wersja z podstawą prostokątną ze ściętymi
+    krawędziami … już mi nie zależy na klikach”, „chcę użyć magnesów 10 mm”): kołnierz jeździ w torze pokrywy (luz KOS_L z każdej strony), pod nim okrągła piasta, o którą
+    opiera się grzebień płyty N. Bez wkładki toru i bez zatrzasków. w = 1 kołnierz okrągły, 2 prostokątny ze ściętymi narożnikami."""
+    k = kolo(KW - KOS_L) if w == 1 else m3.CrossSection([[(sx * a, sy * b) for sx, sy, a, b in KOS_NAR]], m3.FillRule.NonZero)
+    z1 = C0 - 0.02; z0 = z1 - KOS_H; f = 0.4                              # wierzch tuż pod pokrywą (kółko gracza ciągnie go w górę)
+    s = m3.Manifold.batch_hull([ext(k, z1 - KOS_K + f, z1 - f), ext(k.offset(-f, m3.JoinType.Miter), z1 - KOS_K, z1)])    # krawędzie ścięte z góry i z dołu
+    s += ext(kolo(KOS_R), z0 + 0.3, z1 - 0.5) + m3.Manifold.cylinder(0.31, KOS_R - 0.3, KOS_R, SEGN).translate([0, 0, z0])
+    s -= ext(kolo(KOS_G), z0 - 1, z1 - KOS_S) + m3.Manifold.cylinder(0.12, KOS_G + 0.12, KOS_G, SEGN).translate([0, 0, z0 - 0.001])
     return s.translate([x, y, 0])
+
+
+def magnes(x, y): return ext(kolo(4.95, x, y), C0 - 0.02 - KOS_S - 2.9, C0 - 0.02 - KOS_S)
 
 
 def kanaly_2d(): return [prost(KX - KW, KX + KW, y - TOR_L, y + TOR_L) for y in TOR_Y]
@@ -507,10 +507,7 @@ def kontrole():
           f' | najmniejszy opór złej pozycji: {min(pr[i][k] for i in range(3) for k in range(7) if k != KSIEZYC[i]):.2f} mm³')
     # 3) suwaki jeżdżą po torach przy zamkniętym ryglu
     n, s = rygle(0, 0)
-    mjazda = max(max(kol(suwak(x, y, False), n), kol(suwak(x, y, False), fix)) for i in range(3) for x, y in [poz(i, q_) for q_ in np.linspace(0, 6, 25)])
-    na_fazie = max(kol(suwak(*poz(i, k), w=w_), P) for w_ in (1, 2) for i in range(3) for k in range(7))
-    miedzy = [min(kol(suwak(*poz(i, k + 0.5), w=w_), P) for i in range(3) for k in range(6)) for w_ in (1, 2)]
-    print(f'  zatrzaski: guzki na fazie / pokrywa {na_fazie:.3f} (0 = siedzą w wycięciach) | między fazami {[round(q, 2) for q in miedzy]} mm³ (> 0 = ramiona uginają się o {ZAB_G[1]} / {ZAB_G[2]})')
+    mjazda = max(max(kol(suwak(x, y), n), kol(suwak(x, y), fix)) for i in range(3) for x, y in [poz(i, q_) for q_ in np.linspace(0, 6, 25)])
     print(f'  suwaki: jazda po torach (zamknięte) / rygiel, pokrywa: {mjazda:.3f} | pokrętło w lewo z zamkniętego: rygiel / obudowa '
           f'{kol(rygle(-0.8, -0.8)[0], O) + kol(rygle(-0.8, -0.8)[1], O):.2f} (> 0 = stoi)')
     wk = lambda r: sum((ext(kolo(r, x, y, 32), 0.2, 5.0) + m3.Manifold.cylinder(0.9, 1.9, 1.0, 32).translate([x, y, 0.02]) for x, y in SLUP), m3.Manifold())
@@ -591,7 +588,7 @@ if __name__ == '__main__':
     czesci = [('klapka_obudowa', obudowa(), None), ('klapka_rygiel_n', obr(n), None), ('klapka_rygiel_s', obr(s), None),
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
               ('klapka_szablon_otworu', szablon(), None),
-              ('klapka_suwak', obr(suwak(0, 0)), None), ('klapka_suwak_mocniejszy', obr(suwak(0, 0, w=2)), None),
+              
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
               *((f'segment1_{n_}', _do_stl(m_.rotate([180, 0, 0]).translate([0, 300, h_])), 0) for n_, m_, h_ in zip(('dno_baza', 'dno_sciezki', 'ramka'), segment1_czesci(), (DNO_P, DNO_P, DNO_P + FT))), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),

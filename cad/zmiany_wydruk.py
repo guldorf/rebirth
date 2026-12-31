@@ -26,7 +26,7 @@ STRONY = [
    ('sloty__klapka_rygiel_n', 'Klapka, rygiel N (31.12)', 'sloty / klapka_rygiel_n'),
    ('sloty__klapka_rygiel_s', 'Klapka, rygiel S (31.12)', 'sloty / klapka_rygiel_s'),
    ('sloty__klapka_tarcza', 'Klapka, tarcza', 'sloty / klapka_tarcza'),
-   ('sloty__klapka_suwak', 'Klapka, suwak × 3 (27.12)', 'sloty / klapka_suwak'),
+   ('sloty__klapka_koszyczek_prostokatny', 'Klapka, koszyczki (31.12)', 'sloty / klapka_koszyczek_okragly albo _prostokatny'),
    ('sloty__klapka_wierzch', 'Klapka, wierzch (otwór Ø17)', 'sloty / klapka_wierzch + _znaki'),
    ('sloty__klapka_pokretlo', 'Klapka, pokrętło', 'sloty / klapka_pokretlo')]),
  ]),

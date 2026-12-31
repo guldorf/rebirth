@@ -186,54 +186,54 @@
   },
   {
    "id": "suwak_1",
-   "nazwa": "suwak 1 (magnes)",
+   "nazwa": "koszyczek 1 (magnes)",
    "kolor": "#a55a2e",
    "wybuch": [
     0.0,
     0.0,
     80.0
    ],
-   "plik": "klapka_suwak.stl",
+   "plik": "klapka_koszyczek_prostokatny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    16.2,
+    14.4,
     12.0,
     3.7
    ]
   },
   {
    "id": "suwak_2",
-   "nazwa": "suwak 2 (magnes)",
+   "nazwa": "koszyczek 2 (magnes)",
    "kolor": "#a55a2e",
    "wybuch": [
     0.0,
     0.0,
     80.0
    ],
-   "plik": "klapka_suwak.stl",
+   "plik": "klapka_koszyczek_prostokatny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    16.2,
+    14.4,
     12.0,
     3.7
    ]
   },
   {
    "id": "suwak_3",
-   "nazwa": "suwak 3 (magnes)",
+   "nazwa": "koszyczek 3 (magnes)",
    "kolor": "#a55a2e",
    "wybuch": [
     0.0,
     0.0,
     80.0
    ],
-   "plik": "klapka_suwak.stl",
+   "plik": "klapka_koszyczek_prostokatny.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    16.2,
+    14.4,
     12.0,
     3.7
    ]
