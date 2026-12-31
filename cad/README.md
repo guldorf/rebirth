@@ -294,7 +294,10 @@ Prośba autora (nie było ich w plikach). → `stl/schowek_tryby/` + `podglad/sc
 - Złoto 0,6 mm głęboko w licu, lico płaskie; czarny dysza 0,4, złoty 0,2 (H2D, Bambu Studio od 2.9.2.65). Numer wgłębiony z tyłu.
 
 ## Model 3D na stronie (docs/model.html)
-- Paski na ściankach, sześciokątach, segmencie 1, dachu wieży i folii chromowej są czytane z plików do druku: po zmianie wzoru uruchomić `python cad/model_wzor.py` → `docs/model_wzor.js` (i podnieść `?v=` w model.html).
+- Od 2026-12-31 (autor: „ma jeszcze stare modele”) segmenty 1–6, oba sześciokąty z zawiasami, kołnierz pod wieżą, zamek z glifami, klapka slotów, tryby z płytą i bokami, klapa nieba i kielich anteny to prawdziwe bryły z plików do druku: `python cad/model_czesci.py` → `docs/model_czesci.bin` (`cad/montaz_3d.py` robi to sam przy grupach sloty, pudelko_wzor, zamek, tryby, schowek_niebo, wieza); potem podbić `CZ3D_V` w model.html. Wieża, bęben i szkatułka są nadal rysowane w stronie.
+- Mapa nieba na klapie = `docs/ar/niebo.png`; planety na niej stoją w położeniach startowych z `docs/niebo.html`, nie w rozwiązaniu.
+- Widoki po adresie: `model.html?widok=niebo` (też `sloty`, `mocowanie`, `tryby`…).
+- Paski na dachu wieży i folii chromowej są czytane z plików do druku: po zmianie wzoru uruchomić `python cad/model_wzor.py` → `docs/model_wzor.js` (i podnieść `?v=` w model.html).
 - Wieża w modelu = wieża w druku: patrząc z planszy ściany 1, 2, 3… idą w prawo od ściany 0 — pasek LED po prawej (strona nieba), korba i klapka kryptexu po lewej (strona trybów). Sam bęben (`BEBEN.scale.x = -1`) nie jest w druku odbity.
 
 ## Karta Atlas nieba (`karta_atlas.py`, 2026-12-29)

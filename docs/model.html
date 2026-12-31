@@ -45,7 +45,7 @@
   #rtgKlucz i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
   body.osadzony #pan { top: 6px; bottom: 6px; left: 6px; width: 270px; }
 </style>
-<script src="model_wzor.js?v=3"></script>
+<script src="model_wzor.js?v=4"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -64,7 +64,7 @@
   <div class="muted" style="font-size:11.5px;margin-top:2px">wieża i plansza — model roboczy, wymiary w mm; najedź na część, kliknij, by ją opisać</div>
   <h3>WIDOK</h3>
   <div class="bt" id="widoki">
-    <button data-w="calosc" class="on">całość</button><button data-w="wieza">wieża</button><button data-w="plansza">plansza z góry</button><button data-w="poza">poza planszą</button><button data-w="tryby">tryby i śruba</button><button data-w="sloty">sloty</button>
+    <button data-w="calosc" class="on">całość</button><button data-w="wieza">wieża</button><button data-w="plansza">plansza z góry</button><button data-w="poza">poza planszą</button><button data-w="tryby">tryby i śruba</button><button data-w="niebo">mapa nieba</button><button data-w="mocowanie">mocowanie wieży</button><button data-w="sloty">sloty</button>
   </div>
   <label class="sl">rozstrzelenie wieży na części <span id="exv">0%</span></label>
   <input type="range" id="ex" min="0" max="100" value="0">
@@ -76,6 +76,7 @@
     <button data-s="tele">teleport: następna dostawa (0/4)</button>
     <button data-s="schowek">tryby szybciej</button>
     <button data-s="sloty">klapka slotów zdjęta (spód)</button>
+    <button data-s="ar" class="on">planety na mapie nieba (z telefonu)</button>
     <button data-s="przod">przód zamknięty (zamek na zewnątrz)</button>
     <button id="pokazPanel" style="border-color:var(--glow);color:var(--glow)">▶ otwieranie panelu z kryptexem</button>
     <button data-s="rtg" style="border-color:#8cc8ff;color:#8cc8ff">☢ RTG — przewody i elektronika</button>
@@ -100,6 +101,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
+const CZ3D_V = 1;   // podbij po każdym nowym model_czesci.bin (telefon trzyma stary plik w pamięci)
 const QS = new URLSearchParams(location.search);
 if (QS.has('osadzony')) { document.body.classList.add('osadzony'); document.getElementById('powrot').style.display = 'none'; }
 const $ = id => document.getElementById(id);
@@ -119,7 +121,7 @@ const camera = new THREE.PerspectiveCamera(38, 1, 5, 9000);
 const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495;
 scene.add(new THREE.HemisphereLight(0xfff1d8, 0x2a2016, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(500, 900, 600); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -900, right: 1500, top: 900, bottom: -900, near: 10, far: 3000 });
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -900, right: 1500, top: 900, bottom: -900, near: 10, far: 3000 }); sun.shadow.normalBias = 1.5;
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0xc9d8ff, 0.45); fill.position.set(-600, 300, -400); scene.add(fill);
 const stol = new THREE.Mesh(new THREE.PlaneGeometry(4000, 3000), new THREE.MeshStandardMaterial({ color: 0x2a2118, roughness: 1 }));
@@ -155,9 +157,6 @@ function wzorTx(nazwa, x0, y0, w, h, kolor, tlo, spod = false, dod = [], S = 5) 
   tx.anisotropy = 8; return tx; }
 const BOKI_ZL = () => mat(0xa8905a, { metalness: 0.35, roughness: 0.55 });
 const PASKI = map => mat(0xffffff, { map, metalness: 0.12, roughness: 0.55 });
-/** ścianka 110 × 300 × 6 (od 2026-12-24): na wierzchu (wnętrze pudełka) biała z srebrno-złotymi paskami, od spodu odwrotnie */
-function scianka(nr, w = 109.4) { const x0 = 55 - w / 2, b = BOKI_ZL();
-  return box(w, 6, 300, [b, b, PASKI(wzorTx('w' + nr, x0, 0, w, 300, BIEL, ZL_CSS)), PASKI(wzorTx('z' + nr, x0, 0, w, 300, BIEL, ZL_CSS, true)), b, b]); }
 /** wzór na płycie sześciokąta: przezroczysty arkusz tuż nad albo pod płytą */
 function arkusz(nazwa, x0, y0, w, h, y, spod = false, dod = []) { const m = PASKI(wzorTx(nazwa, x0, y0, w, h, BIEL, null, spod, dod)); m.transparent = true; m.depthWrite = false;
   const p = mesh(new THREE.PlaneGeometry(w, h), m, false); p.rotation.x = spod ? Math.PI / 2 : -Math.PI / 2; p.position.set(x0 + w / 2, y, -(y0 + h / 2)); return p; }
@@ -187,6 +186,16 @@ function etykieta(id, rodzic, pos, tekst) {
 }
 const EX = [];   // { o, p0, d } — położenie = p0 + d · rozstrzelenie
 const rozstrzel = (o, dx, dy, dz) => (EX.push({ o, p0: o.position.clone(), d: new THREE.Vector3(dx, dy, dz) }), o);
+// Prawdziwe części z plików do druku (docs/model_czesci.bin, robi je cad/model_czesci.py): wzor(ramka, id) → grupa z siatkami danej ramki.
+const CZ3D = await (async () => { const b = await (await fetch('model_czesci.bin?v=' + CZ3D_V)).arrayBuffer(), nh = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, nh)));
+  h.czesci.forEach(c => { const v = new Int16Array(b, 4 + nh + c.o, c.v * 3), p = new Float32Array(v.length); for (let i = 0; i < p.length; i++) p[i] = v[i] / 80;
+    const o = 4 + nh + c.o + Math.ceil(c.v * 6 / 4) * 4, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    g.setIndex(new THREE.BufferAttribute(c.i === 2 ? new Uint16Array(b, o, c.f * 3) : new Uint32Array(b, o, c.f * 3), 1)); g.computeVertexNormals(); c.geo = g; });
+  return h; })();
+function zPliku(ramka, id) { const g = new THREE.Group();
+  for (const c of CZ3D.czesci) if (c.ramka === ramka && (!id || c.id === id)) { const jasny = c.kolor === '#f4f1ea';
+    g.add(mesh(c.geo, mat(c.kolor, { metalness: jasny ? 0.05 : 0.35, roughness: jasny ? 0.7 : 0.5, flatShading: true }))); }
+  if (!g.children.length) throw new Error('brak części ' + ramka + '/' + id); return g; }
 const PKT = { piny: [], ledy: [] };   // elektronika do trybu RTG (przewody)
 const E = o => (o.traverse(m => { m.userData.el = true; }), o);   // element elektroniczny: w RTG zostaje w kolorach
 
@@ -228,7 +237,7 @@ czesc('kryptex', 'wieza', 'Kryptex za klapką z serwem', 'Od 2026-12-13 (cad/kry
 czesc('led', 'wieza', 'Pasek LED', 'Na ścianie 1 (zamiast segmentu) pasek WS2812B na całą wysokość, od podstawy do dachu, w aluminiowym profilu 14,4 × 8,2 z dyfuzorem (2026-12-17): profil wpuszczony w ścianę, ściana 1 tworzy na zewnątrz grzbiet (3,5 mm przy profilu, do narożników 0). Logowanie: ćwiartki na zielono, potem jeden piksel powoli góra–dół.', 4);
 czesc('antena', 'wieza', 'Antena = śrubokręt (5 segmentów)', 'Od 2026-12-12: 5 JEDNAKOWYCH złotych segmentów Ø12 × 25,5 łączonych magnesami: na górze trójkątny czop, w spodzie trójkątne gniazdo — pasuje też na trzpień śruby, więc każdy segment jest kluczykiem. 4 segmenty nie wystają z kołnierza, piąty wystaje ok. 24 mm — potrzebne wszystkie. Złożona ok. 134 mm. Propozycja: w zamkniętym pudełku leżą w płytkich rowkach na dachu. Na środku dachu gniazdo z czujnikiem Halla: antena stoi gniazdem w dół, magnesy dolnego segmentu nad czujnikiem (krok 6).', 5);
 czesc('tabliczki', 'wieza', '9 segmentów (góra–dół)', 'Segment = kawałek ściany (37 × 40 mm, równo ze ścianą, bez okienek), przesuwany o 30 mm w górę w płytkim torze. 9 segmentów na ścianach 0 i 2–9, cyfry 1–9 (kolejność na ścianach do ustalenia). Za każdym mini mikroprzełącznik z rolką i klinem. Hasło = cyfry Fibonacciego: segmenty 1 · 2 · 3 · 5 · 8 w górę, w tej kolejności (od 2026-12-08; skąd gracze wezmą tę zagadkę — do dogrania). Od 2026-12-23 lico czarne ze złotym gwiazdozbiorem (cad/segmenty_gwiazdy.py), numer tylko wgłębiony z tyłu, niewidoczny dla graczy.', 6);
-czesc('podstawa', 'wieza', 'Podstawa', 'Podstawa tej samej wielkości co korpus, przykręcona do tylnego sześciokąta przy jego krawędzi (od 2026-12-06: wieża nie ma własnego zawiasu — staje razem z sześciokątem). Czujnik Halla „pudełko otwarte”.', 7);
+czesc('podstawa', 'wieza', 'Mocowanie wieży (kołnierz)', 'Dziesięciokątny kołnierz 14 mm w jednym kawałku z tylnym sześciokątem (cad/szesciokat_tyl.py). Wieża stoi na nim i trzymają ją 4 wkręty M3 × 12 od spodu; razem z sześciokątem staje i się kładzie. Czujnik Halla „pudełko otwarte”.', 7);
 czesc('elektronika', 'wieza', 'ESP32 i akumulatory', 'Na dole za bębnem: 2 × 18650 pionowo w podwójnym koszyku za ścianą 5 (od 2026-12-23, ramka w pierścieniu 1; wcześniej w narożnikach 4|5 i 5|6). Wyżej, pod półką kryptexu: ESP32-S3 w podstawce, a pod nim taca elektroniki (2026-12-26, cad/uchwyty_elektroniki.py): głośnik, DFPlayer Mini, ekspander MCP23017 na 9 mikroprzełączników, od spodu ładowarka IP5328P (gniazdo USB-C w ścianie 4). Przewody do planszy idą przez gruby zawias sześciokąta. Położenie robocze.', 8);
 czesc('korba', 'wieza', 'Gniazdo korby', 'Krok 10: kwadratowy czop korby (z figurki Dooma) wchodzi w złote sprzęgło na osi enkodera KY-040 (EC11, kliki i kierunek) w ścianie 8, 85 mm nad dołem korpusu (nad bębnem); enkoder przykręcony nakrętką M7 do mostka wklejonego od środka → wskazówki zegara w AR (cad/korba_enkoder.py).', null, true);
 
@@ -238,7 +247,7 @@ const wieza = new THREE.Group();          // całość wieży, środek podstawy 
 // się rozkłada). Oś grubego zawiasu = krawędź blatu (z = −150) na wysokości wierzchu blatu; ściana 0 wieży równo z nią.
 const zawias = new THREE.Group();         // tylny sześciokąt + wieża; obrót = składanie do pudełka
 const ZAW_Z = -150;
-zawias.position.set(HX, 0, ZAW_Z); wieza.position.set(0, 0, -AP); zawias.add(wieza); scene.add(zawias);
+zawias.position.set(HX, CZ3D.dane.os_tyl[1], CZ3D.dane.os_tyl[0]); wieza.position.set(0, CZ3D.dane.wieza[0], CZ3D.dane.wieza[1]); zawias.add(wieza); scene.add(zawias);
 // 2026-12-24 (autor): pliki do druku wieży odbite (cad/wieza.py: odbij) — ściany 1, 2, 3… w PRAWO od ściany 0: LED po stronie nieba, korba i klapka przy trybach
 
 function dziesieciokat(R, h, m) { return slup(wielokat(N, R, Math.PI / N), h, m); }
@@ -460,30 +469,27 @@ const LEDY = [];
   const g = new THREE.Group(); g.add(d); g.add(arkusz('dach', -66, -66, 132, 132, YD + DACH + 0.08)); wieza.add(g); dodaj('korpus', g); rozstrzel(g, 0, 70, 0); }
 const KONC = [];
 { const g = new THREE.Group(); wieza.add(g);
-  const gn = cyl(10, 1, MOSIADZ(), 32); gn.position.set(0, YD + DACH + 0.5, 0); g.add(gn);          // gniazdo anteny równo z dachem
-  const otw = cyl(8.3, 0.2, CIEMNY(), 32); otw.position.set(0, YD + DACH + 1.05, 0); g.add(otw);
+  g.add(zPliku('dach', 'antena'));   // kielich z trójkątnym gniazdem (cad/wieza.py: kielich)
   const hall = box(4, 1.5, 3, mat(0x111111)); hall.position.set(0, YD - 2, 0); g.add(E(hall)); PKT.hDach = hall;
   dodaj('antena', g); rozstrzel(g, 0, 90, 0); etykieta('antena', g, new THREE.Vector3(0, YD + DACH + 22, 0));
   // 5 jednakowych segmentów Ø12 × 25,5 z trójkątnym czopem 6,6 na górze i trójkątnym gniazdem w spodzie (cad/antena.py, 2026-12-12)
-  const SL = 25.5, CZ = 6.6, mb = YD + DACH + 1;
+  const SL = 25.5, CZ = 6.6, mb = YD + DACH + 6;
   const cz = [{ x: 0, z: 36 }, { x: -16, z: 0 }, { x: 16, z: 0 }, { x: -34, z: 0 }, { x: 34, z: 0 }].map(c => ({ ...c, r: 6, L: SL }));
   let y = mb;
   cz.forEach((c, k) => {
     const t = new THREE.Group();
     const a = cyl(c.r, c.L, ZLOTO(), 24); t.add(a);
-    const tr = mesh(new THREE.CylinderGeometry(4.6, 4.6, CZ, 3), ZLOTO()); tr.position.y = c.L / 2 + CZ / 2; t.add(tr);   // trójkątny czop
+    const tr = mesh(new THREE.CylinderGeometry(4.6, 4.6, CZ, 3), ZLOTO()); tr.position.y = -c.L / 2 - CZ / 2; t.add(tr);   // trójkątny czop — w dół, w kielich albo w niższy segment
     t.userData.brzeg = new THREE.Vector3(c.x, YD + DACH + c.r - 2, c.z);       // leży w płytkim rowku na dachu (propozycja)
     t.userData.maszt = new THREE.Vector3(0, y + c.L / 2, 0); y += c.L;
     t.position.copy(t.userData.brzeg); t.rotation.x = Math.PI / 2; g.add(t); KONC.push(t);
     dodaj('antena', t);
   }); }
 
-// --- 7. podstawa (przykręcona do tylnego sześciokąta; zawias jest w sześciokącie) ---
-{ const g = new THREE.Group(); wieza.add(g);
-  const p = dziesieciokat(RW, PODST, mat(0x2e241a, { roughness: 0.6, metalness: 0.2 })); g.add(p);
-  const pas = dziesieciokat(RW + 0.05, 2, MOSIADZ()); pas.position.y = PODST - 2; g.add(pas);
-  const hall = box(5, 2, 4, mat(0x111111)); hall.position.set(0, 1, -40); g.add(E(hall)); PKT.hPodst = hall;
-  dodaj('podstawa', g); rozstrzel(g, 0, -55, 0); etykieta('podstawa', g, new THREE.Vector3(0, 6, AP + 8)); }
+// --- 7. mocowanie wieży: dziesięciokątny kołnierz 14 mm w jednym kawałku z tylnym sześciokątem ---
+{ const g = zPliku('tyl', 'podstawa'); zawias.add(g);
+  const hall = box(5, 2, 4, mat(0x111111)); hall.position.set(0, 1, wieza.position.z - 40); g.add(E(hall)); PKT.hPodst = hall;
+  dodaj('podstawa', g); rozstrzel(wieza, 0, 55, 0); etykieta('podstawa', g, new THREE.Vector3(0, 6, 8)); }
 
 // --- 8. elektronika na dole wieży ---
 { const g = new THREE.Group(); wieza.add(g);
@@ -529,29 +535,18 @@ czesc('blat', 'plansza', 'Segmenty 1–6 (ścianki pudełka)', 'Pudełko = 6 jed
 czesc('zamek', 'plansza', 'Sześciokąt z zamkiem', 'Na tym samym segmencie blatu co wieża. Zamek jest na zewnętrznej stronie — po rozłożeniu pudełka sześciokąt leży zamkiem do stołu, niewidoczny (przycisk „przód zamknięty” podnosi go). Przedni sześciokąt (bok 116) z zamkiem szyfrowym: 3 pierścienie glifów (Ø160 / 123,2 / 86,2) i środek Ø49,7. Wydrukowany. Zawleczka rozpina górny szew i pudełko się rozkłada.', null);
 czesc('tyl', 'plansza', 'Sześciokąt z wieżą', 'Tylny sześciokąt (bok 116, płyta 6 mm) na zawiasie przy segmencie 2; kołnierz 14 mm trzyma wieżę 4 wkrętami M3 × 12. Przewody idą kanałem w płycie do rurki zawiasu.', null);
 czesc('schowek', 'plansza', 'Schowek z trybami pod pleksą', 'Od 2026-12-18 (autor) mniejszy: ścianka 6 pod 60° (jak w zamkniętym pudełku), pleksa ok. 300 × 148 × 3 od ściany 5 do górnej krawędzi ścianki 6 — w zamkniętym pudełku zostaje na miejscu (19 mm od leżącej wieży); 8 kół z planetami + nowe koło Pluton ♇ (z11), 4 koła z fazami Księżyca odpadły. Wcześniej: z lewej (od 2026-12-08): ścianka 5 leży płasko przy blacie, ścianka 6 podniesiona ok. 55° na zawiasie 5|6, pleksa ok. 300 × 177 × 3 mm na skos (ok. 28°) od krawędzi blatu do górnej krawędzi ścianki 6. Pod pleksą 12 kół moduł 3 (11–22 zęby, Ø39–72, miedź / mosiądz / brąz silk, każde z innym ażurem i symbolem planety lub fazy księżyca — tu uproszczone), płyta z osiami i silnik 28BYJ-48 za nią; korba w wieży kręci nimi przez ESP-NOW. Na pleksie tarcza zegara AR Ø96. Od 2026-12-14: za płytą z osiami szufladka na koło-klucz do szkatułki (cad/szufladka.py) — po planetach (od 2026-12-23) serwo SG90 wypycha ją z bocznej ścianki (od strony wieży) o ok. 18 mm, dalej gracze wyciągają ją ręką do ogranicznika; bez zatrzasku, zamkniętą trzymają 2 magnesy 6×3. (cad/tryby.py) Na płycie za kołami folia chromowa — tu wersja w paski jak na wieży (cad/folia_paski.py); do wyboru jest też mechanizm zegarka.', null);
-czesc('planety', 'plansza', 'Schowek pod niebem (segmenty 3 i 4)', 'Autor 2026-12-18: segment 4 podniesiony o 60° (tak samo jak w zamkniętym pudełku), klapa ok. 104 × 296 × 4 pod ok. 42° od segmentu 3 do zawiasu przy górnej krawędzi segmentu 4 — w zamkniętym pudełku zostaje na miejscu (ok. 13,6 mm od leżącej wieży). Na klapie obraz nieba, planety tylko w AR. Pod klapą schowek z listem 30 tytułów; zamek: krótki orczyk serwa SG90 pod wargą haka klapy, po obrocie o ok. 100° sprężynki w zaślepkach uchylają klapę (cad/schowek_niebo.py). Wcześniej (2026-12-13): pierścień 5 planet na wierzchu sześciokąta z zamkiem z glifami — po rozłożeniu pudełka zamek leży pod spodem, a wierzch jest wolny (wpisane koło Ø183, pierścień Ø88). 5 obrotowych pierścieni (Merkury, Wenus, Mars, Jowisz, Saturn), na obrzeżu 12 znaków zodiaku (krok 14, Astronom).', null);
+czesc('planety', 'plansza', 'Schowek pod niebem (segmenty 3 i 4)', 'Autor 2026-12-18: segment 4 podniesiony o 60° (tak samo jak w zamkniętym pudełku), klapa ok. 104 × 296 × 4 pod ok. 42° od segmentu 3 do zawiasu przy górnej krawędzi segmentu 4 — w zamkniętym pudełku zostaje na miejscu (ok. 13,6 mm od leżącej wieży). Na klapie papierowa mapa nieba z 12 znakami zodiaku; planety widać tylko w telefonie i przesuwa je gracz, któremu Astronom dyktuje położenia z Atlasu. Pod klapą schowek z listem 30 tytułów; zamek: krótki orczyk serwa SG90 pod wargą haka klapy, po obrocie o ok. 100° sprężynki w zaślepkach uchylają klapę (cad/schowek_niebo.py). Wcześniej (2026-12-13): pierścień 5 planet na wierzchu sześciokąta z zamkiem z glifami — po rozłożeniu pudełka zamek leży pod spodem, a wierzch jest wolny (wpisane koło Ø183, pierścień Ø88). 5 obrotowych pierścieni (Merkury, Wenus, Mars, Jowisz, Saturn), na obrzeżu 12 znaków zodiaku (krok 14, Astronom).', null);
 czesc('totemy-pola', 'plansza', 'Pola Słońce i Księżyc', 'Od 2026-12-16 na segmencie 2 (z wieżą; autor: krótsze przewody), wokół otworu śruby — pod leżącą wieżą to tylko płytkie zagłębienia. Pola na totemy (magnes + czujnik Halla). Wokół pola pierścień LED WS2812B 12 diod (od 2026-12-16 zamiast COB): Słońce biały ciepły, Księżyc biały zimny (krok 12).', null);
 czesc('rdzen', 'plansza', 'Szkatułka rdzenia z fiolką', 'Na wierzchu przedniego sześciokąta — zamek pod spodem (cad/rdzen_szkatulka.py): sześciokąt o boku 62 mm, 25 mm wysoki. W każdym z 6 boków taki sam otwór z kolorową zaślepką — jedna siedzi na fiolce i wyjeżdża razem z nią, więc nie widać, z której strony wyjdzie. Fiolkę wysuwa serwo SG90 dźwignią o 15 mm. U góry klosz z PETG na 6 wkrętach, pod nim diody. Kolory zaślepek i korpusu przykładowe.', null);
 czesc('czytnik', 'plansza', 'Czytnik kapsuły', 'Od 2026-12-16 bez klocka (autor): trzeci pierścień WS2812B 12 diod pod wierzchem segmentu 2, SS49E w środku; na blacie nic nie jest zaznaczone — gdzie położyć próbkę, pokazuje światło. Na telefonie Fizyka startuje analiza.', null, true);
 czesc('sloty', 'plansza', 'Sloty na baterie — cały segment 1', 'Od 2026-12-13 (autor): sloty zajmują CAŁY segment 1, zaraz przy schowku z trybami — obsługuje je ESP32-S3 schowka (bez osobnego ESP), przewody jedną taśmą przez zawias 1|5. W dnie wgłębienia (84 × 280) 7 slotów co 38 mm: magnetyczne wtyki pogo równo z dnem. Od 2026-12-23 (autor) segment jest z 2 części: tacka z zawiasami i pełnym spodem oraz wierzch ze slotami (dno 7,5 mm, w nim złącza i kanały na 14 przewodów). Wgłębienie zakrywa klapka 6 mm z zamkiem w środku (cad/klapka_slotow.py); razem 13,5 mm od spodu, w zamkniętym pudełku mieści się pod leżącą wieżą. Pod pokrywą 3 suwaki z magnesami w torach jeden za drugim przy długim brzegu klapki (autor 2026-12-25: z dala od magnesów złączy pogo; 7 pozycji = 7 faz Księżyca, od nowiu do pełni, torów nie numerujemy); gracze ciągną je po wierzchu 3 małymi kółkami zębatymi z magnesem zdjętymi z wieczka szkatułki (autor 2026-12-13, zaprojektowane 2026-12-14: z12 × 5,8, magnes Ø9,9 × 2,9 pod dekielkiem z sierpem). Pokrętło na środku: gdy wszystkie 3 suwaki stoją na dobrych fazach (płytka w szkatułce: sierp, garbaty przed pełnią, pierwsza kwadra), obrót o 60° w prawo chowa 3 zaczepy na długich bokach (2 × 40 mm i 1 × 20 mm między torami, grubość 3,25, wchodzą 4 mm w ramkę) i klapkę wyjmuje się za pokrętło. Przy złej kombinacji pokrętło nie rusza (sprawdzone wszystkie 342). W spodzie klapki 7 otworów na wystające piny pogo (podpowiedź Fibonacciego, muszla ślimaka, jest od 2026-12-23 na wierzchu, na pustej połowie za pokrętłem).', null);
 
 const plansza = new THREE.Group(); scene.add(plansza);
-const DREWNO = () => mat(0x3b2b1c, { roughness: 0.85 });
 // blat
 { const g = new THREE.Group(); plansza.add(g);
-  for (let k = 1; k < 3; k++) { const s = scianka(k + 1); s.position.set(-165 + k * 110, -3, 0); g.add(s); }
+  g.add(zPliku('plansza', 'blat'));   // segmenty 1–3 z plików do druku (z zawiasami, kieszeniami i gniazdami)
   // segment 4 podniesiony o 60° na zawiasie 3|4 (autor 2026-12-18: trójkąt ze schowkiem pod niebem, cad/schowek_niebo.py) — tak samo jak w zamkniętym pudełku
-  { const pv = new THREE.Group(); pv.position.set(110, -3, 0); pv.rotation.z = Math.PI / 3; g.add(pv);
-    const s = scianka(4); s.position.set(55, 0, 0); pv.add(s); }
-  { const M4 = mat(ZL_SR, { metalness: 0.35, roughness: 0.5 }), cz = (x0, x1, y0, y1, z0, z1) => { const b = box(x1 - x0, y1 - y0, z1 - z0, M4); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(b); };
-    // segment 1 cały na sloty (przy schowku z trybami), pogrubiony (cad/klapka_slotow.py): ramka 7,5 mm nad blatem (3,5 mm od osi zawiasów),
-    // wgłębienie 84 × 280 × 6 mm (x −207…−123, z −140…140) nad dnem 7,5 mm (od 2026-12-23), ramka 8 / 10 mm, w długich bokach kieszenie na rygle klapki
-    cz(-219.7, -110.3, -6, -2, -150, 150); cz(-207, -123, -2, 1.5, -140, 140); cz(-219.7, -207, -2, 0, -150, 150); cz(-123, -110.3, -2, 0, -150, 150); cz(-207, -123, -2, 0, -150, -140); cz(-207, -123, -2, 0, 140, 150);
-    cz(-216.5, -207, 0, 7.5, -147, 147); cz(-123, -113.5, 0, 7.5, -147, 147); cz(-207, -123, 0, 7.5, -147, -140); cz(-207, -123, 0, 7.5, 140, 147);
-    g.add(arkusz('z1', 0, 0, 110, 300, 0, true)); const sp = g.children[g.children.length - 1]; sp.position.set(-165, -6.06, 0); }
-  // zawiasy jak w scianka.scad: oś w połowie grubości, knykcie Ø6 na przemian (10 na krawędzi, luz 0,4), oś = filament 1,75
-  const KNA = mat(0x8a6a35, { metalness: 0.6, roughness: 0.45 }), KNB = mat(0xb08a48, { metalness: 0.7, roughness: 0.38 });
-  for (const x of [-330, -220, -110, 0, 110]) for (let k = 0; k < 10; k++) { const kn = cyl(3, 29.6, k % 2 ? KNA : KNB, 16); kn.rotation.x = Math.PI / 2; kn.position.set(x, -3, -150 + (k + 0.5) * 30); g.add(kn); }
+  { const pv = zPliku('s4', 'blat'); pv.position.set(110, -3, 0); pv.rotation.z = Math.PI / 3; g.add(pv); }
   // numery segmentów (6 ścianek pudełka): 1–4 blat, 5 pod schowkiem z trybami, 6 podniesiona
   const nr = (t, x, y, z) => etykieta('blat', g, new THREE.Vector3(x, y, z), t);
   [-165, -55, 55].forEach((x, k) => nr('segment ' + (k + 1), x, 3, 162)); nr('segment 4 (podniesiony)', 147, 75, 165);
@@ -560,33 +555,11 @@ const DREWNO = () => mat(0x3b2b1c, { roughness: 0.85 });
 // sześciokąty
 // 2026-12-06: oba sześciokąty na JEDNYM segmencie blatu (x −110…0). Zamek jest na SPODZIE przedniego sześciokąta —
 // po rozłożeniu pudełka leży pod spodem, niewidoczny; „przód zamknięty” podnosi sześciokąt na zawiasie (zamek na zewnątrz).
-const przod = new THREE.Group(); przod.position.set(HX, 0, 150); plansza.add(przod);
-{ const bok = 116, g = new THREE.Group(); g.position.set(0, -6, bok * Math.sqrt(3) / 2); przod.add(g);
-  const h = slup(wielokat(6, bok, Math.PI / 2), 6, mat(ZL_SR, { metalness: 0.35, roughness: 0.5 })); g.add(h); g.add(arkusz('hp_w', -116, -101, 232, 202, 6.08));
-  const zam = new THREE.Group(); zam.rotation.x = Math.PI; g.add(zam);         // zamek odwrócony: na spodzie płyty
-  const pier = [[80, 61.6, 0x8c6a33], [61.6, 43.1, 0xa98244], [43.1, 24.85, 0x8c6a33]];
-  pier.forEach(([R, r, c], k) => {
-    const tx = tekstura((q, W, H) => { q.fillStyle = '#' + c.toString(16); q.fillRect(0, 0, W, H); q.fillStyle = '#2a1d0e'; const n = [23, 17, 12][k];
-      for (let j = 0; j < n; j++) { const x = (j + 0.5) * W / n; q.beginPath(); q.arc(x, H / 2, 7, 0, 7); q.fill(); q.fillRect(x - 1.5, H / 2 - 18, 3, 36); } }, 1024, 64);
-    const geo = new THREE.RingGeometry(r + 0.6, R, 64, 1); geo.rotateX(-Math.PI / 2);
-    const uv = geo.attributes.uv, pos = geo.attributes.position;
-    for (let v = 0; v < pos.count; v++) { const x = pos.getX(v), z = pos.getZ(v); uv.setXY(v, (Math.atan2(z, x) / (2 * Math.PI) + 1) % 1, (Math.hypot(x, z) - r) / (R - r)); }
-    const ring = mesh(geo, mat(0xffffff, { map: tx, metalness: 0.5, roughness: 0.4 }), false); ring.position.y = 4.2 + k * 0.4; zam.add(ring);
-  });
-  const korp = slup(wielokat(6, bok, Math.PI / 2), 4, mat(ZL_SR, { metalness: 0.35, roughness: 0.5 })); zam.add(korp);
-  g.add(arkusz('hp_z', -116, -101, 232, 202, -4.08, true, [['hp_zn', '#e53935']]));
-  const sr = cyl(24.85, 2, MOSIADZ(), 40); sr.position.y = 5; zam.add(sr);
-  dodaj('zamek', g); etykieta('zamek', g, new THREE.Vector3(0, 10, 0), 'sześciokąt z zamkiem (zamek pod spodem)'); }
-{ const g = new THREE.Group(); g.position.set(0, -6, 0); zawias.add(g);     // obraca się razem z wieżą; obrys z cad/szesciokat_tyl.py (bok 116)
-  const o = WZOR.ht_o[0], ob = []; for (let i = 0; i < o.length; i += 2) ob.push([o[i], -Math.max(o[i + 1], 7.4)]);
-  g.add(slup(ob, 6, mat(ZL_SR, { metalness: 0.35, roughness: 0.5 }))); g.add(arkusz('ht_w', -116, 0, 232, 193, 6.08), arkusz('ht_z', -116, 0, 232, 193, -0.08, true));
-  dodaj('tyl', g); etykieta('tyl', g, new THREE.Vector3(-80, 8, 0), 'sześciokąt wieży'); }
-czesc('zawias-tyl', 'plansza', 'Zawias wieży — na całej długości boku', 'Od 2026-12-06 wieża stoi przy krawędzi tylnego sześciokąta i otwiera się razem z nim (sześciokąt się rozkłada, wieża staje). Od 2026-12-13 (autor): wieża jest ciężka, więc zawias jest PEŁNY — knykcie naprzemiennie (sześciokąt / blat) na długości 92 mm, na środku boku 110 mm. Oś: rurka Ø8 (przez nią przewody z wieży do reszty gry), knykcie Ø14.', null);
-{ const g = new THREE.Group(); g.position.set(HX, 0, ZAW_Z); plansza.add(g);
-  const KN = 8, DL = 100 / KN;   // pełny zawias: 8 knykci naprzemiennie na całej długości boku
-  for (let k = 0; k < KN; k++) { const b = cyl(7, DL - 0.4, k % 2 ? MOSIADZ() : mat(0x8a6a35, { metalness: 0.7, roughness: 0.4 }), 24); b.rotation.z = Math.PI / 2; b.position.set(-50 + (k + 0.5) * DL, 0, 0); g.add(b); }
-  const prz = cyl(2.6, 104, mat(0x111111, { roughness: 0.8 }), 12); prz.rotation.z = Math.PI / 2; g.add(prz);          // wiązka przewodów w osi
-  dodaj('zawias-tyl', g); etykieta('zawias-tyl', g, new THREE.Vector3(62, 6, 0), 'pełny zawias wieży (przewody)'); }
+const przod = new THREE.Group(); przod.position.set(HX, CZ3D.dane.os_przod[1], CZ3D.dane.os_przod[0]); plansza.add(przod);   // oś zawiasu zamka
+{ const g = zPliku('przod', 'zamek'); przod.add(g); dodaj('zamek', g); etykieta('zamek', g, new THREE.Vector3(0, 14, 172), 'sześciokąt z zamkiem (zamek pod spodem)'); }
+{ const g = zPliku('tyl', 'tyl'); zawias.add(g); dodaj('tyl', g); etykieta('tyl', g, new THREE.Vector3(-80, 8, -60), 'sześciokąt wieży'); }
+czesc('zawias-tyl', 'plansza', 'Zawias wieży — na całej długości boku', 'Od 2026-12-06 wieża stoi przy krawędzi tylnego sześciokąta i otwiera się razem z nim (sześciokąt się rozkłada, wieża staje). Od 2026-12-13 (autor): wieża jest ciężka, więc zawias jest PEŁNY — knykcie Ø14 naprzemiennie (sześciokąt / segment 2) na środku boku. Oś: rurka Ø8 × 70, przez nią 8 przewodów z wieży do reszty gry.', null);
+{ const g = zPliku('tyl', 'zawias-tyl'); zawias.add(g); dodaj('zawias-tyl', g); etykieta('zawias-tyl', g, new THREE.Vector3(62, 6, 0), 'zawias wieży (przewody w osi)'); }
 // otwór na śrubę w blacie (cad/antena.py): pod osią śrubokręta, gdy wieża leży na ścianie 0 — oś 92 mm nad dołem korpusu
 czesc('sruba-blat', 'plansza', 'Otwór na śrubę w blacie', 'Tu wchodzi śruba z leżącej wieży: otwór Ø11,6 na 5 mm w blacie (blat 6 mm), 106 mm od tylnej krawędzi (oś grubego zawiasu), na środku pasa wieży. Śruba (gwint Ø10,8, skok 3) siedzi w nakrętce na ścianie 0 i jej koniec wchodzi tu na 5 mm — to blokada wieży. Antena-śrubokręt przez ścianę 5: 4 obroty podnoszą śrubę o 12 mm, wychodzi z blatu i wieża staje.', null);
 { const g = new THREE.Group(); g.position.set(HX, 0, ZAW_Z + Y0 + SRUBA_V); plansza.add(g);
@@ -607,11 +580,8 @@ const schowekPokrywa = new THREE.Group();   // (dawna pokrywa trójkąta; zostaj
 const TRYBY = [], KOLA_TR = [[84.6, 89.15, 19, -1, 1.0], [262.57, 103.08, 20, 2, 0.95], [205.94, 95.34, 18, 7, 1.056], [259.6, 49.01, 16, 1, 1.188], [128.28, 43.72, 15, 7, 1.267], [192.9, 44.33, 17, 2, 1.118], [39.73, 49.09, 21, 0, 0.905], [145.81, 96.54, 22, 0, 0.864], [45.95, 112.5, 11, 0, 1.727]];   // [u, t, zęby, ojciec, obroty]
 { const g = new THREE.Group(); g.position.x = -30; plansza.add(g);   // układ jak przy segmentach 100 mm: zawias 5|6 w x = −300, cała grupa przesunięta o −30 (segmenty 110)
   const S6 = 60 * D2R, G6 = new THREE.Vector3(-344.77, 80.54, 0), PA = new THREE.Vector3(-220.27, 0, 0);   // górny i dolny brzeg pleksy
-  const sc5 = scianka(5); sc5.position.set(-245, -3, 0); g.add(sc5);
-  const sc6 = scianka(6, 110); sc6.rotation.z = -S6; sc6.position.set(-300 - 55 * Math.cos(S6) - 3 * Math.sin(S6), 55 * Math.sin(S6) - 3 * Math.cos(S6), 0); g.add(sc6);
-  for (const z of [-150, 146.5]) {   // boki u 296,5…300 i 0…3,5 (cad/schowek_tryby_boki.py)
-    const sh = new THREE.Shape([[PA.x, 0], [-298.3, 0], [G6.x, G6.y]].map(p => new THREE.Vector2(...p)));
-    const t = mesh(new THREE.ExtrudeGeometry(sh, { depth: 3.5, bevelEnabled: false }), mat(0x8a6a35, { roughness: 0.6 })); t.position.z = z; g.add(t); }
+  { const s = zPliku('plansza', 'schowek'); s.position.x = 30; g.add(s); }                                            // segment 5
+  { const s = zPliku('s6', 'schowek'); s.position.set(-300, -3, 0); s.rotation.z = -S6; g.add(s); }                  // ścianka 6 na zawiasie 5|6
   // układ pleksy: x = u (w stronę −z), y = −t (w górę pleksy), z = normalna na zewnątrz; początek = górny róg (u 0, t 0) pod pleksą
   const d = new THREE.Vector3(PA.x - G6.x, PA.y - G6.y, 0).normalize(), n = new THREE.Vector3(-d.y, d.x, 0);
   const pl = new THREE.Group(); pl.matrixAutoUpdate = false;
@@ -622,78 +592,42 @@ const TRYBY = [], KOLA_TR = [[84.6, 89.15, 19, -1, 1.0], [262.57, 103.08, 20, 2,
     c.fillStyle = '#3a2a18'; c.font = 'bold 40px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let k = 1; k <= 12; k++) { const a = k * Math.PI / 6; c.fillText(k, W / 2 + W * 0.33 * Math.sin(a), H / 2 - W * 0.33 * Math.cos(a)); } }, 512, 512);
   const zg = mesh(new THREE.CircleGeometry(48, 64), mat(0xffffff, { map: tarcza, roughness: 0.9 }), false); zg.position.set(54, -48, 2.05); pl.add(zg);   // zegar AR (naklejka Ø96)
-  const plyta = box(294, 98.0, 3, mat(0x1a140e, { roughness: 0.8 })); plyta.position.set(150, -77.00, -12.5); pl.add(plyta);
+  pl.add(zPliku('tryby', 'schowek'));   // płyta z osiami, boki, szufladka z kołem-kluczem
   { const m = mat(0xffffff, { map: wzorTx('folia', 0, 0, 293, 97, '#dfe5ea', null), metalness: 0.75, roughness: 0.22, transparent: true, depthWrite: false });   // folia chromowa w paski (cad/folia_paski.py)
     const fo = mesh(new THREE.PlaneGeometry(293, 97), m, false); fo.position.set(150, -77.0, -10.9); pl.add(fo); }
   const silnik = cyl(14, 19, mat(0x8a8f96, { metalness: 0.6, roughness: 0.4 }), 32); silnik.rotation.x = Math.PI / 2; silnik.position.set(84.6, -89.15, -23.5); pl.add(E(silnik)); PKT.silnik = silnik; PKT.pl = new THREE.Matrix4().makeTranslation(g.position.x, 0, 0).multiply(pl.matrix);
-  const KOLORY = [0xb8693a, 0xa55a2e, 0xc9a24a, 0xb8693a, 0x8c6a3a, 0xa55a2e, 0xb8693a, 0xc9a24a, 0xa55a2e, 0xb8693a, 0x8c6a3a, 0xb8693a];
   const kier = KOLA_TR.map(() => 0); kier[0] = 1;   // kierunek obrotu: od silnika w głąb drzewa (ojciec może mieć wyższy numer)
   for (let p = 0; p < KOLA_TR.length; p++) KOLA_TR.forEach((k, i) => { if (k[3] >= 0 && kier[k[3]]) kier[i] = -kier[k[3]]; });
   KOLA_TR.forEach(([u, t, z, oj, ob], i) => {
-    const r = 1.5 * z, ra = r + 3, rf = r - 3.75, p = 2 * Math.PI / z, sh = new THREE.Shape(), P = (rr, a) => [rr * Math.cos(a), rr * Math.sin(a)];
-    for (let k = 0; k < z; k++) { const a = k * p; [[rf, a - 0.5 * p], [rf, a - 0.27 * p], [ra, a - 0.12 * p], [ra, a + 0.12 * p], [rf, a + 0.27 * p]].forEach(([rr, aa], j) => (k || j ? sh.lineTo : sh.moveTo).call(sh, ...P(rr, aa))); }
-    const otw = new THREE.Path(); otw.absarc(0, 0, 2.2, 0, Math.PI * 2, true); sh.holes.push(otw);
-    const ile = z < 14 ? 3 : 5, ro = (rf + 6) / 2, rw = Math.min((rf - 6) / 2 - 1.2, ro * Math.sin(Math.PI / ile) - 1.5);
-    if (rw > 2) for (let k = 0; k < ile; k++) { const o = new THREE.Path(); o.absarc(...P(ro, (k + 0.5) * 2 * Math.PI / ile), rw, 0, Math.PI * 2, true); sh.holes.push(o); }
-    const kolo = mesh(new THREE.ExtrudeGeometry(sh, { depth: 4, bevelEnabled: false, curveSegments: 10 }), mat(KOLORY[i], { metalness: 0.75, roughness: 0.3 }));
-    const piasta = cyl(4.5, 5, MOSIADZ(), 16); piasta.rotation.x = Math.PI / 2; piasta.position.z = -2.5; kolo.add(piasta);
-    kolo.position.set(u, -t, -6); kolo.userData.w = kier[i] * ob; pl.add(kolo); TRYBY.push(kolo); });
+    const kolo = zPliku('kolo_' + i, 'schowek');   // ażur i symbol jak w druku
+    kolo.position.set(u, -t, -2); kolo.userData.w = kier[i] * ob; pl.add(kolo); TRYBY.push(kolo); });
   dodaj('schowek', g); etykieta('schowek', g, new THREE.Vector3(-300, 100, 120), 'schowek z trybami'); }
 // schowek pod niebem (autor 2026-12-18, cad/schowek_niebo.py): segment 3 płasko + segment 4 pod 60° + klapa 104 × 296 × 4 pod ok. 42°
 // od x = 68 na segmencie 3 do zawiasu przy górze segmentu 4; na klapie obraz nieba (planety tylko w AR), pod nią schowek z listem, zamek na serwie
-{ const g = new THREE.Group(); g.position.x = 10; plansza.add(g);   // liczone od zawiasu 3|4 (segment 110 mm: +10)
-  const niebo = tekstura((c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b1230'); gr.addColorStop(1, '#1d2a4a'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
-    let z = 7; const r = () => (z = (z * 16807) % 2147483647) / 2147483647;
-    for (let k = 0; k < 260; k++) { c.fillStyle = 'rgba(255,245,220,' + (0.3 + r() * 0.7) + ')'; c.beginPath(); c.arc(r() * W, r() * H, r() * 1.8 + 0.3, 0, 7); c.fill(); }
-    c.strokeStyle = 'rgba(217,179,91,.35)'; c.lineWidth = 2; [0.12, 0.2, 0.28, 0.36].forEach(f => { c.beginPath(); c.ellipse(W / 2, H / 2, W * f, H * f * 0.9, 0, 0, 7); c.stroke(); }); }, 1024, 360);
-  const kl = new THREE.Group(); kl.position.set(95.64, 36.22, 0); kl.rotation.z = 41.9 * Math.PI / 180; g.add(kl);
-  const p = mesh(new THREE.BoxGeometry(104, 4, 296), [mat(0x1d2a4a), mat(0x1d2a4a), mat(0xffffff, { map: niebo, roughness: 0.95 }), mat(0x1d2a4a), mat(0x1d2a4a), mat(0x1d2a4a)]); kl.add(p);
-  niebo.center.set(0.5, 0.5); niebo.rotation = Math.PI / 2;
-  const os = cyl(3.2, 296, mat(0xb08a48, { metalness: 0.7, roughness: 0.38 }), 16); os.rotation.x = Math.PI / 2; os.position.set(134.4, 71.0, 0); g.add(os);
-  const tr = new THREE.Shape([new THREE.Vector2(58.6, 0.2), new THREE.Vector2(97.8, 0.2), new THREE.Vector2(140.5, 74.2)]);
-  for (const z of [-148, 140]) { const zs = mesh(new THREE.ExtrudeGeometry(tr, { depth: 8, bevelEnabled: false }), mat(0x8a6a35, { roughness: 0.6 })); zs.position.z = z; g.add(zs); }
-  dodaj('planety', g); etykieta('planety', g, new THREE.Vector3(95, 70, 0), 'schowek pod niebem (planety w AR)'); }
+const NIEBO_AR = new THREE.Group();                                   // to, co na mapie pokazuje telefon (docs/niebo.html)
+{ const g = zPliku('plansza', 'planety'); plansza.add(g);
+  const { a, u, n, gr } = CZ3D.dane.niebo, ar = new THREE.Group(); ar.matrixAutoUpdate = false;   // arkusz 296 × 104: x w prawo (+z stołu), y w górę klapy, z od klapy
+  ar.matrix.makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(u[0], u[1], 0), new THREE.Vector3(n[0], n[1], 0)).setPosition(a[0] + u[0] * 52 + n[0] * gr, a[1] + u[1] * 52 + n[1] * gr, 0); g.add(ar);
+  const t = new THREE.TextureLoader().load('ar/niebo.png'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const mapa = mesh(new THREE.PlaneGeometry(296, 104), mat(0xffffff, { map: t, roughness: 0.95 }), false); mapa.position.z = 0.15; ar.add(mapa);
+  ar.add(NIEBO_AR);   // planety na starcie (nie rozwiązanie): kolejność, kolory i tory jak w niebo.html
+  [['Merkury', 4.4, 0xbfb8a6, 1], ['Wenus', 5.2, 0xf3dba0, 9], ['Mars', 4.8, 0xc9603a, 11], ['Jowisz', 6.6, 0xd9a86a, 7], ['Saturn', 5.0, 0xd3bd80, 3]].forEach(([, r, kol, znak], i) => {
+    const y = 52 - (27 + 11.6 * i), x = 9 + (znak + 0.5) * 278 / 12 - 148, sw = { emissive: new THREE.Color(kol), emissiveIntensity: 0.35, roughness: 0.6 };
+    const tor = mesh(new THREE.PlaneGeometry(278, 0.8), mat(kol, { ...sw, transparent: true, opacity: 0.35, depthWrite: false }), false); tor.position.set(0, y, 0.6); NIEBO_AR.add(tor);
+    const k = mesh(new THREE.SphereGeometry(r, 32, 20), mat(kol, sw)); k.position.set(x, y, 8); NIEBO_AR.add(k);
+    if (i === 4) { const o = mesh(new THREE.RingGeometry(r * 1.35, r * 2.1, 48), mat(0xe9d9a4, { ...sw, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })); o.position.copy(k.position); o.rotation.x = -1.15; NIEBO_AR.add(o); } });
+  dodaj('planety', g); etykieta('planety', g, new THREE.Vector3(105, 70, 0), 'schowek 2: mapa nieba (planety w telefonie)'); }
 // sloty na baterie — CAŁY segment 1, przy schowku z trybami (autor 2026-12-13; najpierw był segment 4): wgłębienie na prawie cały segment, w dnie 7 slotów (wtyki pogo + LED
 // równo z dnem); klapka 6 mm z zamkiem w środku (cad/klapka_slotow.py): 3 suwaki z magnesami w torach wzdłuż, pokrętło na środku chowa 2 rygle na długich bokach.
 const klapkaSloty = new THREE.Group();
-const KL = { x0: -206.7, x1: -123.3, z0: -139.7, z1: 139.7 };            // klapka 83,4 × 279,4 (luz 0,3)
-const TOR_X = 30.5, TOR_Z = [94, 0, -94], FAZY = [30, 20, 10, 0, -10, -20, -30];   // 2026-12-25 (autor): 3 tory jeden za drugim przy brzegu klapki (x od środka, środki z), 7 faz co 10 mm: nów … pełnia
 { const g = new THREE.Group(); plansza.add(g);
   const XS = -165, DZ = 38;
-  const DB = mat(ZL_SR, { metalness: 0.35, roughness: 0.5 }), dno = box(84, 0.2, 280, [DB, DB, PASKI(wzorTx('dno1', 8, 10, 84, 280, BIEL, ZL_CSS)), DB, DB, DB]); dno.position.set(XS, 1.45, 0); g.add(dno);   // dno wgłębienia (+1,5 mm)
+  g.add(zPliku('plansza', 'sloty'));   // dno z 7 gniazdami, białe kreski i ramka
   for (let k = 0; k < 7; k++) { const z = (k - 3) * DZ;
     const wt = box(19, 0.4, 4.6, ZLOTO()); wt.rotation.y = Math.PI / 4; wt.position.set(XS, 1.4, z); g.add(wt);
     for (const q of [-1, 1]) { const pin = cyl(1.1, 0.3, mat(0xfff1c0, { metalness: 0.9, roughness: 0.2 }), 12); pin.position.set(XS + q * 2.6, 1.6, z + q * 2.6); g.add(E(pin)); PKT.piny.push(pin); }
   }
-  for (const [s, z, w] of [[-1, 75, 40], [-1, -75, 40], [1, 47, 20]]) { const kie = box(4.4, 3.7, w + 1.2, mat(0x120d08)); kie.position.set(XS + s * 44, 3.35, z); g.add(kie); }   // kieszenie na rygle w ramce
-  // klapka: wierzch = skala zamka (fazy księżyca przy torach)
-  const PX = 3, W = Math.round((KL.x1 - KL.x0) * PX), H = Math.round((KL.z1 - KL.z0) * PX), px = x => (x - KL.x0) * PX, pz = z => (z - KL.z0) * PX;
-  const faza = (c, x, y, r, f) => { c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); c.fillStyle = '#fbf3d6'; c.fill();     // f 0 = nów … 1 = pełnia
-    c.fillStyle = '#2a1d10'; c.beginPath(); c.arc(x, y + 2 * r * f, r, 0, 7); c.fill(); c.restore(); c.strokeStyle = '#2a1d10'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); };
-  const wierzch = tekstura((c) => { c.fillStyle = '#cbb079'; c.fillRect(0, 0, W, H);
-    TOR_Z.forEach((z0) => { const x = TOR_X; c.strokeStyle = '#2a1d10'; c.lineWidth = 2; c.beginPath(); c.moveTo(px(XS + x), pz(z0 - 33)); c.lineTo(px(XS + x), pz(z0 + 33)); c.stroke();
-      FAZY.forEach((d, k) => { const z = z0 + d; c.beginPath(); c.moveTo(px(XS + x - 1.2), pz(z)); c.lineTo(px(XS + x + 1.2), pz(z)); c.stroke(); faza(c, px(XS + x - 11), pz(z), 9, k / 6 * 0.999); }); });
-    c.strokeStyle = '#2a1d10'; c.lineWidth = 3; for (const a0 of [0, Math.PI]) { c.beginPath(); c.arc(px(XS), pz(0), 14.6 * PX, a0 + 0.9, a0 + 2.1); c.stroke(); }
-    // muszla ślimaka na pustej połowie (jak muszla_2d w cad/klapka_slotow.py)
-    const mp = (o) => { const r = 33 * Math.pow(2.75, o - 2.75), a = 2 * Math.PI * o; return [px(XS - 13 + r * Math.cos(a) + 5.8), pz(77 - r * Math.sin(a) - 5.8)]; };
-    c.strokeStyle = '#2a1d10'; c.lineCap = 'round'; c.lineWidth = 4; c.beginPath(); for (let o = 0.25; o <= 2.75; o += 0.01) c.lineTo(...mp(o)); c.stroke();
-    const prz = (o) => { const a = mp(o), b = mp(o - 1), d = [b[0] - a[0], b[1] - a[1]]; c.beginPath(); for (let u = 0; u <= 1.001; u += 0.1) { const w = -0.3 * Math.sin(Math.PI * u); c.lineTo(a[0] + d[0] * u - d[1] * w, a[1] + d[1] * u + d[0] * w); } c.stroke(); };
-    prz(2.73); c.lineWidth = 3; for (let k = 1.26; k < 2.43; k += 0.083) prz(k);
-    // słonecznik po drugiej stronie pokrętła (slonecznik_2d): 21 płatków, 55 ziaren co złoty kąt
-    c.save(); c.translate(px(XS - 13), pz(-77)); c.scale(PX, PX); c.fillStyle = '#2a1d10'; c.lineWidth = 0.9; c.beginPath(); c.arc(0, 0, 13.8, 0, 7); c.stroke();
-    for (let n = 0; n < 55; n++) { const r = 11.9 * Math.sqrt((n + 0.5) / 55), a = n * Math.PI * (3 - Math.sqrt(5)); c.beginPath(); c.arc(r * Math.cos(a), r * Math.sin(a), 0.65 + 0.3 * r / 11.9, 0, 7); c.fill(); }
-    for (let k = 0; k < 21; k++) { c.save(); c.rotate(2 * Math.PI * k / 21); c.beginPath(); c.moveTo(14, 0); c.quadraticCurveTo(17, 4.6, 25, 0); c.quadraticCurveTo(17, -4.6, 14, 0); c.moveTo(16.3, 0); c.lineTo(19.8, 0); c.stroke(); c.restore(); }
-    c.restore(); }, W, H);   // strzałka obrotu pokrętła
-  // spód klapki gładki — podpowiedź Fibonacciego (muszla) jest od 2026-12-23 na wierzchu, za pokrętłem
-  const spod = tekstura((c) => { c.fillStyle = '#b99d66'; c.fillRect(0, 0, W, H); c.fillStyle = '#4a3a28';
-    for (const x of [-32, 32]) for (const y of [-134.5, 134.5]) { c.beginPath(); c.arc(px(XS + x), pz(y), 2 * PX, 0, 7); c.fill(); }   // 4 wkręty M2 od spodu (2026-12-24)
-  }, W, H);
-  klapkaSloty.position.set(XS, 0, 0); g.add(klapkaSloty);
-  const MW = mat(0xb99d66, { roughness: 0.6, metalness: 0.2 });
-  const kl = box(KL.x1 - KL.x0, 6, KL.z1 - KL.z0, [MW, MW, mat(0xffffff, { map: wierzch, roughness: 0.75 }), mat(0xffffff, { map: spod, roughness: 0.75 }), MW, MW]); kl.position.y = 4.5; klapkaSloty.add(kl);
-  { const pk = cyl(14, 5.9, MOSIADZ(), 20); pk.position.set(0, 10.65, 0); klapkaSloty.add(pk); const wsk = box(2, 0.6, 7.5, mat(0x2a1d10)); wsk.position.set(0, 13.4, 6.7); klapkaSloty.add(wsk); }   // pokrętło (wyjmuje się za nie klapkę)
-  for (const [s, z, w] of [[-1, 75, 40], [-1, -75, 40], [1, 47, 20]]) { const ry = box(4, 3.25, w, MOSIADZ()); ry.position.set(s * 43.7, 3.28, z); klapkaSloty.add(ry); }   // rygle na długich bokach
-  TOR_Z.forEach((z0) => { const mg = cyl(5, 1.2, mat(0x8a8f96, { metalness: 0.8, roughness: 0.3 }), 20); mg.position.set(TOR_X, 6.6, z0 + 30); klapkaSloty.add(mg); });   // suwaki pod pokrywą (na nowiu)
+  klapkaSloty.position.set(XS, 0, 0); g.add(klapkaSloty); klapkaSloty.add(zPliku('klapka', 'sloty'));   // obudowa, wierzch ze znakami, 2 rygle, tarcza, pokrętło, 3 suwaki (cad/klapka_slotow.py)
   dodaj('sloty', g); etykieta('sloty', g, new THREE.Vector3(XS, 16, -150), 'sloty na baterie — cały segment 1'); }
 // pola Słońce i Księżyc — od 2026-12-16 bez oznaczeń na blacie (autor): pierścienie WS2812B pod wierzchem segmentu 2, miejsce pokazuje światło
 const PIERSCIENIE = [];
@@ -736,7 +670,7 @@ function tabliczkiFal(poz, socz) { const g = new THREE.Group();
     c.strokeStyle = 'rgba(255,236,170,.9)'; c.lineWidth = 6; [-0.18, 0, 0.18].forEach(d => { c.beginPath(); c.moveTo(W * 0.08, H * (0.5 + d)); c.lineTo(W * 0.5, H * 0.5); c.lineTo(W * 0.92, H * (0.5 - d)); c.stroke(); }); }), { transparent: true }));
   return g; }
 // rdzeń z fiolką (bez gniazd fragmentów — autor 2026-12-15)
-{ const g = new THREE.Group(); g.position.set(0, -0.6, 77.5); przod.add(g);   // szkatułka rdzenia (cad/rdzen_szkatulka.py): bok 62, 25 mm, w zagłębieniu 0,6 mm, na osi wieży, 23 mm od środka zamka
+{ const g = new THREE.Group(); g.position.set(0, CZ3D.dane.rdzen[1], CZ3D.dane.rdzen[0]); przod.add(g);   // szkatułka rdzenia (cad/rdzen_szkatulka.py): bok 62, 25 mm, w zagłębieniu 0,6 mm, na osi wieży, 23 mm od środka zamka
   const hx = (R) => wielokat(6, R, Math.PI / 2), RAP = 62 * Math.sqrt(3) / 2;
   g.add(slup(hx(62), 16.4, mat(0xc9b48a, { metalness: 0.2, roughness: 0.6 })));                       // korpus
   const pr = slup(hx(62), 1.2, mat(0xf2efe6)); pr.position.y = 16.4; g.add(pr);                       // przegroda z diodami
@@ -783,6 +717,7 @@ const napis = (t, r = 46) => (c, W, H) => { c.fillStyle = '#3a2a18'; c.font = 'i
 // rząd 3
 {
   poza('wizytowka', 'Wizytówka', 'Na niej hasło do sieci Chronos_Ekspres (hotspot z telefonu mistrza gry).', kartka(85, 55, (c, W, H) => { c.fillStyle = '#2a1d0e'; c.font = 'bold 44px Georgia'; c.textAlign = 'center'; c.fillText('CHRONOS', W / 2, H * 0.4); c.font = '30px Georgia'; c.fillText('ekspres', W / 2, H * 0.65); }, '#f4ecd8'), PX + 160, 230, 2);
+  poza('atlas', 'Karta Atlas nieba', 'Druk 3D w dwóch kolorach, 50 × 66 × 1,6 mm (cad/karta_atlas.py). Leży w złożonej stronie z dziennika za klapką kryptexu; Astronom patrzy na nią przez aparat i w telefonie otwiera się Atlas nieba 2036.', obrazek('ar/atlas.png', 50, 66), PX + 40, 230, 2);
   poza('strona', 'Strona z dziennika', 'Leży za panelem kryptexu w wieży; 5 słów-pułapek daje kod kryptexu 11 · 10 · 8 · 3 · 15 (krok 7).', kartka(148, 210, napis('Dziennik')), PX + 300, 260, 2);
   { const g = new THREE.Group(); const k1 = cyl(11.5, 24, mat(0xe1b52c, { roughness: 0.35 }), 24); k1.rotation.z = Math.PI / 2; k1.position.set(-10, 11.5, 0); g.add(k1);
     const k2 = cyl(11.5, 22, mat(0xd2a520, { roughness: 0.35 }), 24); k2.rotation.z = Math.PI / 2; k2.position.set(12, 11.5, 0); g.add(k2);
@@ -1034,13 +969,15 @@ const WIDOKI = {
   poza: [new THREE.Vector3(PX + 330, 0, 60), new THREE.Vector3(PX + 330, 820, 760)],
   tryby: [new THREE.Vector3(-165, 10, -40), new THREE.Vector3(40, 330, 280)],
   rtg: [new THREE.Vector3(-70, 40, -90), new THREE.Vector3(380, 470, 420)],
+  niebo: [new THREE.Vector3(95, 35, 0), new THREE.Vector3(-90, 330, 120)],       // schowek 2: mapa nieba z planetami
+  mocowanie: [new THREE.Vector3(HX, 20, -190), new THREE.Vector3(HX + 230, 150, 90)],   // kołnierz i zawias pod wieżą
   sloty: [new THREE.Vector3(-165, 20, 0), new THREE.Vector3(60, 380, 300)],      // segment ze slotami i klapka z zamkiem magnetycznym     // schowek z trybami (pleksa) i otwór na śrubę w blacie
 };
 let lot = null;
 function lec(t, p) { lot = { t0: controls.target.clone(), p0: camera.position.clone(), t, p, k: 0 }; }
 document.querySelectorAll('#widoki button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#widoki button').forEach(x => x.classList.toggle('on', x === b)); const [t, p] = WIDOKI[b.dataset.w]; lec(t, p); });
-const cel = { e: 0, lezy: 0, kod: 0, panel: 0, antena: 0, schowek: 0, sloty: 0, przod: 0, krypt: 0, tele: 0, beben: 0 }, st = { ...cel };
+const cel = { e: 0, lezy: 0, kod: 0, panel: 0, antena: 0, schowek: 0, sloty: 0, przod: 0, krypt: 0, tele: 0, beben: 0, ar: 1 }, st = { ...cel };
 let podpisy = true;
 $('ex').oninput = () => { cel.e = $('ex').value / 100; $('exv').textContent = $('ex').value + '%'; };
 document.querySelectorAll('#stany button').forEach(b => b.onclick = () => {
@@ -1113,7 +1050,8 @@ function klatka() {
   przod.rotation.x = -st.przod * Math.PI / 2;
   PIERSCIENIE_KX.forEach((r, k) => { const s2 = Math.min(1, Math.max(0, st.krypt * 1.6 - k * 0.15)); r.rotation.y = r.userData.los + (r.userData.kod - r.userData.los) * ease(s2); });
   katTryby += dt * (0.06 + st.schowek * 0.8);   // zawsze delikatnie się kręcą
-  klapkaSloty.position.set(-150, st.sloty * 70, st.sloty * -20); klapkaSloty.rotation.z = -st.sloty * Math.PI;   // zdjęta i odwrócona: spód z podpowiedzią
+  klapkaSloty.position.set(-165, st.sloty * 70, st.sloty * -20); klapkaSloty.rotation.z = -st.sloty * Math.PI;   // zdjęta i odwrócona: spód z podpowiedzią
+  NIEBO_AR.visible = !!cel.ar && !rtg;
   GW.visible = rtg && st.e < 0.02;   // przewody w wieży tylko bez rozstrzelenia
   TRYBY.forEach(k => k.rotation.z = k.userData.w * katTryby);
   wieza.traverse(o => { if (o.userData.tab) o.position.y = o.userData.y0 + (o.userData.gora ? st.kod * TAB.skok : 0); });
@@ -1127,6 +1065,8 @@ function klatka() {
   requestAnimationFrame(klatka);
 }
 odswiezEtykiety();
+if (WIDOKI[QS.get('widok')]) { const [t, p] = WIDOKI[QS.get('widok')]; camera.position.copy(p); controls.target.copy(t); }   // ?widok=sloty — od razu na część
+if (QS.get('kam')) { const k = QS.get('kam').split(',').map(Number); camera.position.set(k[0], k[1], k[2]); controls.target.set(k[3], k[4], k[5]); }   // ?kam=x,y,z,cel x,y,z
 if (QS.get('rtg')) { przelaczRTG(true); camera.position.copy(WIDOKI.rtg[1]); controls.target.copy(WIDOKI.rtg[0]); }
 klatka();
 </script>

@@ -392,6 +392,8 @@ def eksport(g):
 if __name__ == '__main__':
     wybrane = sys.argv[1:] or list(GRUPY)
     for g in wybrane: eksport(g)
+    if {'sloty', 'pudelko_wzor', 'zamek', 'tryby', 'schowek_niebo', 'wieza'} & set(wybrane):   # te same części pokazuje model 3D gry
+        import model_czesci; model_czesci.main()
     if 'tryby' in wybrane:                                  # boki schowka z trybami — to samo złożenie co tryby
         o = json.load(open(os.path.join(OUT, 'tryby.json'), encoding='utf-8')); o['grupa'] = 'schowek_tryby'; o['glb'] = 'tryby'
         json.dump(o, open(os.path.join(OUT, 'schowek_tryby.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
