@@ -635,9 +635,26 @@ def segment():
     s += m3.Manifold.cube([2 * SZYJ_U, SZYJ_V1 - SZYJ_V0, SL_G0 - SEG_T + 1.0]).translate([-SZYJ_U, SZYJ_V0, SEG_T - 0.01])
     return s
 
-def slizg(strona=1, cof=0.0):
+# paski zasłaniające szczelinę (autor 2027-01-01: „przesuwam segment i widać prześwit w wieży”): jadą razem ze ślizgiem, po 17,8 w górę i w dół.
+# Na trzech ścianach dolny pasek trzeba skrócić nożyczkami przy nacięciu, bo niżej coś stoi za ścianą: 0 nakrętka śrubokręta, 5 jego kołnierz, 8 korba.
+PAS_U, PAS_T, PAS_V = 4.0, 0.8, (-17.8, 57.8)
+PAS_CIECIE = {0: -3.1, 5: round(SRUBA_V + AN.RURA_D / 2 + 2.0 + 0.5 - SEG_V_DOL, 1), 8: -14.1}   # v dolnego końca po skróceniu
+
+
+def paski(strona=1, dol=None):
+    a, b = PAS_V; f = 0.5                            # końce ścięte od strony ściany, żeby nie zaczepiały o łączenia pierścieni
+    p = m3.CrossSection([[(a, f), (a + f, 0), (b - f, 0), (b, f), (b, PAS_T), (a, PAS_T)]], m3.FillRule.NonZero).extrude(2 * PAS_U)   # (v, g) wzdłuż u
+    p = p.transform(np.array([[0, 0, 1, -PAS_U], [1, 0, 0, 0], [0, 1, 0, SL_G0]], float))
+    for i, v in PAS_CIECIE.items():
+        if KK.STRONA_MIKRO[i] == strona:
+            for s in (-1, 1): p -= m3.Manifold.cylinder(PAS_T + 1, 0.9, 0.9, 4).translate([s * PAS_U, v, SL_G0 - 0.5])
+    return p if dol is None else p.trim_by_plane([0, 1, 0], dol)
+
+
+def slizg(strona=1, cof=0.0, dol=None):
     """ślizg za ścianą (układ segmentu: u, v od dołu segmentu, g od lica); garb po stronie mikroprzełącznika.
-    cof: o ile mm garb cofnięty od mikroprzełącznika (próbki, autor 2027-01-01: rolka za bardzo wystaje, garb nie przechodzi)"""
+    cof: o ile mm garb cofnięty od mikroprzełącznika (próbki, autor 2027-01-01: rolka za bardzo wystaje, garb nie przechodzi);
+    dol: dolny pasek skrócony do tej wysokości (PAS_CIECIE)"""
     v0, va, vb, v1, ug, g0, g1 = GARB; ub = SL_U - 0.5 - cof
     s = m3.Manifold.cube([2 * SL_U, SL_V1 - SL_V0, SL_T]).translate([-SL_U, SL_V0, SL_G0])
     if cof:                                          # bok pod rolką też cofnięty; zostaje warga 1,2 przy ścianie (prowadzi, rolka jej nie sięga)
@@ -645,13 +662,19 @@ def slizg(strona=1, cof=0.0):
     prof = wiel([(ub, v0), (ug - cof, va), (ug - cof, vb), (ub, v1)])
     l = -3.0 if cof else 0.5
     s += prof.extrude(g1 - g0).translate([0, 0, g0]) + m3.Manifold.cube([ub + 0.5 - l, v1 - v0, g1 - g0]).translate([l, v0, g0])
-    # kieszeń na szyjkę wycinana NA KOŃCU: do 2027-01-01 podstawa garbu zasypywała jej róg (ząbek 1,3 × 2,2, segment nie wchodził)
-    s -= m3.Manifold.cube([2 * SZYJ_U + 0.4, SZYJ_V1 - SZYJ_V0 + 0.4, 1.2]).translate([-SZYJ_U - 0.2, SZYJ_V0 - 0.2, SL_G0 - 0.01])
-    return s if strona > 0 else s.mirror([1, 0, 0])
+    # kieszeń na szyjkę wycinana NA KOŃCU: do 2027-01-01 podstawa garbu zasypywała jej róg (ząbek 1,3 × 2,2, segment nie wchodził).
+    # Od 2027-01-01 NA WYLOT (autor: łatwiej skleić) — klej od tyłu, szyjka wchodzi 1 mm
+    s -= m3.Manifold.cube([2 * SZYJ_U + 0.4, SZYJ_V1 - SZYJ_V0 + 0.4, 12]).translate([-SZYJ_U - 0.2, SZYJ_V0 - 0.2, SL_G0 - 1])
+    s = s if strona > 0 else s.mirror([1, 0, 0])
+    return s + (paski(strona, dol) - m3.Manifold.cube([2 * SZYJ_U + 0.4, SL_V1 - SL_V0, 9]).translate([-SZYJ_U - 0.2, SL_V0, SL_G0 - 1]))
+
+def slizg_druk(L, cof=0.0):
+    """ślizg tak, jak się go drukuje: wieża w druku jest odbita, więc 'L' = odbity ślizg strony +1 (ściany 0, 2, 4, 6–9), 'P' = odbity strony −1 (3, 5)"""
+    return slizg(1 if L == 'L' else -1, cof).mirror([1, 0, 0])
 
 def segment_w_wiezy(i, gora):
     v = SEG_V_DOL + (SKOK if gora else 0)
-    return na_scianie(i, segment().translate([0, v, 0])), na_scianie(i, slizg(KK.STRONA_MIKRO[i]).translate([0, v, 0]))
+    return na_scianie(i, segment().translate([0, v, 0])), na_scianie(i, slizg(KK.STRONA_MIKRO[i], 0, PAS_CIECIE.get(i)).translate([0, v, 0]))
 
 
 
@@ -703,7 +726,7 @@ if __name__ == '__main__':
     zapisz(do_stl(odbij(P2)), 'wieza_2_srodek.stl')
     zapisz(KIEL, 'kielich_anteny.stl', obrot=True)
     zapisz(segment(), 'segment.stl')
-    zapisz(slizg(1), 'slizg_P.stl'); zapisz(slizg(-1), 'slizg_L.stl')
+    zapisz(slizg_druk('P'), 'slizg_P.stl'); zapisz(slizg_druk('L'), 'slizg_L.stl')
     for k in (1, 2, 3):                                   # mleczne wkładki zastąpił profil aluminiowy (2026-12-17)
         if os.path.exists(os.path.join(OUT, f'wkladka_led_{k}.stl')): os.remove(os.path.join(OUT, f'wkladka_led_{k}.stl'))
     # test prowadnicy: wycinek pierścienia 2 przy ścianie 4 (mikroprzełącznik po stronie +u) + segment i ślizg_P

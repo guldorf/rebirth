@@ -14,7 +14,7 @@ n = W.os_sciany(4)[0] * np.array([-1.0, 1.0])                           # normal
 t = np.array([n[1], -n[0]])                                             # (u, v, g) prawoskrętne, jak w W.na_scianie
 SCI = SCI.transform(np.array([[t[0], t[1], 0, 0], [0, 0, 1, 0], [-n[0], -n[1], 0, 0]], float))
 b = SCI.bounding_box(); SCI = SCI.translate([-(b[0] + b[3]) / 2, W.Z1 - b[1], -b[2]])   # wycinek jest symetryczny względem środka ściany
-SEGC, SEGZ, SL = st('segmenty_gwiazdy/segment_1_czarny.stl'), st('segmenty_gwiazdy/segment_1_zloty.stl'), W.slizg(-1)
+SEGC, SEGZ, SL = st('segmenty_gwiazdy/segment_1_czarny.stl'), st('segmenty_gwiazdy/segment_1_zloty.stl'), W.slizg_druk('L')
 RC = (-8.9, 166.5)                                                      # oś rolki (u, v): pod garbem, gdy segment jest w górze
 def mikro(wcisk=True):
     """obrys 12,8 × 5,8 × 6,5, dźwignia zamocowana u góry, rolka u dołu po stronie ślizgu"""
@@ -49,12 +49,12 @@ if __name__ == '__main__':
             py = (bb[1] + bb[3]) / 2 if not bb[0] <= c_[0] <= bb[2] else (bb[3] + 4 if c_[1] > bb[3] else bb[1] - 4)
             d.line([(px, py), c_], fill=INK, width=2); d.ellipse([c_[0] - 5, c_[1] - 5, c_[0] + 5, c_[1] + 5], fill=INK); d.multiline_text((x + tx, y + ty), s_, font=fo(23), fill=INK, spacing=5)
     d.text((16, 30), 'Test przesuwania segmentu wieży', font=fo(38, 1), fill=INK, anchor='lm')
-    d.text((16, 76), 'Do wydruku: test_prowadnicy, segment_1 (czarny + złoty), slizg_L. Do tego mały mikroprzełącznik z rolką i klej na gorąco.', font=fo(24), fill=INK, anchor='lm')
+    d.text((16, 76), 'Do wydruku: test_prowadnicy, segment_1 (czarny + złoty), slizg_L_proby_2_3_4. Do tego mały mikroprzełącznik z rolką i klej na gorąco.', font=fo(24), fill=INK, anchor='lm')
     X1, X2, Y1, Y2 = 10, 910, 110, 760
     seg = lambda g_, s_=0: [(od(w(SEGC, s_), g_), CZ), (od(w(SEGZ, s_), g_ - 0.02), ZL)]
     panel(1, X1, Y1, 'Od przodu: segment w tor, szyjką przez szczelinę', [(od(SCI), SC)] + seg(-34), 222, 16, 6.3, (0, 10, 147),
           [((0, 131, -28), (0, 131, -9))], [((20, 480), 'z tyłu segmentu\njest szyjka', (18.5, 124, -33)), ((665, 90), 'ścianka wieży\n(test_prowadnicy)', (-21, 180, 3)), ((690, 430), 'szczelina', (0, 128, 2.5))])
-    panel(2, X2, Y1, 'Od tyłu: ślizg na szyjkę, kropla kleju tylko w kieszeń', [(od(SCI), SC), (od(w(SL), 26), PO)] + seg(0), -38, 16, 6.3, (0, -14, 147),
+    panel(2, X2, Y1, 'Od tyłu: ślizg na szyjkę, klej od tyłu w otwór', [(od(SCI), SC), (od(w(SL), 26), PO)] + seg(0), -38, 16, 6.3, (0, -14, 147),
           [((0, 131.6, 27), (0, 131.6, 6))], [((590, 300), 'garb w stronę podkładki,\nbliżej góry', (-7, 139.5, 36)), ((610, 520), 'ślizg nie może się\nprzykleić do ścianki', (4, 116, 30)), ((20, 90), 'podkładka pod\nmikroprzełącznik', (-14, 178, 5))])
     panel(3, X1, Y2, 'Podnieś segment do końca i przyklej mikroprzełącznik', [(od(SCI), SC), (od(w(SL, S)), PO), (od(k), NB), (od(r), RO), (od(nz), SR)] + seg(0, S), 0, 12, 7.0, (0, -8, 147), (),
           [((20, 130), 'mikroprzełącznik\nna klej na gorąco,\nna podkładce', (-15, 172, 10)), ((20, 400), 'rolka tuż pod\ngarbem, lekko\ndociśnięta', (-8.9, 165.5, 9)), ((660, 180), 'garb ślizgu', (-7.5, 171, 9)), ((660, 470), 'ślizg jeździ\nswobodnie', (4, 146, 6))])
@@ -63,7 +63,7 @@ if __name__ == '__main__':
     d.ellipse([x + 4, y + 6, x + 46, y + 48], fill='#8a6a2c'); d.text((x + 25, y + 27), '4', font=fo(28, 1), fill='white', anchor='mm'); d.text((x + 58, y + 27), 'Tak ma działać (widok od tyłu)', font=fo(27, 1), fill=INK, anchor='lm')
     for j, (s_, rr, t1, t2) in enumerate(((0, r0, 'na dole', 'rolka wolna'), (S, r, 'w górze', 'klik, rolka podpiera garb'))):
         ok = C([44, 66, 40]).translate([-24, 119, -2])
-        I.paste(render([(od(SCI ^ ok), SC), (od(w(SL, s_) ^ ok), PO), (od(k), NB), (od(rr), RO), (od(nz), SR)], 0, 6, 430, 7.2, (-2, 0, 152), 470, swiatlo=(-0.35, 0.4, 0.85), tlo=(236, 230, 216)), (x + 450 * j, y + 56))
+        I.paste(render([(od(SCI ^ ok), SC), (od(w(SEGC, s_) ^ ok), CZ), (od(w(SL, s_) ^ ok), PO), (od(k), NB), (od(rr), RO), (od(nz), SR)], 0, 6, 430, 7.2, (-2, 0, 152), 470, swiatlo=(-0.35, 0.4, 0.85), tlo=(236, 230, 216)), (x + 450 * j, y + 56))
         d.text((x + 215 + 450 * j, y + 552), t1, font=fo(27, 1), fill=INK, anchor='mm'); d.text((x + 215 + 450 * j, y + 586), t2, font=fo(24), fill=INK, anchor='mm')
     d.text((16, 1408), 'Sprawdź: 20 razy w górę i w dół. W górze ma kliknąć i zostać, przy lekkim pociągnięciu ma zejść.', font=fo(25, 1), fill=INK, anchor='lm')
     d.text((16, 1446), 'Opada: przesuń mikroprzełącznik bliżej ślizgu. Nie da się podnieść do końca: odsuń go trochę. Nie klika: przesuń go wyżej albo niżej.', font=fo(24), fill=INK, anchor='lm')
