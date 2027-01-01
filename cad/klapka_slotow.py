@@ -32,6 +32,9 @@
 #   Klapka siedzi w segmencie OBRÓCONA o 180° (czyta się ją od strony segmentu 2, nie od trybów), razem z nią ramka: wydrukowaną ramkę
 #   przykręcić obróconą (4 z 8 otworów pasują: SKR_STARA), nowa ma 7 otworów (SKR_R). Dno i tacka BEZ ZMIAN. Klapka 83,0 × 279,0 (po 0,2 mniej z każdej strony).
 #   6 wkrętów M2 × 5 stożkowych W BOKACH (BOKI), wkręcane w klocki pokrywy; dno bez wkrętów.
+#   SPRĘŻYNKI (autor 2027-01-01: „sprężynki z druku 3d, delikatne, aby po schowaniu zakładek płytka się trochę podniosła”): 4 języczki
+#   wycięte w dnie obudowy (SPR), na każdym garb. Zamknięta klapka ich nie ugina (PLA trzymane w ugięciu traci sprężystość); gdy zaczepy wyjdą
+#   z ramki, krawędź płyty N najeżdża na garby, wciska języczki pod dno i klapka staje na nich ok. 1,3 mm wyżej.
 # Segment 1 = tacka segment1_zewn (z zawiasami, pełny spód 1 mm ze ścieżkami) i wierzch z 2 skręconych części: segment1_dno i segment1_ramka
 #   (dno ze slotami + ramka klapki, razem 13,5 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
 #
@@ -80,6 +83,9 @@ KOS_H, KOS_K, KOS_S = 3.7, 1.2, 0.7        # wysokość, grubość kołnierza, s
 KOS_NAR = [(sx, sy, a, b) for sx, sy, p in ((1, -1, 0), (1, 1, 1), (-1, 1, 0), (-1, -1, 1)) for a, b in ([(4.6, 6.0), (KW - KOS_L, 3.5)][::-1 if p else 1])]   # kołnierz 14,4 × 12, narożniki 2,5
 # wkręty w bokach: (x, y osi, strona: (sx, 0) długi bok albo (0, sy) krótki), klocek pokrywy w głąb od wnętrza obudowy, koniec otworu od lica boku
 BOKI = [(sx * 30.0, sy * FY, (0, sy), 6.3, 7.6) for sx in (-1, 1) for sy in (-1, 1)] + [(-FX, 0.0, (-1, 0), 5.0, 6.4), (FX, 0.0, (1, 0), 4.2, 6.3)]
+SPR = [(x, sy * y) for x, y in ((-30.0, 126.7), (13.0, 125.0)) for sy in (-1, 1)]   # języczki: x początku garbu, y garbu
+SPR_H, SPR_T0, SPR_N, SPR_P = 1.7, 3.6, 1.8, 2.4   # wysokość garbu, przesuw płyty przy którym zaczyna wciskać, długość najazdu, płaski wierzch
+SPR_L, SPR_W, SPR_S = 24.0, 8.0, 0.6               # języczek: od nasady do garbu, szerokość, szczelina
 WS_LEB, WS_D, WS_Z, KLOC = 4.2, 2.2, 2.6, 3.3   # łeb stożkowy (90°, wpuszczony), przelot w ściance, wysokość osi, pół szerokości klocka
 SEGN = 96
 
@@ -115,6 +121,7 @@ def rygiel_n_2d(bramki=True):
             if x < 0: s -= stadion(x, c - 3 * FAZA, x, c + 3 * FAZA, PIA_R + PIA_L)  # kanał piasty dolnego toru
         for i, k in enumerate(KSIEZYC):
             x, y = poz(i, k); s -= stadion(x, y, x - SKOK - 0.6, y, PIA_R + PIA_L)      # odnoga / wcięcie przy dobrej fazie
+    for x, y in SPR: s -= prost(x - SPR_T0, x + SPR_N + SPR_P + 0.5, y - 2.5, y + 2.5)          # okna na garby sprężynek
     return s
 
 
@@ -155,15 +162,30 @@ def wkrety_bok(l=5.0, r=0.8):            # M2 stożkowe, łeb równo z bokiem
     return sum((na_boku(w, b) for b in BOKI), m3.Manifold())
 
 
-def obudowa():
+def garby(dz=0.0):
+    """garby na języczkach sprężynek (dz = ugięcie w dół)"""
+    p = m3.CrossSection([[(0, -0.3), (SPR_N + SPR_P, -0.3), (SPR_N + SPR_P, SPR_H), (SPR_N, SPR_H), (0, 0)]], m3.FillRule.NonZero).extrude(4.0).rotate([90, 0, 0])
+    return sum((p.translate([x, y + 2.0, SK - dz]) for x, y in SPR), m3.Manifold())
+
+
+def obudowa(garb=True):                 # garb=False: do kontroli ruchu rygli (garby ugina płyta N, liczy to ugiecie())
     o = ext(prost(-FX, FX, -FY, FY), 0, C0) - ext(prost(-IX, IX, -IY, IY), SK, C0 + 1)
     for sx, y, w_ in ZACZEPY:
         for x1, z1 in ((-IX + 1, A1 + 0.2), (-IX + 1.7 + SKOK + 0.4, SK + 0.01)):                 # okienka na zaczepy: przez ściankę i w dnie na drogę zaczepu
             w = ext(prost(-FX - 1, x1, -sx * y - w_ - 0.4, -sx * y + w_ + 0.4), -1, z1); o -= w if sx < 0 else w.rotate([0, 0, 180])
     o += ext(prost(-4.0, 22.0, -59.0, -57.4) + prost(11.2, 16.5, -36.6, -35.1), SK - 0.01, A1)   # listwy prowadzące płytę S (N prowadzą końce obudowy)
     for y in POGO_Y: o -= ext(_BK.stadion(*POGO_OTW).rotate(45).translate([0, y]), -1, SK + 0.01)   # otwory na piny pogo
+    for x, y in SPR:                                                        # języczki: szczelina wokół z 3 stron, nasada od środka klapki
+        sy = math.copysign(1, y); c = x + (SPR_N + SPR_P) / 2; q = lambda w, a, b: prost(c - w, c + w, *sorted((y - sy * a, y + sy * b)))
+        o -= ext(q(SPR_W / 2 + SPR_S, SPR_L, 3.2 + SPR_S) - q(SPR_W / 2, SPR_L + 1, 3.2), -1, SK + 0.01)
+    if garb: o += garby()
     for b in BOKI: o -= na_boku(ext(kolo(WS_LEB / 2, n=48), -1, 0.15) + m3.Manifold.cylinder((WS_LEB - WS_D) / 2, WS_LEB / 2, WS_D / 2, 48).translate([0, 0, 0.149]) + ext(kolo(WS_D / 2, n=32), 0, SC + 0.5), b)
     return o
+
+
+def ugiecie(dn):
+    """o ile płyta N cofnięta o dn wciska garby (płyta podparta od góry o pokrywę)"""
+    n = rygle(dn, 0)[0].translate([0, 0, B0 - AR]); return next(d for d in np.arange(0, SPR_H + 0.3, 0.05) if kol(garby(d), n) < 0.003)
 
 
 def tarcza(kat, zeberka=True):
@@ -493,9 +515,23 @@ def w_segmencie(m, dz=0.0): return m.rotate([0, 0, 180]).translate([SRO, 150, DN
 
 
 # ---------------- kontrole ----------------
+def kontrola_sprezynek():
+    O, P = obudowa(False), pokrywa()[0]; dn_, sc_, ra_ = segment1_czesci(); SG = dn_ + sc_ + ra_; G = garby(); w = []
+    for t in np.linspace(0, 1, 31):
+        dn = RC * (math.cos(math.radians(KAT - 60 * t)) - math.cos(math.radians(KAT))); u = ugiecie(dn); n, s = rygle(dn, dn)
+        w.append((dn, u, kol(w_segmencie(n.translate([0, 0, B0 - AR if u else 0]) + s, u), SG)))
+    g = next(d for d, u, _ in w if u); n0, s0 = rygle(0, 0); n3 = rygle(3.0, 0)[0]
+    pod = w_segmencie(sum((ext(prost(x + 0.2, x + SPR_N + SPR_P, y - 2, y + 3.2) if y > 0 else prost(x + 0.2, x + SPR_N + SPR_P, y - 3.2, y + 2), -0.1, 0) for x, y in SPR), m3.Manifold()), -0.05)
+    E, h = 2500.0, max(u for _, u, _ in w); k = E * SPR_W * SK ** 3 / (4 * SPR_L ** 3); od = 1.5 * SK * h / SPR_L ** 2
+    print(f'  sprężynki ({len(SPR)}): zamknięte / rygle {kol(G, n0) + kol(G, s0):.3f}, / pokrywa {kol(G, P):.3f} | złe fazy (rygiel do 3 mm): {kol(G, n3):.3f} | zaczepiają od {g:.1f} mm (zaczepy wychodzą z ramki po {FX + WYS_R - 42.0:.1f})'
+          f' | klapka w górę o {w[-1][1]:.2f} mm (pełne otwarcie), rygle / ramka w ruchu {max(c for _, _, c in w):.3f}')
+    print(f'    języczek {SPR_L:.0f} × {SPR_W:.0f} × {SK:.1f}: siła {k * h:.2f} N, odkształcenie {100 * od:.2f} % (PLA do ok. 1) | oparcie na dnie segmentu {100 * kol(pod, dn_ + sc_) / pod.volume():.0f} % | garby w jednej bryle z obudową: {len(obudowa().decompose())}')
+
+
 def kontrole():
     print('== kontrola (mm³) ==')
-    O, P = obudowa(), pokrywa()[0] + pokrywa()[1]
+    kontrola_sprezynek()
+    O, P = obudowa(False), pokrywa()[0] + pokrywa()[1]          # garby sprężynek osobno (wyżej)
     fix = O + P
     zly = lambda kod: [suwak(*poz(i, k)) for i, k in enumerate(kod)]
 
