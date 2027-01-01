@@ -167,7 +167,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"szkatulka","f":"szkatulka_okucie_boku.stl","p":"cad/stl/szkatulka/szkatulka_okucie_boku.stl","png":"szkatulka__szkatulka_okucie_boku.png","mm":[8.0,35.7,2.7]},
 {"g":"szkatulka","f":"szkatulka_osie_kol.stl","p":"cad/stl/szkatulka/szkatulka_osie_kol.stl","png":"szkatulka__szkatulka_osie_kol.png","mm":[24.5,16.5,8.4]},
 {"g":"szkatulka","f":"szkatulka_podpowiedz.stl","p":"cad/stl/szkatulka/szkatulka_podpowiedz.stl","png":"szkatulka__szkatulka_podpowiedz.png","mm":[90.0,60.0,1.2]},
-{"g":"szkatulka","f":"szkatulka_podpowiedz_rysunek.stl","p":"cad/stl/szkatulka/szkatulka_podpowiedz_rysunek.stl","png":"szkatulka__szkatulka_podpowiedz_rysunek.png","mm":[86.6,56.6,0.6]},
+{"g":"szkatulka","f":"szkatulka_podpowiedz_rysunek.stl","p":"cad/stl/szkatulka/szkatulka_podpowiedz_rysunek.stl","png":"szkatulka__szkatulka_podpowiedz_rysunek.png","mm":[87.4,57.4,0.6]},
 {"g":"szkatulka","f":"szkatulka_spod_baza.stl","p":"cad/stl/szkatulka/szkatulka_spod_baza.stl","png":"szkatulka__szkatulka_spod_baza.png","mm":[132.5,70.0,1.0]},
 {"g":"szkatulka","f":"szkatulka_spod_wzor.stl","p":"cad/stl/szkatulka/szkatulka_spod_wzor.stl","png":"szkatulka__szkatulka_spod_wzor.png","mm":[127.1,65.7,0.6]},
 {"g":"szkatulka","f":"szkatulka_wieko.stl","p":"cad/stl/szkatulka/szkatulka_wieko.stl","png":"szkatulka__szkatulka_wieko.png","mm":[132.5,76.0,7.0]},
