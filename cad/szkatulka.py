@@ -36,7 +36,7 @@
 #                           biegunem tak, żeby PRZYCIĄGAŁ klucz logo do góry (odwrócony klucz jest odpychany).
 #   szkatulka_logo.stl + szkatulka_logo_tarcza.stl — logo Ø32 na wieczko (złote koło + podziałka i wskazówki w drugim kolorze, bez tła; 1 obiekt)
 #   szkatulka_podpowiedz.stl + szkatulka_podpowiedz_rysunek.stl — płytka 90 × 60 × 1,2 (jak 6 kostek, autor 2026-12-14) z rysunkiem
-#                           WTOPIONYM 0,6 w spód (2 kolory jako 1 obiekt; druk rysunkiem do stołu): klapka slotów uniesiona nad gniazdami,
+#                           WTOPIONYM 0,6 w spód (2 kolory jako 1 obiekt; druk rysunkiem do stołu): klapka slotów,
 #                           na niej 3 tory z suwakami i fazami (KSIEZYC). Leży luzem na dnie pod kostkami, rysunkiem do dna.
 #   szkatulka_kola_ozdobne.stl — 4 ruchome kółka na osiach-nitach (mosiądz, moduł 1,5): wieczko rozeta z18, przód z14 + z12 + z10
 #   szkatulka_kolka_magnes.stl + szkatulka_kolka_dekielki.stl — 3 ZDEJMOWANE kółka z12 × 5,8 (autor 2026-12-14, jak w totemach):
@@ -485,29 +485,25 @@ def strzalka(pts, w=LW, grot=1.8):
 
 def podpowiedz_2d():
     """rysunek w układzie PATRZĄCEGO (u w prawo, v w górę = do przodu szkatułki, gdy wieczko otwarte); płytka 0…PL_W × 0…PL_H.
-    Od 2027-01-01 (autor: „przerób” na trójkąt): cała klapka w pomniejszeniu, tory i pozycje suwaków wprost z klapka_slotow.poz, przy każdym torze jeden duży księżyc"""
+    Od 2027-01-01 (autor: „przerób” na trójkąt): cała klapka w pomniejszeniu, tory i pozycje suwaków wprost z klapka_slotow.poz, przy każdym torze jeden duży księżyc; bez slotów pod klapką (autor 2027-01-01: wystarczą piktogramy)"""
     import klapka_slotow as KL_
     assert tuple(KL_.KSIEZYC) == tuple(KSIEZYC), 'płytka i zamek klapki mają różne kombinacje'
     s = ramka(2.0, 2.0, PL_W - 2.0, PL_H - 2.0); cx = PL_W / 2
-    # segment z 7 gniazdami na dole, nad nim uniesiona klapka
-    s += ramka(15.0, 5.0, 75.0, 12.0)
-    for i in range(7): x = 15 + 60 * (i + 0.5) / 7; s += ramka(x - 2.2, 6.4, x + 2.2, 10.6, 0.5)
-    for u in (9.5, 80.5): s += strzalka([(u, 5.5), (u, 14.2)], grot=2.4)
-    x0, x1, y0, y1 = 4.5, 85.5, 17.5, 56.0; m = (x1 - x0) / (2 * KL_.FY)
+    x0, x1, y0, y1 = 4.5, 85.5, 4.5, 55.5; m = (x1 - x0) / (2 * KL_.FY)
     s += ramka(x0, y0, x1, y1)
     U = lambda y: cx - y * m                                              # +y klapki = lewo patrzącego
     for i, k in enumerate(KSIEZYC):
-        gora = KL_.TORY[i][0] > 0; v, d = (45.3, 1) if gora else (30.2, -1); us = [U(KL_.poz(i, q)[1]) for q in range(7)]
+        gora = KL_.TORY[i][0] > 0; v, d = (41.5, 1) if gora else (18.5, -1); us = [U(KL_.poz(i, q)[1]) for q in range(7)]
         s += odcinek(us[0] - 1.2, v, us[6] + 1.2, v, 0.5)
         for u in us: s += odcinek(u, v - 0.9, u, v + 0.9, 0.5)
-        s += kolo2d(1.35, us[k], v, 32) + faza_2d(k, 3.8).translate([us[k], v + d * 5.7])      # suwak na torze i jego faza na zewnątrz toru (jak na klapce)
-    kv = 37.6                                                              # pokrętło i strzałka obrotu w prawo
-    s += kolo2d(2.6, cx, kv, 40) + ((kolo2d(4.6, cx, kv, 48) - kolo2d(4.0, cx, kv, 48)) ^ prost2d(cx - 5, cx + 5, kv + 0.6, kv + 5))
-    s += m3.CrossSection([[(cx + 3.0, kv + 1.0), (cx + 5.6, kv + 1.0), (cx + 4.3, kv - 1.2)]], m3.FillRule.NonZero)
+        s += kolo2d(1.35, us[k], v, 32) + faza_2d(k, 4.5).translate([us[k], v + d * 6.4])      # suwak na torze i jego faza na zewnątrz toru (jak na klapce)
+    kv = 30.0                                                              # pokrętło i strzałka obrotu w prawo
+    s += kolo2d(3.2, cx, kv, 40) + ((kolo2d(5.4, cx, kv, 48) - kolo2d(4.8, cx, kv, 48)) ^ prost2d(cx - 6, cx + 6, kv + 0.6, kv + 6))
+    s += m3.CrossSection([[(cx + 3.8, kv + 1.0), (cx + 6.4, kv + 1.0), (cx + 5.1, kv - 1.2)]], m3.FillRule.NonZero)
     # słonecznik i muszla, uproszczone — pokazują, gdzie góra klapki
-    su, sv = U(KL_.SLON_Y), 45.0; s += kolo2d(2.3, su, sv, 32)
+    su, sv = U(KL_.SLON_Y), 42.0; s += kolo2d(2.3, su, sv, 32)
     for a in range(0, 360, 30): s += (kolo2d(1.0, n=24).scale([1.75, 0.8])).rotate(a).translate([su + 5.0 * math.cos(math.radians(a)), sv + 5.0 * math.sin(math.radians(a))])
-    mu, mv = U(KL_.MUSZLA_Y), 44.5; sp = []
+    mu, mv = U(KL_.MUSZLA_Y), 41.5; sp = []
     for a in np.arange(0, 2.35 * 2 * math.pi, 0.18): q = 0.75 * math.exp(0.155 * a); sp.append((mu - q * math.cos(a), mv + q * math.sin(a)))
     for a, b in zip(sp[:-1], sp[1:]): s += odcinek(*a, *b, 0.6)
     return s ^ prost2d(0, PL_W, 0, PL_H)
