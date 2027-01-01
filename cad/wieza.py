@@ -635,13 +635,16 @@ def segment():
     s += m3.Manifold.cube([2 * SZYJ_U, SZYJ_V1 - SZYJ_V0, SL_G0 - SEG_T + 1.0]).translate([-SZYJ_U, SZYJ_V0, SEG_T - 0.01])
     return s
 
-def slizg(strona=1):
-    """ślizg za ścianą (układ segmentu: u, v od dołu segmentu, g od lica); garb po stronie mikroprzełącznika"""
+def slizg(strona=1, cof=0.0):
+    """ślizg za ścianą (układ segmentu: u, v od dołu segmentu, g od lica); garb po stronie mikroprzełącznika.
+    cof: o ile mm garb cofnięty od mikroprzełącznika (próbki, autor 2027-01-01: rolka za bardzo wystaje, garb nie przechodzi)"""
+    v0, va, vb, v1, ug, g0, g1 = GARB; ub = SL_U - 0.5 - cof
     s = m3.Manifold.cube([2 * SL_U, SL_V1 - SL_V0, SL_T]).translate([-SL_U, SL_V0, SL_G0])
-    v0, va, vb, v1, ug, g0, g1 = GARB
-    prof = wiel([(SL_U - 0.5, v0), (ug, va), (ug, vb), (SL_U - 0.5, v1)])
-    g = prof.extrude(g1 - g0).translate([0, 0, g0])
-    s += g + m3.Manifold.cube([SL_U - 0.5, v1 - v0, g1 - g0]).translate([0.5, v0, g0])
+    if cof:                                          # bok pod rolką też cofnięty; zostaje warga 1,2 przy ścianie (prowadzi, rolka jej nie sięga)
+        s -= m3.Manifold.cube([SL_U, SL_V1 - SL_V0 + 2, SL_T]).translate([max(ub + 0.5, SZYJ_U + 1.4), SL_V0 - 1, SL_G0 + 1.2])
+    prof = wiel([(ub, v0), (ug - cof, va), (ug - cof, vb), (ub, v1)])
+    l = -3.0 if cof else 0.5
+    s += prof.extrude(g1 - g0).translate([0, 0, g0]) + m3.Manifold.cube([ub + 0.5 - l, v1 - v0, g1 - g0]).translate([l, v0, g0])
     # kieszeń na szyjkę wycinana NA KOŃCU: do 2027-01-01 podstawa garbu zasypywała jej róg (ząbek 1,3 × 2,2, segment nie wchodził)
     s -= m3.Manifold.cube([2 * SZYJ_U + 0.4, SZYJ_V1 - SZYJ_V0 + 0.4, 1.2]).translate([-SZYJ_U - 0.2, SZYJ_V0 - 0.2, SL_G0 - 0.01])
     return s if strona > 0 else s.mirror([1, 0, 0])
