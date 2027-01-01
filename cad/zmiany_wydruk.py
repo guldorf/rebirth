@@ -54,7 +54,7 @@ TEKST = [('5. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [
    'Pleksa 296,5 × 148 × 3 mm, folia chromowa, koła, płyta z trybami, boki schowka i szufladka.',
    'Zamek: wewnętrzny pierścień z testu kliku.',
    'Klapa nieba, zaślepki i uchwyt serwa.',
-   'Rurka zawiasu wieży: masz 76 mm — skróć do 70 (30.12). Szkatułka rdzenia, szkatułka z bateriami (warto tylko nową płytkę szkatulka_podpowiedz), baterie, kapsuła.',
+   'Rurka zawiasu wieży: masz 76 mm — skróć do 70 (30.12). Szkatułka rdzenia, szkatułka z bateriami (od nowa tylko płytka szkatulka_podpowiedz + _rysunek, 1.01), baterie, kapsuła.',
    'Tabliczki fal i soczewka. Segmenty z gwiazdozbiorami. Cały kryptex, dźwignia i popychacz klapki, koło serwa bębna.',
    'Korba, sprzęgło, uchwyt enkodera, śrubokręt / antena.'])]
 

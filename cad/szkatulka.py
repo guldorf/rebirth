@@ -36,8 +36,8 @@
 #                           biegunem tak, żeby PRZYCIĄGAŁ klucz logo do góry (odwrócony klucz jest odpychany).
 #   szkatulka_logo.stl + szkatulka_logo_tarcza.stl — logo Ø32 na wieczko (złote koło + podziałka i wskazówki w drugim kolorze, bez tła; 1 obiekt)
 #   szkatulka_podpowiedz.stl + szkatulka_podpowiedz_rysunek.stl — płytka 90 × 60 × 1,2 (jak 6 kostek, autor 2026-12-14) z rysunkiem
-#                           WTOPIONYM 0,6 w spód (2 kolory jako 1 obiekt; druk rysunkiem do stołu): klapka slotów uniesiona + 3 rzędy
-#                           faz Księżyca, jedna zaznaczona w rzędzie (KSIEZYC). Leży luzem na dnie pod kostkami, rysunkiem do dna.
+#                           WTOPIONYM 0,6 w spód (2 kolory jako 1 obiekt; druk rysunkiem do stołu): klapka slotów uniesiona nad gniazdami,
+#                           na niej 3 tory z suwakami i fazami (KSIEZYC). Leży luzem na dnie pod kostkami, rysunkiem do dna.
 #   szkatulka_kola_ozdobne.stl — 4 ruchome kółka na osiach-nitach (mosiądz, moduł 1,5): wieczko rozeta z18, przód z14 + z12 + z10
 #   szkatulka_kolka_magnes.stl + szkatulka_kolka_dekielki.stl — 3 ZDEJMOWANE kółka z12 × 5,8 (autor 2026-12-14, jak w totemach):
 #                           kółko 4,0 z gniazdem magnesu Ø9,9 × 2,9 od spodu + cienkie kółko 1,8 tego samego kształtu na cały spód
@@ -447,9 +447,9 @@ def logo_czesci():
 
 
 # ---------------- płytka z podpowiedzią księżycową (od 2026-12-14 pod kostkami, rysunkiem do dna) ----------------
-# Autor 2026-12-13: w szkatułce podpowiedź do zamka klapki slotów — pokazuje otwarcie klapki. 3 rzędy faz (7 faz od nowiu do pełni),
-# bez numerów torów: środkowy rząd = środkowy tor, resztę gracze rozszyfrują. W każdym rzędzie zaznaczona jedna faza.
-KSIEZYC = (2, 5, 3)                              # zaznaczona faza w rzędzie górnym, środkowym, dolnym (0 nów … 6 pełnia) — USTALONE (autor 2026-12-13)
+# Autor 2026-12-13: w szkatułce podpowiedź do zamka klapki slotów — pokazuje otwarcie klapki. Od 2027-01-01
+# klapka w pomniejszeniu: 3 tory w trójkącie jak na prawdziwej, na każdym zaznaczona pozycja suwaka i jego faza.
+KSIEZYC = (2, 5, 3)                              # faza toru lewego, środkowego (wyżej), prawego (0 nów … 6 pełnia) — USTALONE (autor 2026-12-13)
 PL_W, PL_H, PL_REL = BX, BY, 0.6                 # płytka jak 6 kostek (autor 2026-12-14), rysunek wtopiony 0,6 w spód (równo)
 LW = 0.6                                         # grubość linii rysunku
 
@@ -484,28 +484,32 @@ def strzalka(pts, w=LW, grot=1.8):
 
 
 def podpowiedz_2d():
-    """rysunek w układzie PATRZĄCEGO (u w prawo, v w górę = do przodu szkatułki, gdy wieczko otwarte); płytka 0…PL_W × 0…PL_H"""
-    s = ramka(2.0, 2.0, PL_W - 2.0, PL_H - 2.0)
-    cx = PL_W / 2
-    # segment ze slotami (7 gniazd) i klapka uniesiona nad nim — strzałka w górę
-    sx0, sx1, sy0, sy1 = cx - 30, cx + 30, 36.0, 43.0
-    s += ramka(sx0, sy0, sx1, sy1)
-    for i in range(7):
-        x = sx0 + 60 * (i + 0.5) / 7; s += ramka(x - 2.2, sy0 + 1.3, x + 2.2, sy1 - 1.3, 0.5)
-    fx0, fx1, fy0, fy1 = cx - 24, cx + 36, 45.0, 55.0                         # klapka przesunięta w górę i w prawo (zdjęta)
-    s += ramka(fx0, fy0, fx1, fy1)
-    kx, ky = (fx0 + fx1) / 2, fy0 + 5.6                                    # pokrętło na środku klapki + strzałka obrotu
-    s += kolo2d(1.8, kx, ky, 32) + ((kolo2d(3.4, kx, ky, 48) - kolo2d(2.9, kx, ky, 48)) ^ prost2d(kx - 4, kx + 4, ky + 0.8, ky + 4))
-    s += m3.CrossSection([[(kx + 2.2, ky + 1.0), (kx + 4.1, ky + 1.0), (kx + 3.15, ky - 0.4)]], m3.FillRule.NonZero)
-    for k in (-1, 0, 1): s += odcinek(kx + 20 * k - 7.0, fy0 + 2.0, kx + 20 * k + 7.0, fy0 + 2.0, 0.5)   # 3 tory w jednym rzędzie przy brzegu (2026-12-25)
-    s += strzalka([(sx0 - 3.0, sy0 + 2.0), (sx0 - 4.0, sy1 + 2.5), (fx0 - 2.0, fy1 - 1.0)])
-    # 3 rzędy faz; zaznaczona faza w obwódce
-    for rzad, (v, zazn) in enumerate(zip((28.0, 18.0, 8.0), KSIEZYC)):
-        for k in range(7):
-            u = cx + (k - 3) * 10.5
-            s += faza_2d(k, 3.2).translate([u, v])
-            if k == zazn: s += (kolo2d(4.6, u, v, 48) - kolo2d(4.6 - LW, u, v, 48))
-        s += odcinek(cx - 36.0, v - 5.0, cx + 36.0, v - 5.0, 0.4) if rzad < 2 else m3.CrossSection()
+    """rysunek w układzie PATRZĄCEGO (u w prawo, v w górę = do przodu szkatułki, gdy wieczko otwarte); płytka 0…PL_W × 0…PL_H.
+    Od 2027-01-01 (autor: „przerób” na trójkąt): cała klapka w pomniejszeniu, tory i pozycje suwaków wprost z klapka_slotow.poz, przy każdym torze jeden duży księżyc"""
+    import klapka_slotow as KL_
+    assert tuple(KL_.KSIEZYC) == tuple(KSIEZYC), 'płytka i zamek klapki mają różne kombinacje'
+    s = ramka(2.0, 2.0, PL_W - 2.0, PL_H - 2.0); cx = PL_W / 2
+    # segment z 7 gniazdami na dole, nad nim uniesiona klapka
+    s += ramka(15.0, 5.0, 75.0, 12.0)
+    for i in range(7): x = 15 + 60 * (i + 0.5) / 7; s += ramka(x - 2.2, 6.4, x + 2.2, 10.6, 0.5)
+    for u in (9.5, 80.5): s += strzalka([(u, 5.5), (u, 14.2)], grot=2.4)
+    x0, x1, y0, y1 = 4.5, 85.5, 17.5, 56.0; m = (x1 - x0) / (2 * KL_.FY)
+    s += ramka(x0, y0, x1, y1)
+    U = lambda y: cx - y * m                                              # +y klapki = lewo patrzącego
+    for i, k in enumerate(KSIEZYC):
+        gora = KL_.TORY[i][0] > 0; v, d = (45.3, 1) if gora else (30.2, -1); us = [U(KL_.poz(i, q)[1]) for q in range(7)]
+        s += odcinek(us[0] - 1.2, v, us[6] + 1.2, v, 0.5)
+        for u in us: s += odcinek(u, v - 0.9, u, v + 0.9, 0.5)
+        s += kolo2d(1.35, us[k], v, 32) + faza_2d(k, 3.8).translate([us[k], v + d * 5.7])      # suwak na torze i jego faza na zewnątrz toru (jak na klapce)
+    kv = 37.6                                                              # pokrętło i strzałka obrotu w prawo
+    s += kolo2d(2.6, cx, kv, 40) + ((kolo2d(4.6, cx, kv, 48) - kolo2d(4.0, cx, kv, 48)) ^ prost2d(cx - 5, cx + 5, kv + 0.6, kv + 5))
+    s += m3.CrossSection([[(cx + 3.0, kv + 1.0), (cx + 5.6, kv + 1.0), (cx + 4.3, kv - 1.2)]], m3.FillRule.NonZero)
+    # słonecznik i muszla, uproszczone — pokazują, gdzie góra klapki
+    su, sv = U(KL_.SLON_Y), 45.0; s += kolo2d(2.3, su, sv, 32)
+    for a in range(0, 360, 30): s += (kolo2d(1.0, n=24).scale([1.75, 0.8])).rotate(a).translate([su + 5.0 * math.cos(math.radians(a)), sv + 5.0 * math.sin(math.radians(a))])
+    mu, mv = U(KL_.MUSZLA_Y), 44.5; sp = []
+    for a in np.arange(0, 2.35 * 2 * math.pi, 0.18): q = 0.75 * math.exp(0.155 * a); sp.append((mu - q * math.cos(a), mv + q * math.sin(a)))
+    for a, b in zip(sp[:-1], sp[1:]): s += odcinek(*a, *b, 0.6)
     return s ^ prost2d(0, PL_W, 0, PL_H)
 
 
@@ -918,7 +922,7 @@ if __name__ == '__main__':
     fig.suptitle('szkatułka z 6 bateriami „zagubiona w czasie”: koło-klucz z szufladki w szczelinę → ok. 2 obroty → wieko samo się unosi i puszcza',
                  color=ZL, fontsize=11)
     plt.tight_layout(); fig.savefig(os.path.join(tu, 'podglad', 'szkatulka.png'), dpi=75, facecolor=TLO); plt.close(fig)
-    fig, ax = plt.subplots(figsize=(8.6, 5.9), facecolor=TLO); osie(ax, 'płytka pod kostkami (spód, tak ją widać po odwróceniu): klapka slotów uniesiona, w każdym rzędzie jedna faza')
+    fig, ax = plt.subplots(figsize=(8.6, 5.9), facecolor=TLO); osie(ax, 'płytka pod kostkami (spód, tak ją widać po odwróceniu): klapka slotów z 3 torami, przy każdym faza suwaka')
     rys(ax, prost2d(0, PL_W, 0, PL_H), fc='#3a2a1a', ec='none'); rys(ax, podpowiedz_2d(), fc='#d9c48a', ec='none')
     ax.set_xlim(-2, PL_W + 2); ax.set_ylim(-2, PL_H + 2)
     plt.tight_layout(); fig.savefig(os.path.join(tu, 'podglad', 'szkatulka_podpowiedz.png'), dpi=90, facecolor=TLO); plt.close(fig)
