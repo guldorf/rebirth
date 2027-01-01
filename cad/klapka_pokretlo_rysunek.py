@@ -24,6 +24,4 @@ def rys(m, k):
 O = K.obudowa() ^ m3.Manifold.cube([30, 44, 10], True); n, s = K.rygle(0, 0); b30 = m3.Manifold.cube([30, 44, 20], True).translate([0, 0, 5])
 for m, k in ((O, '#6b5a44'), (n ^ b30, SR), (s ^ b30, SR), (pok ^ b30, BR), (P, ZL), (T, MI), (W, ST)): rys(m, k)
 for y, t in ((640, 'złote: pokrętło'), (680, 'miedziane: tarcza z czopem'), (720, 'brązowe: pokrywa (otwór Ø17)'), (760, 'szare: rygle'), (800, 'ciemne: wkręt M2 × 8')): d.text((1270, y), t, font=f(24), fill='#5a5146')
-d.text((1270, 860), 'Pokrywa już wydrukowana?', font=f(24, 'bd'), fill='#2a241c')
-for i, t in enumerate(('Wetknij klapka_szablon_otworu', 'w otwór pokrętła, odrysuj krążek', 'i powiększ otwór do Ø17.', 'Pokrętło zakryje brzeg.')): d.text((1270, 895 + 32 * i), t, font=f(22), fill='#5a5146')
 A.save(os.path.join(TU, 'podglad', 'klapka_pokretlo_wkret.png')); print('ok rysunek')

@@ -21,5 +21,5 @@ S = 5.2; X0, Y0 = 70, 1140; q = lambda x, y: (X0 + y * S, Y0 + (K.SZ_W - x) * S 
 g = [[tuple(v) for v in p] for p in dn.slice(1.5).to_polygons()]
 pole = lambda p: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))
 for p in sorted(g, key=lambda p: -abs(pole(p))): d.polygon([q(*v) for v in p], fill='#cdb98e' if pole(p) > 0 else '#7b684a')
-for x, y in K.SKR: a, b = q(x, y); d.ellipse((a - 13, b - 13, a + 13, b + 13), fill=CZ, outline='white', width=3)
+for x, y in K.SKR_R: a, b = q(x, y); d.ellipse((a - 13, b - 13, a + 13, b + 13), fill=CZ, outline='white', width=3)
 im.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'podglad', 'segment1_podzial.png')); print('ok rys')

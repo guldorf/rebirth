@@ -25,6 +25,13 @@
 #   przez całą klapkę: 2 zaczepy 40 mm w boku bez torów, a jej krawędź to „grzebień” — opiera się o piasty suwaków, wcięcie ma tylko
 #   przy dobrej fazie. Płyta S ma 1 zaczep 20 mm, wychodzi w boku z torami między torem 1 i 2. Nad każdym złączem pogo otwór w dnie
 #   obudowy i okno albo rowek 0,6 w płytach (na piny 1,6 mm wolnego). Klapka wchodzi w segment torami na stronę korytarza przewodów, dalej od zawiasu 1|5.
+# 2027-01-01: UKŁAD W TRÓJKĄT (autor: „rozsuń 3 paski księżyców, fazy są bardzo ciasno, dwa i jeden wyżej”, „śrubki na bokach, nie na spodzie, na
+#   krótkim boku po dwie, na długich po jednej, bo płytka się rozwarstwia, wpuszczone”, „daj 0,2 mm luzu, bo ciężko wychodzi”): fazy co 17 mm
+#   (było 10); 2 tory przy jednym długim boku (x = −23,5, głębiej niż zaczepy), 1 nad nimi (x = +27,5). Piasty dolnych torów jeżdżą w KANAŁACH
+#   płyty N (odnoga przy dobrej fazie), górny tor pilnuje grzebień jak dotąd. Czyta się od strony dolnych torów: +x = góra, +y = lewo.
+#   Klapka siedzi w segmencie OBRÓCONA o 180° (czyta się ją od strony segmentu 2, nie od trybów), razem z nią ramka: wydrukowaną ramkę
+#   przykręcić obróconą (4 z 8 otworów pasują: SKR_STARA), nowa ma 7 otworów (SKR_R). Dno i tacka BEZ ZMIAN. Klapka 83,0 × 279,0 (po 0,2 mniej z każdej strony).
+#   6 wkrętów M2 × 5 stożkowych W BOKACH (BOKI), wkręcane w klocki pokrywy; dno bez wkrętów.
 # Segment 1 = tacka segment1_zewn (z zawiasami, pełny spód 1 mm ze ścieżkami) i wierzch z 2 skręconych części: segment1_dno i segment1_ramka
 #   (dno ze slotami + ramka klapki, razem 13,5 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
 #
@@ -47,9 +54,9 @@ RYG_LUZ = 0.2                            # o tyle wierzch płyt rygli jest niże
 ZAC_Z0 = 0.35                            # zaczep: spód (nad dnem segmentu) — grubość 2,85 (do 2026-12-31: 0,15 i 3,25)
 ZAC_NAR, ZAC_G, ZAC_D = 2.5, 0.8, (1.6, 0.8)   # ścięcie czoła: narożniki w planie 45°, krawędź od wierzchu 45° (leży na stole), od spodu (długość, wysokość)
 ZACZEPY = [(-1, 75.0, 20.0), (-1, -75.0, 20.0), (1, -47.0, 10.0)]   # bok (−1 = bez torów, płyta N; +1 = z torami, płyta S), środek y, pół szerokości
-FX, FY, FT = 83.4 / 2, 279.4 / 2, 3.6 + RYG_T    # połowa szerokości, połowa długości, grubość klapki (6,0; było 5,6)
+FX, FY, FT = 83.0 / 2, 279.0 / 2, 3.6 + RYG_T    # połowa szerokości, połowa długości (od 2027-01-01 o 0,2 mniej z każdej strony), grubość klapki 6,0
 SK, SC = 1.0, 2.0                        # dno, ścianka obudowy
-IX, IY = FX - SC, FY - SC                # wnętrze ±39,7 × ±137,7
+IX, IY = FX - SC, FY - SC                # wnętrze ±39,5 × ±137,5
 A0, A1 = SK, SK + RYG_T                    # warstwa rygli
 AR = A1 - RYG_LUZ                          # wierzch płyt i zaczepów
 B0, C0 = A1 + 0.2, FT - 1.0                   # spód wypełnienia pokrywy / spód płyty pokrywy (wierzch FT)
@@ -58,11 +65,12 @@ PIA_R, PIA_L = 5.75, 0.4                 # piasta z magnesem w warstwie rygli i 
 POK_R, POK_H = 14.0, 5.9                 # pokrętło Ø28 × 6 (autor 2026-12-24: „jak jest więcej luzu, możesz powiększyć pokrętło”; było Ø22 × 3)
 POK_PROFIL = [(0, 0), (12.0, 0), (12.0, 0.8), (14.0, 2.8), (14.0, 4.5), (12.5, 5.9), (0, 5.9)]   # (r, z): podcięcie pod palce, faza u góry
 SKOK = 6.0                               # ruch rygli
-WYS_R = 4.0                              # rygiel wystaje poza klapkę w ramkę (było 3,0; schowany kończy się równo ze ścianką — da się włożyć)
+WYS_R = 4.2                              # rygiel wystaje poza klapkę (w ramkę wchodzi 3,7; schowany kończy się równo ze ścianką — da się włożyć)
 RC, KAT = 6.0, 120.0                     # promień czopów tarczy; czop 1 zamknięte 120°, otwarte 60° (obrót 60° w prawo)
-KX, TOR_Y, FAZA = 30.5, (-94.0, 0.0, 94.0), 10.0   # tory: wspólne x, środki y (lewy, środkowy, prawy), odstęp faz (było 15)
-TOR_L = 3 * FAZA + 6.3                   # pół długości toru
-def poz(i, k): return KX, TOR_Y[i] + (k - 3) * FAZA   # suwak i na fazie k (nów … pełnia)
+KX, KX2, FAZA = 27.5, -23.5, 17.0        # x toru górnego i dwóch dolnych, odstęp faz (do 2027-01-01: 10)
+TORY = ((KX2, 66.0), (KX, 21.0), (KX2, -66.0))   # środki torów: lewy, środkowy (wyżej), prawy
+TOR_L = 3 * FAZA + 7.4                   # pół długości toru (okrągły koszyczek też dojeżdża do nowiu i pełni)
+def poz(i, k): return TORY[i][0], TORY[i][1] - (k - 3) * FAZA   # suwak i na fazie k (nów … pełnia = od lewej, czyli od +y)
 GX = KX - PIA_R - PIA_L                  # krawędź grzebienia płyty N
 POGO_Y = [38.0 * k for k in range(-3, 4)]  # złącza pod klapką (x = 0), otwory na piny: zarys pod 45°
 POGO_OTW, POGO_ROW = (10.0, 4.6), 0.6    # otwór w dnie obudowy, głębokość rowka w płytach
@@ -70,11 +78,9 @@ KW = 7.6                                 # pół szerokości toru (autor 2026-12
 KOS_L, KOS_R, KOS_G = 0.4, 5.7, 5.1        # koszyczek magnesu: luz kołnierza w torze, promień piasty (nie dotyka grzebienia), gniazdo Ø10,2
 KOS_H, KOS_K, KOS_S = 3.7, 1.2, 0.7        # wysokość, grubość kołnierza, sufit nad magnesem
 KOS_NAR = [(sx, sy, a, b) for sx, sy, p in ((1, -1, 0), (1, 1, 1), (-1, 1, 0), (-1, -1, 1)) for a, b in ([(4.6, 6.0), (KW - KOS_L, 3.5)][::-1 if p else 1])]   # kołnierz 14,4 × 12, narożniki 2,5
-ZAB_Y = 1.5                              # dawne zatrzaski (do 2026-12-31): środek wycięcia od środka fazy — wycięcia w ściankach toru zostały, kołnierz je mija
-WYC_R = 0.75                             # wycięcie w ściance toru przy każdej fazie (środek na ściance)
-SLUP = [(sx * 32.0, sy * 134.5) for sx in (-1, 1) for sy in (-1, 1)]
-WS_LEB, WS_D = 4.0, 2.2                   # łeb stożkowy (90°) i przelot w dnie obudowy
-WS_Z, WS_G = 1.8, FT - 0.5                    # góra słupka obudowy / koniec otworu pod gwint w pokrywie (do lica zostaje 0,5)
+# wkręty w bokach: (x, y osi, strona: (sx, 0) długi bok albo (0, sy) krótki), klocek pokrywy w głąb od wnętrza obudowy, koniec otworu od lica boku
+BOKI = [(sx * 30.0, sy * FY, (0, sy), 6.3, 7.6) for sx in (-1, 1) for sy in (-1, 1)] + [(-FX, 0.0, (-1, 0), 5.0, 6.4), (FX, 0.0, (1, 0), 4.2, 6.3)]
+WS_LEB, WS_D, WS_Z, KLOC = 4.2, 2.2, 2.6, 3.3   # łeb stożkowy (90°, wpuszczony), przelot w ściance, wysokość osi, pół szerokości klocka
 SEGN = 96
 
 
@@ -97,21 +103,25 @@ def _jezyczek():
 def rygiel_n_2d(bramki=True):
     """płyta N w położeniu ZAMKNIĘTYM (zaczepy wysunięte w lewo, −x); otwiera się w +x"""
     j, wyc = _jezyczek()
-    s = prost(-IX + 0.3, GX, 16.0, IY - 0.3) + prost(-IX + 0.3, GX, -IY + 0.3, -59.4) + prost(-IX + 0.3, -16.4, -59.5, 16.1)
-    s += prost(10.6, GX, -34.7, 16.1) + prost(-6.7, GX, 8.3, 16.1) + j - wyc         # pas przy torze środkowym
-    for sy in (-1, 1): s -= prost(-IX - 1, -28.5, *sorted((sy * 131.0, sy * (IY + 1)))) + prost(22.5, IX + 1, *sorted((sy * 131.0, sy * (IY + 1))))   # słupki wkrętów
+    s = prost(-IX + 0.3, GX, 16.0, IY - 0.3) + prost(-IX + 0.3, GX, -IY + 0.3, -59.4) + prost(-IX + 0.3, -13.3, -59.5, 16.1)
+    s += prost(-13.4, -6.6, 2.3, 16.1) + prost(7.6, GX, -34.7, 16.1) + prost(-6.7, GX, 8.3, 16.1) + j - wyc     # przy jarzmie i pas przy górnym torze
+    for x, y, (sx, sy), g, _ in BOKI:                                        # miejsce na klocki wkrętów (także gdy płyta jedzie w +x)
+        if sy: s -= prost(*((-IX - 1, x + KLOC + 0.4) if x < 0 else (x - KLOC - 0.4 - SKOK, IX + 1)), *sorted((sy * (IY - g - 0.4), sy * (IY + 1))))
+        elif sx < 0: s -= prost(-IX - 1, -IX + g + 0.4, y - KLOC - 0.4, y + KLOC + 0.4)
     for y in POGO_Y:
         if abs(y) > 1 and abs(y + 38) > 1: s -= prost(-5.5 - SKOK, 5.5, y - 5.5, y + 5.5)   # okna na piny pogo
     if bramki:
+        for x, c in TORY:
+            if x < 0: s -= stadion(x, c - 3 * FAZA, x, c + 3 * FAZA, PIA_R + PIA_L)  # kanał piasty dolnego toru
         for i, k in enumerate(KSIEZYC):
-            x, y = poz(i, k); s -= stadion(x, y, x - SKOK - 0.6, y, PIA_R + PIA_L)      # wcięcie przy dobrej fazie
+            x, y = poz(i, k); s -= stadion(x, y, x - SKOK - 0.6, y, PIA_R + PIA_L)      # odnoga / wcięcie przy dobrej fazie
     return s
 
 
 def rygiel_s_2d():
     """płyta S zamknięta (zaczep w prawo, +x, między torem 1 i 2); otwiera się w −x"""
     j, wyc = _jezyczek(); (_, y, w) = ZACZEPY[2]
-    return j.rotate(180) + prost(-4.0, 10.0, y - w, -16.0) + prost(-4.0, IX - 0.3, y - w, y + w) - wyc.rotate(180)
+    return j.rotate(180) + prost(-1.0, 7.0, y - w, -16.0) + prost(-1.0, IX - 0.3, y - w, y + w) - wyc.rotate(180)
 
 
 def rygle(dn=0.0, ds=0.0):
@@ -134,6 +144,17 @@ def pogo_piny(h=1.5):
 
 
 # ---------------- obudowa, tarcza, pokrętło, suwaki, pokrywa ----------------
+def na_boku(m, b):
+    """bryła wzdłuż +z (0 = lico boku, + = w głąb klapki) → na miejsce wkrętu b z BOKI"""
+    x, y, (sx, sy), _, _ = b
+    return m.rotate([90 * sy, 0, 0] if sy else [0, -90 * sx, 0]).translate([x, y, WS_Z])
+
+
+def wkrety_bok(l=5.0, r=0.8):            # M2 stożkowe, łeb równo z bokiem
+    w = m3.Manifold.cylinder(1.1, 1.9, 0.8, 32).translate([0, 0, 0.1]) + ext(kolo(r, n=24), 1.0, l)
+    return sum((na_boku(w, b) for b in BOKI), m3.Manifold())
+
+
 def obudowa():
     o = ext(prost(-FX, FX, -FY, FY), 0, C0) - ext(prost(-IX, IX, -IY, IY), SK, C0 + 1)
     for sx, y, w_ in ZACZEPY:
@@ -141,9 +162,7 @@ def obudowa():
             w = ext(prost(-FX - 1, x1, -sx * y - w_ - 0.4, -sx * y + w_ + 0.4), -1, z1); o -= w if sx < 0 else w.rotate([0, 0, 180])
     o += ext(prost(-4.0, 22.0, -59.0, -57.4) + prost(11.2, 16.5, -36.6, -35.1), SK - 0.01, A1)   # listwy prowadzące płytę S (N prowadzą końce obudowy)
     for y in POGO_Y: o -= ext(_BK.stadion(*POGO_OTW).rotate(45).translate([0, y]), -1, SK + 0.01)   # otwory na piny pogo
-    for (x, y) in SLUP:                                                     # niskie słupki: z dołu stożek pod łeb i przelot
-        o += ext(kolo(3.0, x, y, 48), SK - 0.01, WS_Z)
-        o -= ext(kolo(WS_D / 2, x, y, 32), -1, WS_Z + 1) + m3.Manifold.cylinder((WS_LEB - WS_D) / 2 + 0.01, WS_LEB / 2 + 0.01, WS_D / 2, 48).translate([x, y, -0.01])
+    for b in BOKI: o -= na_boku(ext(kolo(WS_LEB / 2, n=48), -1, 0.15) + m3.Manifold.cylinder((WS_LEB - WS_D) / 2, WS_LEB / 2, WS_D / 2, 48).translate([0, 0, 0.149]) + ext(kolo(WS_D / 2, n=32), 0, SC + 0.5), b)
     return o
 
 
@@ -196,11 +215,6 @@ def tarcza0(zeberka=True):
     return d
 
 
-def szablon():
-    """pomoc do przeróbki już wydrukowanej pokrywy: kołek w stary otwór Ø6,8, krążek Ø17 do odrysowania nowego otworu"""
-    return ext(kolo(OTW_R), 0, 1.6) + ext(kolo(3.2, n=64), 1.59, 3.4) + m3.Manifold.cylinder(0.5, 3.2, 2.8, 64).translate([0, 0, 3.39])
-
-
 def wkret_tarczy(l=8.0):                 # M2 stożkowy (rdzeń Ø1,6), łeb równo ze spodem piasty
     return m3.Manifold.cylinder(1.0, 1.8, 0.8, 32).translate([0, 0, PIAS_Z]) + ext(kolo(0.8, n=24), PIAS_Z, PIAS_Z + l)
 
@@ -234,11 +248,7 @@ def suwak(x, y, w=2):
 def magnes(x, y): return ext(kolo(4.95, x, y), C0 - 0.02 - KOS_S - 2.9, C0 - 0.02 - KOS_S)
 
 
-def kanaly_2d(): return [prost(KX - KW, KX + KW, y - TOR_L, y + TOR_L) for y in TOR_Y]
-
-
-def wyciecia_2d():
-    return [kolo(WYC_R, KX + sx * KW, poz(i, k)[1] + ZAB_Y, 24) for i in range(3) for sx in (-1, 1) for k in range(7)]
+def kanaly_2d(): return [prost(x - KW, x + KW, c - TOR_L, c + TOR_L) for x, c in TORY]
 
 
 def faza_2d(k, r, lw=0.6):
@@ -252,7 +262,7 @@ def faza_2d(k, r, lw=0.6):
 # ---------- muszla ślimaka na wierzchu klapki (autor 2026-12-23) = podpowiedź Fibonacciego do kroku „tabliczki” ----------
 # Na pustej połowie za pokrętłem, w kolorze faz Księżyca (ta sama wkładka klapka_wierzch_znaki). Komory rosną; bez cyfr —
 # regułę („suma dwóch poprzednich”) podaje transmisja po totemach. (Krótko była na spodzie klapki i na spodzie Sowy.)
-MUSZLA_R, MUSZLA_X, MUSZLA_Y = 33.0, -13.0, -77.0     # 2026-12-25 mniejsza (było 54): obok faz przy brzegu
+MUSZLA_R, MUSZLA_X, MUSZLA_Y = 36.0, 14.5, -88.0      # 2027-01-01: obok górnego toru, z prawej
 def muszla_2d():
     obr, wz = 2.75, 2.75                         # liczba zwojów, ile razy promień rośnie na zwój
     r = lambda o: MUSZLA_R * wz ** (o - obr)
@@ -274,7 +284,7 @@ def muszla_2d():
 
 # Słonecznik po drugiej stronie pokrętła (autor 2026-12-25: „dodaj słonecznik po drugiej stronie, bo goło”) — też z Fibonacciego:
 # 21 płatków i 55 ziaren ułożonych co złoty kąt (spirale jak w prawdziwym).
-SLON_R, SLON_X, SLON_Y = 25.5, -13.0, 77.0
+SLON_R, SLON_X, SLON_Y = 25.5, 14.5, 110.0
 def slonecznik_2d():
     s = m3.CrossSection(); zk = math.pi * (3 - math.sqrt(5))
     for n in range(55):                                                      # ziarna Ø1,3 … Ø1,9
@@ -290,31 +300,35 @@ def slonecznik_2d():
 
 def znaki_2d():
     s = m3.CrossSection()
-    for i in range(3):
-        s += stadion(KX, poz(i, 0)[1] - 3, KX, poz(i, 6)[1] + 3, 0.35)     # linia toru
+    for i, (xt, c) in enumerate(TORY):
+        s += stadion(xt, c - 3 * FAZA - 3, xt, c + 3 * FAZA + 3, 0.35)       # linia toru
         for k in range(7):
             x, y = poz(i, k)
             s += stadion(x - 1.2, y, x + 1.2, y, 0.35)                     # kreska pozycji
-            s += faza_2d(k, 3.0).rotate(90).translate([x - 11.0, y])       # faza obok toru; klapka czytana długim bokiem poziomo, od nowiu (lewo) do pełni
+            s += faza_2d(k, 3.9).rotate(-90).translate([x + math.copysign(9.4, x), y])   # faza na zewnątrz toru; czytana od strony dolnych torów, od nowiu (lewo) do pełni
     ra, rb = 17.0, 18.2                                                    # strzałka obrotu w prawo (60°)
     luk = m3.CrossSection([[(rb * math.cos(math.radians(a)), rb * math.sin(math.radians(a))) for a in np.linspace(120, 50, 30)]
                            + [(ra * math.cos(math.radians(a)), ra * math.sin(math.radians(a))) for a in np.linspace(50, 120, 30)]], m3.FillRule.NonZero)
     t = math.radians(50); c, sn = math.cos(t), math.sin(t)
     grot = m3.CrossSection([[(15.4 * c, 15.4 * sn), (19.8 * c, 19.8 * sn), (17.6 * math.cos(t - 0.17), 17.6 * math.sin(t - 0.17))]], m3.FillRule.NonZero)
     s += luk + grot + luk.rotate(180) + grot.rotate(180)
-    return s + muszla_2d().translate([MUSZLA_X, MUSZLA_Y]) + slonecznik_2d().rotate(90).translate([SLON_X, SLON_Y])
+    return s + muszla_2d().rotate(180).translate([MUSZLA_X, MUSZLA_Y]) + slonecznik_2d().rotate(-90).translate([SLON_X, SLON_Y])
 
 
 def pokrywa():
     w = ext(prost(-FX, FX, -FY, FY), C0, FT) + ext(prost(-IX + 0.2, IX - 0.2, -IY + 0.2, IY - 0.2), B0, C0 + 0.01)
-    for c in kanaly_2d() + wyciecia_2d(): w -= ext(c, B0 - 1, C0)
+    tory = sum(kanaly_2d(), m3.CrossSection()); klocki = m3.CrossSection()
+    w -= ext(tory, B0 - 1, C0)
     w -= ext(kolo(9.75), B0 - 1, C0) + ext(kolo(OTW_R), B0 - 1, FT + 1)
+    for x, y, (sx, sy), g, _ in BOKI:                                        # klocki na wkręty w bokach: od pokrywy prawie do dna obudowy
+        klocki += prost(x - KLOC, x + KLOC, *sorted((sy * (IY - 0.2), sy * (IY - g)))) if sy else prost(*sorted((sx * (IX - 0.2), sx * (IX - g))), y - KLOC, y + KLOC)
+    zajete = tory.offset(2.0, m3.JoinType.Miter) + kolo(12.0) + klocki.offset(1.5, m3.JoinType.Miter)
     for i in range(11):                                                      # odciążenie obok torów (żebra 2 mm)
-        for x0, x1 in ((-37.5, -9.0), (-7.0, 20.8)):
-            p = prost(x0, x1, -127.7 + i * 23.4, -127.7 + i * 23.4 + 21.4)
-            if (p ^ kolo(12.0)).area() < 0.01: w -= ext(p, B0 - 1, C0 - 0.01)
-    for (x, y) in SLUP: w += ext(kolo(3.0, x, y, 48), WS_Z + 0.1, C0) - ext(kolo(0.85, x, y, 24), WS_Z - 1, WS_G)   # słupki z otworem pod gwint, stoją na słupkach obudowy
-    for (x, y) in SLUP: w -= ext(kolo(0.85, x, y, 24), WS_Z - 1, WS_G)
+        for x0, x1 in ((-37.5, -9.0), (-7.0, 13.0), (15.0, 37.5)):
+            p = (prost(x0, x1, -127.7 + i * 23.4, -127.7 + i * 23.4 + 21.4) - zajete).offset(-1.5, m3.JoinType.Miter).offset(1.5, m3.JoinType.Miter)
+            if p.area() > 1: w -= ext(p, B0 - 1, C0 - 0.01)
+    w += ext(klocki, SK + 0.15, C0 + 0.01)
+    for b in BOKI: w -= na_boku(ext(kolo(0.85, n=24), 0, b[4]), b)          # gwint robi sobie wkręt M2
     zn = ext(znaki_2d() ^ prost(-FX, FX, -FY, FY), FT - 0.6, FT)
     return w - zn, zn
 
@@ -343,7 +357,9 @@ WYJ = (283.0, 297.0, 4.6)                       # wylot przewodów w stronę zaw
 # Autor 2026-12-24: „rozbić na dwa elementy … wnęka cała wypełniona supportami i długo to trwa” → wierzch dzielony w z = DNO_P:
 #   DNO (segment1_dno_baza + _sciezki, licem do stołu: korytarze i komory otwarte do góry) i RAMKA (górą do stołu: kieszenie otwarte do góry).
 #   Skręcone 8 wkrętami M2 × 8 od spodu dna (łby schowane, zakrywa je tacka), 2 kołki Ø3 ustawiają ramkę. Bez podpór i bez kleju.
-SKR = [(10.0, y) for y in (18.0, 110.0, 194.0, 256.0)] + [(SZ_W - 10.0, y) for y in (44.0, 126.0, 190.0, 262.0)]   # wkręty ramki (x, y), przy zaczepach
+SKR = [(10.0, y) for y in (18.0, 110.0, 194.0, 256.0)] + [(SZ_W - 10.0, y) for y in (44.0, 126.0, 190.0, 262.0)]   # otwory w dnie (x, y)
+SKR_R = [p for p in SKR if p != (10.0, 194.0)]      # wkręty ramki od 2027-01-01: (10, 194) wypada w kieszeni zaczepu S — zostaje pusty
+SKR_STARA = [(10.0, 110.0), (10.0, 256.0), (SZ_W - 10.0, 44.0), (SZ_W - 10.0, 190.0)]   # te otwory ma ramka sprzed 2027-01-01 po obróceniu o 180°
 SKR_LEB, SKR_KON = 4.0, 12.2                    # wierzch łba (z) i koniec otworu w ramce; wkręt 8 mm sięga z 12,0
 KOLKI_R = [(SRO, 6.6), (SRO, 293.4)]            # kołki ramki
 
@@ -385,7 +401,7 @@ def otwory_ramki():
     m = m3.Manifold()
     for x, y in SKR:
         m += (ext(kolo(2.2, 0, 0, 40), 0, SKR_LEB) + m3.Manifold.cylinder(1.1, 2.0, 1.1, 40).translate([0, 0, SKR_LEB - 0.01])
-              + ext(kolo(1.1, 0, 0, 32), SKR_LEB, DNO_P) + ext(kolo(0.85, 0, 0, 32), DNO_P - 0.01, SKR_KON)).translate([x, y, 0])
+              + ext(kolo(1.1, 0, 0, 32), SKR_LEB, DNO_P) + (ext(kolo(0.85, 0, 0, 32), DNO_P - 0.01, SKR_KON) if (x, y) in SKR_R else m3.Manifold())).translate([x, y, 0])
     return m
 
 
@@ -399,7 +415,7 @@ def segment1_wewn():
     w = _wzdluz(_profil(WB), KON_Y + WB, 300 - KON_Y - WB) ^ ext(prost(0, SZ_W, 0, 300), SKORA + 0.1, 6.0)
     w += ext(prost(3.5, SZ_W - 3.5, KON_Y + WB, 300 - KON_Y - WB), 6.05, DNO_P + FT) + ext(prost(6.6, SZ_W - 6.6, KON_Y + WB, 300 - KON_Y - WB), 5.9, 6.1)
     w -= ext(prost(8 + DX, 92 + DX, 10, 290), DNO_P, 30)
-    for sx, y, w_ in ZACZEPY:                                                 # kieszenie zaczepów
+    for sx, y, w_ in [(-a, -b, c) for a, b, c in ZACZEPY]:                       # kieszenie zaczepów (klapka obrócona o 180°)
         x0, x1 = (SRO - FX - WYS_R - 0.3, 9.0 + DX) if sx < 0 else (91.0 + DX, SRO + FX + WYS_R + 0.3)
         w -= ext(prost(x0, x1, 150 + y - w_ - 0.6, 150 + y + w_ + 0.6), DNO_P, DNO_P + A1 + 0.3)
     return w - wneki_wierzchu() - _wkrety(False) - numery() - otwory_ramki()
@@ -473,7 +489,7 @@ def proba_pelna(luz=None):
     return gora.rotate([180, 0, 0]).translate([0, 0, DNO_P]), spod
 
 
-def w_segmencie(m, dz=0.0): return m.translate([SRO, 150, DNO_P + dz])   # torami na stronę korytarza przewodów, dalej od zawiasu 1|5 (rysunek autora)
+def w_segmencie(m, dz=0.0): return m.rotate([0, 0, 180]).translate([SRO, 150, DNO_P + dz])   # dwa tory od strony segmentu 2 (gracze), trzeci od strony trybów
 
 
 # ---------------- kontrole ----------------
@@ -510,10 +526,13 @@ def kontrole():
     mjazda = max(max(kol(suwak(x, y), n), kol(suwak(x, y), fix)) for i in range(3) for x, y in [poz(i, q_) for q_ in np.linspace(0, 6, 25)])
     print(f'  suwaki: jazda po torach (zamknięte) / rygiel, pokrywa: {mjazda:.3f} | pokrętło w lewo z zamkniętego: rygiel / obudowa '
           f'{kol(rygle(-0.8, -0.8)[0], O) + kol(rygle(-0.8, -0.8)[1], O):.2f} (> 0 = stoi)')
-    wk = lambda r: sum((ext(kolo(r, x, y, 32), 0.2, 5.0) + m3.Manifold.cylinder(0.9, 1.9, 1.0, 32).translate([x, y, 0.02]) for x, y in SLUP), m3.Manifold())
-    ruch = max(kol(m, wk(1.0)) for t_ in np.linspace(0, 1, 7) for m in rygle(stan(t_)[1], stan(t_)[1]))
-    print(f'  wkręty M2 × 5 od spodu: / obudowa {kol(wk(1.0), O):.3f} | gwint trzyma w pokrywie {kol(wk(1.0), P):.2f} mm³ (> 0), rdzeń Ø1,6 / pokrywa {kol(wk(0.8) - ext(kolo(60), 0, 1.7), P):.3f} | / rygle w ruchu {ruch:.3f}'
-          f' | obudowa / pokrywa {kol(O, P):.3f} | otworów w licu pokrywy: {len([q_ for q_ in (ext(prost(-FX, FX, -FY, FY), FT - 0.3, FT) - P - ext(kolo(OTW_R + 0.1), 0, 9)).decompose() if q_.volume() > 0.01])} (0 = gładki)')
+    w5, w6 = wkrety_bok(5.0), wkrety_bok(6.0); g5 = wkrety_bok(5.0, 1.0)
+    ruch = max(kol(m, q) for q in (w5, w6) for t_ in np.linspace(0, 1, 7) for m in (*rygle(stan(t_)[1], stan(t_)[1]), *[suwak(*poz(i, k)) for i in range(3) for k in (0, 3, 6)][:9 if t_ == 0 else 0]))
+    lica = [round(float(v), 2) for v in w5.bounding_box()]
+    print(f'  wkręty w bokach ({len(BOKI)} × M2 × 5, pasują też × 6): / obudowa {kol(w5, O):.3f} | rdzeń / pokrywa {kol(w5, P):.3f}, × 6 {kol(w6, P):.3f} | gwint trzyma {kol(g5, P) / len(BOKI):.2f} mm³ na wkręt (> 0) | / rygle w ruchu i suwaki {ruch:.3f}'
+          f' | najdalej wystają {lica[0]}…{lica[3]} × {lica[1]}…{lica[4]} (boki ±{FX} × ±{FY})')
+    print(f'  obudowa / pokrywa {kol(O, P):.3f} | części: obudowa {len(O.decompose())}, rygiel N {len(rygle()[0].decompose())}, S {len(rygle()[1].decompose())}, wierzch {len(pokrywa()[0].decompose())}'
+          f' | otworów w licu pokrywy: {len([q_ for q_ in (ext(prost(-FX, FX, -FY, FY), FT - 0.3, FT) - P - ext(kolo(OTW_R + 0.1), 0, 9)).decompose() if q_.volume() > 0.01])} (0 = gładki)')
     # 4) segment: zamknięta klapka w ramce, rygle w kieszeniach; podniesienie
     SG = segment1(); KL = O + P + pokretlo() + tarcza(KAT) + sum(S3, m3.Manifold())
     nz, sz = rygle(0, 0); nz, sz = w_segmencie(nz), w_segmencie(sz)
@@ -533,7 +552,7 @@ def kontrole():
     wa, wc = segment1_wewn_para(); pods = sum((ext(prost(SRO - 15, SRO + 15, y - 15, y + 15), DNO_P - 2, DNO_P) for y in SLOTY_Y), m3.Manifold()); kr = ww - wa - wc
     print(f'  wzór wierzchu: baza / ścieżki {kol(wa, wc):.3f} | poza dawną bryłą {(wa + wc - ww).volume():.3f} | rowki {kr.volume():.2f} mm³ (0 = zlicowane), wierzch bieli {wc.bounding_box()[5]:.2f} przy licu {DNO_P}, spód bieli {wc.bounding_box()[2]:.2f} (korytarz przewodów do {KOR[5]})'
           f' | wzór pod podstawami baterii {kol(wc + kr, pods):.3f} | ścieżek: {len(wc.decompose())}, części bazy: {len(wa.decompose())}')
-    dn, sc, ra = segment1_czesci(); wk = sum((ext(kolo(1.0, x, y, 32), SKR_LEB, SKR_LEB + 8) + ext(kolo(1.9, x, y, 32), SKR_LEB, SKR_LEB + 0.2) for x, y in SKR), m3.Manifold())
+    dn, sc, ra = segment1_czesci(); wk = sum((ext(kolo(1.0, x, y, 32), SKR_LEB, SKR_LEB + 8) + ext(kolo(1.9, x, y, 32), SKR_LEB, SKR_LEB + 0.2) for x, y in SKR_R), m3.Manifold())
     print(f'  dno / ramka {kol(dn + sc, ra):.3f}, ubytek przy podziale {(wa + wc - dn - sc - ra).volume():.2f} mm³ (luz kołków), części {len(dn.decompose())} + {len(ra.decompose())} | wkręty M2 × 8 / dno {kol(wk, dn):.3f}, gwint w ramce {kol(wk, ra):.1f} mm³ (> 0), / tacka {kol(wk, zb):.3f}, / złącza {kol(wk, zl):.3f}'
           f' | klapka / ramka i dno {kol(w_segmencie(obudowa() + pokrywa()[0]) + w_segmencie(rygle(0, 0)[0] + rygle(0, 0)[1]), dn + sc + ra):.3f}')
     for nz, cz_ in (('dno', (dn + sc).rotate([180, 0, 0])), ('ramka', ra.rotate([180, 0, 0]))):                # nawisy w położeniu druku: strop szerszy niż 2 × r bez podparcia
@@ -555,10 +574,10 @@ def podglad(plik):
         ps = [np.asarray(p) for p in cs.to_polygons() if len(p) > 2]
         if not ps: return
         v = np.concatenate([np.vstack([p, p[:1]]) for p in ps]); c = np.concatenate([[1] + [2] * (len(p) - 1) + [79] for p in ps])
-        ax.add_patch(PathPatch(MPath(v[:, ::-1] * [1, -1], c), **kw))    # oś y klapki w prawo
+        ax.add_patch(PathPatch(MPath(v[:, ::-1] * [-1, 1], c), **kw))    # +x klapki w górę, +y w lewo (tak się ją czyta)
     fig, axs = plt.subplots(2, 1, figsize=(13, 8.4), facecolor=TLO)
-    for ax, tyt in zip(axs, ('wierzch: 3 tory wzdłuż (suwaki pod spodem, ciągnięte magnesem), fazy przy każdym torze, pokrętło 60° w prawo',
-                             'w środku: płyta N (2 zaczepy, wcięcia tylko przy dobrych fazach), płyta S (1 zaczep między torami), tarcza z czopami; białe = miejsce na piny pogo')):
+    for ax, tyt in zip(axs, ('wierzch: 2 tory i trzeci wyżej, fazy co 17 mm, pokrętło 60° w prawo',
+                             'w środku: płyta N (2 zaczepy, odnogi tylko przy dobrych fazach), płyta S (1 zaczep), tarcza z czopami; szare = wkręty w bokach, białe = piny pogo')):
         ax.set_facecolor(TLO); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(tyt, color='#d9c48a', fontsize=10)
         ax.set_xlim(-FY - 8, FY + 8); ax.set_ylim(-FX - 8, FX + 8)
     a0 = axs[0]
@@ -567,7 +586,7 @@ def podglad(plik):
     for i, k in enumerate(KSIEZYC): rys(a0, kolo(4.95, *poz(i, k)), fc='#8a8f96', ec='none', alpha=0.55)
     a1 = axs[1]
     rys(a1, prost(-FX, FX, -FY, FY) - prost(-IX, IX, -IY, IY), fc='#4a3a28', ec='none')
-    for (x, y) in SLUP: rys(a1, kolo(3.0, x, y), fc='#4a3a28', ec='none')
+    rys(a1, pokrywa()[0].slice(SK + 0.4), fc='#8a6a3a', ec='none')
     rn, rs = (m_.slice(AR - 0.9) for m_ in rygle(0, 0)); rys(a1, rn, fc='#7a5a2e', ec='#d9c48a', lw=0.4); rys(a1, rs, fc='#a5622e', ec='#d9c48a', lw=0.4)
     for y in POGO_Y: rys(a1, _BK.stadion(8.0, 2.6).rotate(45).translate([0, y]), fc='#ffffff', ec='none')
     rys(a1, kolo(9.5) - (kolo(CZ_R) - szesciokat()), fc='#b08a48', ec='none', alpha=0.85)
@@ -575,6 +594,7 @@ def podglad(plik):
     for i, k in enumerate(KSIEZYC):
         for q in range(7): rys(a1, kolo(PIA_R, *poz(i, q)) - kolo(PIA_R - 0.4, *poz(i, q)), fc='#5f6f7a', ec='none')
         rys(a1, kolo(PIA_R, *poz(i, k)), fc='#8fa3b0', ec='none')
+    rys(a1, wkrety_bok().slice(WS_Z), fc='#c8ccd0', ec='none')
     plt.tight_layout(); fig.savefig(plik, dpi=80, facecolor=TLO); plt.close(fig)
 
 
@@ -587,8 +607,6 @@ if __name__ == '__main__':
     obr = lambda m: m.rotate([180, 0, 0])               # wierzchem do stołu
     czesci = [('klapka_obudowa', obudowa(), None), ('klapka_rygiel_n', obr(n), None), ('klapka_rygiel_s', obr(s), None),
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
-              ('klapka_szablon_otworu', szablon(), None),
-              
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
               *((f'segment1_{n_}', _do_stl(m_.rotate([180, 0, 0]).translate([0, 300, h_])), 0) for n_, m_, h_ in zip(('dno_baza', 'dno_sciezki', 'ramka'), segment1_czesci(), (DNO_P, DNO_P, DNO_P + FT))), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),

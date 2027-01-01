@@ -1,23 +1,35 @@
-# REBIRTH — rysunek: wkręty klapki slotów od spodu (autor 2026-12-24). Uruchom: python cad/klapka_wkrety_rysunek.py → cad/podglad/klapka_wkrety.png
-import os
-import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-from matplotlib.path import Path; from matplotlib.patches import PathPatch
-TU = os.path.dirname(os.path.abspath(__file__))
-
-def rys(ax, cs, k, **o):
-    v, c = [], []
-    for p in cs.to_polygons(): v += list(map(tuple, p)) + [tuple(p[0])]; c += [Path.MOVETO] + [Path.LINETO] * (len(p) - 1) + [Path.CLOSEPOLY]
-    if v: ax.add_patch(PathPatch(Path(v, c), fc=k, ec='#4a3a28', lw=0.8, **o))
+# REBIRTH — rysunek: klapka slotów z wkrętami w bokach i składanie (autor 2027-01-01). Uruchom: python cad/klapka_wkrety_rysunek.py → cad/podglad/klapka_wkrety.png
+import os, math
+import numpy as np, manifold3d as m3
+from PIL import Image, ImageDraw, ImageFont
+from render3d import render
 import klapka_slotow as K
-O, P = K.obudowa(), sum(K.pokrywa()[1:], K.pokrywa()[0])
-fig, (a, b) = plt.subplots(2, 1, figsize=(11, 7.6), facecolor='#f7f2e8', gridspec_kw={'height_ratios': [1.15, 1]})
-cs = O.slice(0.05).rotate(90); rys(a, cs, '#c9a24a'); bb = cs.bounds()
-a.set_xlim(bb[0] - 6, bb[2] + 6); a.set_ylim(bb[1] - 6, bb[3] + 6); a.set_title('Klapka slotów od spodu: 4 wkręty M2 × 5 stożkowe w narożnikach (pomarańczowe)', fontsize=13)
-wk = [(x, y) for x, y in K.SLUP]
-for x, y in wk: a.add_patch(plt.Circle((-y, x), 3.6, fill=False, ec='#e0761a', lw=2.4))
-x0, y0 = wk[0]; obr = lambda m: m.translate([0, -y0, 0]).rotate([-90, 0, 0]).slice(0)
-for m, k in ((O, '#c9a24a'), (P, '#8a6a35')): rys(b, obr(m), k)
-b.add_patch(plt.Polygon([(x0 - 1.9, 0.05), (x0 + 1.9, 0.05), (x0 + 1, 1.0), (x0 + 1, 5.0), (x0 - 1, 5.0), (x0 - 1, 1.0)], fc='#9aa4ad', ec='#333'))
-b.set_xlim(x0 - 6, x0 + 22) if x0 < 0 else b.set_xlim(x0 - 22, x0 + 6); b.set_ylim(-1.5, 7); b.set_title('Przekrój przez wkręt: ciemny wierzch bez otworu, jasna obudowa, łeb od spodu', fontsize=13)
-for ax in (a, b): ax.set_aspect('equal'); ax.axis('off')
-plt.tight_layout(); plt.savefig(os.path.join(TU, 'podglad', 'klapka_wkrety.png'), dpi=110); print('ok', len(wk))
+TU = os.path.dirname(os.path.abspath(__file__)); fo = lambda n, b=1: ImageFont.truetype('arialbd.ttf' if b else 'arial.ttf', n)
+TLO, INK, PAN = (246, 242, 233), (40, 34, 24), (236, 230, 216); I = Image.new('RGB', (1800, 1560), TLO); d = ImageDraw.Draw(I)
+T = lambda x, y, s, n=25, b=0, a='lm': d.text((x, y), s, font=fo(n, b), fill=INK, anchor=a)
+W_, Z_ = K.pokrywa(); O = K.obudowa(); n, s = K.rygle(0, 0); JZ, ZL, CI, SR = '#a98d5c', '#d9b25a', '#33261a', '#c3c8ce'
+ob = lambda m: m.rotate([0, 0, 90])                                                  # dolne tory do patrzącego, +y w lewo
+wk = lambda o: sum((K.na_boku((m3.Manifold.cylinder(1.1, 1.9, 1.0, 32).translate([0, 0, 0.1]) + K.ext(K.kolo(1.0, n=24), 1.0, 5.0)).translate([0, 0, -o]), b) for b in K.BOKI), m3.Manifold())
+T(16, 34, 'Klapka slotów: 6 wkrętów w bokach, dno i wierzch bez wkrętów', 38, 1)
+T(16, 82, 'M2 × 5 z łbem stożkowym: po 2 w krótkich bokach i po 1 w środku długich. Łby siedzą równo z bokiem.', 25)
+I.paste(render([(ob(O), JZ), (ob(W_), ZL), (ob(Z_), CI), (ob(K.pokretlo()), '#b8693a'), (ob(n), '#8a5a2e'), (ob(s), '#8a5a2e'), (ob(wk(11)), SR)], 0, 42, 1768, 5.2, (0, -4, 3), 560, tlo=PAN, swiatlo=(-0.3, 0.45, 0.85)), (16, 112))
+T(16, 712, 'Kolejność składania', 30, 1)
+sz = [(ob(O), JZ), (ob(n.translate([0, 0, 22])), '#8a5a2e'), (ob(s.translate([0, 0, 22])), '#c46a2e'), (ob(K.tarcza(K.KAT).translate([0, 0, 40])), '#e03c31')] + [(ob(K.suwak(*K.poz(i, k)).translate([0, 0, 40])), '#5f9e78') for i, k in enumerate(K.KSIEZYC)] + [(ob(W_.translate([0, 0, 88])), ZL), (ob(Z_.translate([0, 0, 88])), CI), (ob(K.pokretlo().translate([0, 0, 108])), '#b8693a')]
+I.paste(render(sz, 0, 26, 1180, 3.9, (0, 0, 56), 560, tlo=PAN, swiatlo=(-0.3, 0.45, 0.85)), (16, 740))
+for j, t in enumerate(('1. Do obudowy włóż dwie płyty rygli.', '2. Tarcza czopami w oba wycięcia płyt.', '3. Trzy koszyczki z magnesami,', '    kołnierzem do góry.', '4. Wierzch wciśnij z góry.', '5. Wkręć 6 wkrętów w boki. Najpierw', '    lekko wszystkie, potem dociągnij.', '6. Pokrętło na czop tarczy, od spodu', '    wkręt M2 × 8 (jak dotąd).', '', 'Wkręcaj lekko: gwint trzyma', 'w plastiku na 3 mm.')):
+    T(1222, 768 + 44 * j, t, 27, int('Wkręcaj' in t or 'w plastiku' in t))
+S, x0, z0 = 30, 250, 1540                                                            # przekroje przez wkręt w długim boku i w krótkim
+def przekroj(ox, m_obr, tyt):
+    for m, kol in ((O, JZ), (W_ + Z_, ZL), (wk(0), SR)):
+        c = m_obr(m).rotate([-90, 0, 0]).slice(0.0) ^ K.prost(-11, 1, -1, 8); im = Image.new('L', I.size, 0); q = ImageDraw.Draw(im)
+        ps = [[(ox + (a + 11) * S, z0 - b * S) for a, b in p] for p in c.to_polygons()]; ar = lambda p: sum(u[0] * v[1] - v[0] * u[1] for u, v in zip(p, p[1:] + p[:1]))
+        for p in sorted(ps, key=lambda p: -abs(ar(p))): q.polygon(p, fill=255 if ar(p) < 0 else 0)
+        I.paste(Image.new('RGB', I.size, kol), (0, 0), im)
+        for p in ps: d.line(p + p[:1], fill='#333', width=2)
+    T(ox + 360, 1360 - 12, tyt, 25, 1)
+T(16, 1348, 'Przekrój przez wkręt', 30, 1)
+przekroj(x0 + 130, lambda m: m.translate([-K.FX, 0, 0]), 'długi bok')
+przekroj(x0 + 620, lambda m: m.translate([-30, 0, 0]).rotate([0, 0, -90]).translate([-K.FY, 0, 0]), 'krótki bok')
+for j, (k, t) in enumerate(((JZ, 'obudowa'), (ZL, 'wierzch z klockiem'), (SR, 'wkręt M2 × 5'))):
+    d.rectangle((1330, 1392 + 46 * j, 1362, 1420 + 46 * j), fill=k, outline='#333', width=2); T(1378, 1406 + 46 * j, t, 25)
+I.save(os.path.join(TU, 'podglad', 'klapka_wkrety.png')); print('ok', len(K.BOKI))
