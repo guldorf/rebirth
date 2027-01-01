@@ -307,21 +307,7 @@ def muszla_2d():
     b = s.bounds(); return s.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
 
 
-# Słonecznik po drugiej stronie pokrętła (autor 2026-12-25: „dodaj słonecznik po drugiej stronie, bo goło”) — też z Fibonacciego:
-# 21 płatków i 55 ziaren ułożonych co złoty kąt (spirale jak w prawdziwym).
-SLON_R, SLON_X, SLON_Y, SLON_M = 25.5, 17.4, 110.0, 0.86
-def slonecznik_2d():
-    s = m3.CrossSection(); zk = math.pi * (3 - math.sqrt(5))
-    for n in range(55):                                                      # ziarna Ø1,3 … Ø1,9
-        r = 11.9 * math.sqrt((n + 0.5) / 55); s += kolo(0.65 + 0.3 * r / 11.9, r * math.cos(n * zk), r * math.sin(n * zk), 20)
-    s += kolo(14.3, n=96) - kolo(13.4, n=96)
-    a, b, w = 13.9, SLON_R, 2.55                                             # płatek: od, do, pół szerokości
-    pl = [(a + (b - a) * t, w * math.sin(math.pi * t ** 0.8) ** 0.75 + 0.55 * (1 - t)) for t in np.linspace(0, 1, 24)]
-    p = m3.CrossSection([pl[::-1] + [(x, -y) for x, y in pl]], m3.FillRule.NonZero)
-    p = p - p.offset(-0.85, m3.JoinType.Round) + stadion(a + 2.4, 0, a + 5.9, 0, 0.35)   # obrys + żyłka
-    for k in range(21): s += p.rotate(360.0 * k / 21)
-    return s.scale([SLON_M, SLON_M]).offset(0.26, m3.JoinType.Round).offset(-0.26, m3.JoinType.Round)   # bez szpar cieńszych niż 0,5
-
+# (słonecznik po drugiej stronie pokrętła: 2026-12-25 dodany, 2027-01-01 usunięty na prośbę autora)
 
 # Kółko z magnesem (szkatulka.kolko_magnes, z12, Ø21) jeździ po LINII i nie może zasłaniać faz (autor 2027-01-01: „odwróć miejscami fazy
 # i kreski, niech magnes jeździ po linii, a fazy będą odkryte”): fazy od ŚRODKA klapki, FAZ_DX od linii (było 9,4 na zewnątrz, pod kółkiem).
@@ -343,7 +329,7 @@ def znaki_2d():
     t = math.radians(50); c, sn = math.cos(t), math.sin(t)
     grot = m3.CrossSection([[(15.4 * c, 15.4 * sn), (19.8 * c, 19.8 * sn), (17.6 * math.cos(t - 0.17), 17.6 * math.sin(t - 0.17))]], m3.FillRule.NonZero)
     s += luk + grot + luk.rotate(214) + grot.rotate(214)           # między fazami, nie co 180°
-    return s + muszla_2d().rotate(180).translate([MUSZLA_X, MUSZLA_Y]) + slonecznik_2d().rotate(-90).translate([SLON_X, SLON_Y])
+    return s + muszla_2d().rotate(180).translate([MUSZLA_X, MUSZLA_Y])
 
 
 def pokrywa():
@@ -540,11 +526,11 @@ def kontrola_sprezynek():
 def kontrola_znakow():
     lin = [(poz(i, k), i, k) for i in range(3) for k in range(7)]; zn = znaki_2d(); md = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1])
     fz = [(x - math.copysign(FAZ_DX, x), y) for (x, y), _, _ in lin]; kat_ = [(x + d, y + e) for (x, y), _, _ in lin for d in (-KOS_L, 0, KOS_L) for e in np.linspace(-8.5, 8.5, 9)]
-    de = (muszla_2d().rotate(180).translate([MUSZLA_X, MUSZLA_Y]), slonecznik_2d().rotate(-90).translate([SLON_X, SLON_Y])); kf = sum((kolo(FAZ_R + 0.6, *p) for p in fz), m3.CrossSection()); ln = sum((prost(x - 2, x + 2, c - 55, c + 55) for x, c in TORY), m3.CrossSection())
+    de = (muszla_2d().rotate(180).translate([MUSZLA_X, MUSZLA_Y]),); kf = sum((kolo(FAZ_R + 0.6, *p) for p in fz), m3.CrossSection()); ln = sum((prost(x - 2, x + 2, c - 55, c + 55) for x, c in TORY), m3.CrossSection())
     st = zn - sum(de, m3.CrossSection()) - sum((kolo(FAZ_R + 0.01, *p) for p in fz), m3.CrossSection()) - ln                       # zostają strzałki
     cienkie = lambda c, w: sum(q.area() for q in (c - c.offset(-w / 2, m3.JoinType.Round).offset(w / 2 + 0.02, m3.JoinType.Round)).decompose() if q.area() > 0.05)
     print(f'  znaki: odstęp faza–kółko {min(md(a, b) for a in fz for b in kat_) - KOL_R - FAZ_R + KOS_L:.2f} mm (w pasie jazdy), faza–pokrętło {min(math.hypot(*p) for p in fz) - POK_R - FAZ_R:.2f}, kółko–pokrętło {min(math.hypot(x, 0) for x, _ in TORY if x > 0) - KOL_R - POK_R:.1f}, kółko–brzeg klapki {FX - max(abs(x) for x, _ in TORY) - KOL_R:.1f}'
-          f' | fazy / strzałki {(st ^ kf).area():.2f}, / słonecznik i muszla {sum((d_ ^ kf).area() for d_ in de):.2f}, strzałki {len(st.decompose())} | poza klapką {(zn - prost(-FX + 0.8, FX - 0.8, -FY + 0.8, FY - 0.8)).area():.2f} | linie < 0,42: {cienkie(zn, 0.42):.2f} mm²')
+          f' | fazy / strzałki {(st ^ kf).area():.2f}, / muszla {sum((d_ ^ kf).area() for d_ in de):.2f}, strzałki {len(st.decompose())} | poza klapką {(zn - prost(-FX + 0.8, FX - 0.8, -FY + 0.8, FY - 0.8)).area():.2f} | linie < 0,42: {cienkie(zn, 0.42):.2f} mm²')
 
 
 def kontrole():

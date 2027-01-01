@@ -500,9 +500,7 @@ def podpowiedz_2d():
     kv = 30.0                                                              # pokrętło i strzałka obrotu w prawo
     s += kolo2d(3.2, cx, kv, 40) + ((kolo2d(5.4, cx, kv, 48) - kolo2d(4.8, cx, kv, 48)) ^ prost2d(cx - 6, cx + 6, kv + 0.6, kv + 6))
     s += m3.CrossSection([[(cx + 3.8, kv + 1.0), (cx + 6.4, kv + 1.0), (cx + 5.1, kv - 1.2)]], m3.FillRule.NonZero)
-    # słonecznik i muszla, uproszczone — pokazują, gdzie góra klapki
-    su, sv = U(KL_.SLON_Y), 42.0; s += kolo2d(2.3, su, sv, 32)
-    for a in range(0, 360, 30): s += (kolo2d(1.0, n=24).scale([1.75, 0.8])).rotate(a).translate([su + 5.0 * math.cos(math.radians(a)), sv + 5.0 * math.sin(math.radians(a))])
+    # muszla, uproszczona — pokazuje, gdzie góra klapki (słonecznik usunięty 2027-01-01 na prośbę autora)
     mu, mv = U(KL_.MUSZLA_Y), 41.5; sp = []
     for a in np.arange(0, 2.35 * 2 * math.pi, 0.18): q = 0.75 * math.exp(0.155 * a); sp.append((mu - q * math.cos(a), mv + q * math.sin(a)))
     for a, b in zip(sp[:-1], sp[1:]): s += odcinek(*a, *b, 0.6)
