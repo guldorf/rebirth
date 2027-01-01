@@ -31,7 +31,7 @@
 #   płyty N (odnoga przy dobrej fazie), górny tor pilnuje grzebień jak dotąd. Czyta się od strony dolnych torów: +x = góra, +y = lewo.
 #   Klapka siedzi w segmencie OBRÓCONA o 180° (czyta się ją od strony segmentu 2, nie od trybów), razem z nią ramka: wydrukowaną ramkę
 #   przykręcić obróconą (4 z 8 otworów pasują: SKR_STARA), nowa ma 7 otworów (SKR_R). Dno i tacka BEZ ZMIAN. Klapka 83,0 × 279,0 (po 0,2 mniej z każdej strony).
-#   6 wkrętów M2 × 5 stożkowych W BOKACH (BOKI), wkręcane w klocki pokrywy; dno bez wkrętów.
+#   7 wkrętów M2 × 5 stożkowych W BOKACH (BOKI), wkręcane w klocki pokrywy; dno bez wkrętów.
 #   SPRĘŻYNKI (autor 2027-01-01: „sprężynki z druku 3d, delikatne, aby po schowaniu zakładek płytka się trochę podniosła”): 4 języczki
 #   wycięte w dnie obudowy (SPR), na każdym garb. Zamknięta klapka ich nie ugina (PLA trzymane w ugięciu traci sprężystość); gdy zaczepy wyjdą
 #   z ramki, krawędź płyty N najeżdża na garby, wciska języczki pod dno i klapka staje na nich ok. 1,3 mm wyżej.
@@ -82,7 +82,8 @@ KOS_L, KOS_R, KOS_G = 0.4, 5.7, 5.1        # koszyczek magnesu: luz kołnierza w
 KOS_H, KOS_K, KOS_S = 3.7, 1.2, 0.7        # wysokość, grubość kołnierza, sufit nad magnesem
 KOS_NAR = [(sx, sy, a, b) for sx, sy, p in ((1, -1, 0), (1, 1, 1), (-1, 1, 0), (-1, -1, 1)) for a, b in ([(4.6, 6.0), (KW - KOS_L, 3.5)][::-1 if p else 1])]   # kołnierz 14,4 × 12, narożniki 2,5
 # wkręty w bokach: (x, y osi, strona: (sx, 0) długi bok albo (0, sy) krótki), klocek pokrywy w głąb od wnętrza obudowy, koniec otworu od lica boku
-BOKI = [(sx * 30.0, sy * FY, (0, sy), 6.3, 7.6) for sx in (-1, 1) for sy in (-1, 1)] + [(-FX, 0.0, (-1, 0), 5.0, 6.4), (FX, 0.0, (1, 0), 4.2, 6.3)]
+BOKI = [(sx * 30.0, sy * FY, (0, sy), 6.3, 7.6) for sx in (-1, 1) for sy in (-1, 1)] + [(-FX, 0.0, (-1, 0), 5.0, 6.4), *[(FX, y, (1, 0), 5.0, 6.4) for y in (-66.0, 90.0)]]   # bok górnego toru: z dala od magnesu (autor 2027-01-01; był w środku, 4 mm od toru)
+WEJ = 1.0                                # ścięcie wejść do odnóg przy dobrych fazach
 SPR = [(x, sy * y) for x, y in ((-30.0, 126.7), (13.0, 125.0)) for sy in (-1, 1)]   # języczki: x początku garbu, y garbu
 SPR_H, SPR_T0, SPR_N, SPR_P = 1.7, 3.6, 1.8, 2.4   # wysokość garbu, przesuw płyty przy którym zaczyna wciskać, długość najazdu, płaski wierzch
 SPR_L, SPR_W, SPR_S = 24.0, 8.0, 0.6               # języczek: od nasady do garbu, szerokość, szczelina
@@ -121,6 +122,8 @@ def rygiel_n_2d(bramki=True):
             if x < 0: s -= stadion(x, c - 3 * FAZA, x, c + 3 * FAZA, PIA_R + PIA_L)  # kanał piasty dolnego toru
         for i, k in enumerate(KSIEZYC):
             x, y = poz(i, k); s -= stadion(x, y, x - SKOK - 0.6, y, PIA_R + PIA_L)      # odnoga / wcięcie przy dobrej fazie
+            xm, a = (GX if x > 0 else x - PIA_R - PIA_L) + 0.01, PIA_R + PIA_L      # wejście ścięte 1 mm z obu stron, żeby piasta łatwiej wpadła (autor 2027-01-01)
+            s -= m3.CrossSection([[(xm - WEJ, y - a), (xm, y - a - WEJ), (xm, y + a + WEJ), (xm - WEJ, y + a)]], m3.FillRule.NonZero)
     for x, y in SPR: s -= prost(x - SPR_T0, x + SPR_N + SPR_P + 0.5, y - 2.5, y + 2.5)          # okna na garby sprężynek
     return s
 
@@ -562,6 +565,10 @@ def kontrole():
     mjazda = max(max(kol(suwak(x, y), n), kol(suwak(x, y), fix)) for i in range(3) for x, y in [poz(i, q_) for q_ in np.linspace(0, 6, 25)])
     print(f'  suwaki: jazda po torach (zamknięte) / rygiel, pokrywa: {mjazda:.3f} | pokrętło w lewo z zamkniętego: rygiel / obudowa '
           f'{kol(rygle(-0.8, -0.8)[0], O) + kol(rygle(-0.8, -0.8)[1], O):.2f} (> 0 = stoi)')
+    mg = [(x, y) for i in range(3) for x, y in [poz(i, q_) for q_ in np.linspace(0, 6, 61)]]
+    odl = [min(math.hypot(x - bx, y - by) for x, y in mg for d_ in (0, 2.5, 5) for bx, by in [(b[0] - b[2][0] * d_, b[1] - b[2][1] * d_)]) - 4.95 for b in BOKI]
+    print('  magnes w torze / wkręt w boku, najbliżej [mm]:', [round(o_, 1) for o_ in odl])
+    print(f'  wejście do odnogi {2 * (PIA_R + PIA_L + WEJ):.1f} mm (było {2 * (PIA_R + PIA_L):.1f}), piasta koszyczka {2 * KOS_R:.1f}')
     w5, w6 = wkrety_bok(5.0), wkrety_bok(6.0); g5 = wkrety_bok(5.0, 1.0)
     ruch = max(kol(m, q) for q in (w5, w6) for t_ in np.linspace(0, 1, 7) for m in (*rygle(stan(t_)[1], stan(t_)[1]), *[suwak(*poz(i, k)) for i in range(3) for k in (0, 3, 6)][:9 if t_ == 0 else 0]))
     lica = [round(float(v), 2) for v in w5.bounding_box()]
