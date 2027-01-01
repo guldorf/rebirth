@@ -65,6 +65,7 @@ const WIZ = [
   ['klapka_koszyczek_magnes', 'Klapka slotów: koszyczki na magnesy 10 mm'],
   ['klapka_slotow', 'Klapka slotów z zamkiem: 2 tory i trzeci wyżej'],
   ['klapka_wkrety', 'Klapka slotów: wkręty w bokach i składanie'],
+  ['klapka_kolka', 'Klapka slotów: kółka z magnesem na liniach'],
   ['klapka_sprezynki', 'Klapka slotów: sprężynki, które ją unoszą'],
   ['klapka_rygle', 'Klapka slotów: cieńsze zaczepy ze ściętymi narożnikami'],
   ['segment1_wzor', 'Segment 1 pod klapką: białe kreski'],

@@ -70,8 +70,8 @@ POK_PROFIL = [(0, 0), (12.0, 0), (12.0, 0.8), (14.0, 2.8), (14.0, 4.5), (12.5, 5
 SKOK = 6.0                               # ruch rygli
 WYS_R = 4.2                              # rygiel wystaje poza klapkę (w ramkę wchodzi 3,7; schowany kończy się równo ze ścianką — da się włożyć)
 RC, KAT = 6.0, 120.0                     # promień czopów tarczy; czop 1 zamknięte 120°, otwarte 60° (obrót 60° w prawo)
-KX, KX2, FAZA = 27.5, -23.5, 17.0        # x toru górnego i dwóch dolnych, odstęp faz (do 2027-01-01: 10)
-TORY = ((KX2, 66.0), (KX, 21.0), (KX2, -66.0))   # środki torów: lewy, środkowy (wyżej), prawy
+KX, KX2, FAZA = 31.0, -23.5, 17.0        # (górny 31, był 27,5: miejsce na fazy między torem a pokrętłem) x toru górnego i dwóch dolnych, odstęp faz (do 2027-01-01: 10)
+TORY = ((KX2, 66.0), (KX, 25.5), (KX2, -66.0))   # górny przesunięty tak, że pokrętło wypada MIĘDZY dwiema fazami; środki torów: lewy, środkowy (wyżej), prawy
 TOR_L = 3 * FAZA + 7.4                   # pół długości toru (okrągły koszyczek też dojeżdża do nowiu i pełni)
 def poz(i, k): return TORY[i][0], TORY[i][1] - (k - 3) * FAZA   # suwak i na fazie k (nów … pełnia = od lewej, czyli od +y)
 GX = KX - PIA_R - PIA_L                  # krawędź grzebienia płyty N
@@ -82,7 +82,7 @@ KOS_L, KOS_R, KOS_G = 0.4, 5.7, 5.1        # koszyczek magnesu: luz kołnierza w
 KOS_H, KOS_K, KOS_S = 3.7, 1.2, 0.7        # wysokość, grubość kołnierza, sufit nad magnesem
 KOS_NAR = [(sx, sy, a, b) for sx, sy, p in ((1, -1, 0), (1, 1, 1), (-1, 1, 0), (-1, -1, 1)) for a, b in ([(4.6, 6.0), (KW - KOS_L, 3.5)][::-1 if p else 1])]   # kołnierz 14,4 × 12, narożniki 2,5
 # wkręty w bokach: (x, y osi, strona: (sx, 0) długi bok albo (0, sy) krótki), klocek pokrywy w głąb od wnętrza obudowy, koniec otworu od lica boku
-BOKI = [(sx * 30.0, sy * FY, (0, sy), 6.3, 7.6) for sx in (-1, 1) for sy in (-1, 1)] + [(-FX, 0.0, (-1, 0), 5.0, 6.4), *[(FX, y, (1, 0), 5.0, 6.4) for y in (-66.0, 90.0)]]   # bok górnego toru: z dala od magnesu (autor 2027-01-01; był w środku, 4 mm od toru)
+BOKI = [(sx * 30.0, sy * FY, (0, sy), 6.3, 7.6) for sx in (-1, 1) for sy in (-1, 1)] + [(-FX, 0.0, (-1, 0), 5.0, 6.4), *[(FX, y, (1, 0), 5.0, 6.4) for y in (-66.0, 97.0)]]   # bok górnego toru: z dala od magnesu (autor 2027-01-01; był w środku, 4 mm od toru)
 WEJ = 1.0                                # ścięcie wejść do odnóg przy dobrych fazach
 SPR = [(x, sy * y) for x, y in ((-30.0, 126.7), (13.0, 125.0)) for sy in (-1, 1)]   # języczki: x początku garbu, y garbu
 SPR_H, SPR_T0, SPR_N, SPR_P = 1.7, 3.6, 1.8, 2.4   # wysokość garbu, przesuw płyty przy którym zaczyna wciskać, długość najazdu, płaski wierzch
@@ -287,7 +287,7 @@ def faza_2d(k, r, lw=0.6):
 # ---------- muszla ślimaka na wierzchu klapki (autor 2026-12-23) = podpowiedź Fibonacciego do kroku „tabliczki” ----------
 # Na pustej połowie za pokrętłem, w kolorze faz Księżyca (ta sama wkładka klapka_wierzch_znaki). Komory rosną; bez cyfr —
 # regułę („suma dwóch poprzednich”) podaje transmisja po totemach. (Krótko była na spodzie klapki i na spodzie Sowy.)
-MUSZLA_R, MUSZLA_X, MUSZLA_Y = 36.0, 14.5, -88.0      # 2027-01-01: obok górnego toru, z prawej
+MUSZLA_R, MUSZLA_X, MUSZLA_Y = 31.0, 17.4, -88.0      # 2027-01-01: obok górnego toru, z prawej
 def muszla_2d():
     obr, wz = 2.75, 2.75                         # liczba zwojów, ile razy promień rośnie na zwój
     r = lambda o: MUSZLA_R * wz ** (o - obr)
@@ -309,7 +309,7 @@ def muszla_2d():
 
 # Słonecznik po drugiej stronie pokrętła (autor 2026-12-25: „dodaj słonecznik po drugiej stronie, bo goło”) — też z Fibonacciego:
 # 21 płatków i 55 ziaren ułożonych co złoty kąt (spirale jak w prawdziwym).
-SLON_R, SLON_X, SLON_Y = 25.5, 14.5, 110.0
+SLON_R, SLON_X, SLON_Y, SLON_M = 25.5, 17.4, 110.0, 0.86
 def slonecznik_2d():
     s = m3.CrossSection(); zk = math.pi * (3 - math.sqrt(5))
     for n in range(55):                                                      # ziarna Ø1,3 … Ø1,9
@@ -320,7 +320,13 @@ def slonecznik_2d():
     p = m3.CrossSection([pl[::-1] + [(x, -y) for x, y in pl]], m3.FillRule.NonZero)
     p = p - p.offset(-0.85, m3.JoinType.Round) + stadion(a + 2.4, 0, a + 5.9, 0, 0.35)   # obrys + żyłka
     for k in range(21): s += p.rotate(360.0 * k / 21)
-    return s.offset(0.26, m3.JoinType.Round).offset(-0.26, m3.JoinType.Round)   # bez szpar cieńszych niż 0,5
+    return s.scale([SLON_M, SLON_M]).offset(0.26, m3.JoinType.Round).offset(-0.26, m3.JoinType.Round)   # bez szpar cieńszych niż 0,5
+
+
+# Kółko z magnesem (szkatulka.kolko_magnes, z12, Ø21) jeździ po LINII i nie może zasłaniać faz (autor 2027-01-01: „odwróć miejscami fazy
+# i kreski, niech magnes jeździ po linii, a fazy będą odkryte”): fazy od ŚRODKA klapki, FAZ_DX od linii (było 9,4 na zewnątrz, pod kółkiem).
+KOL_R, FAZ_R = 10.5, 3.1                   # promień kółka po zębach, promień Księżyca
+FAZ_DX = KOL_R + FAZ_R + 0.3
 
 
 def znaki_2d():
@@ -330,13 +336,13 @@ def znaki_2d():
         for k in range(7):
             x, y = poz(i, k)
             s += stadion(x - 1.2, y, x + 1.2, y, 0.35)                     # kreska pozycji
-            s += faza_2d(k, 3.9).rotate(-90).translate([x + math.copysign(9.4, x), y])   # faza na zewnątrz toru; czytana od strony dolnych torów, od nowiu (lewo) do pełni
+            s += faza_2d(k, FAZ_R).rotate(-90).translate([x - math.copysign(FAZ_DX, x), y])   # faza od środka klapki, poza kółkiem; czytana od strony dolnych torów, od nowiu (lewo) do pełni
     ra, rb = 17.0, 18.2                                                    # strzałka obrotu w prawo (60°)
-    luk = m3.CrossSection([[(rb * math.cos(math.radians(a)), rb * math.sin(math.radians(a))) for a in np.linspace(120, 50, 30)]
-                           + [(ra * math.cos(math.radians(a)), ra * math.sin(math.radians(a))) for a in np.linspace(50, 120, 30)]], m3.FillRule.NonZero)
+    luk = m3.CrossSection([[(rb * math.cos(math.radians(a)), rb * math.sin(math.radians(a))) for a in np.linspace(100, 50, 30)]
+                           + [(ra * math.cos(math.radians(a)), ra * math.sin(math.radians(a))) for a in np.linspace(50, 100, 30)]], m3.FillRule.NonZero)
     t = math.radians(50); c, sn = math.cos(t), math.sin(t)
     grot = m3.CrossSection([[(15.4 * c, 15.4 * sn), (19.8 * c, 19.8 * sn), (17.6 * math.cos(t - 0.17), 17.6 * math.sin(t - 0.17))]], m3.FillRule.NonZero)
-    s += luk + grot + luk.rotate(180) + grot.rotate(180)
+    s += luk + grot + luk.rotate(214) + grot.rotate(214)           # między fazami, nie co 180°
     return s + muszla_2d().rotate(180).translate([MUSZLA_X, MUSZLA_Y]) + slonecznik_2d().rotate(-90).translate([SLON_X, SLON_Y])
 
 
@@ -531,9 +537,19 @@ def kontrola_sprezynek():
     print(f'    języczek {SPR_L:.0f} × {SPR_W:.0f} × {SK:.1f}: siła {k * h:.2f} N, odkształcenie {100 * od:.2f} % (PLA do ok. 1) | oparcie na dnie segmentu {100 * kol(pod, dn_ + sc_) / pod.volume():.0f} % | garby w jednej bryle z obudową: {len(obudowa().decompose())}')
 
 
+def kontrola_znakow():
+    lin = [(poz(i, k), i, k) for i in range(3) for k in range(7)]; zn = znaki_2d(); md = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1])
+    fz = [(x - math.copysign(FAZ_DX, x), y) for (x, y), _, _ in lin]; kat_ = [(x + d, y + e) for (x, y), _, _ in lin for d in (-KOS_L, 0, KOS_L) for e in np.linspace(-8.5, 8.5, 9)]
+    de = (muszla_2d().rotate(180).translate([MUSZLA_X, MUSZLA_Y]), slonecznik_2d().rotate(-90).translate([SLON_X, SLON_Y])); kf = sum((kolo(FAZ_R + 0.6, *p) for p in fz), m3.CrossSection()); ln = sum((prost(x - 2, x + 2, c - 55, c + 55) for x, c in TORY), m3.CrossSection())
+    st = zn - sum(de, m3.CrossSection()) - sum((kolo(FAZ_R + 0.01, *p) for p in fz), m3.CrossSection()) - ln                       # zostają strzałki
+    cienkie = lambda c, w: sum(q.area() for q in (c - c.offset(-w / 2, m3.JoinType.Round).offset(w / 2 + 0.02, m3.JoinType.Round)).decompose() if q.area() > 0.05)
+    print(f'  znaki: odstęp faza–kółko {min(md(a, b) for a in fz for b in kat_) - KOL_R - FAZ_R + KOS_L:.2f} mm (w pasie jazdy), faza–pokrętło {min(math.hypot(*p) for p in fz) - POK_R - FAZ_R:.2f}, kółko–pokrętło {min(math.hypot(x, 0) for x, _ in TORY if x > 0) - KOL_R - POK_R:.1f}, kółko–brzeg klapki {FX - max(abs(x) for x, _ in TORY) - KOL_R:.1f}'
+          f' | fazy / strzałki {(st ^ kf).area():.2f}, / słonecznik i muszla {sum((d_ ^ kf).area() for d_ in de):.2f}, strzałki {len(st.decompose())} | poza klapką {(zn - prost(-FX + 0.8, FX - 0.8, -FY + 0.8, FY - 0.8)).area():.2f} | linie < 0,42: {cienkie(zn, 0.42):.2f} mm²')
+
+
 def kontrole():
     print('== kontrola (mm³) ==')
-    kontrola_sprezynek()
+    kontrola_znakow(); kontrola_sprezynek()
     O, P = obudowa(False), pokrywa()[0] + pokrywa()[1]          # garby sprężynek osobno (wyżej)
     fix = O + P
     zly = lambda kod: [suwak(*poz(i, k)) for i, k in enumerate(kod)]
