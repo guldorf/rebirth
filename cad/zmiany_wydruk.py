@@ -47,7 +47,7 @@ STRONY = [
    (V2 + 'klapka_kryptexu_baza', 'Klapka kryptexu', 'wieza_v2 / klapka_kryptexu_baza + _sciezki'),
    (V2 + 'klucz_zasilania_baza', 'Klucz zasilania', 'wieza_v2 / klucz_zasilania_baza + _sciezki'),
    (V2 + 'wneka_imitacja_sciana_2', 'Fałszywe wnęki, 3 sztuki', 'wieza_v2 / wneka_imitacja_sciana_2, _6 i _8'),
-   ('wieza__slizg_L', 'Ślizgi: zmiana liczby', 'slizg_L × 7, slizg_P × 2 (pliki bez zmian)'),
+   ('wieza__slizg_L', 'Ślizgi, bez ząbka (1.01)', 'slizg_L × 7, slizg_P × 2'),
    ('schowek_niebo__listwa', 'Listwa zawiasu klapy nieba', 'schowek_niebo / listwa')]),
  ])]
 TEKST = [('5. ZOSTAJE BEZ ZMIAN — nie drukuj drugi raz', '#2e7d32', [

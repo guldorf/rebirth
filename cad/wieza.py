@@ -638,11 +638,12 @@ def segment():
 def slizg(strona=1):
     """ślizg za ścianą (układ segmentu: u, v od dołu segmentu, g od lica); garb po stronie mikroprzełącznika"""
     s = m3.Manifold.cube([2 * SL_U, SL_V1 - SL_V0, SL_T]).translate([-SL_U, SL_V0, SL_G0])
-    s -= m3.Manifold.cube([2 * SZYJ_U + 0.4, SZYJ_V1 - SZYJ_V0 + 0.4, 1.2]).translate([-SZYJ_U - 0.2, SZYJ_V0 - 0.2, SL_G0 - 0.01])
     v0, va, vb, v1, ug, g0, g1 = GARB
     prof = wiel([(SL_U - 0.5, v0), (ug, va), (ug, vb), (SL_U - 0.5, v1)])
     g = prof.extrude(g1 - g0).translate([0, 0, g0])
     s += g + m3.Manifold.cube([SL_U - 0.5, v1 - v0, g1 - g0]).translate([0.5, v0, g0])
+    # kieszeń na szyjkę wycinana NA KOŃCU: do 2027-01-01 podstawa garbu zasypywała jej róg (ząbek 1,3 × 2,2, segment nie wchodził)
+    s -= m3.Manifold.cube([2 * SZYJ_U + 0.4, SZYJ_V1 - SZYJ_V0 + 0.4, 1.2]).translate([-SZYJ_U - 0.2, SZYJ_V0 - 0.2, SL_G0 - 0.01])
     return s if strona > 0 else s.mirror([1, 0, 0])
 
 def segment_w_wiezy(i, gora):
@@ -744,14 +745,14 @@ if __name__ == '__main__':
     print('  półka kryptexu / pierścień 2:', kol(PL, P2), '| półka stoi na półeczkach (styk):', kol(PL.translate([0, 0, -0.3]), P2) > 0)
     # segmenty i ślizgi
     for gora in (False, True):
-        s_k, m_k, pl_k = 0.0, 0.0, 0.0
+        s_k, m_k, pl_k, k_k = 0.0, 0.0, 0.0, 0.0
         for i in SCIANY_SEG:
             sg, sz = segment_w_wiezy(i, gora)
-            s_k += kol(sg + sz, P2)
+            s_k += kol(sg + sz, P2); k_k += kol(sg, sz)
             s = KK.STRONA_MIKRO[i]; u0, u1 = (MIKRO[0], MIKRO[1]) if s > 0 else (-MIKRO[1], -MIKRO[0])
             mk = prost_sc(i, u0, u1, MIKRO[2], MIKRO[3], MIKRO[4], MIKRO[5])
             m_k += kol(sz, mk); pl_k += kol(sz + sg, PL)
-        print(f'  segmenty {"w górze" if gora else "na dole"}: / pierścień 2 {s_k:.3f}, ślizg / mikroprzełącznik {m_k:.3f}, / półka {pl_k:.3f}')
+        print(f'  segmenty {"w górze" if gora else "na dole"}: / pierścień 2 {s_k:.3f}, ślizg / mikroprzełącznik {m_k:.3f}, / półka {pl_k:.3f}, szyjka segmentu / ślizg {k_k:.3f}')
     mk_all = m3.Manifold()
     for i in SCIANY_SEG:
         s = KK.STRONA_MIKRO[i]; u0, u1 = (MIKRO[0], MIKRO[1]) if s > 0 else (-MIKRO[1], -MIKRO[0])
