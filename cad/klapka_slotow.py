@@ -250,18 +250,20 @@ def pok_rowki():
 
 def strzalka_2d():
     """strzałka obrotu w prawo na wierzchu pokrętła (autor 2027-01-01: „strzałki nie widać czego dotyczą, jedną można dać na pokrętło”)"""
-    p = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a))); A = np.linspace(125, -85, 60)
-    s = m3.CrossSection([[p(7.5, a) for a in A[::-1]] + [p(5.7, a) for a in A]], m3.FillRule.NonZero) + kolo(0.9, *p(6.6, 125), 24)
-    return (s + m3.CrossSection([[p(9.3, -83), p(3.9, -83), p(6.9, -126)]], m3.FillRule.EvenOdd)).simplify(0.01)
+    p = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a))); A = np.linspace(125, -95, 60)
+    s = m3.CrossSection([[p(5.5, a) for a in A[::-1]] + [p(4.7, a) for a in A]], m3.FillRule.NonZero) + kolo(0.4, *p(5.1, 125), 24)
+    s += m3.CrossSection([[p(6.6, -92), p(3.6, -92), p(5.3, -128)]], m3.FillRule.EvenOdd)
+    return (s + stadion(7.6, 0, 10.0, 0, 0.5)).simplify(0.01)              # + kreska: położenie początkowe u góry, otwarte 60° w prawo
 
 
-def pokretlo_znak(kat=KAT):              # wkładka w 2. kolorze; bez niej zostaje rowek 0,6
-    z = FT + 0.2 + POK_H; return ext(strzalka_2d(), z - 0.6, z).rotate([0, 0, kat - KAT])
+POK_ZN = 0.16                            # głębokość strzałki i kreski: 1 warstwa (autor 2027-01-01; było 0,6)
+def pokretlo_znak(kat=KAT):              # wkładka w 2. kolorze; bez niej zostaje rowek 0,16
+    z = FT + 0.2 + POK_H; return ext(strzalka_2d(), z - POK_ZN, z).rotate([0, 0, kat - KAT])
 
 
 def pokretlo(kat=KAT):
     p = m3.CrossSection([POK_PROFIL], m3.FillRule.NonZero).revolve(SEGN).translate([0, 0, FT + 0.2]) - ext(pok_rowki(), FT, FT + POK_H + 1)
-    p -= ext(strzalka_2d(), FT + 0.2 + POK_H - 0.6, FT + POK_H + 1)
+    p -= ext(strzalka_2d(), FT + 0.2 + POK_H - POK_ZN, FT + POK_H + 1)
     p -= czop(CZ_LUZ, z0=0) - slupek()                                    # gniazdo na czop tarczy (dno siada na czopie), w środku słupek z gwintem
     for i in range(3): p -= ext(kolo(CZ_R + CZ_LUZ + 0.1 * (i + 1)), 0, FT + 0.2 + 0.3 - 0.1 * i)   # fazka wejścia
     p += slupek() - ext(prost(-9, 9, -9, 9), CZ_Z + 0.005, 20)
