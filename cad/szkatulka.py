@@ -483,21 +483,17 @@ def strzalka(pts, w=LW, grot=1.8):
     return s + m3.CrossSection([[tip, lw_(math.radians(150)), lw_(math.radians(-150))]], m3.FillRule.NonZero)
 
 
+SL_R = 7.0                               # słońce z muszlą na środku płytki
+
+
 def gwiazdka(u, v, r, wew):
     return m3.CrossSection([[(u + q * math.cos(math.radians(90 + 45 * i)), v + q * math.sin(math.radians(90 + 45 * i))) for i in range(8) for q in [(r, wew)[i % 2]]]], m3.FillRule.NonZero)
-
-
-def chmura(u, v, kola, w=0.55):
-    """obrys chmury z płaskim spodem na wysokości v; kola = [(x, y, r)] względem (u, v)"""
-    c = sum((kolo2d(r, u + x, v + y, 64) for x, y, r in kola), m3.CrossSection()); x0, _, x1, _ = c.bounds()
-    c = (c + prost2d(u + kola[1][0], u + kola[2][0], v, v + 1.5)) ^ prost2d(x0, x1, v, v + 30)
-    return c - c.offset(-w, m3.JoinType.Round)
 
 
 def podpowiedz_2d():
     """rysunek w układzie PATRZĄCEGO (u w prawo, v w górę = do przodu szkatułki, gdy wieczko otwarte); płytka 0…PL_W × 0…PL_H.
     Cała klapka slotów w pomniejszeniu: tory i pozycje suwaków wprost z klapka_slotow.poz, przy każdym torze jeden duży Księżyc; bez slotów
-    i bez słonecznika (autor 2027-01-01). Styl „Księżycowa noc” (autor 2027-01-01, wybór z 2): promienie, gwiazdki, chmury, bez napisów."""
+    i bez słonecznika (autor 2027-01-01). Styl „Księżycowa noc” (autor 2027-01-01, wybór z 2): promienie, gwiazdki, w środku słońce z muszlą; bez napisów, chmur i pokrętła."""
     import klapka_slotow as KL_
     assert tuple(KL_.KSIEZYC) == tuple(KSIEZYC), 'płytka i zamek klapki mają różne kombinacje'
     J = m3.JoinType.Round; C, Si = (lambda a: math.cos(math.radians(a))), (lambda a: math.sin(math.radians(a)))
@@ -508,11 +504,17 @@ def podpowiedz_2d():
         t += odcinek(us[0] - 1.2, v, us[6] + 1.2, v, 0.5)
         for u in us: t += odcinek(u, v - 0.9, u, v + 0.9, 0.5)
         f = (us[k], v + d * 6.6); fazy.append(f); t += kolo2d(1.35, us[k], v, 32) + faza_2d(k, 4.4).translate([*f])      # suwak na torze i jego faza
-    t += kolo2d(3.2, cx, kv, 40) + ((kolo2d(5.4, cx, kv, 48) - kolo2d(4.8, cx, kv, 48)) ^ prost2d(cx - 6, cx + 6, kv + 0.6, kv + 6))   # pokrętło w prawo
-    t += m3.CrossSection([[(cx + 3.8, kv + 1.0), (cx + 6.4, kv + 1.0), (cx + 5.1, kv - 1.2)]], m3.FillRule.NonZero)
-    mu, mv = U(KL_.MUSZLA_Y), 41.5; sp = []                                # muszla: gdzie góra klapki
-    for a in np.arange(0, 2.35 * 2 * math.pi, 0.18): q = 0.75 * math.exp(0.155 * a); sp.append((mu - q * math.cos(a), mv + q * math.sin(a)))
-    for a, b in zip(sp[:-1], sp[1:]): t += odcinek(*a, *b, 0.6)
+    # SŁOŃCE z muszlą w środku i promieniami przez całą długość płytki, w pasie między torami (autor 2027-01-01; zamiast pokrętła i chmur)
+    sp = [(0.61 * math.exp(0.155 * a) * -math.cos(a), 0.61 * math.exp(0.155 * a) * math.sin(a)) for a in np.arange(0, 2.35 * 2 * math.pi, 0.15)]; n_ = round(2 * math.pi / 0.15)
+    mu = sum((odcinek(*a, *b, 0.6) for a, b in zip(sp[:-1], sp[1:])), m3.CrossSection())
+    for i in range(len(sp) - 2, len(sp) - n_, -5): mu += odcinek(*sp[i], *sp[i - n_], 0.45)                  # przegrody komór
+    o = mu.bounds(); t += mu.translate([cx - (o[0] + o[2]) / 2, kv - (o[1] + o[3]) / 2]) + (kolo2d(SL_R, cx, kv, 96) - kolo2d(SL_R - 0.7, cx, kv, 96))
+    pas = prost2d(5.0, PL_W - 5.0, kv - 9.2, kv + 9.2); pr = m3.CrossSection()
+    for a, r0 in ((0, 0.9), (4.6, 6.0), (9.4, 0.9), (14.6, 5.0), (20.5, 0.9), (29, 0.8), (40, 0.7), (54, 0.7), (71, 0.7), (90, 0.7)):
+        for b in {a, 180 - a, -a, a - 180}:                                # promień: klin 0,5 przy słońcu → 1,0 przy brzegu
+            d0, d1 = SL_R + r0, 42.0; w0, w1 = 0.25, 0.5
+            pr += m3.CrossSection([[(d0, -w0), (d1, -w1), (d1, w1), (d0, w0)]], m3.FillRule.NonZero).rotate(b).translate([cx, kv])
+    t += pr ^ pas
     s = ramka(1.6, 1.6, PL_W - 1.6, PL_H - 1.6); w = prost2d(3.6, PL_W - 3.6, 3.6, PL_H - 3.6)                   # ramka z wciętymi rogami
     for u, su in ((3.6, 1), (PL_W - 3.6, -1)):
         for v, sv in ((3.6, 1), (PL_H - 3.6, -1)): w -= kolo2d(7.0, u, v, 64); s += gwiazdka(u + su * 2.3, v + sv * 2.3, 2.4, 0.75)
@@ -521,11 +523,9 @@ def podpowiedz_2d():
         for a in range(0, 360, 18):
             r = 6.5 if a % 36 else 7.1; g = odcinek(u + 5.2 * C(a), v + 5.2 * Si(a), u + r * C(a), v + r * Si(a), 0.5)
             if (g ^ t.offset(0.5, J)).area() < 1e-6 and 4.5 < v + 7.1 * Si(a) < PL_H - 4.5: s += g
-    for u, v, kl, x0, x1 in ((20.0, 27.6, ((-6.2, 0.9, 2.3), (-2.2, 2.4, 3.3), (3.0, 1.7, 2.7), (6.8, 0.7, 1.9)), 8.5, 36.0), (70.5, 26.4, ((-6.8, 0.7, 1.9), (-3.0, 1.7, 2.7), (2.2, 2.4, 3.3), (6.2, 0.9, 2.3)), 55.5, 82.0)):
-        s += chmura(u, v, kl) + odcinek(x0, v - 1.5, u + 3.5, v - 1.5, 0.5) + odcinek(u + 5.2, v - 1.5, x1, v - 1.5, 0.5) + odcinek(x0 + 5, v - 3.0, x1 - 6, v - 3.0, 0.5)     # chmury (bez napisów — autor 2027-01-01)
     zaj = (s + t).offset(0.8, J)
     for u, v, r in ((13, 49.5, 2.3), (9.6, 41.5, 1.5), (17.5, 44.2, 1.4), (23.5, 49.5, 1.7), (31, 47, 1.4), (37.5, 50.5, 1.9), (56.5, 50, 1.5), (57.5, 44.5, 1.4), (63, 52, 1.5),
-                    (80.5, 46, 1.7), (79, 39, 1.4), (34.5, 32.0, 1.7), (9.3, 33.5, 1.4), (30.5, 35.5, 1.3), (57.0, 32.5, 1.7), (81.5, 32.5, 1.5), (61.5, 35.6, 1.3), (45, 21, 1.9), (41.2, 13.5, 1.4), (48.8, 13.0, 1.6), (45, 8.3, 1.4), (10.2, 14, 1.6), (33.5, 11, 1.6), (37, 8, 1.3), (79.7, 15, 1.4), (76, 8, 1.3)):
+                    (80.5, 46, 1.7), (79, 39, 1.4), (69.5, 47.5, 2.1), (64.5, 43.5, 1.4), (74, 42.5, 1.5), (41.2, 13.5, 1.4), (48.8, 13.0, 1.6), (45, 8.3, 1.4), (10.2, 14, 1.6), (33.5, 11, 1.6), (37, 8, 1.3), (79.7, 15, 1.4), (76, 8, 1.3)):
         g = gwiazdka(u, v, r, max(0.5, r * 0.32))
         if (g ^ zaj).area() < 1e-6: s += g
     s = (s + t) ^ prost2d(0, PL_W, 0, PL_H); s = s.offset(0.2, J).offset(-0.2, J)                                 # zalewa szpary < 0,4
