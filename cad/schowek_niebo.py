@@ -10,7 +10,7 @@
 #                  (z długopisu, Ø ok. 5 × 10–12), która po zwolnieniu zamka uchyla klapę
 #   uchwyt_serwa — kołyska serwa SG90 przyklejona do segmentu 4; krótkie ramię orczyka (ok. 10 mm) wchodzi pod wargę haka klapy
 # Przewód serwa: wnęką segmentu 3 (segment z dwóch części) do zawiasu 2|3 i dalej do wieży (otwór Ø5 w wierzchu segmentu 3
-# przy narożniku 3|4 — wywiercić przy montażu).
+# przy narożniku 3|4, od 2027-01-01 w pliku — przejscia.py).
 # Sprawdza w przekroju: luz do wieży w zamkniętym pudełku, otwieranie klapy (0–75°) bez ocierania, zamek (zamknięty trzyma,
 # otwarty puszcza). Podgląd: cad/podglad/schowek_niebo.png. Uruchom: python cad/schowek_niebo.py → cad/stl/schowek_niebo/
 import os, math

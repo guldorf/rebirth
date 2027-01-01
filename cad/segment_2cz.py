@@ -20,6 +20,7 @@
 import os, sys, math
 import numpy as np, manifold3d as m3, trimesh
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import przejscia as PZ                    # przewody przez zawiasy 1|2 i 2|3 (2027-01-01)
 from scianka_wzor import wczytaj, L, W, T, E, OUT, WGL, plik_sc
 
 SEGMENTY = (2, 3, 4)
@@ -134,8 +135,12 @@ def segment(n):
         import zawias_zamka as ZZ                                   # przód segmentu 2: zawias zamka z tunelem na przewody (test OK, autor 2026-12-26)
         kn, kan = (ZZ.na_segment(q) for q in ZZ.koniec_segmentu(KON + 0.5))
         baza, sz, sw = baza + kn - kan, sz - kn - kan, sw - kn - kan
+        ok = PZ.kanal_seg2() + PZ.okno_krawedzi(ST.X0 + 3)            # przewody: prawa krawędź 2|3, lewa 1|2 (prosto w kanał zawiasu wieży)
+        baza = baza + PZ.zaslepka() - ok; sz, sw = sz - ok, sw - ok
         calosc = baza + sz + sw
         kiesz += pudlo(PAS + 4, W - PAS - 4, LK - 0.01, LK + JEZ_L + 0.4, JEZ_Z[0] - 0.2, JEZ_Z[1] + 0.2)
+    if n == 3:
+        ok = PZ.okno_krawedzi(PAS + 0.1); baza, sz, sw = baza - ok, sz - ok, sw - ok; calosc = baza + sz + sw
     tacka = calosc - kiesz - wk_t
     dod = m3.Manifold()                                             # segment 2: rowki pod pierścieniami, otwór śruby
     if n == 2:
@@ -161,6 +166,7 @@ def segment(n):
         gn, gsc = gniazda(); wyc, bel = sprezynki()
         wz += gsc.extrude(T - DNO - 0.1).translate([0, 0, DNO + 0.1])
         wz = wz - gn.extrude(T + 2).translate([0, 0, -1]) - wyc + bel
+        xo, yo, ro = PZ.OTW_SERWA; wz -= m3.Manifold.cylinder(T + 2, ro, ro, 40).translate([xo, yo, -1])      # przewód serwa klapy nieba
     if n == 2:
         xs, ys, rs = S2_SRUBA
         wz += m3.Manifold.cylinder(T - DNO - 0.1, rs + 1.6, rs + 1.6, 48).translate([xs, ys, DNO + 0.1])     # tulejka śruby do dna

@@ -408,6 +408,8 @@ def wneki_wierzchu():
     for y in SLOTY_Y: m += slot_pelny(SLOT_X, y, kanal_do=ROW_X, luz=SLOT_LUZ)
     x0, x1, y0, ya, yb, zs = KOR
     m += ext(prost(x0, x1, y0, yb), 0, zs) + ext(prost(8.0, x1, ya, yb), 0, zs) + ext(prost(8.0, 26.0, ya, WYJ[1]), 0, zs) + ext(prost(3.0, 26.0, *WYJ[:2]), 0, WYJ[2])
+    import przejscia as PZ
+    m += ext(prost(x1 - 1, SZ_W - 3.0, *PZ.Y_P), 0, PZ.Z_P[1] + 0.2)                                   # z korytarza do okna zawiasu 1|2
     for y in SLOTY_Y: m += ext(prost(SLOT_X + 5.0, x0 + 1, y - 7.0, y + 1.5), 0, 5.4)                 # szersze dojście od złącza (pod półką uszu)
     for x, y in SKR: m -= ext(prost(x - 4.5, x + 4.5, y - 4.0, y + 4.0), -1, 20)                       # słupki wkrętów ramki w korytarzu
     for y in SLOTY_Y[:-1]: m -= ext(prost(*ZEB[:2], y + SLOT_DY / 2 - ZEB[2], y + SLOT_DY / 2 + ZEB[2]), -1, 20)
@@ -464,7 +466,8 @@ def segment1_zewn():
     b, s, bw = (wczytaj(plik_sc(1, n)) for n in ('baza', 'sciezki_zewn', 'bialy_wewn'))
     kiesz = _wzdluz(_profil(0), KON_Y, 300 - KON_Y) ^ ext(prost(-1, SZ_W + 1, -1, 301), SKORA, 20)
     wyl = ext(prost(-1.0, 9.0, *WYJ[:2]), SKORA, 9.0)                            # wylot przewodów przez pas przy zawiasie 1|5
-    b = (b + bw) - kiesz - _wkrety(True) - wyl
+    import przejscia as PZ                                                       # zasilanie schowka: okno zawiasu 1|2 (2027-01-01)
+    b = (b + bw) + PZ.zaslepka() - kiesz - _wkrety(True) - wyl - PZ.okno_knykcia(PAS_X + 0.1)
     for y in SLOTY_Y: b += podporki_uszu(SLOT_X, y)
     return b, s
 
