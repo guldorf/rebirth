@@ -128,7 +128,7 @@ def sloty():
           czesc('rygiel_n', ws(n), 'rygiel N', '#c9a24a', (0, 35, 35), 'klapka_rygiel_n.stl'),
           czesc('rygiel_s', ws(s), 'rygiel S', '#c9a24a', (0, -35, 35), 'klapka_rygiel_s.stl'),
           czesc('tarcza', ws(S.tarcza(S.KAT)), 'tarcza', '#b8693a', (0, 0, 50), 'klapka_tarcza.stl'),
-          czesc('pokretlo', ws(S.pokretlo()), 'pokrętło', '#e0c06a', (0, 0, 65), 'klapka_pokretlo.stl')]
+          czesc('pokretlo', ws(S.pokretlo()), 'pokrętło', '#e0c06a', (0, 0, 65), 'klapka_pokretlo.stl'), czesc('pokretlo_strzalka', ws(S.pokretlo_znak()), 'strzałka na pokrętle', '#2a1d10', (0, 0, 65), 'klapka_pokretlo_strzalka.stl')]
     for i, k in enumerate(S.KSIEZYC):
         cz.append(czesc(f'suwak_{i + 1}', ws(S.suwak(*S.poz(i, k))), f'koszyczek {i + 1} (magnes)', '#a55a2e', (0, 0, 80), 'klapka_koszyczek_prostokatny.stl'))
     cz += [czesc('wierzch', ws(W_), 'klapka — wierzch', '#d9c48a', (0, 0, 100), 'klapka_wierzch.stl'), czesc('znaki', ws(Z_), 'klapka — znaki faz', '#2a1d10', (0, 0, 100), 'klapka_wierzch_znaki.stl')]

@@ -18,7 +18,7 @@
 #   - pokrywa z wypełnieniem (tory suwaków, gniazdo tarczy), na wierzchu fazy Księżyca przy każdym torze i strzałka obrotu
 #     (znaki zlicowane w drugim kolorze). Od 2026-12-24 (autor: „tak, na spód”) przykręcona 4 wkrętami M2 × 5
 #     stożkowymi OD SPODU obudowy — wierzch bez otworów, do wkrętów jest dostęp dopiero po wyjęciu klapki.
-#   - pokrętło Ø28 × 6 z podcięciem pod palce. Od 2026-12-29 (autor: trójkąt za słaby, pokrętło przekręcało się w miejscu) tarcza ma czop
+#   - pokrętło Ø24 × 6 (do 2027-01-01 Ø28) z podcięciem pod palce. Od 2026-12-29 (autor: trójkąt za słaby, pokrętło przekręcało się w miejscu) tarcza ma czop
 #     Ø16, który wchodzi 4 mm w pokrętło jako sześciokąt z jednym ściętym rogiem; od spodu ściąga je piąty wkręt M2 × 8.
 # 2026-12-25: UKŁAD OD NOWA (autor, rysunek: tory w pasie przy brzegu, z dala od złączy pogo — ich magnesy trzymałyby środkowy
 #   suwak, a piny wystają ok. 1 mm): 3 tory JEDEN ZA DRUGIM wzdłuż jednego długiego boku (x = KX), po 7 faz co 10 mm. Płyta N idzie
@@ -65,8 +65,8 @@ AR = A1 - RYG_LUZ                          # wierzch płyt i zaczepów
 B0, C0 = A1 + 0.2, FT - 1.0                   # spód wypełnienia pokrywy / spód płyty pokrywy (wierzch FT)
 SUW0, SUW1 = A1 + 0.1, FT - 1.2               # górna część suwaka (w torze pokrywy, 0,2 pod nią); piasta niżej, do dna obudowy
 PIA_R, PIA_L = 5.75, 0.4                 # piasta z magnesem w warstwie rygli i jej luz w kanale
-POK_R, POK_H = 14.0, 5.9                 # pokrętło Ø28 × 6 (autor 2026-12-24: „jak jest więcej luzu, możesz powiększyć pokrętło”; było Ø22 × 3)
-POK_PROFIL = [(0, 0), (12.0, 0), (12.0, 0.8), (14.0, 2.8), (14.0, 4.5), (12.5, 5.9), (0, 5.9)]   # (r, z): podcięcie pod palce, faza u góry
+POK_R, POK_H = 12.0, 5.9                 # pokrętło Ø24 × 6 (autor 2027-01-01: „czy pokrętło nie zasłania faz?” — od 2026-12-24 było Ø28; autor 2026-12-24: „jak jest więcej luzu, możesz powiększyć pokrętło”; było Ø22 × 3)
+POK_PROFIL = [(0, 0), (10.3, 0), (10.3, 0.8), (12.0, 2.6), (12.0, 4.5), (10.8, 5.9), (0, 5.9)]   # (r, z): podcięcie pod palce, faza u góry
 SKOK = 6.0                               # ruch rygli
 WYS_R = 4.2                              # rygiel wystaje poza klapkę (w ramkę wchodzi 3,7; schowany kończy się równo ze ścianką — da się włożyć)
 RC, KAT = 6.0, 120.0                     # promień czopów tarczy; czop 1 zamknięte 120°, otwarte 60° (obrót 60° w prawo)
@@ -245,12 +245,23 @@ def wkret_tarczy(l=8.0):                 # M2 stożkowy (rdzeń Ø1,6), łeb ró
 
 
 def pok_rowki():
-    return sum((kolo(1.3, (POK_R + 0.4) * math.cos(i * math.pi / 10), (POK_R + 0.4) * math.sin(i * math.pi / 10), 24) for i in range(20)), m3.CrossSection())
+    return sum((kolo(1.3, (POK_R + 0.4) * math.cos(i * math.pi / 9), (POK_R + 0.4) * math.sin(i * math.pi / 9), 24) for i in range(18)), m3.CrossSection())
+
+
+def strzalka_2d():
+    """strzałka obrotu w prawo na wierzchu pokrętła (autor 2027-01-01: „strzałki nie widać czego dotyczą, jedną można dać na pokrętło”)"""
+    p = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a))); A = np.linspace(125, -85, 60)
+    s = m3.CrossSection([[p(7.5, a) for a in A[::-1]] + [p(5.7, a) for a in A]], m3.FillRule.NonZero) + kolo(0.9, *p(6.6, 125), 24)
+    return (s + m3.CrossSection([[p(9.3, -83), p(3.9, -83), p(6.9, -126)]], m3.FillRule.EvenOdd)).simplify(0.01)
+
+
+def pokretlo_znak(kat=KAT):              # wkładka w 2. kolorze; bez niej zostaje rowek 0,6
+    z = FT + 0.2 + POK_H; return ext(strzalka_2d(), z - 0.6, z).rotate([0, 0, kat - KAT])
 
 
 def pokretlo(kat=KAT):
     p = m3.CrossSection([POK_PROFIL], m3.FillRule.NonZero).revolve(SEGN).translate([0, 0, FT + 0.2]) - ext(pok_rowki(), FT, FT + POK_H + 1)
-    p -= ext(stadion(3.0, 0, 10.5, 0, 1.0), FT + POK_H - 0.6, FT + POK_H + 1)   # wskaźnik (rowek)
+    p -= ext(strzalka_2d(), FT + 0.2 + POK_H - 0.6, FT + POK_H + 1)
     p -= czop(CZ_LUZ, z0=0) - slupek()                                    # gniazdo na czop tarczy (dno siada na czopie), w środku słupek z gwintem
     for i in range(3): p -= ext(kolo(CZ_R + CZ_LUZ + 0.1 * (i + 1)), 0, FT + 0.2 + 0.3 - 0.1 * i)   # fazka wejścia
     p += slupek() - ext(prost(-9, 9, -9, 9), CZ_Z + 0.005, 20)
@@ -310,7 +321,8 @@ def muszla_2d():
 # (słonecznik po drugiej stronie pokrętła: 2026-12-25 dodany, 2027-01-01 usunięty na prośbę autora)
 
 # Kółko z magnesem (szkatulka.kolko_magnes, z12, Ø21) jeździ po LINII i nie może zasłaniać faz (autor 2027-01-01: „odwróć miejscami fazy
-# i kreski, niech magnes jeździ po linii, a fazy będą odkryte”): fazy od ŚRODKA klapki, FAZ_DX od linii (było 9,4 na zewnątrz, pod kółkiem).
+# i kreski, niech magnes jeździ po linii, a fazy będą odkryte”): fazy FAZ_DX od linii (było 9,4, pod kółkiem), po stronie graczy (−x), żeby
+# kółko ani pokrętło ich nie chowało, gdy patrzy się pod kątem.
 KOL_R, FAZ_R = 10.5, 3.1                   # promień kółka po zębach, promień Księżyca
 FAZ_DX = KOL_R + FAZ_R + 0.3
 
@@ -322,13 +334,7 @@ def znaki_2d():
         for k in range(7):
             x, y = poz(i, k)
             s += stadion(x - 1.2, y, x + 1.2, y, 0.35)                     # kreska pozycji
-            s += faza_2d(k, FAZ_R).rotate(-90).translate([x - math.copysign(FAZ_DX, x), y])   # faza od środka klapki, poza kółkiem; czytana od strony dolnych torów, od nowiu (lewo) do pełni
-    ra, rb = 17.0, 18.2                                                    # strzałka obrotu w prawo (60°)
-    luk = m3.CrossSection([[(rb * math.cos(math.radians(a)), rb * math.sin(math.radians(a))) for a in np.linspace(100, 50, 30)]
-                           + [(ra * math.cos(math.radians(a)), ra * math.sin(math.radians(a))) for a in np.linspace(50, 100, 30)]], m3.FillRule.NonZero)
-    t = math.radians(50); c, sn = math.cos(t), math.sin(t)
-    grot = m3.CrossSection([[(15.4 * c, 15.4 * sn), (19.8 * c, 19.8 * sn), (17.6 * math.cos(t - 0.17), 17.6 * math.sin(t - 0.17))]], m3.FillRule.NonZero)
-    s += luk + grot + luk.rotate(214) + grot.rotate(214)           # między fazami, nie co 180°
+            s += faza_2d(k, FAZ_R).rotate(-90).translate([x - FAZ_DX, y])   # faza zawsze POD linią (od strony graczy), poza kółkiem i przed pokrętłem; czytana od strony dolnych torów, od nowiu (lewo) do pełni
     return s + muszla_2d().rotate(180).translate([MUSZLA_X, MUSZLA_Y])
 
 
@@ -525,12 +531,14 @@ def kontrola_sprezynek():
 
 def kontrola_znakow():
     lin = [(poz(i, k), i, k) for i in range(3) for k in range(7)]; zn = znaki_2d(); md = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1])
-    fz = [(x - math.copysign(FAZ_DX, x), y) for (x, y), _, _ in lin]; kat_ = [(x + d, y + e) for (x, y), _, _ in lin for d in (-KOS_L, 0, KOS_L) for e in np.linspace(-8.5, 8.5, 9)]
+    fz = [(x - FAZ_DX, y) for (x, y), _, _ in lin]; kat_ = [(x + d, y + e) for (x, y), _, _ in lin for d in (-KOS_L, 0, KOS_L) for e in np.linspace(-8.5, 8.5, 9)]
     de = (muszla_2d().rotate(180).translate([MUSZLA_X, MUSZLA_Y]),); kf = sum((kolo(FAZ_R + 0.6, *p) for p in fz), m3.CrossSection()); ln = sum((prost(x - 2, x + 2, c - 55, c + 55) for x, c in TORY), m3.CrossSection())
-    st = zn - sum(de, m3.CrossSection()) - sum((kolo(FAZ_R + 0.01, *p) for p in fz), m3.CrossSection()) - ln                       # zostają strzałki
+    cien = lambda el, prof: max((kolo(FAZ_R, *p) ^ sum((kolo(r + 0.01, z / math.tan(math.radians(el)), 0) for r, z in prof), m3.CrossSection())).area() / kolo(FAZ_R).area() for p in fz)   # ile fazy chowa pokrętło, patrząc od strony graczy
+    gest = [(float(np.interp(z, [q[1] for q in POK_PROFIL[1:-1]], [q[0] for q in POK_PROFIL[1:-1]])), 0.2 + z) for z in np.linspace(0, POK_H, 20)]
+    print('  najgorsza faza schowana za pokrętłem, wzrok pod kątem 60 / 45 / 35°:', [f'{100 * cien(el, gest):.0f} %' for el in (60, 45, 35)])
     cienkie = lambda c, w: sum(q.area() for q in (c - c.offset(-w / 2, m3.JoinType.Round).offset(w / 2 + 0.02, m3.JoinType.Round)).decompose() if q.area() > 0.05)
     print(f'  znaki: odstęp faza–kółko {min(md(a, b) for a in fz for b in kat_) - KOL_R - FAZ_R + KOS_L:.2f} mm (w pasie jazdy), faza–pokrętło {min(math.hypot(*p) for p in fz) - POK_R - FAZ_R:.2f}, kółko–pokrętło {min(math.hypot(x, 0) for x, _ in TORY if x > 0) - KOL_R - POK_R:.1f}, kółko–brzeg klapki {FX - max(abs(x) for x, _ in TORY) - KOL_R:.1f}'
-          f' | fazy / strzałki {(st ^ kf).area():.2f}, / muszla {sum((d_ ^ kf).area() for d_ in de):.2f}, strzałki {len(st.decompose())} | poza klapką {(zn - prost(-FX + 0.8, FX - 0.8, -FY + 0.8, FY - 0.8)).area():.2f} | linie < 0,42: {cienkie(zn, 0.42):.2f} mm²')
+          f' | fazy / muszla {sum((d_ ^ kf).area() for d_ in de):.2f} | poza klapką {(zn - prost(-FX + 0.8, FX - 0.8, -FY + 0.8, FY - 0.8)).area():.2f} | linie < 0,42: {cienkie(zn, 0.42):.2f} mm²')
 
 
 def kontrole():
@@ -627,7 +635,7 @@ def podglad(plik):
         ax.set_xlim(-FY - 8, FY + 8); ax.set_ylim(-FX - 8, FX + 8)
     a0 = axs[0]
     rys(a0, prost(-FX, FX, -FY, FY), fc='#3a2a1a', ec='none'); rys(a0, znaki_2d(), fc='#d9c48a', ec='none')
-    rys(a0, kolo(POK_R) - pok_rowki(), fc='#b08a48', ec='none'); rys(a0, stadion(3.0, 0, 10.5, 0, 1.0), fc='#2a1d10', ec='none')
+    rys(a0, kolo(POK_R) - pok_rowki(), fc='#b08a48', ec='none'); rys(a0, strzalka_2d(), fc='#2a1d10', ec='none')
     for i, k in enumerate(KSIEZYC): rys(a0, kolo(4.95, *poz(i, k)), fc='#8a8f96', ec='none', alpha=0.55)
     a1 = axs[1]
     rys(a1, prost(-FX, FX, -FY, FY) - prost(-IX, IX, -IY, IY), fc='#4a3a28', ec='none')
@@ -651,7 +659,7 @@ if __name__ == '__main__':
     n, s = rygle(0, 0)
     obr = lambda m: m.rotate([180, 0, 0])               # wierzchem do stołu
     czesci = [('klapka_obudowa', obudowa(), None), ('klapka_rygiel_n', obr(n), None), ('klapka_rygiel_s', obr(s), None),
-              ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', obr(pokretlo()), None),
+              ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', _do_stl(obr(pokretlo()).translate([0, 0, FT + 0.2 + POK_H])), 0), ('klapka_pokretlo_strzalka', obr(pokretlo_znak()), -(FT + 0.2 + POK_H)),
               ('klapka_wierzch', obr(W_), -FT), ('klapka_wierzch_znaki', obr(Z_), -FT),
               *((f'segment1_{n_}', _do_stl(m_.rotate([180, 0, 0]).translate([0, 300, h_])), 0) for n_, m_, h_ in zip(('dno_baza', 'dno_sciezki', 'ramka'), segment1_czesci(), (DNO_P, DNO_P, DNO_P + FT))), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),
