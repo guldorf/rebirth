@@ -33,7 +33,7 @@ def zbierz():
     for id_, m, k in (('blat', b, ZL), ('blat', s, BI), ('sloty', dn, ZL), ('sloty', sc, BI), ('sloty', ra, ZL)): d('plansza', id_, m, k, S1)
     for n, ramka, S in ((2, 'plansza', seg(-SZ)), (3, 'plansza', seg(0)), (4, 's4', seg(0, -3.0))):
         for q, k in (('zewn_baza', ZL), ('zewn_sciezki', BI), ('zewn_bialy', BI)): d(ramka, 'blat', st(f'{PW}segment_{n}_{q}.stl'), k, S)
-        for q, k in (('wewn_baza', ZL), ('wewn_bialy', BI)): d(ramka, 'blat', odw(st(f'{PW}segment_{n}_{q}.stl')), k, S)
+        for q, k in ((('wewn_zlote', ZL), ('wewn_biale', BI)) if n > 2 else (('wewn_baza', ZL), ('wewn_bialy', BI))): d(ramka, 'blat', odw(st(f'{PW}segment_{n}_{q}.stl')), k, S)
     # ścianki 5 (pod trybami) i 6 (podniesiona)
     for q, k in (('baza', ZL), ('sciezki_zewn', BI), ('bialy_wewn', BI)):
         d('plansza', 'schowek', st(f'{PW}segment_5_{q}.stl'), k, seg(-3 * SZ)); d('s6', 'schowek', st(f'{PW}scianka_6_{q}.stl'), k, seg(-SZ, -3.0))

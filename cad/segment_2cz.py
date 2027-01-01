@@ -13,7 +13,9 @@
 # Segment 2 od 2026-12-26: na przednim końcu knykcie zawiasu zamka z przejściem na przewody w osi (cad/zawias_zamka.py, test OK).
 # Dotyczy ścianek 2, 3, 4 (blat). Ścianka 1 = segment ze slotami (klapka_slotow.py), 5 i 6 = schowek — bez zmian (autor).
 # Pliki: cad/stl/pudelko_wzor/segment_<n>_zewn_baza / _zewn_sciezki / _zewn_bialy (1 obiekt, spodem do stołu)
-#        i segment_<n>_wewn_baza / _wewn_bialy (1 obiekt, blatem do stołu — plik już obrócony).
+#        i wierzch (1 obiekt, blatem do stołu — plik już obrócony): segment 2 _wewn_baza / _wewn_bialy; segmenty 3 i 4 _wewn_biale / _wewn_zlote.
+# Segmenty 3 i 4 od 2027-01-01 (autor: „całe białe ze złotymi liniami, a od środka też białe”): cały wierzch z białego filamentu, złote są tylko
+#   linie wpuszczone 0,6 mm od strony blatu. Wcześniej wierzch był złoty z białą warstwą 0,6. Rysunek linii i kształt bez zmian.
 # Uruchom: python cad/segment_2cz.py (po scianka_wzor.py) + podgląd cad/podglad/segment_2cz.png
 import os, sys, math
 import numpy as np, manifold3d as m3, trimesh
@@ -21,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scianka_wzor import wczytaj, L, W, T, E, OUT, WGL, plik_sc
 
 SEGMENTY = (2, 3, 4)
+BIALE = (3, 4)                           # wierzch cały biały, złote tylko linie
 DNO, WIE = 1.6, 1.6                      # dno tacki, płyta wierzchu
 PAS = 6.4                                # wierzch od 6,4 do 93,6 (od osi zawiasu) — pasy z knykciami zostają w tacce
 KON = 3.0                                # ścianka końca tacki (y)
@@ -174,6 +177,11 @@ def segment(n):
     wz_b = wz - wz_w
     wz_b -= wz_w.translate([0, 0, 0.02])                            # bez błonek o zerowej grubości na licu
     wz_b, wz_w = (m3.Manifold.compose([c for c in m.decompose() if c.volume() > 0.2]) for m in (wz_b, wz_w))      # bez okruszków
+    if n in BIALE:                                                  # (biały korpus, złote linie)
+        cs = wz.slice(T - WGL / 2) - sw.slice(T - WGL / 2)
+        cs = cs.offset(-0.25, m3.JoinType.Miter).offset(0.25, m3.JoinType.Miter).simplify(0.01)     # bez pasków węższych niż 0,5 mm
+        cs = sum((c for c in cs.decompose() if c.area() > 2.0), m3.CrossSection())
+        wz_b, wz_w = wz - cs.extrude(WGL + 1).translate([0, 0, T - WGL]), cs.extrude(WGL).translate([0, 0, T - WGL])
     return tacka, wz, (tz_b, tz_s, tz_w), (wz_b, wz_w), calosc
 
 
@@ -191,7 +199,7 @@ if __name__ == '__main__':
         tacka, wz, (tb, ts, tw), (wb, ww), calosc = segment(n)
         ok = [zapisz(tb, f'segment_{n}_zewn_baza.stl').is_watertight, zapisz(ts, f'segment_{n}_zewn_sciezki.stl').is_watertight,
               zapisz(tw, f'segment_{n}_zewn_bialy.stl').is_watertight,
-              zapisz(wb, f'segment_{n}_wewn_baza.stl', True).is_watertight, zapisz(ww, f'segment_{n}_wewn_bialy.stl', True).is_watertight]
+              *(zapisz(m, f'segment_{n}_wewn_{q}.stl', True).is_watertight for m, q in zip((wb, ww), ('biale', 'zlote') if n in BIALE else ('baza', 'bialy')))]
         wn = pudlo(PAS + LUZ, W - PAS - LUZ, KON + LUZ, L - KON - LUZ, DNO, T - WIE) - wz
         print(f'segment {n}: tacka / wierzch {kol(tacka, wz)} | wierzch poza obrysem ścianki {round((wz - calosc).volume(), 3)} '
               f'| wierzch na dnie tacki (styk słupków) {kol(wz.translate([0, 0, -0.2]), tacka) > 0} '

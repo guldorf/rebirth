@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 TU = os.path.dirname(os.path.abspath(__file__)); INK = (40, 34, 24); fo = lambda n, b=0: ImageFont.truetype('arialbd.ttf' if b else 'arial.ttf', n)
 od = lambda m: m.mirror([0, 0, 1]).translate([0, 0, S2.T]).mirror([1, 0, 0]).translate([S2.W, 0, 0])      # pliki wierzchu są obrócone blatem do stołu
 st = lambda n: S2.wczytaj(os.path.join(S2.OUT, f'segment_3_{n}.stl'))
-tb = (st('zewn_baza'), None, st('zewn_bialy')); wb = (od(st('wewn_baza')), od(st('wewn_bialy'))); D, B = '#b9a06a', '#fbfaf5'; KOL = ['#d23a2c', '#e8b21e', '#2f9e4f', '#6a3fb5']; z = S2.DNO + .11
+tb = (st('zewn_baza'), None, st('zewn_bialy')); wb = (od(st('wewn_zlote')), od(st('wewn_biale'))); D, B = '#b9a06a', '#fbfaf5'; KOL = ['#d23a2c', '#e8b21e', '#2f9e4f', '#6a3fb5']; z = S2.DNO + .11
 seg = [(tb[0], D), (tb[2], B), (wb[0], D), (wb[1], B)]
 fale = [(S2._tab().extrude(4).translate([x, y, z]), c) for (x, y), c in zip(S2.S3_TAB, KOL)] + [(S2.soczewka_na_miejscu().extrude(4.5).translate([0, 0, S2.DNO - .39]), '#58b7e6')]
 s60, c60 = np.sin(np.radians(41.9)), np.cos(np.radians(41.9))
@@ -24,7 +24,7 @@ def ciecie(m, c, y0=y):
         a = np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]); e.polygon([(X0 + u * K, Z0 + v * K) for u, v in p], fill=255 if a > 0 else 0)
     im.paste(c, (0, 0), M)
 d.text((20, 712), 'Przekrój w poprzek segmentu przez gniazdo tabliczki', font=fo(26, 1), fill=INK)
-for m, c in [(tb[0], '#94805c'), (tb[2], '#d8d2c2'), (wb[0], D), (wb[1], '#d8d2c2')] + fale + [(klapa ^ m3.Manifold.cube([200, 400, 15]).translate([0, -10, 0]), '#22305c')]: ciecie(m, c)
+for m, c in [(tb[0], '#94805c'), (tb[2], '#d8d2c2'), (wb[1], '#d8d2c2'), (wb[0], D)] + fale + [(klapa ^ m3.Manifold.cube([200, 400, 15]).translate([0, -10, 0]), '#22305c')]: ciecie(m, c)
 P = lambda x, v: (X0 + x * K, Z0 - v * K)
 def opis(t, xy, cel): d.line([(xy[0] + 6, xy[1] - 4), cel], fill=INK, width=2); d.ellipse([cel[0] - 5, cel[1] - 5, cel[0] + 5, cel[1] + 5], fill=INK); d.text(xy, t, font=fo(22), fill=INK)
 opis('tabliczka 4 mm, 0,3 mm pod blatem', (60, 1010), P(29, z + 2)); opis('ścianka gniazda = sprężynka (ugina się o ok. 0,25 mm)', (330, 1060), P(51.7, 3)); opis('szczelina 0,8 mm', (640, 1110), P(47.8, 2.6))
