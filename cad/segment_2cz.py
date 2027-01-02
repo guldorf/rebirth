@@ -46,6 +46,7 @@ PIN_W, PIN_X = 10.0, (14.0, 31.0)               # zagłębienie na piny pierści
 PR_NOGI = [(12.5, k) for k in (60, 180, 300)]  # środek kieszeni w wierzchu podparty 3 nóżkami Ø5 do dna tacki (nad pierścieniem zostaje tylko 0,6 mm)
 PR_DNO = 0.6                                   # kieszeń pierścienia w dnie tacki (pod styki), dno zostaje 1,0
 S2_SRUBA = (W / 2, 194.0, 11.6 / 2)
+SRUBA_DNO = 0.8                                # od 2027-01-02 otwór śruby ślepy: z zewnątrz pudełka spód pełny (śruba wchodzi 5 mm, pod nią zostaje 0,2)
 ROWEK_W, ROWEK_G = 2.5, 0.8
 S2_KON = 273.0                                 # tu kończy się wierzch segmentu 2; dalej pełny klocek tacki pod zawiasem wieży
 JEZ_L, JEZ_Z = 2.5, (2.2, 3.6)                 # języczek wierzchu w szparze klocka: długość, wysokość od–do
@@ -151,7 +152,7 @@ def segment(n):
             dod += pudlo(W / 2 + PIN_X[0], W / 2 + PIN_X[1], y - PIN_W / 2, y + PIN_W / 2, DNO - PR_DNO, DNO + 0.01)
             dod += pudlo(W / 2 - ROWEK_W / 2, W / 2 + PR_OD / 2 + 4.0, y - ROWEK_W / 2, y + ROWEK_W / 2, DNO - ROWEK_G, DNO + 0.01)
         xs, ys, rs = S2_SRUBA
-        dod += m3.Manifold.cylinder(T + 2, rs, rs, 48).translate([xs, ys, -1])
+        dod += m3.Manifold.cylinder(T + 2, rs, rs, 48).translate([xs, ys, SRUBA_DNO])
         tacka -= dod
     # wierzch: płyta + klocki przy końcach + słupki do dna tacki
     o = (PAS + LUZ, W - PAS - LUZ, KON + LUZ, LK - LUZ)
