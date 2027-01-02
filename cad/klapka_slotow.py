@@ -132,7 +132,7 @@ def rygiel_n_2d(bramki=True):
     """płyta N w położeniu ZAMKNIĘTYM (zaczepy wysunięte w lewo, −x); otwiera się w +x"""
     j, wyc = _jezyczek()
     s = prost(-IX + 0.3, GX, 16.0, IY - 0.3) + prost(-IX + 0.3, GX, -IY + 0.3, -59.4) + prost(-IX + 0.3, RAM[0] - 2 * SKOK - 0.3, -59.5, 16.1)   # pas między otworem na koszyczek a ramieniem S: 6,2 mm (autor 2027-01-02: „wzmocnij, na pewno pęknie”; było 4 i przecięty)
-    js = _jezyczek_s(); s -= (js + js.translate([-2 * SKOK, 0])).hull().offset(0.35, m3.JoinType.Round, 2.0, 32)      # wycięcie dokładnie na przejazd języczka S
+    js = _jezyczek_s(); s -= (js + js.translate([-2 * SKOK, 0])).hull().offset(0.35, m3.JoinType.Round, 2.0, 32).simplify(0.01)      # wycięcie dokładnie na przejazd języczka S
     s -= m3.CrossSection([[(-4.3 - SKOK, -59.4), (-3.0 - SKOK, -59.4), (-3.0 - SKOK, -55.6), (-4.3 - SKOK, -57.1)]], m3.FillRule.NonZero)   # róg pasa mija listwę prowadzącą w obudowie (kończy się na x −4)
     s += prost(-13.4, -6.6, 2.3, 16.1) + prost(RAM[1] + 0.6, GX, -34.7, 16.1) + prost(-6.7, GX, 8.3, 16.1) + j - wyc     # przy jarzmie i pas przy górnym torze
     for x, y, (sx, sy), g, _ in BOKI:                                        # miejsce na klocki wkrętów (także gdy płyta jedzie w +x)
