@@ -143,7 +143,7 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    46.7,
+    46.4,
     54.7,
     2.8
    ]
@@ -161,7 +161,7 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    16.8,
+    18.8,
     16.5,
     2.6
    ]
@@ -179,7 +179,7 @@
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    11.6,
+    14.4,
     10.6,
     0.4
    ]
@@ -218,24 +218,6 @@
     37.0,
     11.6,
     7.8
-   ]
-  },
-  {
-   "id": "sprezyny",
-   "nazwa": "4 kawałki sprężyny z długopisu (kupne)",
-   "kolor": "#c0392b",
-   "wybuch": [
-    0.0,
-    0.0,
-    -25.0
-   ],
-   "plik": null,
-   "kupione": false,
-   "przezr": 1.0,
-   "mm": [
-    77.6,
-    273.2,
-    5.0
    ]
   },
   {

@@ -14,7 +14,7 @@ WERSJE = ((1, 'okragly'), (2, 'prostokatny'))
 
 
 def kontrole(P, O):
-    fix = P + O; n0, s0 = K.rygle(0, 0); ruch = [K.rygle(d, d) for d in np.linspace(0, K.SKOK, 9)]
+    fix = P + O - K.bez_garbow(); n0, s0 = K.rygle(0, 0); ruch = [K.rygle(d, d) for d in np.linspace(0, K.SKOK, 9)]
     for w, nazwa in WERSJE:
         S = K.suwak(0, 0, w); m = 0.0; st = []; A = 3 * K.FAZA
         zas = min(max(d for d in np.arange(A - 1, A + 1.5, .1) if K.kol(K.suwak(x, c + d, w), fix) < 1e-4) for x, c in K.TORY)
