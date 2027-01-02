@@ -11,7 +11,7 @@ STRONY = [
   ('1. SZERSZE PUDEŁKO (110 mm) — wydrukowane wcześniej już nie pasują, usuń stare pliki', '#b3261e', [
    ('sloty__segment1_dno_baza', 'Segment 1, dno i ramka', 'sloty / segment1_dno_baza + _sciezki; osobno segment1_ramka'),
    ('sloty__segment1_zewn_baza', 'Segment 1, tacka (stara: wiercić)', 'sloty / segment1_zewn_baza + _sciezki'),
-   (PW + 'segment_2_wewn_baza', 'Segment 2 — cały nowy z 2.01', 'pudelko_wzor / segment_2_wewn_*, segment_2_zewn_*'),
+   (PW + 'segment_2_wewn_biale', 'Segment 2, biały wierzch, tacka (2.01)', 'pudelko_wzor / segment_2_wewn_*, segment_2_zewn_*'),
    (PW + 'segment_3_wewn_biale', 'Segment 3, biały wierzch (1.01), tacka', 'pudelko_wzor / segment_3_wewn_*, segment_3_zewn_*'),
    (PW + 'segment_4_wewn_biale', 'Segment 4, biały wierzch (1.01), tacka', 'pudelko_wzor / segment_4_wewn_*, segment_4_zewn_*'),
    (PW + 'segment_5_baza', 'Segment 5 i pokrywka kanału', 'pudelko_wzor / segment_5_*, segment_5_pokrywka_*'),

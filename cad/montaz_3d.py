@@ -329,12 +329,12 @@ def _pudelko(wzor):
         if not wzor:
             cz.append(czesc(f's{nr}', _stl('pudelko/scianka_300x110.stl', Mw), f'ścianka {nr}', '#c9a24a', w, 'scianka_300x110.stl'))
         elif nr in (2, 3, 4):
-            zl_, bi_ = ('wewn_baza', 'wewn_bialy') if nr == 2 else ('wewn_zlote', 'wewn_biale')      # 3 i 4: cały wierzch biały, złote linie
+            zl_, bi_ = 'wewn_zlote', 'wewn_biale'      # cały wierzch biały, złote linie
             Mwew = Mw @ _M([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], (R, 0, 6))            # wierzch zapisany blatem do stołu
             cz += [czesc(f's{nr}z', _stl(f'pudelko_wzor/segment_{nr}_zewn_baza.stl', Mw), f'segment {nr} — tacka', '#c9a24a', w, f'segment_{nr}_zewn_baza.stl'),
                    czesc(f's{nr}zb', _stl(f'pudelko_wzor/segment_{nr}_zewn_sciezki.stl', Mw), f'segment {nr} — ścieżki', '#f4f1ea', w, f'segment_{nr}_zewn_sciezki.stl'),
-                   czesc(f's{nr}w', _stl(f'pudelko_wzor/segment_{nr}_{zl_}.stl', Mwew), f'segment {nr} — ' + ('wierzch (blat)' if nr == 2 else 'złote linie wierzchu'), '#b8a06a', tuple(x * 0.55 for x in w), f'segment_{nr}_{zl_}.stl'),
-                   czesc(f's{nr}wb', _stl(f'pudelko_wzor/segment_{nr}_{bi_}.stl', Mwew), f'segment {nr} — ' + ('biała warstwa wierzchu' if nr == 2 else 'biały wierzch (blat)'), '#f4f1ea', tuple(x * 0.55 for x in w), f'segment_{nr}_{bi_}.stl')]
+                   czesc(f's{nr}w', _stl(f'pudelko_wzor/segment_{nr}_{zl_}.stl', Mwew), f'segment {nr} — ' + 'złote linie wierzchu', '#b8a06a', tuple(x * 0.55 for x in w), f'segment_{nr}_{zl_}.stl'),
+                   czesc(f's{nr}wb', _stl(f'pudelko_wzor/segment_{nr}_{bi_}.stl', Mwew), f'segment {nr} — ' + 'biały wierzch (blat)', '#f4f1ea', tuple(x * 0.55 for x in w), f'segment_{nr}_{bi_}.stl')]
         elif nr == 5:                                                                     # kanał na przewody slotów + pokrywka (segment_5.py)
             Mpk = Mw @ _M([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], (R, 0, 6)); wp = tuple(x * 0.55 for x in w)
             cz += [czesc('s5', _stl('pudelko_wzor/segment_5_baza.stl', Mw), 'segment 5 — z kanałem na przewody slotów', '#c9a24a', w, 'segment_5_baza.stl'),

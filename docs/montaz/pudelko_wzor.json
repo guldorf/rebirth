@@ -384,38 +384,38 @@
   },
   {
    "id": "s2w",
-   "nazwa": "segment 2 — wierzch (blat)",
+   "nazwa": "segment 2 — złote linie wierzchu",
    "kolor": "#b8a06a",
    "wybuch": [
     0.0,
     15.125000000000002,
     26.197268464479272
    ],
-   "plik": "segment_2_wewn_baza.stl",
+   "plik": "segment_2_wewn_zlote.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    272.3,
-    84.4,
-    49.3
+    267.9,
+    78.6,
+    45.7
    ]
   },
   {
    "id": "s2wb",
-   "nazwa": "segment 2 — biała warstwa wierzchu",
+   "nazwa": "segment 2 — biały wierzch (blat)",
    "kolor": "#f4f1ea",
    "wybuch": [
     0.0,
     15.125000000000002,
     26.197268464479272
    ],
-   "plik": "segment_2_wewn_bialy.stl",
+   "plik": "segment_2_wewn_biale.stl",
    "kupione": false,
    "przezr": 1.0,
    "mm": [
-    269.7,
-    84.2,
-    49.0
+    272.3,
+    84.7,
+    49.8
    ]
   },
   {

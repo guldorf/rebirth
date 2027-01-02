@@ -16,7 +16,7 @@ def z_zamka(m):                       # układ zamka → układ testu zawiasu (o
 
 def czesci():
     seg_t = [Z.na_segment(st(f'segment_2_zewn_{n}')) for n in ('baza', 'sciezki', 'bialy')]                    # na_segment jest swoją odwrotnością
-    wierzch = [Z.na_segment(st(f'segment_2_wewn_{n}').translate([-W, 0, 0]).mirror([1, 0, 0]).translate([0, 0, -6]).mirror([0, 0, 1])) for n in ('baza', 'bialy')]
+    wierzch = [Z.na_segment(st(f'segment_2_wewn_{n}').translate([-W, 0, 0]).mirror([1, 0, 0]).translate([0, 0, -6]).mirror([0, 0, 1])) for n in ('biale', 'zlote')]
     kor = [z_zamka(st(f'szesciokat_przod_korpus_{n}')) for n in ('baza', 'sciezki_zewn')]
     pok = [z_zamka(st(f'szesciokat_przod_pokrywa_{n}').translate([0, 0, -2]).rotate([-180, 0, 0])) for n in ('baza', 'bialy_wewn')]
     return seg_t, wierzch, kor, pok

@@ -13,7 +13,7 @@
 # Segment 2 od 2026-12-26: na przednim końcu knykcie zawiasu zamka z przejściem na przewody w osi (cad/zawias_zamka.py, test OK).
 # Dotyczy ścianek 2, 3, 4 (blat). Ścianka 1 = segment ze slotami (klapka_slotow.py), 5 i 6 = schowek — bez zmian (autor).
 # Pliki: cad/stl/pudelko_wzor/segment_<n>_zewn_baza / _zewn_sciezki / _zewn_bialy (1 obiekt, spodem do stołu)
-#        i wierzch (1 obiekt, blatem do stołu — plik już obrócony): segment 2 _wewn_baza / _wewn_bialy; segmenty 3 i 4 _wewn_biale / _wewn_zlote.
+#        i wierzch (1 obiekt, blatem do stołu — plik już obrócony): segment_<n>_wewn_biale / _wewn_zlote (segment 2 tak samo od 2027-01-02).
 # Segmenty 3 i 4 od 2027-01-01 (autor: „całe białe ze złotymi liniami, a od środka też białe”): cały wierzch z białego filamentu, złote są tylko
 #   linie wpuszczone 0,6 mm od strony blatu. Wcześniej wierzch był złoty z białą warstwą 0,6. Rysunek linii i kształt bez zmian.
 # Uruchom: python cad/segment_2cz.py (po scianka_wzor.py) + podgląd cad/podglad/segment_2cz.png
@@ -24,7 +24,7 @@ import przejscia as PZ                    # przewody przez zawiasy 1|2 i 2|3 (20
 from scianka_wzor import wczytaj, L, W, T, E, OUT, WGL, plik_sc
 
 SEGMENTY = (2, 3, 4)
-BIALE = (3, 4)                           # wierzch cały biały, złote tylko linie
+BIALE = (2, 3, 4)                        # wierzch cały biały, złote tylko linie (3 i 4: autor 2027-01-01, segment 2: 2027-01-02)
 DNO, WIE = 1.6, 1.6                      # dno tacki, płyta wierzchu
 PAS = 6.4                                # wierzch od 6,4 do 93,6 (od osi zawiasu) — pasy z knykciami zostają w tacce
 KON = 3.0                                # ścianka końca tacki (y)
