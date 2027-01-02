@@ -17,7 +17,7 @@ def prz(ox, z0, mm, kol, dz=0.0):
     ar = lambda p: sum(u[0] * v[1] - v[0] * u[1] for u, v in zip(p, list(p[1:]) + [p[0]]))
     for p in sorted((list(map(tuple, q)) for q in (mm ^ OKN).translate([0, -K.UN[0][2], 0]).rotate([-90, 0, 0]).slice(0.0).to_polygons()), key=lambda p: -abs(ar(p))): d.polygon([(ox + q[0] * S, z0 - (q[1] + dz) * S) for q in p], fill=kol if ar(p) > 0 else TLO, outline='#333')
 OKN = K.ext(K.prost(-41.5, 1, -139, -120), -3, 9)
-for j, (s, tyt, op) in enumerate(((0.0, '1. Zamknięta', 'zaczepy trzymają,\ngarb w okienku'), (K.SKOK_Z, '2. Obrót o ok. 45°', 'zaczepy schowane,\nklapka jeszcze leży'), (K.SKOK, '3. Dalej, do ok. 86°', 'płyta wciska listek,\nklapka idzie w górę'))):
+for j, (s, tyt, op) in enumerate(((0.0, '1. Zamknięta', 'zaczepy trzymają,\ngarb w okienku'), (K.SKOK_Z, '2. Obrót o ok. 36°', 'zaczepy schowane,\nklapka jeszcze leży'), (K.SKOK, '3. Dalej, do ok. 64°', 'płyta wciska listek,\nklapka idzie w górę'))):
     z0 = 890 + 290 * j; h = min(K.UN_H, max(0.0, (s - K.SKOK_Z) * K.UN_H / K.UN_R)); kl = h - (K.B0 - K.AR if h else 0)
     T(20, z0 - 110, tyt, 30, 1)
     for i, l in enumerate(op.split('\n')): T(20, z0 - 64 + 34 * i, l, 25)

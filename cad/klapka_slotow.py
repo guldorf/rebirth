@@ -34,8 +34,8 @@
 #   7 wkrętów M2 × 5 z okrągłym łbem W BOKACH (BOKI), wkręcane w klocki pokrywy; dno bez wkrętów.
 # 2027-01-02: PODNOSZENIE I OKIENKO (autor: „gracze nie wiedzą, czy jest otwarta, nie mają za co pociągnąć … te sprężyny nie działają, jakby były w drugą
 #   stronę”). Języczki z 1.01 wciskała dopiero płyta N, i to tylko 0,6 mm poza szczyt garbu: każdy luz zostawiał ją na skosie i garb pchał rygiel
-#   z powrotem. (Kilka godzin były tu sprężyny z długopisu; autor: „nie chcę dodawać sprężynek”.) Od tego dnia podnosi SAMO POKRĘTŁO: obrót o ok. 45°
-#   chowa zaczepy, dalsze 42° wciska listki w dnie obudowy i klapka idzie w górę (UN). Obok pokrętła okienko (OKN): na płycie N naklejony znacznik — kłódka zamknięta / otwarta na złotym polu.
+#   z powrotem. (Kilka godzin były tu sprężyny z długopisu; autor: „nie chcę dodawać sprężynek”.) Od tego dnia podnosi SAMO POKRĘTŁO: obrót o ok. 36°
+#   chowa zaczepy, dalsze 28° wciska listki w dnie obudowy i klapka idzie w górę (UN). Obok pokrętła okienko (OKN): na płycie N naklejony znacznik — kłódka zamknięta / otwarta na złotym polu.
 # Segment 1 = tacka segment1_zewn (z zawiasami, pełny spód 1 mm ze ścieżkami) i wierzch z 2 skręconych części: segment1_dno i segment1_ramka
 #   (dno ze slotami + ramka klapki, razem 13,5 mm od spodu), skręcone 4 wkrętami M2 × 8 w krótkich końcach.
 #
@@ -74,8 +74,9 @@ SKOK, SKOK_Z = 8.0, 4.5                  # ruch rygli razem; po SKOK_Z zaczepy s
 UN = [(x, k, s * 128.5) for x, k in ((-14.0, -37.0), (9.0, 37.5)) for s in (-1, 1)]   # x początku garbu, x nasady listka, y
 UN_H, UN_R, UN_P, UN_W = 2.2, 2.9, 2.6, 3.0       # wysokość garbu, długość skosu, płaskiego szczytu, pół szerokości listka
 WYS_R = 4.2                              # rygiel wystaje poza klapkę (w ramkę wchodzi 3,7; schowany kończy się równo ze ścianką — da się włożyć)
-RC, KAT = 6.0, 120.0                     # promień czopów tarczy; czop 1 zamknięte 120°, otwarte i podniesione 33,6° (obrót 86° w prawo)
-KAT1 = math.degrees(math.acos((SKOK + RC * math.cos(math.radians(KAT))) / RC))   # czop 1 po otwarciu i podniesieniu (ok. 33,6°, obrót o 86°)
+RC = 7.5                                 # promień czopów tarczy (było 6,0; autor 2027-01-02: „rygiel S ma mieć zamknięte oczko” — dalej od osi czop nie schodzi do łba wkrętu)
+KAT = math.degrees(math.acos(-SKOK / 2 / RC))   # czop 1 zamknięte ok. 122°, po podniesieniu 58° (obrót ok. 64° w prawo, symetrycznie)
+KAT1 = math.degrees(math.acos((SKOK + RC * math.cos(math.radians(KAT))) / RC))   # czop 1 po otwarciu i podniesieniu (ok. 58°)
 def stan(t):                             # t 0 zamknięte … 1 podniesione: kąt czopu, przesunięcie rygli
     a = KAT + (KAT1 - KAT) * t
     return a, RC * (math.cos(math.radians(a)) - math.cos(math.radians(KAT)))
@@ -118,14 +119,14 @@ def kol(a, b): return (a ^ b).volume()
 # ---------------- rygle ----------------
 def _jezyczek():
     xc = RC * math.cos(math.radians(KAT))
-    return prost(xc - 3.7, xc + 3.7, 2.3, 16.5), stadion(xc, 2.0, xc, 7.7 - 1.7, 1.7)   # języczek do tarczy, jarzmo otwarte od strony osi (czop Ø3 jeździ w y 3,3…6)
+    return prost(xc - 3.4, xc + 4.0, 2.3, 16.5), stadion(xc, RC * math.sin(math.radians(KAT)) - 0.1, xc, RC + 0.1, 1.7)   # języczek do tarczy i w nim ZAMKNIĘTE oczko (czop Ø3 jeździ w y 6,3…7,5), ścianka od strony osi 2,2 mm
 
 
 def rygiel_n_2d(bramki=True):
     """płyta N w położeniu ZAMKNIĘTYM (zaczepy wysunięte w lewo, −x); otwiera się w +x"""
     j, wyc = _jezyczek()
     s = prost(-IX + 0.3, GX, 16.0, IY - 0.3) + prost(-IX + 0.3, GX, -IY + 0.3, -59.4) + prost(-IX + 0.3, -13.3, -59.5, 16.1) - prost(-17.3, -13.2, -17.0, -1.8)   # wycięcie: tu dojeżdża języczek płyty S
-    s += prost(-13.4, -6.6, 2.3, 16.1) + prost(7.6, GX, -34.7, 16.1) + prost(-6.7, GX, 8.3, 16.1) + j - wyc     # przy jarzmie i pas przy górnym torze
+    s += prost(-13.4, -6.6, 2.3, 16.1) + prost(7.8, GX, -34.7, 16.1) + prost(-6.7, GX, 8.3, 16.1) + j - wyc     # przy jarzmie i pas przy górnym torze
     for x, y, (sx, sy), g, _ in BOKI:                                        # miejsce na klocki wkrętów (także gdy płyta jedzie w +x)
         if sy: s -= prost(*((-IX - 1, x + KLOC + 0.4) if x < 0 else (x - KLOC - 0.4 - SKOK, IX + 1)), *sorted((sy * (IY - g - 0.4), sy * (IY + 1))))
         elif sx < 0: s -= prost(-IX - 1, -IX + g + 0.4, y - KLOC - 0.4, y + KLOC + 0.4)

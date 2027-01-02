@@ -139,7 +139,7 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"sloty","f":"klapka_pokretlo.stl","p":"cad/stl/sloty/klapka_pokretlo.stl","png":"sloty__klapka_pokretlo.png","mm":[23.9,24.0,7.8]},
 {"g":"sloty","f":"klapka_pokretlo_strzalka.stl","p":"cad/stl/sloty/klapka_pokretlo_strzalka.stl","png":"sloty__klapka_pokretlo_strzalka.png","mm":[13.8,12.1,0.2]},
 {"g":"sloty","f":"klapka_rygiel_n.stl","p":"cad/stl/sloty/klapka_rygiel_n.stl","png":"sloty__klapka_rygiel_n.png","mm":[70.6,274.4,2.9]},
-{"g":"sloty","f":"klapka_rygiel_s.stl","p":"cad/stl/sloty/klapka_rygiel_s.stl","png":"sloty__klapka_rygiel_s.png","mm":[46.4,54.7,2.9]},
+{"g":"sloty","f":"klapka_rygiel_s.stl","p":"cad/stl/sloty/klapka_rygiel_s.stl","png":"sloty__klapka_rygiel_s.png","mm":[45.7,54.7,2.9]},
 {"g":"sloty","f":"klapka_tarcza.stl","p":"cad/stl/sloty/klapka_tarcza.stl","png":"sloty__klapka_tarcza.png","mm":[19.0,19.0,9.2]},
 {"g":"sloty","f":"klapka_uchwyt.stl","p":"cad/stl/sloty/klapka_uchwyt.stl","png":"sloty__klapka_uchwyt.png","mm":[37.0,11.6,7.8]},
 {"g":"sloty","f":"klapka_wierzch.stl","p":"cad/stl/sloty/klapka_wierzch.stl","png":"sloty__klapka_wierzch.png","mm":[83.0,279.0,4.8]},
