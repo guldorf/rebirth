@@ -185,6 +185,42 @@
    ]
   },
   {
+   "id": "uchwyt_1",
+   "nazwa": "uchwyt (doklejany)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    115.0
+   ],
+   "plik": "klapka_uchwyt.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    37.0,
+    11.6,
+    7.8
+   ]
+  },
+  {
+   "id": "uchwyt_2",
+   "nazwa": "uchwyt (doklejany)",
+   "kolor": "#c9a24a",
+   "wybuch": [
+    0.0,
+    0.0,
+    115.0
+   ],
+   "plik": "klapka_uchwyt.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    37.0,
+    11.6,
+    7.8
+   ]
+  },
+  {
    "id": "sprezyny",
    "nazwa": "4 kawałki sprężyny z długopisu (kupne)",
    "kolor": "#c0392b",

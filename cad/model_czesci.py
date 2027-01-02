@@ -56,7 +56,7 @@ def zbierz():
     for q, k in (('srodek', CI), ('srodek_wpust', '#c9a24a')): d('przod', 'zamek', st(f'zamek_{q}.stl', 'wejscie').slice(11.6).simplify(0.03).extrude(1.2 if q == 'srodek' else 0.82).translate([0, 0, 10.8 if q == 'srodek' else 11.2]), k, Mz)
     # klapka slotów: zamknięta, układ klapki
     KM = [[-1, 0, 0, 0], [0, 0, 1, K.DNO_P - 6.0], [0, 1, 0, 0]]; w, zn = K.pokrywa(); n, s = K.rygle(0, 0)
-    for m, k in ((K.obudowa(), JZ), (w, JZ), (zn, CI), (K.znacznik()[0], CI), (K.znacznik()[1], MO), (n, MO), (s, MO), (K.pokretlo(), MO), (K.pokretlo_znak(), CI), (K.tarcza(K.KAT), '#b8693a')): d('klapka', 'sloty', m, k, KM)
+    for m, k in ((K.obudowa(), JZ), (w, JZ), (zn, CI), (K.znacznik()[0], CI), (K.znacznik()[1], MO), (K.uchwyt(1), MO), (K.uchwyt(-1), MO), (n, MO), (s, MO), (K.pokretlo(), MO), (K.pokretlo_znak(), CI), (K.tarcza(K.KAT), '#b8693a')): d('klapka', 'sloty', m, k, KM)
     for i in range(3): d('klapka', 'sloty', K.suwak(*K.poz(i, 0)), '#a55a2e', KM)                        # suwaki na nowiu
     # tryby: koła na osiach, płyta, boki, szufladka
     import io, contextlib

@@ -92,6 +92,9 @@ SPRE_R, SPRE_RD, SPRE_L = 2.7, 2.8, 9.0         # promień gniazda w klocku pokr
 OKN = (-2.6, 2.6, 17.9, 27.9)                   # okienko w pokrywie: x, y (obok pokrętła, od strony nowiu)
 ZNK = (-11.4, 5.4, 17.5, 34.0)                  # znacznik na zamkniętej płycie N; y > 32,5 to ząbek, który wchodzi w okno płyty na piny pogo i ustawia go sam
 ZNK_Z, ZNK_ZAB, ZNK_G = C0 - 0.4, 2.0, 0.4      # wierzch znacznika, spód ząbka (piny sięgają z 1,5), głębokość złotej wkładki
+UCH_X, UCH_Y, UCH_H = (-5.0, 32.0), 131.5, 6.0   # doklejane uchwyty (autor 2027-01-02) na krótkich końcach: x od–do, środek y, wysokość; dalej w −x leży wieża (zamkniete_pudelko.py)
+UCH_W, UCH_N, UCH_ZN = 5.8, 3.0, 3.2             # pół szerokości główki i szyjki, prześwit na palce pod główką
+UCH_K, UCH_KR, UCH_KL = (2.0, 23.0), 1.5, 1.8    # kołki ustawiające: x, promień, długość (otwory w wierzchu 0,15 szersze i 0,3 głębsze)
 ZNK_X = -3.0                                    # granica pól: widać x ±2,6, po otwarciu −8,6…−3,4
 WS_LEB, WS_D, WS_Z, KLOC = 4.2, 2.2, 2.6, 3.3   # łeb stożkowy (90°, wpuszczony), przelot w ściance, wysokość osi, pół szerokości klocka
 SEGN = 96
@@ -187,6 +190,15 @@ def znacznik():
     b = ext(prost(x0, x1, y0, y1), AR, ZNK_Z) + ext(prost(x0, x1, 32.6, y1), ZNK_ZAB, AR + 0.01)
     z = ext(w(_klodka(False), 0.3) + prost(-9.6, ZNK_X, OKN[2] - 0.3, OKN[3] + 0.3) - w(_klodka(True).translate([-1.0, 0]), 0.3 - SKOK), ZNK_Z - ZNK_G, ZNK_Z)
     return b - z, z
+
+
+def uchwyt(s=1):
+    """uchwyt na wierzch klapki (dwa jednakowe, s = koniec ±y): szyjka 6 mm, główka 11,6 mm z rowkami jak pokrętło, 2 kołki; druk główką do stołu, bez podpór"""
+    (a, b), y, z = UCH_X, s * UCH_Y, FT; W_, f = UCH_W, 0.8
+    gl = stadion(a + W_, y, b - W_, y, W_) - sum((kolo(1.3, x, y + q * (W_ + 0.4), 24) for x in np.linspace(a + W_, b - W_, 8) for q in (-1, 1)), m3.CrossSection())
+    u = ext(stadion(a + W_, y, b - W_, y, UCH_N), z, z + UCH_ZN + 0.01) + ext(gl, z + UCH_ZN, z + UCH_H - f)
+    for i in range(4): u += ext(gl.offset(-f * (i + 1) / 4, m3.JoinType.Round), z + UCH_H - f + f * i / 4 - 0.001, z + UCH_H - f + f * (i + 1) / 4)     # krawędź ścięta
+    return u + sum((ext(kolo(UCH_KR, x, y, 32), z - UCH_KL, z + 0.01) for x in UCH_K), m3.Manifold())
 
 
 def obudowa():
@@ -367,6 +379,8 @@ def pokrywa():
     w += ext(klocki, SK + 0.15, C0 + 0.01)
     for x, y in SPRE: w -= ext(kolo(SPRE_R, x, y, 48) + prost(*sorted((x, math.copysign(IX, x))), y - 1.8, y + 1.8), 0, C0)   # bez ścianki 0,2 mm od strony boku
     w -= ext(prost(ZNK[0] - 0.5, ZNK[1] + SKOK + 0.6, ZNK[2] - 0.4, ZNK[3] + 0.5), B0 - 1, C0) + ext(prost(*OKN), B0, FT + 1)   # miejsce na znacznik i okienko
+    for s in (-1, 1):
+        for x in UCH_K: w -= ext(kolo(UCH_KR + 0.15, x, s * UCH_Y, 32), FT - UCH_KL - 0.3, FT + 1)   # otwory na kołki uchwytów
     for b in BOKI: w -= na_boku(ext(kolo(0.85, n=24), 0, b[4]), b)          # gwint robi sobie wkręt M2
     zn = ext(znaki_2d() ^ prost(-FX, FX, -FY, FY), FT - 0.6, FT)
     return w - zn, zn
@@ -548,6 +562,13 @@ def kontrola_sprezynek():
           f' | części {len(znacznik()[0].decompose())}, baza / wkładka {kol(*znacznik()):.3f}')
 
 
+def kontrola_uchwytow():
+    U = uchwyt(1) + uchwyt(-1); P = pokrywa(); rzut = sum((m.project() for m in (uchwyt(1), uchwyt(-1))), m3.CrossSection()); pel = sum((ext(stadion(UCH_X[0] + UCH_W, s * UCH_Y, UCH_X[1] - UCH_W, s * UCH_Y, UCH_N), FT - 0.1, FT) for s in (-1, 1)), m3.Manifold())
+    jazda = sum((kolo(KOL_R + KOS_L, *poz(i, q)) for i in range(3) for q in np.linspace(0, 6, 25)), m3.CrossSection())
+    print(f'  uchwyty: / wierzch i znaki {sum(kol(U, p) for p in P):.3f}, części {len(uchwyt().decompose())} | nad znakami {(rzut ^ znaki_2d()).area():.2f}, na drodze kółek z magnesem {(rzut ^ jazda).area():.2f} mm² | klej na {pel.volume() / 0.2 :.0f} mm² każdy, pod nim pełny wierzch {100 * kol(pel, P[0]) / pel.volume():.0f} % (reszta to otwory na kołki)'
+          f' | do brzegu klapki {FY - UCH_Y - UCH_W:.1f} i {FX - UCH_X[1]:.1f} mm | dno otworu nad warstwą rygli {FT - UCH_KL - 0.3 - AR:.2f} | otwory / gniazda sprężyn {sum(kol(ext(kolo(2.0, x, s * UCH_Y), 3.6, 6), ext(kolo(SPRE_R, *q), 0, C0)) for s in (-1, 1) for x in UCH_K for q in SPRE):.2f}')
+
+
 def kontrola_znakow():
     lin = [(poz(i, k), i, k) for i in range(3) for k in range(7)]; zn = znaki_2d(); md = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1])
     fz = [(x - FAZ_DX, y) for (x, y), _, _ in lin]; kat_ = [(x + d, y + e) for (x, y), _, _ in lin for d in (-KOS_L, 0, KOS_L) for e in np.linspace(-8.5, 8.5, 9)]
@@ -562,7 +583,7 @@ def kontrola_znakow():
 
 def kontrole():
     print('== kontrola (mm³) ==')
-    kontrola_znakow(); kontrola_sprezynek()
+    kontrola_znakow(); kontrola_sprezynek(); kontrola_uchwytow()
     O, P = obudowa(), pokrywa()[0] + pokrywa()[1]
     fix = O + P
     zly = lambda kod: [suwak(*poz(i, k)) for i, k in enumerate(kod)]
@@ -604,7 +625,7 @@ def kontrole():
     print(f'  wkręty w bokach ({len(BOKI)} × M2 × 5, pasują też × 6): / obudowa {kol(w5, O):.3f} | rdzeń / pokrywa {kol(w5, P):.3f}, × 6 {kol(w6, P):.3f} | gwint trzyma {kol(g5, P) / len(BOKI):.2f} mm³ na wkręt (> 0) | / rygle w ruchu i suwaki {ruch:.3f}'
           f' | najdalej wystają {lica[0]}…{lica[3]} × {lica[1]}…{lica[4]} (boki ±{FX} × ±{FY})')
     print(f'  obudowa / pokrywa {kol(O, P):.3f} | części: obudowa {len(O.decompose())}, rygiel N {len(rygle()[0].decompose())}, S {len(rygle()[1].decompose())}, wierzch {len(pokrywa()[0].decompose())}'
-          f' | otworów w licu pokrywy: {len([q_ for q_ in (ext(prost(-FX, FX, -FY, FY), FT - 0.3, FT) - P - ext(kolo(OTW_R + 0.1), 0, 9)).decompose() if q_.volume() > 0.01])} (1 = tylko okienko)')
+          f' | otworów w licu pokrywy: {len([q_ for q_ in (ext(prost(-FX, FX, -FY, FY), FT - 0.3, FT) - P - ext(kolo(OTW_R + 0.1), 0, 9)).decompose() if q_.volume() > 0.01])} (5 = okienko i 4 otwory na uchwyty)')
     # 4) segment: zamknięta klapka w ramce, rygle w kieszeniach; podniesienie
     SG = segment1(); KL = O + P + pokretlo() + tarcza(KAT) + sum(S3, m3.Manifold())
     nz, sz = rygle(0, 0); nz, sz = w_segmencie(nz), w_segmencie(sz)
@@ -655,6 +676,7 @@ def podglad(plik):
     a0 = axs[0]
     rys(a0, prost(-FX, FX, -FY, FY), fc='#3a2a1a', ec='none'); rys(a0, znaki_2d(), fc='#d9c48a', ec='none')
     rys(a0, kolo(POK_R) - pok_rowki(), fc='#b08a48', ec='none'); rys(a0, strzalka_2d(), fc='#2a1d10', ec='none')
+    for s in (-1, 1): rys(a0, uchwyt(s).project(), fc='#b08a48', ec='none')
     for i, k in enumerate(KSIEZYC): rys(a0, kolo(4.95, *poz(i, k)), fc='#8a8f96', ec='none', alpha=0.55)
     rys(a0, prost(*OKN), fc='#111111', ec='none'); rys(a0, znacznik()[1].slice(ZNK_Z - 0.1) ^ prost(*OKN), fc='#e0b84a', ec='none')
     a1 = axs[1]
@@ -681,6 +703,7 @@ if __name__ == '__main__':
     czesci = [('klapka_obudowa', obudowa(), None), ('klapka_rygiel_n', obr(n), None), ('klapka_rygiel_s', obr(s), None),
               ('klapka_tarcza', obr(tarcza(KAT)), None), ('klapka_pokretlo', _do_stl(obr(pokretlo()).translate([0, 0, FT + 0.2 + POK_H])), 0), ('klapka_pokretlo_strzalka', obr(pokretlo_znak()), -(FT + 0.2 + POK_H)),
               ('klapka_wierzch', _do_stl(obr(W_).translate([0, 0, FT])), 0), ('klapka_wierzch_znaki', obr(Z_), -FT),
+              ('klapka_uchwyt', _do_stl(obr(uchwyt(1)).translate([0, UCH_Y, FT + UCH_H])), 0),
               ('klapka_znacznik', obr(znacznik()[0]), -ZNK_Z), ('klapka_znacznik_zloty', obr(znacznik()[1]), -ZNK_Z),
               *((f'segment1_{n_}', _do_stl(m_.rotate([180, 0, 0]).translate([0, 300, h_])), 0) for n_, m_, h_ in zip(('dno_baza', 'dno_sciezki', 'ramka'), segment1_czesci(), (DNO_P, DNO_P, DNO_P + FT))), ('segment1_zewn_baza', segment1_zewn()[0], None), ('segment1_zewn_sciezki', segment1_zewn()[1], None),
               ('test_slotu_pogo_pelny_gora', proba_pelna()[0], None),
