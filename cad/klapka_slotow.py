@@ -122,11 +122,19 @@ def _jezyczek():
     return prost(xc - 3.4, xc + 4.0, 2.3, 16.5), stadion(xc, RC * math.sin(math.radians(KAT)) - 0.1, xc, RC + 0.1, 1.7)   # języczek do tarczy i w nim ZAMKNIĘTE oczko (czop Ø3 jeździ w y 6,3…7,5), ścianka od strony osi 2,2 mm
 
 
+RAM = (5.2, 9.2)                         # ramię płyty S (x od–do); wyżej niż do 2027-01-02 (3,2…7,2), żeby pas płyty N pod nim był szerszy
+def _jezyczek_s():                       # koniec ramienia S zaokrąglony wokół oczka, z pełnym skosem do ramienia (bez oczka, położenie zamknięte)
+    xc = RC * math.cos(math.radians(KAT))
+    return (stadion(xc, RC * math.sin(math.radians(KAT)) - 0.1, xc, RC + 0.1, 3.9) + prost(-RAM[1], -RAM[0], 9.0, 16.0)).hull().rotate(180)
+
+
 def rygiel_n_2d(bramki=True):
     """płyta N w położeniu ZAMKNIĘTYM (zaczepy wysunięte w lewo, −x); otwiera się w +x"""
     j, wyc = _jezyczek()
-    s = prost(-IX + 0.3, GX, 16.0, IY - 0.3) + prost(-IX + 0.3, GX, -IY + 0.3, -59.4) + prost(-IX + 0.3, -13.3, -59.5, 16.1) - prost(-17.3, -13.2, -17.0, -1.8)   # wycięcie: tu dojeżdża języczek płyty S
-    s += prost(-13.4, -6.6, 2.3, 16.1) + prost(7.8, GX, -34.7, 16.1) + prost(-6.7, GX, 8.3, 16.1) + j - wyc     # przy jarzmie i pas przy górnym torze
+    s = prost(-IX + 0.3, GX, 16.0, IY - 0.3) + prost(-IX + 0.3, GX, -IY + 0.3, -59.4) + prost(-IX + 0.3, RAM[0] - 2 * SKOK - 0.3, -59.5, 16.1)   # pas między otworem na koszyczek a ramieniem S: 6,2 mm (autor 2027-01-02: „wzmocnij, na pewno pęknie”; było 4 i przecięty)
+    js = _jezyczek_s(); s -= (js + js.translate([-2 * SKOK, 0])).hull().offset(0.35, m3.JoinType.Round, 2.0, 32)      # wycięcie dokładnie na przejazd języczka S
+    s -= m3.CrossSection([[(-4.3 - SKOK, -59.4), (-3.0 - SKOK, -59.4), (-3.0 - SKOK, -55.6), (-4.3 - SKOK, -57.1)]], m3.FillRule.NonZero)   # róg pasa mija listwę prowadzącą w obudowie (kończy się na x −4)
+    s += prost(-13.4, -6.6, 2.3, 16.1) + prost(RAM[1] + 0.6, GX, -34.7, 16.1) + prost(-6.7, GX, 8.3, 16.1) + j - wyc     # przy jarzmie i pas przy górnym torze
     for x, y, (sx, sy), g, _ in BOKI:                                        # miejsce na klocki wkrętów (także gdy płyta jedzie w +x)
         if sy: s -= prost(*((-IX - 1, x + KLOC + 0.4) if x < 0 else (x - KLOC - 0.4 - SKOK, IX + 1)), *sorted((sy * (IY - g - 0.4), sy * (IY + 1))))
         elif sx < 0: s -= prost(-IX - 1, -IX + g + 0.4, y - KLOC - 0.4, y + KLOC + 0.4)
@@ -144,8 +152,8 @@ def rygiel_n_2d(bramki=True):
 
 def rygiel_s_2d():
     """płyta S zamknięta (zaczep w prawo, +x, między torem 1 i 2); otwiera się w −x"""
-    j, wyc = _jezyczek(); (_, y, w) = ZACZEPY[2]
-    return j.rotate(180) + prost(3.2, 7.2, y - w, -16.0) + prost(3.2, IX - 0.3, y - w, y + w) - wyc.rotate(180)
+    _, wyc = _jezyczek(); (_, y, w) = ZACZEPY[2]
+    return _jezyczek_s() + prost(*RAM, y - w, -15.9) + prost(RAM[0], IX - 0.3, y - w, y + w) - wyc.rotate(180)
 
 
 def _xz(p, y, w):                        # profil (x, z) wyciągnięty na y ± w
@@ -178,7 +186,7 @@ def rygle(dn=0.0, ds=0.0):
     n = ext(rygiel_n_2d(), A0, AR) + sum((klocek(y, w) for sx, y, w in ZACZEPY if sx < 0), m3.Manifold())
     s = ext(rygiel_s_2d(), A0, AR) + sum((klocek(-y, w).rotate([0, 0, 180]) for sx, y, w in ZACZEPY if sx > 0), m3.Manifold())
     n -= okna_un()
-    n -= ext(prost(-5.5 - SKOK, 5.5, -5.5, 5.5), A0 - 1, A0 + POGO_ROW)                      # rowki na piny od spodu
+    n -= ext(prost(-5.5 - SKOK, 5.5, -5.5, 5.5) + prost(-5.5 - SKOK, 5.5, -43.5, -32.5), A0 - 1, A0 + POGO_ROW)                      # rowki na piny od spodu
     s -= ext(prost(-5.5, 5.5 + SKOK, -5.5, 5.5) + prost(-5.5, 5.5 + SKOK, -43.5, -32.5), A0 - 1, A0 + POGO_ROW)
     return n.translate([dn, 0, 0]), s.translate([-ds, 0, 0])
 
