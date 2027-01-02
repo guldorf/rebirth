@@ -143,6 +143,8 @@ const WYDRUKI = [{"g":"antena","f":"kolnierz.stl","p":"cad/stl/antena/kolnierz.s
 {"g":"sloty","f":"klapka_tarcza.stl","p":"cad/stl/sloty/klapka_tarcza.stl","png":"sloty__klapka_tarcza.png","mm":[19.0,19.0,9.2]},
 {"g":"sloty","f":"klapka_wierzch.stl","p":"cad/stl/sloty/klapka_wierzch.stl","png":"sloty__klapka_wierzch.png","mm":[83.0,279.0,4.8]},
 {"g":"sloty","f":"klapka_wierzch_znaki.stl","p":"cad/stl/sloty/klapka_wierzch_znaki.stl","png":"sloty__klapka_wierzch_znaki.png","mm":[78.2,240.7,0.6]},
+{"g":"sloty","f":"klapka_znacznik.stl","p":"cad/stl/sloty/klapka_znacznik.stl","png":"sloty__klapka_znacznik.png","mm":[16.8,16.5,2.6]},
+{"g":"sloty","f":"klapka_znacznik_zloty.stl","p":"cad/stl/sloty/klapka_znacznik_zloty.stl","png":"sloty__klapka_znacznik_zloty.png","mm":[11.6,10.6,0.4]},
 {"g":"sloty","f":"segment1_dno_baza.stl","p":"cad/stl/sloty/segment1_dno_baza.stl","png":"sloty__segment1_dno_baza.png","mm":[103.0,293.7,6.4]},
 {"g":"sloty","f":"segment1_dno_sciezki.stl","p":"cad/stl/sloty/segment1_dno_sciezki.stl","png":"sloty__segment1_dno_sciezki.png","mm":[75.6,275.0,0.6]},
 {"g":"sloty","f":"segment1_ramka.stl","p":"cad/stl/sloty/segment1_ramka.stl","png":"sloty__segment1_ramka.png","mm":[103.0,293.7,7.9]},

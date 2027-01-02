@@ -149,6 +149,60 @@
    ]
   },
   {
+   "id": "znacznik",
+   "nazwa": "znacznik z kłódką (na rygiel N)",
+   "kolor": "#2a2622",
+   "wybuch": [
+    0.0,
+    35.0,
+    45.0
+   ],
+   "plik": "klapka_znacznik.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    16.8,
+    16.5,
+    2.6
+   ]
+  },
+  {
+   "id": "znacznik_zloty",
+   "nazwa": "znacznik — złota wkładka",
+   "kolor": "#e6b93c",
+   "wybuch": [
+    0.0,
+    35.0,
+    45.0
+   ],
+   "plik": "klapka_znacznik_zloty.stl",
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    11.6,
+    10.6,
+    0.4
+   ]
+  },
+  {
+   "id": "sprezyny",
+   "nazwa": "4 kawałki sprężyny z długopisu (kupne)",
+   "kolor": "#c0392b",
+   "wybuch": [
+    0.0,
+    0.0,
+    -25.0
+   ],
+   "plik": null,
+   "kupione": false,
+   "przezr": 1.0,
+   "mm": [
+    77.6,
+    273.2,
+    5.0
+   ]
+  },
+  {
    "id": "tarcza",
    "nazwa": "tarcza",
    "kolor": "#b8693a",

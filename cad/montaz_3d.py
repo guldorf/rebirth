@@ -127,6 +127,8 @@ def sloty():
           czesc('obudowa', ws(S.obudowa()), 'obudowa zamka', '#8c6a3a', (0, 0, 20), 'klapka_obudowa.stl'),
           czesc('rygiel_n', ws(n), 'rygiel N', '#c9a24a', (0, 35, 35), 'klapka_rygiel_n.stl'),
           czesc('rygiel_s', ws(s), 'rygiel S', '#c9a24a', (0, -35, 35), 'klapka_rygiel_s.stl'),
+          czesc('znacznik', ws(S.znacznik()[0]), 'znacznik z kłódką (na rygiel N)', '#2a2622', (0, 35, 45), 'klapka_znacznik.stl'), czesc('znacznik_zloty', ws(S.znacznik()[1]), 'znacznik — złota wkładka', '#e6b93c', (0, 35, 45), 'klapka_znacznik_zloty.stl'),
+          czesc('sprezyny', ws(S.sprezyny()), '4 kawałki sprężyny z długopisu (kupne)', '#c0392b', (0, 0, -25), None),
           czesc('tarcza', ws(S.tarcza(S.KAT)), 'tarcza', '#b8693a', (0, 0, 50), 'klapka_tarcza.stl'),
           czesc('pokretlo', ws(S.pokretlo()), 'pokrętło', '#e0c06a', (0, 0, 65), 'klapka_pokretlo.stl'), czesc('pokretlo_strzalka', ws(S.pokretlo_znak()), 'strzałka na pokrętle', '#2a1d10', (0, 0, 65), 'klapka_pokretlo_strzalka.stl')]
     for i, k in enumerate(S.KSIEZYC):

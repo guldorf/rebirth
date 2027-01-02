@@ -97,7 +97,7 @@ const PODPOWIEDZI = {
     { o: 'gdzie reszta baterii', t: 'Resztę baterii ściągnęło coś na falach. Które urządzenie w tym domu robi fale?' },
     { o: 'mikrofalówka i klucz', t: 'Zajrzyjcie do mikrofalówki. Szkatułkę otworzy koło zębate z szufladki, którą maszyna właśnie wysunęła. Włóżcie je w szczelinę i obróćcie około dwóch razy.' },
     { o: 'klapka z Księżycami', t: 'Pod bateriami w szkatułce leży płytka. Odwróćcie ją: pokazuje, jak ustawić fazy Księżyca na klapce.' },
-    { o: 'jak ruszyć fazy', t: 'Małe kółka zębate z wieczka szkatułki mają magnesy. Przesuńcie nimi fazy na klapce, a potem przekręćcie pokrętło.' },
+    { o: 'jak ruszyć fazy', t: 'Małe kółka zębate z wieczka szkatułki mają magnesy. Przesuńcie nimi fazy na klapce, a potem przekręćcie pokrętło. Gdy w okienku pokaże się otwarta kłódka, zdejmijcie klapkę.' },
     { o: 'które pierwiastki', t: 'Włóżcie próbkę z kapsuły do czytnika ze znakiem promieniowania. Osoba, która rozumie materię, zobaczy na telefonie, z czego jest zrobiona.' },
     { o: 'w jakiej kolejności', t: 'Wpinajcie baterie od największej masy atomowej do najmniejszej, od pierwszego gniazda. Masa to nie to samo co liczba atomowa.' },
     { o: 'rząd baterii', koniec: true, t: 'Wepnijcie po kolei: BI, HF, DY, PR, RU. SM i GD zostawcie obok.' },
