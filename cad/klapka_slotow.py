@@ -19,7 +19,7 @@
 #     (znaki zlicowane w drugim kolorze). Od 2026-12-24 (autor: „tak, na spód”) przykręcona 4 wkrętami M2 × 5
 #     stożkowymi OD SPODU obudowy — wierzch bez otworów, do wkrętów jest dostęp dopiero po wyjęciu klapki.
 #   - pokrętło Ø24 × 6 (do 2027-01-01 Ø28) z podcięciem pod palce. Od 2026-12-29 (autor: trójkąt za słaby, pokrętło przekręcało się w miejscu) tarcza ma czop
-#     Ø16, który wchodzi 4 mm w pokrętło jako sześciokąt z jednym ściętym rogiem; od spodu ściąga je piąty wkręt M2 × 8.
+#     Ø16, który wchodzi 4 mm w pokrętło jako sześciokąt z jednym ściętym rogiem; od spodu ściąga je wkręt M2 × 5.
 # 2026-12-25: UKŁAD OD NOWA (autor, rysunek: tory w pasie przy brzegu, z dala od złączy pogo — ich magnesy trzymałyby środkowy
 #   suwak, a piny wystają ok. 1 mm): 3 tory JEDEN ZA DRUGIM wzdłuż jednego długiego boku (x = KX), po 7 faz co 10 mm. Płyta N idzie
 #   przez całą klapkę: 2 zaczepy 40 mm w boku bez torów, a jej krawędź to „grzebień” — opiera się o piasty suwaków, wcięcie ma tylko
@@ -31,7 +31,7 @@
 #   płyty N (odnoga przy dobrej fazie), górny tor pilnuje grzebień jak dotąd. Czyta się od strony dolnych torów: +x = góra, +y = lewo.
 #   Klapka siedzi w segmencie OBRÓCONA o 180° (czyta się ją od strony segmentu 2, nie od trybów), razem z nią ramka: wydrukowaną ramkę
 #   przykręcić obróconą (4 z 8 otworów pasują: SKR_STARA), nowa ma 7 otworów (SKR_R). Dno i tacka BEZ ZMIAN. Klapka 83,0 × 279,0 (po 0,2 mniej z każdej strony).
-#   7 wkrętów M2 × 5 stożkowych W BOKACH (BOKI), wkręcane w klocki pokrywy; dno bez wkrętów.
+#   7 wkrętów M2 × 5 z okrągłym łbem W BOKACH (BOKI), wkręcane w klocki pokrywy; dno bez wkrętów.
 # 2027-01-02: SPRĘŻYNY I OKIENKO (autor: „gracze nie wiedzą, czy jest otwarta, nie mają za co pociągnąć … te sprężyny nie działają, jakby były w drugą
 #   stronę”). Języczki z 1.01 wciskała dopiero płyta N, i to tylko 0,6 mm poza szczyt garbu: każdy luz zostawiał ją na skosie i garb pchał rygiel
 #   z powrotem. Teraz 4 kawałki sprężyny z długopisu (Ø do 4,8, po 9 mm) w rogach (SPRE): zamknięta klapka je ściska, po schowaniu zaczepów
@@ -84,7 +84,7 @@ KOS_L, KOS_R, KOS_G = 0.4, 5.7, 5.1        # koszyczek magnesu: luz kołnierza w
 KOS_H, KOS_K, KOS_S = 3.7, 1.2, 0.7        # wysokość, grubość kołnierza, sufit nad magnesem
 KOS_NAR = [(sx, sy, a, b) for sx, sy, p in ((1, -1, 0), (1, 1, 1), (-1, 1, 0), (-1, -1, 1)) for a, b in ([(4.6, 6.0), (KW - KOS_L, 3.5)][::-1 if p else 1])]   # kołnierz 14,4 × 12, narożniki 2,5
 # wkręty w bokach: (x, y osi, strona: (sx, 0) długi bok albo (0, sy) krótki), klocek pokrywy w głąb od wnętrza obudowy, koniec otworu od lica boku
-BOKI = [(sx * 30.0, sy * FY, (0, sy), 6.3, 7.6) for sx in (-1, 1) for sy in (-1, 1)] + [(-FX, 0.0, (-1, 0), 5.0, 6.4), *[(FX, y, (1, 0), 5.0, 6.4) for y in (-66.0, 97.0)]]   # bok górnego toru: z dala od magnesu (autor 2027-01-01; był w środku, 4 mm od toru)
+BOKI = [(sx * 30.0, sy * FY, (0, sy), 6.3, 7.6) for sx in (-1, 1) for sy in (-1, 1)] + [(-FX, 0.0, (-1, 0), 5.0, 7.2), *[(FX, y, (1, 0), 5.0, 7.2) for y in (-66.0, 97.0)]]   # bok górnego toru: z dala od magnesu (autor 2027-01-01; był w środku, 4 mm od toru)
 WEJ = 1.0                                # ścięcie wejść do odnóg przy dobrych fazach
 OKNA_N = [(x, sy * y) for x, y in ((-30.0, 126.7), (13.0, 125.0)) for sy in (-1, 1)]   # okna w płycie N po dawnych języczkach: niepotrzebne, zostają, żeby wydrukowana płyta była dobra
 SPRE = [(sx * 36.4, sy * 134.2) for sx in (-1, 1) for sy in (-1, 1)]   # sprężyny z długopisu w rogach klapki
@@ -96,7 +96,8 @@ UCH_X, UCH_Y, UCH_H = (-5.0, 32.0), 131.5, 6.0   # doklejane uchwyty (autor 2027
 UCH_W, UCH_N, UCH_ZN = 5.8, 3.0, 3.2             # pół szerokości główki i szyjki, prześwit na palce pod główką
 UCH_K, UCH_KR, UCH_KL = (2.0, 23.0), 1.5, 1.8    # kołki ustawiające: x, promień, długość (otwory w wierzchu 0,15 szersze i 0,3 głębsze)
 ZNK_X = -3.0                                    # granica pól: widać x ±2,6, po otwarciu −8,6…−3,4
-WS_LEB, WS_D, WS_Z, KLOC = 4.2, 2.2, 2.6, 3.3   # łeb stożkowy (90°, wpuszczony), przelot w ściance, wysokość osi, pół szerokości klocka
+WS_LEB, WS_D, WS_Z, KLOC = 4.4, 2.2, 2.6, 3.3   # gniazdo na łeb, przelot, wysokość osi, pół szerokości klocka
+WS_G, WS_B, WS_BW = 1.9, 1.3, 2.8        # wkręty mają OKRĄGŁE łby (autor 2027-01-02: „dlatego wystają”): płaskie gniazdo 1,9 w głąb, za nim ścianka obudowy pogrubiona od środka o 1,3 (pół szerokości 2,8)
 SEGN = 96
 
 
@@ -169,9 +170,15 @@ def na_boku(m, b):
     return m.rotate([90 * sy, 0, 0] if sy else [0, -90 * sx, 0]).translate([x, y, WS_Z])
 
 
-def wkrety_bok(l=5.0, r=0.8):            # M2 stożkowe, łeb równo z bokiem
-    w = m3.Manifold.cylinder(1.1, 1.9, 0.8, 32).translate([0, 0, 0.1]) + ext(kolo(r, n=24), 1.0, l)
+def wkrety_bok(l=5.0, r=0.8):            # M2 z okrągłym łbem (Ø4 × 1,6), l = długość pod łbem
+    w = ext(kolo(2.0, n=32), WS_G - 1.6, WS_G) + ext(kolo(r, n=24), WS_G - 0.01, WS_G + l)
     return sum((na_boku(w, b) for b in BOKI), m3.Manifold())
+
+
+def zgrubienia(luz=0.0):
+    """rzut zgrubień ścianki obudowy za łbami wkrętów (luz > 0: wycięcie na nie w pokrywie)"""
+    a, c = WS_BW + (0.55 if luz else 0), WS_B + luz
+    return sum((prost(x - a, x + a, *sorted((sy * (IY + 0.1), sy * (IY - c)))) if sy else prost(*sorted((sx * (IX + 0.1), sx * (IX - c))), y - a, y + a) for x, y, (sx, sy), _, _ in BOKI), m3.CrossSection())
 
 
 def sprezyny(h=C0):
@@ -209,7 +216,11 @@ def obudowa():
     o += ext(prost(-4.0, 22.0, -59.0, -57.4) + prost(11.2, 16.5, -36.6, -35.1), SK - 0.01, A1)   # listwy prowadzące płytę S (N prowadzą końce obudowy)
     for y in POGO_Y: o -= ext(_BK.stadion(*POGO_OTW).rotate(45).translate([0, y]), -1, SK + 0.01)   # otwory na piny pogo
     for x, y in SPRE: o -= ext(kolo(SPRE_RD, x, y, 48), -1, SK + 0.01)     # otwory na sprężyny
-    for b in BOKI: o -= na_boku(ext(kolo(WS_LEB / 2, n=48), -1, 0.15) + m3.Manifold.cylinder((WS_LEB - WS_D) / 2, WS_LEB / 2, WS_D / 2, 48).translate([0, 0, 0.149]) + ext(kolo(WS_D / 2, n=32), 0, SC + 0.5), b)
+    o += ext(zgrubienia(), SK - 0.01, C0)
+    for b in BOKI:
+        (x, y, (sx, sy), _, _), a = b, WS_LEB / 2
+        o -= na_boku(ext(kolo(a, n=48), -1, WS_G) + ext(kolo(WS_D / 2, n=32), 0, SC + WS_B + 0.5), b)
+        o -= ext(prost(x - a, x + a, *sorted((y + sy, y - sy * WS_G))) if sy else prost(*sorted((x + sx, x - sx * WS_G)), y - a, y + a), WS_Z, C0 + 1)   # otwarte do góry: nic nie zwisa, przykrywa je wierzch
     return o
 
 
@@ -221,14 +232,13 @@ def tarcza(kat, zeberka=True):
 # Połączenie tarcza–pokrętło OD NOWA (autor 2026-12-29: „pokrętło za luźno chodzi, przekręca się w miejscu, ten trójkąt w środku jest za
 # słaby”). Trójkąt Ø6,4 trzymał na wysokości 0,4 mm. Teraz tarcza ma gruby czop Ø16, który przechodzi przez pokrywę i wchodzi 4 mm w głąb
 # pokrętła jako SZEŚCIOKĄT z jednym ściętym rogiem (pasuje jednym sposobem). 10 cienkich żeberek przy rogach zgniata się przy wciskaniu i kasuje luz.
-# Środkiem pokrętła idzie słupek z gwintem: ten sam wkręt M2 stożkowy od spodu ściąga całość. Otwór w pokrywie Ø17 zamiast Ø6,8.
+# Środkiem pokrętła idzie słupek z gwintem: wkręt M2 od spodu ściąga całość. Otwór w pokrywie Ø17 zamiast Ø6,8.
 OTW_R = 8.5                              # otwór w pokrywie (przykrywa go pokrętło, u spodu Ø24)
 CZ_R, CZ_LUZ, CZ_ZEB = 8.0, 0.12, 0.2   # czop: promień (rogi sześciokąta), luz na stronę w pokrętle, wysokość żeberek
 CZ_Z1, CZ_Z2, CZ_Z = 6.1, 7.2, 10.4      # do CZ_Z1 okrągły, do CZ_Z2 przechodzi w sześciokąt (druk bez podpór), koniec czopa = dno gniazda
 TAR_Z = SUW1 - 0.2                       # wierzch kołnierza tarczy Ø19 (pod pokrywą)
 SLP_R, SLP_L, SLP_Z0, SLP_Z1 = 2.6, 0.2, 4.0, 5.55   # słupek pokrętła: promień, luz, stożkowy koniec od–do
-PIAS_R, PIAS_Z = 2.05, 2.5               # piasta w dół: promień, spód = łeb wkrętu (piny pogo sięgają z 1,5)
-WT_R, WT_D = 1.85, 1.1                   # gniazdo łba stożkowego: promień u dołu, promień przelotu
+WT_D = 1.1                               # przelot wkrętu; od 2027-01-02 bez piasty i gniazda stożkowego: okrągły łeb (M2 × 5) leży wprost na spodzie tarczy i kończy się 0,5 nad pinami pogo
 
 
 def szesciokat(luz=0.0):                 # róg przy 0° ścięty
@@ -247,23 +257,22 @@ def slupek(luz=0.0, z1=CZ_Z + 0.01):     # środek pokrętła (luz > 0: otwór n
 
 
 def tarcza0(zeberka=True):
-    d = ext(kolo(9.5), B0, TAR_Z) + czop(z0=B0) + ext(kolo(PIAS_R, n=64), PIAS_Z, B0 + 0.01)
+    d = ext(kolo(9.5), B0, TAR_Z) + czop(z0=B0)
     d += m3.Manifold.cylinder(0.5, CZ_R + 0.4, CZ_R - 0.1, SEGN).translate([0, 0, TAR_Z - 0.01])   # skos pod kołnierzem (druk czopem w dół)
     if zeberka:
         ap = CZ_R * math.cos(math.pi / 6)
         for k in range(6):
             for y in (-2.6, 2.6):                                            # przy rogach, bo tam trzymają przed obrotem (poza ściętym rogiem)
                 if (k, y) not in ((0, -2.6), (5, 2.6)): d += m3.Manifold.batch_hull([ext(prost(ap - 0.3, ap + e, y - 0.3, y + 0.3), q, q + 0.01) for q, e in ((CZ_Z2 + 0.2, CZ_ZEB), (CZ_Z - 0.9, CZ_ZEB), (CZ_Z - 0.3, -0.05))]).rotate([0, 0, 30 + 60 * k])
-    d -= slupek(SLP_L, CZ_Z + 1) + ext(kolo(WT_D, n=32), PIAS_Z - 1, SLP_Z1)
-    d -= m3.Manifold.cylinder(WT_R - WT_D, WT_R, WT_D, 48).translate([0, 0, PIAS_Z]) + ext(kolo(WT_R, n=48), PIAS_Z - 1, PIAS_Z + 0.001)
+    d -= slupek(SLP_L, CZ_Z + 1) + ext(kolo(WT_D, n=32), B0 - 1, SLP_Z1)
     d -= ext(kolo(20) - szesciokat(-0.35), CZ_Z - 0.3, CZ_Z + 1)                                      # stopień na 1. warstwę (ta strona leży na stole)
     for a in (KAT, KAT + 180):
         d += ext(kolo(1.5, RC * math.cos(math.radians(a)), RC * math.sin(math.radians(a)), 32), SK + 0.2, B0 + 0.01)
     return d
 
 
-def wkret_tarczy(l=8.0):                 # M2 stożkowy (rdzeń Ø1,6), łeb równo ze spodem piasty
-    return m3.Manifold.cylinder(1.0, 1.8, 0.8, 32).translate([0, 0, PIAS_Z]) + ext(kolo(0.8, n=24), PIAS_Z, PIAS_Z + l)
+def wkret_tarczy(l=5.0):                 # M2 z okrągłym łbem (Ø4 × 1,6; rdzeń Ø1,6), łeb na spodzie tarczy
+    return ext(kolo(2.0, n=32), B0 - 1.6, B0) + ext(kolo(0.8, n=24), B0 - 0.01, B0 + l)
 
 
 def pok_rowki():
@@ -289,7 +298,7 @@ def pokretlo(kat=KAT):
     p -= czop(CZ_LUZ, z0=0) - slupek()                                    # gniazdo na czop tarczy (dno siada na czopie), w środku słupek z gwintem
     for i in range(3): p -= ext(kolo(CZ_R + CZ_LUZ + 0.1 * (i + 1)), 0, FT + 0.2 + 0.3 - 0.1 * i)   # fazka wejścia
     p += slupek() - ext(prost(-9, 9, -9, 9), CZ_Z + 0.005, 20)
-    p -= ext(kolo(0.85, n=24), PIAS_Z, PIAS_Z + 8.2)                      # pod wkręt M2 × 8 stożkowy od spodu tarczy
+    p -= ext(kolo(0.85, n=24), 2.5, 10.7)                                 # pod wkręt M2 od spodu tarczy (× 5; × 6 też wejdzie)
     return p.rotate([0, 0, kat - KAT])
 
 
@@ -377,6 +386,7 @@ def pokrywa():
             p = (prost(x0, x1, -127.7 + i * 23.4, -127.7 + i * 23.4 + 21.4) - zajete).offset(-1.5, m3.JoinType.Miter).offset(1.5, m3.JoinType.Miter)
             if p.area() > 1: w -= ext(p, B0 - 1, C0 - 0.01)
     w += ext(klocki, SK + 0.15, C0 + 0.01)
+    w -= ext(zgrubienia(0.2), 0, C0)                                         # miejsce na zgrubienia ścianki obudowy za łbami wkrętów
     for x, y in SPRE: w -= ext(kolo(SPRE_R, x, y, 48) + prost(*sorted((x, math.copysign(IX, x))), y - 1.8, y + 1.8), 0, C0)   # bez ścianki 0,2 mm od strony boku
     w -= ext(prost(ZNK[0] - 0.5, ZNK[1] + SKOK + 0.6, ZNK[2] - 0.4, ZNK[3] + 0.5), B0 - 1, C0) + ext(prost(*OKN), B0, FT + 1)   # miejsce na znacznik i okienko
     for s in (-1, 1):
@@ -616,14 +626,14 @@ def kontrole():
     print(f'  suwaki: jazda po torach (zamknięte) / rygiel, pokrywa: {mjazda:.3f} | pokrętło w lewo z zamkniętego: rygiel / obudowa '
           f'{kol(rygle(-0.8, -0.8)[0], O) + kol(rygle(-0.8, -0.8)[1], O):.2f} (> 0 = stoi)')
     mg = [(x, y) for i in range(3) for x, y in [poz(i, q_) for q_ in np.linspace(0, 6, 61)]]
-    odl = [min(math.hypot(x - bx, y - by) for x, y in mg for d_ in (0, 2.5, 5) for bx, by in [(b[0] - b[2][0] * d_, b[1] - b[2][1] * d_)]) - 4.95 for b in BOKI]
+    odl = [min(math.hypot(x - bx, y - by) for x, y in mg for d_ in (0, 2.5, 5, 7) for bx, by in [(b[0] - b[2][0] * d_, b[1] - b[2][1] * d_)]) - 4.95 for b in BOKI]
     print('  magnes w torze / wkręt w boku, najbliżej [mm]:', [round(o_, 1) for o_ in odl])
     print(f'  wejście do odnogi {2 * (PIA_R + PIA_L + WEJ):.1f} mm (było {2 * (PIA_R + PIA_L):.1f}), piasta koszyczka {2 * KOS_R:.1f}')
     w5, w6 = wkrety_bok(5.0), wkrety_bok(6.0); g5 = wkrety_bok(5.0, 1.0)
-    ruch = max(kol(m, q) for q in (w5, w6) for t_ in np.linspace(0, 1, 7) for m in (*rygle(stan(t_)[1], stan(t_)[1]), *[suwak(*poz(i, k)) for i in range(3) for k in (0, 3, 6)][:9 if t_ == 0 else 0]))
+    ruch = max(kol(m, q) for q in (w5,) for t_ in np.linspace(0, 1, 7) for m in (*rygle(stan(t_)[1], stan(t_)[1]), *[suwak(*poz(i, k)) for i in range(3) for k in (0, 3, 6)][:9 if t_ == 0 else 0]))
     lica = [round(float(v), 2) for v in w5.bounding_box()]
-    print(f'  wkręty w bokach ({len(BOKI)} × M2 × 5, pasują też × 6): / obudowa {kol(w5, O):.3f} | rdzeń / pokrywa {kol(w5, P):.3f}, × 6 {kol(w6, P):.3f} | gwint trzyma {kol(g5, P) / len(BOKI):.2f} mm³ na wkręt (> 0) | / rygle w ruchu i suwaki {ruch:.3f}'
-          f' | najdalej wystają {lica[0]}…{lica[3]} × {lica[1]}…{lica[4]} (boki ±{FX} × ±{FY})')
+    print(f'  wkręty w bokach ({len(BOKI)} × M2 × 5): / obudowa {kol(w5, O):.3f} | rdzeń / pokrywa {kol(w5, P):.3f}, × 6 {kol(w6, P):.3f} | gwint trzyma {kol(g5, P) / len(BOKI):.2f} mm³ na wkręt (> 0) | / rygle w ruchu i suwaki {ruch:.3f}'
+          f' | łby pod licem {lica[0] + FX:.2f} i {lica[1] + FY:.2f} mm | najdalej wystają {lica[0]}…{lica[3]} × {lica[1]}…{lica[4]} (boki ±{FX} × ±{FY})')
     print(f'  obudowa / pokrywa {kol(O, P):.3f} | części: obudowa {len(O.decompose())}, rygiel N {len(rygle()[0].decompose())}, S {len(rygle()[1].decompose())}, wierzch {len(pokrywa()[0].decompose())}'
           f' | otworów w licu pokrywy: {len([q_ for q_ in (ext(prost(-FX, FX, -FY, FY), FT - 0.3, FT) - P - ext(kolo(OTW_R + 0.1), 0, 9)).decompose() if q_.volume() > 0.01])} (5 = okienko i 4 otwory na uchwyty)')
     # 4) segment: zamknięta klapka w ramce, rygle w kieszeniach; podniesienie
