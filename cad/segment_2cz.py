@@ -36,12 +36,14 @@ WKR_D, WKR_PIL, WKR_LEB = 2.3, 1.6, 4.0  # przelot w tacce, otwór pod wkręt w 
 SLUPKI = [(x, y) for x in (30.0, W - 30.0) for y in (75.0, 150.0, 225.0)]
 SL_D = 6.0
 # --- segment 2 (z wieżą; autor 2026-12-16): totemy i próbka bez oznaczeń na blacie — miejsce wskazuje światło pierścieni ---
-# 3 pierścienie WS2812B 12 diod (ok. Ø37 / Ø23 × 3,2 z diodami — zmierzyć) leżą na dnie tacki, diody wchodzą w kieszeń
+# 3 pierścienie WS2812B 12 diod (zmierzone przez autora 2027-01-02: Ø50 / Ø35 × 2,6, z pinami 4,0; wcześniej przyjęte Ø37 / Ø23) leżą na dnie tacki, diody wchodzą w kieszeń
 # w spodzie wierzchu (do białej warstwy 0,6 — światło przez nią prześwituje, z wierzchu blat bez zmian); SS49E płasko w środku
 # pierścienia, przewody rowkiem w dnie pod pierścieniem. Otwór Ø11,6 na śrubę wieży (leżąca wieża, autor 2026-12-11) z tulejką.
 # y = 150 − z z docs/model.html (tył pudełka, wieża, y = 300); x = 50 = środek segmentu.
-S2_PIER = {'Słońce': 250.0, 'Księżyc': 135.0, 'próbka': 60.0}
-PR_OD, PR_ID, PR_H = 37.0, 23.0, 4.2          # autor 2026-12-18: z diodami i stykiem pinowym 4,2 mm
+S2_PIER = {'Słońce': 236.0, 'Księżyc': 135.0, 'próbka': 60.0}
+PR_OD, PR_ID, PR_H = 50.0, 35.0, 4.0          # autor 2027-01-02: zmierzone; 4,0 razem z pinami (bez nich 2,6) — pinów nie trzeba odlutowywać
+PIN_W, PIN_X = 10.0, (14.0, 31.0)               # zagłębienie na piny pierścienia (autor 2027-01-02: szerokie na 7 mm): szerokość, zasięg od środka w stronę segmentu 3
+PR_NOGI = [(12.5, k) for k in (60, 180, 300)]  # środek kieszeni w wierzchu podparty 3 nóżkami Ø5 do dna tacki (nad pierścieniem zostaje tylko 0,6 mm)
 PR_DNO = 0.6                                   # kieszeń pierścienia w dnie tacki (pod styki), dno zostaje 1,0
 S2_SRUBA = (W / 2, 194.0, 11.6 / 2)
 ROWEK_W, ROWEK_G = 2.5, 0.8
@@ -146,6 +148,7 @@ def segment(n):
     if n == 2:
         for y in S2_PIER.values():
             dod += (m3.CrossSection.circle(PR_OD / 2 + 1.0, 64) - m3.CrossSection.circle(PR_ID / 2 - 1.0, 64)).translate([W / 2, y]).extrude(PR_DNO + 0.01).translate([0, 0, DNO - PR_DNO])
+            dod += pudlo(W / 2 + PIN_X[0], W / 2 + PIN_X[1], y - PIN_W / 2, y + PIN_W / 2, DNO - PR_DNO, DNO + 0.01)
             dod += pudlo(W / 2 - ROWEK_W / 2, W / 2 + PR_OD / 2 + 4.0, y - ROWEK_W / 2, y + ROWEK_W / 2, DNO - ROWEK_G, DNO + 0.01)
         xs, ys, rs = S2_SRUBA
         dod += m3.Manifold.cylinder(T + 2, rs, rs, 48).translate([xs, ys, -1])
@@ -160,6 +163,7 @@ def segment(n):
         wz += pudlo(24, W - PAS - 5, o[3] - 4, LK + JEZ_L, *JEZ_Z) + pudlo(24, W - PAS - 5, o[3] - 4, o[3], JEZ_Z[0], T)
     for x, y in SLUPKI:
         if n == 3 and x == 30.0: continue                           # tam gniazda (ich ścianki stoją na dnie)
+        if n == 2 and y == 225.0: y = 206.0                         # pod polem Słońca leży pierścień LED Ø50
         wz += m3.Manifold.cylinder(T - DNO - 0.1, SL_D / 2, SL_D / 2, 32).translate([x, y, DNO + 0.1])
     wz -= wk_w
     if n == 3:
@@ -168,6 +172,9 @@ def segment(n):
         wz = wz - gn.extrude(T + 2).translate([0, 0, -1]) - wyc + bel
         xo, yo, ro = PZ.OTW_SERWA; wz -= m3.Manifold.cylinder(T + 2, ro, ro, 40).translate([xo, yo, -1])      # przewód serwa klapy nieba
     if n == 2:
+        for y in S2_PIER.values():
+            for r, k in PR_NOGI:
+                wz += m3.Manifold.cylinder(T - DNO - 0.1, 2.5, 2.5, 32).translate([W / 2 + r * math.cos(math.radians(k)), y + r * math.sin(math.radians(k)), DNO + 0.1])
         xs, ys, rs = S2_SRUBA
         wz += m3.Manifold.cylinder(T - DNO - 0.1, rs + 1.6, rs + 1.6, 48).translate([xs, ys, DNO + 0.1])     # tulejka śruby do dna
         for y in S2_PIER.values():

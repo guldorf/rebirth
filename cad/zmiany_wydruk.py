@@ -7,11 +7,11 @@ W, H, M, KOL = 1240, 1754, 50, 4
 F = lambda n, b='': ImageFont.truetype(rf'C:\Windows\Fonts\arial{b}.ttf', n)
 V2, PW = 'wieza_v2__', 'pudelko_wzor__'
 STRONY = [
- ('REBIRTH — co wydrukować po zmianach 24.12 – 1.01', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek i klapka slotów grubsze zaczepy. Wieża i pleksa bez zmian.', [
+ ('REBIRTH — co wydrukować po zmianach 24.12 – 2.01', 'Segmenty pudełka mają teraz 110 mm szerokości (było 100), zamek i klapka slotów grubsze zaczepy. Wieża i pleksa bez zmian.', [
   ('1. SZERSZE PUDEŁKO (110 mm) — wydrukowane wcześniej już nie pasują, usuń stare pliki', '#b3261e', [
    ('sloty__segment1_dno_baza', 'Segment 1, dno i ramka', 'sloty / segment1_dno_baza + _sciezki; osobno segment1_ramka'),
    ('sloty__segment1_zewn_baza', 'Segment 1, tacka (stara: wiercić)', 'sloty / segment1_zewn_baza + _sciezki'),
-   (PW + 'segment_2_wewn_baza', 'Segment 2 — tacka nowa z 1.01', 'pudelko_wzor / segment_2_wewn_*, segment_2_zewn_*'),
+   (PW + 'segment_2_wewn_baza', 'Segment 2 — cały nowy z 2.01', 'pudelko_wzor / segment_2_wewn_*, segment_2_zewn_*'),
    (PW + 'segment_3_wewn_biale', 'Segment 3, biały wierzch (1.01), tacka', 'pudelko_wzor / segment_3_wewn_*, segment_3_zewn_*'),
    (PW + 'segment_4_wewn_biale', 'Segment 4, biały wierzch (1.01), tacka', 'pudelko_wzor / segment_4_wewn_*, segment_4_zewn_*'),
    (PW + 'segment_5_baza', 'Segment 5 i pokrywka kanału', 'pudelko_wzor / segment_5_*, segment_5_pokrywka_*'),

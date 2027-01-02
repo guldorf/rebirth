@@ -46,7 +46,7 @@ Wszystko zasilane z wieży (jedna bateria). Ilości z zapasem na pomyłki.
 | Taśma WS2812B 60 LED/m, 5 V | 2 m | pasek na boku wieży (dzień i noc, ok. 15 LED), krawędzie wieży (rozświetlenie), podświetlenia segmentów |
 | **Profil aluminiowy LED 14,4 × 8,2 mm z mlecznym dyfuzorem** (autor ma, 2026-12-17) | 1 × 243 mm | pasek LED wieży na ścianie 1, wklejany w kanał z listwą (zamiast drukowanych wkładek) |
 | Pierścień WS2812B 16 LED | 1 | rdzeń finału (reaktor fuzyjny) |
-| **Pierścień LED WS2812B 12 diod** (czarny, autor kupił 2026-12-16 — zamiast COB) | 2 | **pierścienie światła wokół pól Słońce (ciepły) i Księżyc (zimny)** w blacie, pod pierścieniem z półprzezroczystego filamentu; w łańcuchu danych blatu za rdzeniem (diody 16–27, 28–39); PCA9685 i MOSFET-y odpadają |
+| **Pierścień LED WS2812B 12 diod** (czarny, autor kupił 2026-12-16 — zamiast COB; zmierzony 2027-01-02: Ø50 / Ø35 × 2,6, z pinami 4 mm) | 3 | **pierścienie światła wokół pól Słońce (ciepły) i Księżyc (zimny) oraz pola próbki** w blacie, pod pierścieniem z półprzezroczystego filamentu; w łańcuchu danych blatu za rdzeniem (diody 16–27, 28–39); PCA9685 i MOSFET-y odpadają |
 | Pojedyncze diody WS2812B (moduły) | 6 | oczy / okienka / akcenty |
 | ~~Diody WS2812B przy slotach baterii~~ — **od 2026-12-21 niepotrzebne** (autor: wystarczy, że zaświeci się bateria) | 0 | **schowek** (2026-12-07): przy każdym gnieździe baterii, zapala się po przyłożeniu baterii, mruga przy działającym reaktorze; wszystkie 7 w jednym łańcuchu na jednej nóżce ESP32-S3 |
 | Kondensator elektrolityczny 470 µF / 16 V, Ø8 × 11,6 (autor 2026-12-25: ma 9) | 5 | przy początku 2 łańcuchów WS2812B (pasek wieży, blat — oba w wieży), 2 równolegle przy serwach w wieży, 1 przy serwie w schowku |
